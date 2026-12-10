@@ -52,8 +52,9 @@ plan tier), it caps it for cost.
   fact with no Event, and a provider redelivers within hours or days. A redelivery later than that
   runs again: a fact with no Event (an inbound STOP with no time of its own counts as new), and an
   Event an Erasure scrubbed of its `source_id`.
-- **A Transactional `Idempotency-Key` never frees.** It is held by its Outbound message, which is
-  kept, so the same key replays its first answer, or is refused for another request, at any age.
+- **An `Idempotency-Key` is kept 24 hours, not as a fact.** It is the external API's, held in its
+  own store with the first answer (ADR 0222), and the Transactional send's Outbound message holds
+  no key of the client's: the message is kept, the key is forgotten.
 - **Test send receipts are kept**, as the sends they identify are: no window filters the match of a
   callback, and Erasure still deletes them.
 - **Inbound text stays in its Event.** `sms.received` and `telegram.received` keep their text (cut

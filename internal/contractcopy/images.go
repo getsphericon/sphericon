@@ -142,21 +142,19 @@ func untrustedImages(path string) ([]field, error) {
 	for _, schema := range slices.Sorted(maps.Keys(doc.Components.Schemas)) {
 		props := doc.Components.Schemas[schema].Properties
 		for _, name := range slices.Sorted(maps.Keys(props)) {
+			// A reference that may be null is an anyOf of it and null (ADR 0222).
+			type ref struct {
+				Ref string `json:"$ref"`
+			}
 			var p struct {
 				Untrusted bool   `json:"x-untrusted"`
 				Ref       string `json:"$ref"`
-				AllOf     []struct {
-					Ref string `json:"$ref"`
-				} `json:"allOf"`
+				AnyOf     []ref  `json:"anyOf"`
 			}
 			if err := json.Unmarshal(props[name], &p); err != nil {
 				return nil, fmt.Errorf("%s: %s.%s: %w", path, schema, name, err)
 			}
-			isImageURL := p.Ref == imageURLRef || slices.ContainsFunc(p.AllOf, func(a struct {
-				Ref string `json:"$ref"`
-			}) bool {
-				return a.Ref == imageURLRef
-			})
+			isImageURL := slices.Contains(append([]ref{{p.Ref}}, p.AnyOf...), ref{imageURLRef})
 			if p.Untrusted && (isImageURL || imageName.MatchString(name)) {
 				out = append(out, field{schema, name})
 			}

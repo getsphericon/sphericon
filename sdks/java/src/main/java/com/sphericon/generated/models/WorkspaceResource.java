@@ -78,10 +78,10 @@ public class WorkspaceResource implements AdditionalDataHolder, BackedModel, Par
         deserializerMap.put("linkIdentityEnabled", (n) -> { this.setLinkIdentityEnabled(n.getBooleanValue()); });
         deserializerMap.put("linkIdentityHosts", (n) -> { this.setLinkIdentityHosts(n.getCollectionOfPrimitiveValues(String.class)); });
         deserializerMap.put("name", (n) -> { this.setName(n.getStringValue()); });
-        deserializerMap.put("postalAddress", (n) -> { this.setPostalAddress(n.getObjectValue(WorkspaceResourcePostalAddress::createFromDiscriminatorValue)); });
+        deserializerMap.put("postalAddress", (n) -> { this.setPostalAddress(n.getObjectValue(PostalAddress::createFromDiscriminatorValue)); });
         deserializerMap.put("requireConfirmedOptIn", (n) -> { this.setRequireConfirmedOptIn(n.getBooleanValue()); });
         deserializerMap.put("revision", (n) -> { this.setRevision(n.getIntegerValue()); });
-        deserializerMap.put("sendCap", (n) -> { this.setSendCap(n.getObjectValue(WorkspaceResourceSendCap::createFromDiscriminatorValue)); });
+        deserializerMap.put("sendCap", (n) -> { this.setSendCap(n.getObjectValue(SendCap::createFromDiscriminatorValue)); });
         deserializerMap.put("sendingRules", (n) -> { this.setSendingRules(n.getObjectValue(SendingRules::createFromDiscriminatorValue)); });
         deserializerMap.put("timezone", (n) -> { this.setTimezone(n.getStringValue()); });
         return deserializerMap;
@@ -120,10 +120,10 @@ public class WorkspaceResource implements AdditionalDataHolder, BackedModel, Par
     }
     /**
      * Gets the postalAddress property value. The physical postal address printed in the footer of every marketing email (ADR 0156); nullwhile the Workspace has none, and then Schedule of an email Broadcast and Publish of anAutomation with an email send step are a 409 postal_address_required. Read-only: only a personsets it, in the console&apos;s Workspace settings.
-     * @return a {@link WorkspaceResourcePostalAddress}
+     * @return a {@link PostalAddress}
      */
     @jakarta.annotation.Nullable
-    public WorkspaceResourcePostalAddress getPostalAddress() {
+    public PostalAddress getPostalAddress() {
         return this.backingStore.get("postalAddress");
     }
     /**
@@ -144,10 +144,10 @@ public class WorkspaceResource implements AdditionalDataHolder, BackedModel, Par
     }
     /**
      * Gets the sendCap property value. The Send cap the platform set on the Workspace, with its sends over the last 24 hours; nullwhen no Send cap applies
-     * @return a {@link WorkspaceResourceSendCap}
+     * @return a {@link SendCap}
      */
     @jakarta.annotation.Nullable
-    public WorkspaceResourceSendCap getSendCap() {
+    public SendCap getSendCap() {
         return this.backingStore.get("sendCap");
     }
     /**
@@ -239,7 +239,7 @@ public class WorkspaceResource implements AdditionalDataHolder, BackedModel, Par
      * Sets the postalAddress property value. The physical postal address printed in the footer of every marketing email (ADR 0156); nullwhile the Workspace has none, and then Schedule of an email Broadcast and Publish of anAutomation with an email send step are a 409 postal_address_required. Read-only: only a personsets it, in the console&apos;s Workspace settings.
      * @param value Value to set for the postalAddress property.
      */
-    public void setPostalAddress(@jakarta.annotation.Nullable final WorkspaceResourcePostalAddress value) {
+    public void setPostalAddress(@jakarta.annotation.Nullable final PostalAddress value) {
         this.backingStore.set("postalAddress", value);
     }
     /**
@@ -260,7 +260,7 @@ public class WorkspaceResource implements AdditionalDataHolder, BackedModel, Par
      * Sets the sendCap property value. The Send cap the platform set on the Workspace, with its sends over the last 24 hours; nullwhen no Send cap applies
      * @param value Value to set for the sendCap property.
      */
-    public void setSendCap(@jakarta.annotation.Nullable final WorkspaceResourceSendCap value) {
+    public void setSendCap(@jakarta.annotation.Nullable final SendCap value) {
         this.backingStore.set("sendCap", value);
     }
     /**

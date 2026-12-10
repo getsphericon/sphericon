@@ -15,7 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// An automation of another Workspace is not a valid sendingSource: 422, and no
+// An automation of another Workspace is not a valid sendingSource: 400, and no
 // Unsubscribe row is written.
 func TestExternalUnsubscribesCreateRejectsForeignAutomation(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -23,8 +23,8 @@ func TestExternalUnsubscribesCreateRejectsForeignAutomation(t *testing.T) {
 	_, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
 		Destination:   fixtures.ContactAliceEmail,
 		SendingSource: testhelper.SendingSourceIn(sendingsource.Automation(fixtures.AutomationGlobexID)),
-	})
-	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	}, externalapi.UnsubscribesCreateParams{})
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
 	written, err := env.DB.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(fixtures.ContactAliceEmail)).IDs(t.Context())
 	require.NoError(t, err)

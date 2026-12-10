@@ -15,9 +15,9 @@ from warnings import warn
 
 if TYPE_CHECKING:
     from ..models.create_integration_input import CreateIntegrationInput
+    from ..models.integration_list import IntegrationList
     from ..models.integration_resource import IntegrationResource
     from ..models.problem_details import ProblemDetails
-    from .integrations_get_response import IntegrationsGetResponse
     from .item.integrations_item_request_builder import IntegrationsItemRequestBuilder
 
 class IntegrationsRequestBuilder(BaseRequestBuilder):
@@ -31,7 +31,7 @@ class IntegrationsRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/integrations{?page,pageSize}", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/integrations{?cursor,limit}", path_parameters)
     
     def by_id(self,id: str) -> IntegrationsItemRequestBuilder:
         """
@@ -47,11 +47,11 @@ class IntegrationsRequestBuilder(BaseRequestBuilder):
         url_tpl_params["id"] = id
         return IntegrationsItemRequestBuilder(self.request_adapter, url_tpl_params)
     
-    async def get(self,request_configuration: Optional[RequestConfiguration[IntegrationsRequestBuilderGetQueryParameters]] = None) -> Optional[IntegrationsGetResponse]:
+    async def get(self,request_configuration: Optional[RequestConfiguration[IntegrationsRequestBuilderGetQueryParameters]] = None) -> Optional[IntegrationList]:
         """
         List integrations with pagination
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: Optional[IntegrationsGetResponse]
+        Returns: Optional[IntegrationList]
         """
         request_info = self.to_get_request_information(
             request_configuration
@@ -63,14 +63,14 @@ class IntegrationsRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        from .integrations_get_response import IntegrationsGetResponse
+        from ..models.integration_list import IntegrationList
 
-        return await self.request_adapter.send_async(request_info, IntegrationsGetResponse, error_mapping)
+        return await self.request_adapter.send_async(request_info, IntegrationList, error_mapping)
     
     async def post(self,body: CreateIntegrationInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[IntegrationResource]:
         """
         Create an integration
-        param body: Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 422. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 422
+        param body: Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 400
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[IntegrationResource]
         """
@@ -104,7 +104,7 @@ class IntegrationsRequestBuilder(BaseRequestBuilder):
     def to_post_request_information(self,body: CreateIntegrationInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
         Create an integration
-        param body: Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 422. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 422
+        param body: Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 400
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -131,25 +131,11 @@ class IntegrationsRequestBuilder(BaseRequestBuilder):
         """
         List integrations with pagination
         """
-        def get_query_parameter(self,original_name: str) -> str:
-            """
-            Maps the query parameters names to their encoded names for the URI template parsing.
-            param original_name: The original query parameter name in the class.
-            Returns: str
-            """
-            if original_name is None:
-                raise TypeError("original_name cannot be null.")
-            if original_name == "page_size":
-                return "pageSize"
-            if original_name == "page":
-                return "page"
-            return original_name
-        
-        # Page number (1-based)
-        page: Optional[int] = None
+        # The `nextCursor` of the page before, opaque; absent for the first page
+        cursor: Optional[str] = None
 
-        # Page size
-        page_size: Optional[int] = None
+        # Most items on the page: 25 when absent, at most 100; a larger limit is refused
+        limit: Optional[int] = None
 
     
     @dataclass

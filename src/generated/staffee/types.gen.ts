@@ -217,6 +217,27 @@ export type EmailAddress = string;
 export type EntityId = string;
 
 /**
+ * One field of the request a problem is about (ADR 0222)
+ */
+export type FieldProblem = {
+  /**
+   * A JSON Pointer (RFC 6901) to the field in the request body: `/name`, `/content/subject`, `/entries/1/name`;
+   * an empty string is the body itself
+   */
+  pointer: string;
+  /**
+   * Why the field is refused: one value of the error catalog
+   */
+  code: ProblemCode;
+  /**
+   * A human-readable explanation of this field's refusal
+   */
+  detail: string;
+};
+
+export type HoldActionUrl = string;
+
+/**
  * Setting or renewing a hold
  */
 export type HoldInput = {
@@ -232,11 +253,20 @@ export type HoldInput = {
    * Where the Workspace's Owners and Admins can resolve the hold, shown as a link next to the message:
    * an absolute https URL. Omit it to give none; setting the hold again without it removes a stored one.
    */
-  actionUrl?: string | null;
+  actionUrl?: HoldActionUrl | null;
   /**
    * Required; in the future and no further than the configured maximum from now
    */
   expiresAt: Timestamp;
+};
+
+/**
+ * The header of an answer that is a repeat (ADR 0222): a request that carried an `Idempotency-Key`
+ * the server has already answered gets the stored answer again, success or refusal, and this
+ * header says so. Only the operations that take the key can answer it; no other answer carries it.
+ */
+export type IdempotentReplayHeader = {
+  [key: string]: unknown;
 };
 
 /**
@@ -266,27 +296,63 @@ export type MaxPerDay = number;
 /**
  * What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, a
  * Broadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surrounding
- * spaces are trimmed before the name is stored, and a name that is empty then is refused (422).
+ * spaces are trimmed before the name is stored, and a name that is empty then is refused (400).
  */
 export type Name = string;
 
 /**
- * A machine-readable reason a client branches on, beyond the HTTP status
+ * A `204` that declares the rate limit headers
+ */
+export type NoContentRateLimited = {
+  [key: string]: unknown;
+};
+
+/**
+ * The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the
+ * HTTP status. Every problem carries one `code`, and so does each of its field errors. Within `v1`
+ * the catalog only grows: a client treats a value it does not know as the generic code of the
+ * problem's status.
  */
 export const ProblemCode = {
+  INVALID_REQUEST: 'invalid_request',
+  INVALID_REFERENCE: 'invalid_reference',
+  UNAUTHORIZED: 'unauthorized',
+  LICENSE_REQUIRED: 'license_required',
+  FORBIDDEN: 'forbidden',
+  NOT_FOUND: 'not_found',
+  INVALID_STATE: 'invalid_state',
+  ALREADY_EXISTS: 'already_exists',
+  ARCHIVED: 'archived',
+  IN_USE: 'in_use',
+  GONE: 'gone',
+  PAYLOAD_TOO_LARGE: 'payload_too_large',
+  INPUT_REQUIRED: 'input_required',
+  RATE_LIMITED: 'rate_limited',
+  INTERNAL_ERROR: 'internal_error',
+  UNAVAILABLE: 'unavailable',
+  REQUIRED: 'required',
+  INVALID_TYPE: 'invalid_type',
+  INVALID_VALUE: 'invalid_value',
+  UNKNOWN_PROPERTY: 'unknown_property',
   SECOND_FACTOR_REQUIRED: 'second_factor_required',
   EMAIL_VERIFICATION_REQUIRED: 'email_verification_required',
   STAFF_TOTP_RECONFIRMATION_REQUIRED: 'staff_totp_reconfirmation_required',
   PERMISSION_REQUIRED: 'permission_required',
   MIGRATIONS_PENDING: 'migrations_pending',
   REVISION_CHANGED: 'revision_changed',
+  PRECONDITION_REQUIRED: 'precondition_required',
+  IDEMPOTENCY_KEY_REUSED: 'idempotency_key_reused',
+  IDEMPOTENCY_KEY_IN_USE: 'idempotency_key_in_use',
   POSTAL_ADDRESS_REQUIRED: 'postal_address_required',
   CONFIRMATION_EMAIL_REQUIRED: 'confirmation_email_required',
   IMAGE_STORAGE_NOT_CONFIGURED: 'image_storage_not_configured'
 } as const;
 
 /**
- * A machine-readable reason a client branches on, beyond the HTTP status
+ * The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the
+ * HTTP status. Every problem carries one `code`, and so does each of its field errors. Within `v1`
+ * the catalog only grows: a client treats a value it does not know as the generic code of the
+ * problem's status.
  */
 export type ProblemCode = typeof ProblemCode[keyof typeof ProblemCode];
 
@@ -318,13 +384,13 @@ export type ProblemDebug = {
 };
 
 /**
- * RFC 7807 Problem Details
+ * RFC 9457 Problem Details
  */
 export type ProblemDetails = {
   /**
-   * Why the request was refused, when the client should act on it
+   * Why the request was refused: one value of the error catalog, on every problem
    */
-  code?: ProblemCode;
+  code: ProblemCode;
   /**
    * A URI reference that identifies the problem type
    */
@@ -346,21 +412,9 @@ export type ProblemDetails = {
    */
   instance?: string;
   /**
-   * Validation errors grouped by field, each keyed by the field's path in the request: its keys joined by dots and an array item's index in brackets (`entries[1].name`)
+   * Each field of the request body the problem is about, with why; empty or absent when the problem is about no field
    */
-  errors?: {
-    [key: string]: Array<string>;
-  };
-  /**
-   * Form-level validation error
-   */
-  form?: string;
-  /**
-   * Field validation errors
-   */
-  fields?: {
-    [key: string]: string;
-  };
+  errors?: Array<FieldProblem>;
   /**
    * Seconds to wait before retrying; set on a 429 so a client that only sees the body can show the wait
    */
@@ -382,8 +436,18 @@ export type ProblemDetails = {
 };
 
 /**
+ * The rate limit of the token a response answers, in the headers of the IETF draft (ADR 0222): every
+ * success response of /api spreads them. The rate-limit middleware writes them before the handler
+ * runs, so they are optional here and no handler sets them: the server is their one writer
+ * (ADR 0025).
+ */
+export type RateLimitHeaders = {
+  [key: string]: unknown;
+};
+
+/**
  * A BCP 47 tag, with its region, that a User picks for how the app shows dates, times and
- * numbers (`en-GB`, `de-DE`). A malformed tag is refused by the handler (422).
+ * numbers (`en-GB`, `de-DE`). A malformed tag is refused by the handler (400).
  */
 export type RegionalFormat = string;
 
@@ -1091,9 +1155,9 @@ export type StaffSignupSurveyCountsErrors = {
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
    * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
-   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
-   * as the `default` response (ADR 0103).
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
    */
   default: ProblemDetails;
 };
@@ -1123,9 +1187,9 @@ export type StaffSignupSurveyGetErrors = {
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
    * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
-   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
-   * as the `default` response (ADR 0103).
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
    */
   default: ProblemDetails;
 };
@@ -1171,9 +1235,9 @@ export type StaffWorkspacesListErrors = {
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
    * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
-   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
-   * as the `default` response (ADR 0103).
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
    */
   default: ProblemDetails;
 };
@@ -1224,9 +1288,9 @@ export type StaffWorkspacesGetErrors = {
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
    * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
-   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
-   * as the `default` response (ADR 0103).
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
    */
   default: ProblemDetails;
 };
@@ -1249,11 +1313,11 @@ export type StaffWorkspaceAuditListData = {
   };
   query?: {
     /**
-     * Cursor from a previous page
+     * The `nextCursor` of the page before, opaque; absent for the first page
      */
     cursor?: string;
     /**
-     * Page size
+     * Most items on the page: 25 when absent, at most 100; a larger limit is refused
      */
     limit?: number;
     /**
@@ -1269,9 +1333,9 @@ export type StaffWorkspaceAuditListErrors = {
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
    * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
-   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
-   * as the `default` response (ADR 0103).
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
    */
   default: ProblemDetails;
 };
@@ -1301,9 +1365,9 @@ export type StaffWorkspacesExemptErrors = {
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
    * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
-   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
-   * as the `default` response (ADR 0103).
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
    */
   default: ProblemDetails;
 };
@@ -1334,9 +1398,9 @@ export type StaffWorkspacesClearHoldErrors = {
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
    * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
-   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
-   * as the `default` response (ADR 0103).
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
    */
   default: ProblemDetails;
 };
@@ -1367,9 +1431,9 @@ export type StaffWorkspacesSetHoldErrors = {
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
    * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
-   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
-   * as the `default` response (ADR 0103).
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
    */
   default: ProblemDetails;
 };
@@ -1399,9 +1463,9 @@ export type StaffWorkspacesClearSendCapErrors = {
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
    * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
-   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
-   * as the `default` response (ADR 0103).
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
    */
   default: ProblemDetails;
 };
@@ -1431,9 +1495,9 @@ export type StaffWorkspacesSetSendCapErrors = {
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
    * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
-   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
-   * as the `default` response (ADR 0103).
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
    */
   default: ProblemDetails;
 };
@@ -1463,9 +1527,9 @@ export type StaffWorkspacesSuspendErrors = {
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
    * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
-   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
-   * as the `default` response (ADR 0103).
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
    */
   default: ProblemDetails;
 };
@@ -1495,9 +1559,9 @@ export type StaffWorkspacesUnexemptErrors = {
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
    * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
-   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
-   * as the `default` response (ADR 0103).
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
    */
   default: ProblemDetails;
 };
@@ -1527,9 +1591,9 @@ export type StaffWorkspacesUnsuspendErrors = {
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
    * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
-   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
-   * as the `default` response (ADR 0103).
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
    */
   default: ProblemDetails;
 };

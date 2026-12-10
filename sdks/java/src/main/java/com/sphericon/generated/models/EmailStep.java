@@ -85,7 +85,7 @@ public class EmailStep implements AdditionalDataHolder, BackedModel, Parsable {
         deserializerMap.put("body", (n) -> { this.setBody(n.getStringValue()); });
         deserializerMap.put("doc", (n) -> { this.setDoc(n.getCollectionOfObjectValues(EmailBlock::createFromDiscriminatorValue)); });
         deserializerMap.put("id", (n) -> { this.setId(n.getUUIDValue()); });
-        deserializerMap.put("integrationId", (n) -> { this.setIntegrationId(n.getStringValue()); });
+        deserializerMap.put("integrationId", (n) -> { this.setIntegrationId(n.getObjectValue(EntityId::createFromDiscriminatorValue)); });
         deserializerMap.put("previewText", (n) -> { this.setPreviewText(n.getStringValue()); });
         deserializerMap.put("style", (n) -> { this.setStyle(n.getObjectValue(MessageStyle::createFromDiscriminatorValue)); });
         deserializerMap.put("subject", (n) -> { this.setSubject(n.getStringValue()); });
@@ -102,10 +102,10 @@ public class EmailStep implements AdditionalDataHolder, BackedModel, Parsable {
     }
     /**
      * Gets the integrationId property value. The Integration the Step sends through, of the email Channel; null is the Channel&apos;s default. Each send step names its own, so one automation may send through several (ADR 0081).
-     * @return a {@link String}
+     * @return a {@link EntityId}
      */
     @jakarta.annotation.Nullable
-    public String getIntegrationId() {
+    public EntityId getIntegrationId() {
         return this.backingStore.get("integrationId");
     }
     /**
@@ -149,7 +149,7 @@ public class EmailStep implements AdditionalDataHolder, BackedModel, Parsable {
         writer.writeStringValue("body", this.getBody());
         writer.writeCollectionOfObjectValues("doc", this.getDoc());
         writer.writeUUIDValue("id", this.getId());
-        writer.writeStringValue("integrationId", this.getIntegrationId());
+        writer.writeObjectValue("integrationId", this.getIntegrationId());
         writer.writeStringValue("previewText", this.getPreviewText());
         writer.writeObjectValue("style", this.getStyle());
         writer.writeStringValue("subject", this.getSubject());
@@ -196,7 +196,7 @@ public class EmailStep implements AdditionalDataHolder, BackedModel, Parsable {
      * Sets the integrationId property value. The Integration the Step sends through, of the email Channel; null is the Channel&apos;s default. Each send step names its own, so one automation may send through several (ADR 0081).
      * @param value Value to set for the integrationId property.
      */
-    public void setIntegrationId(@jakarta.annotation.Nullable final String value) {
+    public void setIntegrationId(@jakarta.annotation.Nullable final EntityId value) {
         this.backingStore.set("integrationId", value);
     }
     /**

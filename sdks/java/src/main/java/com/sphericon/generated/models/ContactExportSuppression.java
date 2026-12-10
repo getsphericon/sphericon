@@ -94,7 +94,7 @@ public class ContactExportSuppression implements AdditionalDataHolder, BackedMod
         deserializerMap.put("createdAt", (n) -> { this.setCreatedAt(n.getOffsetDateTimeValue()); });
         deserializerMap.put("destination", (n) -> { this.setDestination(n.getStringValue()); });
         deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
-        deserializerMap.put("liftedAt", (n) -> { this.setLiftedAt(n.getStringValue()); });
+        deserializerMap.put("liftedAt", (n) -> { this.setLiftedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("reason", (n) -> { this.setReason(n.getStringValue()); });
         return deserializerMap;
     }
@@ -108,10 +108,10 @@ public class ContactExportSuppression implements AdditionalDataHolder, BackedMod
     }
     /**
      * Gets the liftedAt property value. When the suppression was lifted; null while it is active
-     * @return a {@link String}
+     * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
-    public String getLiftedAt() {
+    public Timestamp getLiftedAt() {
         return this.backingStore.get("liftedAt");
     }
     /**
@@ -132,7 +132,7 @@ public class ContactExportSuppression implements AdditionalDataHolder, BackedMod
         writer.writeOffsetDateTimeValue("createdAt", this.getCreatedAt());
         writer.writeStringValue("destination", this.getDestination());
         writer.writeStringValue("id", this.getId());
-        writer.writeStringValue("liftedAt", this.getLiftedAt());
+        writer.writeObjectValue("liftedAt", this.getLiftedAt());
         writer.writeStringValue("reason", this.getReason());
         writer.writeAdditionalData(this.getAdditionalData());
     }
@@ -183,7 +183,7 @@ public class ContactExportSuppression implements AdditionalDataHolder, BackedMod
      * Sets the liftedAt property value. When the suppression was lifted; null while it is active
      * @param value Value to set for the liftedAt property.
      */
-    public void setLiftedAt(@jakarta.annotation.Nullable final String value) {
+    public void setLiftedAt(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("liftedAt", value);
     }
     /**

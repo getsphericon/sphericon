@@ -34,33 +34,52 @@ type Invoker interface {
 	// Read what needs attention in the Workspace, most urgent first.
 	//
 	// GET /attention
-	AttentionGet(ctx context.Context) (*AttentionList, error)
+	AttentionGet(ctx context.Context) (*AttentionListHeaders, error)
 	// AuditEntriesList invokes AuditEntries_list operation.
 	//
 	// List the Workspace's Audit log, newest first (Enterprise; needs the `audit:read` scope).
 	//
 	// GET /audit-entries
-	AuditEntriesList(ctx context.Context, params AuditEntriesListParams) (*AuditEntryList, error)
+	AuditEntriesList(ctx context.Context, params AuditEntriesListParams) (*AuditEntryListHeaders, error)
 	// AuthMeGet invokes Auth_meGet operation.
 	//
+	// Read the API token the call is made with: its name, scopes and when it was last used.
+	//
 	// GET /auth/me
-	AuthMeGet(ctx context.Context) (*ApiTokenInfo, error)
+	AuthMeGet(ctx context.Context) (*ApiTokenInfoHeaders, error)
 	// AuthTokensBootstrap invokes Auth_tokensBootstrap operation.
 	//
+	// Create the first API token of a Workspace from its one-time bootstrap token, without any other
+	// credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with
+	// none.
+	//
 	// POST /auth/tokens/bootstrap
-	AuthTokensBootstrap(ctx context.Context, request *CreateApiTokenInput, params AuthTokensBootstrapParams) (*CreateApiTokenResponse, error)
+	AuthTokensBootstrap(ctx context.Context, request *CreateApiTokenInput, params AuthTokensBootstrapParams) (*CreateApiTokenResponseHeaders, error)
 	// AuthTokensCreate invokes Auth_tokensCreate operation.
 	//
+	// Create an API token for the Workspace; its secret is shown once, in this answer.
+	//
 	// POST /auth/tokens
-	AuthTokensCreate(ctx context.Context, request *CreateApiTokenInput) (*CreateApiTokenResponse, error)
+	AuthTokensCreate(ctx context.Context, request *CreateApiTokenInput, params AuthTokensCreateParams) (*CreateApiTokenResponseHeaders, error)
 	// AuthTokensDelete invokes Auth_tokensDelete operation.
 	//
+	// Revoke and delete an API token of the Workspace by id.
+	//
 	// DELETE /auth/tokens/{id}
-	AuthTokensDelete(ctx context.Context, params AuthTokensDeleteParams) error
+	AuthTokensDelete(ctx context.Context, params AuthTokensDeleteParams) (*AuthTokensDeleteNoContent, error)
+	// AuthTokensGet invokes Auth_tokensGet operation.
+	//
+	// Read an API token of the Workspace by id: what it is named, may do and when it was last used, never
+	// its secret.
+	//
+	// GET /auth/tokens/{id}
+	AuthTokensGet(ctx context.Context, params AuthTokensGetParams) (*ApiTokenInfoHeaders, error)
 	// AuthTokensList invokes Auth_tokensList operation.
 	//
+	// List the Workspace's API tokens, newest first, a page at a time.
+	//
 	// GET /auth/tokens
-	AuthTokensList(ctx context.Context) (*ApiTokenListResponse, error)
+	AuthTokensList(ctx context.Context, params AuthTokensListParams) (*ApiTokenListHeaders, error)
 	// AutomationsArchive invokes Automations_archive operation.
 	//
 	// Archive an automation: it leaves the list, enrolls nobody (an active one is deactivated) and keeps
@@ -68,50 +87,51 @@ type Invoker interface {
 	// an active rule enrolls contacts in it (`usedBy` names them).
 	//
 	// POST /automations/{id}/archive
-	AutomationsArchive(ctx context.Context, params AutomationsArchiveParams) (*AutomationResource, error)
+	AutomationsArchive(ctx context.Context, params AutomationsArchiveParams) (*AutomationsGetOKHeaders, error)
 	// AutomationsCreate invokes Automations_create operation.
 	//
 	// Create a resource.
 	//
 	// POST /automations
-	AutomationsCreate(ctx context.Context, request *CreateAutomationInput) (*AutomationResource, error)
+	AutomationsCreate(ctx context.Context, request *CreateAutomationInput, params AutomationsCreateParams) (*AutomationResourceHeaders, error)
 	// AutomationsDeactivate invokes Automations_deactivate operation.
 	//
 	// Deactivate an automation (stops new enrollments; in-flight ones finish). 409 when it is archived.
 	// Needs the automations:write scope.
 	//
 	// POST /automations/{id}/deactivate
-	AutomationsDeactivate(ctx context.Context, params AutomationsDeactivateParams) (*AutomationResource, error)
+	AutomationsDeactivate(ctx context.Context, params AutomationsDeactivateParams) (*AutomationsGetOKHeaders, error)
 	// AutomationsDryRunHttpStep invokes Automations_dryRunHttpStep operation.
 	//
 	// Render an HTTP step's body for a Contact and validate it, calling nothing.
 	//
 	// POST /automations/dry-run-http-step
-	AutomationsDryRunHttpStep(ctx context.Context, request *DryRunHttpStepInput) (*DryRunHttpStepResult, error)
+	AutomationsDryRunHttpStep(ctx context.Context, request *DryRunHttpStepInput) (*DryRunHttpStepResultHeaders, error)
 	// AutomationsGet invokes Automations_get operation.
 	//
-	// Get a resource by ID.
+	// Get a resource by ID. The answer's `ETag` is its Revision.
 	//
 	// GET /automations/{id}
-	AutomationsGet(ctx context.Context, params AutomationsGetParams) (*AutomationResource, error)
+	AutomationsGet(ctx context.Context, params AutomationsGetParams) (*AutomationsGetOKHeaders, error)
 	// AutomationsList invokes Automations_list operation.
 	//
-	// List resources with pagination.
+	// List resources, newest first, a page at a time (ADR 0222).
 	//
 	// GET /automations
-	AutomationsList(ctx context.Context, params AutomationsListParams) (*AutomationsListOK, error)
+	AutomationsList(ctx context.Context, params AutomationsListParams) (*AutomationListHeaders, error)
 	// AutomationsPublish invokes Automations_publish operation.
 	//
-	// Publish an automation: the draft becomes live and the automation active, enrolling contacts; with no
-	// draft, the live version is resumed. 409 with neither, and 409 when any send step of the version
-	// going live sends through an integration that cannot send (disabled, archived, of another channel, or
-	// no default for the step's channel): a draft may name such an integration, only publishing it is
-	// refused. 409 for an archived automation too, and 409 postal_address_required when the version has an
-	// email send step and the Workspace has no postal address (`postalAddress` of `GET /workspace`, set
-	// only in the console, ADR 0156). Needs the automations:publish scope.
+	// Publish an automation, conditional on `If-Match` (`428` without it, `412` when the automation has
+	// moved): the draft becomes live and the automation active, enrolling contacts; with no draft, the
+	// live version is resumed. 409 with neither, and 409 when any send step of the version going live
+	// sends through an integration that cannot send (disabled, archived, of another channel, or no default
+	// for the step's channel): a draft may name such an integration, only publishing it is refused. 409
+	// for an archived automation too, and 409 postal_address_required when the version has an email send
+	// step and the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the
+	// console, ADR 0156). Needs the automations:publish scope.
 	//
 	// POST /automations/{id}/publish
-	AutomationsPublish(ctx context.Context, request *RevisionInput, params AutomationsPublishParams) (*AutomationResource, error)
+	AutomationsPublish(ctx context.Context, params AutomationsPublishParams) (*AutomationsGetOKHeaders, error)
 	// AutomationsReport invokes Automations_report operation.
 	//
 	// Read the report: the engagement of the automation's emails over its whole history, the orders and
@@ -121,14 +141,14 @@ type Invoker interface {
 	// automations:read scope.
 	//
 	// GET /automations/{id}/report
-	AutomationsReport(ctx context.Context, params AutomationsReportParams) (*AutomationReport, error)
+	AutomationsReport(ctx context.Context, params AutomationsReportParams) (*AutomationReportHeaders, error)
 	// AutomationsRevert invokes Automations_revert operation.
 	//
-	// Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live,
-	// or when the automation is archived. Needs the automations:write scope.
+	// Drop the draft, conditional on `If-Match`: the live version is again the latest. 409 when there is
+	// no draft or nothing is live, or when the automation is archived. Needs the automations:write scope.
 	//
 	// POST /automations/{id}/revert
-	AutomationsRevert(ctx context.Context, request *RevisionInput, params AutomationsRevertParams) (*AutomationResource, error)
+	AutomationsRevert(ctx context.Context, params AutomationsRevertParams) (*AutomationsGetOKHeaders, error)
 	// AutomationsReview invokes Automations_review operation.
 	//
 	// Read what publishing the automation would approve (ADR 0132): every author of a change to its draft
@@ -137,21 +157,21 @@ type Invoker interface {
 	// read. Not send-class: over MCP no mcp:send. Needs the automations:read scope.
 	//
 	// GET /automations/{id}/review
-	AutomationsReview(ctx context.Context, params AutomationsReviewParams) (*AutomationDraftReview, error)
+	AutomationsReview(ctx context.Context, params AutomationsReviewParams) (*AutomationDraftReviewHeaders, error)
 	// AutomationsUnarchive invokes Automations_unarchive operation.
 	//
 	// Unarchive an archived automation: it is back in the list, inactive, and only publish makes it enroll
 	// again.
 	//
 	// POST /automations/{id}/unarchive
-	AutomationsUnarchive(ctx context.Context, params AutomationsUnarchiveParams) (*AutomationResource, error)
+	AutomationsUnarchive(ctx context.Context, params AutomationsUnarchiveParams) (*AutomationsGetOKHeaders, error)
 	// AutomationsUpdate invokes Automations_update operation.
 	//
 	// Update an automation: its name, and its definition written to the draft. 409 when the automation is
 	// archived. Needs the automations:write scope.
 	//
-	// PUT /automations/{id}
-	AutomationsUpdate(ctx context.Context, request *UpdateAutomationInput, params AutomationsUpdateParams) (*AutomationResource, error)
+	// PATCH /automations/{id}
+	AutomationsUpdate(ctx context.Context, request *UpdateAutomationInput, params AutomationsUpdateParams) (*AutomationsGetOKHeaders, error)
 	// BrandKitGet invokes BrandKit_get operation.
 	//
 	// Read the Workspace's Brand kit: the style a message starts with (a write of a message without a
@@ -160,7 +180,7 @@ type Invoker interface {
 	// instructions. Read-only: an agent never changes the Brand kit.
 	//
 	// GET /brand-kit
-	BrandKitGet(ctx context.Context) (*BrandKitResource, error)
+	BrandKitGet(ctx context.Context) (*BrandKitResourceHeaders, error)
 	// BroadcastsArchive invokes Broadcasts_archive operation.
 	//
 	// Archive a draft, sent, failed or cancelled broadcast: it leaves the list but keeps its report and
@@ -168,7 +188,7 @@ type Invoker interface {
 	// archived (409). Archiving an archived broadcast changes nothing.
 	//
 	// POST /broadcasts/{id}/archive
-	BroadcastsArchive(ctx context.Context, params BroadcastsArchiveParams) (*BroadcastSummary, error)
+	BroadcastsArchive(ctx context.Context, params BroadcastsArchiveParams) (*BroadcastSummaryHeaders, error)
 	// BroadcastsCancel invokes Broadcasts_cancel operation.
 	//
 	// Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final, and no recipient without a
@@ -178,66 +198,47 @@ type Invoker interface {
 	// it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
 	//
 	// POST /broadcasts/{id}/cancel
-	BroadcastsCancel(ctx context.Context, params BroadcastsCancelParams) (*BroadcastSummary, error)
-	// BroadcastsEmailCreate invokes BroadcastsEmail_create operation.
+	BroadcastsCancel(ctx context.Context, params BroadcastsCancelParams) (*BroadcastSummaryHeaders, error)
+	// BroadcastsCreate invokes Broadcasts_create operation.
 	//
-	// Create a draft email broadcast, which sends on email from then on.
+	// Create a draft broadcast. Its `channel` chooses what the body and the answer look like, and what it
+	// sends on from then on.
 	//
-	// POST /broadcasts/email
-	BroadcastsEmailCreate(ctx context.Context, request *CreateEmailBroadcastInput) (*EmailBroadcastResource, error)
-	// BroadcastsEmailGet invokes BroadcastsEmail_get operation.
-	//
-	// Read an email broadcast.
-	//
-	// GET /broadcasts/email/{id}
-	BroadcastsEmailGet(ctx context.Context, params BroadcastsEmailGetParams) (*EmailBroadcastResource, error)
-	// BroadcastsEmailTestSend invokes BroadcastsEmail_testSend operation.
-	//
-	// Send a rendered preview of an email broadcast with sample merge data to the address given, through
-	// the broadcast's Integration. Never sends to the audience, and leaves no message and no figure. The
-	// answer names the From address the preview went out from, and whether a Test inbox captured it.
-	// Through an Agent connection without mcp:send, only to the email address of the User the Agent
-	// connection acts for: another address is refused with 422 (ADR 0132).
-	//
-	// POST /broadcasts/email/{id}/test-send
-	BroadcastsEmailTestSend(ctx context.Context, request *TestSendEmailBroadcastInput, params BroadcastsEmailTestSendParams) (*TestSendEmailBroadcastResult, error)
-	// BroadcastsEmailUpdate invokes BroadcastsEmail_update operation.
-	//
-	// Update a draft email broadcast. An archived broadcast is a 409, and so is one past draft.
-	//
-	// PUT /broadcasts/email/{id}
-	BroadcastsEmailUpdate(ctx context.Context, request *UpdateEmailBroadcastInput, params BroadcastsEmailUpdateParams) (*EmailBroadcastResource, error)
+	// POST /broadcasts
+	BroadcastsCreate(ctx context.Context, request *CreateBroadcastInput, params BroadcastsCreateParams) (*BroadcastResourceHeaders, error)
 	// BroadcastsGet invokes Broadcasts_get operation.
 	//
-	// Read a broadcast of any Channel as its summary; its Channel's own read answers its content.
+	// Read a broadcast of any Channel, with its content in its Channel's shape. The answer's `ETag` is its
+	// Revision.
 	//
 	// GET /broadcasts/{id}
-	BroadcastsGet(ctx context.Context, params BroadcastsGetParams) (*BroadcastSummary, error)
+	BroadcastsGet(ctx context.Context, params BroadcastsGetParams) (*BroadcastsGetOKHeaders, error)
 	// BroadcastsList invokes Broadcasts_list operation.
 	//
 	// List the broadcasts of every Channel, each as its summary.
 	//
 	// GET /broadcasts
-	BroadcastsList(ctx context.Context, params BroadcastsListParams) (*BroadcastsListOK, error)
+	BroadcastsList(ctx context.Context, params BroadcastsListParams) (*BroadcastListHeaders, error)
 	// BroadcastsReport invokes Broadcasts_report operation.
 	//
 	// Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue
 	// credited to the broadcast and its Revenue per recipient.
 	//
 	// GET /broadcasts/{id}/report
-	BroadcastsReport(ctx context.Context, params BroadcastsReportParams) (*BroadcastReport, error)
+	BroadcastsReport(ctx context.Context, params BroadcastsReportParams) (*BroadcastReportHeaders, error)
 	// BroadcastsReview invokes Broadcasts_review operation.
 	//
 	// Read what scheduling the broadcast would approve (ADR 0132): every author of a change to it since it
 	// was last scheduled or sent, and the revision that was read on. It warns and never blocks: Schedule
-	// does not need it read. A draft whose audience is not chosen has no review: it is a 422 naming
+	// does not need it read. A draft whose audience is not chosen has no review: it is a 400 naming
 	// `segmentId`, as Schedule would be. Not send-class: over MCP no mcp:send.
 	//
 	// GET /broadcasts/{id}/review
-	BroadcastsReview(ctx context.Context, params BroadcastsReviewParams) (*BroadcastReview, error)
+	BroadcastsReview(ctx context.Context, params BroadcastsReviewParams) (*BroadcastReviewHeaders, error)
 	// BroadcastsSchedule invokes Broadcasts_schedule operation.
 	//
-	// Schedule a draft or scheduled broadcast to send to its audience at a future time. The answer carries
+	// Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires
+	// `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries
 	// `recipients`, the recipients it would take at that moment (ADR 0149). A draft copies its segment's
 	// condition: recipients are resolved at send time from that copy, so a later edit of the segment
 	// changes nothing for it, and rescheduling keeps it. An archived segment is refused. 409 when the
@@ -248,65 +249,31 @@ type Invoker interface {
 	// needs the broadcasts:send scope, and mcp:send over MCP.
 	//
 	// POST /broadcasts/{id}/schedule
-	BroadcastsSchedule(ctx context.Context, request *ScheduleBroadcastInput, params BroadcastsScheduleParams) (*BroadcastSummary, error)
+	BroadcastsSchedule(ctx context.Context, request *ScheduleBroadcastInput, params BroadcastsScheduleParams) (*BroadcastSummaryHeaders, error)
 	// BroadcastsSetSegment invokes Broadcasts_setSegment operation.
 	//
-	// Set the Segment of a draft broadcast, which chooses its audience. Does not send. An archived
-	// broadcast is a 409.
+	// Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires
+	// `If-Match`. An archived broadcast is a 409.
 	//
-	// PUT /broadcasts/{id}/segment
-	BroadcastsSetSegment(ctx context.Context, request *SetBroadcastSegmentInput, params BroadcastsSetSegmentParams) (*BroadcastSummary, error)
-	// BroadcastsSmsCreate invokes BroadcastsSms_create operation.
+	// POST /broadcasts/{id}/segment
+	BroadcastsSetSegment(ctx context.Context, request *SetBroadcastSegmentInput, params BroadcastsSetSegmentParams) (*BroadcastSummaryHeaders, error)
+	// BroadcastsTestSend invokes Broadcasts_testSend operation.
 	//
-	// Create a draft SMS broadcast, which sends on SMS from then on.
+	// Send a rendered preview of a broadcast with sample merge data to the address or phone number given,
+	// through the broadcast's Integration. Never sends to the audience, and leaves no message and no
+	// figure. Email answers the From address the preview went out from, and whether a Test inbox captured
+	// it; SMS answers 204. Telegram has no Test send. Through an Agent connection without mcp:send, only
+	// to the email address of the User the Agent connection acts for: another address, and any phone
+	// number, is refused with 400 (ADR 0132).
 	//
-	// POST /broadcasts/sms
-	BroadcastsSmsCreate(ctx context.Context, request *CreateSmsBroadcastInput) (*SmsBroadcastResource, error)
-	// BroadcastsSmsGet invokes BroadcastsSms_get operation.
-	//
-	// Read an SMS broadcast.
-	//
-	// GET /broadcasts/sms/{id}
-	BroadcastsSmsGet(ctx context.Context, params BroadcastsSmsGetParams) (*SmsBroadcastResource, error)
-	// BroadcastsSmsTestSend invokes BroadcastsSms_testSend operation.
-	//
-	// Send the rendered text of an SMS broadcast with sample merge data to the phone number given, through
-	// the broadcast's Integration. Never sends to the audience, and leaves no message and no figure.
-	// Through an Agent connection without mcp:send it is refused with 422: such an Agent connection sends
-	// a Test send only to the email address of the User it acts for, never to a phone (ADR 0132).
-	//
-	// POST /broadcasts/sms/{id}/test-send
-	BroadcastsSmsTestSend(ctx context.Context, request *TestSendSmsBroadcastInput, params BroadcastsSmsTestSendParams) error
-	// BroadcastsSmsUpdate invokes BroadcastsSms_update operation.
-	//
-	// Update a draft SMS broadcast. An archived broadcast is a 409, and so is one past draft.
-	//
-	// PUT /broadcasts/sms/{id}
-	BroadcastsSmsUpdate(ctx context.Context, request *UpdateSmsBroadcastInput, params BroadcastsSmsUpdateParams) (*SmsBroadcastResource, error)
-	// BroadcastsTelegramCreate invokes BroadcastsTelegram_create operation.
-	//
-	// Create a draft Telegram broadcast, which sends on Telegram from then on.
-	//
-	// POST /broadcasts/telegram
-	BroadcastsTelegramCreate(ctx context.Context, request *CreateTelegramBroadcastInput) (*TelegramBroadcastResource, error)
-	// BroadcastsTelegramGet invokes BroadcastsTelegram_get operation.
-	//
-	// Read a Telegram broadcast.
-	//
-	// GET /broadcasts/telegram/{id}
-	BroadcastsTelegramGet(ctx context.Context, params BroadcastsTelegramGetParams) (*TelegramBroadcastResource, error)
-	// BroadcastsTelegramUpdate invokes BroadcastsTelegram_update operation.
-	//
-	// Update a draft Telegram broadcast. An archived broadcast is a 409, and so is one past draft.
-	//
-	// PUT /broadcasts/telegram/{id}
-	BroadcastsTelegramUpdate(ctx context.Context, request *UpdateTelegramBroadcastInput, params BroadcastsTelegramUpdateParams) (*TelegramBroadcastResource, error)
+	// POST /broadcasts/{id}/test-send
+	BroadcastsTestSend(ctx context.Context, request *TestSendBroadcastInput, params BroadcastsTestSendParams) (BroadcastsTestSendRes, error)
 	// BroadcastsUnarchive invokes Broadcasts_unarchive operation.
 	//
 	// Bring an archived broadcast back to the list, in the status it had.
 	//
 	// POST /broadcasts/{id}/unarchive
-	BroadcastsUnarchive(ctx context.Context, params BroadcastsUnarchiveParams) (*BroadcastSummary, error)
+	BroadcastsUnarchive(ctx context.Context, params BroadcastsUnarchiveParams) (*BroadcastSummaryHeaders, error)
 	// BroadcastsUnschedule invokes Broadcasts_unschedule operation.
 	//
 	// Cancel a scheduled broadcast and return it to draft, dropping the copy of its segment's condition:
@@ -314,31 +281,40 @@ type Invoker interface {
 	// Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
 	//
 	// POST /broadcasts/{id}/unschedule
-	BroadcastsUnschedule(ctx context.Context, params BroadcastsUnscheduleParams) (*BroadcastSummary, error)
+	BroadcastsUnschedule(ctx context.Context, params BroadcastsUnscheduleParams) (*BroadcastSummaryHeaders, error)
+	// BroadcastsUpdate invokes Broadcasts_update operation.
+	//
+	// Update a draft broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value
+	// and `null` clears it. The body names the broadcast's `channel`, which cannot change (400). Requires
+	// `If-Match`. An archived broadcast is a 409, and so is one past draft. The answer's `ETag` is the new
+	// Revision.
+	//
+	// PATCH /broadcasts/{id}
+	BroadcastsUpdate(ctx context.Context, request *UpdateBroadcastInput, params BroadcastsUpdateParams) (*BroadcastsGetOKHeaders, error)
 	// CapturedMessagesDelete invokes CapturedMessages_delete operation.
 	//
 	// Delete one Captured message.
 	//
 	// DELETE /captured-messages/{id}
-	CapturedMessagesDelete(ctx context.Context, params CapturedMessagesDeleteParams) error
+	CapturedMessagesDelete(ctx context.Context, params CapturedMessagesDeleteParams) (*CapturedMessagesDeleteNoContent, error)
 	// CapturedMessagesDeleteAll invokes CapturedMessages_deleteAll operation.
 	//
 	// Delete every Captured message of the Workspace. Needs a person: hidden from MCP.
 	//
-	// DELETE /captured-messages/all
-	CapturedMessagesDeleteAll(ctx context.Context) error
+	// DELETE /captured-messages
+	CapturedMessagesDeleteAll(ctx context.Context) (*CapturedMessagesDeleteAllNoContent, error)
 	// CapturedMessagesGet invokes CapturedMessages_get operation.
 	//
 	// Read one Captured message in full: headers, HTML, text and links.
 	//
 	// GET /captured-messages/{id}
-	CapturedMessagesGet(ctx context.Context, params CapturedMessagesGetParams) (*CapturedMessageResource, error)
+	CapturedMessagesGet(ctx context.Context, params CapturedMessagesGetParams) (*CapturedMessageResourceHeaders, error)
 	// CapturedMessagesList invokes CapturedMessages_list operation.
 	//
 	// List the Captured messages, newest first, without their content (read one for it).
 	//
 	// GET /captured-messages
-	CapturedMessagesList(ctx context.Context, params CapturedMessagesListParams) (*CapturedMessagesListOK, error)
+	CapturedMessagesList(ctx context.Context, params CapturedMessagesListParams) (*CapturedMessageListHeaders, error)
 	// ConfirmationRequestsCreate invokes ConfirmationRequests_create operation.
 	//
 	// Ask for a double opt-in confirmation email to the contact's email address (ADR 0013): it is sent by
@@ -347,7 +323,7 @@ type Invoker interface {
 	// no mail and the answer is `confirmed` (200). 409 `confirmation_email_required` while the Workspace
 	// has no confirmation email set up; 409 when the address opted out of everything or is suppressed,
 	// naming which: soliciting a person who left is itself a violation, and only the person returns,
-	// through a form or the Preference page. 422 when the contact has no email address. At most 3
+	// through a form or the Preference page. 400 when the contact has no email address. At most 3
 	// confirmation emails reach an address in 24 hours, whoever asks: a fourth is a 429 with
 	// `Retry-After`. It works whether or not the Workspace requires confirmed opt-in. Send-class: needs
 	// the confirmations:send scope, and mcp:send over MCP.
@@ -365,7 +341,20 @@ type Invoker interface {
 	// withdrew it changes nothing and is refused with a conflict.
 	//
 	// POST /confirmations
-	ConfirmationsCreate(ctx context.Context, request *CreateConfirmationInput) (*ConfirmationResource, error)
+	ConfirmationsCreate(ctx context.Context, request *CreateConfirmationInput, params ConfirmationsCreateParams) (*ConfirmationResourceHeaders, error)
+	// ConfirmationsGet invokes Confirmations_get operation.
+	//
+	// Read a Confirmation by its id, the one a create answered.
+	//
+	// GET /confirmations/{id}
+	ConfirmationsGet(ctx context.Context, params ConfirmationsGetParams) (*ConfirmationsGetOKHeaders, error)
+	// ConfirmationsList invokes Confirmations_list operation.
+	//
+	// List the Confirmations, a page at a time. The list has no address filter: an address is looked up
+	// with `POST /destinations/lookup`.
+	//
+	// GET /confirmations
+	ConfirmationsList(ctx context.Context, params ConfirmationsListParams) (*ConfirmationListHeaders, error)
 	// ContactConsentsGet invokes ContactConsents_get operation.
 	//
 	// Read a contact's consent on every Channel it has a Destination on: its email address, its phone, and
@@ -381,7 +370,25 @@ type Invoker interface {
 	// one that already stands.
 	//
 	// GET /contacts/{contactId}/consent
-	ContactConsentsGet(ctx context.Context, params ContactConsentsGetParams) (*ContactConsent, error)
+	ContactConsentsGet(ctx context.Context, params ContactConsentsGetParams) (*ContactConsentHeaders, error)
+	// ContactErasuresCreate invokes ContactErasures_create operation.
+	//
+	// Erase a contact by `id`, by `email` (also anonymizes delivery records to an address that never had a
+	// contact) or by `visitorId` (an anonymous visitor and its events), exactly one of the three, named in
+	// the body (GDPR Art. 17; ADR 0222). The same rules as deleting by id apply. Requires the
+	// contacts:erase scope.
+	//
+	// POST /contacts/erasures
+	ContactErasuresCreate(ctx context.Context, request *ContactErasureInput, params ContactErasuresCreateParams) (*ContactErasuresCreateNoContent, error)
+	// ContactExportsCreate invokes ContactExports_create operation.
+	//
+	// Export everything held about one contact as a streamed JSON download: the contact, its custom
+	// fields, tags, visitors, all events, its opt-outs (unsubscribes, suppressions, confirmations) and
+	// delivery metadata. Rendered message bodies are not included. The body names the contact by exactly
+	// one of `id` or `email`: no address is ever put in a URL (ADR 0222).
+	//
+	// POST /contacts/exports
+	ContactExportsCreate(ctx context.Context, request *ContactExportInput, params ContactExportsCreateParams) (ContactExportsCreateRes, error)
 	// ContactsBatchUpsert invokes ContactsBatch_upsert operation.
 	//
 	// Upsert up to 1000 contacts by alias keys; a failing item does not affect the others. An item that
@@ -390,69 +397,70 @@ type Invoker interface {
 	// accepted.
 	//
 	// POST /contacts/batch
-	ContactsBatchUpsert(ctx context.Context, request *UpsertContactsInput) (*UpsertContactsResult, error)
+	ContactsBatchUpsert(ctx context.Context, request *UpsertContactsInput, params ContactsBatchUpsertParams) (*UpsertContactsResultHeaders, error)
 	// ContactsCreate invokes Contacts_create operation.
 	//
 	// Create a resource.
 	//
 	// POST /contacts
-	ContactsCreate(ctx context.Context, request *CreateContactInput) (*ContactResource, error)
+	ContactsCreate(ctx context.Context, request *CreateContactInput, params ContactsCreateParams) (*ContactResourceHeaders, error)
 	// ContactsDelete invokes Contacts_delete operation.
 	//
 	// Erase a contact (GDPR Art. 17): its personal data is removed, delivery records are anonymized and
 	// its opt-outs survive. Requires the contacts:erase scope.
 	//
 	// DELETE /contacts/{id}
-	ContactsDelete(ctx context.Context, params ContactsDeleteParams) error
-	// ContactsEraseBy invokes Contacts_eraseBy operation.
-	//
-	// Erase by an identifier other than the contact id (GDPR Art. 17): by `email` (also anonymizes
-	// delivery records to an address that never had a contact) or by `visitorId` (an anonymous visitor and
-	// its events). Exactly one of the two. The same rules as deleting by id apply. Requires the
-	// contacts:erase scope.
-	//
-	// DELETE /contacts/erase
-	ContactsEraseBy(ctx context.Context, params ContactsEraseByParams) error
-	// ContactsExport invokes Contacts_export operation.
-	//
-	// Export everything held about one contact as a streamed JSON download: the contact, its custom
-	// fields, tags, visitors, all events, its opt-outs (unsubscribes, suppressions, confirmations) and
-	// delivery metadata. Rendered message bodies are not included. Identify the contact by exactly one of
-	// `id` or `email`.
-	//
-	// POST /contacts/export
-	ContactsExport(ctx context.Context, params ContactsExportParams) (ContactsExportRes, error)
+	ContactsDelete(ctx context.Context, params ContactsDeleteParams) (*ContactsDeleteNoContent, error)
 	// ContactsGet invokes Contacts_get operation.
 	//
-	// Get a resource by ID.
+	// Get a resource by ID. The answer's `ETag` is its Revision.
 	//
 	// GET /contacts/{id}
-	ContactsGet(ctx context.Context, params ContactsGetParams) (*ContactResource, error)
+	ContactsGet(ctx context.Context, params ContactsGetParams) (*ContactsGetOKHeaders, error)
 	// ContactsList invokes Contacts_list operation.
 	//
-	// List resources with pagination.
+	// List resources, newest first, a page at a time (ADR 0222).
 	//
 	// GET /contacts
-	ContactsList(ctx context.Context, params ContactsListParams) (*ContactsListOK, error)
+	ContactsList(ctx context.Context, params ContactsListParams) (*ContactListHeaders, error)
 	// ContactsUpdate invokes Contacts_update operation.
 	//
-	// Update a resource.
+	// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
+	// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 	//
-	// PUT /contacts/{id}
-	ContactsUpdate(ctx context.Context, request *UpdateContactInput, params ContactsUpdateParams) (*ContactResource, error)
+	// PATCH /contacts/{id}
+	ContactsUpdate(ctx context.Context, request *UpdateContactInput, params ContactsUpdateParams) (*ContactsGetOKHeaders, error)
+	// CustomFieldsGet invokes CustomFields_get operation.
+	//
+	// Get a custom field by ID. The answer's `ETag` is its Revision.
+	//
+	// GET /custom-fields/{id}
+	CustomFieldsGet(ctx context.Context, params CustomFieldsGetParams) (*CustomFieldResourceHeaders, error)
 	// CustomFieldsList invokes CustomFields_list operation.
 	//
-	// List the workspace's custom field definitions.
+	// List the workspace's custom field definitions, newest first, a page at a time.
 	//
 	// GET /custom-fields
-	CustomFieldsList(ctx context.Context) (*CustomFieldsListOK, error)
+	CustomFieldsList(ctx context.Context, params CustomFieldsListParams) (*CustomFieldListHeaders, error)
 	// CustomFieldsUpdate invokes CustomFields_update operation.
 	//
-	// Rename a custom field or change its type. Refused with 409 while a segment, a rule or a scheduled
-	// broadcast tests the field with an operator the new type does not take (`usedBy` names them).
+	// Rename a custom field or change its type, by JSON Merge Patch (RFC 7396): a field the body leaves
+	// out keeps its value and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new
+	// Revision. Refused with 409 while a segment, a rule or a scheduled broadcast tests the field with an
+	// operator the new type does not take (`usedBy` names them).
 	//
-	// PUT /custom-fields/{id}
-	CustomFieldsUpdate(ctx context.Context, request *UpdateCustomFieldInput, params CustomFieldsUpdateParams) (*CustomFieldResource, error)
+	// PATCH /custom-fields/{id}
+	CustomFieldsUpdate(ctx context.Context, request *UpdateCustomFieldInput, params CustomFieldsUpdateParams) (*CustomFieldResourceHeaders, error)
+	// DestinationsLookup invokes Destinations_lookup operation.
+	//
+	// Look up the state of a Destination by its address, which travels in the body so that no personal
+	// data is in a URL: its Suppression, its Confirmation, its Unsubscribes and its Engagement tracking
+	// consent in one answer. It works for an address no Contact holds, such as one suppressed before the
+	// person signed up, and it answers the rows the send path reads. It only reads and takes no
+	// `Idempotency-Key`.
+	//
+	// POST /destinations/lookup
+	DestinationsLookup(ctx context.Context, request *LookupDestinationInput) (*DestinationStateHeaders, error)
 	// EmailLintLint invokes EmailLint_lint operation.
 	//
 	// Lint a message before a person sees it: the same lint that runs when a message is saved and when a
@@ -463,7 +471,7 @@ type Invoker interface {
 	// result.
 	//
 	// POST /emails/lint
-	EmailLintLint(ctx context.Context, request *LintEmailInput) (*LintEmailResult, error)
+	EmailLintLint(ctx context.Context, request *LintEmailInput) (*LintEmailResultHeaders, error)
 	// EmailSchemaGet invokes EmailSchema_get operation.
 	//
 	// Read the JSON Schema of an email's document and of its style, with the rules they leave to words and
@@ -472,19 +480,21 @@ type Invoker interface {
 	// Template, Broadcast or Automation email step.
 	//
 	// GET /emails/schema
-	EmailSchemaGet(ctx context.Context) (*EmailSchemaResult, error)
+	EmailSchemaGet(ctx context.Context) (*EmailSchemaResultHeaders, error)
 	// EmailsSend invokes Emails_send operation.
 	//
-	// Send a transactional email. The referenced Template's current content is rendered with the supplied
-	// variables at send time. Respects the workspace Suppression list (a suppressed destination returns
-	// status `suppressed`) but not marketing Unsubscribe — transactional mail carries no sending source.
+	// Send a transactional email and answer `202` with the Message it queued, which `GET /messages/{id}`
+	// reads again as its delivery moves. The referenced Template's current content is rendered with the
+	// supplied variables at send time. Respects the workspace Suppression list (a suppressed destination
+	// answers a Message with status `skipped` and `skippedReason` `suppressed`) but not marketing
+	// Unsubscribe — transactional mail carries no sending source.
 	//
-	// Supply an `Idempotency-Key` to make retries safe: a repeated key replays the original result without
+	// Supply an `Idempotency-Key` to make retries safe: a repeated key replays the original answer without
 	// sending a second email, a key whose first request is still in flight returns 409, and a key repeated
-	// with a different request (another template, destination, variables or tracking) returns 422.
+	// with a different body returns 400.
 	//
 	// POST /emails
-	EmailsSend(ctx context.Context, request *SendTransactionalEmailInput, params EmailsSendParams) (*SendTransactionalEmailResponse, error)
+	EmailsSend(ctx context.Context, request *SendTransactionalEmailInput, params EmailsSendParams) (*MessageResourceHeaders, error)
 	// EngagementTrackingCreate invokes EngagementTracking_create operation.
 	//
 	// Record whether a destination agreed to have its opens and clicks tracked, as an `imported` consent
@@ -495,37 +505,47 @@ type Invoker interface {
 	// nothing and is answered as `superseded`; of two of the same moment the refusal wins.
 	//
 	// POST /engagement-tracking-consents
-	EngagementTrackingCreate(ctx context.Context, request *RecordEngagementTrackingInput) (*EngagementTrackingObservationResult, error)
+	EngagementTrackingCreate(ctx context.Context, request *RecordEngagementTrackingInput, params EngagementTrackingCreateParams) (*RecordedEngagementTrackingConsentHeaders, error)
+	// EngagementTrackingGet invokes EngagementTracking_get operation.
+	//
+	// Read an Engagement tracking consent by its id, the one a create answered.
+	//
+	// GET /engagement-tracking-consents/{id}
+	EngagementTrackingGet(ctx context.Context, params EngagementTrackingGetParams) (*EngagementTrackingConsentResourceHeaders, error)
+	// EngagementTrackingList invokes EngagementTracking_list operation.
+	//
+	// List the Engagement tracking consents that are recorded, a page at a time. The list has no address
+	// filter: an address is looked up with `POST /destinations/lookup`.
+	//
+	// GET /engagement-tracking-consents
+	EngagementTrackingList(ctx context.Context, params EngagementTrackingListParams) (*EngagementTrackingConsentListHeaders, error)
 	// EnrollmentsGet invokes Enrollments_get operation.
 	//
 	// Get one Enrollment of an Automation. Needs the enrollments:read scope.
 	//
 	// GET /automations/{automationId}/enrollments/{enrollmentId}
-	EnrollmentsGet(ctx context.Context, params EnrollmentsGetParams) (*EnrollmentResource, error)
+	EnrollmentsGet(ctx context.Context, params EnrollmentsGetParams) (*EnrollmentResourceHeaders, error)
 	// EnrollmentsList invokes Enrollments_list operation.
 	//
 	// List an Automation's Enrollments, newest first. Needs the enrollments:read scope.
 	//
 	// GET /automations/{automationId}/enrollments
-	EnrollmentsList(ctx context.Context, params EnrollmentsListParams) (*EnrollmentsListOK, error)
+	EnrollmentsList(ctx context.Context, params EnrollmentsListParams) (*EnrollmentListHeaders, error)
 	// EventActionsList invokes EventActions_list operation.
 	//
 	// List unique event actions.
 	//
 	// GET /events/actions
-	EventActionsList(ctx context.Context, params EventActionsListParams) (*EventActionsListOK, error)
-	// EventsBatchSubmit invokes EventsBatch_submit operation.
-	//
-	// Record up to 1000 events; a failing item does not affect the others.
-	//
-	// POST /events/batch
-	EventsBatchSubmit(ctx context.Context, request *RecordEventsBatchInput) (*RecordEventsBatchResult, error)
+	EventActionsList(ctx context.Context, params EventActionsListParams) (*EventActionListHeaders, error)
 	// EventsCreate invokes Events_create operation.
 	//
-	// Record events in batch.
+	// Record one Event or many, at most 1000. The answer is `200` with a result per Event, in request
+	// order: a failing Event does not affect the others, and each failed one carries its error shaped like
+	// a problem. A request that is refused as a whole (a body that is not valid, more than 1000 Events) is
+	// a `400` problem. With `backfill: true` the Events are history.
 	//
 	// POST /events
-	EventsCreate(ctx context.Context, request *RecordEventsInput) error
+	EventsCreate(ctx context.Context, request *RecordEventsInput, params EventsCreateParams) (*RecordEventsResultHeaders, error)
 	// ExportAudit invokes Export_audit operation.
 	//
 	// Read the Workspace's Audit entries, oldest first (Enterprise; needs the `export:read` scope and the
@@ -568,7 +588,7 @@ type Invoker interface {
 	// Create an integration.
 	//
 	// POST /integrations
-	IntegrationsCreate(ctx context.Context, request *CreateIntegrationInput) (*IntegrationResource, error)
+	IntegrationsCreate(ctx context.Context, request *CreateIntegrationInput, params IntegrationsCreateParams) (*IntegrationResourceHeaders, error)
 	// IntegrationsDelete invokes Integrations_delete operation.
 	//
 	// Delete an integration for good: it leaves the list, gives up the default and is never restored; what
@@ -577,97 +597,104 @@ type Invoker interface {
 	// webhook is removed, best effort.
 	//
 	// DELETE /integrations/{id}
-	IntegrationsDelete(ctx context.Context, params IntegrationsDeleteParams) error
+	IntegrationsDelete(ctx context.Context, params IntegrationsDeleteParams) (*IntegrationsDeleteNoContent, error)
 	// IntegrationsGet invokes Integrations_get operation.
 	//
 	// Get an integration by ID, deleted or not.
 	//
 	// GET /integrations/{id}
-	IntegrationsGet(ctx context.Context, params IntegrationsGetParams) (*IntegrationResource, error)
+	IntegrationsGet(ctx context.Context, params IntegrationsGetParams) (*IntegrationsGetOKHeaders, error)
 	// IntegrationsList invokes Integrations_list operation.
 	//
 	// List integrations with pagination.
 	//
 	// GET /integrations
-	IntegrationsList(ctx context.Context, params IntegrationsListParams) (*IntegrationsListOK, error)
+	IntegrationsList(ctx context.Context, params IntegrationsListParams) (*IntegrationListHeaders, error)
 	// IntegrationsRegenerateKey invokes Integrations_regenerateKey operation.
 	//
 	// Replace the Integration's hook key: the old hook URL stops working at once and the new one must be
 	// pasted into the provider; an enabled Telegram integration's webhook follows it (Telegram's refusal
-	// is a 422); a deleted integration answers 404. Needs a person: hidden from MCP.
+	// is a 400); a deleted integration answers 404. Needs a person: hidden from MCP.
 	//
 	// POST /integrations/{id}/regenerate-key
-	IntegrationsRegenerateKey(ctx context.Context, params IntegrationsRegenerateKeyParams) (*IntegrationResource, error)
+	IntegrationsRegenerateKey(ctx context.Context, params IntegrationsRegenerateKeyParams) (*IntegrationsGetOKHeaders, error)
 	// IntegrationsUpdate invokes Integrations_update operation.
 	//
 	// Update an integration; a deleted one is read-only and answers 404.
 	//
-	// PUT /integrations/{id}
-	IntegrationsUpdate(ctx context.Context, request *UpdateIntegrationInput, params IntegrationsUpdateParams) (*IntegrationResource, error)
+	// PATCH /integrations/{id}
+	IntegrationsUpdate(ctx context.Context, request *UpdateIntegrationInput, params IntegrationsUpdateParams) (*IntegrationsGetOKHeaders, error)
+	// MessagesGet invokes Messages_get operation.
+	//
+	// Read one Message with its current status. A Message of another Workspace answers 404.
+	//
+	// GET /messages/{id}
+	MessagesGet(ctx context.Context, params MessagesGetParams) (*MessageResourceHeaders, error)
 	// PresetsList invokes Presets_list operation.
 	//
 	// List the Presets the Instance offers, with the params schema of each.
 	//
 	// GET /presets
-	PresetsList(ctx context.Context) (*PresetsListOK, error)
+	PresetsList(ctx context.Context) (*PresetListHeaders, error)
 	// RuleFiringsList invokes RuleFirings_list operation.
 	//
 	// List a Rule's Firings, newest first. Needs the automations:read scope.
 	//
 	// GET /rules/{ruleId}/firings
-	RuleFiringsList(ctx context.Context, params RuleFiringsListParams) (*RuleFiringsListOK, error)
+	RuleFiringsList(ctx context.Context, params RuleFiringsListParams) (*RuleFiringListHeaders, error)
 	// RulesCreate invokes Rules_create operation.
 	//
 	// Create a resource.
 	//
 	// POST /rules
-	RulesCreate(ctx context.Context, request *CreateRuleInput) (*RuleResource, error)
+	RulesCreate(ctx context.Context, request *CreateRuleInput, params RulesCreateParams) (*RuleResourceHeaders, error)
 	// RulesDeactivate invokes Rules_deactivate operation.
 	//
 	// Deactivate a Rule: it stops firing. Needs the automations:write scope.
 	//
 	// POST /rules/{id}/deactivate
-	RulesDeactivate(ctx context.Context, params RulesDeactivateParams) (*RuleResource, error)
+	RulesDeactivate(ctx context.Context, params RulesDeactivateParams) (*RulesGetOKHeaders, error)
 	// RulesDelete invokes Rules_delete operation.
 	//
 	// Delete a resource.
 	//
 	// DELETE /rules/{id}
-	RulesDelete(ctx context.Context, params RulesDeleteParams) error
+	RulesDelete(ctx context.Context, params RulesDeleteParams) (*RulesDeleteNoContent, error)
 	// RulesDryRun invokes Rules_dryRun operation.
 	//
 	// Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs
 	// nothing. Needs the automations:read scope.
 	//
 	// POST /rules/{id}/dry-run
-	RulesDryRun(ctx context.Context, request *DryRunRuleInput, params RulesDryRunParams) (*RuleDryRunResource, error)
+	RulesDryRun(ctx context.Context, request *DryRunRuleInput, params RulesDryRunParams) (*RuleDryRunResourceHeaders, error)
 	// RulesGet invokes Rules_get operation.
 	//
-	// Get a resource by ID.
+	// Get a resource by ID. The answer's `ETag` is its Revision.
 	//
 	// GET /rules/{id}
-	RulesGet(ctx context.Context, params RulesGetParams) (*RuleResource, error)
+	RulesGet(ctx context.Context, params RulesGetParams) (*RulesGetOKHeaders, error)
 	// RulesList invokes Rules_list operation.
 	//
-	// List resources with pagination.
+	// List resources, newest first, a page at a time (ADR 0222).
 	//
 	// GET /rules
-	RulesList(ctx context.Context, params RulesListParams) (*RulesListOK, error)
+	RulesList(ctx context.Context, params RulesListParams) (*RuleListHeaders, error)
 	// RulesPublish invokes Rules_publish operation.
 	//
-	// Publish a Rule: its draft becomes live, or with no draft its live version is resumed, and an
-	// inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 409 with
-	// neither draft nor live version. Needs the automations:publish scope.
+	// Publish a Rule, conditional on `If-Match` (`428` without it, `412` when the Rule has moved): its
+	// draft becomes live, or with no draft its live version is resumed, and an inactive Rule becomes
+	// active and reacts to Events recorded from now on, never to past ones. 409 with neither draft nor
+	// live version. Needs the automations:publish scope.
 	//
 	// POST /rules/{id}/publish
-	RulesPublish(ctx context.Context, request *RevisionInput, params RulesPublishParams) (*RuleResource, error)
+	RulesPublish(ctx context.Context, params RulesPublishParams) (*RulesGetOKHeaders, error)
 	// RulesRevert invokes Rules_revert operation.
 	//
-	// Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live.
-	// Needs the automations:write scope.
+	// Drop the draft, conditional on `If-Match`: the live version is again the latest. 409 when there is
+	// no draft or nothing is live. Needs the automations:write scope.
 	//
 	// POST /rules/{id}/revert
-	RulesRevert(ctx context.Context, request *RevisionInput, params RulesRevertParams) (*RuleResource, error)
+	RulesRevert(ctx context.Context, params RulesRevertParams) (*RulesGetOKHeaders, error)
 	// RulesReview invokes Rules_review operation.
 	//
 	// Read what publishing the Rule would approve (ADR 0132): every author of a change to its draft since
@@ -676,38 +703,39 @@ type Invoker interface {
 	// mcp:send. Needs the automations:read scope.
 	//
 	// GET /rules/{id}/review
-	RulesReview(ctx context.Context, params RulesReviewParams) (*RuleDraftReview, error)
+	RulesReview(ctx context.Context, params RulesReviewParams) (*RuleDraftReviewHeaders, error)
 	// RulesUpdate invokes Rules_update operation.
 	//
-	// Update a resource.
+	// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
+	// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 	//
-	// PUT /rules/{id}
-	RulesUpdate(ctx context.Context, request *UpdateRuleInput, params RulesUpdateParams) (*RuleResource, error)
+	// PATCH /rules/{id}
+	RulesUpdate(ctx context.Context, request *UpdateRuleInput, params RulesUpdateParams) (*RulesGetOKHeaders, error)
 	// SegmentsArchive invokes Segments_archive operation.
 	//
 	// Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
 	// with 409 while live work uses it.
 	//
 	// POST /segments/{id}/archive
-	SegmentsArchive(ctx context.Context, params SegmentsArchiveParams) (*SegmentResource, error)
+	SegmentsArchive(ctx context.Context, params SegmentsArchiveParams) (*SegmentsGetOKHeaders, error)
 	// SegmentsCreate invokes Segments_create operation.
 	//
 	// Create a resource.
 	//
 	// POST /segments
-	SegmentsCreate(ctx context.Context, request *CreateSegmentInput) (*SegmentResource, error)
+	SegmentsCreate(ctx context.Context, request *CreateSegmentInput, params SegmentsCreateParams) (*SegmentResourceHeaders, error)
 	// SegmentsGet invokes Segments_get operation.
 	//
-	// Get a resource by ID.
+	// Get a resource by ID. The answer's `ETag` is its Revision.
 	//
 	// GET /segments/{id}
-	SegmentsGet(ctx context.Context, params SegmentsGetParams) (*SegmentResource, error)
+	SegmentsGet(ctx context.Context, params SegmentsGetParams) (*SegmentsGetOKHeaders, error)
 	// SegmentsList invokes Segments_list operation.
 	//
-	// List resources with pagination.
+	// List resources, newest first, a page at a time (ADR 0222).
 	//
 	// GET /segments
-	SegmentsList(ctx context.Context, params SegmentsListParams) (*SegmentsListOK, error)
+	SegmentsList(ctx context.Context, params SegmentsListParams) (*SegmentListHeaders, error)
 	// SegmentsPreview invokes Segments_preview operation.
 	//
 	// Count the contacts matching an unsaved Condition, or all contacts without one. With a `channel` it
@@ -715,31 +743,32 @@ type Invoker interface {
 	// handed over for scheduling (ADR 0149).
 	//
 	// POST /segments/preview
-	SegmentsPreview(ctx context.Context, request *PreviewSegmentInput) (*PreviewSegmentResult, error)
+	SegmentsPreview(ctx context.Context, request *PreviewSegmentInput) (*PreviewSegmentResultHeaders, error)
 	// SegmentsUnarchive invokes Segments_unarchive operation.
 	//
 	// Restore an archived resource.
 	//
 	// POST /segments/{id}/unarchive
-	SegmentsUnarchive(ctx context.Context, params SegmentsUnarchiveParams) (*SegmentResource, error)
+	SegmentsUnarchive(ctx context.Context, params SegmentsUnarchiveParams) (*SegmentsGetOKHeaders, error)
 	// SegmentsUpdate invokes Segments_update operation.
 	//
-	// Update a resource.
+	// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
+	// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 	//
-	// PUT /segments/{id}
-	SegmentsUpdate(ctx context.Context, request *UpdateSegmentInput, params SegmentsUpdateParams) (*SegmentResource, error)
+	// PATCH /segments/{id}
+	SegmentsUpdate(ctx context.Context, request *UpdateSegmentInput, params SegmentsUpdateParams) (*SegmentsGetOKHeaders, error)
 	// SendingDomainRatesList invokes SendingDomainRates_list operation.
 	//
 	// Complaint and bounce rates per sending domain over a trailing window.
 	//
 	// GET /sending-domains/rates
-	SendingDomainRatesList(ctx context.Context, params SendingDomainRatesListParams) (*SendingDomainRatesListOK, error)
+	SendingDomainRatesList(ctx context.Context, params SendingDomainRatesListParams) (*SendingDomainRatesListHeaders, error)
 	// SendingDomainsCreate invokes SendingDomains_create operation.
 	//
 	// Create a resource.
 	//
 	// POST /sending-domains
-	SendingDomainsCreate(ctx context.Context, request *CreateSendingDomainInput) (*SendingDomainResource, error)
+	SendingDomainsCreate(ctx context.Context, request *CreateSendingDomainInput, params SendingDomainsCreateParams) (*SendingDomainResourceHeaders, error)
 	// SendingDomainsDelete invokes SendingDomains_delete operation.
 	//
 	// Delete a Sending domain for good: it leaves the list and is never restored; what it sent keeps its
@@ -747,25 +776,27 @@ type Invoker interface {
 	// sends from it.
 	//
 	// DELETE /sending-domains/{id}
-	SendingDomainsDelete(ctx context.Context, params SendingDomainsDeleteParams) error
+	SendingDomainsDelete(ctx context.Context, params SendingDomainsDeleteParams) (*SendingDomainsDeleteNoContent, error)
 	// SendingDomainsGet invokes SendingDomains_get operation.
 	//
 	// Get a resource by ID.
 	//
 	// GET /sending-domains/{id}
-	SendingDomainsGet(ctx context.Context, params SendingDomainsGetParams) (*SendingDomainResource, error)
+	SendingDomainsGet(ctx context.Context, params SendingDomainsGetParams) (*SendingDomainsGetOKHeaders, error)
 	// SendingDomainsList invokes SendingDomains_list operation.
 	//
 	// List resources with pagination.
 	//
 	// GET /sending-domains
-	SendingDomainsList(ctx context.Context, params SendingDomainsListParams) (*SendingDomainsListOK, error)
+	SendingDomainsList(ctx context.Context, params SendingDomainsListParams) (*SendingDomainListHeaders, error)
 	// SendingDomainsUpdate invokes SendingDomains_update operation.
 	//
-	// Update a Sending domain; a deleted one is read-only and answers 404.
+	// Update a Sending domain by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value
+	// and `null` clears it. A deleted one is read-only and answers 404. A Sending domain has no Revision,
+	// so the update names none and the answer carries no `ETag`.
 	//
-	// PUT /sending-domains/{id}
-	SendingDomainsUpdate(ctx context.Context, request *UpdateSendingDomainInput, params SendingDomainsUpdateParams) (*SendingDomainResource, error)
+	// PATCH /sending-domains/{id}
+	SendingDomainsUpdate(ctx context.Context, request *UpdateSendingDomainInput, params SendingDomainsUpdateParams) (*SendingDomainsGetOKHeaders, error)
 	// SendingDomainsVerify invokes SendingDomains_verify operation.
 	//
 	// Run a live DNS check now and answer once it is done: the domain as the check left it (`verified`,
@@ -773,14 +804,14 @@ type Invoker interface {
 	// again (404).
 	//
 	// POST /sending-domains/{id}/verify
-	SendingDomainsVerify(ctx context.Context, params SendingDomainsVerifyParams) (*SendingDomainResource, error)
+	SendingDomainsVerify(ctx context.Context, params SendingDomainsVerifyParams) (*SendingDomainsGetOKHeaders, error)
 	// SkippedEntriesList invokes SkippedEntries_list operation.
 	//
 	// List an automation's skipped entries, newest first: the entries its entry checks refused, each with
 	// its reason. Needs the automations:read scope.
 	//
 	// GET /automations/{automationId}/skipped-entries
-	SkippedEntriesList(ctx context.Context, params SkippedEntriesListParams) (*SkippedEntriesListOK, error)
+	SkippedEntriesList(ctx context.Context, params SkippedEntriesListParams) (*SkippedEntryListHeaders, error)
 	// SuppressionsCreate invokes Suppressions_create operation.
 	//
 	// Suppress a destination so no surface sends to it (a manual Suppression). Idempotent: an
@@ -788,82 +819,113 @@ type Invoker interface {
 	// available through the API.
 	//
 	// POST /suppressions
-	SuppressionsCreate(ctx context.Context, request *CreateSuppressionInput) (*SuppressionResource, error)
+	SuppressionsCreate(ctx context.Context, request *CreateSuppressionInput, params SuppressionsCreateParams) (*SuppressionResourceHeaders, error)
+	// SuppressionsGet invokes Suppressions_get operation.
+	//
+	// Read a Suppression that stands by its id, the one a create answered.
+	//
+	// GET /suppressions/{id}
+	SuppressionsGet(ctx context.Context, params SuppressionsGetParams) (*SuppressionsGetOKHeaders, error)
+	// SuppressionsList invokes Suppressions_list operation.
+	//
+	// List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no
+	// address filter: an address is looked up with `POST /destinations/lookup`.
+	//
+	// GET /suppressions
+	SuppressionsList(ctx context.Context, params SuppressionsListParams) (*SuppressionListHeaders, error)
 	// TagsApply invokes Tags_apply operation.
 	//
 	// Apply a tag to a contact, creating the tag on first use. Idempotent.
 	//
 	// POST /contacts/{contactId}/tags
-	TagsApply(ctx context.Context, request *ApplyTagInput, params TagsApplyParams) (*TagResource, error)
+	TagsApply(ctx context.Context, request *ApplyTagInput, params TagsApplyParams) (*TagResourceHeaders, error)
 	// TagsDelete invokes Tags_delete operation.
 	//
 	// Delete a tag from the catalogue, unless a segment rule or an automation step names it. The 409 names
 	// the users.
 	//
 	// DELETE /tags/{id}
-	TagsDelete(ctx context.Context, params TagsDeleteParams) error
+	TagsDelete(ctx context.Context, params TagsDeleteParams) (*TagsDeleteNoContent, error)
 	// TagsList invokes Tags_list operation.
 	//
 	// List the workspace's tags.
 	//
 	// GET /tags
-	TagsList(ctx context.Context, params TagsListParams) (*TagsListOK, error)
+	TagsList(ctx context.Context, params TagsListParams) (*TagListHeaders, error)
 	// TagsListForContact invokes Tags_listForContact operation.
 	//
 	// List the tags a contact has.
 	//
 	// GET /contacts/{contactId}/tags
-	TagsListForContact(ctx context.Context, params TagsListForContactParams) (*TagsListForContactOK, error)
+	TagsListForContact(ctx context.Context, params TagsListForContactParams) (*TagListHeaders, error)
 	// TagsRemove invokes Tags_remove operation.
 	//
-	// Remove a tag from a contact. Idempotent; the tag stays in the catalogue.
+	// Remove a tag from a contact by the tag's id. Idempotent for a tag the contact does not have; the tag
+	// stays in the catalogue. A tag the Workspace does not hold is 404.
 	//
-	// DELETE /contacts/{contactId}/tags/{name}
-	TagsRemove(ctx context.Context, params TagsRemoveParams) error
+	// DELETE /contacts/{contactId}/tags/{tagId}
+	TagsRemove(ctx context.Context, params TagsRemoveParams) (*TagsRemoveNoContent, error)
 	// TelegramStartLinksIssue invokes TelegramStartLinks_issue operation.
 	//
 	// Issue a start link for a contact: `https://t.me/<bot>?start=<token>`. The chat that starts with it
 	// binds to the contact, once. Each call issues a new link.
 	//
 	// POST /contacts/{contactId}/telegram-start-links
-	TelegramStartLinksIssue(ctx context.Context, request *IssueTelegramStartLinkInput, params TelegramStartLinksIssueParams) (*TelegramStartLinkResource, error)
+	TelegramStartLinksIssue(ctx context.Context, request *IssueTelegramStartLinkInput, params TelegramStartLinksIssueParams) (*TelegramStartLinkResourceHeaders, error)
 	// TemplatesCreate invokes Templates_create operation.
 	//
 	// Create a resource.
 	//
 	// POST /templates
-	TemplatesCreate(ctx context.Context, request *CreateTemplateInput) (*TemplateResource, error)
+	TemplatesCreate(ctx context.Context, request *CreateTemplateInput, params TemplatesCreateParams) (*TemplateResourceHeaders, error)
 	// TemplatesDelete invokes Templates_delete operation.
 	//
 	// Delete a resource.
 	//
 	// DELETE /templates/{id}
-	TemplatesDelete(ctx context.Context, params TemplatesDeleteParams) error
+	TemplatesDelete(ctx context.Context, params TemplatesDeleteParams) (*TemplatesDeleteNoContent, error)
 	// TemplatesGet invokes Templates_get operation.
 	//
-	// Get a resource by ID.
+	// Get a resource by ID. The answer's `ETag` is its Revision.
 	//
 	// GET /templates/{id}
-	TemplatesGet(ctx context.Context, params TemplatesGetParams) (*TemplateResource, error)
+	TemplatesGet(ctx context.Context, params TemplatesGetParams) (*TemplatesGetOKHeaders, error)
 	// TemplatesList invokes Templates_list operation.
 	//
-	// List resources with pagination.
+	// List resources, newest first, a page at a time (ADR 0222).
 	//
 	// GET /templates
-	TemplatesList(ctx context.Context, params TemplatesListParams) (*TemplatesListOK, error)
+	TemplatesList(ctx context.Context, params TemplatesListParams) (*TemplateListHeaders, error)
 	// TemplatesUpdate invokes Templates_update operation.
 	//
-	// Update a resource.
+	// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
+	// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 	//
-	// PUT /templates/{id}
-	TemplatesUpdate(ctx context.Context, request *UpdateTemplateInput, params TemplatesUpdateParams) (*TemplateResource, error)
+	// PATCH /templates/{id}
+	TemplatesUpdate(ctx context.Context, request *UpdateTemplateInput, params TemplatesUpdateParams) (*TemplatesGetOKHeaders, error)
+	// TrackingDomainsCreate invokes TrackingDomains_create operation.
+	//
+	// Create a Tracking domain of the Workspace. With none it becomes the current one. While the current
+	// one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When
+	// the current one does not serve, the new one replaces it at once. A host the Workspace already uses
+	// is returned as it is; a retired one is brought back. An invalid host or one of the Instance's own is
+	// refused; 404 when the Instance offers no Tracking domains.
+	//
+	// POST /tracking-domains
+	TrackingDomainsCreate(ctx context.Context, request *SetTrackingDomainInput, params TrackingDomainsCreateParams) (*TrackingDomainResourceHeaders, error)
+	// TrackingDomainsGet invokes TrackingDomains_get operation.
+	//
+	// Read a Tracking domain of the Workspace, with the records to publish.
+	//
+	// GET /tracking-domains/{id}
+	TrackingDomainsGet(ctx context.Context, params TrackingDomainsGetParams) (*TrackingDomainsGetOKHeaders, error)
 	// TrackingDomainsList invokes TrackingDomains_list operation.
 	//
-	// List the Workspace's Tracking domains: the current one, the replacement, then the retired ones.
-	// Empty while the Instance offers none.
+	// List the Workspace's Tracking domains: the current one, the replacement, then the retired ones,
+	// every one in one response (ADR 0222). Empty while the Instance offers none.
 	//
 	// GET /tracking-domains
-	TrackingDomainsList(ctx context.Context) ([]TrackingDomainResource, error)
+	TrackingDomainsList(ctx context.Context) (*TrackingDomainListHeaders, error)
 	// TrackingDomainsRemove invokes TrackingDomains_remove operation.
 	//
 	// Remove a Tracking domain by its role. The current one stops being used: it is retired when it served
@@ -872,75 +934,79 @@ type Invoker interface {
 	// it stop working.
 	//
 	// DELETE /tracking-domains/{id}
-	TrackingDomainsRemove(ctx context.Context, params TrackingDomainsRemoveParams) error
-	// TrackingDomainsSet invokes TrackingDomains_set operation.
-	//
-	// Set the Workspace's Tracking domain. With none it becomes the current one. While the current one
-	// serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the
-	// current one does not serve, the new one replaces it at once. A host the Workspace already uses is
-	// returned as it is; a retired one is brought back. An invalid host or one of the Instance's own is
-	// 422; 404 when the Instance offers no Tracking domains.
-	//
-	// POST /tracking-domains
-	TrackingDomainsSet(ctx context.Context, request *SetTrackingDomainInput) (*TrackingDomainResource, error)
+	TrackingDomainsRemove(ctx context.Context, params TrackingDomainsRemoveParams) (*TrackingDomainsRemoveNoContent, error)
 	// TrackingDomainsVerify invokes TrackingDomains_verify operation.
 	//
 	// Check the host now and answer once the check is done: the Tracking domain as it left it. A
 	// replacement that reaches `serving` becomes current. Verification is never set by the caller.
 	//
 	// POST /tracking-domains/{id}/verify
-	TrackingDomainsVerify(ctx context.Context, params TrackingDomainsVerifyParams) (*TrackingDomainResource, error)
+	TrackingDomainsVerify(ctx context.Context, params TrackingDomainsVerifyParams) (*TrackingDomainsGetOKHeaders, error)
 	// UnsubscribesCreate invokes Unsubscribes_create operation.
 	//
 	// Record that a destination unsubscribed from a sending source (default `broadcasts`), for an opt-out
 	// that reached you by any route. Idempotent. Resubscribing is not available through the API.
 	//
 	// POST /unsubscribes
-	UnsubscribesCreate(ctx context.Context, request *CreateUnsubscribeInput) (*UnsubscribeResource, error)
+	UnsubscribesCreate(ctx context.Context, request *CreateUnsubscribeInput, params UnsubscribesCreateParams) (*UnsubscribeResourceHeaders, error)
+	// UnsubscribesGet invokes Unsubscribes_get operation.
+	//
+	// Read an Unsubscribe by its id, the one a create answered.
+	//
+	// GET /unsubscribes/{id}
+	UnsubscribesGet(ctx context.Context, params UnsubscribesGetParams) (*UnsubscribesGetOKHeaders, error)
+	// UnsubscribesList invokes Unsubscribes_list operation.
+	//
+	// List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is
+	// looked up with `POST /destinations/lookup`.
+	//
+	// GET /unsubscribes
+	UnsubscribesList(ctx context.Context, params UnsubscribesListParams) (*UnsubscribeListHeaders, error)
 	// WebhooksCreate invokes Webhooks_create operation.
 	//
 	// Create a resource.
 	//
 	// POST /webhooks
-	WebhooksCreate(ctx context.Context, request *CreateWebhookInput) (*WebhookResource, error)
+	WebhooksCreate(ctx context.Context, request *CreateWebhookInput, params WebhooksCreateParams) (*WebhookResourceHeaders, error)
 	// WebhooksDelete invokes Webhooks_delete operation.
 	//
 	// Delete a resource.
 	//
 	// DELETE /webhooks/{id}
-	WebhooksDelete(ctx context.Context, params WebhooksDeleteParams) error
+	WebhooksDelete(ctx context.Context, params WebhooksDeleteParams) (*WebhooksDeleteNoContent, error)
 	// WebhooksGet invokes Webhooks_get operation.
 	//
-	// Get a resource by ID.
+	// Get a resource by ID. The answer's `ETag` is its Revision.
 	//
 	// GET /webhooks/{id}
-	WebhooksGet(ctx context.Context, params WebhooksGetParams) (*WebhookResource, error)
+	WebhooksGet(ctx context.Context, params WebhooksGetParams) (*WebhooksGetOKHeaders, error)
 	// WebhooksList invokes Webhooks_list operation.
 	//
-	// List resources with pagination.
+	// List resources, newest first, a page at a time (ADR 0222).
 	//
 	// GET /webhooks
-	WebhooksList(ctx context.Context, params WebhooksListParams) (*WebhooksListOK, error)
+	WebhooksList(ctx context.Context, params WebhooksListParams) (*WebhookListHeaders, error)
 	// WebhooksRegenerateSecret invokes Webhooks_regenerateSecret operation.
 	//
 	// Replace the endpoint's signing secret; the old one stops verifying at once. The new secret is never
 	// returned here: read it in the app. Needs the webhooks:regenerate scope.
 	//
 	// POST /webhooks/{id}/regenerate-secret
-	WebhooksRegenerateSecret(ctx context.Context, params WebhooksRegenerateSecretParams) (*WebhookResource, error)
+	WebhooksRegenerateSecret(ctx context.Context, params WebhooksRegenerateSecretParams) (*WebhooksGetOKHeaders, error)
 	// WebhooksTest invokes Webhooks_test operation.
 	//
 	// Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer.
 	// Does not change the endpoint's failure state. Needs the webhooks:test scope.
 	//
 	// POST /webhooks/{id}/test
-	WebhooksTest(ctx context.Context, request *TestWebhookInput, params WebhooksTestParams) (*WebhookTestResult, error)
+	WebhooksTest(ctx context.Context, request *TestWebhookInput, params WebhooksTestParams) (*WebhookTestResultHeaders, error)
 	// WebhooksUpdate invokes Webhooks_update operation.
 	//
-	// Update a resource.
+	// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
+	// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 	//
-	// PUT /webhooks/{id}
-	WebhooksUpdate(ctx context.Context, request *UpdateWebhookInput, params WebhooksUpdateParams) (*WebhookResource, error)
+	// PATCH /webhooks/{id}
+	WebhooksUpdate(ctx context.Context, request *UpdateWebhookInput, params WebhooksUpdateParams) (*WebhooksGetOKHeaders, error)
 	// WorkspaceControlGroupReport invokes Workspace_controlGroupReport operation.
 	//
 	// Read the Control group report (ADR 0163): per period, the Contacts held back from every marketing
@@ -951,7 +1017,7 @@ type Invoker interface {
 	// changes its share, in the console.
 	//
 	// GET /workspace/control-group-report
-	WorkspaceControlGroupReport(ctx context.Context) (*ControlGroupReport, error)
+	WorkspaceControlGroupReport(ctx context.Context) (*ControlGroupReportHeaders, error)
 	// WorkspaceGet invokes Workspace_get operation.
 	//
 	// Read the Workspace the token acts in: its name, postal address, confirmed opt-in, Engagement
@@ -967,7 +1033,7 @@ type Invoker interface {
 	// Engagement tracking default or the sending rules.
 	//
 	// GET /workspace
-	WorkspaceGet(ctx context.Context) (*WorkspaceResource, error)
+	WorkspaceGet(ctx context.Context) (*WorkspaceResourceHeaders, error)
 }
 
 // Client implements OAS client.
@@ -1016,12 +1082,12 @@ func (c *Client) requestURL(ctx context.Context) *url.URL {
 // Read what needs attention in the Workspace, most urgent first.
 //
 // GET /attention
-func (c *Client) AttentionGet(ctx context.Context) (*AttentionList, error) {
+func (c *Client) AttentionGet(ctx context.Context) (*AttentionListHeaders, error) {
 	res, err := c.sendAttentionGet(ctx)
 	return res, err
 }
 
-func (c *Client) sendAttentionGet(ctx context.Context) (res *AttentionList, err error) {
+func (c *Client) sendAttentionGet(ctx context.Context) (res *AttentionListHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Attention_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -1129,12 +1195,12 @@ func (c *Client) sendAttentionGet(ctx context.Context) (res *AttentionList, err 
 // List the Workspace's Audit log, newest first (Enterprise; needs the `audit:read` scope).
 //
 // GET /audit-entries
-func (c *Client) AuditEntriesList(ctx context.Context, params AuditEntriesListParams) (*AuditEntryList, error) {
+func (c *Client) AuditEntriesList(ctx context.Context, params AuditEntriesListParams) (*AuditEntryListHeaders, error) {
 	res, err := c.sendAuditEntriesList(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendAuditEntriesList(ctx context.Context, params AuditEntriesListParams) (res *AuditEntryList, err error) {
+func (c *Client) sendAuditEntriesList(ctx context.Context, params AuditEntriesListParams) (res *AuditEntryListHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("AuditEntries_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -1436,13 +1502,15 @@ func (c *Client) sendAuditEntriesList(ctx context.Context, params AuditEntriesLi
 
 // AuthMeGet invokes Auth_meGet operation.
 //
+// Read the API token the call is made with: its name, scopes and when it was last used.
+//
 // GET /auth/me
-func (c *Client) AuthMeGet(ctx context.Context) (*ApiTokenInfo, error) {
+func (c *Client) AuthMeGet(ctx context.Context) (*ApiTokenInfoHeaders, error) {
 	res, err := c.sendAuthMeGet(ctx)
 	return res, err
 }
 
-func (c *Client) sendAuthMeGet(ctx context.Context) (res *ApiTokenInfo, err error) {
+func (c *Client) sendAuthMeGet(ctx context.Context) (res *ApiTokenInfoHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Auth_meGet"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -1547,13 +1615,17 @@ func (c *Client) sendAuthMeGet(ctx context.Context) (res *ApiTokenInfo, err erro
 
 // AuthTokensBootstrap invokes Auth_tokensBootstrap operation.
 //
+// Create the first API token of a Workspace from its one-time bootstrap token, without any other
+// credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with
+// none.
+//
 // POST /auth/tokens/bootstrap
-func (c *Client) AuthTokensBootstrap(ctx context.Context, request *CreateApiTokenInput, params AuthTokensBootstrapParams) (*CreateApiTokenResponse, error) {
+func (c *Client) AuthTokensBootstrap(ctx context.Context, request *CreateApiTokenInput, params AuthTokensBootstrapParams) (*CreateApiTokenResponseHeaders, error) {
 	res, err := c.sendAuthTokensBootstrap(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendAuthTokensBootstrap(ctx context.Context, request *CreateApiTokenInput, params AuthTokensBootstrapParams) (res *CreateApiTokenResponse, err error) {
+func (c *Client) sendAuthTokensBootstrap(ctx context.Context, request *CreateApiTokenInput, params AuthTokensBootstrapParams) (res *CreateApiTokenResponseHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Auth_tokensBootstrap"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -1642,13 +1714,15 @@ func (c *Client) sendAuthTokensBootstrap(ctx context.Context, request *CreateApi
 
 // AuthTokensCreate invokes Auth_tokensCreate operation.
 //
+// Create an API token for the Workspace; its secret is shown once, in this answer.
+//
 // POST /auth/tokens
-func (c *Client) AuthTokensCreate(ctx context.Context, request *CreateApiTokenInput) (*CreateApiTokenResponse, error) {
-	res, err := c.sendAuthTokensCreate(ctx, request)
+func (c *Client) AuthTokensCreate(ctx context.Context, request *CreateApiTokenInput, params AuthTokensCreateParams) (*CreateApiTokenResponseHeaders, error) {
+	res, err := c.sendAuthTokensCreate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendAuthTokensCreate(ctx context.Context, request *CreateApiTokenInput) (res *CreateApiTokenResponse, err error) {
+func (c *Client) sendAuthTokensCreate(ctx context.Context, request *CreateApiTokenInput, params AuthTokensCreateParams) (res *CreateApiTokenResponseHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Auth_tokensCreate"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -1696,6 +1770,23 @@ func (c *Client) sendAuthTokensCreate(ctx context.Context, request *CreateApiTok
 	}
 	if err := encodeAuthTokensCreateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
 	}
 
 	{
@@ -1756,10 +1847,12 @@ func (c *Client) sendAuthTokensCreate(ctx context.Context, request *CreateApiTok
 
 // AuthTokensDelete invokes Auth_tokensDelete operation.
 //
+// Revoke and delete an API token of the Workspace by id.
+//
 // DELETE /auth/tokens/{id}
-func (c *Client) AuthTokensDelete(ctx context.Context, params AuthTokensDeleteParams) error {
-	_, err := c.sendAuthTokensDelete(ctx, params)
-	return err
+func (c *Client) AuthTokensDelete(ctx context.Context, params AuthTokensDeleteParams) (*AuthTokensDeleteNoContent, error) {
+	res, err := c.sendAuthTokensDelete(ctx, params)
+	return res, err
 }
 
 func (c *Client) sendAuthTokensDelete(ctx context.Context, params AuthTokensDeleteParams) (res *AuthTokensDeleteNoContent, err error) {
@@ -1886,15 +1979,152 @@ func (c *Client) sendAuthTokensDelete(ctx context.Context, params AuthTokensDele
 	return result, nil
 }
 
-// AuthTokensList invokes Auth_tokensList operation.
+// AuthTokensGet invokes Auth_tokensGet operation.
 //
-// GET /auth/tokens
-func (c *Client) AuthTokensList(ctx context.Context) (*ApiTokenListResponse, error) {
-	res, err := c.sendAuthTokensList(ctx)
+// Read an API token of the Workspace by id: what it is named, may do and when it was last used, never
+// its secret.
+//
+// GET /auth/tokens/{id}
+func (c *Client) AuthTokensGet(ctx context.Context, params AuthTokensGetParams) (*ApiTokenInfoHeaders, error) {
+	res, err := c.sendAuthTokensGet(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendAuthTokensList(ctx context.Context) (res *ApiTokenListResponse, err error) {
+func (c *Client) sendAuthTokensGet(ctx context.Context, params AuthTokensGetParams) (res *ApiTokenInfoHeaders, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("Auth_tokensGet"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/auth/tokens/{id}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, AuthTokensGetOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [2]string
+	pathParts[0] = "/auth/tokens/"
+	{
+		// Encode "id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := int64(params.ID); true {
+				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, AuthTokensGetOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeAuthTokensGetResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// AuthTokensList invokes Auth_tokensList operation.
+//
+// List the Workspace's API tokens, newest first, a page at a time.
+//
+// GET /auth/tokens
+func (c *Client) AuthTokensList(ctx context.Context, params AuthTokensListParams) (*ApiTokenListHeaders, error) {
+	res, err := c.sendAuthTokensList(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendAuthTokensList(ctx context.Context, params AuthTokensListParams) (res *ApiTokenListHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Auth_tokensList"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -1934,6 +2164,44 @@ func (c *Client) sendAuthTokensList(ctx context.Context) (res *ApiTokenListRespo
 	var pathParts [1]string
 	pathParts[0] = "/auth/tokens"
 	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "cursor" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "cursor",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Cursor.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "limit" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Limit.Get(); ok {
+				return e.EncodeValue(conv.Int32ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
 
 	stage = "EncodeRequest"
 	r, err := ht.NewRequest(ctx, "GET", u)
@@ -2004,12 +2272,12 @@ func (c *Client) sendAuthTokensList(ctx context.Context) (res *ApiTokenListRespo
 // an active rule enrolls contacts in it (`usedBy` names them).
 //
 // POST /automations/{id}/archive
-func (c *Client) AutomationsArchive(ctx context.Context, params AutomationsArchiveParams) (*AutomationResource, error) {
+func (c *Client) AutomationsArchive(ctx context.Context, params AutomationsArchiveParams) (*AutomationsGetOKHeaders, error) {
 	res, err := c.sendAutomationsArchive(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendAutomationsArchive(ctx context.Context, params AutomationsArchiveParams) (res *AutomationResource, err error) {
+func (c *Client) sendAutomationsArchive(ctx context.Context, params AutomationsArchiveParams) (res *AutomationsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Automations_archive"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -2078,6 +2346,23 @@ func (c *Client) sendAutomationsArchive(ctx context.Context, params AutomationsA
 		return res, errors.Wrap(err, "create request")
 	}
 
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
@@ -2139,12 +2424,12 @@ func (c *Client) sendAutomationsArchive(ctx context.Context, params AutomationsA
 // Create a resource.
 //
 // POST /automations
-func (c *Client) AutomationsCreate(ctx context.Context, request *CreateAutomationInput) (*AutomationResource, error) {
-	res, err := c.sendAutomationsCreate(ctx, request)
+func (c *Client) AutomationsCreate(ctx context.Context, request *CreateAutomationInput, params AutomationsCreateParams) (*AutomationResourceHeaders, error) {
+	res, err := c.sendAutomationsCreate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendAutomationsCreate(ctx context.Context, request *CreateAutomationInput) (res *AutomationResource, err error) {
+func (c *Client) sendAutomationsCreate(ctx context.Context, request *CreateAutomationInput, params AutomationsCreateParams) (res *AutomationResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Automations_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -2192,6 +2477,23 @@ func (c *Client) sendAutomationsCreate(ctx context.Context, request *CreateAutom
 	}
 	if err := encodeAutomationsCreateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
 	}
 
 	{
@@ -2256,12 +2558,12 @@ func (c *Client) sendAutomationsCreate(ctx context.Context, request *CreateAutom
 // Needs the automations:write scope.
 //
 // POST /automations/{id}/deactivate
-func (c *Client) AutomationsDeactivate(ctx context.Context, params AutomationsDeactivateParams) (*AutomationResource, error) {
+func (c *Client) AutomationsDeactivate(ctx context.Context, params AutomationsDeactivateParams) (*AutomationsGetOKHeaders, error) {
 	res, err := c.sendAutomationsDeactivate(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendAutomationsDeactivate(ctx context.Context, params AutomationsDeactivateParams) (res *AutomationResource, err error) {
+func (c *Client) sendAutomationsDeactivate(ctx context.Context, params AutomationsDeactivateParams) (res *AutomationsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Automations_deactivate"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -2330,6 +2632,23 @@ func (c *Client) sendAutomationsDeactivate(ctx context.Context, params Automatio
 		return res, errors.Wrap(err, "create request")
 	}
 
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
@@ -2391,12 +2710,12 @@ func (c *Client) sendAutomationsDeactivate(ctx context.Context, params Automatio
 // Render an HTTP step's body for a Contact and validate it, calling nothing.
 //
 // POST /automations/dry-run-http-step
-func (c *Client) AutomationsDryRunHttpStep(ctx context.Context, request *DryRunHttpStepInput) (*DryRunHttpStepResult, error) {
+func (c *Client) AutomationsDryRunHttpStep(ctx context.Context, request *DryRunHttpStepInput) (*DryRunHttpStepResultHeaders, error) {
 	res, err := c.sendAutomationsDryRunHttpStep(ctx, request)
 	return res, err
 }
 
-func (c *Client) sendAutomationsDryRunHttpStep(ctx context.Context, request *DryRunHttpStepInput) (res *DryRunHttpStepResult, err error) {
+func (c *Client) sendAutomationsDryRunHttpStep(ctx context.Context, request *DryRunHttpStepInput) (res *DryRunHttpStepResultHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Automations_dryRunHttpStep"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -2504,15 +2823,15 @@ func (c *Client) sendAutomationsDryRunHttpStep(ctx context.Context, request *Dry
 
 // AutomationsGet invokes Automations_get operation.
 //
-// Get a resource by ID.
+// Get a resource by ID. The answer's `ETag` is its Revision.
 //
 // GET /automations/{id}
-func (c *Client) AutomationsGet(ctx context.Context, params AutomationsGetParams) (*AutomationResource, error) {
+func (c *Client) AutomationsGet(ctx context.Context, params AutomationsGetParams) (*AutomationsGetOKHeaders, error) {
 	res, err := c.sendAutomationsGet(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendAutomationsGet(ctx context.Context, params AutomationsGetParams) (res *AutomationResource, err error) {
+func (c *Client) sendAutomationsGet(ctx context.Context, params AutomationsGetParams) (res *AutomationsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Automations_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -2638,15 +2957,15 @@ func (c *Client) sendAutomationsGet(ctx context.Context, params AutomationsGetPa
 
 // AutomationsList invokes Automations_list operation.
 //
-// List resources with pagination.
+// List resources, newest first, a page at a time (ADR 0222).
 //
 // GET /automations
-func (c *Client) AutomationsList(ctx context.Context, params AutomationsListParams) (*AutomationsListOK, error) {
+func (c *Client) AutomationsList(ctx context.Context, params AutomationsListParams) (*AutomationListHeaders, error) {
 	res, err := c.sendAutomationsList(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendAutomationsList(ctx context.Context, params AutomationsListParams) (res *AutomationsListOK, err error) {
+func (c *Client) sendAutomationsList(ctx context.Context, params AutomationsListParams) (res *AutomationListHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Automations_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -2690,16 +3009,16 @@ func (c *Client) sendAutomationsList(ctx context.Context, params AutomationsList
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "page" parameter.
+		// Encode "cursor" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "page",
+			Name:    "cursor",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Page.Get(); ok {
-				return e.EncodeValue(conv.Int32ToString(val))
+			if val, ok := params.Cursor.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -2707,15 +3026,15 @@ func (c *Client) sendAutomationsList(ctx context.Context, params AutomationsList
 		}
 	}
 	{
-		// Encode "pageSize" parameter.
+		// Encode "limit" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "pageSize",
+			Name:    "limit",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.PageSize.Get(); ok {
+			if val, ok := params.Limit.Get(); ok {
 				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
@@ -2806,21 +3125,22 @@ func (c *Client) sendAutomationsList(ctx context.Context, params AutomationsList
 
 // AutomationsPublish invokes Automations_publish operation.
 //
-// Publish an automation: the draft becomes live and the automation active, enrolling contacts; with no
-// draft, the live version is resumed. 409 with neither, and 409 when any send step of the version
-// going live sends through an integration that cannot send (disabled, archived, of another channel, or
-// no default for the step's channel): a draft may name such an integration, only publishing it is
-// refused. 409 for an archived automation too, and 409 postal_address_required when the version has an
-// email send step and the Workspace has no postal address (`postalAddress` of `GET /workspace`, set
-// only in the console, ADR 0156). Needs the automations:publish scope.
+// Publish an automation, conditional on `If-Match` (`428` without it, `412` when the automation has
+// moved): the draft becomes live and the automation active, enrolling contacts; with no draft, the
+// live version is resumed. 409 with neither, and 409 when any send step of the version going live
+// sends through an integration that cannot send (disabled, archived, of another channel, or no default
+// for the step's channel): a draft may name such an integration, only publishing it is refused. 409
+// for an archived automation too, and 409 postal_address_required when the version has an email send
+// step and the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the
+// console, ADR 0156). Needs the automations:publish scope.
 //
 // POST /automations/{id}/publish
-func (c *Client) AutomationsPublish(ctx context.Context, request *RevisionInput, params AutomationsPublishParams) (*AutomationResource, error) {
-	res, err := c.sendAutomationsPublish(ctx, request, params)
+func (c *Client) AutomationsPublish(ctx context.Context, params AutomationsPublishParams) (*AutomationsGetOKHeaders, error) {
+	res, err := c.sendAutomationsPublish(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendAutomationsPublish(ctx context.Context, request *RevisionInput, params AutomationsPublishParams) (res *AutomationResource, err error) {
+func (c *Client) sendAutomationsPublish(ctx context.Context, params AutomationsPublishParams) (res *AutomationsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Automations_publish"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -2888,8 +3208,33 @@ func (c *Client) sendAutomationsPublish(ctx context.Context, request *RevisionIn
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeAutomationsPublishRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "If-Match",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.StringToString(params.IfMatch))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
 	}
 
 	{
@@ -2957,12 +3302,12 @@ func (c *Client) sendAutomationsPublish(ctx context.Context, request *RevisionIn
 // automations:read scope.
 //
 // GET /automations/{id}/report
-func (c *Client) AutomationsReport(ctx context.Context, params AutomationsReportParams) (*AutomationReport, error) {
+func (c *Client) AutomationsReport(ctx context.Context, params AutomationsReportParams) (*AutomationReportHeaders, error) {
 	res, err := c.sendAutomationsReport(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendAutomationsReport(ctx context.Context, params AutomationsReportParams) (res *AutomationReport, err error) {
+func (c *Client) sendAutomationsReport(ctx context.Context, params AutomationsReportParams) (res *AutomationReportHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Automations_report"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -3110,16 +3455,16 @@ func (c *Client) sendAutomationsReport(ctx context.Context, params AutomationsRe
 
 // AutomationsRevert invokes Automations_revert operation.
 //
-// Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live,
-// or when the automation is archived. Needs the automations:write scope.
+// Drop the draft, conditional on `If-Match`: the live version is again the latest. 409 when there is
+// no draft or nothing is live, or when the automation is archived. Needs the automations:write scope.
 //
 // POST /automations/{id}/revert
-func (c *Client) AutomationsRevert(ctx context.Context, request *RevisionInput, params AutomationsRevertParams) (*AutomationResource, error) {
-	res, err := c.sendAutomationsRevert(ctx, request, params)
+func (c *Client) AutomationsRevert(ctx context.Context, params AutomationsRevertParams) (*AutomationsGetOKHeaders, error) {
+	res, err := c.sendAutomationsRevert(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendAutomationsRevert(ctx context.Context, request *RevisionInput, params AutomationsRevertParams) (res *AutomationResource, err error) {
+func (c *Client) sendAutomationsRevert(ctx context.Context, params AutomationsRevertParams) (res *AutomationsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Automations_revert"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -3187,8 +3532,33 @@ func (c *Client) sendAutomationsRevert(ctx context.Context, request *RevisionInp
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeAutomationsRevertRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "If-Match",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.StringToString(params.IfMatch))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
 	}
 
 	{
@@ -3255,12 +3625,12 @@ func (c *Client) sendAutomationsRevert(ctx context.Context, request *RevisionInp
 // read. Not send-class: over MCP no mcp:send. Needs the automations:read scope.
 //
 // GET /automations/{id}/review
-func (c *Client) AutomationsReview(ctx context.Context, params AutomationsReviewParams) (*AutomationDraftReview, error) {
+func (c *Client) AutomationsReview(ctx context.Context, params AutomationsReviewParams) (*AutomationDraftReviewHeaders, error) {
 	res, err := c.sendAutomationsReview(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendAutomationsReview(ctx context.Context, params AutomationsReviewParams) (res *AutomationDraftReview, err error) {
+func (c *Client) sendAutomationsReview(ctx context.Context, params AutomationsReviewParams) (res *AutomationDraftReviewHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Automations_review"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -3391,12 +3761,12 @@ func (c *Client) sendAutomationsReview(ctx context.Context, params AutomationsRe
 // again.
 //
 // POST /automations/{id}/unarchive
-func (c *Client) AutomationsUnarchive(ctx context.Context, params AutomationsUnarchiveParams) (*AutomationResource, error) {
+func (c *Client) AutomationsUnarchive(ctx context.Context, params AutomationsUnarchiveParams) (*AutomationsGetOKHeaders, error) {
 	res, err := c.sendAutomationsUnarchive(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendAutomationsUnarchive(ctx context.Context, params AutomationsUnarchiveParams) (res *AutomationResource, err error) {
+func (c *Client) sendAutomationsUnarchive(ctx context.Context, params AutomationsUnarchiveParams) (res *AutomationsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Automations_unarchive"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -3465,6 +3835,23 @@ func (c *Client) sendAutomationsUnarchive(ctx context.Context, params Automation
 		return res, errors.Wrap(err, "create request")
 	}
 
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
@@ -3526,16 +3913,16 @@ func (c *Client) sendAutomationsUnarchive(ctx context.Context, params Automation
 // Update an automation: its name, and its definition written to the draft. 409 when the automation is
 // archived. Needs the automations:write scope.
 //
-// PUT /automations/{id}
-func (c *Client) AutomationsUpdate(ctx context.Context, request *UpdateAutomationInput, params AutomationsUpdateParams) (*AutomationResource, error) {
+// PATCH /automations/{id}
+func (c *Client) AutomationsUpdate(ctx context.Context, request *UpdateAutomationInput, params AutomationsUpdateParams) (*AutomationsGetOKHeaders, error) {
 	res, err := c.sendAutomationsUpdate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendAutomationsUpdate(ctx context.Context, request *UpdateAutomationInput, params AutomationsUpdateParams) (res *AutomationResource, err error) {
+func (c *Client) sendAutomationsUpdate(ctx context.Context, request *UpdateAutomationInput, params AutomationsUpdateParams) (res *AutomationsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Automations_update"),
-		semconv.HTTPRequestMethodKey.String("PUT"),
+		semconv.HTTPRequestMethodKey.String("PATCH"),
 		semconv.URLTemplateKey.String("/automations/{id}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
@@ -3595,12 +3982,26 @@ func (c *Client) sendAutomationsUpdate(ctx context.Context, request *UpdateAutom
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "PUT", u)
+	r, err := ht.NewRequest(ctx, "PATCH", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
 	if err := encodeAutomationsUpdateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "If-Match",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.StringToString(params.IfMatch))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
 	}
 
 	{
@@ -3667,12 +4068,12 @@ func (c *Client) sendAutomationsUpdate(ctx context.Context, request *UpdateAutom
 // instructions. Read-only: an agent never changes the Brand kit.
 //
 // GET /brand-kit
-func (c *Client) BrandKitGet(ctx context.Context) (*BrandKitResource, error) {
+func (c *Client) BrandKitGet(ctx context.Context) (*BrandKitResourceHeaders, error) {
 	res, err := c.sendBrandKitGet(ctx)
 	return res, err
 }
 
-func (c *Client) sendBrandKitGet(ctx context.Context) (res *BrandKitResource, err error) {
+func (c *Client) sendBrandKitGet(ctx context.Context) (res *BrandKitResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("BrandKit_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -3782,12 +4183,12 @@ func (c *Client) sendBrandKitGet(ctx context.Context) (res *BrandKitResource, er
 // archived (409). Archiving an archived broadcast changes nothing.
 //
 // POST /broadcasts/{id}/archive
-func (c *Client) BroadcastsArchive(ctx context.Context, params BroadcastsArchiveParams) (*BroadcastSummary, error) {
+func (c *Client) BroadcastsArchive(ctx context.Context, params BroadcastsArchiveParams) (*BroadcastSummaryHeaders, error) {
 	res, err := c.sendBroadcastsArchive(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendBroadcastsArchive(ctx context.Context, params BroadcastsArchiveParams) (res *BroadcastSummary, err error) {
+func (c *Client) sendBroadcastsArchive(ctx context.Context, params BroadcastsArchiveParams) (res *BroadcastSummaryHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Broadcasts_archive"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -3856,6 +4257,23 @@ func (c *Client) sendBroadcastsArchive(ctx context.Context, params BroadcastsArc
 		return res, errors.Wrap(err, "create request")
 	}
 
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
@@ -3921,12 +4339,12 @@ func (c *Client) sendBroadcastsArchive(ctx context.Context, params BroadcastsArc
 // it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
 //
 // POST /broadcasts/{id}/cancel
-func (c *Client) BroadcastsCancel(ctx context.Context, params BroadcastsCancelParams) (*BroadcastSummary, error) {
+func (c *Client) BroadcastsCancel(ctx context.Context, params BroadcastsCancelParams) (*BroadcastSummaryHeaders, error) {
 	res, err := c.sendBroadcastsCancel(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendBroadcastsCancel(ctx context.Context, params BroadcastsCancelParams) (res *BroadcastSummary, err error) {
+func (c *Client) sendBroadcastsCancel(ctx context.Context, params BroadcastsCancelParams) (res *BroadcastSummaryHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Broadcasts_cancel"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -3995,6 +4413,23 @@ func (c *Client) sendBroadcastsCancel(ctx context.Context, params BroadcastsCanc
 		return res, errors.Wrap(err, "create request")
 	}
 
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
@@ -4051,21 +4486,22 @@ func (c *Client) sendBroadcastsCancel(ctx context.Context, params BroadcastsCanc
 	return result, nil
 }
 
-// BroadcastsEmailCreate invokes BroadcastsEmail_create operation.
+// BroadcastsCreate invokes Broadcasts_create operation.
 //
-// Create a draft email broadcast, which sends on email from then on.
+// Create a draft broadcast. Its `channel` chooses what the body and the answer look like, and what it
+// sends on from then on.
 //
-// POST /broadcasts/email
-func (c *Client) BroadcastsEmailCreate(ctx context.Context, request *CreateEmailBroadcastInput) (*EmailBroadcastResource, error) {
-	res, err := c.sendBroadcastsEmailCreate(ctx, request)
+// POST /broadcasts
+func (c *Client) BroadcastsCreate(ctx context.Context, request *CreateBroadcastInput, params BroadcastsCreateParams) (*BroadcastResourceHeaders, error) {
+	res, err := c.sendBroadcastsCreate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendBroadcastsEmailCreate(ctx context.Context, request *CreateEmailBroadcastInput) (res *EmailBroadcastResource, err error) {
+func (c *Client) sendBroadcastsCreate(ctx context.Context, request *CreateBroadcastInput, params BroadcastsCreateParams) (res *BroadcastResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("BroadcastsEmail_create"),
+		otelogen.OperationID("Broadcasts_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/broadcasts/email"),
+		semconv.URLTemplateKey.String("/broadcasts"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -4081,7 +4517,7 @@ func (c *Client) sendBroadcastsEmailCreate(ctx context.Context, request *CreateE
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, BroadcastsEmailCreateOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, BroadcastsCreateOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -4099,7 +4535,7 @@ func (c *Client) sendBroadcastsEmailCreate(ctx context.Context, request *CreateE
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/broadcasts/email"
+	pathParts[0] = "/broadcasts"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -4107,142 +4543,25 @@ func (c *Client) sendBroadcastsEmailCreate(ctx context.Context, request *CreateE
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeBroadcastsEmailCreateRequest(request, r); err != nil {
+	if err := encodeBroadcastsCreateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
 	}
 
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
 	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, BroadcastsEmailCreateOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeBroadcastsEmailCreateResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// BroadcastsEmailGet invokes BroadcastsEmail_get operation.
-//
-// Read an email broadcast.
-//
-// GET /broadcasts/email/{id}
-func (c *Client) BroadcastsEmailGet(ctx context.Context, params BroadcastsEmailGetParams) (*EmailBroadcastResource, error) {
-	res, err := c.sendBroadcastsEmailGet(ctx, params)
-	return res, err
-}
-
-func (c *Client) sendBroadcastsEmailGet(ctx context.Context, params BroadcastsEmailGetParams) (res *EmailBroadcastResource, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("BroadcastsEmail_get"),
-		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/broadcasts/email/{id}"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, BroadcastsEmailGetOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [2]string
-	pathParts[0] = "/broadcasts/email/"
-	{
-		// Encode "id" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
-			Style:   uri.PathStyleSimple,
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
 			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := int64(params.ID); true {
-				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
 			}
 			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
 		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "GET", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
 	}
 
 	{
@@ -4250,7 +4569,7 @@ func (c *Client) sendBroadcastsEmailGet(ctx context.Context, params BroadcastsEm
 		var satisfied bitset
 		{
 			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, BroadcastsEmailGetOperation, r); {
+			switch err := c.securityBearerAuth(ctx, BroadcastsCreateOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -4293,286 +4612,7 @@ func (c *Client) sendBroadcastsEmailGet(ctx context.Context, params BroadcastsEm
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeBroadcastsEmailGetResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// BroadcastsEmailTestSend invokes BroadcastsEmail_testSend operation.
-//
-// Send a rendered preview of an email broadcast with sample merge data to the address given, through
-// the broadcast's Integration. Never sends to the audience, and leaves no message and no figure. The
-// answer names the From address the preview went out from, and whether a Test inbox captured it.
-// Through an Agent connection without mcp:send, only to the email address of the User the Agent
-// connection acts for: another address is refused with 422 (ADR 0132).
-//
-// POST /broadcasts/email/{id}/test-send
-func (c *Client) BroadcastsEmailTestSend(ctx context.Context, request *TestSendEmailBroadcastInput, params BroadcastsEmailTestSendParams) (*TestSendEmailBroadcastResult, error) {
-	res, err := c.sendBroadcastsEmailTestSend(ctx, request, params)
-	return res, err
-}
-
-func (c *Client) sendBroadcastsEmailTestSend(ctx context.Context, request *TestSendEmailBroadcastInput, params BroadcastsEmailTestSendParams) (res *TestSendEmailBroadcastResult, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("BroadcastsEmail_testSend"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/broadcasts/email/{id}/test-send"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, BroadcastsEmailTestSendOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [3]string
-	pathParts[0] = "/broadcasts/email/"
-	{
-		// Encode "id" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := int64(params.ID); true {
-				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/test-send"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeBroadcastsEmailTestSendRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, BroadcastsEmailTestSendOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeBroadcastsEmailTestSendResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// BroadcastsEmailUpdate invokes BroadcastsEmail_update operation.
-//
-// Update a draft email broadcast. An archived broadcast is a 409, and so is one past draft.
-//
-// PUT /broadcasts/email/{id}
-func (c *Client) BroadcastsEmailUpdate(ctx context.Context, request *UpdateEmailBroadcastInput, params BroadcastsEmailUpdateParams) (*EmailBroadcastResource, error) {
-	res, err := c.sendBroadcastsEmailUpdate(ctx, request, params)
-	return res, err
-}
-
-func (c *Client) sendBroadcastsEmailUpdate(ctx context.Context, request *UpdateEmailBroadcastInput, params BroadcastsEmailUpdateParams) (res *EmailBroadcastResource, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("BroadcastsEmail_update"),
-		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.URLTemplateKey.String("/broadcasts/email/{id}"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, BroadcastsEmailUpdateOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [2]string
-	pathParts[0] = "/broadcasts/email/"
-	{
-		// Encode "id" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := int64(params.ID); true {
-				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "PUT", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeBroadcastsEmailUpdateRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, BroadcastsEmailUpdateOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeBroadcastsEmailUpdateResponse(resp)
+	result, err := decodeBroadcastsCreateResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -4582,15 +4622,16 @@ func (c *Client) sendBroadcastsEmailUpdate(ctx context.Context, request *UpdateE
 
 // BroadcastsGet invokes Broadcasts_get operation.
 //
-// Read a broadcast of any Channel as its summary; its Channel's own read answers its content.
+// Read a broadcast of any Channel, with its content in its Channel's shape. The answer's `ETag` is its
+// Revision.
 //
 // GET /broadcasts/{id}
-func (c *Client) BroadcastsGet(ctx context.Context, params BroadcastsGetParams) (*BroadcastSummary, error) {
+func (c *Client) BroadcastsGet(ctx context.Context, params BroadcastsGetParams) (*BroadcastsGetOKHeaders, error) {
 	res, err := c.sendBroadcastsGet(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendBroadcastsGet(ctx context.Context, params BroadcastsGetParams) (res *BroadcastSummary, err error) {
+func (c *Client) sendBroadcastsGet(ctx context.Context, params BroadcastsGetParams) (res *BroadcastsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Broadcasts_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -4719,12 +4760,12 @@ func (c *Client) sendBroadcastsGet(ctx context.Context, params BroadcastsGetPara
 // List the broadcasts of every Channel, each as its summary.
 //
 // GET /broadcasts
-func (c *Client) BroadcastsList(ctx context.Context, params BroadcastsListParams) (*BroadcastsListOK, error) {
+func (c *Client) BroadcastsList(ctx context.Context, params BroadcastsListParams) (*BroadcastListHeaders, error) {
 	res, err := c.sendBroadcastsList(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendBroadcastsList(ctx context.Context, params BroadcastsListParams) (res *BroadcastsListOK, err error) {
+func (c *Client) sendBroadcastsList(ctx context.Context, params BroadcastsListParams) (res *BroadcastListHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Broadcasts_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -4768,16 +4809,16 @@ func (c *Client) sendBroadcastsList(ctx context.Context, params BroadcastsListPa
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "page" parameter.
+		// Encode "cursor" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "page",
+			Name:    "cursor",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Page.Get(); ok {
-				return e.EncodeValue(conv.Int32ToString(val))
+			if val, ok := params.Cursor.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -4785,15 +4826,15 @@ func (c *Client) sendBroadcastsList(ctx context.Context, params BroadcastsListPa
 		}
 	}
 	{
-		// Encode "pageSize" parameter.
+		// Encode "limit" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "pageSize",
+			Name:    "limit",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.PageSize.Get(); ok {
+			if val, ok := params.Limit.Get(); ok {
 				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
@@ -4905,12 +4946,12 @@ func (c *Client) sendBroadcastsList(ctx context.Context, params BroadcastsListPa
 // credited to the broadcast and its Revenue per recipient.
 //
 // GET /broadcasts/{id}/report
-func (c *Client) BroadcastsReport(ctx context.Context, params BroadcastsReportParams) (*BroadcastReport, error) {
+func (c *Client) BroadcastsReport(ctx context.Context, params BroadcastsReportParams) (*BroadcastReportHeaders, error) {
 	res, err := c.sendBroadcastsReport(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendBroadcastsReport(ctx context.Context, params BroadcastsReportParams) (res *BroadcastReport, err error) {
+func (c *Client) sendBroadcastsReport(ctx context.Context, params BroadcastsReportParams) (res *BroadcastReportHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Broadcasts_report"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -5039,16 +5080,16 @@ func (c *Client) sendBroadcastsReport(ctx context.Context, params BroadcastsRepo
 //
 // Read what scheduling the broadcast would approve (ADR 0132): every author of a change to it since it
 // was last scheduled or sent, and the revision that was read on. It warns and never blocks: Schedule
-// does not need it read. A draft whose audience is not chosen has no review: it is a 422 naming
+// does not need it read. A draft whose audience is not chosen has no review: it is a 400 naming
 // `segmentId`, as Schedule would be. Not send-class: over MCP no mcp:send.
 //
 // GET /broadcasts/{id}/review
-func (c *Client) BroadcastsReview(ctx context.Context, params BroadcastsReviewParams) (*BroadcastReview, error) {
+func (c *Client) BroadcastsReview(ctx context.Context, params BroadcastsReviewParams) (*BroadcastReviewHeaders, error) {
 	res, err := c.sendBroadcastsReview(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendBroadcastsReview(ctx context.Context, params BroadcastsReviewParams) (res *BroadcastReview, err error) {
+func (c *Client) sendBroadcastsReview(ctx context.Context, params BroadcastsReviewParams) (res *BroadcastReviewHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Broadcasts_review"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -5175,7 +5216,8 @@ func (c *Client) sendBroadcastsReview(ctx context.Context, params BroadcastsRevi
 
 // BroadcastsSchedule invokes Broadcasts_schedule operation.
 //
-// Schedule a draft or scheduled broadcast to send to its audience at a future time. The answer carries
+// Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires
+// `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries
 // `recipients`, the recipients it would take at that moment (ADR 0149). A draft copies its segment's
 // condition: recipients are resolved at send time from that copy, so a later edit of the segment
 // changes nothing for it, and rescheduling keeps it. An archived segment is refused. 409 when the
@@ -5186,12 +5228,12 @@ func (c *Client) sendBroadcastsReview(ctx context.Context, params BroadcastsRevi
 // needs the broadcasts:send scope, and mcp:send over MCP.
 //
 // POST /broadcasts/{id}/schedule
-func (c *Client) BroadcastsSchedule(ctx context.Context, request *ScheduleBroadcastInput, params BroadcastsScheduleParams) (*BroadcastSummary, error) {
+func (c *Client) BroadcastsSchedule(ctx context.Context, request *ScheduleBroadcastInput, params BroadcastsScheduleParams) (*BroadcastSummaryHeaders, error) {
 	res, err := c.sendBroadcastsSchedule(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendBroadcastsSchedule(ctx context.Context, request *ScheduleBroadcastInput, params BroadcastsScheduleParams) (res *BroadcastSummary, err error) {
+func (c *Client) sendBroadcastsSchedule(ctx context.Context, request *ScheduleBroadcastInput, params BroadcastsScheduleParams) (res *BroadcastSummaryHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Broadcasts_schedule"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -5263,6 +5305,34 @@ func (c *Client) sendBroadcastsSchedule(ctx context.Context, request *ScheduleBr
 		return res, errors.Wrap(err, "encode request")
 	}
 
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "If-Match",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.StringToString(params.IfMatch))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
@@ -5321,19 +5391,19 @@ func (c *Client) sendBroadcastsSchedule(ctx context.Context, request *ScheduleBr
 
 // BroadcastsSetSegment invokes Broadcasts_setSegment operation.
 //
-// Set the Segment of a draft broadcast, which chooses its audience. Does not send. An archived
-// broadcast is a 409.
+// Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires
+// `If-Match`. An archived broadcast is a 409.
 //
-// PUT /broadcasts/{id}/segment
-func (c *Client) BroadcastsSetSegment(ctx context.Context, request *SetBroadcastSegmentInput, params BroadcastsSetSegmentParams) (*BroadcastSummary, error) {
+// POST /broadcasts/{id}/segment
+func (c *Client) BroadcastsSetSegment(ctx context.Context, request *SetBroadcastSegmentInput, params BroadcastsSetSegmentParams) (*BroadcastSummaryHeaders, error) {
 	res, err := c.sendBroadcastsSetSegment(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendBroadcastsSetSegment(ctx context.Context, request *SetBroadcastSegmentInput, params BroadcastsSetSegmentParams) (res *BroadcastSummary, err error) {
+func (c *Client) sendBroadcastsSetSegment(ctx context.Context, request *SetBroadcastSegmentInput, params BroadcastsSetSegmentParams) (res *BroadcastSummaryHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Broadcasts_setSegment"),
-		semconv.HTTPRequestMethodKey.String("PUT"),
+		semconv.HTTPRequestMethodKey.String("POST"),
 		semconv.URLTemplateKey.String("/broadcasts/{id}/segment"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
@@ -5394,12 +5464,40 @@ func (c *Client) sendBroadcastsSetSegment(ctx context.Context, request *SetBroad
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "PUT", u)
+	r, err := ht.NewRequest(ctx, "POST", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
 	if err := encodeBroadcastsSetSegmentRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "If-Match",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.StringToString(params.IfMatch))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
 	}
 
 	{
@@ -5458,21 +5556,26 @@ func (c *Client) sendBroadcastsSetSegment(ctx context.Context, request *SetBroad
 	return result, nil
 }
 
-// BroadcastsSmsCreate invokes BroadcastsSms_create operation.
+// BroadcastsTestSend invokes Broadcasts_testSend operation.
 //
-// Create a draft SMS broadcast, which sends on SMS from then on.
+// Send a rendered preview of a broadcast with sample merge data to the address or phone number given,
+// through the broadcast's Integration. Never sends to the audience, and leaves no message and no
+// figure. Email answers the From address the preview went out from, and whether a Test inbox captured
+// it; SMS answers 204. Telegram has no Test send. Through an Agent connection without mcp:send, only
+// to the email address of the User the Agent connection acts for: another address, and any phone
+// number, is refused with 400 (ADR 0132).
 //
-// POST /broadcasts/sms
-func (c *Client) BroadcastsSmsCreate(ctx context.Context, request *CreateSmsBroadcastInput) (*SmsBroadcastResource, error) {
-	res, err := c.sendBroadcastsSmsCreate(ctx, request)
+// POST /broadcasts/{id}/test-send
+func (c *Client) BroadcastsTestSend(ctx context.Context, request *TestSendBroadcastInput, params BroadcastsTestSendParams) (BroadcastsTestSendRes, error) {
+	res, err := c.sendBroadcastsTestSend(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendBroadcastsSmsCreate(ctx context.Context, request *CreateSmsBroadcastInput) (res *SmsBroadcastResource, err error) {
+func (c *Client) sendBroadcastsTestSend(ctx context.Context, request *TestSendBroadcastInput, params BroadcastsTestSendParams) (res BroadcastsTestSendRes, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("BroadcastsSms_create"),
+		otelogen.OperationID("Broadcasts_testSend"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/broadcasts/sms"),
+		semconv.URLTemplateKey.String("/broadcasts/{id}/test-send"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -5488,260 +5591,7 @@ func (c *Client) sendBroadcastsSmsCreate(ctx context.Context, request *CreateSms
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, BroadcastsSmsCreateOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [1]string
-	pathParts[0] = "/broadcasts/sms"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeBroadcastsSmsCreateRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, BroadcastsSmsCreateOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeBroadcastsSmsCreateResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// BroadcastsSmsGet invokes BroadcastsSms_get operation.
-//
-// Read an SMS broadcast.
-//
-// GET /broadcasts/sms/{id}
-func (c *Client) BroadcastsSmsGet(ctx context.Context, params BroadcastsSmsGetParams) (*SmsBroadcastResource, error) {
-	res, err := c.sendBroadcastsSmsGet(ctx, params)
-	return res, err
-}
-
-func (c *Client) sendBroadcastsSmsGet(ctx context.Context, params BroadcastsSmsGetParams) (res *SmsBroadcastResource, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("BroadcastsSms_get"),
-		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/broadcasts/sms/{id}"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, BroadcastsSmsGetOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [2]string
-	pathParts[0] = "/broadcasts/sms/"
-	{
-		// Encode "id" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := int64(params.ID); true {
-				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "GET", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, BroadcastsSmsGetOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeBroadcastsSmsGetResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// BroadcastsSmsTestSend invokes BroadcastsSms_testSend operation.
-//
-// Send the rendered text of an SMS broadcast with sample merge data to the phone number given, through
-// the broadcast's Integration. Never sends to the audience, and leaves no message and no figure.
-// Through an Agent connection without mcp:send it is refused with 422: such an Agent connection sends
-// a Test send only to the email address of the User it acts for, never to a phone (ADR 0132).
-//
-// POST /broadcasts/sms/{id}/test-send
-func (c *Client) BroadcastsSmsTestSend(ctx context.Context, request *TestSendSmsBroadcastInput, params BroadcastsSmsTestSendParams) error {
-	_, err := c.sendBroadcastsSmsTestSend(ctx, request, params)
-	return err
-}
-
-func (c *Client) sendBroadcastsSmsTestSend(ctx context.Context, request *TestSendSmsBroadcastInput, params BroadcastsSmsTestSendParams) (res *BroadcastsSmsTestSendNoContent, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("BroadcastsSms_testSend"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/broadcasts/sms/{id}/test-send"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, BroadcastsSmsTestSendOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, BroadcastsTestSendOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -5759,7 +5609,7 @@ func (c *Client) sendBroadcastsSmsTestSend(ctx context.Context, request *TestSen
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [3]string
-	pathParts[0] = "/broadcasts/sms/"
+	pathParts[0] = "/broadcasts/"
 	{
 		// Encode "id" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -5789,145 +5639,25 @@ func (c *Client) sendBroadcastsSmsTestSend(ctx context.Context, request *TestSen
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeBroadcastsSmsTestSendRequest(request, r); err != nil {
+	if err := encodeBroadcastsTestSendRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
 	}
 
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
 	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, BroadcastsSmsTestSendOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeBroadcastsSmsTestSendResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// BroadcastsSmsUpdate invokes BroadcastsSms_update operation.
-//
-// Update a draft SMS broadcast. An archived broadcast is a 409, and so is one past draft.
-//
-// PUT /broadcasts/sms/{id}
-func (c *Client) BroadcastsSmsUpdate(ctx context.Context, request *UpdateSmsBroadcastInput, params BroadcastsSmsUpdateParams) (*SmsBroadcastResource, error) {
-	res, err := c.sendBroadcastsSmsUpdate(ctx, request, params)
-	return res, err
-}
-
-func (c *Client) sendBroadcastsSmsUpdate(ctx context.Context, request *UpdateSmsBroadcastInput, params BroadcastsSmsUpdateParams) (res *SmsBroadcastResource, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("BroadcastsSms_update"),
-		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.URLTemplateKey.String("/broadcasts/sms/{id}"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, BroadcastsSmsUpdateOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [2]string
-	pathParts[0] = "/broadcasts/sms/"
-	{
-		// Encode "id" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
-			Style:   uri.PathStyleSimple,
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
 			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := int64(params.ID); true {
-				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
 			}
 			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
 		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "PUT", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeBroadcastsSmsUpdateRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
 	}
 
 	{
@@ -5935,7 +5665,7 @@ func (c *Client) sendBroadcastsSmsUpdate(ctx context.Context, request *UpdateSms
 		var satisfied bitset
 		{
 			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, BroadcastsSmsUpdateOperation, r); {
+			switch err := c.securityBearerAuth(ctx, BroadcastsTestSendOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -5978,394 +5708,7 @@ func (c *Client) sendBroadcastsSmsUpdate(ctx context.Context, request *UpdateSms
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeBroadcastsSmsUpdateResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// BroadcastsTelegramCreate invokes BroadcastsTelegram_create operation.
-//
-// Create a draft Telegram broadcast, which sends on Telegram from then on.
-//
-// POST /broadcasts/telegram
-func (c *Client) BroadcastsTelegramCreate(ctx context.Context, request *CreateTelegramBroadcastInput) (*TelegramBroadcastResource, error) {
-	res, err := c.sendBroadcastsTelegramCreate(ctx, request)
-	return res, err
-}
-
-func (c *Client) sendBroadcastsTelegramCreate(ctx context.Context, request *CreateTelegramBroadcastInput) (res *TelegramBroadcastResource, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("BroadcastsTelegram_create"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/broadcasts/telegram"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, BroadcastsTelegramCreateOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [1]string
-	pathParts[0] = "/broadcasts/telegram"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeBroadcastsTelegramCreateRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, BroadcastsTelegramCreateOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeBroadcastsTelegramCreateResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// BroadcastsTelegramGet invokes BroadcastsTelegram_get operation.
-//
-// Read a Telegram broadcast.
-//
-// GET /broadcasts/telegram/{id}
-func (c *Client) BroadcastsTelegramGet(ctx context.Context, params BroadcastsTelegramGetParams) (*TelegramBroadcastResource, error) {
-	res, err := c.sendBroadcastsTelegramGet(ctx, params)
-	return res, err
-}
-
-func (c *Client) sendBroadcastsTelegramGet(ctx context.Context, params BroadcastsTelegramGetParams) (res *TelegramBroadcastResource, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("BroadcastsTelegram_get"),
-		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/broadcasts/telegram/{id}"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, BroadcastsTelegramGetOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [2]string
-	pathParts[0] = "/broadcasts/telegram/"
-	{
-		// Encode "id" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := int64(params.ID); true {
-				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "GET", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, BroadcastsTelegramGetOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeBroadcastsTelegramGetResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// BroadcastsTelegramUpdate invokes BroadcastsTelegram_update operation.
-//
-// Update a draft Telegram broadcast. An archived broadcast is a 409, and so is one past draft.
-//
-// PUT /broadcasts/telegram/{id}
-func (c *Client) BroadcastsTelegramUpdate(ctx context.Context, request *UpdateTelegramBroadcastInput, params BroadcastsTelegramUpdateParams) (*TelegramBroadcastResource, error) {
-	res, err := c.sendBroadcastsTelegramUpdate(ctx, request, params)
-	return res, err
-}
-
-func (c *Client) sendBroadcastsTelegramUpdate(ctx context.Context, request *UpdateTelegramBroadcastInput, params BroadcastsTelegramUpdateParams) (res *TelegramBroadcastResource, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("BroadcastsTelegram_update"),
-		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.URLTemplateKey.String("/broadcasts/telegram/{id}"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, BroadcastsTelegramUpdateOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [2]string
-	pathParts[0] = "/broadcasts/telegram/"
-	{
-		// Encode "id" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := int64(params.ID); true {
-				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "PUT", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeBroadcastsTelegramUpdateRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, BroadcastsTelegramUpdateOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeBroadcastsTelegramUpdateResponse(resp)
+	result, err := decodeBroadcastsTestSendResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -6378,12 +5721,12 @@ func (c *Client) sendBroadcastsTelegramUpdate(ctx context.Context, request *Upda
 // Bring an archived broadcast back to the list, in the status it had.
 //
 // POST /broadcasts/{id}/unarchive
-func (c *Client) BroadcastsUnarchive(ctx context.Context, params BroadcastsUnarchiveParams) (*BroadcastSummary, error) {
+func (c *Client) BroadcastsUnarchive(ctx context.Context, params BroadcastsUnarchiveParams) (*BroadcastSummaryHeaders, error) {
 	res, err := c.sendBroadcastsUnarchive(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendBroadcastsUnarchive(ctx context.Context, params BroadcastsUnarchiveParams) (res *BroadcastSummary, err error) {
+func (c *Client) sendBroadcastsUnarchive(ctx context.Context, params BroadcastsUnarchiveParams) (res *BroadcastSummaryHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Broadcasts_unarchive"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -6452,6 +5795,23 @@ func (c *Client) sendBroadcastsUnarchive(ctx context.Context, params BroadcastsU
 		return res, errors.Wrap(err, "create request")
 	}
 
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
@@ -6515,12 +5875,12 @@ func (c *Client) sendBroadcastsUnarchive(ctx context.Context, params BroadcastsU
 // Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
 //
 // POST /broadcasts/{id}/unschedule
-func (c *Client) BroadcastsUnschedule(ctx context.Context, params BroadcastsUnscheduleParams) (*BroadcastSummary, error) {
+func (c *Client) BroadcastsUnschedule(ctx context.Context, params BroadcastsUnscheduleParams) (*BroadcastSummaryHeaders, error) {
 	res, err := c.sendBroadcastsUnschedule(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendBroadcastsUnschedule(ctx context.Context, params BroadcastsUnscheduleParams) (res *BroadcastSummary, err error) {
+func (c *Client) sendBroadcastsUnschedule(ctx context.Context, params BroadcastsUnscheduleParams) (res *BroadcastSummaryHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Broadcasts_unschedule"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -6589,6 +5949,23 @@ func (c *Client) sendBroadcastsUnschedule(ctx context.Context, params Broadcasts
 		return res, errors.Wrap(err, "create request")
 	}
 
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
@@ -6645,14 +6022,168 @@ func (c *Client) sendBroadcastsUnschedule(ctx context.Context, params Broadcasts
 	return result, nil
 }
 
+// BroadcastsUpdate invokes Broadcasts_update operation.
+//
+// Update a draft broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value
+// and `null` clears it. The body names the broadcast's `channel`, which cannot change (400). Requires
+// `If-Match`. An archived broadcast is a 409, and so is one past draft. The answer's `ETag` is the new
+// Revision.
+//
+// PATCH /broadcasts/{id}
+func (c *Client) BroadcastsUpdate(ctx context.Context, request *UpdateBroadcastInput, params BroadcastsUpdateParams) (*BroadcastsGetOKHeaders, error) {
+	res, err := c.sendBroadcastsUpdate(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendBroadcastsUpdate(ctx context.Context, request *UpdateBroadcastInput, params BroadcastsUpdateParams) (res *BroadcastsGetOKHeaders, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("Broadcasts_update"),
+		semconv.HTTPRequestMethodKey.String("PATCH"),
+		semconv.URLTemplateKey.String("/broadcasts/{id}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, BroadcastsUpdateOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [2]string
+	pathParts[0] = "/broadcasts/"
+	{
+		// Encode "id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := int64(params.ID); true {
+				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "PATCH", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeBroadcastsUpdateRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "If-Match",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.StringToString(params.IfMatch))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, BroadcastsUpdateOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeBroadcastsUpdateResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // CapturedMessagesDelete invokes CapturedMessages_delete operation.
 //
 // Delete one Captured message.
 //
 // DELETE /captured-messages/{id}
-func (c *Client) CapturedMessagesDelete(ctx context.Context, params CapturedMessagesDeleteParams) error {
-	_, err := c.sendCapturedMessagesDelete(ctx, params)
-	return err
+func (c *Client) CapturedMessagesDelete(ctx context.Context, params CapturedMessagesDeleteParams) (*CapturedMessagesDeleteNoContent, error) {
+	res, err := c.sendCapturedMessagesDelete(ctx, params)
+	return res, err
 }
 
 func (c *Client) sendCapturedMessagesDelete(ctx context.Context, params CapturedMessagesDeleteParams) (res *CapturedMessagesDeleteNoContent, err error) {
@@ -6783,17 +6314,17 @@ func (c *Client) sendCapturedMessagesDelete(ctx context.Context, params Captured
 //
 // Delete every Captured message of the Workspace. Needs a person: hidden from MCP.
 //
-// DELETE /captured-messages/all
-func (c *Client) CapturedMessagesDeleteAll(ctx context.Context) error {
-	_, err := c.sendCapturedMessagesDeleteAll(ctx)
-	return err
+// DELETE /captured-messages
+func (c *Client) CapturedMessagesDeleteAll(ctx context.Context) (*CapturedMessagesDeleteAllNoContent, error) {
+	res, err := c.sendCapturedMessagesDeleteAll(ctx)
+	return res, err
 }
 
 func (c *Client) sendCapturedMessagesDeleteAll(ctx context.Context) (res *CapturedMessagesDeleteAllNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("CapturedMessages_deleteAll"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/captured-messages/all"),
+		semconv.URLTemplateKey.String("/captured-messages"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -6827,7 +6358,7 @@ func (c *Client) sendCapturedMessagesDeleteAll(ctx context.Context) (res *Captur
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/captured-messages/all"
+	pathParts[0] = "/captured-messages"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -6897,12 +6428,12 @@ func (c *Client) sendCapturedMessagesDeleteAll(ctx context.Context) (res *Captur
 // Read one Captured message in full: headers, HTML, text and links.
 //
 // GET /captured-messages/{id}
-func (c *Client) CapturedMessagesGet(ctx context.Context, params CapturedMessagesGetParams) (*CapturedMessageResource, error) {
+func (c *Client) CapturedMessagesGet(ctx context.Context, params CapturedMessagesGetParams) (*CapturedMessageResourceHeaders, error) {
 	res, err := c.sendCapturedMessagesGet(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendCapturedMessagesGet(ctx context.Context, params CapturedMessagesGetParams) (res *CapturedMessageResource, err error) {
+func (c *Client) sendCapturedMessagesGet(ctx context.Context, params CapturedMessagesGetParams) (res *CapturedMessageResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("CapturedMessages_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -7031,12 +6562,12 @@ func (c *Client) sendCapturedMessagesGet(ctx context.Context, params CapturedMes
 // List the Captured messages, newest first, without their content (read one for it).
 //
 // GET /captured-messages
-func (c *Client) CapturedMessagesList(ctx context.Context, params CapturedMessagesListParams) (*CapturedMessagesListOK, error) {
+func (c *Client) CapturedMessagesList(ctx context.Context, params CapturedMessagesListParams) (*CapturedMessageListHeaders, error) {
 	res, err := c.sendCapturedMessagesList(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendCapturedMessagesList(ctx context.Context, params CapturedMessagesListParams) (res *CapturedMessagesListOK, err error) {
+func (c *Client) sendCapturedMessagesList(ctx context.Context, params CapturedMessagesListParams) (res *CapturedMessageListHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("CapturedMessages_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -7080,16 +6611,16 @@ func (c *Client) sendCapturedMessagesList(ctx context.Context, params CapturedMe
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "page" parameter.
+		// Encode "cursor" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "page",
+			Name:    "cursor",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Page.Get(); ok {
-				return e.EncodeValue(conv.Int32ToString(val))
+			if val, ok := params.Cursor.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -7097,15 +6628,15 @@ func (c *Client) sendCapturedMessagesList(ctx context.Context, params CapturedMe
 		}
 	}
 	{
-		// Encode "pageSize" parameter.
+		// Encode "limit" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "pageSize",
+			Name:    "limit",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.PageSize.Get(); ok {
+			if val, ok := params.Limit.Get(); ok {
 				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
@@ -7185,7 +6716,7 @@ func (c *Client) sendCapturedMessagesList(ctx context.Context, params CapturedMe
 // no mail and the answer is `confirmed` (200). 409 `confirmation_email_required` while the Workspace
 // has no confirmation email set up; 409 when the address opted out of everything or is suppressed,
 // naming which: soliciting a person who left is itself a violation, and only the person returns,
-// through a form or the Preference page. 422 when the contact has no email address. At most 3
+// through a form or the Preference page. 400 when the contact has no email address. At most 3
 // confirmation emails reach an address in 24 hours, whoever asks: a fourth is a 429 with
 // `Retry-After`. It works whether or not the Workspace requires confirmed opt-in. Send-class: needs
 // the confirmations:send scope, and mcp:send over MCP.
@@ -7265,6 +6796,23 @@ func (c *Client) sendConfirmationRequestsCreate(ctx context.Context, params Conf
 		return res, errors.Wrap(err, "create request")
 	}
 
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
@@ -7332,12 +6880,12 @@ func (c *Client) sendConfirmationRequestsCreate(ctx context.Context, params Conf
 // withdrew it changes nothing and is refused with a conflict.
 //
 // POST /confirmations
-func (c *Client) ConfirmationsCreate(ctx context.Context, request *CreateConfirmationInput) (*ConfirmationResource, error) {
-	res, err := c.sendConfirmationsCreate(ctx, request)
+func (c *Client) ConfirmationsCreate(ctx context.Context, request *CreateConfirmationInput, params ConfirmationsCreateParams) (*ConfirmationResourceHeaders, error) {
+	res, err := c.sendConfirmationsCreate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendConfirmationsCreate(ctx context.Context, request *CreateConfirmationInput) (res *ConfirmationResource, err error) {
+func (c *Client) sendConfirmationsCreate(ctx context.Context, request *CreateConfirmationInput, params ConfirmationsCreateParams) (res *ConfirmationResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Confirmations_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -7385,6 +6933,23 @@ func (c *Client) sendConfirmationsCreate(ctx context.Context, request *CreateCon
 	}
 	if err := encodeConfirmationsCreateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
 	}
 
 	{
@@ -7443,6 +7008,292 @@ func (c *Client) sendConfirmationsCreate(ctx context.Context, request *CreateCon
 	return result, nil
 }
 
+// ConfirmationsGet invokes Confirmations_get operation.
+//
+// Read a Confirmation by its id, the one a create answered.
+//
+// GET /confirmations/{id}
+func (c *Client) ConfirmationsGet(ctx context.Context, params ConfirmationsGetParams) (*ConfirmationsGetOKHeaders, error) {
+	res, err := c.sendConfirmationsGet(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendConfirmationsGet(ctx context.Context, params ConfirmationsGetParams) (res *ConfirmationsGetOKHeaders, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("Confirmations_get"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/confirmations/{id}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, ConfirmationsGetOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [2]string
+	pathParts[0] = "/confirmations/"
+	{
+		// Encode "id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := int64(params.ID); true {
+				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, ConfirmationsGetOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeConfirmationsGetResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// ConfirmationsList invokes Confirmations_list operation.
+//
+// List the Confirmations, a page at a time. The list has no address filter: an address is looked up
+// with `POST /destinations/lookup`.
+//
+// GET /confirmations
+func (c *Client) ConfirmationsList(ctx context.Context, params ConfirmationsListParams) (*ConfirmationListHeaders, error) {
+	res, err := c.sendConfirmationsList(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendConfirmationsList(ctx context.Context, params ConfirmationsListParams) (res *ConfirmationListHeaders, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("Confirmations_list"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/confirmations"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, ConfirmationsListOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/confirmations"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "cursor" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "cursor",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Cursor.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "limit" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Limit.Get(); ok {
+				return e.EncodeValue(conv.Int32ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, ConfirmationsListOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeConfirmationsListResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // ContactConsentsGet invokes ContactConsents_get operation.
 //
 // Read a contact's consent on every Channel it has a Destination on: its email address, its phone, and
@@ -7458,12 +7309,12 @@ func (c *Client) sendConfirmationsCreate(ctx context.Context, request *CreateCon
 // one that already stands.
 //
 // GET /contacts/{contactId}/consent
-func (c *Client) ContactConsentsGet(ctx context.Context, params ContactConsentsGetParams) (*ContactConsent, error) {
+func (c *Client) ContactConsentsGet(ctx context.Context, params ContactConsentsGetParams) (*ContactConsentHeaders, error) {
 	res, err := c.sendContactConsentsGet(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendContactConsentsGet(ctx context.Context, params ContactConsentsGetParams) (res *ContactConsent, err error) {
+func (c *Client) sendContactConsentsGet(ctx context.Context, params ContactConsentsGetParams) (res *ContactConsentHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("ContactConsents_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -7588,6 +7439,275 @@ func (c *Client) sendContactConsentsGet(ctx context.Context, params ContactConse
 	return result, nil
 }
 
+// ContactErasuresCreate invokes ContactErasures_create operation.
+//
+// Erase a contact by `id`, by `email` (also anonymizes delivery records to an address that never had a
+// contact) or by `visitorId` (an anonymous visitor and its events), exactly one of the three, named in
+// the body (GDPR Art. 17; ADR 0222). The same rules as deleting by id apply. Requires the
+// contacts:erase scope.
+//
+// POST /contacts/erasures
+func (c *Client) ContactErasuresCreate(ctx context.Context, request *ContactErasureInput, params ContactErasuresCreateParams) (*ContactErasuresCreateNoContent, error) {
+	res, err := c.sendContactErasuresCreate(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendContactErasuresCreate(ctx context.Context, request *ContactErasureInput, params ContactErasuresCreateParams) (res *ContactErasuresCreateNoContent, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("ContactErasures_create"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/contacts/erasures"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, ContactErasuresCreateOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/contacts/erasures"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeContactErasuresCreateRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, ContactErasuresCreateOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeContactErasuresCreateResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// ContactExportsCreate invokes ContactExports_create operation.
+//
+// Export everything held about one contact as a streamed JSON download: the contact, its custom
+// fields, tags, visitors, all events, its opt-outs (unsubscribes, suppressions, confirmations) and
+// delivery metadata. Rendered message bodies are not included. The body names the contact by exactly
+// one of `id` or `email`: no address is ever put in a URL (ADR 0222).
+//
+// POST /contacts/exports
+func (c *Client) ContactExportsCreate(ctx context.Context, request *ContactExportInput, params ContactExportsCreateParams) (ContactExportsCreateRes, error) {
+	res, err := c.sendContactExportsCreate(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendContactExportsCreate(ctx context.Context, request *ContactExportInput, params ContactExportsCreateParams) (res ContactExportsCreateRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("ContactExports_create"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/contacts/exports"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, ContactExportsCreateOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/contacts/exports"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeContactExportsCreateRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Accept",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			return params.Accept.EncodeURI(e)
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, ContactExportsCreateOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeContactExportsCreateResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // ContactsBatchUpsert invokes ContactsBatch_upsert operation.
 //
 // Upsert up to 1000 contacts by alias keys; a failing item does not affect the others. An item that
@@ -7596,12 +7716,12 @@ func (c *Client) sendContactConsentsGet(ctx context.Context, params ContactConse
 // accepted.
 //
 // POST /contacts/batch
-func (c *Client) ContactsBatchUpsert(ctx context.Context, request *UpsertContactsInput) (*UpsertContactsResult, error) {
-	res, err := c.sendContactsBatchUpsert(ctx, request)
+func (c *Client) ContactsBatchUpsert(ctx context.Context, request *UpsertContactsInput, params ContactsBatchUpsertParams) (*UpsertContactsResultHeaders, error) {
+	res, err := c.sendContactsBatchUpsert(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendContactsBatchUpsert(ctx context.Context, request *UpsertContactsInput) (res *UpsertContactsResult, err error) {
+func (c *Client) sendContactsBatchUpsert(ctx context.Context, request *UpsertContactsInput, params ContactsBatchUpsertParams) (res *UpsertContactsResultHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("ContactsBatch_upsert"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -7649,6 +7769,23 @@ func (c *Client) sendContactsBatchUpsert(ctx context.Context, request *UpsertCon
 	}
 	if err := encodeContactsBatchUpsertRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
 	}
 
 	{
@@ -7712,12 +7849,12 @@ func (c *Client) sendContactsBatchUpsert(ctx context.Context, request *UpsertCon
 // Create a resource.
 //
 // POST /contacts
-func (c *Client) ContactsCreate(ctx context.Context, request *CreateContactInput) (*ContactResource, error) {
-	res, err := c.sendContactsCreate(ctx, request)
+func (c *Client) ContactsCreate(ctx context.Context, request *CreateContactInput, params ContactsCreateParams) (*ContactResourceHeaders, error) {
+	res, err := c.sendContactsCreate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendContactsCreate(ctx context.Context, request *CreateContactInput) (res *ContactResource, err error) {
+func (c *Client) sendContactsCreate(ctx context.Context, request *CreateContactInput, params ContactsCreateParams) (res *ContactResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Contacts_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -7765,6 +7902,23 @@ func (c *Client) sendContactsCreate(ctx context.Context, request *CreateContactI
 	}
 	if err := encodeContactsCreateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
 	}
 
 	{
@@ -7829,9 +7983,9 @@ func (c *Client) sendContactsCreate(ctx context.Context, request *CreateContactI
 // its opt-outs survive. Requires the contacts:erase scope.
 //
 // DELETE /contacts/{id}
-func (c *Client) ContactsDelete(ctx context.Context, params ContactsDeleteParams) error {
-	_, err := c.sendContactsDelete(ctx, params)
-	return err
+func (c *Client) ContactsDelete(ctx context.Context, params ContactsDeleteParams) (*ContactsDeleteNoContent, error) {
+	res, err := c.sendContactsDelete(ctx, params)
+	return res, err
 }
 
 func (c *Client) sendContactsDelete(ctx context.Context, params ContactsDeleteParams) (res *ContactsDeleteNoContent, err error) {
@@ -7958,348 +8112,17 @@ func (c *Client) sendContactsDelete(ctx context.Context, params ContactsDeletePa
 	return result, nil
 }
 
-// ContactsEraseBy invokes Contacts_eraseBy operation.
-//
-// Erase by an identifier other than the contact id (GDPR Art. 17): by `email` (also anonymizes
-// delivery records to an address that never had a contact) or by `visitorId` (an anonymous visitor and
-// its events). Exactly one of the two. The same rules as deleting by id apply. Requires the
-// contacts:erase scope.
-//
-// DELETE /contacts/erase
-func (c *Client) ContactsEraseBy(ctx context.Context, params ContactsEraseByParams) error {
-	_, err := c.sendContactsEraseBy(ctx, params)
-	return err
-}
-
-func (c *Client) sendContactsEraseBy(ctx context.Context, params ContactsEraseByParams) (res *ContactsEraseByNoContent, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("Contacts_eraseBy"),
-		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/contacts/erase"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, ContactsEraseByOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [1]string
-	pathParts[0] = "/contacts/erase"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeQueryParams"
-	q := uri.NewQueryEncoder()
-	{
-		// Encode "email" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "email",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Email.Get(); ok {
-				if unwrapped := string(val); true {
-					return e.EncodeValue(conv.StringToString(unwrapped))
-				}
-				return nil
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "visitorId" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "visitorId",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.VisitorId.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	u.RawQuery = q.Values().Encode()
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "DELETE", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, ContactsEraseByOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeContactsEraseByResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// ContactsExport invokes Contacts_export operation.
-//
-// Export everything held about one contact as a streamed JSON download: the contact, its custom
-// fields, tags, visitors, all events, its opt-outs (unsubscribes, suppressions, confirmations) and
-// delivery metadata. Rendered message bodies are not included. Identify the contact by exactly one of
-// `id` or `email`.
-//
-// POST /contacts/export
-func (c *Client) ContactsExport(ctx context.Context, params ContactsExportParams) (ContactsExportRes, error) {
-	res, err := c.sendContactsExport(ctx, params)
-	return res, err
-}
-
-func (c *Client) sendContactsExport(ctx context.Context, params ContactsExportParams) (res ContactsExportRes, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("Contacts_export"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/contacts/export"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, ContactsExportOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [1]string
-	pathParts[0] = "/contacts/export"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeQueryParams"
-	q := uri.NewQueryEncoder()
-	{
-		// Encode "id" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "id",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.ID.Get(); ok {
-				if unwrapped := int64(val); true {
-					return e.EncodeValue(conv.StringInt64ToString(unwrapped))
-				}
-				return nil
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "email" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "email",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Email.Get(); ok {
-				if unwrapped := string(val); true {
-					return e.EncodeValue(conv.StringToString(unwrapped))
-				}
-				return nil
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	u.RawQuery = q.Values().Encode()
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	stage = "EncodeHeaderParams"
-	h := uri.NewHeaderEncoder(r.Header)
-	{
-		cfg := uri.HeaderParameterEncodingConfig{
-			Name:    "Accept",
-			Explode: false,
-		}
-		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-			return params.Accept.EncodeURI(e)
-		}); err != nil {
-			return res, errors.Wrap(err, "encode header")
-		}
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, ContactsExportOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeContactsExportResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
 // ContactsGet invokes Contacts_get operation.
 //
-// Get a resource by ID.
+// Get a resource by ID. The answer's `ETag` is its Revision.
 //
 // GET /contacts/{id}
-func (c *Client) ContactsGet(ctx context.Context, params ContactsGetParams) (*ContactResource, error) {
+func (c *Client) ContactsGet(ctx context.Context, params ContactsGetParams) (*ContactsGetOKHeaders, error) {
 	res, err := c.sendContactsGet(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendContactsGet(ctx context.Context, params ContactsGetParams) (res *ContactResource, err error) {
+func (c *Client) sendContactsGet(ctx context.Context, params ContactsGetParams) (res *ContactsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Contacts_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -8425,15 +8248,15 @@ func (c *Client) sendContactsGet(ctx context.Context, params ContactsGetParams) 
 
 // ContactsList invokes Contacts_list operation.
 //
-// List resources with pagination.
+// List resources, newest first, a page at a time (ADR 0222).
 //
 // GET /contacts
-func (c *Client) ContactsList(ctx context.Context, params ContactsListParams) (*ContactsListOK, error) {
+func (c *Client) ContactsList(ctx context.Context, params ContactsListParams) (*ContactListHeaders, error) {
 	res, err := c.sendContactsList(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendContactsList(ctx context.Context, params ContactsListParams) (res *ContactsListOK, err error) {
+func (c *Client) sendContactsList(ctx context.Context, params ContactsListParams) (res *ContactListHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Contacts_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -8477,16 +8300,16 @@ func (c *Client) sendContactsList(ctx context.Context, params ContactsListParams
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "page" parameter.
+		// Encode "cursor" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "page",
+			Name:    "cursor",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Page.Get(); ok {
-				return e.EncodeValue(conv.Int32ToString(val))
+			if val, ok := params.Cursor.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -8494,15 +8317,15 @@ func (c *Client) sendContactsList(ctx context.Context, params ContactsListParams
 		}
 	}
 	{
-		// Encode "pageSize" parameter.
+		// Encode "limit" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "pageSize",
+			Name:    "limit",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.PageSize.Get(); ok {
+			if val, ok := params.Limit.Get(); ok {
 				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
@@ -8576,18 +8399,19 @@ func (c *Client) sendContactsList(ctx context.Context, params ContactsListParams
 
 // ContactsUpdate invokes Contacts_update operation.
 //
-// Update a resource.
+// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
+// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 //
-// PUT /contacts/{id}
-func (c *Client) ContactsUpdate(ctx context.Context, request *UpdateContactInput, params ContactsUpdateParams) (*ContactResource, error) {
+// PATCH /contacts/{id}
+func (c *Client) ContactsUpdate(ctx context.Context, request *UpdateContactInput, params ContactsUpdateParams) (*ContactsGetOKHeaders, error) {
 	res, err := c.sendContactsUpdate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendContactsUpdate(ctx context.Context, request *UpdateContactInput, params ContactsUpdateParams) (res *ContactResource, err error) {
+func (c *Client) sendContactsUpdate(ctx context.Context, request *UpdateContactInput, params ContactsUpdateParams) (res *ContactsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Contacts_update"),
-		semconv.HTTPRequestMethodKey.String("PUT"),
+		semconv.HTTPRequestMethodKey.String("PATCH"),
 		semconv.URLTemplateKey.String("/contacts/{id}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
@@ -8647,12 +8471,26 @@ func (c *Client) sendContactsUpdate(ctx context.Context, request *UpdateContactI
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "PUT", u)
+	r, err := ht.NewRequest(ctx, "PATCH", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
 	if err := encodeContactsUpdateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "If-Match",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.StringToString(params.IfMatch))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
 	}
 
 	{
@@ -8711,17 +8549,151 @@ func (c *Client) sendContactsUpdate(ctx context.Context, request *UpdateContactI
 	return result, nil
 }
 
-// CustomFieldsList invokes CustomFields_list operation.
+// CustomFieldsGet invokes CustomFields_get operation.
 //
-// List the workspace's custom field definitions.
+// Get a custom field by ID. The answer's `ETag` is its Revision.
 //
-// GET /custom-fields
-func (c *Client) CustomFieldsList(ctx context.Context) (*CustomFieldsListOK, error) {
-	res, err := c.sendCustomFieldsList(ctx)
+// GET /custom-fields/{id}
+func (c *Client) CustomFieldsGet(ctx context.Context, params CustomFieldsGetParams) (*CustomFieldResourceHeaders, error) {
+	res, err := c.sendCustomFieldsGet(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendCustomFieldsList(ctx context.Context) (res *CustomFieldsListOK, err error) {
+func (c *Client) sendCustomFieldsGet(ctx context.Context, params CustomFieldsGetParams) (res *CustomFieldResourceHeaders, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("CustomFields_get"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/custom-fields/{id}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, CustomFieldsGetOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [2]string
+	pathParts[0] = "/custom-fields/"
+	{
+		// Encode "id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := int64(params.ID); true {
+				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, CustomFieldsGetOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeCustomFieldsGetResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// CustomFieldsList invokes CustomFields_list operation.
+//
+// List the workspace's custom field definitions, newest first, a page at a time.
+//
+// GET /custom-fields
+func (c *Client) CustomFieldsList(ctx context.Context, params CustomFieldsListParams) (*CustomFieldListHeaders, error) {
+	res, err := c.sendCustomFieldsList(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendCustomFieldsList(ctx context.Context, params CustomFieldsListParams) (res *CustomFieldListHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("CustomFields_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -8761,6 +8733,44 @@ func (c *Client) sendCustomFieldsList(ctx context.Context) (res *CustomFieldsLis
 	var pathParts [1]string
 	pathParts[0] = "/custom-fields"
 	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "cursor" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "cursor",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Cursor.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "limit" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Limit.Get(); ok {
+				return e.EncodeValue(conv.Int32ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
 
 	stage = "EncodeRequest"
 	r, err := ht.NewRequest(ctx, "GET", u)
@@ -8826,19 +8836,21 @@ func (c *Client) sendCustomFieldsList(ctx context.Context) (res *CustomFieldsLis
 
 // CustomFieldsUpdate invokes CustomFields_update operation.
 //
-// Rename a custom field or change its type. Refused with 409 while a segment, a rule or a scheduled
-// broadcast tests the field with an operator the new type does not take (`usedBy` names them).
+// Rename a custom field or change its type, by JSON Merge Patch (RFC 7396): a field the body leaves
+// out keeps its value and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new
+// Revision. Refused with 409 while a segment, a rule or a scheduled broadcast tests the field with an
+// operator the new type does not take (`usedBy` names them).
 //
-// PUT /custom-fields/{id}
-func (c *Client) CustomFieldsUpdate(ctx context.Context, request *UpdateCustomFieldInput, params CustomFieldsUpdateParams) (*CustomFieldResource, error) {
+// PATCH /custom-fields/{id}
+func (c *Client) CustomFieldsUpdate(ctx context.Context, request *UpdateCustomFieldInput, params CustomFieldsUpdateParams) (*CustomFieldResourceHeaders, error) {
 	res, err := c.sendCustomFieldsUpdate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendCustomFieldsUpdate(ctx context.Context, request *UpdateCustomFieldInput, params CustomFieldsUpdateParams) (res *CustomFieldResource, err error) {
+func (c *Client) sendCustomFieldsUpdate(ctx context.Context, request *UpdateCustomFieldInput, params CustomFieldsUpdateParams) (res *CustomFieldResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("CustomFields_update"),
-		semconv.HTTPRequestMethodKey.String("PUT"),
+		semconv.HTTPRequestMethodKey.String("PATCH"),
 		semconv.URLTemplateKey.String("/custom-fields/{id}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
@@ -8898,12 +8910,26 @@ func (c *Client) sendCustomFieldsUpdate(ctx context.Context, request *UpdateCust
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "PUT", u)
+	r, err := ht.NewRequest(ctx, "PATCH", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
 	if err := encodeCustomFieldsUpdateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "If-Match",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.StringToString(params.IfMatch))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
 	}
 
 	{
@@ -8962,6 +8988,126 @@ func (c *Client) sendCustomFieldsUpdate(ctx context.Context, request *UpdateCust
 	return result, nil
 }
 
+// DestinationsLookup invokes Destinations_lookup operation.
+//
+// Look up the state of a Destination by its address, which travels in the body so that no personal
+// data is in a URL: its Suppression, its Confirmation, its Unsubscribes and its Engagement tracking
+// consent in one answer. It works for an address no Contact holds, such as one suppressed before the
+// person signed up, and it answers the rows the send path reads. It only reads and takes no
+// `Idempotency-Key`.
+//
+// POST /destinations/lookup
+func (c *Client) DestinationsLookup(ctx context.Context, request *LookupDestinationInput) (*DestinationStateHeaders, error) {
+	res, err := c.sendDestinationsLookup(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendDestinationsLookup(ctx context.Context, request *LookupDestinationInput) (res *DestinationStateHeaders, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("Destinations_lookup"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/destinations/lookup"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, DestinationsLookupOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/destinations/lookup"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeDestinationsLookupRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, DestinationsLookupOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeDestinationsLookupResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // EmailLintLint invokes EmailLint_lint operation.
 //
 // Lint a message before a person sees it: the same lint that runs when a message is saved and when a
@@ -8972,12 +9118,12 @@ func (c *Client) sendCustomFieldsUpdate(ctx context.Context, request *UpdateCust
 // result.
 //
 // POST /emails/lint
-func (c *Client) EmailLintLint(ctx context.Context, request *LintEmailInput) (*LintEmailResult, error) {
+func (c *Client) EmailLintLint(ctx context.Context, request *LintEmailInput) (*LintEmailResultHeaders, error) {
 	res, err := c.sendEmailLintLint(ctx, request)
 	return res, err
 }
 
-func (c *Client) sendEmailLintLint(ctx context.Context, request *LintEmailInput) (res *LintEmailResult, err error) {
+func (c *Client) sendEmailLintLint(ctx context.Context, request *LintEmailInput) (res *LintEmailResultHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("EmailLint_lint"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -9091,12 +9237,12 @@ func (c *Client) sendEmailLintLint(ctx context.Context, request *LintEmailInput)
 // Template, Broadcast or Automation email step.
 //
 // GET /emails/schema
-func (c *Client) EmailSchemaGet(ctx context.Context) (*EmailSchemaResult, error) {
+func (c *Client) EmailSchemaGet(ctx context.Context) (*EmailSchemaResultHeaders, error) {
 	res, err := c.sendEmailSchemaGet(ctx)
 	return res, err
 }
 
-func (c *Client) sendEmailSchemaGet(ctx context.Context) (res *EmailSchemaResult, err error) {
+func (c *Client) sendEmailSchemaGet(ctx context.Context) (res *EmailSchemaResultHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("EmailSchema_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -9201,21 +9347,23 @@ func (c *Client) sendEmailSchemaGet(ctx context.Context) (res *EmailSchemaResult
 
 // EmailsSend invokes Emails_send operation.
 //
-// Send a transactional email. The referenced Template's current content is rendered with the supplied
-// variables at send time. Respects the workspace Suppression list (a suppressed destination returns
-// status `suppressed`) but not marketing Unsubscribe — transactional mail carries no sending source.
+// Send a transactional email and answer `202` with the Message it queued, which `GET /messages/{id}`
+// reads again as its delivery moves. The referenced Template's current content is rendered with the
+// supplied variables at send time. Respects the workspace Suppression list (a suppressed destination
+// answers a Message with status `skipped` and `skippedReason` `suppressed`) but not marketing
+// Unsubscribe — transactional mail carries no sending source.
 //
-// Supply an `Idempotency-Key` to make retries safe: a repeated key replays the original result without
+// Supply an `Idempotency-Key` to make retries safe: a repeated key replays the original answer without
 // sending a second email, a key whose first request is still in flight returns 409, and a key repeated
-// with a different request (another template, destination, variables or tracking) returns 422.
+// with a different body returns 400.
 //
 // POST /emails
-func (c *Client) EmailsSend(ctx context.Context, request *SendTransactionalEmailInput, params EmailsSendParams) (*SendTransactionalEmailResponse, error) {
+func (c *Client) EmailsSend(ctx context.Context, request *SendTransactionalEmailInput, params EmailsSendParams) (*MessageResourceHeaders, error) {
 	res, err := c.sendEmailsSend(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendEmailsSend(ctx context.Context, request *SendTransactionalEmailInput, params EmailsSendParams) (res *SendTransactionalEmailResponse, err error) {
+func (c *Client) sendEmailsSend(ctx context.Context, request *SendTransactionalEmailInput, params EmailsSendParams) (res *MessageResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Emails_send"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -9348,12 +9496,12 @@ func (c *Client) sendEmailsSend(ctx context.Context, request *SendTransactionalE
 // nothing and is answered as `superseded`; of two of the same moment the refusal wins.
 //
 // POST /engagement-tracking-consents
-func (c *Client) EngagementTrackingCreate(ctx context.Context, request *RecordEngagementTrackingInput) (*EngagementTrackingObservationResult, error) {
-	res, err := c.sendEngagementTrackingCreate(ctx, request)
+func (c *Client) EngagementTrackingCreate(ctx context.Context, request *RecordEngagementTrackingInput, params EngagementTrackingCreateParams) (*RecordedEngagementTrackingConsentHeaders, error) {
+	res, err := c.sendEngagementTrackingCreate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendEngagementTrackingCreate(ctx context.Context, request *RecordEngagementTrackingInput) (res *EngagementTrackingObservationResult, err error) {
+func (c *Client) sendEngagementTrackingCreate(ctx context.Context, request *RecordEngagementTrackingInput, params EngagementTrackingCreateParams) (res *RecordedEngagementTrackingConsentHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("EngagementTracking_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -9401,6 +9549,23 @@ func (c *Client) sendEngagementTrackingCreate(ctx context.Context, request *Reco
 	}
 	if err := encodeEngagementTrackingCreateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
 	}
 
 	{
@@ -9459,17 +9624,303 @@ func (c *Client) sendEngagementTrackingCreate(ctx context.Context, request *Reco
 	return result, nil
 }
 
+// EngagementTrackingGet invokes EngagementTracking_get operation.
+//
+// Read an Engagement tracking consent by its id, the one a create answered.
+//
+// GET /engagement-tracking-consents/{id}
+func (c *Client) EngagementTrackingGet(ctx context.Context, params EngagementTrackingGetParams) (*EngagementTrackingConsentResourceHeaders, error) {
+	res, err := c.sendEngagementTrackingGet(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendEngagementTrackingGet(ctx context.Context, params EngagementTrackingGetParams) (res *EngagementTrackingConsentResourceHeaders, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("EngagementTracking_get"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/engagement-tracking-consents/{id}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, EngagementTrackingGetOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [2]string
+	pathParts[0] = "/engagement-tracking-consents/"
+	{
+		// Encode "id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := int64(params.ID); true {
+				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, EngagementTrackingGetOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeEngagementTrackingGetResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// EngagementTrackingList invokes EngagementTracking_list operation.
+//
+// List the Engagement tracking consents that are recorded, a page at a time. The list has no address
+// filter: an address is looked up with `POST /destinations/lookup`.
+//
+// GET /engagement-tracking-consents
+func (c *Client) EngagementTrackingList(ctx context.Context, params EngagementTrackingListParams) (*EngagementTrackingConsentListHeaders, error) {
+	res, err := c.sendEngagementTrackingList(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendEngagementTrackingList(ctx context.Context, params EngagementTrackingListParams) (res *EngagementTrackingConsentListHeaders, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("EngagementTracking_list"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/engagement-tracking-consents"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, EngagementTrackingListOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/engagement-tracking-consents"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "cursor" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "cursor",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Cursor.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "limit" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Limit.Get(); ok {
+				return e.EncodeValue(conv.Int32ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, EngagementTrackingListOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeEngagementTrackingListResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // EnrollmentsGet invokes Enrollments_get operation.
 //
 // Get one Enrollment of an Automation. Needs the enrollments:read scope.
 //
 // GET /automations/{automationId}/enrollments/{enrollmentId}
-func (c *Client) EnrollmentsGet(ctx context.Context, params EnrollmentsGetParams) (*EnrollmentResource, error) {
+func (c *Client) EnrollmentsGet(ctx context.Context, params EnrollmentsGetParams) (*EnrollmentResourceHeaders, error) {
 	res, err := c.sendEnrollmentsGet(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendEnrollmentsGet(ctx context.Context, params EnrollmentsGetParams) (res *EnrollmentResource, err error) {
+func (c *Client) sendEnrollmentsGet(ctx context.Context, params EnrollmentsGetParams) (res *EnrollmentResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Enrollments_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -9620,12 +10071,12 @@ func (c *Client) sendEnrollmentsGet(ctx context.Context, params EnrollmentsGetPa
 // List an Automation's Enrollments, newest first. Needs the enrollments:read scope.
 //
 // GET /automations/{automationId}/enrollments
-func (c *Client) EnrollmentsList(ctx context.Context, params EnrollmentsListParams) (*EnrollmentsListOK, error) {
+func (c *Client) EnrollmentsList(ctx context.Context, params EnrollmentsListParams) (*EnrollmentListHeaders, error) {
 	res, err := c.sendEnrollmentsList(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendEnrollmentsList(ctx context.Context, params EnrollmentsListParams) (res *EnrollmentsListOK, err error) {
+func (c *Client) sendEnrollmentsList(ctx context.Context, params EnrollmentsListParams) (res *EnrollmentListHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Enrollments_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -9691,16 +10142,16 @@ func (c *Client) sendEnrollmentsList(ctx context.Context, params EnrollmentsList
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "page" parameter.
+		// Encode "cursor" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "page",
+			Name:    "cursor",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Page.Get(); ok {
-				return e.EncodeValue(conv.Int32ToString(val))
+			if val, ok := params.Cursor.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -9708,15 +10159,15 @@ func (c *Client) sendEnrollmentsList(ctx context.Context, params EnrollmentsList
 		}
 	}
 	{
-		// Encode "pageSize" parameter.
+		// Encode "limit" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "pageSize",
+			Name:    "limit",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.PageSize.Get(); ok {
+			if val, ok := params.Limit.Get(); ok {
 				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
@@ -9810,12 +10261,12 @@ func (c *Client) sendEnrollmentsList(ctx context.Context, params EnrollmentsList
 // List unique event actions.
 //
 // GET /events/actions
-func (c *Client) EventActionsList(ctx context.Context, params EventActionsListParams) (*EventActionsListOK, error) {
+func (c *Client) EventActionsList(ctx context.Context, params EventActionsListParams) (*EventActionListHeaders, error) {
 	res, err := c.sendEventActionsList(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendEventActionsList(ctx context.Context, params EventActionsListParams) (res *EventActionsListOK, err error) {
+func (c *Client) sendEventActionsList(ctx context.Context, params EventActionsListParams) (res *EventActionListHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("EventActions_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -9859,16 +10310,16 @@ func (c *Client) sendEventActionsList(ctx context.Context, params EventActionsLi
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "page" parameter.
+		// Encode "cursor" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "page",
+			Name:    "cursor",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Page.Get(); ok {
-				return e.EncodeValue(conv.Int32ToString(val))
+			if val, ok := params.Cursor.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -9876,15 +10327,15 @@ func (c *Client) sendEventActionsList(ctx context.Context, params EventActionsLi
 		}
 	}
 	{
-		// Encode "pageSize" parameter.
+		// Encode "limit" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "pageSize",
+			Name:    "limit",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.PageSize.Get(); ok {
+			if val, ok := params.Limit.Get(); ok {
 				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
@@ -9956,133 +10407,20 @@ func (c *Client) sendEventActionsList(ctx context.Context, params EventActionsLi
 	return result, nil
 }
 
-// EventsBatchSubmit invokes EventsBatch_submit operation.
+// EventsCreate invokes Events_create operation.
 //
-// Record up to 1000 events; a failing item does not affect the others.
+// Record one Event or many, at most 1000. The answer is `200` with a result per Event, in request
+// order: a failing Event does not affect the others, and each failed one carries its error shaped like
+// a problem. A request that is refused as a whole (a body that is not valid, more than 1000 Events) is
+// a `400` problem. With `backfill: true` the Events are history.
 //
-// POST /events/batch
-func (c *Client) EventsBatchSubmit(ctx context.Context, request *RecordEventsBatchInput) (*RecordEventsBatchResult, error) {
-	res, err := c.sendEventsBatchSubmit(ctx, request)
+// POST /events
+func (c *Client) EventsCreate(ctx context.Context, request *RecordEventsInput, params EventsCreateParams) (*RecordEventsResultHeaders, error) {
+	res, err := c.sendEventsCreate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendEventsBatchSubmit(ctx context.Context, request *RecordEventsBatchInput) (res *RecordEventsBatchResult, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("EventsBatch_submit"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/events/batch"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, EventsBatchSubmitOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [1]string
-	pathParts[0] = "/events/batch"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeEventsBatchSubmitRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, EventsBatchSubmitOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeEventsBatchSubmitResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// EventsCreate invokes Events_create operation.
-//
-// Record events in batch.
-//
-// POST /events
-func (c *Client) EventsCreate(ctx context.Context, request *RecordEventsInput) error {
-	_, err := c.sendEventsCreate(ctx, request)
-	return err
-}
-
-func (c *Client) sendEventsCreate(ctx context.Context, request *RecordEventsInput) (res *EventsCreateNoContent, err error) {
+func (c *Client) sendEventsCreate(ctx context.Context, request *RecordEventsInput, params EventsCreateParams) (res *RecordEventsResultHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Events_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -10130,6 +10468,23 @@ func (c *Client) sendEventsCreate(ctx context.Context, request *RecordEventsInpu
 	}
 	if err := encodeEventsCreateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
 	}
 
 	{
@@ -10955,12 +11310,12 @@ func (c *Client) sendExportMessages(ctx context.Context, params ExportMessagesPa
 // Create an integration.
 //
 // POST /integrations
-func (c *Client) IntegrationsCreate(ctx context.Context, request *CreateIntegrationInput) (*IntegrationResource, error) {
-	res, err := c.sendIntegrationsCreate(ctx, request)
+func (c *Client) IntegrationsCreate(ctx context.Context, request *CreateIntegrationInput, params IntegrationsCreateParams) (*IntegrationResourceHeaders, error) {
+	res, err := c.sendIntegrationsCreate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendIntegrationsCreate(ctx context.Context, request *CreateIntegrationInput) (res *IntegrationResource, err error) {
+func (c *Client) sendIntegrationsCreate(ctx context.Context, request *CreateIntegrationInput, params IntegrationsCreateParams) (res *IntegrationResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Integrations_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -11008,6 +11363,23 @@ func (c *Client) sendIntegrationsCreate(ctx context.Context, request *CreateInte
 	}
 	if err := encodeIntegrationsCreateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
 	}
 
 	{
@@ -11074,9 +11446,9 @@ func (c *Client) sendIntegrationsCreate(ctx context.Context, request *CreateInte
 // webhook is removed, best effort.
 //
 // DELETE /integrations/{id}
-func (c *Client) IntegrationsDelete(ctx context.Context, params IntegrationsDeleteParams) error {
-	_, err := c.sendIntegrationsDelete(ctx, params)
-	return err
+func (c *Client) IntegrationsDelete(ctx context.Context, params IntegrationsDeleteParams) (*IntegrationsDeleteNoContent, error) {
+	res, err := c.sendIntegrationsDelete(ctx, params)
+	return res, err
 }
 
 func (c *Client) sendIntegrationsDelete(ctx context.Context, params IntegrationsDeleteParams) (res *IntegrationsDeleteNoContent, err error) {
@@ -11208,12 +11580,12 @@ func (c *Client) sendIntegrationsDelete(ctx context.Context, params Integrations
 // Get an integration by ID, deleted or not.
 //
 // GET /integrations/{id}
-func (c *Client) IntegrationsGet(ctx context.Context, params IntegrationsGetParams) (*IntegrationResource, error) {
+func (c *Client) IntegrationsGet(ctx context.Context, params IntegrationsGetParams) (*IntegrationsGetOKHeaders, error) {
 	res, err := c.sendIntegrationsGet(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendIntegrationsGet(ctx context.Context, params IntegrationsGetParams) (res *IntegrationResource, err error) {
+func (c *Client) sendIntegrationsGet(ctx context.Context, params IntegrationsGetParams) (res *IntegrationsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Integrations_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -11342,12 +11714,12 @@ func (c *Client) sendIntegrationsGet(ctx context.Context, params IntegrationsGet
 // List integrations with pagination.
 //
 // GET /integrations
-func (c *Client) IntegrationsList(ctx context.Context, params IntegrationsListParams) (*IntegrationsListOK, error) {
+func (c *Client) IntegrationsList(ctx context.Context, params IntegrationsListParams) (*IntegrationListHeaders, error) {
 	res, err := c.sendIntegrationsList(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendIntegrationsList(ctx context.Context, params IntegrationsListParams) (res *IntegrationsListOK, err error) {
+func (c *Client) sendIntegrationsList(ctx context.Context, params IntegrationsListParams) (res *IntegrationListHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Integrations_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -11391,16 +11763,16 @@ func (c *Client) sendIntegrationsList(ctx context.Context, params IntegrationsLi
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "page" parameter.
+		// Encode "cursor" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "page",
+			Name:    "cursor",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Page.Get(); ok {
-				return e.EncodeValue(conv.Int32ToString(val))
+			if val, ok := params.Cursor.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -11408,15 +11780,15 @@ func (c *Client) sendIntegrationsList(ctx context.Context, params IntegrationsLi
 		}
 	}
 	{
-		// Encode "pageSize" parameter.
+		// Encode "limit" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "pageSize",
+			Name:    "limit",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.PageSize.Get(); ok {
+			if val, ok := params.Limit.Get(); ok {
 				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
@@ -11492,15 +11864,15 @@ func (c *Client) sendIntegrationsList(ctx context.Context, params IntegrationsLi
 //
 // Replace the Integration's hook key: the old hook URL stops working at once and the new one must be
 // pasted into the provider; an enabled Telegram integration's webhook follows it (Telegram's refusal
-// is a 422); a deleted integration answers 404. Needs a person: hidden from MCP.
+// is a 400); a deleted integration answers 404. Needs a person: hidden from MCP.
 //
 // POST /integrations/{id}/regenerate-key
-func (c *Client) IntegrationsRegenerateKey(ctx context.Context, params IntegrationsRegenerateKeyParams) (*IntegrationResource, error) {
+func (c *Client) IntegrationsRegenerateKey(ctx context.Context, params IntegrationsRegenerateKeyParams) (*IntegrationsGetOKHeaders, error) {
 	res, err := c.sendIntegrationsRegenerateKey(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendIntegrationsRegenerateKey(ctx context.Context, params IntegrationsRegenerateKeyParams) (res *IntegrationResource, err error) {
+func (c *Client) sendIntegrationsRegenerateKey(ctx context.Context, params IntegrationsRegenerateKeyParams) (res *IntegrationsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Integrations_regenerateKey"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -11569,6 +11941,23 @@ func (c *Client) sendIntegrationsRegenerateKey(ctx context.Context, params Integ
 		return res, errors.Wrap(err, "create request")
 	}
 
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
@@ -11629,16 +12018,16 @@ func (c *Client) sendIntegrationsRegenerateKey(ctx context.Context, params Integ
 //
 // Update an integration; a deleted one is read-only and answers 404.
 //
-// PUT /integrations/{id}
-func (c *Client) IntegrationsUpdate(ctx context.Context, request *UpdateIntegrationInput, params IntegrationsUpdateParams) (*IntegrationResource, error) {
+// PATCH /integrations/{id}
+func (c *Client) IntegrationsUpdate(ctx context.Context, request *UpdateIntegrationInput, params IntegrationsUpdateParams) (*IntegrationsGetOKHeaders, error) {
 	res, err := c.sendIntegrationsUpdate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendIntegrationsUpdate(ctx context.Context, request *UpdateIntegrationInput, params IntegrationsUpdateParams) (res *IntegrationResource, err error) {
+func (c *Client) sendIntegrationsUpdate(ctx context.Context, request *UpdateIntegrationInput, params IntegrationsUpdateParams) (res *IntegrationsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Integrations_update"),
-		semconv.HTTPRequestMethodKey.String("PUT"),
+		semconv.HTTPRequestMethodKey.String("PATCH"),
 		semconv.URLTemplateKey.String("/integrations/{id}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
@@ -11698,12 +12087,26 @@ func (c *Client) sendIntegrationsUpdate(ctx context.Context, request *UpdateInte
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "PUT", u)
+	r, err := ht.NewRequest(ctx, "PATCH", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
 	if err := encodeIntegrationsUpdateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "If-Match",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.StringToString(params.IfMatch))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
 	}
 
 	{
@@ -11762,17 +12165,151 @@ func (c *Client) sendIntegrationsUpdate(ctx context.Context, request *UpdateInte
 	return result, nil
 }
 
+// MessagesGet invokes Messages_get operation.
+//
+// Read one Message with its current status. A Message of another Workspace answers 404.
+//
+// GET /messages/{id}
+func (c *Client) MessagesGet(ctx context.Context, params MessagesGetParams) (*MessageResourceHeaders, error) {
+	res, err := c.sendMessagesGet(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendMessagesGet(ctx context.Context, params MessagesGetParams) (res *MessageResourceHeaders, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("Messages_get"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/messages/{id}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, MessagesGetOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [2]string
+	pathParts[0] = "/messages/"
+	{
+		// Encode "id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := int64(params.ID); true {
+				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, MessagesGetOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeMessagesGetResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // PresetsList invokes Presets_list operation.
 //
 // List the Presets the Instance offers, with the params schema of each.
 //
 // GET /presets
-func (c *Client) PresetsList(ctx context.Context) (*PresetsListOK, error) {
+func (c *Client) PresetsList(ctx context.Context) (*PresetListHeaders, error) {
 	res, err := c.sendPresetsList(ctx)
 	return res, err
 }
 
-func (c *Client) sendPresetsList(ctx context.Context) (res *PresetsListOK, err error) {
+func (c *Client) sendPresetsList(ctx context.Context) (res *PresetListHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Presets_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -11880,12 +12417,12 @@ func (c *Client) sendPresetsList(ctx context.Context) (res *PresetsListOK, err e
 // List a Rule's Firings, newest first. Needs the automations:read scope.
 //
 // GET /rules/{ruleId}/firings
-func (c *Client) RuleFiringsList(ctx context.Context, params RuleFiringsListParams) (*RuleFiringsListOK, error) {
+func (c *Client) RuleFiringsList(ctx context.Context, params RuleFiringsListParams) (*RuleFiringListHeaders, error) {
 	res, err := c.sendRuleFiringsList(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendRuleFiringsList(ctx context.Context, params RuleFiringsListParams) (res *RuleFiringsListOK, err error) {
+func (c *Client) sendRuleFiringsList(ctx context.Context, params RuleFiringsListParams) (res *RuleFiringListHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("RuleFirings_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -11951,16 +12488,16 @@ func (c *Client) sendRuleFiringsList(ctx context.Context, params RuleFiringsList
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "page" parameter.
+		// Encode "cursor" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "page",
+			Name:    "cursor",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Page.Get(); ok {
-				return e.EncodeValue(conv.Int32ToString(val))
+			if val, ok := params.Cursor.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -11968,15 +12505,15 @@ func (c *Client) sendRuleFiringsList(ctx context.Context, params RuleFiringsList
 		}
 	}
 	{
-		// Encode "pageSize" parameter.
+		// Encode "limit" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "pageSize",
+			Name:    "limit",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.PageSize.Get(); ok {
+			if val, ok := params.Limit.Get(); ok {
 				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
@@ -12053,12 +12590,12 @@ func (c *Client) sendRuleFiringsList(ctx context.Context, params RuleFiringsList
 // Create a resource.
 //
 // POST /rules
-func (c *Client) RulesCreate(ctx context.Context, request *CreateRuleInput) (*RuleResource, error) {
-	res, err := c.sendRulesCreate(ctx, request)
+func (c *Client) RulesCreate(ctx context.Context, request *CreateRuleInput, params RulesCreateParams) (*RuleResourceHeaders, error) {
+	res, err := c.sendRulesCreate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendRulesCreate(ctx context.Context, request *CreateRuleInput) (res *RuleResource, err error) {
+func (c *Client) sendRulesCreate(ctx context.Context, request *CreateRuleInput, params RulesCreateParams) (res *RuleResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Rules_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -12106,6 +12643,23 @@ func (c *Client) sendRulesCreate(ctx context.Context, request *CreateRuleInput) 
 	}
 	if err := encodeRulesCreateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
 	}
 
 	{
@@ -12169,12 +12723,12 @@ func (c *Client) sendRulesCreate(ctx context.Context, request *CreateRuleInput) 
 // Deactivate a Rule: it stops firing. Needs the automations:write scope.
 //
 // POST /rules/{id}/deactivate
-func (c *Client) RulesDeactivate(ctx context.Context, params RulesDeactivateParams) (*RuleResource, error) {
+func (c *Client) RulesDeactivate(ctx context.Context, params RulesDeactivateParams) (*RulesGetOKHeaders, error) {
 	res, err := c.sendRulesDeactivate(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendRulesDeactivate(ctx context.Context, params RulesDeactivateParams) (res *RuleResource, err error) {
+func (c *Client) sendRulesDeactivate(ctx context.Context, params RulesDeactivateParams) (res *RulesGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Rules_deactivate"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -12243,6 +12797,23 @@ func (c *Client) sendRulesDeactivate(ctx context.Context, params RulesDeactivate
 		return res, errors.Wrap(err, "create request")
 	}
 
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
@@ -12304,9 +12875,9 @@ func (c *Client) sendRulesDeactivate(ctx context.Context, params RulesDeactivate
 // Delete a resource.
 //
 // DELETE /rules/{id}
-func (c *Client) RulesDelete(ctx context.Context, params RulesDeleteParams) error {
-	_, err := c.sendRulesDelete(ctx, params)
-	return err
+func (c *Client) RulesDelete(ctx context.Context, params RulesDeleteParams) (*RulesDeleteNoContent, error) {
+	res, err := c.sendRulesDelete(ctx, params)
+	return res, err
 }
 
 func (c *Client) sendRulesDelete(ctx context.Context, params RulesDeleteParams) (res *RulesDeleteNoContent, err error) {
@@ -12439,12 +13010,12 @@ func (c *Client) sendRulesDelete(ctx context.Context, params RulesDeleteParams) 
 // nothing. Needs the automations:read scope.
 //
 // POST /rules/{id}/dry-run
-func (c *Client) RulesDryRun(ctx context.Context, request *DryRunRuleInput, params RulesDryRunParams) (*RuleDryRunResource, error) {
+func (c *Client) RulesDryRun(ctx context.Context, request *DryRunRuleInput, params RulesDryRunParams) (*RuleDryRunResourceHeaders, error) {
 	res, err := c.sendRulesDryRun(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendRulesDryRun(ctx context.Context, request *DryRunRuleInput, params RulesDryRunParams) (res *RuleDryRunResource, err error) {
+func (c *Client) sendRulesDryRun(ctx context.Context, request *DryRunRuleInput, params RulesDryRunParams) (res *RuleDryRunResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Rules_dryRun"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -12574,15 +13145,15 @@ func (c *Client) sendRulesDryRun(ctx context.Context, request *DryRunRuleInput, 
 
 // RulesGet invokes Rules_get operation.
 //
-// Get a resource by ID.
+// Get a resource by ID. The answer's `ETag` is its Revision.
 //
 // GET /rules/{id}
-func (c *Client) RulesGet(ctx context.Context, params RulesGetParams) (*RuleResource, error) {
+func (c *Client) RulesGet(ctx context.Context, params RulesGetParams) (*RulesGetOKHeaders, error) {
 	res, err := c.sendRulesGet(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendRulesGet(ctx context.Context, params RulesGetParams) (res *RuleResource, err error) {
+func (c *Client) sendRulesGet(ctx context.Context, params RulesGetParams) (res *RulesGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Rules_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -12708,15 +13279,15 @@ func (c *Client) sendRulesGet(ctx context.Context, params RulesGetParams) (res *
 
 // RulesList invokes Rules_list operation.
 //
-// List resources with pagination.
+// List resources, newest first, a page at a time (ADR 0222).
 //
 // GET /rules
-func (c *Client) RulesList(ctx context.Context, params RulesListParams) (*RulesListOK, error) {
+func (c *Client) RulesList(ctx context.Context, params RulesListParams) (*RuleListHeaders, error) {
 	res, err := c.sendRulesList(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendRulesList(ctx context.Context, params RulesListParams) (res *RulesListOK, err error) {
+func (c *Client) sendRulesList(ctx context.Context, params RulesListParams) (res *RuleListHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Rules_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -12760,16 +13331,16 @@ func (c *Client) sendRulesList(ctx context.Context, params RulesListParams) (res
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "page" parameter.
+		// Encode "cursor" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "page",
+			Name:    "cursor",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Page.Get(); ok {
-				return e.EncodeValue(conv.Int32ToString(val))
+			if val, ok := params.Cursor.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -12777,15 +13348,15 @@ func (c *Client) sendRulesList(ctx context.Context, params RulesListParams) (res
 		}
 	}
 	{
-		// Encode "pageSize" parameter.
+		// Encode "limit" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "pageSize",
+			Name:    "limit",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.PageSize.Get(); ok {
+			if val, ok := params.Limit.Get(); ok {
 				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
@@ -12859,17 +13430,18 @@ func (c *Client) sendRulesList(ctx context.Context, params RulesListParams) (res
 
 // RulesPublish invokes Rules_publish operation.
 //
-// Publish a Rule: its draft becomes live, or with no draft its live version is resumed, and an
-// inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 409 with
-// neither draft nor live version. Needs the automations:publish scope.
+// Publish a Rule, conditional on `If-Match` (`428` without it, `412` when the Rule has moved): its
+// draft becomes live, or with no draft its live version is resumed, and an inactive Rule becomes
+// active and reacts to Events recorded from now on, never to past ones. 409 with neither draft nor
+// live version. Needs the automations:publish scope.
 //
 // POST /rules/{id}/publish
-func (c *Client) RulesPublish(ctx context.Context, request *RevisionInput, params RulesPublishParams) (*RuleResource, error) {
-	res, err := c.sendRulesPublish(ctx, request, params)
+func (c *Client) RulesPublish(ctx context.Context, params RulesPublishParams) (*RulesGetOKHeaders, error) {
+	res, err := c.sendRulesPublish(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendRulesPublish(ctx context.Context, request *RevisionInput, params RulesPublishParams) (res *RuleResource, err error) {
+func (c *Client) sendRulesPublish(ctx context.Context, params RulesPublishParams) (res *RulesGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Rules_publish"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -12937,8 +13509,33 @@ func (c *Client) sendRulesPublish(ctx context.Context, request *RevisionInput, p
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeRulesPublishRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "If-Match",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.StringToString(params.IfMatch))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
 	}
 
 	{
@@ -12999,16 +13596,16 @@ func (c *Client) sendRulesPublish(ctx context.Context, request *RevisionInput, p
 
 // RulesRevert invokes Rules_revert operation.
 //
-// Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live.
-// Needs the automations:write scope.
+// Drop the draft, conditional on `If-Match`: the live version is again the latest. 409 when there is
+// no draft or nothing is live. Needs the automations:write scope.
 //
 // POST /rules/{id}/revert
-func (c *Client) RulesRevert(ctx context.Context, request *RevisionInput, params RulesRevertParams) (*RuleResource, error) {
-	res, err := c.sendRulesRevert(ctx, request, params)
+func (c *Client) RulesRevert(ctx context.Context, params RulesRevertParams) (*RulesGetOKHeaders, error) {
+	res, err := c.sendRulesRevert(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendRulesRevert(ctx context.Context, request *RevisionInput, params RulesRevertParams) (res *RuleResource, err error) {
+func (c *Client) sendRulesRevert(ctx context.Context, params RulesRevertParams) (res *RulesGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Rules_revert"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -13076,8 +13673,33 @@ func (c *Client) sendRulesRevert(ctx context.Context, request *RevisionInput, pa
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeRulesRevertRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "If-Match",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.StringToString(params.IfMatch))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
 	}
 
 	{
@@ -13144,12 +13766,12 @@ func (c *Client) sendRulesRevert(ctx context.Context, request *RevisionInput, pa
 // mcp:send. Needs the automations:read scope.
 //
 // GET /rules/{id}/review
-func (c *Client) RulesReview(ctx context.Context, params RulesReviewParams) (*RuleDraftReview, error) {
+func (c *Client) RulesReview(ctx context.Context, params RulesReviewParams) (*RuleDraftReviewHeaders, error) {
 	res, err := c.sendRulesReview(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendRulesReview(ctx context.Context, params RulesReviewParams) (res *RuleDraftReview, err error) {
+func (c *Client) sendRulesReview(ctx context.Context, params RulesReviewParams) (res *RuleDraftReviewHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Rules_review"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -13276,18 +13898,19 @@ func (c *Client) sendRulesReview(ctx context.Context, params RulesReviewParams) 
 
 // RulesUpdate invokes Rules_update operation.
 //
-// Update a resource.
+// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
+// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 //
-// PUT /rules/{id}
-func (c *Client) RulesUpdate(ctx context.Context, request *UpdateRuleInput, params RulesUpdateParams) (*RuleResource, error) {
+// PATCH /rules/{id}
+func (c *Client) RulesUpdate(ctx context.Context, request *UpdateRuleInput, params RulesUpdateParams) (*RulesGetOKHeaders, error) {
 	res, err := c.sendRulesUpdate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendRulesUpdate(ctx context.Context, request *UpdateRuleInput, params RulesUpdateParams) (res *RuleResource, err error) {
+func (c *Client) sendRulesUpdate(ctx context.Context, request *UpdateRuleInput, params RulesUpdateParams) (res *RulesGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Rules_update"),
-		semconv.HTTPRequestMethodKey.String("PUT"),
+		semconv.HTTPRequestMethodKey.String("PATCH"),
 		semconv.URLTemplateKey.String("/rules/{id}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
@@ -13347,12 +13970,26 @@ func (c *Client) sendRulesUpdate(ctx context.Context, request *UpdateRuleInput, 
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "PUT", u)
+	r, err := ht.NewRequest(ctx, "PATCH", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
 	if err := encodeRulesUpdateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "If-Match",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.StringToString(params.IfMatch))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
 	}
 
 	{
@@ -13417,12 +14054,12 @@ func (c *Client) sendRulesUpdate(ctx context.Context, request *UpdateRuleInput, 
 // with 409 while live work uses it.
 //
 // POST /segments/{id}/archive
-func (c *Client) SegmentsArchive(ctx context.Context, params SegmentsArchiveParams) (*SegmentResource, error) {
+func (c *Client) SegmentsArchive(ctx context.Context, params SegmentsArchiveParams) (*SegmentsGetOKHeaders, error) {
 	res, err := c.sendSegmentsArchive(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendSegmentsArchive(ctx context.Context, params SegmentsArchiveParams) (res *SegmentResource, err error) {
+func (c *Client) sendSegmentsArchive(ctx context.Context, params SegmentsArchiveParams) (res *SegmentsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Segments_archive"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -13491,6 +14128,23 @@ func (c *Client) sendSegmentsArchive(ctx context.Context, params SegmentsArchive
 		return res, errors.Wrap(err, "create request")
 	}
 
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
@@ -13552,12 +14206,12 @@ func (c *Client) sendSegmentsArchive(ctx context.Context, params SegmentsArchive
 // Create a resource.
 //
 // POST /segments
-func (c *Client) SegmentsCreate(ctx context.Context, request *CreateSegmentInput) (*SegmentResource, error) {
-	res, err := c.sendSegmentsCreate(ctx, request)
+func (c *Client) SegmentsCreate(ctx context.Context, request *CreateSegmentInput, params SegmentsCreateParams) (*SegmentResourceHeaders, error) {
+	res, err := c.sendSegmentsCreate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSegmentsCreate(ctx context.Context, request *CreateSegmentInput) (res *SegmentResource, err error) {
+func (c *Client) sendSegmentsCreate(ctx context.Context, request *CreateSegmentInput, params SegmentsCreateParams) (res *SegmentResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Segments_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -13605,6 +14259,23 @@ func (c *Client) sendSegmentsCreate(ctx context.Context, request *CreateSegmentI
 	}
 	if err := encodeSegmentsCreateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
 	}
 
 	{
@@ -13665,15 +14336,15 @@ func (c *Client) sendSegmentsCreate(ctx context.Context, request *CreateSegmentI
 
 // SegmentsGet invokes Segments_get operation.
 //
-// Get a resource by ID.
+// Get a resource by ID. The answer's `ETag` is its Revision.
 //
 // GET /segments/{id}
-func (c *Client) SegmentsGet(ctx context.Context, params SegmentsGetParams) (*SegmentResource, error) {
+func (c *Client) SegmentsGet(ctx context.Context, params SegmentsGetParams) (*SegmentsGetOKHeaders, error) {
 	res, err := c.sendSegmentsGet(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendSegmentsGet(ctx context.Context, params SegmentsGetParams) (res *SegmentResource, err error) {
+func (c *Client) sendSegmentsGet(ctx context.Context, params SegmentsGetParams) (res *SegmentsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Segments_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -13799,15 +14470,15 @@ func (c *Client) sendSegmentsGet(ctx context.Context, params SegmentsGetParams) 
 
 // SegmentsList invokes Segments_list operation.
 //
-// List resources with pagination.
+// List resources, newest first, a page at a time (ADR 0222).
 //
 // GET /segments
-func (c *Client) SegmentsList(ctx context.Context, params SegmentsListParams) (*SegmentsListOK, error) {
+func (c *Client) SegmentsList(ctx context.Context, params SegmentsListParams) (*SegmentListHeaders, error) {
 	res, err := c.sendSegmentsList(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendSegmentsList(ctx context.Context, params SegmentsListParams) (res *SegmentsListOK, err error) {
+func (c *Client) sendSegmentsList(ctx context.Context, params SegmentsListParams) (res *SegmentListHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Segments_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -13851,16 +14522,16 @@ func (c *Client) sendSegmentsList(ctx context.Context, params SegmentsListParams
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "page" parameter.
+		// Encode "cursor" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "page",
+			Name:    "cursor",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Page.Get(); ok {
-				return e.EncodeValue(conv.Int32ToString(val))
+			if val, ok := params.Cursor.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -13868,15 +14539,15 @@ func (c *Client) sendSegmentsList(ctx context.Context, params SegmentsListParams
 		}
 	}
 	{
-		// Encode "pageSize" parameter.
+		// Encode "limit" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "pageSize",
+			Name:    "limit",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.PageSize.Get(); ok {
+			if val, ok := params.Limit.Get(); ok {
 				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
@@ -13972,12 +14643,12 @@ func (c *Client) sendSegmentsList(ctx context.Context, params SegmentsListParams
 // handed over for scheduling (ADR 0149).
 //
 // POST /segments/preview
-func (c *Client) SegmentsPreview(ctx context.Context, request *PreviewSegmentInput) (*PreviewSegmentResult, error) {
+func (c *Client) SegmentsPreview(ctx context.Context, request *PreviewSegmentInput) (*PreviewSegmentResultHeaders, error) {
 	res, err := c.sendSegmentsPreview(ctx, request)
 	return res, err
 }
 
-func (c *Client) sendSegmentsPreview(ctx context.Context, request *PreviewSegmentInput) (res *PreviewSegmentResult, err error) {
+func (c *Client) sendSegmentsPreview(ctx context.Context, request *PreviewSegmentInput) (res *PreviewSegmentResultHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Segments_preview"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -14088,12 +14759,12 @@ func (c *Client) sendSegmentsPreview(ctx context.Context, request *PreviewSegmen
 // Restore an archived resource.
 //
 // POST /segments/{id}/unarchive
-func (c *Client) SegmentsUnarchive(ctx context.Context, params SegmentsUnarchiveParams) (*SegmentResource, error) {
+func (c *Client) SegmentsUnarchive(ctx context.Context, params SegmentsUnarchiveParams) (*SegmentsGetOKHeaders, error) {
 	res, err := c.sendSegmentsUnarchive(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendSegmentsUnarchive(ctx context.Context, params SegmentsUnarchiveParams) (res *SegmentResource, err error) {
+func (c *Client) sendSegmentsUnarchive(ctx context.Context, params SegmentsUnarchiveParams) (res *SegmentsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Segments_unarchive"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -14162,6 +14833,23 @@ func (c *Client) sendSegmentsUnarchive(ctx context.Context, params SegmentsUnarc
 		return res, errors.Wrap(err, "create request")
 	}
 
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
@@ -14220,18 +14908,19 @@ func (c *Client) sendSegmentsUnarchive(ctx context.Context, params SegmentsUnarc
 
 // SegmentsUpdate invokes Segments_update operation.
 //
-// Update a resource.
+// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
+// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 //
-// PUT /segments/{id}
-func (c *Client) SegmentsUpdate(ctx context.Context, request *UpdateSegmentInput, params SegmentsUpdateParams) (*SegmentResource, error) {
+// PATCH /segments/{id}
+func (c *Client) SegmentsUpdate(ctx context.Context, request *UpdateSegmentInput, params SegmentsUpdateParams) (*SegmentsGetOKHeaders, error) {
 	res, err := c.sendSegmentsUpdate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSegmentsUpdate(ctx context.Context, request *UpdateSegmentInput, params SegmentsUpdateParams) (res *SegmentResource, err error) {
+func (c *Client) sendSegmentsUpdate(ctx context.Context, request *UpdateSegmentInput, params SegmentsUpdateParams) (res *SegmentsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Segments_update"),
-		semconv.HTTPRequestMethodKey.String("PUT"),
+		semconv.HTTPRequestMethodKey.String("PATCH"),
 		semconv.URLTemplateKey.String("/segments/{id}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
@@ -14291,12 +14980,26 @@ func (c *Client) sendSegmentsUpdate(ctx context.Context, request *UpdateSegmentI
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "PUT", u)
+	r, err := ht.NewRequest(ctx, "PATCH", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
 	if err := encodeSegmentsUpdateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "If-Match",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.StringToString(params.IfMatch))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
 	}
 
 	{
@@ -14360,12 +15063,12 @@ func (c *Client) sendSegmentsUpdate(ctx context.Context, request *UpdateSegmentI
 // Complaint and bounce rates per sending domain over a trailing window.
 //
 // GET /sending-domains/rates
-func (c *Client) SendingDomainRatesList(ctx context.Context, params SendingDomainRatesListParams) (*SendingDomainRatesListOK, error) {
+func (c *Client) SendingDomainRatesList(ctx context.Context, params SendingDomainRatesListParams) (*SendingDomainRatesListHeaders, error) {
 	res, err := c.sendSendingDomainRatesList(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendSendingDomainRatesList(ctx context.Context, params SendingDomainRatesListParams) (res *SendingDomainRatesListOK, err error) {
+func (c *Client) sendSendingDomainRatesList(ctx context.Context, params SendingDomainRatesListParams) (res *SendingDomainRatesListHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SendingDomainRates_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -14494,12 +15197,12 @@ func (c *Client) sendSendingDomainRatesList(ctx context.Context, params SendingD
 // Create a resource.
 //
 // POST /sending-domains
-func (c *Client) SendingDomainsCreate(ctx context.Context, request *CreateSendingDomainInput) (*SendingDomainResource, error) {
-	res, err := c.sendSendingDomainsCreate(ctx, request)
+func (c *Client) SendingDomainsCreate(ctx context.Context, request *CreateSendingDomainInput, params SendingDomainsCreateParams) (*SendingDomainResourceHeaders, error) {
+	res, err := c.sendSendingDomainsCreate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSendingDomainsCreate(ctx context.Context, request *CreateSendingDomainInput) (res *SendingDomainResource, err error) {
+func (c *Client) sendSendingDomainsCreate(ctx context.Context, request *CreateSendingDomainInput, params SendingDomainsCreateParams) (res *SendingDomainResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SendingDomains_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -14547,6 +15250,23 @@ func (c *Client) sendSendingDomainsCreate(ctx context.Context, request *CreateSe
 	}
 	if err := encodeSendingDomainsCreateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
 	}
 
 	{
@@ -14612,9 +15332,9 @@ func (c *Client) sendSendingDomainsCreate(ctx context.Context, request *CreateSe
 // sends from it.
 //
 // DELETE /sending-domains/{id}
-func (c *Client) SendingDomainsDelete(ctx context.Context, params SendingDomainsDeleteParams) error {
-	_, err := c.sendSendingDomainsDelete(ctx, params)
-	return err
+func (c *Client) SendingDomainsDelete(ctx context.Context, params SendingDomainsDeleteParams) (*SendingDomainsDeleteNoContent, error) {
+	res, err := c.sendSendingDomainsDelete(ctx, params)
+	return res, err
 }
 
 func (c *Client) sendSendingDomainsDelete(ctx context.Context, params SendingDomainsDeleteParams) (res *SendingDomainsDeleteNoContent, err error) {
@@ -14746,12 +15466,12 @@ func (c *Client) sendSendingDomainsDelete(ctx context.Context, params SendingDom
 // Get a resource by ID.
 //
 // GET /sending-domains/{id}
-func (c *Client) SendingDomainsGet(ctx context.Context, params SendingDomainsGetParams) (*SendingDomainResource, error) {
+func (c *Client) SendingDomainsGet(ctx context.Context, params SendingDomainsGetParams) (*SendingDomainsGetOKHeaders, error) {
 	res, err := c.sendSendingDomainsGet(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendSendingDomainsGet(ctx context.Context, params SendingDomainsGetParams) (res *SendingDomainResource, err error) {
+func (c *Client) sendSendingDomainsGet(ctx context.Context, params SendingDomainsGetParams) (res *SendingDomainsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SendingDomains_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -14880,12 +15600,12 @@ func (c *Client) sendSendingDomainsGet(ctx context.Context, params SendingDomain
 // List resources with pagination.
 //
 // GET /sending-domains
-func (c *Client) SendingDomainsList(ctx context.Context, params SendingDomainsListParams) (*SendingDomainsListOK, error) {
+func (c *Client) SendingDomainsList(ctx context.Context, params SendingDomainsListParams) (*SendingDomainListHeaders, error) {
 	res, err := c.sendSendingDomainsList(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendSendingDomainsList(ctx context.Context, params SendingDomainsListParams) (res *SendingDomainsListOK, err error) {
+func (c *Client) sendSendingDomainsList(ctx context.Context, params SendingDomainsListParams) (res *SendingDomainListHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SendingDomains_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -14929,16 +15649,16 @@ func (c *Client) sendSendingDomainsList(ctx context.Context, params SendingDomai
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "page" parameter.
+		// Encode "cursor" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "page",
+			Name:    "cursor",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Page.Get(); ok {
-				return e.EncodeValue(conv.Int32ToString(val))
+			if val, ok := params.Cursor.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -14946,15 +15666,15 @@ func (c *Client) sendSendingDomainsList(ctx context.Context, params SendingDomai
 		}
 	}
 	{
-		// Encode "pageSize" parameter.
+		// Encode "limit" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "pageSize",
+			Name:    "limit",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.PageSize.Get(); ok {
+			if val, ok := params.Limit.Get(); ok {
 				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
@@ -15028,18 +15748,20 @@ func (c *Client) sendSendingDomainsList(ctx context.Context, params SendingDomai
 
 // SendingDomainsUpdate invokes SendingDomains_update operation.
 //
-// Update a Sending domain; a deleted one is read-only and answers 404.
+// Update a Sending domain by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value
+// and `null` clears it. A deleted one is read-only and answers 404. A Sending domain has no Revision,
+// so the update names none and the answer carries no `ETag`.
 //
-// PUT /sending-domains/{id}
-func (c *Client) SendingDomainsUpdate(ctx context.Context, request *UpdateSendingDomainInput, params SendingDomainsUpdateParams) (*SendingDomainResource, error) {
+// PATCH /sending-domains/{id}
+func (c *Client) SendingDomainsUpdate(ctx context.Context, request *UpdateSendingDomainInput, params SendingDomainsUpdateParams) (*SendingDomainsGetOKHeaders, error) {
 	res, err := c.sendSendingDomainsUpdate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSendingDomainsUpdate(ctx context.Context, request *UpdateSendingDomainInput, params SendingDomainsUpdateParams) (res *SendingDomainResource, err error) {
+func (c *Client) sendSendingDomainsUpdate(ctx context.Context, request *UpdateSendingDomainInput, params SendingDomainsUpdateParams) (res *SendingDomainsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SendingDomains_update"),
-		semconv.HTTPRequestMethodKey.String("PUT"),
+		semconv.HTTPRequestMethodKey.String("PATCH"),
 		semconv.URLTemplateKey.String("/sending-domains/{id}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
@@ -15099,7 +15821,7 @@ func (c *Client) sendSendingDomainsUpdate(ctx context.Context, request *UpdateSe
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "PUT", u)
+	r, err := ht.NewRequest(ctx, "PATCH", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
@@ -15170,12 +15892,12 @@ func (c *Client) sendSendingDomainsUpdate(ctx context.Context, request *UpdateSe
 // again (404).
 //
 // POST /sending-domains/{id}/verify
-func (c *Client) SendingDomainsVerify(ctx context.Context, params SendingDomainsVerifyParams) (*SendingDomainResource, error) {
+func (c *Client) SendingDomainsVerify(ctx context.Context, params SendingDomainsVerifyParams) (*SendingDomainsGetOKHeaders, error) {
 	res, err := c.sendSendingDomainsVerify(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendSendingDomainsVerify(ctx context.Context, params SendingDomainsVerifyParams) (res *SendingDomainResource, err error) {
+func (c *Client) sendSendingDomainsVerify(ctx context.Context, params SendingDomainsVerifyParams) (res *SendingDomainsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SendingDomains_verify"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -15244,6 +15966,23 @@ func (c *Client) sendSendingDomainsVerify(ctx context.Context, params SendingDom
 		return res, errors.Wrap(err, "create request")
 	}
 
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
@@ -15306,12 +16045,12 @@ func (c *Client) sendSendingDomainsVerify(ctx context.Context, params SendingDom
 // its reason. Needs the automations:read scope.
 //
 // GET /automations/{automationId}/skipped-entries
-func (c *Client) SkippedEntriesList(ctx context.Context, params SkippedEntriesListParams) (*SkippedEntriesListOK, error) {
+func (c *Client) SkippedEntriesList(ctx context.Context, params SkippedEntriesListParams) (*SkippedEntryListHeaders, error) {
 	res, err := c.sendSkippedEntriesList(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendSkippedEntriesList(ctx context.Context, params SkippedEntriesListParams) (res *SkippedEntriesListOK, err error) {
+func (c *Client) sendSkippedEntriesList(ctx context.Context, params SkippedEntriesListParams) (res *SkippedEntryListHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SkippedEntries_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -15377,16 +16116,16 @@ func (c *Client) sendSkippedEntriesList(ctx context.Context, params SkippedEntri
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "page" parameter.
+		// Encode "cursor" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "page",
+			Name:    "cursor",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Page.Get(); ok {
-				return e.EncodeValue(conv.Int32ToString(val))
+			if val, ok := params.Cursor.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -15394,15 +16133,15 @@ func (c *Client) sendSkippedEntriesList(ctx context.Context, params SkippedEntri
 		}
 	}
 	{
-		// Encode "pageSize" parameter.
+		// Encode "limit" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "pageSize",
+			Name:    "limit",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.PageSize.Get(); ok {
+			if val, ok := params.Limit.Get(); ok {
 				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
@@ -15501,12 +16240,12 @@ func (c *Client) sendSkippedEntriesList(ctx context.Context, params SkippedEntri
 // available through the API.
 //
 // POST /suppressions
-func (c *Client) SuppressionsCreate(ctx context.Context, request *CreateSuppressionInput) (*SuppressionResource, error) {
-	res, err := c.sendSuppressionsCreate(ctx, request)
+func (c *Client) SuppressionsCreate(ctx context.Context, request *CreateSuppressionInput, params SuppressionsCreateParams) (*SuppressionResourceHeaders, error) {
+	res, err := c.sendSuppressionsCreate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSuppressionsCreate(ctx context.Context, request *CreateSuppressionInput) (res *SuppressionResource, err error) {
+func (c *Client) sendSuppressionsCreate(ctx context.Context, request *CreateSuppressionInput, params SuppressionsCreateParams) (res *SuppressionResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Suppressions_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -15554,6 +16293,23 @@ func (c *Client) sendSuppressionsCreate(ctx context.Context, request *CreateSupp
 	}
 	if err := encodeSuppressionsCreateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
 	}
 
 	{
@@ -15612,17 +16368,303 @@ func (c *Client) sendSuppressionsCreate(ctx context.Context, request *CreateSupp
 	return result, nil
 }
 
+// SuppressionsGet invokes Suppressions_get operation.
+//
+// Read a Suppression that stands by its id, the one a create answered.
+//
+// GET /suppressions/{id}
+func (c *Client) SuppressionsGet(ctx context.Context, params SuppressionsGetParams) (*SuppressionsGetOKHeaders, error) {
+	res, err := c.sendSuppressionsGet(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendSuppressionsGet(ctx context.Context, params SuppressionsGetParams) (res *SuppressionsGetOKHeaders, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("Suppressions_get"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/suppressions/{id}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SuppressionsGetOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [2]string
+	pathParts[0] = "/suppressions/"
+	{
+		// Encode "id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := int64(params.ID); true {
+				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, SuppressionsGetOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSuppressionsGetResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SuppressionsList invokes Suppressions_list operation.
+//
+// List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no
+// address filter: an address is looked up with `POST /destinations/lookup`.
+//
+// GET /suppressions
+func (c *Client) SuppressionsList(ctx context.Context, params SuppressionsListParams) (*SuppressionListHeaders, error) {
+	res, err := c.sendSuppressionsList(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendSuppressionsList(ctx context.Context, params SuppressionsListParams) (res *SuppressionListHeaders, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("Suppressions_list"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/suppressions"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SuppressionsListOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/suppressions"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "cursor" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "cursor",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Cursor.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "limit" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Limit.Get(); ok {
+				return e.EncodeValue(conv.Int32ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, SuppressionsListOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSuppressionsListResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // TagsApply invokes Tags_apply operation.
 //
 // Apply a tag to a contact, creating the tag on first use. Idempotent.
 //
 // POST /contacts/{contactId}/tags
-func (c *Client) TagsApply(ctx context.Context, request *ApplyTagInput, params TagsApplyParams) (*TagResource, error) {
+func (c *Client) TagsApply(ctx context.Context, request *ApplyTagInput, params TagsApplyParams) (*TagResourceHeaders, error) {
 	res, err := c.sendTagsApply(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendTagsApply(ctx context.Context, request *ApplyTagInput, params TagsApplyParams) (res *TagResource, err error) {
+func (c *Client) sendTagsApply(ctx context.Context, request *ApplyTagInput, params TagsApplyParams) (res *TagResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Tags_apply"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -15694,6 +16736,23 @@ func (c *Client) sendTagsApply(ctx context.Context, request *ApplyTagInput, para
 		return res, errors.Wrap(err, "encode request")
 	}
 
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
@@ -15756,9 +16815,9 @@ func (c *Client) sendTagsApply(ctx context.Context, request *ApplyTagInput, para
 // the users.
 //
 // DELETE /tags/{id}
-func (c *Client) TagsDelete(ctx context.Context, params TagsDeleteParams) error {
-	_, err := c.sendTagsDelete(ctx, params)
-	return err
+func (c *Client) TagsDelete(ctx context.Context, params TagsDeleteParams) (*TagsDeleteNoContent, error) {
+	res, err := c.sendTagsDelete(ctx, params)
+	return res, err
 }
 
 func (c *Client) sendTagsDelete(ctx context.Context, params TagsDeleteParams) (res *TagsDeleteNoContent, err error) {
@@ -15890,12 +16949,12 @@ func (c *Client) sendTagsDelete(ctx context.Context, params TagsDeleteParams) (r
 // List the workspace's tags.
 //
 // GET /tags
-func (c *Client) TagsList(ctx context.Context, params TagsListParams) (*TagsListOK, error) {
+func (c *Client) TagsList(ctx context.Context, params TagsListParams) (*TagListHeaders, error) {
 	res, err := c.sendTagsList(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendTagsList(ctx context.Context, params TagsListParams) (res *TagsListOK, err error) {
+func (c *Client) sendTagsList(ctx context.Context, params TagsListParams) (res *TagListHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Tags_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -15939,16 +16998,16 @@ func (c *Client) sendTagsList(ctx context.Context, params TagsListParams) (res *
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "page" parameter.
+		// Encode "cursor" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "page",
+			Name:    "cursor",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Page.Get(); ok {
-				return e.EncodeValue(conv.Int32ToString(val))
+			if val, ok := params.Cursor.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -15956,15 +17015,15 @@ func (c *Client) sendTagsList(ctx context.Context, params TagsListParams) (res *
 		}
 	}
 	{
-		// Encode "pageSize" parameter.
+		// Encode "limit" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "pageSize",
+			Name:    "limit",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.PageSize.Get(); ok {
+			if val, ok := params.Limit.Get(); ok {
 				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
@@ -16041,12 +17100,12 @@ func (c *Client) sendTagsList(ctx context.Context, params TagsListParams) (res *
 // List the tags a contact has.
 //
 // GET /contacts/{contactId}/tags
-func (c *Client) TagsListForContact(ctx context.Context, params TagsListForContactParams) (*TagsListForContactOK, error) {
+func (c *Client) TagsListForContact(ctx context.Context, params TagsListForContactParams) (*TagListHeaders, error) {
 	res, err := c.sendTagsListForContact(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendTagsListForContact(ctx context.Context, params TagsListForContactParams) (res *TagsListForContactOK, err error) {
+func (c *Client) sendTagsListForContact(ctx context.Context, params TagsListForContactParams) (res *TagListHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Tags_listForContact"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -16112,16 +17171,16 @@ func (c *Client) sendTagsListForContact(ctx context.Context, params TagsListForC
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "page" parameter.
+		// Encode "cursor" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "page",
+			Name:    "cursor",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Page.Get(); ok {
-				return e.EncodeValue(conv.Int32ToString(val))
+			if val, ok := params.Cursor.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -16129,15 +17188,15 @@ func (c *Client) sendTagsListForContact(ctx context.Context, params TagsListForC
 		}
 	}
 	{
-		// Encode "pageSize" parameter.
+		// Encode "limit" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "pageSize",
+			Name:    "limit",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.PageSize.Get(); ok {
+			if val, ok := params.Limit.Get(); ok {
 				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
@@ -16211,19 +17270,20 @@ func (c *Client) sendTagsListForContact(ctx context.Context, params TagsListForC
 
 // TagsRemove invokes Tags_remove operation.
 //
-// Remove a tag from a contact. Idempotent; the tag stays in the catalogue.
+// Remove a tag from a contact by the tag's id. Idempotent for a tag the contact does not have; the tag
+// stays in the catalogue. A tag the Workspace does not hold is 404.
 //
-// DELETE /contacts/{contactId}/tags/{name}
-func (c *Client) TagsRemove(ctx context.Context, params TagsRemoveParams) error {
-	_, err := c.sendTagsRemove(ctx, params)
-	return err
+// DELETE /contacts/{contactId}/tags/{tagId}
+func (c *Client) TagsRemove(ctx context.Context, params TagsRemoveParams) (*TagsRemoveNoContent, error) {
+	res, err := c.sendTagsRemove(ctx, params)
+	return res, err
 }
 
 func (c *Client) sendTagsRemove(ctx context.Context, params TagsRemoveParams) (res *TagsRemoveNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Tags_remove"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/contacts/{contactId}/tags/{name}"),
+		semconv.URLTemplateKey.String("/contacts/{contactId}/tags/{tagId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -16281,14 +17341,17 @@ func (c *Client) sendTagsRemove(ctx context.Context, params TagsRemoveParams) (r
 	}
 	pathParts[2] = "/tags/"
 	{
-		// Encode "name" parameter.
+		// Encode "tagId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "name",
+			Param:   "tagId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.Name))
+			if unwrapped := int64(params.TagId); true {
+				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			}
+			return nil
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -16368,12 +17431,12 @@ func (c *Client) sendTagsRemove(ctx context.Context, params TagsRemoveParams) (r
 // binds to the contact, once. Each call issues a new link.
 //
 // POST /contacts/{contactId}/telegram-start-links
-func (c *Client) TelegramStartLinksIssue(ctx context.Context, request *IssueTelegramStartLinkInput, params TelegramStartLinksIssueParams) (*TelegramStartLinkResource, error) {
+func (c *Client) TelegramStartLinksIssue(ctx context.Context, request *IssueTelegramStartLinkInput, params TelegramStartLinksIssueParams) (*TelegramStartLinkResourceHeaders, error) {
 	res, err := c.sendTelegramStartLinksIssue(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendTelegramStartLinksIssue(ctx context.Context, request *IssueTelegramStartLinkInput, params TelegramStartLinksIssueParams) (res *TelegramStartLinkResource, err error) {
+func (c *Client) sendTelegramStartLinksIssue(ctx context.Context, request *IssueTelegramStartLinkInput, params TelegramStartLinksIssueParams) (res *TelegramStartLinkResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("TelegramStartLinks_issue"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -16445,6 +17508,23 @@ func (c *Client) sendTelegramStartLinksIssue(ctx context.Context, request *Issue
 		return res, errors.Wrap(err, "encode request")
 	}
 
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
@@ -16506,12 +17586,12 @@ func (c *Client) sendTelegramStartLinksIssue(ctx context.Context, request *Issue
 // Create a resource.
 //
 // POST /templates
-func (c *Client) TemplatesCreate(ctx context.Context, request *CreateTemplateInput) (*TemplateResource, error) {
-	res, err := c.sendTemplatesCreate(ctx, request)
+func (c *Client) TemplatesCreate(ctx context.Context, request *CreateTemplateInput, params TemplatesCreateParams) (*TemplateResourceHeaders, error) {
+	res, err := c.sendTemplatesCreate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendTemplatesCreate(ctx context.Context, request *CreateTemplateInput) (res *TemplateResource, err error) {
+func (c *Client) sendTemplatesCreate(ctx context.Context, request *CreateTemplateInput, params TemplatesCreateParams) (res *TemplateResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Templates_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -16559,6 +17639,23 @@ func (c *Client) sendTemplatesCreate(ctx context.Context, request *CreateTemplat
 	}
 	if err := encodeTemplatesCreateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
 	}
 
 	{
@@ -16622,9 +17719,9 @@ func (c *Client) sendTemplatesCreate(ctx context.Context, request *CreateTemplat
 // Delete a resource.
 //
 // DELETE /templates/{id}
-func (c *Client) TemplatesDelete(ctx context.Context, params TemplatesDeleteParams) error {
-	_, err := c.sendTemplatesDelete(ctx, params)
-	return err
+func (c *Client) TemplatesDelete(ctx context.Context, params TemplatesDeleteParams) (*TemplatesDeleteNoContent, error) {
+	res, err := c.sendTemplatesDelete(ctx, params)
+	return res, err
 }
 
 func (c *Client) sendTemplatesDelete(ctx context.Context, params TemplatesDeleteParams) (res *TemplatesDeleteNoContent, err error) {
@@ -16753,15 +17850,15 @@ func (c *Client) sendTemplatesDelete(ctx context.Context, params TemplatesDelete
 
 // TemplatesGet invokes Templates_get operation.
 //
-// Get a resource by ID.
+// Get a resource by ID. The answer's `ETag` is its Revision.
 //
 // GET /templates/{id}
-func (c *Client) TemplatesGet(ctx context.Context, params TemplatesGetParams) (*TemplateResource, error) {
+func (c *Client) TemplatesGet(ctx context.Context, params TemplatesGetParams) (*TemplatesGetOKHeaders, error) {
 	res, err := c.sendTemplatesGet(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendTemplatesGet(ctx context.Context, params TemplatesGetParams) (res *TemplateResource, err error) {
+func (c *Client) sendTemplatesGet(ctx context.Context, params TemplatesGetParams) (res *TemplatesGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Templates_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -16887,15 +17984,15 @@ func (c *Client) sendTemplatesGet(ctx context.Context, params TemplatesGetParams
 
 // TemplatesList invokes Templates_list operation.
 //
-// List resources with pagination.
+// List resources, newest first, a page at a time (ADR 0222).
 //
 // GET /templates
-func (c *Client) TemplatesList(ctx context.Context, params TemplatesListParams) (*TemplatesListOK, error) {
+func (c *Client) TemplatesList(ctx context.Context, params TemplatesListParams) (*TemplateListHeaders, error) {
 	res, err := c.sendTemplatesList(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendTemplatesList(ctx context.Context, params TemplatesListParams) (res *TemplatesListOK, err error) {
+func (c *Client) sendTemplatesList(ctx context.Context, params TemplatesListParams) (res *TemplateListHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Templates_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -16939,16 +18036,16 @@ func (c *Client) sendTemplatesList(ctx context.Context, params TemplatesListPara
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "page" parameter.
+		// Encode "cursor" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "page",
+			Name:    "cursor",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Page.Get(); ok {
-				return e.EncodeValue(conv.Int32ToString(val))
+			if val, ok := params.Cursor.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -16956,15 +18053,15 @@ func (c *Client) sendTemplatesList(ctx context.Context, params TemplatesListPara
 		}
 	}
 	{
-		// Encode "pageSize" parameter.
+		// Encode "limit" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "pageSize",
+			Name:    "limit",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.PageSize.Get(); ok {
+			if val, ok := params.Limit.Get(); ok {
 				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
@@ -17038,18 +18135,19 @@ func (c *Client) sendTemplatesList(ctx context.Context, params TemplatesListPara
 
 // TemplatesUpdate invokes Templates_update operation.
 //
-// Update a resource.
+// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
+// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 //
-// PUT /templates/{id}
-func (c *Client) TemplatesUpdate(ctx context.Context, request *UpdateTemplateInput, params TemplatesUpdateParams) (*TemplateResource, error) {
+// PATCH /templates/{id}
+func (c *Client) TemplatesUpdate(ctx context.Context, request *UpdateTemplateInput, params TemplatesUpdateParams) (*TemplatesGetOKHeaders, error) {
 	res, err := c.sendTemplatesUpdate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendTemplatesUpdate(ctx context.Context, request *UpdateTemplateInput, params TemplatesUpdateParams) (res *TemplateResource, err error) {
+func (c *Client) sendTemplatesUpdate(ctx context.Context, request *UpdateTemplateInput, params TemplatesUpdateParams) (res *TemplatesGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Templates_update"),
-		semconv.HTTPRequestMethodKey.String("PUT"),
+		semconv.HTTPRequestMethodKey.String("PATCH"),
 		semconv.URLTemplateKey.String("/templates/{id}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
@@ -17109,12 +18207,26 @@ func (c *Client) sendTemplatesUpdate(ctx context.Context, request *UpdateTemplat
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "PUT", u)
+	r, err := ht.NewRequest(ctx, "PATCH", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
 	if err := encodeTemplatesUpdateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "If-Match",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.StringToString(params.IfMatch))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
 	}
 
 	{
@@ -17173,18 +18285,289 @@ func (c *Client) sendTemplatesUpdate(ctx context.Context, request *UpdateTemplat
 	return result, nil
 }
 
+// TrackingDomainsCreate invokes TrackingDomains_create operation.
+//
+// Create a Tracking domain of the Workspace. With none it becomes the current one. While the current
+// one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When
+// the current one does not serve, the new one replaces it at once. A host the Workspace already uses
+// is returned as it is; a retired one is brought back. An invalid host or one of the Instance's own is
+// refused; 404 when the Instance offers no Tracking domains.
+//
+// POST /tracking-domains
+func (c *Client) TrackingDomainsCreate(ctx context.Context, request *SetTrackingDomainInput, params TrackingDomainsCreateParams) (*TrackingDomainResourceHeaders, error) {
+	res, err := c.sendTrackingDomainsCreate(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendTrackingDomainsCreate(ctx context.Context, request *SetTrackingDomainInput, params TrackingDomainsCreateParams) (res *TrackingDomainResourceHeaders, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("TrackingDomains_create"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/tracking-domains"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, TrackingDomainsCreateOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/tracking-domains"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeTrackingDomainsCreateRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, TrackingDomainsCreateOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeTrackingDomainsCreateResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// TrackingDomainsGet invokes TrackingDomains_get operation.
+//
+// Read a Tracking domain of the Workspace, with the records to publish.
+//
+// GET /tracking-domains/{id}
+func (c *Client) TrackingDomainsGet(ctx context.Context, params TrackingDomainsGetParams) (*TrackingDomainsGetOKHeaders, error) {
+	res, err := c.sendTrackingDomainsGet(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendTrackingDomainsGet(ctx context.Context, params TrackingDomainsGetParams) (res *TrackingDomainsGetOKHeaders, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("TrackingDomains_get"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/tracking-domains/{id}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, TrackingDomainsGetOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [2]string
+	pathParts[0] = "/tracking-domains/"
+	{
+		// Encode "id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := int64(params.ID); true {
+				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, TrackingDomainsGetOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeTrackingDomainsGetResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // TrackingDomainsList invokes TrackingDomains_list operation.
 //
-// List the Workspace's Tracking domains: the current one, the replacement, then the retired ones.
-// Empty while the Instance offers none.
+// List the Workspace's Tracking domains: the current one, the replacement, then the retired ones,
+// every one in one response (ADR 0222). Empty while the Instance offers none.
 //
 // GET /tracking-domains
-func (c *Client) TrackingDomainsList(ctx context.Context) ([]TrackingDomainResource, error) {
+func (c *Client) TrackingDomainsList(ctx context.Context) (*TrackingDomainListHeaders, error) {
 	res, err := c.sendTrackingDomainsList(ctx)
 	return res, err
 }
 
-func (c *Client) sendTrackingDomainsList(ctx context.Context) (res []TrackingDomainResource, err error) {
+func (c *Client) sendTrackingDomainsList(ctx context.Context) (res *TrackingDomainListHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("TrackingDomains_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -17295,9 +18678,9 @@ func (c *Client) sendTrackingDomainsList(ctx context.Context) (res []TrackingDom
 // it stop working.
 //
 // DELETE /tracking-domains/{id}
-func (c *Client) TrackingDomainsRemove(ctx context.Context, params TrackingDomainsRemoveParams) error {
-	_, err := c.sendTrackingDomainsRemove(ctx, params)
-	return err
+func (c *Client) TrackingDomainsRemove(ctx context.Context, params TrackingDomainsRemoveParams) (*TrackingDomainsRemoveNoContent, error) {
+	res, err := c.sendTrackingDomainsRemove(ctx, params)
+	return res, err
 }
 
 func (c *Client) sendTrackingDomainsRemove(ctx context.Context, params TrackingDomainsRemoveParams) (res *TrackingDomainsRemoveNoContent, err error) {
@@ -17424,138 +18807,18 @@ func (c *Client) sendTrackingDomainsRemove(ctx context.Context, params TrackingD
 	return result, nil
 }
 
-// TrackingDomainsSet invokes TrackingDomains_set operation.
-//
-// Set the Workspace's Tracking domain. With none it becomes the current one. While the current one
-// serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the
-// current one does not serve, the new one replaces it at once. A host the Workspace already uses is
-// returned as it is; a retired one is brought back. An invalid host or one of the Instance's own is
-// 422; 404 when the Instance offers no Tracking domains.
-//
-// POST /tracking-domains
-func (c *Client) TrackingDomainsSet(ctx context.Context, request *SetTrackingDomainInput) (*TrackingDomainResource, error) {
-	res, err := c.sendTrackingDomainsSet(ctx, request)
-	return res, err
-}
-
-func (c *Client) sendTrackingDomainsSet(ctx context.Context, request *SetTrackingDomainInput) (res *TrackingDomainResource, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("TrackingDomains_set"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/tracking-domains"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, TrackingDomainsSetOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [1]string
-	pathParts[0] = "/tracking-domains"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeTrackingDomainsSetRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, TrackingDomainsSetOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeTrackingDomainsSetResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
 // TrackingDomainsVerify invokes TrackingDomains_verify operation.
 //
 // Check the host now and answer once the check is done: the Tracking domain as it left it. A
 // replacement that reaches `serving` becomes current. Verification is never set by the caller.
 //
 // POST /tracking-domains/{id}/verify
-func (c *Client) TrackingDomainsVerify(ctx context.Context, params TrackingDomainsVerifyParams) (*TrackingDomainResource, error) {
+func (c *Client) TrackingDomainsVerify(ctx context.Context, params TrackingDomainsVerifyParams) (*TrackingDomainsGetOKHeaders, error) {
 	res, err := c.sendTrackingDomainsVerify(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendTrackingDomainsVerify(ctx context.Context, params TrackingDomainsVerifyParams) (res *TrackingDomainResource, err error) {
+func (c *Client) sendTrackingDomainsVerify(ctx context.Context, params TrackingDomainsVerifyParams) (res *TrackingDomainsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("TrackingDomains_verify"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -17624,6 +18887,23 @@ func (c *Client) sendTrackingDomainsVerify(ctx context.Context, params TrackingD
 		return res, errors.Wrap(err, "create request")
 	}
 
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
@@ -17686,12 +18966,12 @@ func (c *Client) sendTrackingDomainsVerify(ctx context.Context, params TrackingD
 // that reached you by any route. Idempotent. Resubscribing is not available through the API.
 //
 // POST /unsubscribes
-func (c *Client) UnsubscribesCreate(ctx context.Context, request *CreateUnsubscribeInput) (*UnsubscribeResource, error) {
-	res, err := c.sendUnsubscribesCreate(ctx, request)
+func (c *Client) UnsubscribesCreate(ctx context.Context, request *CreateUnsubscribeInput, params UnsubscribesCreateParams) (*UnsubscribeResourceHeaders, error) {
+	res, err := c.sendUnsubscribesCreate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendUnsubscribesCreate(ctx context.Context, request *CreateUnsubscribeInput) (res *UnsubscribeResource, err error) {
+func (c *Client) sendUnsubscribesCreate(ctx context.Context, request *CreateUnsubscribeInput, params UnsubscribesCreateParams) (res *UnsubscribeResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Unsubscribes_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -17739,6 +19019,23 @@ func (c *Client) sendUnsubscribesCreate(ctx context.Context, request *CreateUnsu
 	}
 	if err := encodeUnsubscribesCreateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
 	}
 
 	{
@@ -17797,17 +19094,303 @@ func (c *Client) sendUnsubscribesCreate(ctx context.Context, request *CreateUnsu
 	return result, nil
 }
 
+// UnsubscribesGet invokes Unsubscribes_get operation.
+//
+// Read an Unsubscribe by its id, the one a create answered.
+//
+// GET /unsubscribes/{id}
+func (c *Client) UnsubscribesGet(ctx context.Context, params UnsubscribesGetParams) (*UnsubscribesGetOKHeaders, error) {
+	res, err := c.sendUnsubscribesGet(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendUnsubscribesGet(ctx context.Context, params UnsubscribesGetParams) (res *UnsubscribesGetOKHeaders, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("Unsubscribes_get"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/unsubscribes/{id}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, UnsubscribesGetOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [2]string
+	pathParts[0] = "/unsubscribes/"
+	{
+		// Encode "id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := int64(params.ID); true {
+				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, UnsubscribesGetOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeUnsubscribesGetResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// UnsubscribesList invokes Unsubscribes_list operation.
+//
+// List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is
+// looked up with `POST /destinations/lookup`.
+//
+// GET /unsubscribes
+func (c *Client) UnsubscribesList(ctx context.Context, params UnsubscribesListParams) (*UnsubscribeListHeaders, error) {
+	res, err := c.sendUnsubscribesList(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendUnsubscribesList(ctx context.Context, params UnsubscribesListParams) (res *UnsubscribeListHeaders, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("Unsubscribes_list"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/unsubscribes"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, UnsubscribesListOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/unsubscribes"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "cursor" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "cursor",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Cursor.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "limit" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Limit.Get(); ok {
+				return e.EncodeValue(conv.Int32ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, UnsubscribesListOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeUnsubscribesListResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // WebhooksCreate invokes Webhooks_create operation.
 //
 // Create a resource.
 //
 // POST /webhooks
-func (c *Client) WebhooksCreate(ctx context.Context, request *CreateWebhookInput) (*WebhookResource, error) {
-	res, err := c.sendWebhooksCreate(ctx, request)
+func (c *Client) WebhooksCreate(ctx context.Context, request *CreateWebhookInput, params WebhooksCreateParams) (*WebhookResourceHeaders, error) {
+	res, err := c.sendWebhooksCreate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendWebhooksCreate(ctx context.Context, request *CreateWebhookInput) (res *WebhookResource, err error) {
+func (c *Client) sendWebhooksCreate(ctx context.Context, request *CreateWebhookInput, params WebhooksCreateParams) (res *WebhookResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Webhooks_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -17855,6 +19438,23 @@ func (c *Client) sendWebhooksCreate(ctx context.Context, request *CreateWebhookI
 	}
 	if err := encodeWebhooksCreateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
 	}
 
 	{
@@ -17918,9 +19518,9 @@ func (c *Client) sendWebhooksCreate(ctx context.Context, request *CreateWebhookI
 // Delete a resource.
 //
 // DELETE /webhooks/{id}
-func (c *Client) WebhooksDelete(ctx context.Context, params WebhooksDeleteParams) error {
-	_, err := c.sendWebhooksDelete(ctx, params)
-	return err
+func (c *Client) WebhooksDelete(ctx context.Context, params WebhooksDeleteParams) (*WebhooksDeleteNoContent, error) {
+	res, err := c.sendWebhooksDelete(ctx, params)
+	return res, err
 }
 
 func (c *Client) sendWebhooksDelete(ctx context.Context, params WebhooksDeleteParams) (res *WebhooksDeleteNoContent, err error) {
@@ -18049,15 +19649,15 @@ func (c *Client) sendWebhooksDelete(ctx context.Context, params WebhooksDeletePa
 
 // WebhooksGet invokes Webhooks_get operation.
 //
-// Get a resource by ID.
+// Get a resource by ID. The answer's `ETag` is its Revision.
 //
 // GET /webhooks/{id}
-func (c *Client) WebhooksGet(ctx context.Context, params WebhooksGetParams) (*WebhookResource, error) {
+func (c *Client) WebhooksGet(ctx context.Context, params WebhooksGetParams) (*WebhooksGetOKHeaders, error) {
 	res, err := c.sendWebhooksGet(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendWebhooksGet(ctx context.Context, params WebhooksGetParams) (res *WebhookResource, err error) {
+func (c *Client) sendWebhooksGet(ctx context.Context, params WebhooksGetParams) (res *WebhooksGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Webhooks_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -18183,15 +19783,15 @@ func (c *Client) sendWebhooksGet(ctx context.Context, params WebhooksGetParams) 
 
 // WebhooksList invokes Webhooks_list operation.
 //
-// List resources with pagination.
+// List resources, newest first, a page at a time (ADR 0222).
 //
 // GET /webhooks
-func (c *Client) WebhooksList(ctx context.Context, params WebhooksListParams) (*WebhooksListOK, error) {
+func (c *Client) WebhooksList(ctx context.Context, params WebhooksListParams) (*WebhookListHeaders, error) {
 	res, err := c.sendWebhooksList(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendWebhooksList(ctx context.Context, params WebhooksListParams) (res *WebhooksListOK, err error) {
+func (c *Client) sendWebhooksList(ctx context.Context, params WebhooksListParams) (res *WebhookListHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Webhooks_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -18235,16 +19835,16 @@ func (c *Client) sendWebhooksList(ctx context.Context, params WebhooksListParams
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "page" parameter.
+		// Encode "cursor" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "page",
+			Name:    "cursor",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Page.Get(); ok {
-				return e.EncodeValue(conv.Int32ToString(val))
+			if val, ok := params.Cursor.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -18252,15 +19852,15 @@ func (c *Client) sendWebhooksList(ctx context.Context, params WebhooksListParams
 		}
 	}
 	{
-		// Encode "pageSize" parameter.
+		// Encode "limit" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "pageSize",
+			Name:    "limit",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.PageSize.Get(); ok {
+			if val, ok := params.Limit.Get(); ok {
 				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
@@ -18338,12 +19938,12 @@ func (c *Client) sendWebhooksList(ctx context.Context, params WebhooksListParams
 // returned here: read it in the app. Needs the webhooks:regenerate scope.
 //
 // POST /webhooks/{id}/regenerate-secret
-func (c *Client) WebhooksRegenerateSecret(ctx context.Context, params WebhooksRegenerateSecretParams) (*WebhookResource, error) {
+func (c *Client) WebhooksRegenerateSecret(ctx context.Context, params WebhooksRegenerateSecretParams) (*WebhooksGetOKHeaders, error) {
 	res, err := c.sendWebhooksRegenerateSecret(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendWebhooksRegenerateSecret(ctx context.Context, params WebhooksRegenerateSecretParams) (res *WebhookResource, err error) {
+func (c *Client) sendWebhooksRegenerateSecret(ctx context.Context, params WebhooksRegenerateSecretParams) (res *WebhooksGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Webhooks_regenerateSecret"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -18412,6 +20012,23 @@ func (c *Client) sendWebhooksRegenerateSecret(ctx context.Context, params Webhoo
 		return res, errors.Wrap(err, "create request")
 	}
 
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
@@ -18474,12 +20091,12 @@ func (c *Client) sendWebhooksRegenerateSecret(ctx context.Context, params Webhoo
 // Does not change the endpoint's failure state. Needs the webhooks:test scope.
 //
 // POST /webhooks/{id}/test
-func (c *Client) WebhooksTest(ctx context.Context, request *TestWebhookInput, params WebhooksTestParams) (*WebhookTestResult, error) {
+func (c *Client) WebhooksTest(ctx context.Context, request *TestWebhookInput, params WebhooksTestParams) (*WebhookTestResultHeaders, error) {
 	res, err := c.sendWebhooksTest(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendWebhooksTest(ctx context.Context, request *TestWebhookInput, params WebhooksTestParams) (res *WebhookTestResult, err error) {
+func (c *Client) sendWebhooksTest(ctx context.Context, request *TestWebhookInput, params WebhooksTestParams) (res *WebhookTestResultHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Webhooks_test"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -18551,6 +20168,23 @@ func (c *Client) sendWebhooksTest(ctx context.Context, request *TestWebhookInput
 		return res, errors.Wrap(err, "encode request")
 	}
 
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
@@ -18609,18 +20243,19 @@ func (c *Client) sendWebhooksTest(ctx context.Context, request *TestWebhookInput
 
 // WebhooksUpdate invokes Webhooks_update operation.
 //
-// Update a resource.
+// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
+// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 //
-// PUT /webhooks/{id}
-func (c *Client) WebhooksUpdate(ctx context.Context, request *UpdateWebhookInput, params WebhooksUpdateParams) (*WebhookResource, error) {
+// PATCH /webhooks/{id}
+func (c *Client) WebhooksUpdate(ctx context.Context, request *UpdateWebhookInput, params WebhooksUpdateParams) (*WebhooksGetOKHeaders, error) {
 	res, err := c.sendWebhooksUpdate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendWebhooksUpdate(ctx context.Context, request *UpdateWebhookInput, params WebhooksUpdateParams) (res *WebhookResource, err error) {
+func (c *Client) sendWebhooksUpdate(ctx context.Context, request *UpdateWebhookInput, params WebhooksUpdateParams) (res *WebhooksGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Webhooks_update"),
-		semconv.HTTPRequestMethodKey.String("PUT"),
+		semconv.HTTPRequestMethodKey.String("PATCH"),
 		semconv.URLTemplateKey.String("/webhooks/{id}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
@@ -18680,12 +20315,26 @@ func (c *Client) sendWebhooksUpdate(ctx context.Context, request *UpdateWebhookI
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "PUT", u)
+	r, err := ht.NewRequest(ctx, "PATCH", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
 	if err := encodeWebhooksUpdateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "If-Match",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.StringToString(params.IfMatch))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
 	}
 
 	{
@@ -18754,12 +20403,12 @@ func (c *Client) sendWebhooksUpdate(ctx context.Context, request *UpdateWebhookI
 // changes its share, in the console.
 //
 // GET /workspace/control-group-report
-func (c *Client) WorkspaceControlGroupReport(ctx context.Context) (*ControlGroupReport, error) {
+func (c *Client) WorkspaceControlGroupReport(ctx context.Context) (*ControlGroupReportHeaders, error) {
 	res, err := c.sendWorkspaceControlGroupReport(ctx)
 	return res, err
 }
 
-func (c *Client) sendWorkspaceControlGroupReport(ctx context.Context) (res *ControlGroupReport, err error) {
+func (c *Client) sendWorkspaceControlGroupReport(ctx context.Context) (res *ControlGroupReportHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Workspace_controlGroupReport"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -18877,12 +20526,12 @@ func (c *Client) sendWorkspaceControlGroupReport(ctx context.Context) (res *Cont
 // Engagement tracking default or the sending rules.
 //
 // GET /workspace
-func (c *Client) WorkspaceGet(ctx context.Context) (*WorkspaceResource, error) {
+func (c *Client) WorkspaceGet(ctx context.Context) (*WorkspaceResourceHeaders, error) {
 	res, err := c.sendWorkspaceGet(ctx)
 	return res, err
 }
 
-func (c *Client) sendWorkspaceGet(ctx context.Context) (res *WorkspaceResource, err error) {
+func (c *Client) sendWorkspaceGet(ctx context.Context) (res *WorkspaceResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Workspace_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),

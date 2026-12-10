@@ -80,9 +80,9 @@ module Sphericon
         def get_field_deserializers
           {
             "channel" => ->(n) { @backing_store.set("channel", n.get_enum_value(Sphericon::Generated::Models::FrequencyCapChannel)) },
-            "country" => ->(n) { @backing_store.set("country", n.get_string_value) },
-            "maxMessages" => ->(n) { @backing_store.set("maxMessages", n.get_number_value) },
-            "periodMinutes" => ->(n) { @backing_store.set("periodMinutes", n.get_number_value) }
+            "country" => ->(n) { @backing_store.set("country", n.get_object_value(->(pn) { Sphericon::Generated::Models::CountryCode.create_from_discriminator_value(pn) })) },
+            "maxMessages" => ->(n) { @backing_store.set("maxMessages", n.get_object_value(->(pn) { Sphericon::Generated::Models::FrequencyCapMaxMessages.create_from_discriminator_value(pn) })) },
+            "periodMinutes" => ->(n) { @backing_store.set("periodMinutes", n.get_object_value(->(pn) { Sphericon::Generated::Models::FrequencyCapPeriodMinutes.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -93,9 +93,9 @@ module Sphericon
           raise StandardError, "writer cannot be null" if writer.nil?
 
           writer.write_enum_value("channel", @backing_store.get("channel"))
-          writer.write_string_value("country", @backing_store.get("country"))
-          writer.write_number_value("maxMessages", @backing_store.get("maxMessages"))
-          writer.write_number_value("periodMinutes", @backing_store.get("periodMinutes"))
+          writer.write_object_value("country", @backing_store.get("country"))
+          writer.write_object_value("maxMessages", @backing_store.get("maxMessages"))
+          writer.write_object_value("periodMinutes", @backing_store.get("periodMinutes"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

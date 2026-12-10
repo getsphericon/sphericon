@@ -10,7 +10,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// Request body for updating a contact
+    /// Request body for updating a contact, a JSON Merge Patch (ADR 0222): a field it leaves out keepsits value and `null` clears it. The Contact&apos;s Revision is the request&apos;s `If-Match`, not a field.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class UpdateContactInput : IBackedModel, IParsable
@@ -18,190 +18,194 @@ namespace Sphericon.Generated.Models
         /// <summary>https URL of the contact&apos;s photo</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? Avatar
+        public global::Sphericon.Generated.Models.ImageUrl? Avatar
         {
-            get { return BackingStore?.Get<string?>("avatar"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ImageUrl?>("avatar"); }
             set { BackingStore?.Set("avatar", value); }
         }
 #nullable restore
 #else
-        public string Avatar
+        public global::Sphericon.Generated.Models.ImageUrl Avatar
         {
-            get { return BackingStore?.Get<string>("avatar"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ImageUrl>("avatar"); }
             set { BackingStore?.Set("avatar", value); }
         }
 #endif
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
         /// <summary>Date of birth</summary>
-        public Date? Birthday
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_birthday? Birthday
         {
-            get { return BackingStore?.Get<Date?>("birthday"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_birthday?>("birthday"); }
             set { BackingStore?.Set("birthday", value); }
         }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_birthday Birthday
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_birthday>("birthday"); }
+            set { BackingStore?.Set("birthday", value); }
+        }
+#endif
         /// <summary>City</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? City
+        public global::Sphericon.Generated.Models.ContactCity? City
         {
-            get { return BackingStore?.Get<string?>("city"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactCity?>("city"); }
             set { BackingStore?.Set("city", value); }
         }
 #nullable restore
 #else
-        public string City
+        public global::Sphericon.Generated.Models.ContactCity City
         {
-            get { return BackingStore?.Get<string>("city"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactCity>("city"); }
             set { BackingStore?.Set("city", value); }
         }
 #endif
         /// <summary>ISO 3166-1 alpha-2 country code</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? Country
+        public global::Sphericon.Generated.Models.CountryCode? Country
         {
-            get { return BackingStore?.Get<string?>("country"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CountryCode?>("country"); }
             set { BackingStore?.Set("country", value); }
         }
 #nullable restore
 #else
-        public string Country
+        public global::Sphericon.Generated.Models.CountryCode Country
         {
-            get { return BackingStore?.Get<string>("country"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CountryCode>("country"); }
             set { BackingStore?.Set("country", value); }
         }
 #endif
         /// <summary>Typed custom field values keyed by the field&apos;s machine key. A new key&apos;s first value sets thefield&apos;s type: a boolean, a number, a date (an ISO string: `2026-01-15T10:00:00Z`,`2026-01-15T10:00:00` or `2026-01-15`, the last two read in the Workspace time zone) or text.Send a date without time as a `YYYY-MM-DD` string, not a JavaScript `Date`: that serializesas UTC and lands on the previous day east of UTC</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.UpdateContactInput_customFields? CustomFields
+        public global::Sphericon.Generated.Models.JsonObject? CustomFields
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.UpdateContactInput_customFields?>("customFields"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.JsonObject?>("customFields"); }
             set { BackingStore?.Set("customFields", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.UpdateContactInput_customFields CustomFields
+        public global::Sphericon.Generated.Models.JsonObject CustomFields
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.UpdateContactInput_customFields>("customFields"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.JsonObject>("customFields"); }
             set { BackingStore?.Set("customFields", value); }
         }
 #endif
         /// <summary>Email address — an alias key</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? Email
+        public global::Sphericon.Generated.Models.EmailAddress? Email
         {
-            get { return BackingStore?.Get<string?>("email"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EmailAddress?>("email"); }
             set { BackingStore?.Set("email", value); }
         }
 #nullable restore
 #else
-        public string Email
+        public global::Sphericon.Generated.Models.EmailAddress Email
         {
-            get { return BackingStore?.Get<string>("email"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EmailAddress>("email"); }
             set { BackingStore?.Set("email", value); }
         }
 #endif
         /// <summary>First name</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? FirstName
+        public global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_firstName? FirstName
         {
-            get { return BackingStore?.Get<string?>("firstName"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_firstName?>("firstName"); }
             set { BackingStore?.Set("firstName", value); }
         }
 #nullable restore
 #else
-        public string FirstName
+        public global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_firstName FirstName
         {
-            get { return BackingStore?.Get<string>("firstName"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_firstName>("firstName"); }
             set { BackingStore?.Set("firstName", value); }
         }
 #endif
         /// <summary>Last name</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? LastName
+        public global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_lastName? LastName
         {
-            get { return BackingStore?.Get<string?>("lastName"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_lastName?>("lastName"); }
             set { BackingStore?.Set("lastName", value); }
         }
 #nullable restore
 #else
-        public string LastName
+        public global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_lastName LastName
         {
-            get { return BackingStore?.Get<string>("lastName"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_lastName>("lastName"); }
             set { BackingStore?.Set("lastName", value); }
         }
 #endif
         /// <summary>BCP 47 language tag of the language the contact reads in</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? Locale
+        public global::Sphericon.Generated.Models.LocaleTag? Locale
         {
-            get { return BackingStore?.Get<string?>("locale"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.LocaleTag?>("locale"); }
             set { BackingStore?.Set("locale", value); }
         }
 #nullable restore
 #else
-        public string Locale
+        public global::Sphericon.Generated.Models.LocaleTag Locale
         {
-            get { return BackingStore?.Get<string>("locale"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.LocaleTag>("locale"); }
             set { BackingStore?.Set("locale", value); }
         }
 #endif
         /// <summary>Phone number — an alias key, stored in E.164 (`+14155550100`). A number without a country codeis read with the contact&apos;s `country`; one that does not parse is refused on `phone`</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? Phone
+        public global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_phone? Phone
         {
-            get { return BackingStore?.Get<string?>("phone"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_phone?>("phone"); }
             set { BackingStore?.Set("phone", value); }
         }
 #nullable restore
 #else
-        public string Phone
+        public global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_phone Phone
         {
-            get { return BackingStore?.Get<string>("phone"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_phone>("phone"); }
             set { BackingStore?.Set("phone", value); }
         }
 #endif
-        /// <summary>The contact&apos;s `revision` the edit was made on (ADR 0119): the one it was read with</summary>
-        public int? Revision
-        {
-            get { return BackingStore?.Get<int?>("revision"); }
-            set { BackingStore?.Set("revision", value); }
-        }
         /// <summary>The customer&apos;s own user id — an alias key</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? SubjectId
+        public global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_subjectId? SubjectId
         {
-            get { return BackingStore?.Get<string?>("subjectId"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_subjectId?>("subjectId"); }
             set { BackingStore?.Set("subjectId", value); }
         }
 #nullable restore
 #else
-        public string SubjectId
+        public global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_subjectId SubjectId
         {
-            get { return BackingStore?.Get<string>("subjectId"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_subjectId>("subjectId"); }
             set { BackingStore?.Set("subjectId", value); }
         }
 #endif
         /// <summary>IANA time zone identifier</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? TimeZone
+        public global::Sphericon.Generated.Models.TimeZoneName? TimeZone
         {
-            get { return BackingStore?.Get<string?>("timeZone"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.TimeZoneName?>("timeZone"); }
             set { BackingStore?.Set("timeZone", value); }
         }
 #nullable restore
 #else
-        public string TimeZone
+        public global::Sphericon.Generated.Models.TimeZoneName TimeZone
         {
-            get { return BackingStore?.Get<string>("timeZone"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.TimeZoneName>("timeZone"); }
             set { BackingStore?.Set("timeZone", value); }
         }
 #endif
@@ -230,19 +234,18 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "avatar", n => { Avatar = n.GetStringValue(); } },
-                { "birthday", n => { Birthday = n.GetDateValue(); } },
-                { "city", n => { City = n.GetStringValue(); } },
-                { "country", n => { Country = n.GetStringValue(); } },
-                { "customFields", n => { CustomFields = n.GetObjectValue<global::Sphericon.Generated.Models.UpdateContactInput_customFields>(global::Sphericon.Generated.Models.UpdateContactInput_customFields.CreateFromDiscriminatorValue); } },
-                { "email", n => { Email = n.GetStringValue(); } },
-                { "firstName", n => { FirstName = n.GetStringValue(); } },
-                { "lastName", n => { LastName = n.GetStringValue(); } },
-                { "locale", n => { Locale = n.GetStringValue(); } },
-                { "phone", n => { Phone = n.GetStringValue(); } },
-                { "revision", n => { Revision = n.GetIntValue(); } },
-                { "subjectId", n => { SubjectId = n.GetStringValue(); } },
-                { "timeZone", n => { TimeZone = n.GetStringValue(); } },
+                { "avatar", n => { Avatar = n.GetObjectValue<global::Sphericon.Generated.Models.ImageUrl>(global::Sphericon.Generated.Models.ImageUrl.CreateFromDiscriminatorValue); } },
+                { "birthday", n => { Birthday = n.GetObjectValue<global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_birthday>(global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_birthday.CreateFromDiscriminatorValue); } },
+                { "city", n => { City = n.GetObjectValue<global::Sphericon.Generated.Models.ContactCity>(global::Sphericon.Generated.Models.ContactCity.CreateFromDiscriminatorValue); } },
+                { "country", n => { Country = n.GetObjectValue<global::Sphericon.Generated.Models.CountryCode>(global::Sphericon.Generated.Models.CountryCode.CreateFromDiscriminatorValue); } },
+                { "customFields", n => { CustomFields = n.GetObjectValue<global::Sphericon.Generated.Models.JsonObject>(global::Sphericon.Generated.Models.JsonObject.CreateFromDiscriminatorValue); } },
+                { "email", n => { Email = n.GetObjectValue<global::Sphericon.Generated.Models.EmailAddress>(global::Sphericon.Generated.Models.EmailAddress.CreateFromDiscriminatorValue); } },
+                { "firstName", n => { FirstName = n.GetObjectValue<global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_firstName>(global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_firstName.CreateFromDiscriminatorValue); } },
+                { "lastName", n => { LastName = n.GetObjectValue<global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_lastName>(global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_lastName.CreateFromDiscriminatorValue); } },
+                { "locale", n => { Locale = n.GetObjectValue<global::Sphericon.Generated.Models.LocaleTag>(global::Sphericon.Generated.Models.LocaleTag.CreateFromDiscriminatorValue); } },
+                { "phone", n => { Phone = n.GetObjectValue<global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_phone>(global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_phone.CreateFromDiscriminatorValue); } },
+                { "subjectId", n => { SubjectId = n.GetObjectValue<global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_subjectId>(global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_subjectId.CreateFromDiscriminatorValue); } },
+                { "timeZone", n => { TimeZone = n.GetObjectValue<global::Sphericon.Generated.Models.TimeZoneName>(global::Sphericon.Generated.Models.TimeZoneName.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -252,19 +255,473 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteStringValue("avatar", Avatar);
-            writer.WriteDateValue("birthday", Birthday);
-            writer.WriteStringValue("city", City);
-            writer.WriteStringValue("country", Country);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.UpdateContactInput_customFields>("customFields", CustomFields);
-            writer.WriteStringValue("email", Email);
-            writer.WriteStringValue("firstName", FirstName);
-            writer.WriteStringValue("lastName", LastName);
-            writer.WriteStringValue("locale", Locale);
-            writer.WriteStringValue("phone", Phone);
-            writer.WriteIntValue("revision", Revision);
-            writer.WriteStringValue("subjectId", SubjectId);
-            writer.WriteStringValue("timeZone", TimeZone);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.ImageUrl>("avatar", Avatar);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_birthday>("birthday", Birthday);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.ContactCity>("city", City);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.CountryCode>("country", Country);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.JsonObject>("customFields", CustomFields);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.EmailAddress>("email", Email);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_firstName>("firstName", FirstName);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_lastName>("lastName", LastName);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.LocaleTag>("locale", Locale);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_phone>("phone", Phone);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_subjectId>("subjectId", SubjectId);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.TimeZoneName>("timeZone", TimeZone);
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="Date"/>, <see cref="global::Sphericon.Generated.Models.UpdateContactInput_birthdayMember1"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class UpdateContactInput_birthday : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="Date"/></summary>
+            public Date? DateOnly
+            {
+                get { return BackingStore?.Get<Date?>("DateOnly"); }
+                set { BackingStore?.Set("DateOnly", value); }
+            }
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.UpdateContactInput_birthdayMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.UpdateContactInput_birthdayMember1? UpdateContactInputBirthdayMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.UpdateContactInput_birthdayMember1?>("UpdateContactInput_birthdayMember1"); }
+                set { BackingStore?.Set("UpdateContactInput_birthdayMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.UpdateContactInput_birthdayMember1 UpdateContactInputBirthdayMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.UpdateContactInput_birthdayMember1>("UpdateContactInput_birthdayMember1"); }
+                set { BackingStore?.Set("UpdateContactInput_birthdayMember1", value); }
+            }
+#endif
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_birthday"/> and sets the default values.
+            /// </summary>
+            public UpdateContactInput_birthday()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_birthday"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_birthday CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_birthday();
+                if(parseNode.GetDateValue() is Date dateOnlyValue)
+                {
+                    result.DateOnly = dateOnlyValue;
+                }
+                else {
+                    result.UpdateContactInputBirthdayMember1 = new global::Sphericon.Generated.Models.UpdateContactInput_birthdayMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(UpdateContactInputBirthdayMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(UpdateContactInputBirthdayMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(DateOnly != null)
+                {
+                    writer.WriteDateValue(null, DateOnly);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.UpdateContactInput_birthdayMember1>(null, UpdateContactInputBirthdayMember1);
+                }
+            }
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.UpdateContactInput_firstNameMember1"/>, <see cref="string"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class UpdateContactInput_firstName : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="string"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public string? String
+            {
+                get { return BackingStore?.Get<string?>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#nullable restore
+#else
+            public string String
+            {
+                get { return BackingStore?.Get<string>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#endif
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.UpdateContactInput_firstNameMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.UpdateContactInput_firstNameMember1? UpdateContactInputFirstNameMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.UpdateContactInput_firstNameMember1?>("UpdateContactInput_firstNameMember1"); }
+                set { BackingStore?.Set("UpdateContactInput_firstNameMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.UpdateContactInput_firstNameMember1 UpdateContactInputFirstNameMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.UpdateContactInput_firstNameMember1>("UpdateContactInput_firstNameMember1"); }
+                set { BackingStore?.Set("UpdateContactInput_firstNameMember1", value); }
+            }
+#endif
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_firstName"/> and sets the default values.
+            /// </summary>
+            public UpdateContactInput_firstName()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_firstName"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_firstName CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_firstName();
+                if(parseNode.GetStringValue() is string stringValue)
+                {
+                    result.String = stringValue;
+                }
+                else {
+                    result.UpdateContactInputFirstNameMember1 = new global::Sphericon.Generated.Models.UpdateContactInput_firstNameMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(UpdateContactInputFirstNameMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(UpdateContactInputFirstNameMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(String != null)
+                {
+                    writer.WriteStringValue(null, String);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.UpdateContactInput_firstNameMember1>(null, UpdateContactInputFirstNameMember1);
+                }
+            }
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.UpdateContactInput_lastNameMember1"/>, <see cref="string"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class UpdateContactInput_lastName : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="string"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public string? String
+            {
+                get { return BackingStore?.Get<string?>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#nullable restore
+#else
+            public string String
+            {
+                get { return BackingStore?.Get<string>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#endif
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.UpdateContactInput_lastNameMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.UpdateContactInput_lastNameMember1? UpdateContactInputLastNameMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.UpdateContactInput_lastNameMember1?>("UpdateContactInput_lastNameMember1"); }
+                set { BackingStore?.Set("UpdateContactInput_lastNameMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.UpdateContactInput_lastNameMember1 UpdateContactInputLastNameMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.UpdateContactInput_lastNameMember1>("UpdateContactInput_lastNameMember1"); }
+                set { BackingStore?.Set("UpdateContactInput_lastNameMember1", value); }
+            }
+#endif
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_lastName"/> and sets the default values.
+            /// </summary>
+            public UpdateContactInput_lastName()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_lastName"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_lastName CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_lastName();
+                if(parseNode.GetStringValue() is string stringValue)
+                {
+                    result.String = stringValue;
+                }
+                else {
+                    result.UpdateContactInputLastNameMember1 = new global::Sphericon.Generated.Models.UpdateContactInput_lastNameMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(UpdateContactInputLastNameMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(UpdateContactInputLastNameMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(String != null)
+                {
+                    writer.WriteStringValue(null, String);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.UpdateContactInput_lastNameMember1>(null, UpdateContactInputLastNameMember1);
+                }
+            }
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.UpdateContactInput_phoneMember1"/>, <see cref="string"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class UpdateContactInput_phone : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="string"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public string? String
+            {
+                get { return BackingStore?.Get<string?>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#nullable restore
+#else
+            public string String
+            {
+                get { return BackingStore?.Get<string>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#endif
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.UpdateContactInput_phoneMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.UpdateContactInput_phoneMember1? UpdateContactInputPhoneMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.UpdateContactInput_phoneMember1?>("UpdateContactInput_phoneMember1"); }
+                set { BackingStore?.Set("UpdateContactInput_phoneMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.UpdateContactInput_phoneMember1 UpdateContactInputPhoneMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.UpdateContactInput_phoneMember1>("UpdateContactInput_phoneMember1"); }
+                set { BackingStore?.Set("UpdateContactInput_phoneMember1", value); }
+            }
+#endif
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_phone"/> and sets the default values.
+            /// </summary>
+            public UpdateContactInput_phone()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_phone"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_phone CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_phone();
+                if(parseNode.GetStringValue() is string stringValue)
+                {
+                    result.String = stringValue;
+                }
+                else {
+                    result.UpdateContactInputPhoneMember1 = new global::Sphericon.Generated.Models.UpdateContactInput_phoneMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(UpdateContactInputPhoneMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(UpdateContactInputPhoneMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(String != null)
+                {
+                    writer.WriteStringValue(null, String);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.UpdateContactInput_phoneMember1>(null, UpdateContactInputPhoneMember1);
+                }
+            }
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.UpdateContactInput_subjectIdMember1"/>, <see cref="string"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class UpdateContactInput_subjectId : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="string"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public string? String
+            {
+                get { return BackingStore?.Get<string?>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#nullable restore
+#else
+            public string String
+            {
+                get { return BackingStore?.Get<string>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#endif
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.UpdateContactInput_subjectIdMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.UpdateContactInput_subjectIdMember1? UpdateContactInputSubjectIdMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.UpdateContactInput_subjectIdMember1?>("UpdateContactInput_subjectIdMember1"); }
+                set { BackingStore?.Set("UpdateContactInput_subjectIdMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.UpdateContactInput_subjectIdMember1 UpdateContactInputSubjectIdMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.UpdateContactInput_subjectIdMember1>("UpdateContactInput_subjectIdMember1"); }
+                set { BackingStore?.Set("UpdateContactInput_subjectIdMember1", value); }
+            }
+#endif
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_subjectId"/> and sets the default values.
+            /// </summary>
+            public UpdateContactInput_subjectId()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_subjectId"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_subjectId CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.UpdateContactInput.UpdateContactInput_subjectId();
+                if(parseNode.GetStringValue() is string stringValue)
+                {
+                    result.String = stringValue;
+                }
+                else {
+                    result.UpdateContactInputSubjectIdMember1 = new global::Sphericon.Generated.Models.UpdateContactInput_subjectIdMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(UpdateContactInputSubjectIdMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(UpdateContactInputSubjectIdMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(String != null)
+                {
+                    writer.WriteStringValue(null, String);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.UpdateContactInput_subjectIdMember1>(null, UpdateContactInputSubjectIdMember1);
+                }
+            }
         }
     }
 }

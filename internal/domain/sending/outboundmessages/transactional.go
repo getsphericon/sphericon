@@ -7,6 +7,7 @@ import (
 	"fmt"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
@@ -22,17 +23,11 @@ var (
 	ErrTransactionalEmptyDestination = validation.Refuse("transactional: destination must not be empty", i18n.ErrorsDestinationEmpty)
 	// ErrTransactionalTemplateNotFound: no such Template in the Workspace.
 	ErrTransactionalTemplateNotFound = validation.NotFound("transactional: template not found", i18n.ErrorsTemplateNotFound)
+	// ErrMessageNotFound: no such Message in the Workspace; a Message of another Workspace reads the same.
+	ErrMessageNotFound = validation.NotFound("messages: message not found", i18n.ErrorsMessageNotFound)
 	// ErrTransactionalInvalidVariables: a per-call variable is not valid JSON; it is made With the
 	// variable and why.
 	ErrTransactionalInvalidVariables = validation.Refuse("transactional: invalid variables", i18n.ErrorsVariablesInvalid)
-	// ErrTransactionalInProgress: a send with this Idempotency-Key is still in flight.
-	ErrTransactionalInProgress = validation.Conflict("transactional: a send with this key is in progress", i18n.ErrorsSendInProgress)
-	// ErrTransactionalReplayedFailed: the Idempotency-Key was spent by a send that failed; retry
-	// under a new key.
-	ErrTransactionalReplayedFailed = validation.Conflict("transactional: a send with this key failed", i18n.ErrorsSendKeyFailed)
-	// ErrTransactionalKeyReused: the Idempotency-Key was spent by a send made for a different
-	// request (another Template, destination, variables or tracking); retry under a new key.
-	ErrTransactionalKeyReused = validation.Refuse("transactional: the key was used for a different request", i18n.ErrorsSendKeyReused)
 	// ErrTransactionalInvariant: the Outbound send answered with something a Transactional request
 	// can never get. It is a bug, reported loudly, not a refusal the caller can act on.
 	ErrTransactionalInvariant = errors.New("transactional: invariant violated")
@@ -55,16 +50,17 @@ type TransactionalResult struct {
 	MessageID int64
 	// Destination is the normalized address.
 	Destination string
+	// Message is the Outbound message as it stands after the send.
+	Message *ent.OutboundMessage
 }
 
 // TransactionalRequest is one Transactional send (GLOSSARY, ADR 0005). Variables are raw JSON
 // values, decoded here to their natural Go types so merge tags like {{ amount }} render correctly.
 type TransactionalRequest struct {
-	TemplateID     int64
-	Destination    string
-	Variables      map[string]json.RawMessage
-	IdempotencyKey string
-	Track          bool
+	TemplateID  int64
+	Destination string
+	Variables   map[string]json.RawMessage
+	Track       bool
 }
 
 // SendTransactional is the Transactional send in the Workspace of s (ADR 0005, ADR 0112): a
@@ -102,9 +98,8 @@ func (m *Module) SendTransactional(ctx context.Context, s *ent.Scoped, req Trans
 		return TransactionalResult{}, err
 	}
 
-	// A client key makes the send idempotent; without one every call is its own send.
+	// Every call is its own send; a client's Idempotency-Key is kept by the external API (ADR 0222).
 	res, err := m.Send(ctx, s, Transactional(TransactionalMessage{
-		ClientKey:   req.IdempotencyKey,
 		Destination: dest,
 		ContactID:   contactID,
 		TemplateID:  req.TemplateID,
@@ -112,12 +107,6 @@ func (m *Module) SendTransactional(ctx context.Context, s *ent.Scoped, req Trans
 		Variables:   vars,
 		Track:       req.Track,
 	}))
-	if errors.Is(err, ErrInProgress) {
-		return TransactionalResult{}, ErrTransactionalInProgress
-	}
-	if errors.Is(err, ErrKeyReused) {
-		return TransactionalResult{}, ErrTransactionalKeyReused
-	}
 	if err != nil {
 		return TransactionalResult{}, fmt.Errorf("transactional send: %w", err)
 	}
@@ -130,10 +119,6 @@ func (m *Module) SendTransactional(ctx context.Context, s *ent.Scoped, req Trans
 		// Transactional skips only on Suppression (the global hard floor).
 		out.Status = TransactionalSuppressed
 	case Failed:
-		if res.Replayed {
-			// A failed key is spent: the caller should retry under a fresh key.
-			return TransactionalResult{}, ErrTransactionalReplayedFailed
-		}
 		return TransactionalResult{}, emailrender.InvalidContent("", res.Failure)
 	case Held:
 		return TransactionalResult{}, ErrHeld.With(HoldDetail(res.Hold))
@@ -142,7 +127,27 @@ func (m *Module) SendTransactional(ctx context.Context, s *ent.Scoped, req Trans
 		// reserved against the Provider limit nor a Test send.
 		return TransactionalResult{}, fmt.Errorf("%w: outbound answered a transactional send with %q", ErrTransactionalInvariant, res.Outcome)
 	}
+	out.Message, err = m.Message(ctx, s, out.MessageID)
+	if err != nil {
+		return TransactionalResult{}, err
+	}
 	return out, nil
+}
+
+// Message is the Transactional Outbound message id of the Workspace of s, as it stands now: its
+// status moves as the provider reports on it. A message of another Workspace, and one that no
+// Transactional send made, is ErrMessageNotFound.
+func (m *Module) Message(ctx context.Context, s *ent.Scoped, id int64) (*ent.OutboundMessage, error) {
+	msg, err := s.OutboundMessage().Query().
+		Where(outboundmessage.ID(id), outboundmessage.KindEQ(outboundmessage.KindTransactional)).
+		Only(ctx)
+	if ent.IsNotFound(err) {
+		return nil, ErrMessageNotFound
+	}
+	if err != nil {
+		return nil, fmt.Errorf("read the message: %w", err)
+	}
+	return msg, nil
 }
 
 // decodeVariables turns the per-call variables into the binding map Liquid renders against.

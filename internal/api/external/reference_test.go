@@ -19,15 +19,15 @@ func TestExternalCustomFieldsList(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	_, err := env.ExternalScoped(t, apitokens.ScopeContactsRead).CustomFieldsList(ctx)
+	_, err := env.ExternalScoped(t, apitokens.ScopeContactsRead).CustomFieldsList(ctx, externalapi.CustomFieldsListParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden, "custom_fields:read is required")
 
 	c := env.ExternalScoped(t, apitokens.ScopeCustomFieldsRead)
-	res, err := c.CustomFieldsList(ctx)
+	res, err := c.CustomFieldsList(ctx, externalapi.CustomFieldsListParams{})
 	require.NoError(t, err)
 
 	types := map[string]externalapi.CustomFieldType{}
-	for _, f := range res.Items {
+	for _, f := range res.Response.Items {
 		types[f.Key] = f.Type
 	}
 	assert.Equal(t, externalapi.CustomFieldTypeString, types["plan"])
@@ -42,21 +42,21 @@ func TestExternalReferenceDataIsWorkspaceScoped(t *testing.T) {
 	// The Globex tenant has its own field and domain; the acme token must not see them.
 	c := env.ExternalScoped(t, apitokens.ScopeCustomFieldsRead, apitokens.ScopeSendingDomainsRead)
 
-	fields, err := c.CustomFieldsList(ctx)
+	fields, err := c.CustomFieldsList(ctx, externalapi.CustomFieldsListParams{})
 	require.NoError(t, err)
-	for _, f := range fields.Items {
+	for _, f := range fields.Response.Items {
 		assert.NotEqual(t, fixtures.CustomFieldGlobexKey, f.Key)
 	}
 
 	domains, err := c.SendingDomainsList(ctx, externalapi.SendingDomainsListParams{})
 	require.NoError(t, err)
-	for _, d := range domains.Items {
+	for _, d := range domains.Response.Items {
 		assert.NotEqual(t, fixtures.SendingDomainGlobexDomain, d.Domain)
 	}
 
 	rates, err := c.SendingDomainRatesList(ctx, externalapi.SendingDomainRatesListParams{})
 	require.NoError(t, err)
-	for _, r := range rates.Items {
+	for _, r := range rates.Response.Items {
 		assert.NotEqual(t, fixtures.SendingDomainGlobexDomain, r.Domain)
 	}
 }
@@ -65,20 +65,20 @@ func TestExternalReferenceDataIsWorkspaceScoped(t *testing.T) {
 func TestExternalCustomFieldsUpdateNeedsTheWriteScope(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	list, err := env.ExternalScoped(t, apitokens.ScopeCustomFieldsRead).CustomFieldsList(ctx)
+	list, err := env.ExternalScoped(t, apitokens.ScopeCustomFieldsRead).CustomFieldsList(ctx, externalapi.CustomFieldsListParams{})
 	require.NoError(t, err)
-	plan, found := lo.Find(list.Items, func(f externalapi.CustomFieldResource) bool { return f.Key == "plan" })
+	plan, found := lo.Find(list.Response.Items, func(f externalapi.CustomFieldResource) bool { return f.Key == "plan" })
 	require.True(t, found)
-	rename := &externalapi.UpdateCustomFieldInput{Revision: plan.Revision, Name: externalapi.NewOptName("Subscription plan")}
-	params := externalapi.CustomFieldsUpdateParams{ID: plan.ID}
+	rename := &externalapi.UpdateCustomFieldInput{Name: externalapi.NewOptName("Subscription plan")}
+	params := externalapi.CustomFieldsUpdateParams{ID: plan.ID, IfMatch: testhelper.ETag(int64(plan.Revision))}
 
 	_, err = env.ExternalScoped(t, apitokens.ScopeCustomFieldsRead).CustomFieldsUpdate(ctx, rename, params)
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 	renamed, err := env.ExternalScoped(t, apitokens.ScopeCustomFieldsWrite).CustomFieldsUpdate(ctx, rename, params)
 	require.NoError(t, err)
 
-	assert.Equal(t, "Subscription plan", renamed.Name)
-	assert.Equal(t, "plan", renamed.Key)
+	assert.Equal(t, "Subscription plan", renamed.Response.Name)
+	assert.Equal(t, "plan", renamed.Response.Key)
 }
 
 func TestExternalSendingDomainsList(t *testing.T) {
@@ -94,13 +94,13 @@ func TestExternalSendingDomainsList(t *testing.T) {
 	require.NoError(t, err)
 
 	verified := map[string]bool{}
-	for _, d := range res.Items {
+	for _, d := range res.Response.Items {
 		verified[d.Domain] = d.Verified
 	}
 	assert.Equal(t, map[string]bool{"mail.acme.com": true, "news.acme.com": false, "codebasics.dev": true, "launch.acme.com": false, "lost.acme.com": false}, verified)
 }
 
-func ratesByDomain(t *testing.T, res *externalapi.SendingDomainRatesListOK) map[string]externalapi.SendingDomainRatesResource {
+func ratesByDomain(t *testing.T, res *externalapi.SendingDomainRatesList) map[string]externalapi.SendingDomainRatesResource {
 	t.Helper()
 	out := map[string]externalapi.SendingDomainRatesResource{}
 	for _, r := range res.Items {
@@ -127,7 +127,7 @@ func TestExternalSendingDomainRates(t *testing.T) {
 	// excluded), 6 delivered, 5 of them counted, 1 complaint; the 40-day-old events fall outside.
 	res, err := c.SendingDomainRatesList(ctx, externalapi.SendingDomainRatesListParams{})
 	require.NoError(t, err)
-	rates := ratesByDomain(t, res)
+	rates := ratesByDomain(t, &res.Response)
 
 	mail := rates["mail.acme.com"]
 	assert.EqualValues(t, 7, mail.WindowDays)
@@ -159,7 +159,7 @@ func TestExternalSendingDomainRates(t *testing.T) {
 		WindowDays: externalapi.NewOptInt32(90),
 	})
 	require.NoError(t, err)
-	wide := ratesByDomain(t, res)["mail.acme.com"]
+	wide := ratesByDomain(t, &res.Response)["mail.acme.com"]
 	assert.EqualValues(t, 90, wide.WindowDays)
 	assert.EqualValues(t, 2, wide.ComplaintRate.Numerator)
 	assert.EqualValues(t, 6, wide.ComplaintRate.Denominator)
@@ -175,7 +175,7 @@ func TestExternalComplaintRateIsUndefinedUnderItsFloorWhileTheBounceRateIsDefine
 	res, err := env.ExternalScoped(t, apitokens.ScopeSendingDomainsRead).
 		SendingDomainRatesList(t.Context(), externalapi.SendingDomainRatesListParams{})
 	require.NoError(t, err)
-	mail := ratesByDomain(t, res)["mail.acme.com"]
+	mail := ratesByDomain(t, &res.Response)["mail.acme.com"]
 
 	assert.True(t, mail.ComplaintRate.Rate.Null, "5 counted deliveries are under the floor")
 	assert.EqualValues(t, 1, mail.ComplaintRate.Numerator)

@@ -85,7 +85,7 @@ public class ContactExportBroadcastRecipient implements AdditionalDataHolder, Ba
         deserializerMap.put("broadcastId", (n) -> { this.setBroadcastId(n.getStringValue()); });
         deserializerMap.put("createdAt", (n) -> { this.setCreatedAt(n.getOffsetDateTimeValue()); });
         deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
-        deserializerMap.put("unsubscribedAt", (n) -> { this.setUnsubscribedAt(n.getStringValue()); });
+        deserializerMap.put("unsubscribedAt", (n) -> { this.setUnsubscribedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
@@ -98,10 +98,10 @@ public class ContactExportBroadcastRecipient implements AdditionalDataHolder, Ba
     }
     /**
      * Gets the unsubscribedAt property value. When the contact unsubscribed from it
-     * @return a {@link String}
+     * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
-    public String getUnsubscribedAt() {
+    public Timestamp getUnsubscribedAt() {
         return this.backingStore.get("unsubscribedAt");
     }
     /**
@@ -113,7 +113,7 @@ public class ContactExportBroadcastRecipient implements AdditionalDataHolder, Ba
         writer.writeStringValue("broadcastId", this.getBroadcastId());
         writer.writeOffsetDateTimeValue("createdAt", this.getCreatedAt());
         writer.writeStringValue("id", this.getId());
-        writer.writeStringValue("unsubscribedAt", this.getUnsubscribedAt());
+        writer.writeObjectValue("unsubscribedAt", this.getUnsubscribedAt());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -156,7 +156,7 @@ public class ContactExportBroadcastRecipient implements AdditionalDataHolder, Ba
      * Sets the unsubscribedAt property value. When the contact unsubscribed from it
      * @param value Value to set for the unsubscribedAt property.
      */
-    public void setUnsubscribedAt(@jakarta.annotation.Nullable final String value) {
+    public void setUnsubscribedAt(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("unsubscribedAt", value);
     }
 }

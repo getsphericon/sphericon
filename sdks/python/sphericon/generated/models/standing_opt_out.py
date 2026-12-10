@@ -7,9 +7,9 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
+    from .opt_out_message import OptOutMessage
     from .opt_out_via import OptOutVia
     from .sending_source import SendingSource
-    from .standing_opt_out_message import StandingOptOut_message
 
 @dataclass
 class StandingOptOut(AdditionalDataHolder, BackedModel, Parsable):
@@ -22,7 +22,7 @@ class StandingOptOut(AdditionalDataHolder, BackedModel, Parsable):
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
     # The message whose link or button the person used; null for an opt-out recorded by hand or imported, made another way, or whose message is no longer named
-    message: Optional[StandingOptOut_message] = None
+    message: Optional[OptOutMessage] = None
     # When the person opted out
     opted_out_at: Optional[datetime.datetime] = None
     # The Sending source opted out of
@@ -46,16 +46,16 @@ class StandingOptOut(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .opt_out_message import OptOutMessage
         from .opt_out_via import OptOutVia
         from .sending_source import SendingSource
-        from .standing_opt_out_message import StandingOptOut_message
 
+        from .opt_out_message import OptOutMessage
         from .opt_out_via import OptOutVia
         from .sending_source import SendingSource
-        from .standing_opt_out_message import StandingOptOut_message
 
         fields: dict[str, Callable[[Any], None]] = {
-            "message": lambda n : setattr(self, 'message', n.get_object_value(StandingOptOut_message)),
+            "message": lambda n : setattr(self, 'message', n.get_object_value(OptOutMessage)),
             "optedOutAt": lambda n : setattr(self, 'opted_out_at', n.get_datetime_value()),
             "sendingSource": lambda n : setattr(self, 'sending_source', n.get_object_value(SendingSource)),
             "via": lambda n : setattr(self, 'via', n.get_enum_value(OptOutVia)),

@@ -61,7 +61,7 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "limit" => ->(n) { @backing_store.set("limit", n.get_number_value) },
+            "limit" => ->(n) { @backing_store.set("limit", n.get_object_value(->(pn) { Sphericon::Generated::Models::ProviderLimitValueLimit.create_from_discriminator_value(pn) })) },
             "source" => ->(n) { @backing_store.set("source", n.get_enum_value(Sphericon::Generated::Models::ProviderLimitSource)) }
           }
         end
@@ -72,7 +72,7 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          writer.write_number_value("limit", @backing_store.get("limit"))
+          writer.write_object_value("limit", @backing_store.get("limit"))
           writer.write_enum_value("source", @backing_store.get("source"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end

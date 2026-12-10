@@ -79,7 +79,7 @@ class MessageRevenue implements AdditionalDataHolder, BackedModel, Parsable
         return  [
             'amount' => fn(ParseNode $n) => $o->setAmount($n->getIntegerValue()),
             'orders' => fn(ParseNode $n) => $o->setOrders($n->getIntegerValue()),
-            'reportingCurrency' => fn(ParseNode $n) => $o->setReportingCurrency($n->getStringValue()),
+            'reportingCurrency' => fn(ParseNode $n) => $o->setReportingCurrency($n->getObjectValue([CurrencyCode::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -97,11 +97,11 @@ class MessageRevenue implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the reportingCurrency property value. The Reporting currency, null until the first order or an owner or admin sets it; every figure is zero until then
-     * @return string|null
+     * @return CurrencyCode|null
     */
-    public function getReportingCurrency(): ?string {
+    public function getReportingCurrency(): ?CurrencyCode {
         $val = $this->getBackingStore()->get('reportingCurrency');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof CurrencyCode) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'reportingCurrency'");
@@ -114,7 +114,7 @@ class MessageRevenue implements AdditionalDataHolder, BackedModel, Parsable
     public function serialize(SerializationWriter $writer): void {
         $writer->writeIntegerValue('amount', $this->getAmount());
         $writer->writeIntegerValue('orders', $this->getOrders());
-        $writer->writeStringValue('reportingCurrency', $this->getReportingCurrency());
+        $writer->writeObjectValue('reportingCurrency', $this->getReportingCurrency());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -152,9 +152,9 @@ class MessageRevenue implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the reportingCurrency property value. The Reporting currency, null until the first order or an owner or admin sets it; every figure is zero until then
-     * @param string|null $value Value to set for the reportingCurrency property.
+     * @param CurrencyCode|null $value Value to set for the reportingCurrency property.
     */
-    public function setReportingCurrency(?string $value): void {
+    public function setReportingCurrency(?CurrencyCode $value): void {
         $this->getBackingStore()->set('reportingCurrency', $value);
     }
 

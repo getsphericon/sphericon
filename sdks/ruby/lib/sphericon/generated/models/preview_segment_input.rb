@@ -61,7 +61,7 @@ module Sphericon
           {
             "channel" => ->(n) { @backing_store.set("channel", n.get_enum_value(Sphericon::Generated::Models::BroadcastChannel)) },
             "condition" => ->(n) { @backing_store.set("condition", n.get_object_value(->(pn) { Sphericon::Generated::Models::SegmentConditionInput.create_from_discriminator_value(pn) })) },
-            "integrationId" => ->(n) { @backing_store.set("integrationId", n.get_string_value) }
+            "integrationId" => ->(n) { @backing_store.set("integrationId", n.get_object_value(->(pn) { Sphericon::Generated::Models::EntityId.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -73,7 +73,7 @@ module Sphericon
 
           writer.write_enum_value("channel", @backing_store.get("channel"))
           writer.write_object_value("condition", @backing_store.get("condition"))
-          writer.write_string_value("integrationId", @backing_store.get("integrationId"))
+          writer.write_object_value("integrationId", @backing_store.get("integrationId"))
         end
       end
     end

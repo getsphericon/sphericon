@@ -80,7 +80,6 @@ class UpdateRuleInput implements BackedModel, Parsable
             'actions' => fn(ParseNode $n) => $o->setActions($n->getCollectionOfObjectValues([RuleActionInput::class, 'createFromDiscriminatorValue'])),
             'condition' => fn(ParseNode $n) => $o->setCondition($n->getObjectValue([RuleConditionInput::class, 'createFromDiscriminatorValue'])),
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
-            'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
             'triggerEvents' => function (ParseNode $n) {
                 $val = $n->getCollectionOfPrimitiveValues();
                 if (is_array($val)) {
@@ -93,7 +92,7 @@ class UpdateRuleInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the name property value. What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (422).
+     * Gets the name property value. What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (400).
      * @return string|null
     */
     public function getName(): ?string {
@@ -102,18 +101,6 @@ class UpdateRuleInput implements BackedModel, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'name'");
-    }
-
-    /**
-     * Gets the revision property value. The rule's `revision` the edit was made on (ADR 0119): the one it was read with
-     * @return int|null
-    */
-    public function getRevision(): ?int {
-        $val = $this->getBackingStore()->get('revision');
-        if (is_null($val) || is_int($val)) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'revision'");
     }
 
     /**
@@ -138,7 +125,6 @@ class UpdateRuleInput implements BackedModel, Parsable
         $writer->writeCollectionOfObjectValues('actions', $this->getActions());
         $writer->writeObjectValue('condition', $this->getCondition());
         $writer->writeStringValue('name', $this->getName());
-        $writer->writeIntegerValue('revision', $this->getRevision());
         $writer->writeCollectionOfPrimitiveValues('triggerEvents', $this->getTriggerEvents());
     }
 
@@ -167,19 +153,11 @@ class UpdateRuleInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the name property value. What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (422).
+     * Sets the name property value. What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (400).
      * @param string|null $value Value to set for the name property.
     */
     public function setName(?string $value): void {
         $this->getBackingStore()->set('name', $value);
-    }
-
-    /**
-     * Sets the revision property value. The rule's `revision` the edit was made on (ADR 0119): the one it was read with
-     * @param int|null $value Value to set for the revision property.
-    */
-    public function setRevision(?int $value): void {
-        $this->getBackingStore()->set('revision', $value);
     }
 
     /**

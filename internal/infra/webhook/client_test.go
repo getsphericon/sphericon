@@ -14,7 +14,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
-	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 )
 
 // A valid Standard Webhooks secret (whsec_ + base64), from the spec's test vectors.
@@ -44,19 +43,19 @@ func TestClientRefusesLoopbackWithoutAllowlist(t *testing.T) {
 	byName := "http://localhost:" + u.Port()
 
 	for _, target := range []string{srv.URL, byName} {
-		err := webhook.Send(t.Context(), webhook.NewClient(2*time.Second), target, testSecret, "x", "msg_1", []byte(`{}`), time.Now())
+		err := webhook.Send(t.Context(), webhook.NewClient(2*time.Second), target, testSecret, "msg_1", []byte(`{}`), time.Now())
 		require.Error(t, err, target)
 	}
 }
 
 // A host:port the allowlist names is reached; the receiver verifies the Standard Webhooks
-// signature with the same secret.
+// signature with the same secret. The delivery carries no event header of our own (ADR 0222).
 func TestClientReachesAnAllowlistedReceiverAndItVerifiesTheSignature(t *testing.T) {
 	body := []byte(`{"id":"evt_1","type":"contact.created"}`)
 	var verifyErr error
-	var gotEvent string
+	var header http.Header
 	srv, allow := receiver(t, func(w http.ResponseWriter, r *http.Request) {
-		gotEvent = r.Header.Get(webhook.EventHeader)
+		header = r.Header.Clone()
 		received, err := io.ReadAll(r.Body)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusBadRequest)
@@ -71,10 +70,10 @@ func TestClientReachesAnAllowlistedReceiverAndItVerifiesTheSignature(t *testing.
 		w.WriteHeader(http.StatusAccepted)
 	})
 
-	err := webhook.Send(t.Context(), webhook.NewClientAllowing(2*time.Second, allow), srv.URL, testSecret, systemevent.ContactCreated, "evt_1", body, time.Now())
+	err := webhook.Send(t.Context(), webhook.NewClientAllowing(2*time.Second, allow), srv.URL, testSecret, "evt_1", body, time.Now())
 	require.NoError(t, err)
 	require.NoError(t, verifyErr)
-	assert.Equal(t, systemevent.ContactCreated, gotEvent)
+	assert.NotContains(t, header, "X-Sphericon-Event", "the payload's type names the event; no header of our own does")
 }
 
 // The allowlist names a port too: the same host on another port stays refused.
@@ -87,7 +86,7 @@ func TestAllowlistNamesThePortToo(t *testing.T) {
 	allow, err := webhook.ParseAllowlist("127.0.0.1:" + otherPort)
 	require.NoError(t, err)
 
-	err = webhook.Send(t.Context(), webhook.NewClientAllowing(2*time.Second, allow), srv.URL, testSecret, "x", "msg_1", []byte(`{}`), time.Now())
+	err = webhook.Send(t.Context(), webhook.NewClientAllowing(2*time.Second, allow), srv.URL, testSecret, "msg_1", []byte(`{}`), time.Now())
 	require.Error(t, err)
 }
 
@@ -99,7 +98,7 @@ func TestClientDoesNotFollowRedirects(t *testing.T) {
 		http.Redirect(w, r, target.URL, http.StatusFound)
 	})
 
-	err := webhook.Send(t.Context(), webhook.NewClientAllowing(2*time.Second, allow), srv.URL, testSecret, "x", "msg_1", []byte(`{}`), time.Now())
+	err := webhook.Send(t.Context(), webhook.NewClientAllowing(2*time.Second, allow), srv.URL, testSecret, "msg_1", []byte(`{}`), time.Now())
 	require.ErrorContains(t, err, "302")
 	assert.Zero(t, hits)
 }
@@ -107,7 +106,7 @@ func TestClientDoesNotFollowRedirects(t *testing.T) {
 func TestSendErrorsOnNon2xx(t *testing.T) {
 	srv, allow := receiver(t, func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusInternalServerError) })
 
-	err := webhook.Send(t.Context(), webhook.NewClientAllowing(2*time.Second, allow), srv.URL, testSecret, "x", "msg_1", []byte(`{}`), time.Now())
+	err := webhook.Send(t.Context(), webhook.NewClientAllowing(2*time.Second, allow), srv.URL, testSecret, "msg_1", []byte(`{}`), time.Now())
 	require.ErrorContains(t, err, "500")
 }
 

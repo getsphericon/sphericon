@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Request body for scheduling a broadcast
+ * Request body for scheduling a broadcast. The broadcast&apos;s Revision is the request&apos;s `If-Match`: the one of what the person scheduling was shown, so a broadcast changed since is refused with 412 and is not scheduled.
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class ScheduleBroadcastInput implements BackedModel, Parsable {
@@ -50,18 +50,9 @@ public class ScheduleBroadcastInput implements BackedModel, Parsable {
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(2);
-        deserializerMap.put("revision", (n) -> { this.setRevision(n.getIntegerValue()); });
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(1);
         deserializerMap.put("scheduledAt", (n) -> { this.setScheduledAt(n.getOffsetDateTimeValue()); });
         return deserializerMap;
-    }
-    /**
-     * Gets the revision property value. The broadcast&apos;s `revision` the schedule was made on (ADR 0119): the one of what the person scheduling was shown, so a broadcast changed since is a 409 revision_changed and is not scheduled
-     * @return a {@link Integer}
-     */
-    @jakarta.annotation.Nullable
-    public Integer getRevision() {
-        return this.backingStore.get("revision");
     }
     /**
      * Gets the scheduledAt property value. When the broadcast should be sent
@@ -77,7 +68,6 @@ public class ScheduleBroadcastInput implements BackedModel, Parsable {
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        writer.writeIntegerValue("revision", this.getRevision());
         writer.writeOffsetDateTimeValue("scheduledAt", this.getScheduledAt());
     }
     /**
@@ -87,13 +77,6 @@ public class ScheduleBroadcastInput implements BackedModel, Parsable {
     public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
         Objects.requireNonNull(value);
         this.backingStore = value;
-    }
-    /**
-     * Sets the revision property value. The broadcast&apos;s `revision` the schedule was made on (ADR 0119): the one of what the person scheduling was shown, so a broadcast changed since is a 409 revision_changed and is not scheduled
-     * @param value Value to set for the revision property.
-     */
-    public void setRevision(@jakarta.annotation.Nullable final Integer value) {
-        this.backingStore.set("revision", value);
     }
     /**
      * Sets the scheduledAt property value. When the broadcast should be sent

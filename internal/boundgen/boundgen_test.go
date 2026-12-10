@@ -70,7 +70,7 @@ func TestGenerateReadsTheRangeAndDefaultOfASharedParameter(t *testing.T) {
 // A default of text is written as a Go string: a new Sending window's hours.
 func TestGenerateWritesADefaultOfTextAsAString(t *testing.T) {
 	src, err := boundgen.Generate(map[string][]byte{"openapi/site.openapi.json": []byte(`{"components":{"schemas":{
-	 "Day":{"type":"object","properties":{"opens":{"allOf":[{"$ref":"#/components/schemas/LocalTime"}],"default":"08:00"}}}}}}`)},
+	 "Day":{"type":"object","properties":{"opens":{"$ref":"#/components/schemas/LocalTime","default":"08:00"}}}}}}`)},
 		[]boundgen.Bound{{Name: "DayOpens", Spec: "openapi/site.openapi.json", Schema: "Day", Property: "opens",
 			Owners: []string{"SendingWindow"}}}, nil)
 	require.NoError(t, err)

@@ -217,7 +217,7 @@ func (s *Server) handleSiteAgentConnectionsDeleteRequest(args [2]string, argsEsc
 		err = s.h.SiteAgentConnectionsDelete(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -422,7 +422,7 @@ func (s *Server) handleSiteAgentConnectionsListRequest(args [1]string, argsEscap
 		response, err = s.h.SiteAgentConnectionsList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -631,7 +631,7 @@ func (s *Server) handleSiteAnalyticsClicksByLinkRequest(args [1]string, argsEsca
 		response, err = s.h.SiteAnalyticsClicksByLink(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -841,7 +841,7 @@ func (s *Server) handleSiteAnalyticsDeliverabilityRequest(args [1]string, argsEs
 		response, err = s.h.SiteAnalyticsDeliverability(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -1050,7 +1050,7 @@ func (s *Server) handleSiteAnalyticsEmailReportRequest(args [1]string, argsEscap
 		response, err = s.h.SiteAnalyticsEmailReport(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -1259,7 +1259,7 @@ func (s *Server) handleSiteAnalyticsEventsRequest(args [1]string, argsEscaped bo
 		response, err = s.h.SiteAnalyticsEvents(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -1468,7 +1468,7 @@ func (s *Server) handleSiteAnalyticsNewPeopleRequest(args [1]string, argsEscaped
 		response, err = s.h.SiteAnalyticsNewPeople(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -1677,7 +1677,7 @@ func (s *Server) handleSiteAnalyticsOpensByHourRequest(args [1]string, argsEscap
 		response, err = s.h.SiteAnalyticsOpensByHour(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -1886,7 +1886,7 @@ func (s *Server) handleSiteAnalyticsOverviewRequest(args [1]string, argsEscaped 
 		response, err = s.h.SiteAnalyticsOverview(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -2095,7 +2095,7 @@ func (s *Server) handleSiteAnalyticsRecentActivityRequest(args [1]string, argsEs
 		response, err = s.h.SiteAnalyticsRecentActivity(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -2305,7 +2305,7 @@ func (s *Server) handleSiteAnalyticsRevenueRequest(args [1]string, argsEscaped b
 		response, err = s.h.SiteAnalyticsRevenue(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -2514,7 +2514,7 @@ func (s *Server) handleSiteAnalyticsSmsReportRequest(args [1]string, argsEscaped
 		response, err = s.h.SiteAnalyticsSmsReport(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -2724,7 +2724,7 @@ func (s *Server) handleSiteAnalyticsSubscribedPeopleRequest(args [1]string, args
 		response, err = s.h.SiteAnalyticsSubscribedPeople(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -2933,7 +2933,7 @@ func (s *Server) handleSiteAnalyticsTelegramReportRequest(args [1]string, argsEs
 		response, err = s.h.SiteAnalyticsTelegramReport(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -3138,7 +3138,7 @@ func (s *Server) handleSiteAttentionGetRequest(args [1]string, argsEscaped bool,
 		response, err = s.h.SiteAttentionGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -3380,7 +3380,7 @@ func (s *Server) handleSiteAuditExportRequest(args [1]string, argsEscaped bool, 
 		response, err = s.h.SiteAuditExport(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -3586,7 +3586,7 @@ func (s *Server) handleSiteAuditFacetsRequest(args [1]string, argsEscaped bool, 
 		response, err = s.h.SiteAuditFacets(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -3791,7 +3791,7 @@ func (s *Server) handleSiteAuditGetRetentionRequest(args [1]string, argsEscaped 
 		response, err = s.h.SiteAuditGetRetention(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -4040,7 +4040,7 @@ func (s *Server) handleSiteAuditListRequest(args [1]string, argsEscaped bool, w 
 		response, err = s.h.SiteAuditList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -4262,7 +4262,7 @@ func (s *Server) handleSiteAuditSetRetentionRequest(args [1]string, argsEscaped 
 		response, err = s.h.SiteAuditSetRetention(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -4440,7 +4440,7 @@ func (s *Server) handleSiteAuthConfirmEmailChangeRequest(args [0]string, argsEsc
 		response, err = s.h.SiteAuthConfirmEmailChange(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -4601,7 +4601,7 @@ func (s *Server) handleSiteAuthForgotPasswordRequest(args [0]string, argsEscaped
 		err = s.h.SiteAuthForgotPassword(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -4765,7 +4765,7 @@ func (s *Server) handleSiteAuthLoginRequest(args [0]string, argsEscaped bool, w 
 		response, err = s.h.SiteAuthLogin(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -4904,7 +4904,7 @@ func (s *Server) handleSiteAuthLogoutRequest(args [0]string, argsEscaped bool, w
 		response, err = s.h.SiteAuthLogout(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -5083,7 +5083,7 @@ func (s *Server) handleSiteAuthResendVerificationRequest(args [0]string, argsEsc
 		response, err = s.h.SiteAuthResendVerification(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -5110,7 +5110,7 @@ func (s *Server) handleSiteAuthResendVerificationRequest(args [0]string, argsEsc
 
 // handleSiteAuthResetPasswordRequest handles SiteAuth_resetPassword operation.
 //
-// Set a new password from a reset token. A password outside the length rule answers 422 with the field
+// Set a new password from a reset token. A password outside the length rule answers 400 with the field
 // error; an invalid or expired token answers 400.
 //
 // POST /auth/reset-password
@@ -5243,7 +5243,7 @@ func (s *Server) handleSiteAuthResetPasswordRequest(args [0]string, argsEscaped 
 		err = s.h.SiteAuthResetPassword(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -5405,7 +5405,7 @@ func (s *Server) handleSiteAuthSecondFactorRequest(args [0]string, argsEscaped b
 		response, err = s.h.SiteAuthSecondFactor(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -5439,7 +5439,7 @@ func (s *Server) handleSiteAuthSecondFactorRequest(args [0]string, argsEscaped b
 // addresses (ADR 0031): the owner of a taken address gets a notice by mail instead. Acceptance sets
 // the Sign-up browser cookie (httpOnly, SameSite=Strict, scoped to the auth prefix shared by verify
 // and resend), which binds the link to this browser, so the header does not say whether the address is
-// taken either. The password is required (422 otherwise). On an Instance that does not require email
+// taken either. The password is required (400 otherwise). On an Instance that does not require email
 // verification (the selfhosted Mode) there is no mail to carry that notice and no link: the request
 // creates a Verified User with its first Workspace at once (202, no session and no cookie: the User
 // signs in next), and a taken address answers 409. Sign-up is open on every Instance (ADR 0063).
@@ -5574,7 +5574,7 @@ func (s *Server) handleSiteAuthSignUpRequest(args [0]string, argsEscaped bool, w
 		response, err = s.h.SiteAuthSignUp(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -5764,7 +5764,7 @@ func (s *Server) handleSiteAuthSigninCallbackRequest(args [1]string, argsEscaped
 		response, err = s.h.SiteAuthSigninCallback(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -5925,7 +5925,7 @@ func (s *Server) handleSiteAuthSigninNotMeRequest(args [0]string, argsEscaped bo
 		err = s.h.SiteAuthSigninNotMe(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -6086,7 +6086,7 @@ func (s *Server) handleSiteAuthSigninPendingRequest(args [0]string, argsEscaped 
 		response, err = s.h.SiteAuthSigninPending(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -6246,7 +6246,7 @@ func (s *Server) handleSiteAuthSigninPendingDeclineRequest(args [0]string, argsE
 		err = s.h.SiteAuthSigninPendingDecline(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -6276,8 +6276,8 @@ func (s *Server) handleSiteAuthSigninPendingDeclineRequest(args [0]string, argsE
 // Complete a pending sign-up with the answers to the Sign-up items: creates the User with its Verified
 // email, its Linked identity, its first Workspace (and the Membership of the Invitation the flow began
 // from) and the Consent records (source `provider_screen`) in one transaction, and starts the session.
-// A required acceptance not ticked answers 422 under the box of its answer (`signupItems[0].accepted`)
-// and keeps the pending sign-up; an item not in effect or a stale version answers 422 under
+// A required acceptance not ticked answers 400 under the box of its answer (`signupItems[0].accepted`)
+// and keeps the pending sign-up; an item not in effect or a stale version answers 400 under
 // `signupItems`. An expired, completed, declined or forged token answers 400, and so does one whose
 // address or provider account was taken meanwhile.
 //
@@ -6411,7 +6411,7 @@ func (s *Server) handleSiteAuthSigninPendingSubmitRequest(args [0]string, argsEs
 		response, err = s.h.SiteAuthSigninPendingSubmit(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -6551,7 +6551,7 @@ func (s *Server) handleSiteAuthSigninProvidersRequest(args [0]string, argsEscape
 		response, err = s.h.SiteAuthSigninProviders(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -6721,7 +6721,7 @@ func (s *Server) handleSiteAuthSigninStartRequest(args [1]string, argsEscaped bo
 		response, err = s.h.SiteAuthSigninStart(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -6880,7 +6880,7 @@ func (s *Server) handleSiteAuthUndoEmailChangeRequest(args [0]string, argsEscape
 		err = s.h.SiteAuthUndoEmailChange(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -6913,7 +6913,7 @@ func (s *Server) handleSiteAuthUndoEmailChangeRequest(args [0]string, argsEscape
 // request carries the Sign-up browser cookie the link was minted for, the password from Sign-up stays;
 // otherwise the request must carry a password, which replaces it, and without one the answer is 428
 // and nothing changes, the link stays valid (a mail scanner consumes nothing); a password outside the
-// length rule answers 422, and the link stays valid too. A link is single use and scoped to the
+// length rule answers 400, and the link stays valid too. A link is single use and scoped to the
 // address it was sent to. Rate limited like Sign-up.
 //
 // POST /auth/verify-email
@@ -7062,7 +7062,7 @@ func (s *Server) handleSiteAuthVerifyEmailRequest(args [0]string, argsEscaped bo
 		response, err = s.h.SiteAuthVerifyEmail(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -7279,7 +7279,7 @@ func (s *Server) handleSiteAutomationReportsGetRequest(args [2]string, argsEscap
 		response, err = s.h.SiteAutomationReportsGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -7490,7 +7490,7 @@ func (s *Server) handleSiteAutomationsArchiveRequest(args [2]string, argsEscaped
 		response, err = s.h.SiteAutomationsArchive(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -7711,7 +7711,7 @@ func (s *Server) handleSiteAutomationsCreateRequest(args [1]string, argsEscaped 
 		response, err = s.h.SiteAutomationsCreate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -7920,7 +7920,7 @@ func (s *Server) handleSiteAutomationsDeactivateRequest(args [2]string, argsEsca
 		response, err = s.h.SiteAutomationsDeactivate(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -8141,7 +8141,7 @@ func (s *Server) handleSiteAutomationsDryRunHttpStepRequest(args [1]string, args
 		response, err = s.h.SiteAutomationsDryRunHttpStep(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -8350,7 +8350,7 @@ func (s *Server) handleSiteAutomationsGetRequest(args [2]string, argsEscaped boo
 		response, err = s.h.SiteAutomationsGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -8587,7 +8587,7 @@ func (s *Server) handleSiteAutomationsListRequest(args [1]string, argsEscaped bo
 		response, err = s.h.SiteAutomationsList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -8817,7 +8817,7 @@ func (s *Server) handleSiteAutomationsPublishRequest(args [2]string, argsEscaped
 		response, err = s.h.SiteAutomationsPublish(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -9027,7 +9027,7 @@ func (s *Server) handleSiteAutomationsRevertRequest(args [2]string, argsEscaped 
 		response, err = s.h.SiteAutomationsRevert(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -9238,7 +9238,7 @@ func (s *Server) handleSiteAutomationsReviewRequest(args [2]string, argsEscaped 
 		response, err = s.h.SiteAutomationsReview(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -9448,7 +9448,7 @@ func (s *Server) handleSiteAutomationsUnarchiveRequest(args [2]string, argsEscap
 		response, err = s.h.SiteAutomationsUnarchive(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -9670,7 +9670,7 @@ func (s *Server) handleSiteAutomationsUnknownPathRequest(args [1]string, argsEsc
 		response, err = s.h.SiteAutomationsUnknownPath(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -9896,7 +9896,7 @@ func (s *Server) handleSiteAutomationsUpdateRequest(args [2]string, argsEscaped 
 		response, err = s.h.SiteAutomationsUpdate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -10101,7 +10101,7 @@ func (s *Server) handleSiteBrandKitGetRequest(args [1]string, argsEscaped bool, 
 		response, err = s.h.SiteBrandKitGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -10129,7 +10129,7 @@ func (s *Server) handleSiteBrandKitGetRequest(args [1]string, argsEscaped bool, 
 // handleSiteBrandKitRecreateStarterTemplatesRequest handles SiteBrandKit_recreateStarterTemplates operation.
 //
 // Create the starter Templates again from the saved Brand kit (owner and admin only). It adds new
-// Templates and never touches one that exists or a message already written. Answers 422 until the
+// Templates and never touches one that exists or a message already written. Answers 400 until the
 // Brand kit has been saved.
 //
 // POST /workspaces/{workspaceId}/brand-kit/starter-templates
@@ -10308,7 +10308,7 @@ func (s *Server) handleSiteBrandKitRecreateStarterTemplatesRequest(args [1]strin
 		response, err = s.h.SiteBrandKitRecreateStarterTemplates(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -10531,7 +10531,7 @@ func (s *Server) handleSiteBrandKitSaveRequest(args [1]string, argsEscaped bool,
 		response, err = s.h.SiteBrandKitSave(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -10743,7 +10743,7 @@ func (s *Server) handleSiteBroadcastLinksListRequest(args [2]string, argsEscaped
 		response, err = s.h.SiteBroadcastLinksList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -10954,7 +10954,7 @@ func (s *Server) handleSiteBroadcastsArchiveRequest(args [2]string, argsEscaped 
 		response, err = s.h.SiteBroadcastsArchive(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -11166,7 +11166,7 @@ func (s *Server) handleSiteBroadcastsCancelRequest(args [2]string, argsEscaped b
 		response, err = s.h.SiteBroadcastsCancel(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -11376,7 +11376,7 @@ func (s *Server) handleSiteBroadcastsGetRequest(args [2]string, argsEscaped bool
 		response, err = s.h.SiteBroadcastsGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -11609,7 +11609,7 @@ func (s *Server) handleSiteBroadcastsListRequest(args [1]string, argsEscaped boo
 		response, err = s.h.SiteBroadcastsList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -11639,7 +11639,7 @@ func (s *Server) handleSiteBroadcastsListRequest(args [1]string, argsEscaped boo
 // The share of a broadcast's audience its Sending window would hold if it were sent at `scheduledAt`
 // (ADR 0134): how many of the recipients the segment preview counts for the Channel and Integration
 // would wait for their window, judged in every zone their number may be in and their own time zone,
-// and when the last of them is reached. A condition that does not compile is a 422.
+// and when the last of them is reached. A condition that does not compile is a 400.
 //
 // POST /workspaces/{workspaceId}/broadcasts/outside-window
 func (s *Server) handleSiteBroadcastsOutsideWindowRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -11833,7 +11833,7 @@ func (s *Server) handleSiteBroadcastsOutsideWindowRequest(args [1]string, argsEs
 		response, err = s.h.SiteBroadcastsOutsideWindow(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -11863,7 +11863,7 @@ func (s *Server) handleSiteBroadcastsOutsideWindowRequest(args [1]string, argsEs
 // What sending or scheduling the broadcast would approve (ADR 0132): every author of a change to it
 // since it was last scheduled or sent, and the revision that was read on. It warns and never blocks:
 // Send and Schedule do not need it read. A draft whose audience is not chosen has no review: it is a
-// 422 naming `segmentId`, as Send and Schedule would be (ADR 0203).
+// 400 naming `segmentId`, as Send and Schedule would be (ADR 0203).
 //
 // GET /workspaces/{workspaceId}/broadcasts/{id}/review
 func (s *Server) handleSiteBroadcastsReviewRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -12045,7 +12045,7 @@ func (s *Server) handleSiteBroadcastsReviewRequest(args [2]string, argsEscaped b
 		response, err = s.h.SiteBroadcastsReview(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -12277,7 +12277,7 @@ func (s *Server) handleSiteBroadcastsScheduleRequest(args [2]string, argsEscaped
 		response, err = s.h.SiteBroadcastsSchedule(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -12506,7 +12506,7 @@ func (s *Server) handleSiteBroadcastsSendRequest(args [2]string, argsEscaped boo
 		response, err = s.h.SiteBroadcastsSend(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -12715,7 +12715,7 @@ func (s *Server) handleSiteBroadcastsUnarchiveRequest(args [2]string, argsEscape
 		response, err = s.h.SiteBroadcastsUnarchive(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -12924,7 +12924,7 @@ func (s *Server) handleSiteCapturedMessagesDeleteRequest(args [2]string, argsEsc
 		err = s.h.SiteCapturedMessagesDelete(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -13129,7 +13129,7 @@ func (s *Server) handleSiteCapturedMessagesDeleteAllRequest(args [1]string, args
 		err = s.h.SiteCapturedMessagesDeleteAll(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -13338,7 +13338,7 @@ func (s *Server) handleSiteCapturedMessagesGetRequest(args [2]string, argsEscape
 		response, err = s.h.SiteCapturedMessagesGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -13556,7 +13556,7 @@ func (s *Server) handleSiteCapturedMessagesListRequest(args [1]string, argsEscap
 		response, err = s.h.SiteCapturedMessagesList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -13768,7 +13768,7 @@ func (s *Server) handleSiteConfirmationRequestsCreateRequest(args [2]string, arg
 		response, err = s.h.SiteConfirmationRequestsCreate(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -13980,7 +13980,7 @@ func (s *Server) handleSiteContactConsentsGetRequest(args [2]string, argsEscaped
 		response, err = s.h.SiteContactConsentsGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -14010,7 +14010,7 @@ func (s *Server) handleSiteContactConsentsGetRequest(args [2]string, argsEscaped
 // Ask for the CSV export of a segment's contacts, or of all of them, with the columns chosen. The
 // answer is a one-time link the browser follows to download the file, which is written as it is read:
 // no file is kept. The query takes the Contacts list's filter, which narrows the contacts, the
-// segment's when one is named. An unknown segment is a 404, no column a 422. Owners and admins only.
+// segment's when one is named. An unknown segment is a 404, no column a 400. Owners and admins only.
 //
 // POST /workspaces/{workspaceId}/contact-exports
 func (s *Server) handleSiteContactCsvExportsCreateRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -14228,7 +14228,7 @@ func (s *Server) handleSiteContactCsvExportsCreateRequest(args [1]string, argsEs
 		response, err = s.h.SiteContactCsvExportsCreate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -14439,7 +14439,7 @@ func (s *Server) handleSiteContactCsvExportsDownloadRequest(args [2]string, args
 		response, err = s.h.SiteContactCsvExportsDownload(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -14650,7 +14650,7 @@ func (s *Server) handleSiteContactImportsCancelRequest(args [2]string, argsEscap
 		response, err = s.h.SiteContactImportsCancel(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -14859,7 +14859,7 @@ func (s *Server) handleSiteContactImportsGetRequest(args [2]string, argsEscaped 
 		response, err = s.h.SiteContactImportsGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -15068,7 +15068,7 @@ func (s *Server) handleSiteContactImportsPreviewRequest(args [2]string, argsEsca
 		response, err = s.h.SiteContactImportsPreview(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -15283,7 +15283,7 @@ func (s *Server) handleSiteContactImportsReportRequest(args [3]string, argsEscap
 		response, err = s.h.SiteContactImportsReport(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -15492,7 +15492,7 @@ func (s *Server) handleSiteContactImportsReportLinkRequest(args [2]string, argsE
 		response, err = s.h.SiteContactImportsReportLink(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -15707,7 +15707,7 @@ func (s *Server) handleSiteContactImportsRunRequest(args [2]string, argsEscaped 
 		response, err = s.h.SiteContactImportsRun(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -15935,7 +15935,7 @@ func (s *Server) handleSiteContactImportsSaveMappingRequest(args [2]string, args
 		response, err = s.h.SiteContactImportsSaveMapping(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -16159,7 +16159,7 @@ func (s *Server) handleSiteContactImportsUploadRequest(args [1]string, argsEscap
 		response, err = s.h.SiteContactImportsUpload(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -16189,7 +16189,7 @@ func (s *Server) handleSiteContactImportsUploadRequest(args [1]string, argsEscap
 // Record an opt-out the contact made by another route (a call, a reply) of its Destination on a
 // Channel, by hand (`manual`), as the API's unsubscribe does: on `email` its address, and an opt-out
 // of an Automation ends the contact's Enrollment in it; on `sms` its phone; on `telegram` the Telegram
-// user of each of its chats. Idempotent. Only the person can undo it. 422 when the contact has no
+// user of each of its chats. Idempotent. Only the person can undo it. 400 when the contact has no
 // Destination on the Channel, for a source the Channel does not take, and for an Automation that is
 // archived, sends no email or is not the Workspace's. Answers no body: the contact's consent is read
 // after it.
@@ -16390,7 +16390,7 @@ func (s *Server) handleSiteContactOptOutsCreateRequest(args [2]string, argsEscap
 		err = s.h.SiteContactOptOutsCreate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -16611,7 +16611,7 @@ func (s *Server) handleSiteContactsCreateRequest(args [1]string, argsEscaped boo
 		response, err = s.h.SiteContactsCreate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -16821,7 +16821,7 @@ func (s *Server) handleSiteContactsDeleteRequest(args [2]string, argsEscaped boo
 		err = s.h.SiteContactsDelete(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -17033,7 +17033,7 @@ func (s *Server) handleSiteContactsEraseRequest(args [1]string, argsEscaped bool
 		err = s.h.SiteContactsErase(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -17251,7 +17251,7 @@ func (s *Server) handleSiteContactsExportRequest(args [1]string, argsEscaped boo
 		response, err = s.h.SiteContactsExport(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -17460,7 +17460,7 @@ func (s *Server) handleSiteContactsGetRequest(args [2]string, argsEscaped bool, 
 		response, err = s.h.SiteContactsGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -17697,7 +17697,7 @@ func (s *Server) handleSiteContactsListRequest(args [1]string, argsEscaped bool,
 		response, err = s.h.SiteContactsList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -17908,7 +17908,7 @@ func (s *Server) handleSiteContactsLookupRequest(args [1]string, argsEscaped boo
 		response, err = s.h.SiteContactsLookup(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -18133,7 +18133,7 @@ func (s *Server) handleSiteContactsUpdateRequest(args [2]string, argsEscaped boo
 		response, err = s.h.SiteContactsUpdate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -18342,7 +18342,7 @@ func (s *Server) handleSiteCustomFieldsGetRequest(args [2]string, argsEscaped bo
 		response, err = s.h.SiteCustomFieldsGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -18547,7 +18547,7 @@ func (s *Server) handleSiteCustomFieldsListRequest(args [1]string, argsEscaped b
 		response, err = s.h.SiteCustomFieldsList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -18774,7 +18774,7 @@ func (s *Server) handleSiteCustomFieldsUpdateRequest(args [2]string, argsEscaped
 		response, err = s.h.SiteCustomFieldsUpdate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -18979,7 +18979,7 @@ func (s *Server) handleSiteDomainJoinGetRequest(args [1]string, argsEscaped bool
 		response, err = s.h.SiteDomainJoinGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -19201,7 +19201,7 @@ func (s *Server) handleSiteDomainJoinSetRequest(args [1]string, argsEscaped bool
 		response, err = s.h.SiteDomainJoinSet(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -19422,7 +19422,7 @@ func (s *Server) handleSiteEmailBroadcastsCreateRequest(args [1]string, argsEsca
 		response, err = s.h.SiteEmailBroadcastsCreate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -19632,7 +19632,7 @@ func (s *Server) handleSiteEmailBroadcastsGetRequest(args [2]string, argsEscaped
 		response, err = s.h.SiteEmailBroadcastsGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -19662,7 +19662,7 @@ func (s *Server) handleSiteEmailBroadcastsGetRequest(args [2]string, argsEscaped
 // Send a one-off rendered preview of an email broadcast to the address given, through the broadcast's
 // Integration, with sample merge data. It skips Send-eligibility and leaves no message and no figure.
 // While the Workspace has no verified Sending domain the preview goes from the System sender and only
-// to the asking User's own address (ADR 0041): another address is refused with 422, the System
+// to the asking User's own address (ADR 0041): another address is refused with 400, the System
 // sender's caps answer 429.
 //
 // POST /workspaces/{workspaceId}/broadcasts/email/{id}/test-send
@@ -19861,7 +19861,7 @@ func (s *Server) handleSiteEmailBroadcastsTestSendRequest(args [2]string, argsEs
 		response, err = s.h.SiteEmailBroadcastsTestSend(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -20087,7 +20087,7 @@ func (s *Server) handleSiteEmailBroadcastsUpdateRequest(args [2]string, argsEsca
 		response, err = s.h.SiteEmailBroadcastsUpdate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -20116,7 +20116,7 @@ func (s *Server) handleSiteEmailBroadcastsUpdateRequest(args [2]string, argsEsca
 //
 // Render a message's content on email that is not saved, for its editor's Preview: the body a save of
 // the same document, style and preview text would store, from the same render. It writes nothing. An
-// invalid document or style is a 422 with every reason under its path, as a save's. Every Member who
+// invalid document or style is a 400 with every reason under its path, as a save's. Every Member who
 // may edit a message may preview it.
 //
 // POST /workspaces/{workspaceId}/email-preview
@@ -20311,7 +20311,7 @@ func (s *Server) handleSiteEmailPreviewRenderRequest(args [1]string, argsEscaped
 		response, err = s.h.SiteEmailPreviewRender(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -20341,7 +20341,7 @@ func (s *Server) handleSiteEmailPreviewRenderRequest(args [1]string, argsEscaped
 // Record a refusal or a grant of tracking the person made to you (by phone, by reply) for one of the
 // contact's Destinations, as `manual`, now. A `denied` always applies and is kept in the immutable
 // `<channel>.engagement_tracking_denied` event; a `granted` is refused with a conflict over a standing
-// `denied`: only the person can lift a refusal. 422 when the Destination is not the contact's.
+// `denied`: only the person can lift a refusal. 400 when the Destination is not the contact's.
 //
 // POST /workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking
 func (s *Server) handleSiteEngagementTrackingCreateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -20539,7 +20539,7 @@ func (s *Server) handleSiteEngagementTrackingCreateRequest(args [2]string, argsE
 		response, err = s.h.SiteEngagementTrackingCreate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -20752,7 +20752,7 @@ func (s *Server) handleSiteEnrollmentsGetRequest(args [3]string, argsEscaped boo
 		response, err = s.h.SiteEnrollmentsGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -20981,7 +20981,7 @@ func (s *Server) handleSiteEnrollmentsListRequest(args [2]string, argsEscaped bo
 		response, err = s.h.SiteEnrollmentsList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -21186,7 +21186,7 @@ func (s *Server) handleSiteEventsActionsRequest(args [1]string, argsEscaped bool
 		response, err = s.h.SiteEventsActions(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -21399,7 +21399,7 @@ func (s *Server) handleSiteEventsContactTimelineRequest(args [1]string, argsEsca
 		response, err = s.h.SiteEventsContactTimeline(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -21636,7 +21636,7 @@ func (s *Server) handleSiteEventsListRequest(args [1]string, argsEscaped bool, w
 		response, err = s.h.SiteEventsList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -21846,7 +21846,7 @@ func (s *Server) handleSiteEventsPropertyKeysRequest(args [1]string, argsEscaped
 		response, err = s.h.SiteEventsPropertyKeys(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -22058,7 +22058,7 @@ func (s *Server) handleSiteIdentitiesLinkRequest(args [0]string, argsEscaped boo
 		response, err = s.h.SiteIdentitiesLink(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -22247,7 +22247,7 @@ func (s *Server) handleSiteIdentitiesListRequest(args [0]string, argsEscaped boo
 		response, err = s.h.SiteIdentitiesList(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -22453,7 +22453,7 @@ func (s *Server) handleSiteIdentitiesUnlinkRequest(args [1]string, argsEscaped b
 		response, err = s.h.SiteIdentitiesUnlink(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -22658,7 +22658,7 @@ func (s *Server) handleSiteIdentitySecretGetRequest(args [1]string, argsEscaped 
 		response, err = s.h.SiteIdentitySecretGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -22864,7 +22864,7 @@ func (s *Server) handleSiteIdentitySecretRegenerateRequest(args [1]string, argsE
 		response, err = s.h.SiteIdentitySecretRegenerate(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -23078,7 +23078,7 @@ func (s *Server) handleSiteImagesListRequest(args [1]string, argsEscaped bool, w
 		response, err = s.h.SiteImagesList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -23107,7 +23107,7 @@ func (s *Server) handleSiteImagesListRequest(args [1]string, argsEscaped bool, w
 //
 // Upload a picture to the Workspace's image library: the file's bytes as the body, stored as they are.
 // Its type is read from the bytes, whatever the request or the file name says: a PNG, a JPEG or a GIF
-// (an animated one included); anything else, an SVG or a WebP among them, is refused (422). A file
+// (an animated one included); anything else, an SVG or a WebP among them, is refused (400). A file
 // larger than the Instance's image limit is refused before it is stored (413). The answer is 409 with
 // code `image_storage_not_configured` when the Instance has no storage for uploads. Every Member who
 // may edit a message may upload.
@@ -23304,7 +23304,7 @@ func (s *Server) handleSiteImagesUploadRequest(args [1]string, argsEscaped bool,
 		response, err = s.h.SiteImagesUpload(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -23494,7 +23494,7 @@ func (s *Server) handleSiteInstanceGetReleaseRequest(args [0]string, argsEscaped
 		response, err = s.h.SiteInstanceGetRelease(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -23715,7 +23715,7 @@ func (s *Server) handleSiteIntegrationsCreateRequest(args [1]string, argsEscaped
 		response, err = s.h.SiteIntegrationsCreate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -23927,7 +23927,7 @@ func (s *Server) handleSiteIntegrationsDeleteRequest(args [2]string, argsEscaped
 		err = s.h.SiteIntegrationsDelete(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -24136,7 +24136,7 @@ func (s *Server) handleSiteIntegrationsGetRequest(args [2]string, argsEscaped bo
 		response, err = s.h.SiteIntegrationsGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -24341,7 +24341,7 @@ func (s *Server) handleSiteIntegrationsListRequest(args [1]string, argsEscaped b
 		response, err = s.h.SiteIntegrationsList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -24369,7 +24369,7 @@ func (s *Server) handleSiteIntegrationsListRequest(args [1]string, argsEscaped b
 // handleSiteIntegrationsRegenerateKeyRequest handles SiteIntegrations_regenerateKey operation.
 //
 // Replace the integration's hook key: the old hook URL stops working at once; an enabled Telegram
-// integration's webhook follows it (Telegram's refusal is a 422); a deleted integration answers 404.
+// integration's webhook follows it (Telegram's refusal is a 400); a deleted integration answers 404.
 // Owners and admins only.
 //
 // POST /workspaces/{workspaceId}/integrations/{id}/regenerate-key
@@ -24552,7 +24552,7 @@ func (s *Server) handleSiteIntegrationsRegenerateKeyRequest(args [2]string, args
 		response, err = s.h.SiteIntegrationsRegenerateKey(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -24779,7 +24779,7 @@ func (s *Server) handleSiteIntegrationsSaveCredentialsRequest(args [2]string, ar
 		response, err = s.h.SiteIntegrationsSaveCredentials(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -25004,7 +25004,7 @@ func (s *Server) handleSiteIntegrationsUpdateRequest(args [2]string, argsEscaped
 		response, err = s.h.SiteIntegrationsUpdate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -25225,7 +25225,7 @@ func (s *Server) handleSiteInvitationsCreateRequest(args [1]string, argsEscaped 
 		response, err = s.h.SiteInvitationsCreate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -25434,7 +25434,7 @@ func (s *Server) handleSiteInvitationsDeleteRequest(args [2]string, argsEscaped 
 		err = s.h.SiteInvitationsDelete(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -25639,7 +25639,7 @@ func (s *Server) handleSiteInvitationsListRequest(args [1]string, argsEscaped bo
 		response, err = s.h.SiteInvitationsList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -25667,7 +25667,7 @@ func (s *Server) handleSiteInvitationsListRequest(args [1]string, argsEscaped bo
 // handleSiteJoinDomainsAddRequest handles SiteJoinDomains_add operation.
 //
 // Add a Join domain (owner and admin only). It starts pending, with the TXT record to publish at
-// `_sphericon-join.<domain>`. Another Workspace's claim never blocks it. An invalid hostname is 422, a
+// `_sphericon-join.<domain>`. Another Workspace's claim never blocks it. An invalid hostname is 400, a
 // domain the Workspace already has is 409.
 //
 // POST /workspaces/{workspaceId}/join-domains
@@ -25862,7 +25862,7 @@ func (s *Server) handleSiteJoinDomainsAddRequest(args [1]string, argsEscaped boo
 		response, err = s.h.SiteJoinDomainsAdd(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -26067,7 +26067,7 @@ func (s *Server) handleSiteJoinDomainsListRequest(args [1]string, argsEscaped bo
 		response, err = s.h.SiteJoinDomainsList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -26276,7 +26276,7 @@ func (s *Server) handleSiteJoinDomainsRemoveRequest(args [2]string, argsEscaped 
 		err = s.h.SiteJoinDomainsRemove(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -26305,7 +26305,7 @@ func (s *Server) handleSiteJoinDomainsRemoveRequest(args [2]string, argsEscaped 
 //
 // Check the TXT record now (owner and admin only) and verify the domain when it is published. A domain
 // another Workspace has verified is re-checked at that Workspace first: 409 while its record is still
-// published, otherwise the domain moves here. 422 when the record is not found, 409 when a concurrent
+// published, otherwise the domain moves here. 400 when the record is not found, 409 when a concurrent
 // check changed the domain first.
 //
 // POST /workspaces/{workspaceId}/join-domains/{id}/verify
@@ -26488,7 +26488,7 @@ func (s *Server) handleSiteJoinDomainsVerifyRequest(args [2]string, argsEscaped 
 		response, err = s.h.SiteJoinDomainsVerify(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -26648,7 +26648,7 @@ func (s *Server) handleSiteLegalDocumentsGetRequest(args [1]string, argsEscaped 
 		response, err = s.h.SiteLegalDocumentsGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -26788,7 +26788,7 @@ func (s *Server) handleSiteLegalDocumentsSignupItemsRequest(args [0]string, args
 		response, err = s.h.SiteLegalDocumentsSignupItems(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -27017,7 +27017,7 @@ func (s *Server) handleSiteLiveEventsListRequest(args [1]string, argsEscaped boo
 		response, err = s.h.SiteLiveEventsList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -27226,7 +27226,7 @@ func (s *Server) handleSiteMembershipsDeleteRequest(args [2]string, argsEscaped 
 		err = s.h.SiteMembershipsDelete(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -27431,7 +27431,7 @@ func (s *Server) handleSiteMembershipsListRequest(args [1]string, argsEscaped bo
 		response, err = s.h.SiteMembershipsList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -27462,7 +27462,7 @@ func (s *Server) handleSiteMembershipsListRequest(args [1]string, argsEscaped bo
 // right in every other Workspace of the member: clears an active or pending factor, its Recovery codes
 // and Passkeys, ends every session of theirs, records the reset in each of their Workspaces and mails
 // them. The acting session is untouched. 409 when the member has neither an active or pending Second
-// factor nor a Passkey; 422 when the member is the caller (who disables their own with a password and
+// factor nor a Passkey; 400 when the member is the caller (who disables their own with a password and
 // a code), or belongs to another Workspace where the caller may not reset it (the refusal names no
 // Workspace).
 //
@@ -27646,7 +27646,7 @@ func (s *Server) handleSiteMembershipsResetSecondFactorRequest(args [2]string, a
 		err = s.h.SiteMembershipsResetSecondFactor(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -27871,7 +27871,7 @@ func (s *Server) handleSiteMembershipsUpdateRequest(args [2]string, argsEscaped 
 		response, err = s.h.SiteMembershipsUpdate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -28078,7 +28078,7 @@ func (s *Server) handleSiteOAuthDecideRequest(args [0]string, argsEscaped bool, 
 		response, err = s.h.SiteOAuthDecide(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -28291,7 +28291,7 @@ func (s *Server) handleSiteOAuthDescribeRequest(args [0]string, argsEscaped bool
 		response, err = s.h.SiteOAuthDescribe(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -28482,7 +28482,7 @@ func (s *Server) handleSiteOptionalConsentsListRequest(args [0]string, argsEscap
 		response, err = s.h.SiteOptionalConsentsList(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -28511,7 +28511,7 @@ func (s *Server) handleSiteOptionalConsentsListRequest(args [0]string, argsEscap
 //
 // Give or withdraw an optional consent. Giving it records `accepted` on the current version,
 // withdrawing a given one records `withdrawn`, both with the source account settings; a change that
-// leaves the answer as it is records nothing. 404 for an item not in effect. 422 for a required
+// leaves the answer as it is records nothing. 404 for an item not in effect. 400 for a required
 // acceptance or a notice, which cannot be changed here, and for a version that is not the current one
 // (field `version`).
 //
@@ -28707,7 +28707,7 @@ func (s *Server) handleSiteOptionalConsentsSetRequest(args [1]string, argsEscape
 		response, err = s.h.SiteOptionalConsentsSet(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -28848,7 +28848,7 @@ func (s *Server) handleSitePasskeyLoginBeginRequest(args [0]string, argsEscaped 
 		response, err = s.h.SitePasskeyLoginBegin(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -29028,7 +29028,7 @@ func (s *Server) handleSitePasskeyLoginFinishRequest(args [0]string, argsEscaped
 		response, err = s.h.SitePasskeyLoginFinish(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -29220,7 +29220,7 @@ func (s *Server) handleSitePasskeysBeginCheckRequest(args [0]string, argsEscaped
 		response, err = s.h.SitePasskeysBeginCheck(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -29411,7 +29411,7 @@ func (s *Server) handleSitePasskeysBeginRegistrationRequest(args [0]string, args
 		response, err = s.h.SitePasskeysBeginRegistration(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -29635,7 +29635,7 @@ func (s *Server) handleSitePasskeysFinishCheckRequest(args [0]string, argsEscape
 		response, err = s.h.SitePasskeysFinishCheck(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -29665,7 +29665,7 @@ func (s *Server) handleSitePasskeysFinishCheckRequest(args [0]string, argsEscape
 // Finish registering a Passkey, proving the password (or a fresh provider login or Passkey check). The
 // authenticator must have verified the user and the challenge must not have been used before. On
 // success the owner is mailed; every session of the User goes on. 403 on a wrong password (it feeds
-// the Login throttle: 429 while its delay runs), 422 when the ceremony fails: no ceremony cookie, an
+// the Login throttle: 429 while its delay runs), 400 when the ceremony fails: no ceremony cookie, an
 // expired or spent challenge, a response the library refuses, an authenticator that did not verify the
 // user, or a credential already registered.
 //
@@ -29861,7 +29861,7 @@ func (s *Server) handleSitePasskeysFinishRegistrationRequest(args [0]string, arg
 		response, err = s.h.SitePasskeysFinishRegistration(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -30050,7 +30050,7 @@ func (s *Server) handleSitePasskeysListRequest(args [0]string, argsEscaped bool,
 		response, err = s.h.SitePasskeysList(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -30275,7 +30275,7 @@ func (s *Server) handleSitePasskeysRemoveRequest(args [1]string, argsEscaped boo
 		response, err = s.h.SitePasskeysRemove(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -30302,7 +30302,7 @@ func (s *Server) handleSitePasskeysRemoveRequest(args [1]string, argsEscaped boo
 
 // handleSitePasskeysRenameRequest handles SitePasskeys_rename operation.
 //
-// Rename a Passkey of the authenticated User. 404 for an unknown Passkey or another User's, 422 for a
+// Rename a Passkey of the authenticated User. 404 for an unknown Passkey or another User's, 400 for a
 // name that is empty or longer than 100 characters.
 //
 // PATCH /me/passkeys/{id}
@@ -30497,7 +30497,7 @@ func (s *Server) handleSitePasskeysRenameRequest(args [1]string, argsEscaped boo
 		response, err = s.h.SitePasskeysRename(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -30721,7 +30721,7 @@ func (s *Server) handleSitePersonalTokensCreateRequest(args [1]string, argsEscap
 		response, err = s.h.SitePersonalTokensCreate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -30930,7 +30930,7 @@ func (s *Server) handleSitePersonalTokensDeleteRequest(args [2]string, argsEscap
 		err = s.h.SitePersonalTokensDelete(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -31136,7 +31136,7 @@ func (s *Server) handleSitePersonalTokensGrantableScopesRequest(args [1]string, 
 		response, err = s.h.SitePersonalTokensGrantableScopes(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -31341,7 +31341,7 @@ func (s *Server) handleSitePersonalTokensListRequest(args [1]string, argsEscaped
 		response, err = s.h.SitePersonalTokensList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -31546,7 +31546,7 @@ func (s *Server) handleSitePostalAddressFormatsGetRequest(args [1]string, argsEs
 		response, err = s.h.SitePostalAddressFormatsGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -31735,7 +31735,7 @@ func (s *Server) handleSitePostalAddressFormatsListCountriesRequest(args [0]stri
 		response, err = s.h.SitePostalAddressFormatsListCountries(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -31924,7 +31924,7 @@ func (s *Server) handleSitePresetsListRequest(args [0]string, argsEscaped bool, 
 		response, err = s.h.SitePresetsList(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -32085,7 +32085,7 @@ func (s *Server) handleSitePublicConfirmationsPerformRequest(args [1]string, arg
 		err = s.h.SitePublicConfirmationsPerform(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -32246,7 +32246,7 @@ func (s *Server) handleSitePublicConfirmationsReadRequest(args [1]string, argsEs
 		response, err = s.h.SitePublicConfirmationsRead(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -32409,7 +32409,7 @@ func (s *Server) handleSitePublicConfirmationsRenewRequest(args [1]string, argsE
 		response, err = s.h.SitePublicConfirmationsRenew(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -32633,7 +32633,7 @@ func (s *Server) handleSitePublicInvitationsAcceptRequest(args [1]string, argsEs
 		err = s.h.SitePublicInvitationsAccept(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -32792,7 +32792,7 @@ func (s *Server) handleSitePublicInvitationsLookupRequest(args [1]string, argsEs
 		response, err = s.h.SitePublicInvitationsLookup(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -32952,7 +32952,7 @@ func (s *Server) handleSitePublicUnsubscribesPerformRequest(args [1]string, args
 		err = s.h.SitePublicUnsubscribesPerform(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -33177,7 +33177,7 @@ func (s *Server) handleSiteRuleFiringsListRequest(args [2]string, argsEscaped bo
 		response, err = s.h.SiteRuleFiringsList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -33398,7 +33398,7 @@ func (s *Server) handleSiteRulesCreateRequest(args [1]string, argsEscaped bool, 
 		response, err = s.h.SiteRulesCreate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -33607,7 +33607,7 @@ func (s *Server) handleSiteRulesDeactivateRequest(args [2]string, argsEscaped bo
 		response, err = s.h.SiteRulesDeactivate(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -33816,7 +33816,7 @@ func (s *Server) handleSiteRulesDeleteRequest(args [2]string, argsEscaped bool, 
 		err = s.h.SiteRulesDelete(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -34042,7 +34042,7 @@ func (s *Server) handleSiteRulesDryRunRequest(args [2]string, argsEscaped bool, 
 		response, err = s.h.SiteRulesDryRun(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -34251,7 +34251,7 @@ func (s *Server) handleSiteRulesGetRequest(args [2]string, argsEscaped bool, w h
 		response, err = s.h.SiteRulesGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -34468,7 +34468,7 @@ func (s *Server) handleSiteRulesListRequest(args [1]string, argsEscaped bool, w 
 		response, err = s.h.SiteRulesList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -34695,7 +34695,7 @@ func (s *Server) handleSiteRulesPublishRequest(args [2]string, argsEscaped bool,
 		response, err = s.h.SiteRulesPublish(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -34904,7 +34904,7 @@ func (s *Server) handleSiteRulesRevertRequest(args [2]string, argsEscaped bool, 
 		response, err = s.h.SiteRulesRevert(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -35115,7 +35115,7 @@ func (s *Server) handleSiteRulesReviewRequest(args [2]string, argsEscaped bool, 
 		response, err = s.h.SiteRulesReview(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -35340,7 +35340,7 @@ func (s *Server) handleSiteRulesUpdateRequest(args [2]string, argsEscaped bool, 
 		response, err = s.h.SiteRulesUpdate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -35480,7 +35480,7 @@ func (s *Server) handleSiteSchemaApplyMigrationsRequest(args [0]string, argsEsca
 		err = s.h.SiteSchemaApplyMigrations(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -35511,7 +35511,7 @@ func (s *Server) handleSiteSchemaApplyMigrationsRequest(args [0]string, argsEsca
 // factor is active, every other session ends and the acting one continues under the cookie set here;
 // the Recovery codes are returned once. 403 on a wrong password (or, for a User with no password, no
 // provider sign-in or Passkey check in the last few minutes) (it feeds the Login throttle: 429 while
-// its delay runs), 422 on a wrong code, 409 without a pending enrollment or when that enrollment was
+// its delay runs), 400 on a wrong code, 409 without a pending enrollment or when that enrollment was
 // replaced or reset.
 //
 // POST /me/second-factor/enrollment/confirm
@@ -35690,7 +35690,7 @@ func (s *Server) handleSiteSecondFactorConfirmEnrollmentRequest(args [0]string, 
 		response, err = s.h.SiteSecondFactorConfirmEnrollment(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -35719,7 +35719,7 @@ func (s *Server) handleSiteSecondFactorConfirmEnrollmentRequest(args [0]string, 
 //
 // Disable the Second factor, proving the password and a current code. Every other session ends; the
 // acting one continues under the cookie set here. 403 on a wrong password (it feeds the Login
-// throttle: 429 while its delay runs), 422 on a wrong code, 409 without an active Second factor.
+// throttle: 429 while its delay runs), 400 on a wrong code, 409 without an active Second factor.
 //
 // POST /me/second-factor/disable
 func (s *Server) handleSiteSecondFactorDisableRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -35897,7 +35897,7 @@ func (s *Server) handleSiteSecondFactorDisableRequest(args [0]string, argsEscape
 		response, err = s.h.SiteSecondFactorDisable(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -36086,7 +36086,7 @@ func (s *Server) handleSiteSecondFactorGetStatusRequest(args [0]string, argsEsca
 		response, err = s.h.SiteSecondFactorGetStatus(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -36294,7 +36294,7 @@ func (s *Server) handleSiteSecondFactorRegenerateRecoveryCodesRequest(args [0]st
 		response, err = s.h.SiteSecondFactorRegenerateRecoveryCodes(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -36503,7 +36503,7 @@ func (s *Server) handleSiteSecondFactorStartEnrollmentRequest(args [0]string, ar
 		response, err = s.h.SiteSecondFactorStartEnrollment(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -36532,7 +36532,7 @@ func (s *Server) handleSiteSecondFactorStartEnrollmentRequest(args [0]string, ar
 //
 // List the contacts a segment matches right now, evaluated live, ascending by id, read by a cursor on
 // the contact id: a contact that joins while the pages are read neither shifts a page nor comes twice.
-// A stored condition that no longer fits the contact schema is a 422; a cursor no page handed out is a
+// A stored condition that no longer fits the contact schema is a 400; a cursor no page handed out is a
 // 400.
 //
 // GET /workspaces/{workspaceId}/segments/{segmentId}/contacts
@@ -36727,7 +36727,7 @@ func (s *Server) handleSiteSegmentContactsListRequest(args [2]string, argsEscape
 		response, err = s.h.SiteSegmentContactsList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -36937,7 +36937,7 @@ func (s *Server) handleSiteSegmentsArchiveRequest(args [2]string, argsEscaped bo
 		response, err = s.h.SiteSegmentsArchive(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -37158,7 +37158,7 @@ func (s *Server) handleSiteSegmentsCreateRequest(args [1]string, argsEscaped boo
 		response, err = s.h.SiteSegmentsCreate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -37367,7 +37367,7 @@ func (s *Server) handleSiteSegmentsGetRequest(args [2]string, argsEscaped bool, 
 		response, err = s.h.SiteSegmentsGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -37588,7 +37588,7 @@ func (s *Server) handleSiteSegmentsListRequest(args [1]string, argsEscaped bool,
 		response, err = s.h.SiteSegmentsList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -37809,7 +37809,7 @@ func (s *Server) handleSiteSegmentsPreviewRequest(args [1]string, argsEscaped bo
 		response, err = s.h.SiteSegmentsPreview(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -38018,7 +38018,7 @@ func (s *Server) handleSiteSegmentsUnarchiveRequest(args [2]string, argsEscaped 
 		response, err = s.h.SiteSegmentsUnarchive(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -38243,7 +38243,7 @@ func (s *Server) handleSiteSegmentsUpdateRequest(args [2]string, argsEscaped boo
 		response, err = s.h.SiteSegmentsUpdate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -38464,7 +38464,7 @@ func (s *Server) handleSiteSendingDomainsCreateRequest(args [1]string, argsEscap
 		response, err = s.h.SiteSendingDomainsCreate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -38675,7 +38675,7 @@ func (s *Server) handleSiteSendingDomainsDeleteRequest(args [2]string, argsEscap
 		err = s.h.SiteSendingDomainsDelete(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -38884,7 +38884,7 @@ func (s *Server) handleSiteSendingDomainsGetRequest(args [2]string, argsEscaped 
 		response, err = s.h.SiteSendingDomainsGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -39101,7 +39101,7 @@ func (s *Server) handleSiteSendingDomainsListRequest(args [1]string, argsEscaped
 		response, err = s.h.SiteSendingDomainsList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -39312,7 +39312,7 @@ func (s *Server) handleSiteSendingDomainsVerifyRequest(args [2]string, argsEscap
 		response, err = s.h.SiteSendingDomainsVerify(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -39517,7 +39517,7 @@ func (s *Server) handleSiteSetupChecklistGetRequest(args [1]string, argsEscaped 
 		response, err = s.h.SiteSetupChecklistGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -39726,7 +39726,7 @@ func (s *Server) handleSiteSignupSurveySubmitRequest(args [0]string, argsEscaped
 		err = s.h.SiteSignupSurveySubmit(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -39948,7 +39948,7 @@ func (s *Server) handleSiteSkippedEntriesListRequest(args [2]string, argsEscaped
 		response, err = s.h.SiteSkippedEntriesList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -40169,7 +40169,7 @@ func (s *Server) handleSiteSmsBroadcastsCreateRequest(args [1]string, argsEscape
 		response, err = s.h.SiteSmsBroadcastsCreate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -40378,7 +40378,7 @@ func (s *Server) handleSiteSmsBroadcastsGetRequest(args [2]string, argsEscaped b
 		response, err = s.h.SiteSmsBroadcastsGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -40604,7 +40604,7 @@ func (s *Server) handleSiteSmsBroadcastsTestSendRequest(args [2]string, argsEsca
 		err = s.h.SiteSmsBroadcastsTestSend(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -40830,7 +40830,7 @@ func (s *Server) handleSiteSmsBroadcastsUpdateRequest(args [2]string, argsEscape
 		response, err = s.h.SiteSmsBroadcastsUpdate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -40859,7 +40859,7 @@ func (s *Server) handleSiteSmsBroadcastsUpdateRequest(args [2]string, argsEscape
 //
 // Record consent the contact's phone gave outside sphericon, as an `imported` SMS Confirmation with
 // its evidence (the same as `POST /api/confirmations`). A stronger Confirmation already on the number
-// stays. It does not lift an opt-out. 422 when the contact has no phone.
+// stays. It does not lift an opt-out. 400 when the contact has no phone.
 //
 // POST /workspaces/{workspaceId}/contacts/{contactId}/sms-confirmations
 func (s *Server) handleSiteSmsConsentsConfirmRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -41057,7 +41057,7 @@ func (s *Server) handleSiteSmsConsentsConfirmRequest(args [2]string, argsEscaped
 		response, err = s.h.SiteSmsConsentsConfirm(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -41278,7 +41278,7 @@ func (s *Server) handleSiteSuppressionsCreateRequest(args [1]string, argsEscaped
 		response, err = s.h.SiteSuppressionsCreate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -41488,7 +41488,7 @@ func (s *Server) handleSiteSuppressionsDeleteRequest(args [2]string, argsEscaped
 		err = s.h.SiteSuppressionsDelete(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -41709,7 +41709,7 @@ func (s *Server) handleSiteSuppressionsListRequest(args [1]string, argsEscaped b
 		response, err = s.h.SiteSuppressionsList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -41934,7 +41934,7 @@ func (s *Server) handleSiteTagsApplyRequest(args [2]string, argsEscaped bool, w 
 		response, err = s.h.SiteTagsApply(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -42143,7 +42143,7 @@ func (s *Server) handleSiteTagsDeleteRequest(args [2]string, argsEscaped bool, w
 		err = s.h.SiteTagsDelete(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -42360,7 +42360,7 @@ func (s *Server) handleSiteTagsListRequest(args [1]string, argsEscaped bool, w h
 		response, err = s.h.SiteTagsList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -42577,7 +42577,7 @@ func (s *Server) handleSiteTagsListForContactRequest(args [2]string, argsEscaped
 		response, err = s.h.SiteTagsListForContact(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -42790,7 +42790,7 @@ func (s *Server) handleSiteTagsRemoveRequest(args [3]string, argsEscaped bool, w
 		err = s.h.SiteTagsRemove(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -43011,7 +43011,7 @@ func (s *Server) handleSiteTelegramBroadcastsCreateRequest(args [1]string, argsE
 		response, err = s.h.SiteTelegramBroadcastsCreate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -43220,7 +43220,7 @@ func (s *Server) handleSiteTelegramBroadcastsGetRequest(args [2]string, argsEsca
 		response, err = s.h.SiteTelegramBroadcastsGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -43446,7 +43446,7 @@ func (s *Server) handleSiteTelegramBroadcastsUpdateRequest(args [2]string, argsE
 		response, err = s.h.SiteTelegramBroadcastsUpdate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -43671,7 +43671,7 @@ func (s *Server) handleSiteTelegramIssueStartLinkRequest(args [2]string, argsEsc
 		response, err = s.h.SiteTelegramIssueStartLink(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -43880,7 +43880,7 @@ func (s *Server) handleSiteTelegramListBindingsRequest(args [2]string, argsEscap
 		response, err = s.h.SiteTelegramListBindings(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -44101,7 +44101,7 @@ func (s *Server) handleSiteTemplatesCreateRequest(args [1]string, argsEscaped bo
 		response, err = s.h.SiteTemplatesCreate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -44310,7 +44310,7 @@ func (s *Server) handleSiteTemplatesDeleteRequest(args [2]string, argsEscaped bo
 		err = s.h.SiteTemplatesDelete(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -44519,7 +44519,7 @@ func (s *Server) handleSiteTemplatesGetRequest(args [2]string, argsEscaped bool,
 		response, err = s.h.SiteTemplatesGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -44736,7 +44736,7 @@ func (s *Server) handleSiteTemplatesListRequest(args [1]string, argsEscaped bool
 		response, err = s.h.SiteTemplatesList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -44961,7 +44961,7 @@ func (s *Server) handleSiteTemplatesUpdateRequest(args [2]string, argsEscaped bo
 		response, err = s.h.SiteTemplatesUpdate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -45182,7 +45182,7 @@ func (s *Server) handleSiteTokensCreateRequest(args [1]string, argsEscaped bool,
 		response, err = s.h.SiteTokensCreate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -45391,7 +45391,7 @@ func (s *Server) handleSiteTokensDeleteRequest(args [2]string, argsEscaped bool,
 		err = s.h.SiteTokensDelete(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -45596,7 +45596,7 @@ func (s *Server) handleSiteTokensListRequest(args [1]string, argsEscaped bool, w
 		response, err = s.h.SiteTokensList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -45821,7 +45821,7 @@ func (s *Server) handleSiteTokensUpdateRequest(args [2]string, argsEscaped bool,
 		response, err = s.h.SiteTokensUpdate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -46027,7 +46027,7 @@ func (s *Server) handleSiteTrackingDomainsListRequest(args [1]string, argsEscape
 		response, err = s.h.SiteTrackingDomainsList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -46239,7 +46239,7 @@ func (s *Server) handleSiteTrackingDomainsRemoveRequest(args [2]string, argsEsca
 		err = s.h.SiteTrackingDomainsRemove(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -46270,7 +46270,7 @@ func (s *Server) handleSiteTrackingDomainsRemoveRequest(args [2]string, argsEsca
 // While the current one serves it becomes the replacement (discarding a pending one) and takes over
 // once it serves. When the current one does not serve, the new one replaces it at once. A host the
 // Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one
-// of the Instance's own is 422; 404 when the Instance offers no Tracking domains.
+// of the Instance's own is 400; 404 when the Instance offers no Tracking domains.
 //
 // POST /workspaces/{workspaceId}/tracking-domains
 func (s *Server) handleSiteTrackingDomainsSetRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -46464,7 +46464,7 @@ func (s *Server) handleSiteTrackingDomainsSetRequest(args [1]string, argsEscaped
 		response, err = s.h.SiteTrackingDomainsSet(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -46674,7 +46674,7 @@ func (s *Server) handleSiteTrackingDomainsVerifyRequest(args [2]string, argsEsca
 		response, err = s.h.SiteTrackingDomainsVerify(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -46895,7 +46895,7 @@ func (s *Server) handleSiteTransactionalEmailsListRequest(args [1]string, argsEs
 		response, err = s.h.SiteTransactionalEmailsList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -46928,7 +46928,7 @@ func (s *Server) handleSiteTransactionalEmailsListRequest(args [1]string, argsEs
 // password, signed in only through a Sign-in provider, sends the token of the link mailed by
 // `deleteUserLink` instead: 400 when it is expired, used, or was issued to another User) and, with a
 // Second factor, a current code. 403 on a wrong password or code (both feed the Login throttle: 429
-// while its delay runs). 422 when the typed email is not the User's, or while the User is the only
+// while its delay runs). 400 when the typed email is not the User's, or while the User is the only
 // Owner of a Workspace that is not in its deletion window: the Workspaces are listed and nothing is
 // deleted. A Workspace in its deletion window does not block.
 //
@@ -47108,7 +47108,7 @@ func (s *Server) handleSiteUserDeleteUserRequest(args [0]string, argsEscaped boo
 		response, err = s.h.SiteUserDeleteUser(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -47137,7 +47137,7 @@ func (s *Server) handleSiteUserDeleteUserRequest(args [0]string, argsEscaped boo
 //
 // Mail the one-time deletion link to a User with no password (ADR 0050): it goes to the User's
 // Verified email, is bound to the User (not the address), expires after an hour and works once. 202
-// whether or not a mail is due (a mail flood is throttled silently). 422 when the typed email is not
+// whether or not a mail is due (a mail flood is throttled silently). 400 when the typed email is not
 // the User's, or when the User has a password and confirms with it instead.
 //
 // POST /me/delete/link
@@ -47316,7 +47316,7 @@ func (s *Server) handleSiteUserDeleteUserLinkRequest(args [0]string, argsEscaped
 		err = s.h.SiteUserDeleteUserLink(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -47523,7 +47523,7 @@ func (s *Server) handleSiteUserEmailChangeRequest(args [0]string, argsEscaped bo
 		err = s.h.SiteUserEmailChange(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -47712,7 +47712,7 @@ func (s *Server) handleSiteUserGetMeRequest(args [0]string, argsEscaped bool, w 
 		response, err = s.h.SiteUserGetMe(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -47902,7 +47902,7 @@ func (s *Server) handleSiteUserSignOutEverywhereRequest(args [0]string, argsEsca
 		response, err = s.h.SiteUserSignOutEverywhere(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -48110,7 +48110,7 @@ func (s *Server) handleSiteUserUpdateMeRequest(args [0]string, argsEscaped bool,
 		response, err = s.h.SiteUserUpdateMe(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -48331,7 +48331,7 @@ func (s *Server) handleSiteWebhooksCreateRequest(args [1]string, argsEscaped boo
 		response, err = s.h.SiteWebhooksCreate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -48540,7 +48540,7 @@ func (s *Server) handleSiteWebhooksDeleteRequest(args [2]string, argsEscaped boo
 		err = s.h.SiteWebhooksDelete(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -48749,7 +48749,7 @@ func (s *Server) handleSiteWebhooksGetRequest(args [2]string, argsEscaped bool, 
 		response, err = s.h.SiteWebhooksGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -48966,7 +48966,7 @@ func (s *Server) handleSiteWebhooksListRequest(args [1]string, argsEscaped bool,
 		response, err = s.h.SiteWebhooksList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -49176,7 +49176,7 @@ func (s *Server) handleSiteWebhooksRegenerateSecretRequest(args [2]string, argsE
 		response, err = s.h.SiteWebhooksRegenerateSecret(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -49402,7 +49402,7 @@ func (s *Server) handleSiteWebhooksTestRequest(args [2]string, argsEscaped bool,
 		response, err = s.h.SiteWebhooksTest(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -49627,7 +49627,7 @@ func (s *Server) handleSiteWebhooksUpdateRequest(args [2]string, argsEscaped boo
 		response, err = s.h.SiteWebhooksUpdate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -49833,7 +49833,7 @@ func (s *Server) handleSiteWorkspacesAccountLinkRequest(args [1]string, argsEsca
 		response, err = s.h.SiteWorkspacesAccountLink(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -50040,7 +50040,7 @@ func (s *Server) handleSiteWorkspacesCreateRequest(args [0]string, argsEscaped b
 		response, err = s.h.SiteWorkspacesCreate(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -50067,7 +50067,7 @@ func (s *Server) handleSiteWorkspacesCreateRequest(args [0]string, argsEscaped b
 
 // handleSiteWorkspacesDeleteRequest handles SiteWorkspaces_delete operation.
 //
-// Delete a Workspace (Owner only). The typed name must equal the Workspace's name, else 422. The
+// Delete a Workspace (Owner only). The typed name must equal the Workspace's name, else 400. The
 // Workspace is frozen at once and hidden: it answers 404 on its paths and leaves every Member's list;
 // an Owner restores it within 30 days. Recorded as an Audit entry.
 //
@@ -50263,7 +50263,7 @@ func (s *Server) handleSiteWorkspacesDeleteRequest(args [1]string, argsEscaped b
 		response, err = s.h.SiteWorkspacesDelete(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -50469,7 +50469,7 @@ func (s *Server) handleSiteWorkspacesGetRequest(args [1]string, argsEscaped bool
 		response, err = s.h.SiteWorkspacesGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -50674,7 +50674,7 @@ func (s *Server) handleSiteWorkspacesGetConfirmationEmailRequest(args [1]string,
 		response, err = s.h.SiteWorkspacesGetConfirmationEmail(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -50880,7 +50880,7 @@ func (s *Server) handleSiteWorkspacesGetControlGroupRequest(args [1]string, args
 		response, err = s.h.SiteWorkspacesGetControlGroup(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -51087,7 +51087,7 @@ func (s *Server) handleSiteWorkspacesGetControlGroupReportRequest(args [1]string
 		response, err = s.h.SiteWorkspacesGetControlGroupReport(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -51293,7 +51293,7 @@ func (s *Server) handleSiteWorkspacesGetRevenueSettingsRequest(args [1]string, a
 		response, err = s.h.SiteWorkspacesGetRevenueSettings(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -51499,7 +51499,7 @@ func (s *Server) handleSiteWorkspacesGetSendingRulesRequest(args [1]string, args
 		response, err = s.h.SiteWorkspacesGetSendingRules(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -51706,7 +51706,7 @@ func (s *Server) handleSiteWorkspacesLeaveRequest(args [1]string, argsEscaped bo
 		err = s.h.SiteWorkspacesLeave(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -51913,7 +51913,7 @@ func (s *Server) handleSiteWorkspacesLiftSecondFactorRequirementRequest(args [1]
 		response, err = s.h.SiteWorkspacesLiftSecondFactorRequirement(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -52102,7 +52102,7 @@ func (s *Server) handleSiteWorkspacesListRequest(args [0]string, argsEscaped boo
 		response, err = s.h.SiteWorkspacesList(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -52292,7 +52292,7 @@ func (s *Server) handleSiteWorkspacesListDeletedRequest(args [0]string, argsEsca
 		response, err = s.h.SiteWorkspacesListDeleted(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -52320,7 +52320,7 @@ func (s *Server) handleSiteWorkspacesListDeletedRequest(args [0]string, argsEsca
 // handleSiteWorkspacesReplaceSendingRulesRequest handles SiteWorkspaces_replaceSendingRules operation.
 //
 // Replace the Workspace's sending rules as a whole (Owner and Admin only): its Frequency caps and its
-// Sending windows. Only a person changes them, here: neither `/api` nor MCP does. 422 for a window
+// Sending windows. Only a person changes them, here: neither `/api` nor MCP does. 400 for a window
 // that never opens in a week or closes on a day no later than it opens, a window on a Channel that has
 // none, a country on a Channel other than a phone's, a cap with a maximum and no period or the
 // reverse, or two caps or windows for one Channel and country. A change is recorded as an Audit entry;
@@ -52518,7 +52518,7 @@ func (s *Server) handleSiteWorkspacesReplaceSendingRulesRequest(args [1]string, 
 		response, err = s.h.SiteWorkspacesReplaceSendingRules(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -52741,7 +52741,7 @@ func (s *Server) handleSiteWorkspacesRequireSecondFactorRequest(args [1]string, 
 		response, err = s.h.SiteWorkspacesRequireSecondFactor(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -52950,7 +52950,7 @@ func (s *Server) handleSiteWorkspacesRestoreRequest(args [1]string, argsEscaped 
 		response, err = s.h.SiteWorkspacesRestore(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -53177,7 +53177,7 @@ func (s *Server) handleSiteWorkspacesSetConfirmedOptInRequest(args [1]string, ar
 		response, err = s.h.SiteWorkspacesSetConfirmedOptIn(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -53401,7 +53401,7 @@ func (s *Server) handleSiteWorkspacesSetEngagementTrackingDefaultRequest(args [1
 		response, err = s.h.SiteWorkspacesSetEngagementTrackingDefault(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -53430,7 +53430,7 @@ func (s *Server) handleSiteWorkspacesSetEngagementTrackingDefaultRequest(args [1
 //
 // Set the Link identity token settings (Owner and Admin, ADR 0160): the switch and the hostnames of
 // the Workspace's sites. Only a person changes them, here: neither `/api` nor MCP does. Turning it on
-// with no host is refused with 422. A change is recorded as an Audit entry.
+// with no host is refused with 400. A change is recorded as an Audit entry.
 //
 // PUT /workspaces/{workspaceId}/link-identity
 func (s *Server) handleSiteWorkspacesSetLinkIdentityRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -53624,7 +53624,7 @@ func (s *Server) handleSiteWorkspacesSetLinkIdentityRequest(args [1]string, args
 		response, err = s.h.SiteWorkspacesSetLinkIdentity(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -53651,7 +53651,7 @@ func (s *Server) handleSiteWorkspacesSetLinkIdentityRequest(args [1]string, args
 
 // handleSiteWorkspacesSetTimezoneRequest handles SiteWorkspaces_setTimezone operation.
 //
-// Set the Workspace time zone (Owner and Admin only), the zone of every Report day (ADR 0057). 422 for
+// Set the Workspace time zone (Owner and Admin only), the zone of every Report day (ADR 0057). 400 for
 // a name the zone database does not know. A change is recorded as an Audit entry and applies to all
 // history at once.
 //
@@ -53847,7 +53847,7 @@ func (s *Server) handleSiteWorkspacesSetTimezoneRequest(args [1]string, argsEsca
 		response, err = s.h.SiteWorkspacesSetTimezone(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -54068,7 +54068,7 @@ func (s *Server) handleSiteWorkspacesUpdateRequest(args [1]string, argsEscaped b
 		response, err = s.h.SiteWorkspacesUpdate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -54096,7 +54096,7 @@ func (s *Server) handleSiteWorkspacesUpdateRequest(args [1]string, argsEscaped b
 // handleSiteWorkspacesUpdateConfirmationEmailRequest handles SiteWorkspaces_updateConfirmationEmail operation.
 //
 // Set up the confirmation email (Owner and Admin, ADR 0013): its From, an address on a verified
-// Sending domain of the Workspace (422 otherwise), its name, the subject and the introductory
+// Sending domain of the Workspace (400 otherwise), its name, the subject and the introductory
 // paragraph. A change is recorded as an Audit entry.
 //
 // PUT /workspaces/{workspaceId}/confirmation-email
@@ -54291,7 +54291,7 @@ func (s *Server) handleSiteWorkspacesUpdateConfirmationEmailRequest(args [1]stri
 		response, err = s.h.SiteWorkspacesUpdateConfirmationEmail(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -54320,7 +54320,7 @@ func (s *Server) handleSiteWorkspacesUpdateConfirmationEmailRequest(args [1]stri
 //
 // Turn the Control group on or off, change its share or reset it (Owner and Admin only, Permission
 // `revenue:configure`). Turning it on, a new share and a reset start a new period with a new group;
-// turning it off ends the period. The console advises a period of at least 30 days. 422 for a share
+// turning it off ends the period. The console advises a period of at least 30 days. 400 for a share
 // outside 1 to 20, or for a reset or a share in the change that turns the group off; 409 for a reset
 // or a share of a group that is off and stays off. A change is recorded as an Audit entry; one that
 // changes nothing records none.
@@ -54517,7 +54517,7 @@ func (s *Server) handleSiteWorkspacesUpdateControlGroupRequest(args [1]string, a
 		response, err = s.h.SiteWorkspacesUpdateControlGroup(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -54545,7 +54545,7 @@ func (s *Server) handleSiteWorkspacesUpdateControlGroupRequest(args [1]string, a
 // handleSiteWorkspacesUpdateRevenueSettingsRequest handles SiteWorkspaces_updateRevenueSettings operation.
 //
 // Change the Reporting currency and the Attribution window (Owner and Admin only, Permission
-// `revenue:configure`, ADR 0061). 422 for a currency code that is not in ISO 4217 or a window outside
+// `revenue:configure`, ADR 0061). 400 for a currency code that is not in ISO 4217 or a window outside
 // its bounds. Every change is recorded as an Audit entry naming who changed what.
 //
 // PUT /workspaces/{workspaceId}/revenue-settings
@@ -54740,7 +54740,7 @@ func (s *Server) handleSiteWorkspacesUpdateRevenueSettingsRequest(args [1]string
 		response, err = s.h.SiteWorkspacesUpdateRevenueSettings(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}

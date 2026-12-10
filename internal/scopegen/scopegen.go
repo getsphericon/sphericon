@@ -12,6 +12,7 @@ package scopegen
 
 import (
 	"bytes"
+	"cmp"
 	"encoding/json"
 	"fmt"
 	"go/format"
@@ -33,8 +34,15 @@ type Operation struct {
 	ID     string
 	Method string
 	Path   string
+	// Deprecated is whether the contract marks the operation `deprecated` (`#deprecated`).
+	Deprecated bool
 	// Extensions are the operation's `x-` members, undecoded.
 	Extensions map[string]json.RawMessage
+	// Parameters are the operation's own parameters, as the document names them: the member `name` of
+	// an inline one, the last element of the `$ref` of one the document shares.
+	Parameters []string
+	// Public is whether the operation declares no security requirement of its own (`security: [{}]`).
+	Public bool
 }
 
 // Name is ogen's name of the operation: `ServiceHolds_set` is `ServiceHoldsSet`.
@@ -63,6 +71,19 @@ func (o Operation) Strings(ext string) (vals []string, declared bool, err error)
 		return nil, true, fmt.Errorf("%s: %s is not a list of strings: %w", o, ext, err)
 	}
 	return vals, true, nil
+}
+
+// Text is the string the operation declares under the extension ext, "" when it declares none.
+func (o Operation) Text(ext string) (string, error) {
+	raw, ok := o.Extensions[ext]
+	if !ok {
+		return "", nil
+	}
+	var v string
+	if err := json.Unmarshal(raw, &v); err != nil {
+		return "", fmt.Errorf("%s: %s is not a string: %w", o, ext, err)
+	}
+	return v, nil
 }
 
 // Flag is whether the operation carries the mark ext. A mark is true or absent: false says
@@ -129,8 +150,8 @@ var Tables = []Table{
 	ServiceScopes, ExternalScopes, ExternalPermissions, SitePermissions, GrantPermissions,
 	Permissions, StaffPermissions, TokenScopes, CredentialScopes, UserScopes, SystemEventActions, InstanceActivityActions, ProblemCodes, ConditionCombinators, ConditionAttributes, ConditionOperators,
 	AttentionReportKinds, AttentionWebhookKinds, OperationEffects, Weekdays, DateRecurrences, DateFieldKinds, WaitUntilForms, AwaitsKinds,
-	ConditionKinds, SiteRateLimits,
-	StaffRateLimits, SiteLinks,
+	ConditionKinds, SiteRateLimits, ExternalDeprecations, ExternalIdempotent,
+	StaffRateLimits, SiteLinks, APILinks,
 }
 
 // Write reads the table's document and writes its Go file.
@@ -221,6 +242,14 @@ func Parse(spec []byte) (Document, error) {
 				continue
 			}
 			op := Operation{ID: id, Method: method, Path: path, Extensions: map[string]json.RawMessage{}}
+			if raw, ok := fields["deprecated"]; ok {
+				if err := json.Unmarshal(raw, &op.Deprecated); err != nil {
+					return Document{}, fmt.Errorf("%s: deprecated is not a boolean: %w", op, err)
+				}
+			}
+			if err := readAccess(&op, fields); err != nil {
+				return Document{}, err
+			}
 			for k, v := range fields {
 				if strings.HasPrefix(k, "x-") {
 					op.Extensions[k] = v
@@ -231,6 +260,31 @@ func Parse(spec []byte) (Document, error) {
 	}
 	slices.SortFunc(doc.Operations, func(a, b Operation) int { return strings.Compare(a.ID, b.ID) })
 	return doc, nil
+}
+
+// readAccess reads the operation's own parameters and whether it declares no security requirement
+// from the members of the operation.
+func readAccess(o *Operation, fields map[string]json.RawMessage) error {
+	var params []struct {
+		Name string `json:"name"`
+		Ref  string `json:"$ref"`
+	}
+	if raw, ok := fields["parameters"]; ok {
+		if err := json.Unmarshal(raw, &params); err != nil {
+			return fmt.Errorf("%s: parameters: %w", o, err)
+		}
+	}
+	for _, p := range params {
+		o.Parameters = append(o.Parameters, cmp.Or(p.Name, p.Ref[strings.LastIndex(p.Ref, "/")+1:]))
+	}
+	if raw, ok := fields["security"]; ok {
+		var requirements []map[string]json.RawMessage
+		if err := json.Unmarshal(raw, &requirements); err != nil {
+			return fmt.Errorf("%s: security: %w", o, err)
+		}
+		o.Public = len(requirements) > 0 && !slices.ContainsFunc(requirements, func(r map[string]json.RawMessage) bool { return len(r) > 0 })
+	}
+	return nil
 }
 
 // Pascal upper-cases the first letter of each part split at separators and keeps the rest:

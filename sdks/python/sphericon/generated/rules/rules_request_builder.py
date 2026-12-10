@@ -16,9 +16,9 @@ from warnings import warn
 if TYPE_CHECKING:
     from ..models.create_rule_input import CreateRuleInput
     from ..models.problem_details import ProblemDetails
+    from ..models.rule_list import RuleList
     from ..models.rule_resource import RuleResource
     from .item.item_request_builder import ItemRequestBuilder
-    from .rules_get_response import RulesGetResponse
 
 class RulesRequestBuilder(BaseRequestBuilder):
     """
@@ -31,7 +31,7 @@ class RulesRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/rules{?page,pageSize}", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/rules{?cursor,limit}", path_parameters)
     
     def by_id(self,id: str) -> ItemRequestBuilder:
         """
@@ -47,11 +47,11 @@ class RulesRequestBuilder(BaseRequestBuilder):
         url_tpl_params["%2Did"] = id
         return ItemRequestBuilder(self.request_adapter, url_tpl_params)
     
-    async def get(self,request_configuration: Optional[RequestConfiguration[RulesRequestBuilderGetQueryParameters]] = None) -> Optional[RulesGetResponse]:
+    async def get(self,request_configuration: Optional[RequestConfiguration[RulesRequestBuilderGetQueryParameters]] = None) -> Optional[RuleList]:
         """
-        List resources with pagination
+        List resources, newest first, a page at a time (ADR 0222)
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: Optional[RulesGetResponse]
+        Returns: Optional[RuleList]
         """
         request_info = self.to_get_request_information(
             request_configuration
@@ -63,9 +63,9 @@ class RulesRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        from .rules_get_response import RulesGetResponse
+        from ..models.rule_list import RuleList
 
-        return await self.request_adapter.send_async(request_info, RulesGetResponse, error_mapping)
+        return await self.request_adapter.send_async(request_info, RuleList, error_mapping)
     
     async def post(self,body: CreateRuleInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[RuleResource]:
         """
@@ -92,7 +92,7 @@ class RulesRequestBuilder(BaseRequestBuilder):
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[RulesRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
-        List resources with pagination
+        List resources, newest first, a page at a time (ADR 0222)
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -129,27 +129,13 @@ class RulesRequestBuilder(BaseRequestBuilder):
     @dataclass
     class RulesRequestBuilderGetQueryParameters():
         """
-        List resources with pagination
+        List resources, newest first, a page at a time (ADR 0222)
         """
-        def get_query_parameter(self,original_name: str) -> str:
-            """
-            Maps the query parameters names to their encoded names for the URI template parsing.
-            param original_name: The original query parameter name in the class.
-            Returns: str
-            """
-            if original_name is None:
-                raise TypeError("original_name cannot be null.")
-            if original_name == "page_size":
-                return "pageSize"
-            if original_name == "page":
-                return "page"
-            return original_name
-        
-        # Page number (1-based)
-        page: Optional[int] = None
+        # The `nextCursor` of the page before, opaque; absent for the first page
+        cursor: Optional[str] = None
 
-        # Page size
-        page_size: Optional[int] = None
+        # Most items on the page: 25 when absent, at most 100; a larger limit is refused
+        limit: Optional[int] = None
 
     
     @dataclass

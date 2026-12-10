@@ -90,24 +90,24 @@ func (h *harness) readDocument(t *testing.T, key string) *siteapi.SiteLegalDocum
 	return doc
 }
 
-// refusedFields is the fields a 422 of the console names.
+// refusedFields is the fields a 400 of the console names.
 func refusedFields(t *testing.T, err error) []string {
 	t.Helper()
-	p := unprocessable(t, err)
-	return lo.Keys(p.Errors.Value)
+	p := refused(t, err)
+	return lo.Keys(testhelper.FieldDetails(p.Errors))
 }
 
 // conflictFields is the fields a 409 of the console names: a taken key, label or mailings consent.
 func conflictFields(t *testing.T, err error) []string {
 	t.Helper()
 	p := testhelper.StaffRefusal(t, err, http.StatusConflict, "not a 409")
-	return lo.Keys(p.Errors.Value)
+	return lo.Keys(testhelper.FieldDetails(p.Errors))
 }
 
-// unprocessable is the problem of a 422 the console answered with; anything else fails the test.
-func unprocessable(t *testing.T, err error) staffapi.ProblemDetails {
+// refused is the problem of a 400 the console answered with; anything else fails the test.
+func refused(t *testing.T, err error) staffapi.ProblemDetails {
 	t.Helper()
-	return testhelper.StaffRefusal(t, err, http.StatusUnprocessableEntity, "not a 422")
+	return testhelper.StaffRefusal(t, err, http.StatusBadRequest, "not a 400")
 }
 
 // request sends a bodiless request with the given method to the server.
@@ -217,7 +217,7 @@ func TestAPublishedVersionCannotBeRepublishedUnderItsLabel(t *testing.T) {
 	_, err := publish(t, c, fixtures.ServiceTermsID, fixtures.ServiceTermsCurrentLabel)
 
 	conflicting := conflictFields(t, err)
-	assert.Equal(t, []string{"label"}, conflicting)
+	assert.Equal(t, []string{"/label"}, conflicting)
 	after := h.readDocument(t, fixtures.ServiceTermsKey)
 	assert.Equal(t, before, after, "the published version is unchanged")
 }
@@ -257,7 +257,7 @@ func TestABlankLabelIsRefusedOnItsField(t *testing.T) {
 	_, err := publish(t, c, fixtures.ServiceTermsID, "   ")
 
 	refused := refusedFields(t, err)
-	assert.Equal(t, []string{"label"}, refused)
+	assert.Equal(t, []string{"/label"}, refused)
 	visible := h.visibleItems(t)
 	assert.EqualValues(t, fixtures.ServiceTermsCurrentLabel, visible[0].Version, "no version is published")
 }
@@ -269,7 +269,7 @@ func TestPublishingAnItemWithoutADraftIsRefused(t *testing.T) {
 
 	_, err := publish(t, c, fixtures.ServiceTermsID, "2026-03")
 
-	unprocessable(t, err)
+	refused(t, err)
 	visible := h.visibleItems(t)
 	assert.EqualValues(t, fixtures.ServiceTermsCurrentLabel, visible[0].Version, "no version is published")
 }
@@ -287,7 +287,7 @@ func TestABlankDraftIsNoDraftToPublish(t *testing.T) {
 	saveDraft(t, c, fixtures.ServiceTermsID, "  ")
 	_, err = publish(t, c, fixtures.ServiceTermsID, "2026-03")
 
-	unprocessable(t, err)
+	refused(t, err)
 	visible := h.visibleItems(t)
 	assert.EqualValues(t, fixtures.ServiceTermsCurrentLabel, visible[0].Version, "no version is published")
 }
@@ -299,7 +299,7 @@ func TestATakenKeyIsRefused(t *testing.T) {
 	_, err := c.StaffSignupItemsCreate(t.Context(), &staffapi.StaffSignupItemInput{Key: fixtures.ServiceTermsKey, Title: "Other terms", Kind: staffapi.SignupItemKindNotice})
 
 	conflicting := conflictFields(t, err)
-	assert.Equal(t, []string{"key"}, conflicting)
+	assert.Equal(t, []string{"/key"}, conflicting)
 }
 
 // The console's add form keeps the mailings box it ticked before its kind changed: an item of
@@ -323,7 +323,7 @@ func TestMarkingAnItemOfAnotherKindAsTheMailingsConsentIsRefused(t *testing.T) {
 	_, marked := tryUpdate(t, c, fixtures.DataNoticeID, staffapi.StaffSignupItemUpdate{MailingsConsent: staffapi.NewOptBool(true)})
 
 	refused := refusedFields(t, marked)
-	assert.Equal(t, []string{"mailingsConsent"}, refused)
+	assert.Equal(t, []string{"/mailingsConsent"}, refused)
 }
 
 func TestASecondMailingsConsentIsRefused(t *testing.T) {
@@ -336,9 +336,9 @@ func TestASecondMailingsConsentIsRefused(t *testing.T) {
 	_, marked := tryUpdate(t, c, fixtures.PartnerOffersID, staffapi.StaffSignupItemUpdate{MailingsConsent: staffapi.NewOptBool(true)})
 
 	conflictingCreate := conflictFields(t, added)
-	assert.Equal(t, []string{"mailingsConsent"}, conflictingCreate)
+	assert.Equal(t, []string{"/mailingsConsent"}, conflictingCreate)
 	conflictingUpdate := conflictFields(t, marked)
-	assert.Equal(t, []string{"mailingsConsent"}, conflictingUpdate)
+	assert.Equal(t, []string{"/mailingsConsent"}, conflictingUpdate)
 	news := getItem(t, c, fixtures.OperatorNewsID)
 	assert.True(t, news.MailingsConsent, "the first item keeps the mark")
 }

@@ -89,10 +89,10 @@ module Sphericon
         def get_field_deserializers
           {
             "amount" => ->(n) { @backing_store.set("amount", n.get_number_value) },
-            "creditClosesAt" => ->(n) { @backing_store.set("creditClosesAt", n.get_string_value) },
-            "reportingCurrency" => ->(n) { @backing_store.set("reportingCurrency", n.get_string_value) },
+            "creditClosesAt" => ->(n) { @backing_store.set("creditClosesAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
+            "reportingCurrency" => ->(n) { @backing_store.set("reportingCurrency", n.get_object_value(->(pn) { Sphericon::Generated::Models::CurrencyCode.create_from_discriminator_value(pn) })) },
             "trackedMessages" => ->(n) { @backing_store.set("trackedMessages", n.get_number_value) },
-            "value" => ->(n) { @backing_store.set("value", n.get_float_value) }
+            "value" => ->(n) { @backing_store.set("value", n.get_object_value(->(pn) { Sphericon::Generated::Models::RevenuePerRecipientValue.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -103,10 +103,10 @@ module Sphericon
           raise StandardError, "writer cannot be null" if writer.nil?
 
           writer.write_number_value("amount", @backing_store.get("amount"))
-          writer.write_string_value("creditClosesAt", @backing_store.get("creditClosesAt"))
-          writer.write_string_value("reportingCurrency", @backing_store.get("reportingCurrency"))
+          writer.write_object_value("creditClosesAt", @backing_store.get("creditClosesAt"))
+          writer.write_object_value("reportingCurrency", @backing_store.get("reportingCurrency"))
           writer.write_number_value("trackedMessages", @backing_store.get("trackedMessages"))
-          writer.write_float_value("value", @backing_store.get("value"))
+          writer.write_object_value("value", @backing_store.get("value"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

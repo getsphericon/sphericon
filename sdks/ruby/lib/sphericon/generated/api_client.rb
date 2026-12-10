@@ -15,11 +15,13 @@ require_relative "./captured_messages/captured_messages_request_builder"
 require_relative "./confirmations/confirmations_request_builder"
 require_relative "./contacts/contacts_request_builder"
 require_relative "./custom_fields/custom_fields_request_builder"
+require_relative "./destinations/destinations_request_builder"
 require_relative "./emails/emails_request_builder"
 require_relative "./engagement_tracking_consents/engagement_tracking_consents_request_builder"
 require_relative "./events/events_request_builder"
 require_relative "./export/export_request_builder"
 require_relative "./integrations/integrations_request_builder"
+require_relative "./messages/messages_request_builder"
 require_relative "./presets/presets_request_builder"
 require_relative "./rules/rules_request_builder"
 require_relative "./segments/segments_request_builder"
@@ -87,6 +89,11 @@ module Sphericon
         Sphericon::Generated::CustomFields::CustomFieldsRequestBuilder.new(@path_parameters, @request_adapter)
       end
 
+      # The destinations property
+      def destinations
+        Sphericon::Generated::Destinations::DestinationsRequestBuilder.new(@path_parameters, @request_adapter)
+      end
+
       # The emails property
       def emails
         Sphericon::Generated::Emails::EmailsRequestBuilder.new(@path_parameters, @request_adapter)
@@ -110,6 +117,11 @@ module Sphericon
       # The integrations property
       def integrations
         Sphericon::Generated::Integrations::IntegrationsRequestBuilder.new(@path_parameters, @request_adapter)
+      end
+
+      # The messages property
+      def messages
+        Sphericon::Generated::Messages::MessagesRequestBuilder.new(@path_parameters, @request_adapter)
       end
 
       # The presets property
@@ -181,7 +193,7 @@ module Sphericon
         MicrosoftKiotaAbstractions::ApiClientBuilder.register_default_deserializer(MicrosoftKiotaSerializationText::TextParseNodeFactory)
         MicrosoftKiotaAbstractions::ApiClientBuilder.register_default_deserializer(MicrosoftKiotaSerializationForm::FormParseNodeFactory)
         @request_adapter.enable_backing_store(backing_store)
-        @request_adapter.set_base_url("http://localhost:3000/api") if @request_adapter.get_base_url.nil? || @request_adapter.get_base_url.empty?
+        @request_adapter.set_base_url("http://localhost:3000/api/v1") if @request_adapter.get_base_url.nil? || @request_adapter.get_base_url.empty?
         @path_parameters["baseurl"] = @request_adapter.get_base_url
       end
     end

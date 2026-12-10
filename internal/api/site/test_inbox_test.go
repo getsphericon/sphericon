@@ -49,12 +49,16 @@ func makeDefault(t *testing.T, c *siteapi.Client, workspace siteapi.EntityId, id
 	require.NoError(t, err)
 }
 
-func sendGlobexTransactional(t *testing.T, env *testhelper.TestEnv, to string) (*externalapi.SendTransactionalEmailResponse, error) {
+func sendGlobexTransactional(t *testing.T, env *testhelper.TestEnv, to string) (*externalapi.MessageResource, error) {
 	t.Helper()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeEmailsSend))
-	return c.EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
+	res, err := c.EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
 		TemplateId: externalapi.EntityId(fixtures.TemplateGlobexID), Destination: externalapi.EmailAddress(to),
 	}, externalapi.EmailsSendParams{})
+	if err != nil {
+		return nil, err
+	}
+	return &res.Response, nil
 }
 
 // newGlobexCaptures are the messages Globex's Test inbox captured besides its fixture ones and
@@ -178,13 +182,13 @@ func TestTransactionalSendWithoutAVerifiedDomainIsHeldThroughSMTPAndCapturedThro
 
 	_, held := sendGlobexTransactional(t, env, "held@example.com")
 
-	testhelper.ExternalRefusal(t, held, http.StatusUnprocessableEntity)
+	testhelper.ExternalRefusal(t, held, http.StatusBadRequest)
 	makeDefault(t, jane, fixtures.GlobexID, fixtures.IntegrationGlobexInboxID)
 
 	ok, err := sendGlobexTransactional(t, env, "Ada@Example.com")
 
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.TransactionalSendStatusSent, ok.Status)
+	assert.Equal(t, externalapi.MessageStatusSent, ok.Status)
 	captured := newGlobexCaptures(t, env)
 	recipients := capturedRecipients(captured)
 	require.Equal(t, []string{"ada@example.com"}, recipients, "only the send through the Test inbox is captured")
@@ -285,8 +289,8 @@ func TestSuppressionAndAFreezeApplyToTheTestInboxAsToAnyIntegration(t *testing.T
 	require.True(t, suspended)
 	_, frozen := sendGlobexTransactional(t, env, "free@example.com")
 
-	assert.Equal(t, externalapi.TransactionalSendStatusSuppressed, suppressedResult.Status)
-	heldResult := testhelper.ExternalRefusal(t, frozen, http.StatusUnprocessableEntity)
+	assert.Equal(t, externalapi.MessageStatusSkipped, suppressedResult.Status)
+	heldResult := testhelper.ExternalRefusal(t, frozen, http.StatusBadRequest)
 	assert.Equal(t, "the message was not sent: sending is suspended for this workspace", heldResult.Detail.Value)
 	captured := newGlobexCaptures(t, env)
 	assert.Empty(t, captured, "neither message reached the inbox")
@@ -306,7 +310,7 @@ func TestDisablingTheTestInboxStopsCapturingAndKeepsWhatWasCaptured(t *testing.T
 	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.GlobexID, ID: idStr(fixtures.IntegrationGlobexInboxID)})
 	require.NoError(t, err)
 	_, err = sendGlobexTransactional(t, env, "grace@example.com")
-	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity, "without the Test inbox the send goes to the default, which refuses it")
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest, "without the Test inbox the send goes to the default, which refuses it")
 
 	captured := newGlobexCaptures(t, env, kept.ID)
 	assert.Empty(t, captured, "nothing is captured once the Test inbox is disabled")

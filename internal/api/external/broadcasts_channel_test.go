@@ -2,6 +2,7 @@ package external_test
 
 import (
 	"net/http"
+	"slices"
 	"testing"
 
 	"github.com/samber/lo"
@@ -20,17 +21,17 @@ func TestExternalBroadcastIsCreatedOnTheChannelOfItsEndpoint(t *testing.T) {
 	ctx := t.Context()
 	c := env.ExternalScoped(t, authorScopes...)
 
-	b, err := c.BroadcastsEmailCreate(ctx, &externalapi.CreateEmailBroadcastInput{
+	b, err := testhelper.CreateEmailBroadcast(ctx, c, &externalapi.CreateEmailBroadcastInput{
 		Name:      "Launch",
 		Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Hello")}),
 		SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	})
 	require.NoError(t, err)
-	read, err := c.BroadcastsGet(ctx, externalapi.BroadcastsGetParams{ID: b.ID})
+	read, err := testhelper.GetEmailBroadcast(ctx, c, externalapi.BroadcastsGetParams{ID: b.Response.ID})
 	require.NoError(t, err)
 
-	assert.Equal(t, "Hello", b.Content.Subject)
-	assert.Equal(t, externalapi.BroadcastChannelEmail, read.Channel)
+	assert.Equal(t, "Hello", b.Response.Content.Subject)
+	assert.Equal(t, externalapi.EmailBroadcastResourceChannelEmail, read.Channel)
 	assert.Equal(t, "Launch", read.Name)
 }
 
@@ -39,13 +40,13 @@ func TestExternalBroadcastRefusesAnIntegrationOfAnotherChannel(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, authorScopes...)
 
-	_, err := c.BroadcastsEmailCreate(t.Context(), &externalapi.CreateEmailBroadcastInput{
+	_, err := testhelper.CreateEmailBroadcast(t.Context(), c, &externalapi.CreateEmailBroadcastInput{
 		Name:          "Through SMS",
 		IntegrationId: externalapi.NewOptNilEntityId(entityIDString(fixtures.IntegrationAcmeSmsID)),
 		SegmentId:     externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	})
 
-	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }
 
 // The API's list filters by Channel: email lists the email Broadcasts, telegram the Telegram one,
@@ -54,11 +55,11 @@ func TestExternalBroadcastsListFiltersByChannel(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, authorScopes...)
 	ctx := t.Context()
-	list := func(channel externalapi.OptBroadcastChannel) *externalapi.BroadcastsListOK {
+	list := func(channel externalapi.OptBroadcastChannel) *externalapi.BroadcastList {
 		t.Helper()
-		page, err := c.BroadcastsList(ctx, externalapi.BroadcastsListParams{Channel: channel})
+		page, err := c.BroadcastsList(ctx, externalapi.BroadcastsListParams{Channel: channel, Limit: externalapi.NewOptInt32(100)})
 		require.NoError(t, err)
-		return page
+		return &page.Response
 	}
 
 	everyList := list(externalapi.OptBroadcastChannel{})
@@ -71,5 +72,9 @@ func TestExternalBroadcastsListFiltersByChannel(t *testing.T) {
 	assert.Equal(t, []string{fixtures.BroadcastTelegramDraftName}, lo.Map(telegramList.Items, func(b externalapi.BroadcastSummary, _ int) string { return b.Name }))
 	assert.ElementsMatch(t, []string{fixtures.BroadcastSmsDraftName, fixtures.BroadcastSmsBlankDraftName, fixtures.BroadcastSmsSentName},
 		lo.Map(smsList.Items, func(b externalapi.BroadcastSummary, _ int) string { return b.Name }))
-	assert.Equal(t, everyList.TotalItems, emailList.TotalItems+telegramList.TotalItems+smsList.TotalItems)
+	broadcastIDs := func(items []externalapi.BroadcastSummary) []externalapi.EntityId {
+		return lo.Map(items, func(b externalapi.BroadcastSummary, _ int) externalapi.EntityId { return b.ID })
+	}
+	assert.ElementsMatch(t, broadcastIDs(everyList.Items),
+		slices.Concat(broadcastIDs(emailList.Items), broadcastIDs(telegramList.Items), broadcastIDs(smsList.Items)))
 }

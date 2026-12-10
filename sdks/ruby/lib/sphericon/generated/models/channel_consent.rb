@@ -125,14 +125,14 @@ module Sphericon
         def get_field_deserializers
           {
             "channel" => ->(n) { @backing_store.set("channel", n.get_enum_value(Sphericon::Generated::Models::ChannelStateChannel)) },
-            "confirmation" => ->(n) { @backing_store.set("confirmation", n.get_object_value(->(pn) { Sphericon::Generated::Models::ChannelConsentConfirmation.create_from_discriminator_value(pn) })) },
-            "destination" => ->(n) { @backing_store.set("destination", n.get_string_value) },
+            "confirmation" => ->(n) { @backing_store.set("confirmation", n.get_object_value(->(pn) { Sphericon::Generated::Models::DestinationConfirmation.create_from_discriminator_value(pn) })) },
+            "destination" => ->(n) { @backing_store.set("destination", n.get_object_value(->(pn) { Sphericon::Generated::Models::ChannelConsentDestination.create_from_discriminator_value(pn) })) },
             "engagementTracking" => ->(n) { @backing_store.set("engagementTracking", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::EngagementTrackingConsent.create_from_discriminator_value(pn) })) },
             "history" => ->(n) { @backing_store.set("history", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::DestinationConsentHistory.create_from_discriminator_value(pn) })) },
             "optOuts" => ->(n) { @backing_store.set("optOuts", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::StandingOptOut.create_from_discriminator_value(pn) })) },
-            "optedOutBy" => ->(n) { @backing_store.set("optedOutBy", n.get_object_value(->(pn) { Sphericon::Generated::Models::ChannelConsentOptedOutBy.create_from_discriminator_value(pn) })) },
+            "optedOutBy" => ->(n) { @backing_store.set("optedOutBy", n.get_object_value(->(pn) { Sphericon::Generated::Models::StandingOptOut.create_from_discriminator_value(pn) })) },
             "state" => ->(n) { @backing_store.set("state", n.get_enum_value(Sphericon::Generated::Models::ChannelState)) },
-            "suppression" => ->(n) { @backing_store.set("suppression", n.get_object_value(->(pn) { Sphericon::Generated::Models::ChannelConsentSuppression.create_from_discriminator_value(pn) })) }
+            "suppression" => ->(n) { @backing_store.set("suppression", n.get_object_value(->(pn) { Sphericon::Generated::Models::DestinationSuppression.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -144,7 +144,7 @@ module Sphericon
 
           writer.write_enum_value("channel", @backing_store.get("channel"))
           writer.write_object_value("confirmation", @backing_store.get("confirmation"))
-          writer.write_string_value("destination", @backing_store.get("destination"))
+          writer.write_object_value("destination", @backing_store.get("destination"))
           writer.write_collection_of_object_values("engagementTracking", @backing_store.get("engagementTracking"))
           writer.write_collection_of_object_values("history", @backing_store.get("history"))
           writer.write_collection_of_object_values("optOuts", @backing_store.get("optOuts"))

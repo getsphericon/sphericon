@@ -53,33 +53,33 @@ func TestExternalConditionOfEachPlaceIsReadBackAsSent(t *testing.T) {
 	segment := testhelper.ConditionInput[externalapi.SegmentConditionInput](t, segmentConditionOfEveryLeaf)
 	rule := testhelper.ConditionInput[externalapi.RuleConditionInput](t, ruleConditionOfEveryLeaf)
 
-	created, err := c.SegmentsCreate(ctx, &externalapi.CreateSegmentInput{Name: "Every leaf", Condition: segment})
+	created, err := c.SegmentsCreate(ctx, &externalapi.CreateSegmentInput{Name: "Every leaf", Condition: segment}, externalapi.SegmentsCreateParams{})
 	require.NoError(t, err)
-	updated, err := c.SegmentsUpdate(ctx, &externalapi.UpdateSegmentInput{Revision: created.Revision, Condition: externalapi.NewOptSegmentConditionInput(segment)},
-		externalapi.SegmentsUpdateParams{ID: created.ID})
+	updated, err := c.SegmentsUpdate(ctx, &externalapi.UpdateSegmentInput{Condition: externalapi.NewOptSegmentConditionInput(segment)},
+		externalapi.SegmentsUpdateParams{ID: created.Response.ID, IfMatch: testhelper.ETag(int64(created.Response.Revision))})
 	require.NoError(t, err)
-	readSegment, err := c.SegmentsGet(ctx, externalapi.SegmentsGetParams{ID: created.ID})
+	readSegment, err := c.SegmentsGet(ctx, externalapi.SegmentsGetParams{ID: created.Response.ID})
 	require.NoError(t, err)
 	ruled, err := c.RulesCreate(ctx, &externalapi.CreateRuleInput{
 		Name: "Every leaf", TriggerEvents: []string{"checkout"},
 		Actions:   []externalapi.RuleActionInput{{Type: externalapi.RuleActionTypeApplyTag, Tag: externalapi.NewOptString("x")}},
 		Condition: externalapi.NewOptRuleConditionInput(rule),
-	})
+	}, externalapi.RulesCreateParams{})
 	require.NoError(t, err)
-	updatedRule, err := c.RulesUpdate(ctx, &externalapi.UpdateRuleInput{Revision: ruled.Revision, Condition: externalapi.NewOptRuleConditionInput(rule)},
-		externalapi.RulesUpdateParams{ID: ruled.ID})
+	updatedRule, err := c.RulesUpdate(ctx, &externalapi.UpdateRuleInput{Condition: externalapi.NewOptRuleConditionInput(rule)},
+		externalapi.RulesUpdateParams{ID: ruled.Response.ID, IfMatch: testhelper.ETag(int64(ruled.Response.Revision))})
 	require.NoError(t, err)
-	readRule, err := c.RulesGet(ctx, externalapi.RulesGetParams{ID: ruled.ID})
+	readRule, err := c.RulesGet(ctx, externalapi.RulesGetParams{ID: ruled.Response.ID})
 	require.NoError(t, err)
-	createdDraft, _ := ruled.Draft.Get()
-	updatedDraft, _ := updatedRule.Draft.Get()
-	readDraft, _ := readRule.Draft.Get()
+	createdDraft, _ := ruled.Response.Draft.Get()
+	updatedDraft, _ := updatedRule.Response.Draft.Get()
+	readDraft, _ := readRule.Response.Draft.Get()
 
-	createdCondition := testhelper.JSONOf(t, &created.Condition)
+	createdCondition := testhelper.JSONOf(t, &created.Response.Condition)
 	assert.JSONEq(t, segmentConditionOfEveryLeaf, createdCondition)
-	updatedCondition := testhelper.JSONOf(t, &updated.Condition)
+	updatedCondition := testhelper.JSONOf(t, &updated.Response.Condition)
 	assert.JSONEq(t, segmentConditionOfEveryLeaf, updatedCondition)
-	readSegmentCondition := testhelper.JSONOf(t, &readSegment.Condition)
+	readSegmentCondition := testhelper.JSONOf(t, &readSegment.Response.Condition)
 	assert.JSONEq(t, segmentConditionOfEveryLeaf, readSegmentCondition)
 	createdDraftCondition := testhelper.JSONOf(t, &createdDraft.Condition)
 	assert.JSONEq(t, ruleConditionOfEveryLeaf, createdDraftCondition)
@@ -98,59 +98,59 @@ func TestExternalConditionRefusesWhatItsPlaceDoesNotAdmitByItsPath(t *testing.T)
 		{
 			"a property test of the triggering Event in a Segment",
 			`{"kind":"property","of":{"kind":"trigger"},"key":"url","test":{"kind":"text","operator":"eq","value":"x"}}`,
-			"condition.entries[1].entries[1]",
+			"/condition/entries/1/entries/1",
 		},
 		{
 			"a property test of the awaited Event in a Segment",
 			`{"kind":"property","of":{"kind":"awaited","name":"purchase"},"key":"total","test":{"kind":"number","operator":"gt","value":100}}`,
-			"condition.entries[1].entries[1]",
+			"/condition/entries/1/entries/1",
 		},
 		{
 			"a property test of the awaited Event in an Event filter",
 			`{"kind":"event","action":"order.created","operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[` +
 				`{"kind":"property","of":{"kind":"awaited","name":"purchase"},"key":"total","test":{"kind":"number","operator":"gt","value":100}}]}}`,
-			"condition.entries[1].entries[1].filter.entries[0].of",
+			"/condition/entries/1/entries/1/filter/entries/0/of",
 		},
 		{
 			"a property test of an HTTP step's response in a Segment",
 			`{"kind":"property","of":{"kind":"http","name":"coupon"},"key":"code","test":{"kind":"text","operator":"eq","value":"X1"}}`,
-			"condition.entries[1].entries[1]",
+			"/condition/entries/1/entries/1",
 		},
 		{
 			"a property test of an HTTP step's response in an Event filter",
 			`{"kind":"event","action":"order.created","operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[` +
 				`{"kind":"property","of":{"kind":"http","name":"coupon"},"key":"code","test":{"kind":"text","operator":"eq","value":"X1"}}` + `]}}`,
-			"condition.entries[1].entries[1].filter.entries[0].of",
+			"/condition/entries/1/entries/1/filter/entries/0/of",
 		},
 		{
 			"a test of an Enrollment's own message in a Segment",
 			`{"kind":"stepMessage","step":"5a0f6d2e-8b1c-4e3a-9f7d-000000000002","engagement":"opened"}`,
-			"condition.entries[1].entries[1]",
+			"/condition/entries/1/entries/1",
 		},
 		{
 			"a text operator on a number test",
 			`{"kind":"customField","key":"courses_completed","test":{"kind":"number","operator":"contains","value":1}}`,
-			"condition.entries[1].entries[1].test.operator",
+			"/condition/entries/1/entries/1/test/operator",
 		},
 		{
 			"an unknown attribute",
 			`{"kind":"attribute","attribute":"password","test":{"kind":"text","operator":"eq","value":"x"}}`,
-			"condition.entries[1].entries[1].attribute",
+			"/condition/entries/1/entries/1/attribute",
 		},
 		{
 			"a number test on an attribute",
 			`{"kind":"attribute","attribute":"email","test":{"kind":"number","operator":"gt","value":1}}`,
-			"condition.entries[1].entries[1].test",
+			"/condition/entries/1/entries/1/test",
 		},
 		{
 			"a consent of a Channel that takes none",
 			`{"kind":"engagementTracking","channel":"push","test":{"kind":"presence","operator":"set"}}`,
-			"condition.entries[1].entries[1].channel",
+			"/condition/entries/1/entries/1/channel",
 		},
 		{
 			"a number test on a consent",
 			`{"kind":"engagementTracking","channel":"email","test":{"kind":"number","operator":"gt","value":1}}`,
-			"condition.entries[1].entries[1].test",
+			"/condition/entries/1/entries/1/test",
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -161,10 +161,10 @@ func TestExternalConditionRefusesWhatItsPlaceDoesNotAdmitByItsPath(t *testing.T)
 
 			_, err := edited.SegmentsCreate(t.Context(), &externalapi.CreateSegmentInput{
 				Name: "Misplaced", Condition: testhelper.ConditionInput[externalapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`),
-			})
+			}, externalapi.SegmentsCreateParams{})
 
 			refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-			assert.Equal(t, []string{tc.path}, slices.Collect(maps.Keys(refused.Errors.Or(nil))))
+			assert.Equal(t, []string{tc.path}, slices.Collect(maps.Keys(testhelper.FieldDetails(refused.Errors))))
 		})
 	}
 }
@@ -180,17 +180,17 @@ func TestExternalRuleConditionRefusesWhatOnlyAnAutomationAdmitsByItsPath(t *test
 		{
 			"a test of an Enrollment's own message",
 			`{"kind":"stepMessage","step":"5a0f6d2e-8b1c-4e3a-9f7d-000000000002","engagement":"clicked"}`,
-			"condition.entries[1].entries[1]",
+			"/condition/entries/1/entries/1",
 		},
 		{
 			"a property test of the awaited Event",
 			`{"kind":"property","of":{"kind":"awaited","name":"purchase"},"key":"total","test":{"kind":"number","operator":"gt","value":100}}`,
-			"condition.entries[1].entries[1].of",
+			"/condition/entries/1/entries/1/of",
 		},
 		{
 			"a property test of an HTTP step's response",
 			`{"kind":"property","of":{"kind":"http","name":"coupon"},"key":"code","test":{"kind":"text","operator":"eq","value":"X1"}}`,
-			"condition.entries[1].entries[1].of",
+			"/condition/entries/1/entries/1/of",
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -203,10 +203,10 @@ func TestExternalRuleConditionRefusesWhatOnlyAnAutomationAdmitsByItsPath(t *test
 				Name: "Misplaced", TriggerEvents: []string{"checkout"},
 				Actions:   []externalapi.RuleActionInput{{Type: externalapi.RuleActionTypeApplyTag, Tag: externalapi.NewOptString("x")}},
 				Condition: externalapi.NewOptRuleConditionInput(testhelper.ConditionInput[externalapi.RuleConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`)),
-			})
+			}, externalapi.RulesCreateParams{})
 
 			refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-			assert.Equal(t, []string{tc.path}, slices.Collect(maps.Keys(refused.Errors.Or(nil))))
+			assert.Equal(t, []string{tc.path}, slices.Collect(maps.Keys(testhelper.FieldDetails(refused.Errors))))
 		})
 	}
 }

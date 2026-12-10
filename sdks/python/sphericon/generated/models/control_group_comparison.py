@@ -5,6 +5,10 @@ from kiota_abstractions.serialization import AdditionalDataHolder, Parsable, Par
 from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFactorySingleton
 from typing import Any, Optional, TYPE_CHECKING, Union
 
+if TYPE_CHECKING:
+    from .control_group_comparison_lower import ControlGroupComparison_lower
+    from .control_group_comparison_upper import ControlGroupComparison_upper
+
 @dataclass
 class ControlGroupComparison(AdditionalDataHolder, BackedModel, Parsable):
     """
@@ -20,11 +24,11 @@ class ControlGroupComparison(AdditionalDataHolder, BackedModel, Parsable):
     # `rest` minus `controlGroup`
     difference: Optional[float] = None
     # The lower end of the difference's 95% confidence interval; null while either group has fewerthan two Contacts
-    lower: Optional[float] = None
+    lower: Optional[ControlGroupComparison_lower] = None
     # The figure over every other Contact
     rest: Optional[float] = None
     # The upper end of the difference's 95% confidence interval; null while either group has fewerthan two Contacts
-    upper: Optional[float] = None
+    upper: Optional[ControlGroupComparison_upper] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> ControlGroupComparison:
@@ -42,12 +46,18 @@ class ControlGroupComparison(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .control_group_comparison_lower import ControlGroupComparison_lower
+        from .control_group_comparison_upper import ControlGroupComparison_upper
+
+        from .control_group_comparison_lower import ControlGroupComparison_lower
+        from .control_group_comparison_upper import ControlGroupComparison_upper
+
         fields: dict[str, Callable[[Any], None]] = {
             "controlGroup": lambda n : setattr(self, 'control_group', n.get_float_value()),
             "difference": lambda n : setattr(self, 'difference', n.get_float_value()),
-            "lower": lambda n : setattr(self, 'lower', n.get_float_value()),
+            "lower": lambda n : setattr(self, 'lower', n.get_object_value(ControlGroupComparison_lower)),
             "rest": lambda n : setattr(self, 'rest', n.get_float_value()),
-            "upper": lambda n : setattr(self, 'upper', n.get_float_value()),
+            "upper": lambda n : setattr(self, 'upper', n.get_object_value(ControlGroupComparison_upper)),
         }
         return fields
     
@@ -61,9 +71,9 @@ class ControlGroupComparison(AdditionalDataHolder, BackedModel, Parsable):
             raise TypeError("writer cannot be null.")
         writer.write_float_value("controlGroup", self.control_group)
         writer.write_float_value("difference", self.difference)
-        writer.write_float_value("lower", self.lower)
+        writer.write_object_value("lower", self.lower)
         writer.write_float_value("rest", self.rest)
-        writer.write_float_value("upper", self.upper)
+        writer.write_object_value("upper", self.upper)
         writer.write_additional_data_value(self.additional_data)
     
 

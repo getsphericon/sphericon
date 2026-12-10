@@ -91,7 +91,7 @@ test('does not send a password when the confirmation differs', async () => {
 test('shows the invalid-link message with a sign-in link when the link is rejected', async () => {
   worker.use(
     handleSiteAuthVerifyEmail(() =>
-      problem(400, { detail: 'invalid or expired verification link' }),
+      problem(400, { code: 'invalid_reference', detail: 'invalid or expired verification link' }),
     ),
   )
   const { screen } = await renderWithRouter(<VerifyEmailPage />, MOUNT)

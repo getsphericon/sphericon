@@ -106,7 +106,7 @@ func TestSiteAutomationInvalidDocumentRefusesTheWholeSaveNamingTheStep(t *testin
 		{"a heading of level 4", func(s siteapi.EmailStepInput) siteapi.EmailStepInput {
 			s.Doc = testhelper.SiteBlocks(t, `[{"type":"heading","props":{"level":4}}]`)
 			return s
-		}, "doc[0].props.level"},
+		}, "/doc/0/props/level"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			broken := tc.step(docStep(t, "Broken", testhelper.ParagraphBlocks("Broken")))
@@ -116,9 +116,9 @@ func TestSiteAutomationInvalidDocumentRefusesTheWholeSaveNamingTheStep(t *testin
 				Steps: testhelper.SitePathEdit(docStep(t, "Fine", testhelper.ParagraphBlocks("Fine")), broken),
 			}, siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
 
-			refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			assert.Contains(t, refused.Detail.Value, "step 5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1b02 (email)")
-			assert.Contains(t, refused.Errors.Value, "steps.steps[1]."+tc.reason, "the refusal sits at its path in the step's place in the request")
+			assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/steps/steps/1"+tc.reason, "the refusal sits at its path in the step's place in the request")
 		})
 	}
 

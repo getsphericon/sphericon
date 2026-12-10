@@ -11,6 +11,7 @@ import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
 import com.sphericon.generated.integrations.item.IntegrationsItemRequestBuilder;
 import com.sphericon.generated.models.CreateIntegrationInput;
+import com.sphericon.generated.models.IntegrationList;
 import com.sphericon.generated.models.IntegrationResource;
 import com.sphericon.generated.models.ProblemDetails;
 import java.util.Collection;
@@ -40,7 +41,7 @@ public class IntegrationsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public IntegrationsRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/integrations{?page,pageSize}", pathParameters);
+        super(requestAdapter, "{+baseurl}/integrations{?cursor,limit}", pathParameters);
     }
     /**
      * Instantiates a new {@link IntegrationsRequestBuilder} and sets the default values.
@@ -48,33 +49,33 @@ public class IntegrationsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public IntegrationsRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/integrations{?page,pageSize}", rawUrl);
+        super(requestAdapter, "{+baseurl}/integrations{?cursor,limit}", rawUrl);
     }
     /**
      * List integrations with pagination
-     * @return a {@link IntegrationsGetResponse}
+     * @return a {@link IntegrationList}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public IntegrationsGetResponse get() {
+    public IntegrationList get() {
         return get(null);
     }
     /**
      * List integrations with pagination
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return a {@link IntegrationsGetResponse}
+     * @return a {@link IntegrationList}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public IntegrationsGetResponse get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
+    public IntegrationList get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toGetRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
-        return this.requestAdapter.send(requestInfo, errorMapping, IntegrationsGetResponse::createFromDiscriminatorValue);
+        return this.requestAdapter.send(requestInfo, errorMapping, IntegrationList::createFromDiscriminatorValue);
     }
     /**
      * Create an integration
-     * @param body Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 422. A Twilio account (`twilio`) is checked with Twilio and its sender&apos;s callbacks set before the save; a refusal is a 422
+     * @param body Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilio`) is checked with Twilio and its sender&apos;s callbacks set before the save; a refusal is a 400
      * @return a {@link IntegrationResource}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
@@ -84,7 +85,7 @@ public class IntegrationsRequestBuilder extends BaseRequestBuilder {
     }
     /**
      * Create an integration
-     * @param body Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 422. A Twilio account (`twilio`) is checked with Twilio and its sender&apos;s callbacks set before the save; a refusal is a 422
+     * @param body Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilio`) is checked with Twilio and its sender&apos;s callbacks set before the save; a refusal is a 400
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link IntegrationResource}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -119,7 +120,7 @@ public class IntegrationsRequestBuilder extends BaseRequestBuilder {
     }
     /**
      * Create an integration
-     * @param body Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 422. A Twilio account (`twilio`) is checked with Twilio and its sender&apos;s callbacks set before the save; a refusal is a 422
+     * @param body Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilio`) is checked with Twilio and its sender&apos;s callbacks set before the save; a refusal is a 400
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -128,7 +129,7 @@ public class IntegrationsRequestBuilder extends BaseRequestBuilder {
     }
     /**
      * Create an integration
-     * @param body Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 422. A Twilio account (`twilio`) is checked with Twilio and its sender&apos;s callbacks set before the save; a refusal is a 422
+     * @param body Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilio`) is checked with Twilio and its sender&apos;s callbacks set before the save; a refusal is a 400
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */
@@ -157,15 +158,15 @@ public class IntegrationsRequestBuilder extends BaseRequestBuilder {
     @jakarta.annotation.Generated("com.microsoft.kiota")
     public class GetQueryParameters implements QueryParameters {
         /**
-         * Page number (1-based)
+         * The `nextCursor` of the page before, opaque; absent for the first page
          */
         @jakarta.annotation.Nullable
-        public Integer page;
+        public String cursor;
         /**
-         * Page size
+         * Most items on the page: 25 when absent, at most 100; a larger limit is refused
          */
         @jakarta.annotation.Nullable
-        public Integer pageSize;
+        public Integer limit;
         /**
          * Extracts the query parameters into a map for the URI template parsing.
          * @return a {@link Map<String, Object>}
@@ -173,8 +174,8 @@ public class IntegrationsRequestBuilder extends BaseRequestBuilder {
         @jakarta.annotation.Nonnull
         public Map<String, Object> toQueryParameters() {
             final Map<String, Object> allQueryParams = new HashMap();
-            allQueryParams.put("page", page);
-            allQueryParams.put("pageSize", pageSize);
+            allQueryParams.put("cursor", cursor);
+            allQueryParams.put("limit", limit);
             return allQueryParams;
         }
     }

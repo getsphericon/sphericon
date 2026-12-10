@@ -17,16 +17,16 @@ namespace Sphericon.Generated.Models
         /// <summary>When the Rule last became active by Publish. It acts only on Events recorded after it.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? ActivatedAt
+        public global::Sphericon.Generated.Models.Timestamp? ActivatedAt
         {
-            get { return BackingStore?.Get<string?>("activatedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("activatedAt"); }
             set { BackingStore?.Set("activatedAt", value); }
         }
 #nullable restore
 #else
-        public string ActivatedAt
+        public global::Sphericon.Generated.Models.Timestamp ActivatedAt
         {
-            get { return BackingStore?.Get<string>("activatedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("activatedAt"); }
             set { BackingStore?.Set("activatedAt", value); }
         }
 #endif
@@ -47,32 +47,32 @@ namespace Sphericon.Generated.Models
         /// <summary>When the Rule was deleted (discarded): it is kept with its Firings, read by id only, never fires and changes no more. Null while it is kept.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? DiscardedAt
+        public global::Sphericon.Generated.Models.Timestamp? DiscardedAt
         {
-            get { return BackingStore?.Get<string?>("discardedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("discardedAt"); }
             set { BackingStore?.Set("discardedAt", value); }
         }
 #nullable restore
 #else
-        public string DiscardedAt
+        public global::Sphericon.Generated.Models.Timestamp DiscardedAt
         {
-            get { return BackingStore?.Get<string>("discardedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("discardedAt"); }
             set { BackingStore?.Set("discardedAt", value); }
         }
 #endif
         /// <summary>Unpublished changes, the one version above live; null when there are none</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.RuleResource_draft? Draft
+        public global::Sphericon.Generated.Models.RuleVersion? Draft
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.RuleResource_draft?>("draft"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.RuleVersion?>("draft"); }
             set { BackingStore?.Set("draft", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.RuleResource_draft Draft
+        public global::Sphericon.Generated.Models.RuleVersion Draft
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.RuleResource_draft>("draft"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.RuleVersion>("draft"); }
             set { BackingStore?.Set("draft", value); }
         }
 #endif
@@ -95,16 +95,16 @@ namespace Sphericon.Generated.Models
         /// <summary>What the Rule does now; null until it is first published</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.RuleResource_live? Live
+        public global::Sphericon.Generated.Models.RuleVersion? Live
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.RuleResource_live?>("live"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.RuleVersion?>("live"); }
             set { BackingStore?.Set("live", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.RuleResource_live Live
+        public global::Sphericon.Generated.Models.RuleVersion Live
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.RuleResource_live>("live"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.RuleVersion>("live"); }
             set { BackingStore?.Set("live", value); }
         }
 #endif
@@ -124,7 +124,7 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("name", value); }
         }
 #endif
-        /// <summary>The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it</summary>
+        /// <summary>The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it in `If-Match`; it is the answer&apos;s `ETag`</summary>
         public int? Revision
         {
             get { return BackingStore?.Get<int?>("revision"); }
@@ -168,12 +168,12 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "activatedAt", n => { ActivatedAt = n.GetStringValue(); } },
+                { "activatedAt", n => { ActivatedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "createdAt", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
-                { "discardedAt", n => { DiscardedAt = n.GetStringValue(); } },
-                { "draft", n => { Draft = n.GetObjectValue<global::Sphericon.Generated.Models.RuleResource_draft>(global::Sphericon.Generated.Models.RuleResource_draft.CreateFromDiscriminatorValue); } },
+                { "discardedAt", n => { DiscardedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
+                { "draft", n => { Draft = n.GetObjectValue<global::Sphericon.Generated.Models.RuleVersion>(global::Sphericon.Generated.Models.RuleVersion.CreateFromDiscriminatorValue); } },
                 { "id", n => { Id = n.GetStringValue(); } },
-                { "live", n => { Live = n.GetObjectValue<global::Sphericon.Generated.Models.RuleResource_live>(global::Sphericon.Generated.Models.RuleResource_live.CreateFromDiscriminatorValue); } },
+                { "live", n => { Live = n.GetObjectValue<global::Sphericon.Generated.Models.RuleVersion>(global::Sphericon.Generated.Models.RuleVersion.CreateFromDiscriminatorValue); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "revision", n => { Revision = n.GetIntValue(); } },
                 { "status", n => { Status = n.GetEnumValue<global::Sphericon.Generated.Models.RuleStatus>(); } },
@@ -187,12 +187,12 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteStringValue("activatedAt", ActivatedAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("activatedAt", ActivatedAt);
             writer.WriteDateTimeOffsetValue("createdAt", CreatedAt);
-            writer.WriteStringValue("discardedAt", DiscardedAt);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.RuleResource_draft>("draft", Draft);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("discardedAt", DiscardedAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.RuleVersion>("draft", Draft);
             writer.WriteStringValue("id", Id);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.RuleResource_live>("live", Live);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.RuleVersion>("live", Live);
             writer.WriteStringValue("name", Name);
             writer.WriteIntValue("revision", Revision);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.RuleStatus>("status", Status);

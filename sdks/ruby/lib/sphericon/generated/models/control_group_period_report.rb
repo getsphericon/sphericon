@@ -126,10 +126,10 @@ module Sphericon
         def get_field_deserializers
           {
             "controlGroupContacts" => ->(n) { @backing_store.set("controlGroupContacts", n.get_number_value) },
-            "endedAt" => ->(n) { @backing_store.set("endedAt", n.get_string_value) },
+            "endedAt" => ->(n) { @backing_store.set("endedAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "orderingShare" => ->(n) { @backing_store.set("orderingShare", n.get_object_value(->(pn) { Sphericon::Generated::Models::ControlGroupComparison.create_from_discriminator_value(pn) })) },
             "ordersPerContact" => ->(n) { @backing_store.set("ordersPerContact", n.get_object_value(->(pn) { Sphericon::Generated::Models::ControlGroupComparison.create_from_discriminator_value(pn) })) },
-            "reportingCurrency" => ->(n) { @backing_store.set("reportingCurrency", n.get_string_value) },
+            "reportingCurrency" => ->(n) { @backing_store.set("reportingCurrency", n.get_object_value(->(pn) { Sphericon::Generated::Models::CurrencyCode.create_from_discriminator_value(pn) })) },
             "restContacts" => ->(n) { @backing_store.set("restContacts", n.get_number_value) },
             "revenuePerContact" => ->(n) { @backing_store.set("revenuePerContact", n.get_object_value(->(pn) { Sphericon::Generated::Models::ControlGroupComparison.create_from_discriminator_value(pn) })) },
             "share" => ->(n) { @backing_store.set("share", n.get_number_value) },
@@ -144,10 +144,10 @@ module Sphericon
           raise StandardError, "writer cannot be null" if writer.nil?
 
           writer.write_number_value("controlGroupContacts", @backing_store.get("controlGroupContacts"))
-          writer.write_string_value("endedAt", @backing_store.get("endedAt"))
+          writer.write_object_value("endedAt", @backing_store.get("endedAt"))
           writer.write_object_value("orderingShare", @backing_store.get("orderingShare"))
           writer.write_object_value("ordersPerContact", @backing_store.get("ordersPerContact"))
-          writer.write_string_value("reportingCurrency", @backing_store.get("reportingCurrency"))
+          writer.write_object_value("reportingCurrency", @backing_store.get("reportingCurrency"))
           writer.write_number_value("restContacts", @backing_store.get("restContacts"))
           writer.write_object_value("revenuePerContact", @backing_store.get("revenuePerContact"))
           writer.write_number_value("share", @backing_store.get("share"))

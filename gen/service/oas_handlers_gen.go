@@ -217,7 +217,7 @@ func (s *Server) handleServiceHoldsClearRequest(args [2]string, argsEscaped bool
 		response, err = s.h.ServiceHoldsClear(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -422,7 +422,7 @@ func (s *Server) handleServiceHoldsListRequest(args [1]string, argsEscaped bool,
 		response, err = s.h.ServiceHoldsList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -649,7 +649,7 @@ func (s *Server) handleServiceHoldsSetRequest(args [2]string, argsEscaped bool, 
 		response, err = s.h.ServiceHoldsSet(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -838,7 +838,7 @@ func (s *Server) handleServiceIdentityGetRequest(args [0]string, argsEscaped boo
 		response, err = s.h.ServiceIdentityGet(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -1052,7 +1052,7 @@ func (s *Server) handleServiceTrackingHostFeedListRequest(args [0]string, argsEs
 		response, err = s.h.ServiceTrackingHostFeedList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -1266,7 +1266,7 @@ func (s *Server) handleServiceUsageListRequest(args [0]string, argsEscaped bool,
 		response, err = s.h.ServiceUsageList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -1479,7 +1479,7 @@ func (s *Server) handleServiceUserFeedListRequest(args [0]string, argsEscaped bo
 		response, err = s.h.ServiceUserFeedList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -1691,7 +1691,7 @@ func (s *Server) handleServiceWorkspaceFeedListRequest(args [0]string, argsEscap
 		response, err = s.h.ServiceWorkspaceFeedList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -1902,7 +1902,7 @@ func (s *Server) handleServiceWorkspaceUsageGetRequest(args [1]string, argsEscap
 		response, err = s.h.ServiceWorkspaceUsageGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}

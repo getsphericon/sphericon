@@ -15,7 +15,6 @@ from warnings import warn
 
 if TYPE_CHECKING:
     from ....models.problem_details import ProblemDetails
-    from ....models.revision_input import RevisionInput
     from ....models.rule_resource import RuleResource
 
 class PublishRequestBuilder(BaseRequestBuilder):
@@ -31,17 +30,14 @@ class PublishRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/rules/{%2Did}/publish", path_parameters)
     
-    async def post(self,body: RevisionInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[RuleResource]:
+    async def post(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[RuleResource]:
         """
-        Publish a Rule: its draft becomes live, or with no draft its live version is resumed, and an inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 409 with neither draft nor live version. Needs the automations:publish scope.
-        param body: The body of an editor's operation on stored content (Publish, Revert): the revision of what theeditor shows (ADR 0119)
+        Publish a Rule, conditional on `If-Match` (`428` without it, `412` when the Rule has moved): its draft becomes live, or with no draft its live version is resumed, and an inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 409 with neither draft nor live version. Needs the automations:publish scope.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[RuleResource]
         """
-        if body is None:
-            raise TypeError("body cannot be null.")
         request_info = self.to_post_request_information(
-            body, request_configuration
+            request_configuration
         )
         from ....models.problem_details import ProblemDetails
 
@@ -54,19 +50,15 @@ class PublishRequestBuilder(BaseRequestBuilder):
 
         return await self.request_adapter.send_async(request_info, RuleResource, error_mapping)
     
-    def to_post_request_information(self,body: RevisionInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
+    def to_post_request_information(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Publish a Rule: its draft becomes live, or with no draft its live version is resumed, and an inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 409 with neither draft nor live version. Needs the automations:publish scope.
-        param body: The body of an editor's operation on stored content (Publish, Revert): the revision of what theeditor shows (ADR 0119)
+        Publish a Rule, conditional on `If-Match` (`428` without it, `412` when the Rule has moved): its draft becomes live, or with no draft its live version is resumed, and an inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 409 with neither draft nor live version. Needs the automations:publish scope.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
-        if body is None:
-            raise TypeError("body cannot be null.")
         request_info = RequestInformation(Method.POST, self.url_template, self.path_parameters)
         request_info.configure(request_configuration)
         request_info.headers.try_add("Accept", "application/json")
-        request_info.set_content_from_parsable(self.request_adapter, "application/json", body)
         return request_info
     
     def with_url(self,raw_url: str) -> PublishRequestBuilder:

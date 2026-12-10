@@ -93,6 +93,134 @@ func (s *EntityId) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode implements json.Marshaler.
+func (s *FieldProblem) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *FieldProblem) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("pointer")
+		e.Str(s.Pointer)
+	}
+	{
+		e.FieldStart("code")
+		s.Code.Encode(e)
+	}
+	{
+		e.FieldStart("detail")
+		e.Str(s.Detail)
+	}
+}
+
+var jsonFieldsNameOfFieldProblem = [3]string{
+	0: "pointer",
+	1: "code",
+	2: "detail",
+}
+
+// Decode decodes FieldProblem from json.
+func (s *FieldProblem) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode FieldProblem to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "pointer":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.Pointer = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"pointer\"")
+			}
+		case "code":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Code.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"code\"")
+			}
+		case "detail":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Str()
+				s.Detail = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"detail\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode FieldProblem")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfFieldProblem) {
+					name = jsonFieldsNameOfFieldProblem[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *FieldProblem) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *FieldProblem) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes InstanceAuditAction as json.
 func (s InstanceAuditAction) Encode(e *jx.Encoder) {
 	e.Str(string(s))
@@ -553,46 +681,6 @@ func (s *OptInt32) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes ProblemCode as json.
-func (o OptProblemCode) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	e.Str(string(o.Value))
-}
-
-// Decode decodes ProblemCode from json.
-func (o *OptProblemCode) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptProblemCode to nil")
-	}
-	o.Set = true
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptProblemCode) MarshalJSON() ([]byte, error) {
-	if !s.Set {
-		return []byte("null"), nil
-	}
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptProblemCode) UnmarshalJSON(data []byte) error {
-	if string(data) == "null" {
-		*s = OptProblemCode{}
-		return nil
-	}
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode encodes ProblemDebug as json.
 func (o OptProblemDebug) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -627,88 +715,6 @@ func (s OptProblemDebug) MarshalJSON() ([]byte, error) {
 func (s *OptProblemDebug) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
 		*s = OptProblemDebug{}
-		return nil
-	}
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes ProblemDetailsErrors as json.
-func (o OptProblemDetailsErrors) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	o.Value.Encode(e)
-}
-
-// Decode decodes ProblemDetailsErrors from json.
-func (o *OptProblemDetailsErrors) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptProblemDetailsErrors to nil")
-	}
-	o.Set = true
-	o.Value = make(ProblemDetailsErrors)
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptProblemDetailsErrors) MarshalJSON() ([]byte, error) {
-	if !s.Set {
-		return []byte("null"), nil
-	}
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptProblemDetailsErrors) UnmarshalJSON(data []byte) error {
-	if string(data) == "null" {
-		*s = OptProblemDetailsErrors{}
-		return nil
-	}
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes ProblemDetailsFields as json.
-func (o OptProblemDetailsFields) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	o.Value.Encode(e)
-}
-
-// Decode decodes ProblemDetailsFields from json.
-func (o *OptProblemDetailsFields) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptProblemDetailsFields to nil")
-	}
-	o.Set = true
-	o.Value = make(ProblemDetailsFields)
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptProblemDetailsFields) MarshalJSON() ([]byte, error) {
-	if !s.Set {
-		return []byte("null"), nil
-	}
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptProblemDetailsFields) UnmarshalJSON(data []byte) error {
-	if string(data) == "null" {
-		*s = OptProblemDetailsFields{}
 		return nil
 	}
 	d := jx.DecodeBytes(data)
@@ -1053,6 +1059,46 @@ func (s *ProblemCode) Decode(d *jx.Decoder) error {
 	}
 	// Try to use constant string.
 	switch ProblemCode(v) {
+	case ProblemCodeInvalidRequest:
+		*s = ProblemCodeInvalidRequest
+	case ProblemCodeInvalidReference:
+		*s = ProblemCodeInvalidReference
+	case ProblemCodeUnauthorized:
+		*s = ProblemCodeUnauthorized
+	case ProblemCodeLicenseRequired:
+		*s = ProblemCodeLicenseRequired
+	case ProblemCodeForbidden:
+		*s = ProblemCodeForbidden
+	case ProblemCodeNotFound:
+		*s = ProblemCodeNotFound
+	case ProblemCodeInvalidState:
+		*s = ProblemCodeInvalidState
+	case ProblemCodeAlreadyExists:
+		*s = ProblemCodeAlreadyExists
+	case ProblemCodeArchived:
+		*s = ProblemCodeArchived
+	case ProblemCodeInUse:
+		*s = ProblemCodeInUse
+	case ProblemCodeGone:
+		*s = ProblemCodeGone
+	case ProblemCodePayloadTooLarge:
+		*s = ProblemCodePayloadTooLarge
+	case ProblemCodeInputRequired:
+		*s = ProblemCodeInputRequired
+	case ProblemCodeRateLimited:
+		*s = ProblemCodeRateLimited
+	case ProblemCodeInternalError:
+		*s = ProblemCodeInternalError
+	case ProblemCodeUnavailable:
+		*s = ProblemCodeUnavailable
+	case ProblemCodeRequired:
+		*s = ProblemCodeRequired
+	case ProblemCodeInvalidType:
+		*s = ProblemCodeInvalidType
+	case ProblemCodeInvalidValue:
+		*s = ProblemCodeInvalidValue
+	case ProblemCodeUnknownProperty:
+		*s = ProblemCodeUnknownProperty
 	case ProblemCodeSecondFactorRequired:
 		*s = ProblemCodeSecondFactorRequired
 	case ProblemCodeEmailVerificationRequired:
@@ -1065,6 +1111,12 @@ func (s *ProblemCode) Decode(d *jx.Decoder) error {
 		*s = ProblemCodeMigrationsPending
 	case ProblemCodeRevisionChanged:
 		*s = ProblemCodeRevisionChanged
+	case ProblemCodePreconditionRequired:
+		*s = ProblemCodePreconditionRequired
+	case ProblemCodeIdempotencyKeyReused:
+		*s = ProblemCodeIdempotencyKeyReused
+	case ProblemCodeIdempotencyKeyInUse:
+		*s = ProblemCodeIdempotencyKeyInUse
 	case ProblemCodePostalAddressRequired:
 		*s = ProblemCodePostalAddressRequired
 	case ProblemCodeConfirmationEmailRequired:
@@ -1265,10 +1317,8 @@ func (s *ProblemDetails) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *ProblemDetails) encodeFields(e *jx.Encoder) {
 	{
-		if s.Code.Set {
-			e.FieldStart("code")
-			s.Code.Encode(e)
-		}
+		e.FieldStart("code")
+		s.Code.Encode(e)
 	}
 	{
 		if s.Type.Set {
@@ -1301,21 +1351,13 @@ func (s *ProblemDetails) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.Errors.Set {
+		if s.Errors != nil {
 			e.FieldStart("errors")
-			s.Errors.Encode(e)
-		}
-	}
-	{
-		if s.Form.Set {
-			e.FieldStart("form")
-			s.Form.Encode(e)
-		}
-	}
-	{
-		if s.Fields.Set {
-			e.FieldStart("fields")
-			s.Fields.Encode(e)
+			e.ArrStart()
+			for _, elem := range s.Errors {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
 		}
 	}
 	{
@@ -1352,7 +1394,7 @@ func (s *ProblemDetails) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfProblemDetails = [13]string{
+var jsonFieldsNameOfProblemDetails = [11]string{
 	0:  "code",
 	1:  "type",
 	2:  "title",
@@ -1360,12 +1402,10 @@ var jsonFieldsNameOfProblemDetails = [13]string{
 	4:  "detail",
 	5:  "instance",
 	6:  "errors",
-	7:  "form",
-	8:  "fields",
-	9:  "retryAfter",
-	10: "debug",
-	11: "usedBy",
-	12: "workspaces",
+	7:  "retryAfter",
+	8:  "debug",
+	9:  "usedBy",
+	10: "workspaces",
 }
 
 // Decode decodes ProblemDetails from json.
@@ -1373,12 +1413,13 @@ func (s *ProblemDetails) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode ProblemDetails to nil")
 	}
+	var requiredBitSet [2]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
 		case "code":
+			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				s.Code.Reset()
 				if err := s.Code.Decode(d); err != nil {
 					return err
 				}
@@ -1438,33 +1479,20 @@ func (s *ProblemDetails) Decode(d *jx.Decoder) error {
 			}
 		case "errors":
 			if err := func() error {
-				s.Errors.Reset()
-				if err := s.Errors.Decode(d); err != nil {
+				s.Errors = make([]FieldProblem, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem FieldProblem
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Errors = append(s.Errors, elem)
+					return nil
+				}); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"errors\"")
-			}
-		case "form":
-			if err := func() error {
-				s.Form.Reset()
-				if err := s.Form.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"form\"")
-			}
-		case "fields":
-			if err := func() error {
-				s.Fields.Reset()
-				if err := s.Fields.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"fields\"")
 			}
 		case "retryAfter":
 			if err := func() error {
@@ -1527,6 +1555,39 @@ func (s *ProblemDetails) Decode(d *jx.Decoder) error {
 	}); err != nil {
 		return errors.Wrap(err, "decode ProblemDetails")
 	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [2]uint8{
+		0b00000001,
+		0b00000000,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfProblemDetails) {
+					name = jsonFieldsNameOfProblemDetails[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
 
 	return nil
 }
@@ -1540,130 +1601,6 @@ func (s *ProblemDetails) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *ProblemDetails) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s ProblemDetailsErrors) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields implements json.Marshaler.
-func (s ProblemDetailsErrors) encodeFields(e *jx.Encoder) {
-	for k, elem := range s {
-		e.FieldStart(k)
-
-		e.ArrStart()
-		for _, elem := range elem {
-			e.Str(elem)
-		}
-		e.ArrEnd()
-	}
-}
-
-// Decode decodes ProblemDetailsErrors from json.
-func (s *ProblemDetailsErrors) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode ProblemDetailsErrors to nil")
-	}
-	m := s.init()
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		var elem []string
-		if err := func() error {
-			elem = make([]string, 0)
-			if err := d.Arr(func(d *jx.Decoder) error {
-				var elemElem string
-				v, err := d.Str()
-				elemElem = string(v)
-				if err != nil {
-					return err
-				}
-				elem = append(elem, elemElem)
-				return nil
-			}); err != nil {
-				return err
-			}
-			return nil
-		}(); err != nil {
-			return errors.Wrapf(err, "decode field %q", k)
-		}
-		m[string(k)] = elem
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode ProblemDetailsErrors")
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s ProblemDetailsErrors) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *ProblemDetailsErrors) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s ProblemDetailsFields) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields implements json.Marshaler.
-func (s ProblemDetailsFields) encodeFields(e *jx.Encoder) {
-	for k, elem := range s {
-		e.FieldStart(k)
-
-		e.Str(elem)
-	}
-}
-
-// Decode decodes ProblemDetailsFields from json.
-func (s *ProblemDetailsFields) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode ProblemDetailsFields to nil")
-	}
-	m := s.init()
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		var elem string
-		if err := func() error {
-			v, err := d.Str()
-			elem = string(v)
-			if err != nil {
-				return err
-			}
-			return nil
-		}(); err != nil {
-			return errors.Wrapf(err, "decode field %q", k)
-		}
-		m[string(k)] = elem
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode ProblemDetailsFields")
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s ProblemDetailsFields) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *ProblemDetailsFields) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

@@ -121,7 +121,7 @@ func TestEnrollmentIsPendingUntilConfirmedWithAValidCode(t *testing.T) {
 
 	status, fresh := s.send(t, http.MethodPost, "/site/me/second-factor/enrollment/confirm", acting,
 		confirmBody(e.EnrollmentID, wrong(s.code(t, e.Secret))), nil)
-	assert.Equal(t, http.StatusUnprocessableEntity, status, "a wrong code")
+	assert.Equal(t, http.StatusBadRequest, status, "a wrong code")
 	assert.Empty(t, fresh)
 	afterWrong := s.status(t, acting)
 	assert.False(t, afterWrong.Enabled, "a wrong code does not activate it")
@@ -243,7 +243,7 @@ func TestRegeneratingRecoveryCodesInvalidatesThePreviousSet(t *testing.T) {
 	session = fresh
 
 	status, _ = s.disable(t, session, fixtures.SecondFactorSamPassword, first)
-	assert.Equal(t, http.StatusUnprocessableEntity, status, "a code of the previous set")
+	assert.Equal(t, http.StatusBadRequest, status, "a code of the previous set")
 	status, _ = s.disable(t, session, fixtures.SecondFactorSamPassword, second[0])
 	assert.Equal(t, http.StatusNoContent, status, "a code of the new set")
 }
@@ -259,7 +259,7 @@ func TestDisableRequiresThePasswordAndACurrentCode(t *testing.T) {
 	assert.Equal(t, http.StatusForbidden, status, "a wrong password")
 	assert.Empty(t, fresh)
 	status, _ = s.disable(t, session, fixtures.SecondFactorSamPassword, wrong(s.code(t, secret)))
-	assert.Equal(t, http.StatusUnprocessableEntity, status, "a wrong code")
+	assert.Equal(t, http.StatusBadRequest, status, "a wrong code")
 	factor := s.status(t, session)
 	assert.True(t, factor.Enabled)
 	otherStatus := workspacesStatus(t, s.env, other)
@@ -284,7 +284,7 @@ func TestATOTPCodeWorksOnce(t *testing.T) {
 	secret, _, session := s.enroll(t, s.env.SiteToken(t, fixtures.OwnerJohnEmail, nil))
 
 	status, _ := s.disable(t, session, fixtures.OwnerJohnPassword, s.code(t, secret))
-	assert.Equal(t, http.StatusUnprocessableEntity, status, "the confirmation code replayed")
+	assert.Equal(t, http.StatusBadRequest, status, "the confirmation code replayed")
 
 	s.clock.Advance(30 * time.Second)
 	status, _ = s.disable(t, session, fixtures.OwnerJohnPassword, s.code(t, secret))

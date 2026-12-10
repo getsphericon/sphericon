@@ -66,7 +66,7 @@ public class StandingOptOut implements AdditionalDataHolder, BackedModel, Parsab
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(4);
-        deserializerMap.put("message", (n) -> { this.setMessage(n.getObjectValue(StandingOptOutMessage::createFromDiscriminatorValue)); });
+        deserializerMap.put("message", (n) -> { this.setMessage(n.getObjectValue(OptOutMessage::createFromDiscriminatorValue)); });
         deserializerMap.put("optedOutAt", (n) -> { this.setOptedOutAt(n.getOffsetDateTimeValue()); });
         deserializerMap.put("sendingSource", (n) -> { this.setSendingSource(n.getObjectValue(SendingSource::createFromDiscriminatorValue)); });
         deserializerMap.put("via", (n) -> { this.setVia(n.getEnumValue(OptOutVia::forValue)); });
@@ -74,10 +74,10 @@ public class StandingOptOut implements AdditionalDataHolder, BackedModel, Parsab
     }
     /**
      * Gets the message property value. The message whose link or button the person used; null for an opt-out recorded by hand or imported, made another way, or whose message is no longer named
-     * @return a {@link StandingOptOutMessage}
+     * @return a {@link OptOutMessage}
      */
     @jakarta.annotation.Nullable
-    public StandingOptOutMessage getMessage() {
+    public OptOutMessage getMessage() {
         return this.backingStore.get("message");
     }
     /**
@@ -135,7 +135,7 @@ public class StandingOptOut implements AdditionalDataHolder, BackedModel, Parsab
      * Sets the message property value. The message whose link or button the person used; null for an opt-out recorded by hand or imported, made another way, or whose message is no longer named
      * @param value Value to set for the message property.
      */
-    public void setMessage(@jakarta.annotation.Nullable final StandingOptOutMessage value) {
+    public void setMessage(@jakarta.annotation.Nullable final OptOutMessage value) {
         this.backingStore.set("message", value);
     }
     /**

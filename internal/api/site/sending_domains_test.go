@@ -24,7 +24,7 @@ func TestSiteSendingDomainsCRUD(t *testing.T) {
 	// Invalid domain is rejected.
 	_, err := c.SiteSendingDomainsCreate(ctx, &siteapi.CreateSendingDomainInput{Domain: "not a domain"},
 		siteapi.SiteSendingDomainsCreateParams{WorkspaceId: workspaceID})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
 	// Create mints a keypair and returns the DNS records to publish.
 	res, err := c.SiteSendingDomainsCreate(ctx, &siteapi.CreateSendingDomainInput{Domain: "Marketing.Example.COM"},

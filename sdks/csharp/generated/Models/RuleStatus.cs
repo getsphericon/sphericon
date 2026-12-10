@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>Rule lifecycle status: active reacts to Events, inactive acts on nothing</summary>
+    /// <summary>Lifecycle status</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum RuleStatus
     {

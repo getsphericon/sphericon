@@ -14,6 +14,7 @@ namespace Sphericon;
 /** A sending-provider Integration. Credentials are write-only: the config is returned with secrets redacted. */
 @resource("integrations")
 @segment("integrations")
+@example(integrationExample)
 model IntegrationResource {
   /** Unique identifier */
   @key
@@ -62,7 +63,7 @@ model IntegrationResource {
   /** When the integration was deleted (discarded); null while it is kept. A deleted integration is no longer listed, is read-only and cannot be restored, but stays readable by id for the history that names it; it is never the default, takes no new work, and its hook still reads the provider's callbacks. */
   discardedAt: Timestamp | null;
 
-  /** The revision of the state this answer shows (ADR 0119): an update names it. A provider's reading of the integration (its quota, standing and refusal) does not move it */
+  /** The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`. A provider's reading of the integration (its quota, standing and refusal) does not move it */
   revision: Revision;
 
   /** Creation timestamp */
@@ -72,28 +73,35 @@ model IntegrationResource {
   updatedAt: Timestamp;
 }
 
+/** A page of the Workspace's Integrations. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
+@example(#{ items: #[integrationExample], nextCursor: null })
+model IntegrationList is CursorPage<IntegrationResource>;
+
 /**
  * A deleted integration is discarded, not removed physically (ADR 0049): its sent mail keeps the
  * channel it went through. Its delete answers 409 while live work uses it.
  */
 @tag("Integrations")
 interface Integrations
-  extends ExternalCrud<
+  extends ExternalCrudConditional<
       IntegrationResource,
       CreateIntegrationInput,
       UpdateIntegrationInput,
       ApiTokenScope.integrationsRead,
       ApiTokenScope.integrationsWrite,
-      ApiTokenScope.integrationsWrite
+      ApiTokenScope.integrationsWrite,
+      {},
+      IntegrationList
     > {
-  /** Replace the Integration's hook key: the old hook URL stops working at once and the new one must be pasted into the provider; an enabled Telegram integration's webhook follows it (Telegram's refusal is a 422); a deleted integration answers 404. Needs a person: hidden from MCP. */
+  /** Replace the Integration's hook key: the old hook URL stops working at once and the new one must be pasted into the provider; an enabled Telegram integration's webhook follows it (Telegram's refusal is a 400); a deleted integration answers 404. Needs a person: hidden from MCP. */
   @action("regenerate-key")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.integrationsWrite])
   @effect(Effect.change)
-  regenerateKey(...ResourceParameters<IntegrationResource>):
-    | IntegrationResource
-    | Problem;
+  regenerateKey(
+    ...IdempotencyKeyHeader,
+    ...ResourceParameters<IntegrationResource>,
+  ): ETagged<IntegrationResource> | Problem;
 }
 
 @@doc(Integrations.list, "List integrations with pagination");
@@ -116,11 +124,57 @@ interface Integrations
 // opaque objects. They are validated server side against that schema, never by the
 // generated client: read `paramsSchema` from `presets_list` before sending `params`.
 
+/** The Instance's Presets: a fixed catalog, every Preset in one response (ADR 0222). */
+@example(#{
+  items: #[
+    #{
+      name: "postmark",
+      description: "Reads the bounce and complaint callbacks of Postmark",
+      paramsSchema: #{ type: "object", properties: #{} },
+    }
+  ],
+})
+model PresetList is BoundedList<PresetResource>;
+
 @route("/presets")
 @tag("Integrations")
 namespace Presets {
   /** List the Presets the Instance offers, with the params schema of each */
   @get
   @requiresScopes(#[ApiTokenScope.integrationsRead])
-  op list(): Page<PresetResource> | Problem;
+  op list(): RateLimited<PresetList> | Problem;
 }
+
+/** An Integration as the API shows it: an SMTP account with its password left out */
+const integrationExample: IntegrationResource = #{
+  id: "int_01HZXC1D2E3F4G5H6J7K8M9N0P",
+  name: "Primary SMTP",
+  channel: IntegrationChannel.email,
+  provider: IntegrationProvider.smtp,
+  enabled: true,
+  isDefault: true,
+  maxPerSecond: 10,
+  maxPerDay: null,
+  providerLimit: #{
+    perSecond: #{ limit: 10, source: ProviderLimitSource.manual },
+    perDay: #{ limit: null, source: null },
+    sentLast24h: 320,
+    warnings: #[],
+  },
+  config: #{
+    kind: "smtp",
+    host: "smtp.example.com",
+    port: 587,
+    username: "mailer",
+    from: "hello@example.com",
+    fromName: "Example",
+  },
+  preset: null,
+  params: #{},
+  secretsRetiring: #[],
+  hookUrl: "https://app.example.com/hooks/int_01HZXC1D2E3F4G5H6J7K8M9N0P/k3Yx9TqLw2",
+  discardedAt: null,
+  revision: 1,
+  createdAt: "2026-03-14T09:30:00Z",
+  updatedAt: "2026-03-14T09:30:00Z",
+};

@@ -9,6 +9,7 @@ use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Models\ProblemDetails;
+use Sphericon\Generated\Models\TrackingDomainResource;
 use Sphericon\Generated\TrackingDomains\Item\Verify\VerifyRequestBuilder;
 
 /**
@@ -52,6 +53,20 @@ class TrackingDomainsItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
+     * Read a Tracking domain of the Workspace, with the records to publish
+     * @param TrackingDomainsItemRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @return Promise<TrackingDomainResource|null>
+     * @throws Exception
+    */
+    public function get(?TrackingDomainsItemRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
+        $requestInfo = $this->toGetRequestInformation($requestConfiguration);
+        $errorMappings = [
+                'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
+        ];
+        return $this->requestAdapter->sendAsync($requestInfo, [TrackingDomainResource::class, 'createFromDiscriminatorValue'], $errorMappings);
+    }
+
+    /**
      * Remove a Tracking domain by its role. The current one stops being used: it is retired when it served (links already sent on it keep working while its CNAME points at the edge), deleted otherwise, and a replacement becomes current. A replacement is cancelled. A retired one is forgotten: links sent on it stop working.
      * @param TrackingDomainsItemRequestBuilderDeleteRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
@@ -66,6 +81,24 @@ class TrackingDomainsItemRequestBuilder extends BaseRequestBuilder
             $requestInfo->addRequestOptions(...$requestConfiguration->options);
         }
         $requestInfo->tryAddHeader('Accept', "application/problem+json");
+        return $requestInfo;
+    }
+
+    /**
+     * Read a Tracking domain of the Workspace, with the records to publish
+     * @param TrackingDomainsItemRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @return RequestInformation
+    */
+    public function toGetRequestInformation(?TrackingDomainsItemRequestBuilderGetRequestConfiguration $requestConfiguration = null): RequestInformation {
+        $requestInfo = new RequestInformation();
+        $requestInfo->urlTemplate = $this->urlTemplate;
+        $requestInfo->pathParameters = $this->pathParameters;
+        $requestInfo->httpMethod = HttpMethod::GET;
+        if ($requestConfiguration !== null) {
+            $requestInfo->addHeaders($requestConfiguration->headers);
+            $requestInfo->addRequestOptions(...$requestConfiguration->options);
+        }
+        $requestInfo->tryAddHeader('Accept', "application/json");
         return $requestInfo;
     }
 

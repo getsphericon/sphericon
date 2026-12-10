@@ -66,9 +66,8 @@ class UpdateAutomationInput implements BackedModel, Parsable
         $o = $this;
         return  [
             'exitEvents' => fn(ParseNode $n) => $o->setExitEvents($n->getCollectionOfObjectValues([EventMatcherInput::class, 'createFromDiscriminatorValue'])),
-            'goalEvent' => fn(ParseNode $n) => $o->setGoalEvent($n->getObjectValue([UpdateAutomationInput_goalEvent::class, 'createFromDiscriminatorValue'])),
+            'goalEvent' => fn(ParseNode $n) => $o->setGoalEvent($n->getObjectValue([EventMatcherInput::class, 'createFromDiscriminatorValue'])),
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
-            'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
             'steps' => fn(ParseNode $n) => $o->setSteps($n->getObjectValue([AutomationPathInput::class, 'createFromDiscriminatorValue'])),
             'trigger' => fn(ParseNode $n) => $o->setTrigger($n->getObjectValue([AutomationTriggerInput::class, 'createFromDiscriminatorValue'])),
         ];
@@ -76,18 +75,18 @@ class UpdateAutomationInput implements BackedModel, Parsable
 
     /**
      * Gets the goalEvent property value. The Event matcher that ends an active enrollment as goal_reached; null removes it, omittedkeeps it
-     * @return UpdateAutomationInput_goalEvent|null
+     * @return EventMatcherInput|null
     */
-    public function getGoalEvent(): ?UpdateAutomationInput_goalEvent {
+    public function getGoalEvent(): ?EventMatcherInput {
         $val = $this->getBackingStore()->get('goalEvent');
-        if (is_null($val) || $val instanceof UpdateAutomationInput_goalEvent) {
+        if (is_null($val) || $val instanceof EventMatcherInput) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'goalEvent'");
     }
 
     /**
-     * Gets the name property value. What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (422).
+     * Gets the name property value. What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (400).
      * @return string|null
     */
     public function getName(): ?string {
@@ -96,18 +95,6 @@ class UpdateAutomationInput implements BackedModel, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'name'");
-    }
-
-    /**
-     * Gets the revision property value. The automation's `revision` the edit was made on (ADR 0119): the one it was read with
-     * @return int|null
-    */
-    public function getRevision(): ?int {
-        $val = $this->getBackingStore()->get('revision');
-        if (is_null($val) || is_int($val)) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'revision'");
     }
 
     /**
@@ -142,7 +129,6 @@ class UpdateAutomationInput implements BackedModel, Parsable
         $writer->writeCollectionOfObjectValues('exitEvents', $this->getExitEvents());
         $writer->writeObjectValue('goalEvent', $this->getGoalEvent());
         $writer->writeStringValue('name', $this->getName());
-        $writer->writeIntegerValue('revision', $this->getRevision());
         $writer->writeObjectValue('steps', $this->getSteps());
         $writer->writeObjectValue('trigger', $this->getTrigger());
     }
@@ -165,26 +151,18 @@ class UpdateAutomationInput implements BackedModel, Parsable
 
     /**
      * Sets the goalEvent property value. The Event matcher that ends an active enrollment as goal_reached; null removes it, omittedkeeps it
-     * @param UpdateAutomationInput_goalEvent|null $value Value to set for the goalEvent property.
+     * @param EventMatcherInput|null $value Value to set for the goalEvent property.
     */
-    public function setGoalEvent(?UpdateAutomationInput_goalEvent $value): void {
+    public function setGoalEvent(?EventMatcherInput $value): void {
         $this->getBackingStore()->set('goalEvent', $value);
     }
 
     /**
-     * Sets the name property value. What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (422).
+     * Sets the name property value. What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (400).
      * @param string|null $value Value to set for the name property.
     */
     public function setName(?string $value): void {
         $this->getBackingStore()->set('name', $value);
-    }
-
-    /**
-     * Sets the revision property value. The automation's `revision` the edit was made on (ADR 0119): the one it was read with
-     * @param int|null $value Value to set for the revision property.
-    */
-    public function setRevision(?int $value): void {
-        $this->getBackingStore()->set('revision', $value);
     }
 
     /**

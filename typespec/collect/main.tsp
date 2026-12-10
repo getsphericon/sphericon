@@ -3,6 +3,7 @@ import "@typespec/rest";
 import "@typespec/openapi";
 
 import "../common/scalars.tsp";
+import "../common/events.tsp";
 import "../common/errors.tsp";
 import "../common/system-events.tsp";
 import "./resources/identify.tsp";

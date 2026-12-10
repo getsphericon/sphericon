@@ -66,7 +66,7 @@ func TestSiteAutomationRefusesAWaitForEventConditionTestingTheEnrollmentsOwnMess
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, []string{"steps.steps[0].awaits.condition.entries[1].entries[1]"}, slices.Collect(maps.Keys(refused.Errors.Or(nil))))
+	assert.Equal(t, []string{"/steps/steps/0/awaits/condition/entries/1/entries/1"}, slices.Collect(maps.Keys(testhelper.FieldDetails(refused.Errors))))
 }
 
 // A property test of `awaited` (ADR 0136, ADR 0181) names the Wait for event and the key each in a

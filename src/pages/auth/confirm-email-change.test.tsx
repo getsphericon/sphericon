@@ -41,7 +41,7 @@ test('shows a loading state while the request is in flight', async () => {
 })
 
 test('shows the failure state when the token is rejected', async () => {
-  worker.use(handleSiteAuthConfirmEmailChange(() => problem(400, {})))
+  worker.use(handleSiteAuthConfirmEmailChange(() => problem(400, { code: 'invalid_reference' })))
   const { screen } = await renderWithRouter(<ConfirmEmailChangePage />, MOUNT)
 
   await expect.element(screen.getByText('Confirmation failed')).toBeInTheDocument()

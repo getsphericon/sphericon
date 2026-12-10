@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * What the actor of an audited change acted with
+ * What the actor acted with; a Personal token and an Agent connection act as their User
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum AuditCredentialKind implements ValuedEnum {

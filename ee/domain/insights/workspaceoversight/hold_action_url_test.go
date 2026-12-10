@@ -22,7 +22,7 @@ const resolveURL = "https://account.sphericon.test/acme/resolve"
 func (h *harness) trySetHoldWithURL(t *testing.T, key, actionURL string) (*serviceapi.HoldSetResult, error) {
 	t.Helper()
 	return h.holdClient(t).ServiceHoldsSet(t.Context(), &serviceapi.HoldInput{
-		ReasonCode: "review", Message: "Sending is paused for now.", ActionUrl: serviceapi.NewOptNilString(actionURL),
+		ReasonCode: "review", Message: "Sending is paused for now.", ActionUrl: serviceapi.NewOptNilHoldActionUrl(serviceapi.HoldActionUrl(actionURL)),
 		ExpiresAt: serviceapi.Timestamp(h.clock.Now().Add(time.Hour)),
 	}, serviceapi.ServiceHoldsSetParams{WorkspaceId: acme, Key: key})
 }
@@ -87,7 +87,7 @@ func TestAnActionURLMustBeAnAbsoluteHTTPSURLWithoutCredentials(t *testing.T) {
 	h := newHarness(t)
 	for _, bad := range []string{"https://user:pass@account.sphericon.test/", "https:///no-host"} {
 		_, err := h.trySetHoldWithURL(t, "bad", bad)
-		testhelper.ServiceRefusal(t, err, http.StatusUnprocessableEntity, "%q is refused", bad)
+		testhelper.ServiceRefusal(t, err, http.StatusBadRequest, "%q is refused", bad)
 	}
 	stored := h.listHolds(t)
 	assert.Empty(t, stored)

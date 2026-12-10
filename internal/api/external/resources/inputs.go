@@ -55,8 +55,6 @@ import (
 // goverter:useZeroValueOnPointerInconsistency
 // goverter:extend broadcastChannelPtrIn
 // goverter:extend stringPatch
-// goverter:extend revisionIn
-// goverter:extend revisionPtrIn
 // goverter:extend namePatch
 // goverter:extend dateFieldIn
 // goverter:extend dateOffsetDaysIn
@@ -67,6 +65,7 @@ import (
 // goverter:extend nilTimeZonePatch
 // goverter:extend nilCountryPatch
 // goverter:extend nilLocalePatch
+// goverter:extend nilContactCityPatch
 // goverter:extend nilImageURLPatch
 // goverter:extend nilDatePatch
 // goverter:extend nilEntityIDPatch
@@ -77,6 +76,7 @@ import (
 // goverter:extend buttonsPtrIn
 // goverter:extend buttonsPatch
 // goverter:extend stringIn
+// goverter:extend limitIn
 // goverter:extend emailIn
 // goverter:extend signingSecretIn
 // goverter:extend stringPtrIn
@@ -87,6 +87,8 @@ import (
 // goverter:extend nilTimeZonePtrIn
 // goverter:extend nilCountryPtrIn
 // goverter:extend nilLocalePtrIn
+// goverter:extend nilContactCityPtrIn
+// goverter:extend nilClientEventIDIn
 // goverter:extend nilImageURLPtrIn
 // goverter:extend nilDatePtrIn
 // goverter:extend nilEntityIDPtrIn
@@ -99,7 +101,6 @@ import (
 // goverter:extend integrationConfigIn
 // goverter:extend integrationConfigPatch
 // goverter:extend listPtrIn
-// goverter:extend nilStringIn
 // goverter:extend timestampIn
 // goverter:extend timestampPtrIn
 // goverter:extend automationPathPtrIn
@@ -133,6 +134,8 @@ type Inputs interface {
 	// goverter:map Doc | blocksPatch
 	// goverter:map Style | stylePatch
 	// goverter:map PreviewText | previewTextPatch
+	// The Revision is the request's If-Match, which the handler sets (problem.RevisionOf).
+	// goverter:ignore Revision
 	TemplateUpdate(source *externalapi.UpdateTemplateInput) emailtemplates.UpdateInput
 	// A lint takes the email's document (ADR 0218) and a style, nil when the request names none.
 	// goverter:map Doc | blocksIn
@@ -153,28 +156,35 @@ type Inputs interface {
 	TelegramBroadcastContentPatch(source externalapi.TelegramBroadcastContentInput) broadcasts.TelegramContentPatch
 	SmsBroadcastContentIn(source externalapi.SmsBroadcastContentInput) broadcasts.SMSContentInput
 	SmsBroadcastContentPatch(source externalapi.SmsBroadcastContentInput) broadcasts.SMSContentPatch
-	// A Broadcast of a Channel's own endpoints (ADR 0210): its content is that Channel's, an omitted
-	// one the Channel's defaults on create and the stored content on update (ADR 0119).
+	// A Broadcast of each Channel: its content is that Channel's, an omitted one the Channel's
+	// defaults on create and the stored content on update (ADR 0119). The Revision of an update is
+	// the request's If-Match, which the handler sets (problem.RevisionOf).
 	// goverter:map Content | emailCreateContent
-	EmailBroadcastCreate(source *externalapi.CreateEmailBroadcastInput) broadcasts.CreateInput
+	EmailBroadcastCreate(source externalapi.CreateEmailBroadcastInput) broadcasts.CreateInput
 	// goverter:map SegmentId SegmentID | entityIDPatch
 	// goverter:map Content | emailContentPatch
-	EmailBroadcastUpdate(source *externalapi.UpdateEmailBroadcastInput) broadcasts.UpdateInput
+	// goverter:ignore Revision
+	EmailBroadcastUpdate(source externalapi.UpdateEmailBroadcastInput) broadcasts.UpdateInput
 	// goverter:map Content | smsCreateContent
-	SmsBroadcastCreate(source *externalapi.CreateSmsBroadcastInput) broadcasts.CreateInput
+	SmsBroadcastCreate(source externalapi.CreateSmsBroadcastInput) broadcasts.CreateInput
 	// goverter:map SegmentId SegmentID | entityIDPatch
 	// goverter:map Content | smsContentPatch
-	SmsBroadcastUpdate(source *externalapi.UpdateSmsBroadcastInput) broadcasts.UpdateInput
+	// goverter:ignore Revision
+	SmsBroadcastUpdate(source externalapi.UpdateSmsBroadcastInput) broadcasts.UpdateInput
 	// goverter:map Content | telegramCreateContent
-	TelegramBroadcastCreate(source *externalapi.CreateTelegramBroadcastInput) broadcasts.CreateInput
+	TelegramBroadcastCreate(source externalapi.CreateTelegramBroadcastInput) broadcasts.CreateInput
 	// goverter:map SegmentId SegmentID | entityIDPatch
 	// goverter:map Content | telegramContentPatch
-	TelegramBroadcastUpdate(source *externalapi.UpdateTelegramBroadcastInput) broadcasts.UpdateInput
+	// goverter:ignore Revision
+	TelegramBroadcastUpdate(source externalapi.UpdateTelegramBroadcastInput) broadcasts.UpdateInput
 	// The list's filter: the API lists every status and name, the newest first (the zero Order).
 	// goverter:map Channel Channels | broadcastChannelsIn
 	// goverter:ignore Search Statuses Order
 	BroadcastsListFilter(source externalapi.BroadcastsListParams) broadcasts.ListFilter
+	// The Revision is the request's If-Match, which the handler sets (problem.RevisionOf).
+	// goverter:ignore Revision
 	BroadcastSchedule(source *externalapi.ScheduleBroadcastInput) broadcasts.ScheduleInput
+	// goverter:ignore Revision
 	BroadcastSetSegment(source *externalapi.SetBroadcastSegmentInput) broadcasts.SetSegmentInput
 	// goverter:map AutomationId AutomationID
 	// goverter:ignore Search WithFailure
@@ -185,10 +195,14 @@ type Inputs interface {
 	// goverter:map AutomationId AutomationID
 	// goverter:map ContactId ContactID | entityIDIn
 	SkippedEntriesFilter(source externalapi.SkippedEntriesListParams) automations.SkippedEntriesFilter
+	// A page of the Contact list, read newest first after its cursor (ADR 0222).
+	ContactsPage(source externalapi.ContactsListParams) contacts.PageInput
 	// The Contact a Data export names by its id or its email.
-	ContactExport(source externalapi.ContactsExportParams) dataexport.OpenInput
+	ContactExport(source *externalapi.ContactExportInput) dataexport.OpenInput
 
 	WebhookCreate(source *externalapi.CreateWebhookInput) webhookendpoints.CreateInput
+	// The Revision is the request's If-Match, which the handler sets (problem.RevisionOf).
+	// goverter:ignore Revision
 	WebhookUpdate(source *externalapi.UpdateWebhookInput) webhookendpoints.UpdateInput
 
 	// goverter:map DkimSelector Selector
@@ -201,10 +215,13 @@ type Inputs interface {
 	// goverter:ignore Tags
 	ContactCreate(source *externalapi.CreateContactInput) contacts.CreateInput
 	ContactAttributes(source externalapi.CreateContactInput) contacts.Attributes
-	// goverter:ignore Tags
+	// The Revision is the request's If-Match, which the handler sets (problem.RevisionOf).
+	// goverter:ignore Tags Revision
 	// goverter:map . Core
 	ContactUpdate(source *externalapi.UpdateContactInput) contacts.UpdateInput
 
+	// The Revision is the request's If-Match, which the handler sets (problem.RevisionOf).
+	// goverter:ignore Revision
 	CustomFieldUpdate(source *externalapi.UpdateCustomFieldInput) contacts.CustomFieldUpdateInput
 	// The API asserts a Contact with the API token's authority; only the tracker sends the browser's
 	// guesses, and only the tracker claims (ADR 0171).
@@ -218,11 +235,15 @@ type Inputs interface {
 	ContactIntakes(source []externalapi.UpsertContactInput) []contacts.IntakeInput
 
 	IntegrationCreate(source *externalapi.CreateIntegrationInput) (integrations.CreateInput, error)
+	// The Revision is the request's If-Match, which the handler sets (problem.RevisionOf).
+	// goverter:ignore Revision
 	IntegrationUpdate(source *externalapi.UpdateIntegrationInput) (integrations.UpdateInput, error)
 
 	// goverter:map Condition | createSegmentCondition
 	SegmentCreate(source *externalapi.CreateSegmentInput) (segments.CreateInput, error)
 	// goverter:map Condition | segmentConditionPatch
+	// The Revision is the request's If-Match, which the handler sets (problem.RevisionOf).
+	// goverter:ignore Revision
 	SegmentUpdate(source *externalapi.UpdateSegmentInput) (segments.UpdateInput, error)
 	// goverter:map Condition | segmentConditionIn
 	SegmentPreview(source *externalapi.PreviewSegmentInput) (segmentpreview.Input, error)
@@ -272,6 +293,8 @@ type Inputs interface {
 	// goverter:map Trigger Entry | automationEntryPtrIn
 	// goverter:map ExitEvents | automationExitsPtrIn
 	// goverter:map GoalEvent | automationGoalPatch
+	// The Revision is the request's If-Match, which the handler sets (problem.RevisionOf).
+	// goverter:ignore Revision
 	AutomationUpdate(source *externalapi.UpdateAutomationInput) (automations.UpdateInput, error)
 
 	RuleActions(source []externalapi.RuleActionInput) []ruleaction.Action
@@ -280,6 +303,8 @@ type Inputs interface {
 	// goverter:map Condition | ruleConditionIn
 	RuleCreate(source *externalapi.CreateRuleInput) (rules.CreateInput, error)
 	// goverter:map Condition | ruleConditionIn
+	// The Revision is the request's If-Match, which the handler sets (problem.RevisionOf).
+	// goverter:ignore Revision
 	RuleUpdate(source *externalapi.UpdateRuleInput) (rules.UpdateInput, error)
 
 	ApiTokenCreate(source *externalapi.CreateApiTokenInput) apitokens.Input
@@ -295,19 +320,18 @@ type Inputs interface {
 	// Enums: goverter checks each member, matched by value (tools/goverter); a member with no
 	// counterpart is mapped with enum:map.
 	// The contract names a period "7d", the module counts its days: each member is mapped.
-	// goverter:enum:map AutomationsReportPeriod7d ReportPeriod7Days
-	// goverter:enum:map AutomationsReportPeriod14d ReportPeriod14Days
-	// goverter:enum:map AutomationsReportPeriod30d ReportPeriod30Days
-	// goverter:enum:map AutomationsReportPeriod90d ReportPeriod90Days
-	AutomationReportPeriod(source externalapi.AutomationsReportPeriod) automations.ReportPeriod
+	// goverter:enum:map AutomationReportPeriod7d ReportPeriod7Days
+	// goverter:enum:map AutomationReportPeriod14d ReportPeriod14Days
+	// goverter:enum:map AutomationReportPeriod30d ReportPeriod30Days
+	// goverter:enum:map AutomationReportPeriod90d ReportPeriod90Days
+	AutomationReportPeriod(source externalapi.AutomationReportPeriod) automations.ReportPeriod
 	// goverter:enum:transform value
 	RuleActionType(source externalapi.RuleActionType) ruleaction.Type
 	// goverter:enum:transform value
 	BroadcastChannel(source externalapi.BroadcastChannel) channels.Channel
-	// ent's EntryPolicy has a Default constant beside EntryPolicyOnce, so every member is mapped.
-	// goverter:enum:map EventTriggerInputEntryPolicyOnce EntryPolicyOnce
-	// goverter:enum:map EventTriggerInputEntryPolicyAgain EntryPolicyAgain
-	EntryPolicy(source externalapi.EventTriggerInputEntryPolicy) automationversion.EntryPolicy
+	// The contract's members are named as ent's: goverter matches them by name (ent's Default
+	// constant beside EntryPolicyOnce keeps the value transform from telling them apart).
+	EntryPolicy(source externalapi.EntryPolicy) automationversion.EntryPolicy
 	// goverter:enum:transform value
 	DateRecurrence(source externalapi.DateRecurrence) localcalendar.Recurrence
 	// A date Trigger and a Wait until on a date take the same occurrence of a date (ADR 0126).
@@ -399,6 +423,9 @@ func nilCountryPatch(o externalapi.OptNilCountryCode) patch.Field[string] {
 func nilLocalePatch(o externalapi.OptNilLocaleTag) patch.Field[string] {
 	return convert.StringPatch(o)
 }
+func nilContactCityPatch(o externalapi.OptNilContactCity) patch.Field[string] {
+	return convert.StringPatch(o)
+}
 func nilImageURLPatch(o externalapi.OptNilImageUrl) patch.Field[string] {
 	return convert.StringPatch(o)
 }
@@ -410,19 +437,25 @@ func maxPerSecondPatch(o externalapi.OptNilMaxPerSecond) patch.Field[int] { retu
 func maxPerDayPatch(o externalapi.OptNilMaxPerDay) patch.Field[int]       { return convert.IntPatch(o) }
 func listPatch(list []string) patch.Field[[]string]                       { return convert.ListPatch(list) }
 func stringIn(o externalapi.OptString) string                             { return o.Or("") }
-func emailIn(o externalapi.OptEmailAddress) string                        { return string(o.Or("")) }
-func signingSecretIn(o externalapi.OptSigningSecret) string               { return string(o.Or("")) }
-func stringPtrIn(o externalapi.OptString) *string                         { return o.Ptr() }
-func emailPtrIn(o externalapi.OptEmailAddress) *string                    { return (*string)(o.Ptr()) }
-func entityIDPtrIn(o externalapi.OptEntityId) *int64                      { return (*int64)(o.Ptr()) }
-func nilStringPtrIn(o externalapi.OptNilString) *string                   { return o.Ptr() }
-func nilEmailPtrIn(o externalapi.OptNilEmailAddress) *string              { return (*string)(o.Ptr()) }
-func nilTimeZonePtrIn(o externalapi.OptNilTimeZoneName) *string           { return (*string)(o.Ptr()) }
-func nilCountryPtrIn(o externalapi.OptNilCountryCode) *string             { return (*string)(o.Ptr()) }
-func nilLocalePtrIn(o externalapi.OptNilLocaleTag) *string                { return (*string)(o.Ptr()) }
-func nilImageURLPtrIn(o externalapi.OptNilImageUrl) *string               { return (*string)(o.Ptr()) }
-func nilDatePtrIn(o externalapi.OptNilDate) *time.Time                    { return o.Ptr() }
-func nilEntityIDPtrIn(o externalapi.OptNilEntityId) *int64                { return (*int64)(o.Ptr()) }
+
+// limitIn is the most items a page of a list read by cursor holds, 0 (the module's default) when
+// the request leaves it out.
+func limitIn(o externalapi.OptInt32) int                          { return int(o.Or(0)) }
+func emailIn(o externalapi.OptEmailAddress) string                { return string(o.Or("")) }
+func signingSecretIn(o externalapi.OptSigningSecret) string       { return string(o.Or("")) }
+func stringPtrIn(o externalapi.OptString) *string                 { return o.Ptr() }
+func emailPtrIn(o externalapi.OptEmailAddress) *string            { return (*string)(o.Ptr()) }
+func entityIDPtrIn(o externalapi.OptEntityId) *int64              { return (*int64)(o.Ptr()) }
+func nilStringPtrIn(o externalapi.OptNilString) *string           { return o.Ptr() }
+func nilEmailPtrIn(o externalapi.OptNilEmailAddress) *string      { return (*string)(o.Ptr()) }
+func nilTimeZonePtrIn(o externalapi.OptNilTimeZoneName) *string   { return (*string)(o.Ptr()) }
+func nilCountryPtrIn(o externalapi.OptNilCountryCode) *string     { return (*string)(o.Ptr()) }
+func nilLocalePtrIn(o externalapi.OptNilLocaleTag) *string        { return (*string)(o.Ptr()) }
+func nilImageURLPtrIn(o externalapi.OptNilImageUrl) *string       { return (*string)(o.Ptr()) }
+func nilContactCityPtrIn(o externalapi.OptNilContactCity) *string { return (*string)(o.Ptr()) }
+func nilClientEventIDIn(o externalapi.OptNilClientEventId) string { return string(o.Or("")) }
+func nilDatePtrIn(o externalapi.OptNilDate) *time.Time            { return o.Ptr() }
+func nilEntityIDPtrIn(o externalapi.OptNilEntityId) *int64        { return (*int64)(o.Ptr()) }
 
 // enrollmentStatusIn is the status the Enrollment list is narrowed to: empty for every status.
 func enrollmentStatusIn(o externalapi.OptEnrollmentStatus) string { return string(o.Or("")) }
@@ -433,7 +466,6 @@ func int32ToInt(v int32) int                                  { return int(v) }
 func entityIDIn(o externalapi.OptEntityId) int64              { return int64(o.Or(0)) }
 func maxPerSecondPtrIn(o externalapi.OptNilMaxPerSecond) *int { return intPtr(o) }
 func maxPerDayPtrIn(o externalapi.OptNilMaxPerDay) *int       { return intPtr(o) }
-func nilStringIn(o externalapi.OptNilString) string           { return o.Or("") }
 
 // listPtrIn is a list an update replaces: an omitted list (nil) keeps the stored one.
 func listPtrIn(list []string) *[]string {
@@ -943,6 +975,32 @@ func telegramContentPatch(c Inputs, o externalapi.OptTelegramBroadcastContentInp
 	return c.TelegramBroadcastContentPatch(in)
 }
 
+// BroadcastCreate is the domain's create input of a Broadcast's body, whatever its Channel, and
+// that Channel.
+func BroadcastCreate(c Inputs, in *externalapi.CreateBroadcastInput) (broadcasts.CreateInput, channels.Channel) {
+	switch sum := in.OneOf; sum.Type {
+	case externalapi.CreateSmsBroadcastInputCreateBroadcastInputSum:
+		return c.SmsBroadcastCreate(sum.CreateSmsBroadcastInput), channels.SMS
+	case externalapi.CreateTelegramBroadcastInputCreateBroadcastInputSum:
+		return c.TelegramBroadcastCreate(sum.CreateTelegramBroadcastInput), channels.Telegram
+	case externalapi.CreateEmailBroadcastInputCreateBroadcastInputSum:
+	}
+	return c.EmailBroadcastCreate(in.OneOf.CreateEmailBroadcastInput), channels.Email
+}
+
+// BroadcastUpdate is the domain's update of a Broadcast's body, whatever its Channel, and the
+// Channel the body names.
+func BroadcastUpdate(c Inputs, in *externalapi.UpdateBroadcastInput) (broadcasts.UpdateInput, channels.Channel) {
+	switch sum := in.OneOf; sum.Type {
+	case externalapi.UpdateSmsBroadcastInputUpdateBroadcastInputSum:
+		return c.SmsBroadcastUpdate(sum.UpdateSmsBroadcastInput), channels.SMS
+	case externalapi.UpdateTelegramBroadcastInputUpdateBroadcastInputSum:
+		return c.TelegramBroadcastUpdate(sum.UpdateTelegramBroadcastInput), channels.Telegram
+	case externalapi.UpdateEmailBroadcastInputUpdateBroadcastInputSum:
+	}
+	return c.EmailBroadcastUpdate(in.OneOf.UpdateEmailBroadcastInput), channels.Email
+}
+
 // broadcastChannelPtrIn is the Channel a Segment preview is narrowed to: nil for every Channel.
 func broadcastChannelPtrIn(c Inputs, o externalapi.OptBroadcastChannel) *channels.Channel {
 	return convert.PtrVia(o, c.BroadcastChannel)
@@ -1017,16 +1075,4 @@ func segmentConditionPatch(o externalapi.OptSegmentConditionInput) (patch.Field[
 		return patch.Field[conditiontree.Segment]{}, err
 	}
 	return patch.FromPtr(def), nil
-}
-
-// revisionIn is the revision an edit names (ADR 0119), as the module takes it.
-func revisionIn(v externalapi.Revision) int64 {
-	return int64(v)
-}
-
-// revisionPtrIn is the revision an edit names (ADR 0119), for a module whose console edit may name
-// none (ADR 0205): /api always names one.
-func revisionPtrIn(v externalapi.Revision) *int64 {
-	r := int64(v)
-	return &r
 }

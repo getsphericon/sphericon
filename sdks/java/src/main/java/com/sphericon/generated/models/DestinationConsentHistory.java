@@ -1,8 +1,10 @@
 package com.sphericon.generated.models;
 
 import com.microsoft.kiota.serialization.AdditionalDataHolder;
+import com.microsoft.kiota.serialization.ComposedTypeWrapper;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParseNode;
+import com.microsoft.kiota.serialization.ParseNodeHelper;
 import com.microsoft.kiota.serialization.SerializationWriter;
 import com.microsoft.kiota.store.BackedModel;
 import com.microsoft.kiota.store.BackingStore;
@@ -68,10 +70,10 @@ public class DestinationConsentHistory implements AdditionalDataHolder, BackedMo
     }
     /**
      * Gets the destination property value. The Destination: an email address, a number in E.164, a Telegram user id; null on `telegram` for facts of a Telegram user the Contact has no chat with and no row names
-     * @return a {@link String}
+     * @return a {@link DestinationConsentHistoryDestination}
      */
     @jakarta.annotation.Nullable
-    public String getDestination() {
+    public DestinationConsentHistoryDestination getDestination() {
         return this.backingStore.get("destination");
     }
     /**
@@ -90,7 +92,7 @@ public class DestinationConsentHistory implements AdditionalDataHolder, BackedMo
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(3);
         deserializerMap.put("current", (n) -> { this.setCurrent(n.getBooleanValue()); });
-        deserializerMap.put("destination", (n) -> { this.setDestination(n.getStringValue()); });
+        deserializerMap.put("destination", (n) -> { this.setDestination(n.getObjectValue(DestinationConsentHistoryDestination::createFromDiscriminatorValue)); });
         deserializerMap.put("entries", (n) -> { this.setEntries(n.getCollectionOfObjectValues(ConsentHistoryEntry::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
@@ -101,7 +103,7 @@ public class DestinationConsentHistory implements AdditionalDataHolder, BackedMo
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
         writer.writeBooleanValue("current", this.getCurrent());
-        writer.writeStringValue("destination", this.getDestination());
+        writer.writeObjectValue("destination", this.getDestination());
         writer.writeCollectionOfObjectValues("entries", this.getEntries());
         writer.writeAdditionalData(this.getAdditionalData());
     }
@@ -131,7 +133,7 @@ public class DestinationConsentHistory implements AdditionalDataHolder, BackedMo
      * Sets the destination property value. The Destination: an email address, a number in E.164, a Telegram user id; null on `telegram` for facts of a Telegram user the Contact has no chat with and no row names
      * @param value Value to set for the destination property.
      */
-    public void setDestination(@jakarta.annotation.Nullable final String value) {
+    public void setDestination(@jakarta.annotation.Nullable final DestinationConsentHistoryDestination value) {
         this.backingStore.set("destination", value);
     }
     /**
@@ -140,5 +142,107 @@ public class DestinationConsentHistory implements AdditionalDataHolder, BackedMo
      */
     public void setEntries(@jakarta.annotation.Nullable final java.util.List<ConsentHistoryEntry> value) {
         this.backingStore.set("entries", value);
+    }
+    /**
+     * Composed type wrapper for classes {@link DestinationConsentHistoryDestinationMember1}, {@link String}
+     */
+    @jakarta.annotation.Generated("com.microsoft.kiota")
+    public static class DestinationConsentHistoryDestination implements BackedModel, ComposedTypeWrapper, Parsable {
+        /**
+         * Stores model information.
+         */
+        @jakarta.annotation.Nonnull
+        protected BackingStore backingStore;
+        /**
+         * Instantiates a new {@link DestinationConsentHistoryDestination} and sets the default values.
+         */
+        public DestinationConsentHistoryDestination() {
+            this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
+        }
+        /**
+         * Creates a new instance of the appropriate class based on discriminator value
+         * @param parseNode The parse node to use to read the discriminator value and create the object
+         * @return a {@link DestinationConsentHistoryDestination}
+         */
+        @jakarta.annotation.Nonnull
+        public static DestinationConsentHistoryDestination createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
+            Objects.requireNonNull(parseNode);
+            final DestinationConsentHistoryDestination result = new DestinationConsentHistoryDestination();
+            if (parseNode.getStringValue() != null) {
+                result.setString(parseNode.getStringValue());
+            } else {
+                result.setDestinationConsentHistoryDestinationMember1(new DestinationConsentHistoryDestinationMember1());
+            }
+            return result;
+        }
+        /**
+         * Gets the backingStore property value. Stores model information.
+         * @return a {@link BackingStore}
+         */
+        @jakarta.annotation.Nonnull
+        public BackingStore getBackingStore() {
+            return this.backingStore;
+        }
+        /**
+         * Gets the DestinationConsentHistory_destinationMember1 property value. Composed type representation for type {@link DestinationConsentHistoryDestinationMember1}
+         * @return a {@link DestinationConsentHistoryDestinationMember1}
+         */
+        @jakarta.annotation.Nullable
+        public DestinationConsentHistoryDestinationMember1 getDestinationConsentHistoryDestinationMember1() {
+            return this.backingStore.get("destinationConsentHistoryDestinationMember1");
+        }
+        /**
+         * The deserialization information for the current model
+         * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
+         */
+        @jakarta.annotation.Nonnull
+        public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
+            if (this.getDestinationConsentHistoryDestinationMember1() != null) {
+                return ParseNodeHelper.mergeDeserializersForIntersectionWrapper(this.getDestinationConsentHistoryDestinationMember1());
+            }
+            return new HashMap<String, java.util.function.Consumer<ParseNode>>();
+        }
+        /**
+         * Gets the string property value. Composed type representation for type {@link String}
+         * @return a {@link String}
+         */
+        @jakarta.annotation.Nullable
+        public String getString() {
+            return this.backingStore.get("string");
+        }
+        /**
+         * Serializes information the current object
+         * @param writer Serialization writer to use to serialize this model
+         */
+        public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
+            Objects.requireNonNull(writer);
+            if (this.getString() != null) {
+                writer.writeStringValue(null, this.getString());
+            } else {
+                writer.writeObjectValue(null, this.getDestinationConsentHistoryDestinationMember1());
+            }
+        }
+        /**
+         * Sets the backingStore property value. Stores model information.
+         * @param value Value to set for the backingStore property.
+         */
+        public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
+            Objects.requireNonNull(value);
+            this.backingStore = value;
+        }
+        /**
+         * Sets the DestinationConsentHistory_destinationMember1 property value. Composed type representation for type {@link DestinationConsentHistoryDestinationMember1}
+         * @param value Value to set for the DestinationConsentHistory_destinationMember1 property.
+         */
+        public void setDestinationConsentHistoryDestinationMember1(@jakarta.annotation.Nullable final DestinationConsentHistoryDestinationMember1 value) {
+            this.backingStore.set("destinationConsentHistoryDestinationMember1", value);
+        }
+        /**
+         * Sets the string property value. Composed type representation for type {@link String}
+         * @param value Value to set for the string property.
+         */
+        public void setString(@jakarta.annotation.Nullable final String value) {
+            this.backingStore.set("string", value);
+        }
     }
 }

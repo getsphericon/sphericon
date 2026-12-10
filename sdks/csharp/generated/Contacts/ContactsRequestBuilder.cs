@@ -4,8 +4,8 @@ using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
 using Sphericon.Generated.Contacts.Batch;
-using Sphericon.Generated.Contacts.Erase;
-using Sphericon.Generated.Contacts.Export;
+using Sphericon.Generated.Contacts.Erasures;
+using Sphericon.Generated.Contacts.Exports;
 using Sphericon.Generated.Contacts.Item;
 using Sphericon.Generated.Models;
 using System.Collections.Generic;
@@ -26,15 +26,15 @@ namespace Sphericon.Generated.Contacts
         {
             get => new global::Sphericon.Generated.Contacts.Batch.BatchRequestBuilder(PathParameters, RequestAdapter);
         }
-        /// <summary>The erase property</summary>
-        public global::Sphericon.Generated.Contacts.Erase.EraseRequestBuilder Erase
+        /// <summary>The erasures property</summary>
+        public global::Sphericon.Generated.Contacts.Erasures.ErasuresRequestBuilder Erasures
         {
-            get => new global::Sphericon.Generated.Contacts.Erase.EraseRequestBuilder(PathParameters, RequestAdapter);
+            get => new global::Sphericon.Generated.Contacts.Erasures.ErasuresRequestBuilder(PathParameters, RequestAdapter);
         }
-        /// <summary>The export property</summary>
-        public global::Sphericon.Generated.Contacts.Export.ExportRequestBuilder Export
+        /// <summary>The exports property</summary>
+        public global::Sphericon.Generated.Contacts.Exports.ExportsRequestBuilder Exports
         {
-            get => new global::Sphericon.Generated.Contacts.Export.ExportRequestBuilder(PathParameters, RequestAdapter);
+            get => new global::Sphericon.Generated.Contacts.Exports.ExportsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>Gets an item from the Sphericon.Generated.contacts.item collection</summary>
         /// <param name="position">Unique identifier</param>
@@ -53,7 +53,7 @@ namespace Sphericon.Generated.Contacts
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public ContactsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/contacts{?page,pageSize}", pathParameters)
+        public ContactsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/contacts{?cursor,limit}", pathParameters)
         {
         }
         /// <summary>
@@ -61,23 +61,23 @@ namespace Sphericon.Generated.Contacts
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public ContactsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/contacts{?page,pageSize}", rawUrl)
+        public ContactsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/contacts{?cursor,limit}", rawUrl)
         {
         }
         /// <summary>
-        /// List resources with pagination
+        /// List resources, newest first, a page at a time (ADR 0222)
         /// </summary>
-        /// <returns>A <see cref="global::Sphericon.Generated.Contacts.ContactsGetResponse"/></returns>
+        /// <returns>A <see cref="global::Sphericon.Generated.Models.ContactList"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Sphericon.Generated.Contacts.ContactsGetResponse?> GetAsContactsGetResponseAsync(Action<RequestConfiguration<global::Sphericon.Generated.Contacts.ContactsRequestBuilder.ContactsRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.ContactList?> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.Contacts.ContactsRequestBuilder.ContactsRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Sphericon.Generated.Contacts.ContactsGetResponse> GetAsContactsGetResponseAsync(Action<RequestConfiguration<global::Sphericon.Generated.Contacts.ContactsRequestBuilder.ContactsRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.ContactList> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.Contacts.ContactsRequestBuilder.ContactsRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
@@ -85,31 +85,7 @@ namespace Sphericon.Generated.Contacts
             {
                 { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
             };
-            return await RequestAdapter.SendAsync<global::Sphericon.Generated.Contacts.ContactsGetResponse>(requestInfo, global::Sphericon.Generated.Contacts.ContactsGetResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
-        }
-        /// <summary>
-        /// List resources with pagination
-        /// </summary>
-        /// <returns>A <see cref="global::Sphericon.Generated.Contacts.ContactsResponse"/></returns>
-        /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
-        /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
-        /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
-        [Obsolete("This method is obsolete. Use GetAsContactsGetResponseAsync instead.")]
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public async Task<global::Sphericon.Generated.Contacts.ContactsResponse?> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.Contacts.ContactsRequestBuilder.ContactsRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
-        {
-#nullable restore
-#else
-        public async Task<global::Sphericon.Generated.Contacts.ContactsResponse> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.Contacts.ContactsRequestBuilder.ContactsRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
-        {
-#endif
-            var requestInfo = ToGetRequestInformation(requestConfiguration);
-            var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
-            {
-                { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
-            };
-            return await RequestAdapter.SendAsync<global::Sphericon.Generated.Contacts.ContactsResponse>(requestInfo, global::Sphericon.Generated.Contacts.ContactsResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.ContactList>(requestInfo, global::Sphericon.Generated.Models.ContactList.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Create a resource
@@ -137,7 +113,7 @@ namespace Sphericon.Generated.Contacts
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.ContactResource>(requestInfo, global::Sphericon.Generated.Models.ContactResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// List resources with pagination
+        /// List resources, newest first, a page at a time (ADR 0222)
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -187,17 +163,24 @@ namespace Sphericon.Generated.Contacts
             return new global::Sphericon.Generated.Contacts.ContactsRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// List resources with pagination
+        /// List resources, newest first, a page at a time (ADR 0222)
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class ContactsRequestBuilderGetQueryParameters 
         {
-            /// <summary>Page number (1-based)</summary>
-            [QueryParameter("page")]
-            public int? Page { get; set; }
-            /// <summary>Page size</summary>
-            [QueryParameter("pageSize")]
-            public int? PageSize { get; set; }
+            /// <summary>The `nextCursor` of the page before, opaque; absent for the first page</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            [QueryParameter("cursor")]
+            public string? Cursor { get; set; }
+#nullable restore
+#else
+            [QueryParameter("cursor")]
+            public string Cursor { get; set; }
+#endif
+            /// <summary>Most items on the page: 25 when absent, at most 100; a larger limit is refused</summary>
+            [QueryParameter("limit")]
+            public int? Limit { get; set; }
         }
         /// <summary>
         /// Configuration for the request such as headers, query parameters, and middleware options.

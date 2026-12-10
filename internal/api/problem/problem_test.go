@@ -35,47 +35,47 @@ type answer struct {
 var surfaces = map[string]func(context.Context, error) answer{
 	"site": func(ctx context.Context, err error) answer {
 		p := problem.Site(ctx, err)
-		return answer{p.StatusCode, string(p.Response.Code.Or("")), p.Response.Detail.Or("")}
+		return answer{p.StatusCode, string(p.Response.Code), p.Response.Detail.Or("")}
 	},
 	"external": func(ctx context.Context, err error) answer {
 		p := problem.External(ctx, err)
-		return answer{p.StatusCode, string(p.Response.Code.Or("")), p.Response.Detail.Or("")}
+		return answer{p.StatusCode, string(p.Response.Code), p.Response.Detail.Or("")}
 	},
 	"collect": func(ctx context.Context, err error) answer {
 		p := problem.Collect(ctx, err)
-		return answer{p.StatusCode, string(p.Response.Code.Or("")), p.Response.Detail.Or("")}
+		return answer{p.StatusCode, string(p.Response.Code), p.Response.Detail.Or("")}
 	},
 	"staff": func(ctx context.Context, err error) answer {
 		p := problem.Staff(ctx, err)
-		return answer{p.StatusCode, string(p.Response.Code.Or("")), p.Response.Detail.Or("")}
+		return answer{p.StatusCode, string(p.Response.Code), p.Response.Detail.Or("")}
 	},
 	"staffee": func(ctx context.Context, err error) answer {
 		p := problem.Staffee(ctx, err)
-		return answer{p.StatusCode, string(p.Response.Code.Or("")), p.Response.Detail.Or("")}
+		return answer{p.StatusCode, string(p.Response.Code), p.Response.Detail.Or("")}
 	},
 	"service": func(ctx context.Context, err error) answer {
 		p := problem.Service(ctx, err)
-		return answer{p.StatusCode, string(p.Response.Code.Or("")), p.Response.Detail.Or("")}
+		return answer{p.StatusCode, string(p.Response.Code), p.Response.Detail.Or("")}
 	},
 }
 
 // Every surface answers a refusal with its own copy of the one problem: the status, the detail and
-// the code, which stays unset where the refusal carries none. A refusal's detail is its message in the
+// the code, which is the status's generic one where the refusal carries none. A refusal's detail is its message in the
 // catalog.
 func TestEverySurfaceAnswersARefusalAlike(t *testing.T) {
 	for name, tc := range map[string]struct {
 		err  error
 		want answer
 	}{
-		"a refusal without a code":      {errMissing, answer{http.StatusNotFound, "", "contact not found"}},
+		"a refusal without a code":      {errMissing, answer{http.StatusNotFound, "not_found", "contact not found"}},
 		"a refusal with a code":         {errForbidden, answer{http.StatusForbidden, "permission_required", "contact not found"}},
 		"a coded refusal on a field":    {errForbidden.On("name"), answer{http.StatusForbidden, "permission_required", "contact not found"}},
 		"a coded refusal with args":     {errForbidden.Args(map[string]any{"Max": 1}), answer{http.StatusForbidden, "permission_required", "contact not found"}},
 		"a coded refusal with a detail": {errForbidden.With("why"), answer{http.StatusForbidden, "permission_required", "contact not found: why"}},
-		"an unlicensed refusal":         {errUnlicensed, answer{http.StatusPaymentRequired, "", "contact not found"}},
-		"a refusal with a wait":         {errWait, answer{http.StatusTooManyRequests, "", "rate limit exceeded, retry later"}},
-		"an answer of a handler":        {&problem.Error{Status: http.StatusGone, Detail: "expired"}, answer{http.StatusGone, "", "expired"}},
-		"a fault":                       {errors.New("boom"), answer{http.StatusInternalServerError, "", ""}},
+		"an unlicensed refusal":         {errUnlicensed, answer{http.StatusPaymentRequired, "license_required", "contact not found"}},
+		"a refusal with a wait":         {errWait, answer{http.StatusTooManyRequests, "rate_limited", "rate limit exceeded, retry later"}},
+		"an answer of a handler":        {&problem.Error{Status: http.StatusGone, Detail: "expired"}, answer{http.StatusGone, "gone", "expired"}},
+		"a fault":                       {errors.New("boom"), answer{http.StatusInternalServerError, "internal_error", ""}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			for surface, of := range surfaces {
@@ -88,7 +88,7 @@ func TestEverySurfaceAnswersARefusalAlike(t *testing.T) {
 // A refusal's code reaches the external surface as its own enum member.
 func TestARefusalCodeIsTheSurfacesOwnMember(t *testing.T) {
 	got := problem.External(t.Context(), errForbidden)
-	assert.Equal(t, externalapi.NewOptProblemCode(externalapi.ProblemCodePermissionRequired), got.Response.Code)
+	assert.Equal(t, externalapi.ProblemCodePermissionRequired, got.Response.Code)
 }
 
 // Every code a refusal may carry is a member of every surface's own enum, which the problem answers
@@ -99,5 +99,19 @@ func TestEveryRefusalCodeReachesEverySurface(t *testing.T) {
 		for surface, of := range surfaces {
 			assert.Equal(t, answer{http.StatusConflict, string(code), "contact not found"}, of(t.Context(), refused), surface)
 		}
+	}
+}
+
+// No answer leaves without a code (ADR 0222): every status a problem can have gets one, the
+// generic code of its status or of its class.
+func TestEveryStatusHasACode(t *testing.T) {
+	for _, status := range []int{
+		http.StatusBadRequest, http.StatusUnauthorized, http.StatusPaymentRequired, http.StatusForbidden,
+		http.StatusNotFound, http.StatusMethodNotAllowed, http.StatusConflict, http.StatusGone,
+		http.StatusRequestEntityTooLarge, http.StatusUnsupportedMediaType, http.StatusPreconditionRequired,
+		http.StatusTooManyRequests, http.StatusInternalServerError, http.StatusBadGateway, http.StatusServiceUnavailable,
+	} {
+		assert.Contains(t, validation.Codes, problem.StatusCode(status), "status %d", status)
+		assert.Equal(t, string(problem.StatusCode(status)), string(problem.Body(status, "x").Code), "status %d", status)
 	}
 }

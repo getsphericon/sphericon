@@ -34,7 +34,7 @@ class WebhookResource(AdditionalDataHolder, BackedModel, Parsable):
     failure: Optional[WebhookFailure] = None
     # Unique identifier
     id: Optional[str] = None
-    # The revision of the state this answer shows (ADR 0119): an update names it
+    # The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`
     revision: Optional[int] = None
     # Last update timestamp
     updated_at: Optional[datetime.datetime] = None

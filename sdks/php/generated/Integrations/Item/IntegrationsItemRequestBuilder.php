@@ -70,12 +70,12 @@ class IntegrationsItemRequestBuilder extends BaseRequestBuilder
     /**
      * Update an integration; a deleted one is read-only and answers 404
      * @param UpdateIntegrationInput $body Update an Integration. Omit `config` to keep stored credentials; blank secret fields inside it keep the stored secret.
-     * @param IntegrationsItemRequestBuilderPutRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @param IntegrationsItemRequestBuilderPatchRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<IntegrationResource|null>
      * @throws Exception
     */
-    public function put(UpdateIntegrationInput $body, ?IntegrationsItemRequestBuilderPutRequestConfiguration $requestConfiguration = null): Promise {
-        $requestInfo = $this->toPutRequestInformation($body, $requestConfiguration);
+    public function patch(UpdateIntegrationInput $body, ?IntegrationsItemRequestBuilderPatchRequestConfiguration $requestConfiguration = null): Promise {
+        $requestInfo = $this->toPatchRequestInformation($body, $requestConfiguration);
         $errorMappings = [
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
@@ -121,20 +121,20 @@ class IntegrationsItemRequestBuilder extends BaseRequestBuilder
     /**
      * Update an integration; a deleted one is read-only and answers 404
      * @param UpdateIntegrationInput $body Update an Integration. Omit `config` to keep stored credentials; blank secret fields inside it keep the stored secret.
-     * @param IntegrationsItemRequestBuilderPutRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @param IntegrationsItemRequestBuilderPatchRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */
-    public function toPutRequestInformation(UpdateIntegrationInput $body, ?IntegrationsItemRequestBuilderPutRequestConfiguration $requestConfiguration = null): RequestInformation {
+    public function toPatchRequestInformation(UpdateIntegrationInput $body, ?IntegrationsItemRequestBuilderPatchRequestConfiguration $requestConfiguration = null): RequestInformation {
         $requestInfo = new RequestInformation();
         $requestInfo->urlTemplate = $this->urlTemplate;
         $requestInfo->pathParameters = $this->pathParameters;
-        $requestInfo->httpMethod = HttpMethod::PUT;
+        $requestInfo->httpMethod = HttpMethod::PATCH;
         if ($requestConfiguration !== null) {
             $requestInfo->addHeaders($requestConfiguration->headers);
             $requestInfo->addRequestOptions(...$requestConfiguration->options);
         }
         $requestInfo->tryAddHeader('Accept', "application/json");
-        $requestInfo->setContentFromParsable($this->requestAdapter, "application/json", $body);
+        $requestInfo->setContentFromParsable($this->requestAdapter, "application/merge-patch+json", $body);
         return $requestInfo;
     }
 

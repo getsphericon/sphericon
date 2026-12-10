@@ -51,7 +51,7 @@ class SmsStepInput implements BackedModel, Parsable
         $o = $this;
         return  [
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
-            'integrationId' => fn(ParseNode $n) => $o->setIntegrationId($n->getStringValue()),
+            'integrationId' => fn(ParseNode $n) => $o->setIntegrationId($n->getObjectValue([EntityId::class, 'createFromDiscriminatorValue'])),
             'linkTracking' => fn(ParseNode $n) => $o->setLinkTracking($n->getBooleanValue()),
             'text' => fn(ParseNode $n) => $o->setText($n->getStringValue()),
             'type' => fn(ParseNode $n) => $o->setType($n->getEnumValue(SmsStepInput_type::class)),
@@ -72,11 +72,11 @@ class SmsStepInput implements BackedModel, Parsable
 
     /**
      * Gets the integrationId property value. The Integration the Step sends through, of the SMS Channel; null or omitted is the Channel's default
-     * @return string|null
+     * @return EntityId|null
     */
-    public function getIntegrationId(): ?string {
+    public function getIntegrationId(): ?EntityId {
         $val = $this->getBackingStore()->get('integrationId');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof EntityId) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'integrationId'");
@@ -124,7 +124,7 @@ class SmsStepInput implements BackedModel, Parsable
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeStringValue('id', $this->getId());
-        $writer->writeStringValue('integrationId', $this->getIntegrationId());
+        $writer->writeObjectValue('integrationId', $this->getIntegrationId());
         $writer->writeBooleanValue('linkTracking', $this->getLinkTracking());
         $writer->writeStringValue('text', $this->getText());
         $writer->writeEnumValue('type', $this->getType());
@@ -148,9 +148,9 @@ class SmsStepInput implements BackedModel, Parsable
 
     /**
      * Sets the integrationId property value. The Integration the Step sends through, of the SMS Channel; null or omitted is the Channel's default
-     * @param string|null $value Value to set for the integrationId property.
+     * @param EntityId|null $value Value to set for the integrationId property.
     */
-    public function setIntegrationId(?string $value): void {
+    public function setIntegrationId(?EntityId $value): void {
         $this->getBackingStore()->set('integrationId', $value);
     }
 

@@ -22,7 +22,7 @@ module Sphericon
           @backing_store.set("channel", value)
         end
 
-        # The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Omitted on update keeps the stored one.
+        # The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored. Omitted on update keeps the stored one.
         def doc
           @backing_store.get("doc")
         end
@@ -31,7 +31,7 @@ module Sphericon
           @backing_store.set("doc", value)
         end
 
-        # Sender email address: a new value must be on a verified Sending domain of the workspace, or the write is a 422. An unchanged one is not re-checked, so a draft whose domain lost verification stays editable. Null or omitted on create means the integration's default, null on update goes back to it.
+        # Sender email address: a new value must be on a verified Sending domain of the workspace, or the write is a 400. An unchanged one is not re-checked, so a draft whose domain lost verification stays editable. Null or omitted on create means the integration's default, null on update goes back to it.
         def from_email
           @backing_store.get("fromEmail")
         end
@@ -97,8 +97,8 @@ module Sphericon
           {
             "channel" => ->(n) { @backing_store.set("channel", n.get_enum_value(Sphericon::Generated::Models::EmailBroadcastContentInputChannel)) },
             "doc" => ->(n) { @backing_store.set("doc", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::EmailBlock.create_from_discriminator_value(pn) })) },
-            "fromEmail" => ->(n) { @backing_store.set("fromEmail", n.get_string_value) },
-            "fromName" => ->(n) { @backing_store.set("fromName", n.get_string_value) },
+            "fromEmail" => ->(n) { @backing_store.set("fromEmail", n.get_object_value(->(pn) { Sphericon::Generated::Models::EmailAddress.create_from_discriminator_value(pn) })) },
+            "fromName" => ->(n) { @backing_store.set("fromName", n.get_object_value(->(pn) { Sphericon::Generated::Models::EmailBroadcastContentInputFromName.create_from_discriminator_value(pn) })) },
             "previewText" => ->(n) { @backing_store.set("previewText", n.get_string_value) },
             "style" => ->(n) { @backing_store.set("style", n.get_object_value(->(pn) { Sphericon::Generated::Models::MessageStyleInput.create_from_discriminator_value(pn) })) },
             "subject" => ->(n) { @backing_store.set("subject", n.get_string_value) }
@@ -113,8 +113,8 @@ module Sphericon
 
           writer.write_enum_value("channel", @backing_store.get("channel"))
           writer.write_collection_of_object_values("doc", @backing_store.get("doc"))
-          writer.write_string_value("fromEmail", @backing_store.get("fromEmail"))
-          writer.write_string_value("fromName", @backing_store.get("fromName"))
+          writer.write_object_value("fromEmail", @backing_store.get("fromEmail"))
+          writer.write_object_value("fromName", @backing_store.get("fromName"))
           writer.write_string_value("previewText", @backing_store.get("previewText"))
           writer.write_object_value("style", @backing_store.get("style"))
           writer.write_string_value("subject", @backing_store.get("subject"))

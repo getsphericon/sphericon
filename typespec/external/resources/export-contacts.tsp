@@ -9,7 +9,7 @@ model ExportContactRow {
   id: EntityId;
 
   /** The customer's own user id; absent when the Contact has none */
-  subject_id: string | null;
+  subjectId: string | null;
 
   /** Email address; absent for an anonymous Contact */
   email: string | null;
@@ -18,13 +18,13 @@ model ExportContactRow {
   phone: string | null;
 
   /** First name */
-  first_name: string | null;
+  firstName: string | null;
 
   /** Last name */
-  last_name: string | null;
+  lastName: string | null;
 
   /** IANA time zone identifier */
-  time_zone: string | null;
+  timeZone: string | null;
 
   /** ISO 3166-1 alpha-2 country code */
   country: string | null;
@@ -42,16 +42,16 @@ model ExportContactRow {
   avatar: string | null;
 
   /** Custom field values keyed by the field's machine key, as one JSON column */
-  custom_fields: JsonObject;
+  customFields: JsonObject;
 
   /** Names of the Tags the Contact has, ordered by name */
   tags: string[];
 
   /** Creation timestamp */
-  created_at: Timestamp;
+  createdAt: Timestamp;
 
   /** Last change timestamp, a Tag change included: the cursor column and the version of the row */
-  updated_at: Timestamp;
+  updatedAt: Timestamp;
 }
 
 namespace Export {

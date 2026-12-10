@@ -179,12 +179,12 @@ func TestSiteMembershipsAdminCannotTouchOwner(t *testing.T) {
 		&siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleMember},
 		siteapi.SiteMembershipsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.AcmeOwnerMembershipID)})
 	demote := testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	assert.Equal(t, siteapi.ProblemCodePermissionRequired, demote.Code.Value)
+	assert.Equal(t, siteapi.ProblemCodePermissionRequired, demote.Code)
 
 	// ...nor remove them.
 	err = admin.SiteMembershipsDelete(ctx, siteapi.SiteMembershipsDeleteParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.AcmeOwnerMembershipID)})
 	del := testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	assert.Equal(t, siteapi.ProblemCodePermissionRequired, del.Code.Value)
+	assert.Equal(t, siteapi.ProblemCodePermissionRequired, del.Code)
 }
 
 func idStr(id int64) siteapi.EntityId {

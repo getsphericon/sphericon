@@ -3,7 +3,7 @@
 module Sphericon
   module Generated
     module Models
-      # A text attribute of a Contact
+      # The attribute tested
       ContactAttribute = {
         Email: "email",
         Phone: "phone",

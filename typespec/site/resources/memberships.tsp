@@ -91,7 +91,7 @@ namespace SiteMemberships {
   /** Reset the member's Second factor (owner/admin only; owner-only for an owner), which needs the same right in
    * every other Workspace of the member: clears an active or pending factor, its Recovery codes and Passkeys, ends
    * every session of theirs, records the reset in each of their Workspaces and mails them. The acting session is
-   * untouched. 409 when the member has neither an active or pending Second factor nor a Passkey; 422 when the
+   * untouched. 409 when the member has neither an active or pending Second factor nor a Passkey; 400 when the
    * member is the caller (who disables their own with a password and a code), or belongs to another Workspace where
    * the caller may not reset it (the refusal names no Workspace). */
   @action("reset-second-factor")

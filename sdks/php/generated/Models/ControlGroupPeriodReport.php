@@ -73,11 +73,11 @@ class ControlGroupPeriodReport implements AdditionalDataHolder, BackedModel, Par
 
     /**
      * Gets the endedAt property value. When it ended; null for the period that runs now
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getEndedAt(): ?string {
+    public function getEndedAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('endedAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'endedAt'");
@@ -91,10 +91,10 @@ class ControlGroupPeriodReport implements AdditionalDataHolder, BackedModel, Par
         $o = $this;
         return  [
             'controlGroupContacts' => fn(ParseNode $n) => $o->setControlGroupContacts($n->getIntegerValue()),
-            'endedAt' => fn(ParseNode $n) => $o->setEndedAt($n->getStringValue()),
+            'endedAt' => fn(ParseNode $n) => $o->setEndedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'orderingShare' => fn(ParseNode $n) => $o->setOrderingShare($n->getObjectValue([ControlGroupComparison::class, 'createFromDiscriminatorValue'])),
             'ordersPerContact' => fn(ParseNode $n) => $o->setOrdersPerContact($n->getObjectValue([ControlGroupComparison::class, 'createFromDiscriminatorValue'])),
-            'reportingCurrency' => fn(ParseNode $n) => $o->setReportingCurrency($n->getStringValue()),
+            'reportingCurrency' => fn(ParseNode $n) => $o->setReportingCurrency($n->getObjectValue([CurrencyCode::class, 'createFromDiscriminatorValue'])),
             'restContacts' => fn(ParseNode $n) => $o->setRestContacts($n->getIntegerValue()),
             'revenuePerContact' => fn(ParseNode $n) => $o->setRevenuePerContact($n->getObjectValue([ControlGroupComparison::class, 'createFromDiscriminatorValue'])),
             'share' => fn(ParseNode $n) => $o->setShare($n->getIntegerValue()),
@@ -128,11 +128,11 @@ class ControlGroupPeriodReport implements AdditionalDataHolder, BackedModel, Par
 
     /**
      * Gets the reportingCurrency property value. The Reporting currency the revenue is in; null until the first Order or an owner or adminsets it, and every revenue figure is zero until then
-     * @return string|null
+     * @return CurrencyCode|null
     */
-    public function getReportingCurrency(): ?string {
+    public function getReportingCurrency(): ?CurrencyCode {
         $val = $this->getBackingStore()->get('reportingCurrency');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof CurrencyCode) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'reportingCurrency'");
@@ -192,10 +192,10 @@ class ControlGroupPeriodReport implements AdditionalDataHolder, BackedModel, Par
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeIntegerValue('controlGroupContacts', $this->getControlGroupContacts());
-        $writer->writeStringValue('endedAt', $this->getEndedAt());
+        $writer->writeObjectValue('endedAt', $this->getEndedAt());
         $writer->writeObjectValue('orderingShare', $this->getOrderingShare());
         $writer->writeObjectValue('ordersPerContact', $this->getOrdersPerContact());
-        $writer->writeStringValue('reportingCurrency', $this->getReportingCurrency());
+        $writer->writeObjectValue('reportingCurrency', $this->getReportingCurrency());
         $writer->writeIntegerValue('restContacts', $this->getRestContacts());
         $writer->writeObjectValue('revenuePerContact', $this->getRevenuePerContact());
         $writer->writeIntegerValue('share', $this->getShare());
@@ -229,9 +229,9 @@ class ControlGroupPeriodReport implements AdditionalDataHolder, BackedModel, Par
 
     /**
      * Sets the endedAt property value. When it ended; null for the period that runs now
-     * @param string|null $value Value to set for the endedAt property.
+     * @param Timestamp|null $value Value to set for the endedAt property.
     */
-    public function setEndedAt(?string $value): void {
+    public function setEndedAt(?Timestamp $value): void {
         $this->getBackingStore()->set('endedAt', $value);
     }
 
@@ -253,9 +253,9 @@ class ControlGroupPeriodReport implements AdditionalDataHolder, BackedModel, Par
 
     /**
      * Sets the reportingCurrency property value. The Reporting currency the revenue is in; null until the first Order or an owner or adminsets it, and every revenue figure is zero until then
-     * @param string|null $value Value to set for the reportingCurrency property.
+     * @param CurrencyCode|null $value Value to set for the reportingCurrency property.
     */
-    public function setReportingCurrency(?string $value): void {
+    public function setReportingCurrency(?CurrencyCode $value): void {
         $this->getBackingStore()->set('reportingCurrency', $value);
     }
 

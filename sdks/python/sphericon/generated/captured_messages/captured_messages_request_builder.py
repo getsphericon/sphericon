@@ -14,9 +14,8 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 from warnings import warn
 
 if TYPE_CHECKING:
+    from ..models.captured_message_list import CapturedMessageList
     from ..models.problem_details import ProblemDetails
-    from .all.all_request_builder import AllRequestBuilder
-    from .captured_messages_get_response import CapturedMessagesGetResponse
     from .item.captured_messages_item_request_builder import CapturedMessagesItemRequestBuilder
 
 class CapturedMessagesRequestBuilder(BaseRequestBuilder):
@@ -30,7 +29,7 @@ class CapturedMessagesRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/captured-messages{?page,pageSize}", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/captured-messages{?cursor,limit}", path_parameters)
     
     def by_id(self,id: str) -> CapturedMessagesItemRequestBuilder:
         """
@@ -46,11 +45,29 @@ class CapturedMessagesRequestBuilder(BaseRequestBuilder):
         url_tpl_params["id"] = id
         return CapturedMessagesItemRequestBuilder(self.request_adapter, url_tpl_params)
     
-    async def get(self,request_configuration: Optional[RequestConfiguration[CapturedMessagesRequestBuilderGetQueryParameters]] = None) -> Optional[CapturedMessagesGetResponse]:
+    async def delete(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> None:
+        """
+        Delete every Captured message of the Workspace. Needs a person: hidden from MCP.
+        param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
+        Returns: None
+        """
+        request_info = self.to_delete_request_information(
+            request_configuration
+        )
+        from ..models.problem_details import ProblemDetails
+
+        error_mapping: dict[str, type[ParsableFactory]] = {
+            "XXX": ProblemDetails,
+        }
+        if not self.request_adapter:
+            raise Exception("Http core is null") 
+        return await self.request_adapter.send_no_response_content_async(request_info, error_mapping)
+    
+    async def get(self,request_configuration: Optional[RequestConfiguration[CapturedMessagesRequestBuilderGetQueryParameters]] = None) -> Optional[CapturedMessageList]:
         """
         List the Captured messages, newest first, without their content (read one for it)
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: Optional[CapturedMessagesGetResponse]
+        Returns: Optional[CapturedMessageList]
         """
         request_info = self.to_get_request_information(
             request_configuration
@@ -62,9 +79,20 @@ class CapturedMessagesRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        from .captured_messages_get_response import CapturedMessagesGetResponse
+        from ..models.captured_message_list import CapturedMessageList
 
-        return await self.request_adapter.send_async(request_info, CapturedMessagesGetResponse, error_mapping)
+        return await self.request_adapter.send_async(request_info, CapturedMessageList, error_mapping)
+    
+    def to_delete_request_information(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
+        """
+        Delete every Captured message of the Workspace. Needs a person: hidden from MCP.
+        param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
+        Returns: RequestInformation
+        """
+        request_info = RequestInformation(Method.DELETE, self.url_template, self.path_parameters)
+        request_info.configure(request_configuration)
+        request_info.headers.try_add("Accept", "application/problem+json")
+        return request_info
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[CapturedMessagesRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
@@ -87,39 +115,23 @@ class CapturedMessagesRequestBuilder(BaseRequestBuilder):
             raise TypeError("raw_url cannot be null.")
         return CapturedMessagesRequestBuilder(self.request_adapter, raw_url)
     
-    @property
-    def all(self) -> AllRequestBuilder:
+    @dataclass
+    class CapturedMessagesRequestBuilderDeleteRequestConfiguration(RequestConfiguration[QueryParameters]):
         """
-        The all property
+        Configuration for the request such as headers, query parameters, and middleware options.
         """
-        from .all.all_request_builder import AllRequestBuilder
-
-        return AllRequestBuilder(self.request_adapter, self.path_parameters)
+        warn("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.", DeprecationWarning)
     
     @dataclass
     class CapturedMessagesRequestBuilderGetQueryParameters():
         """
         List the Captured messages, newest first, without their content (read one for it)
         """
-        def get_query_parameter(self,original_name: str) -> str:
-            """
-            Maps the query parameters names to their encoded names for the URI template parsing.
-            param original_name: The original query parameter name in the class.
-            Returns: str
-            """
-            if original_name is None:
-                raise TypeError("original_name cannot be null.")
-            if original_name == "page_size":
-                return "pageSize"
-            if original_name == "page":
-                return "page"
-            return original_name
-        
-        # Page number (1-based)
-        page: Optional[int] = None
+        # The `nextCursor` of the page before, opaque; absent for the first page
+        cursor: Optional[str] = None
 
-        # Page size
-        page_size: Optional[int] = None
+        # Most items on the page: 25 when absent, at most 100; a larger limit is refused
+        limit: Optional[int] = None
 
     
     @dataclass

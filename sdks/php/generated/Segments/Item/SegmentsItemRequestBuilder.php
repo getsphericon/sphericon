@@ -48,7 +48,7 @@ class SegmentsItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Get a resource by ID
+     * Get a resource by ID. The answer's `ETag` is its Revision
      * @param SegmentsItemRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<SegmentResource|null>
      * @throws Exception
@@ -62,14 +62,14 @@ class SegmentsItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Update a resource
+     * Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its valueand `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
      * @param UpdateSegmentInput $body Request body for updating a segment
-     * @param SegmentsItemRequestBuilderPutRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @param SegmentsItemRequestBuilderPatchRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<SegmentResource|null>
      * @throws Exception
     */
-    public function put(UpdateSegmentInput $body, ?SegmentsItemRequestBuilderPutRequestConfiguration $requestConfiguration = null): Promise {
-        $requestInfo = $this->toPutRequestInformation($body, $requestConfiguration);
+    public function patch(UpdateSegmentInput $body, ?SegmentsItemRequestBuilderPatchRequestConfiguration $requestConfiguration = null): Promise {
+        $requestInfo = $this->toPatchRequestInformation($body, $requestConfiguration);
         $errorMappings = [
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
@@ -77,7 +77,7 @@ class SegmentsItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Get a resource by ID
+     * Get a resource by ID. The answer's `ETag` is its Revision
      * @param SegmentsItemRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */
@@ -95,22 +95,22 @@ class SegmentsItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Update a resource
+     * Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its valueand `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
      * @param UpdateSegmentInput $body Request body for updating a segment
-     * @param SegmentsItemRequestBuilderPutRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @param SegmentsItemRequestBuilderPatchRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */
-    public function toPutRequestInformation(UpdateSegmentInput $body, ?SegmentsItemRequestBuilderPutRequestConfiguration $requestConfiguration = null): RequestInformation {
+    public function toPatchRequestInformation(UpdateSegmentInput $body, ?SegmentsItemRequestBuilderPatchRequestConfiguration $requestConfiguration = null): RequestInformation {
         $requestInfo = new RequestInformation();
         $requestInfo->urlTemplate = $this->urlTemplate;
         $requestInfo->pathParameters = $this->pathParameters;
-        $requestInfo->httpMethod = HttpMethod::PUT;
+        $requestInfo->httpMethod = HttpMethod::PATCH;
         if ($requestConfiguration !== null) {
             $requestInfo->addHeaders($requestConfiguration->headers);
             $requestInfo->addRequestOptions(...$requestConfiguration->options);
         }
         $requestInfo->tryAddHeader('Accept', "application/json");
-        $requestInfo->setContentFromParsable($this->requestAdapter, "application/json", $body);
+        $requestInfo->setContentFromParsable($this->requestAdapter, "application/merge-patch+json", $body);
         return $requestInfo;
     }
 

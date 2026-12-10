@@ -1,8 +1,10 @@
 package com.sphericon.generated.models;
 
 import com.microsoft.kiota.serialization.AdditionalDataHolder;
+import com.microsoft.kiota.serialization.ComposedTypeWrapper;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParseNode;
+import com.microsoft.kiota.serialization.ParseNodeHelper;
 import com.microsoft.kiota.serialization.SerializationWriter;
 import com.microsoft.kiota.store.BackedModel;
 import com.microsoft.kiota.store.BackingStore;
@@ -85,10 +87,10 @@ public class ContactExportEvent implements AdditionalDataHolder, BackedModel, Pa
     }
     /**
      * Gets the email property value. Email address associated with the event
-     * @return a {@link String}
+     * @return a {@link ContactExportEventEmail}
      */
     @jakarta.annotation.Nullable
-    public String getEmail() {
+    public ContactExportEventEmail getEmail() {
         return this.backingStore.get("email");
     }
     /**
@@ -101,14 +103,14 @@ public class ContactExportEvent implements AdditionalDataHolder, BackedModel, Pa
         deserializerMap.put("action", (n) -> { this.setAction(n.getStringValue()); });
         deserializerMap.put("backfill", (n) -> { this.setBackfill(n.getBooleanValue()); });
         deserializerMap.put("createdAt", (n) -> { this.setCreatedAt(n.getOffsetDateTimeValue()); });
-        deserializerMap.put("email", (n) -> { this.setEmail(n.getStringValue()); });
+        deserializerMap.put("email", (n) -> { this.setEmail(n.getObjectValue(ContactExportEventEmail::createFromDiscriminatorValue)); });
         deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
         deserializerMap.put("occurredAt", (n) -> { this.setOccurredAt(n.getOffsetDateTimeValue()); });
-        deserializerMap.put("phone", (n) -> { this.setPhone(n.getStringValue()); });
-        deserializerMap.put("properties", (n) -> { this.setProperties(n.getObjectValue(ContactExportEventProperties::createFromDiscriminatorValue)); });
-        deserializerMap.put("sourceId", (n) -> { this.setSourceId(n.getStringValue()); });
+        deserializerMap.put("phone", (n) -> { this.setPhone(n.getObjectValue(ContactExportEventPhone::createFromDiscriminatorValue)); });
+        deserializerMap.put("properties", (n) -> { this.setProperties(n.getObjectValue(JsonObject::createFromDiscriminatorValue)); });
+        deserializerMap.put("sourceId", (n) -> { this.setSourceId(n.getObjectValue(ContactExportEventSourceId::createFromDiscriminatorValue)); });
         deserializerMap.put("subjectId", (n) -> { this.setSubjectId(n.getStringValue()); });
-        deserializerMap.put("visitorId", (n) -> { this.setVisitorId(n.getStringValue()); });
+        deserializerMap.put("visitorId", (n) -> { this.setVisitorId(n.getObjectValue(ContactExportEventVisitorId::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
@@ -129,26 +131,26 @@ public class ContactExportEvent implements AdditionalDataHolder, BackedModel, Pa
     }
     /**
      * Gets the phone property value. Phone number associated with the event
-     * @return a {@link String}
+     * @return a {@link ContactExportEventPhone}
      */
     @jakarta.annotation.Nullable
-    public String getPhone() {
+    public ContactExportEventPhone getPhone() {
         return this.backingStore.get("phone");
     }
     /**
      * Gets the properties property value. Event properties
-     * @return a {@link ContactExportEventProperties}
+     * @return a {@link JsonObject}
      */
     @jakarta.annotation.Nullable
-    public ContactExportEventProperties getProperties() {
+    public JsonObject getProperties() {
         return this.backingStore.get("properties");
     }
     /**
      * Gets the sourceId property value. Source identifier
-     * @return a {@link String}
+     * @return a {@link ContactExportEventSourceId}
      */
     @jakarta.annotation.Nullable
-    public String getSourceId() {
+    public ContactExportEventSourceId getSourceId() {
         return this.backingStore.get("sourceId");
     }
     /**
@@ -161,10 +163,10 @@ public class ContactExportEvent implements AdditionalDataHolder, BackedModel, Pa
     }
     /**
      * Gets the visitorId property value. Visitor id the event was tracked under
-     * @return a {@link String}
+     * @return a {@link ContactExportEventVisitorId}
      */
     @jakarta.annotation.Nullable
-    public String getVisitorId() {
+    public ContactExportEventVisitorId getVisitorId() {
         return this.backingStore.get("visitorId");
     }
     /**
@@ -176,14 +178,14 @@ public class ContactExportEvent implements AdditionalDataHolder, BackedModel, Pa
         writer.writeStringValue("action", this.getAction());
         writer.writeBooleanValue("backfill", this.getBackfill());
         writer.writeOffsetDateTimeValue("createdAt", this.getCreatedAt());
-        writer.writeStringValue("email", this.getEmail());
+        writer.writeObjectValue("email", this.getEmail());
         writer.writeStringValue("id", this.getId());
         writer.writeOffsetDateTimeValue("occurredAt", this.getOccurredAt());
-        writer.writeStringValue("phone", this.getPhone());
+        writer.writeObjectValue("phone", this.getPhone());
         writer.writeObjectValue("properties", this.getProperties());
-        writer.writeStringValue("sourceId", this.getSourceId());
+        writer.writeObjectValue("sourceId", this.getSourceId());
         writer.writeStringValue("subjectId", this.getSubjectId());
-        writer.writeStringValue("visitorId", this.getVisitorId());
+        writer.writeObjectValue("visitorId", this.getVisitorId());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -226,7 +228,7 @@ public class ContactExportEvent implements AdditionalDataHolder, BackedModel, Pa
      * Sets the email property value. Email address associated with the event
      * @param value Value to set for the email property.
      */
-    public void setEmail(@jakarta.annotation.Nullable final String value) {
+    public void setEmail(@jakarta.annotation.Nullable final ContactExportEventEmail value) {
         this.backingStore.set("email", value);
     }
     /**
@@ -247,21 +249,21 @@ public class ContactExportEvent implements AdditionalDataHolder, BackedModel, Pa
      * Sets the phone property value. Phone number associated with the event
      * @param value Value to set for the phone property.
      */
-    public void setPhone(@jakarta.annotation.Nullable final String value) {
+    public void setPhone(@jakarta.annotation.Nullable final ContactExportEventPhone value) {
         this.backingStore.set("phone", value);
     }
     /**
      * Sets the properties property value. Event properties
      * @param value Value to set for the properties property.
      */
-    public void setProperties(@jakarta.annotation.Nullable final ContactExportEventProperties value) {
+    public void setProperties(@jakarta.annotation.Nullable final JsonObject value) {
         this.backingStore.set("properties", value);
     }
     /**
      * Sets the sourceId property value. Source identifier
      * @param value Value to set for the sourceId property.
      */
-    public void setSourceId(@jakarta.annotation.Nullable final String value) {
+    public void setSourceId(@jakarta.annotation.Nullable final ContactExportEventSourceId value) {
         this.backingStore.set("sourceId", value);
     }
     /**
@@ -275,7 +277,415 @@ public class ContactExportEvent implements AdditionalDataHolder, BackedModel, Pa
      * Sets the visitorId property value. Visitor id the event was tracked under
      * @param value Value to set for the visitorId property.
      */
-    public void setVisitorId(@jakarta.annotation.Nullable final String value) {
+    public void setVisitorId(@jakarta.annotation.Nullable final ContactExportEventVisitorId value) {
         this.backingStore.set("visitorId", value);
+    }
+    /**
+     * Composed type wrapper for classes {@link ContactExportEventEmailMember1}, {@link String}
+     */
+    @jakarta.annotation.Generated("com.microsoft.kiota")
+    public static class ContactExportEventEmail implements BackedModel, ComposedTypeWrapper, Parsable {
+        /**
+         * Stores model information.
+         */
+        @jakarta.annotation.Nonnull
+        protected BackingStore backingStore;
+        /**
+         * Instantiates a new {@link ContactExportEventEmail} and sets the default values.
+         */
+        public ContactExportEventEmail() {
+            this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
+        }
+        /**
+         * Creates a new instance of the appropriate class based on discriminator value
+         * @param parseNode The parse node to use to read the discriminator value and create the object
+         * @return a {@link ContactExportEventEmail}
+         */
+        @jakarta.annotation.Nonnull
+        public static ContactExportEventEmail createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
+            Objects.requireNonNull(parseNode);
+            final ContactExportEventEmail result = new ContactExportEventEmail();
+            if (parseNode.getStringValue() != null) {
+                result.setString(parseNode.getStringValue());
+            } else {
+                result.setContactExportEventEmailMember1(new ContactExportEventEmailMember1());
+            }
+            return result;
+        }
+        /**
+         * Gets the backingStore property value. Stores model information.
+         * @return a {@link BackingStore}
+         */
+        @jakarta.annotation.Nonnull
+        public BackingStore getBackingStore() {
+            return this.backingStore;
+        }
+        /**
+         * Gets the ContactExportEvent_emailMember1 property value. Composed type representation for type {@link ContactExportEventEmailMember1}
+         * @return a {@link ContactExportEventEmailMember1}
+         */
+        @jakarta.annotation.Nullable
+        public ContactExportEventEmailMember1 getContactExportEventEmailMember1() {
+            return this.backingStore.get("contactExportEventEmailMember1");
+        }
+        /**
+         * The deserialization information for the current model
+         * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
+         */
+        @jakarta.annotation.Nonnull
+        public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
+            if (this.getContactExportEventEmailMember1() != null) {
+                return ParseNodeHelper.mergeDeserializersForIntersectionWrapper(this.getContactExportEventEmailMember1());
+            }
+            return new HashMap<String, java.util.function.Consumer<ParseNode>>();
+        }
+        /**
+         * Gets the string property value. Composed type representation for type {@link String}
+         * @return a {@link String}
+         */
+        @jakarta.annotation.Nullable
+        public String getString() {
+            return this.backingStore.get("string");
+        }
+        /**
+         * Serializes information the current object
+         * @param writer Serialization writer to use to serialize this model
+         */
+        public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
+            Objects.requireNonNull(writer);
+            if (this.getString() != null) {
+                writer.writeStringValue(null, this.getString());
+            } else {
+                writer.writeObjectValue(null, this.getContactExportEventEmailMember1());
+            }
+        }
+        /**
+         * Sets the backingStore property value. Stores model information.
+         * @param value Value to set for the backingStore property.
+         */
+        public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
+            Objects.requireNonNull(value);
+            this.backingStore = value;
+        }
+        /**
+         * Sets the ContactExportEvent_emailMember1 property value. Composed type representation for type {@link ContactExportEventEmailMember1}
+         * @param value Value to set for the ContactExportEvent_emailMember1 property.
+         */
+        public void setContactExportEventEmailMember1(@jakarta.annotation.Nullable final ContactExportEventEmailMember1 value) {
+            this.backingStore.set("contactExportEventEmailMember1", value);
+        }
+        /**
+         * Sets the string property value. Composed type representation for type {@link String}
+         * @param value Value to set for the string property.
+         */
+        public void setString(@jakarta.annotation.Nullable final String value) {
+            this.backingStore.set("string", value);
+        }
+    }
+    /**
+     * Composed type wrapper for classes {@link ContactExportEventPhoneMember1}, {@link String}
+     */
+    @jakarta.annotation.Generated("com.microsoft.kiota")
+    public static class ContactExportEventPhone implements BackedModel, ComposedTypeWrapper, Parsable {
+        /**
+         * Stores model information.
+         */
+        @jakarta.annotation.Nonnull
+        protected BackingStore backingStore;
+        /**
+         * Instantiates a new {@link ContactExportEventPhone} and sets the default values.
+         */
+        public ContactExportEventPhone() {
+            this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
+        }
+        /**
+         * Creates a new instance of the appropriate class based on discriminator value
+         * @param parseNode The parse node to use to read the discriminator value and create the object
+         * @return a {@link ContactExportEventPhone}
+         */
+        @jakarta.annotation.Nonnull
+        public static ContactExportEventPhone createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
+            Objects.requireNonNull(parseNode);
+            final ContactExportEventPhone result = new ContactExportEventPhone();
+            if (parseNode.getStringValue() != null) {
+                result.setString(parseNode.getStringValue());
+            } else {
+                result.setContactExportEventPhoneMember1(new ContactExportEventPhoneMember1());
+            }
+            return result;
+        }
+        /**
+         * Gets the backingStore property value. Stores model information.
+         * @return a {@link BackingStore}
+         */
+        @jakarta.annotation.Nonnull
+        public BackingStore getBackingStore() {
+            return this.backingStore;
+        }
+        /**
+         * Gets the ContactExportEvent_phoneMember1 property value. Composed type representation for type {@link ContactExportEventPhoneMember1}
+         * @return a {@link ContactExportEventPhoneMember1}
+         */
+        @jakarta.annotation.Nullable
+        public ContactExportEventPhoneMember1 getContactExportEventPhoneMember1() {
+            return this.backingStore.get("contactExportEventPhoneMember1");
+        }
+        /**
+         * The deserialization information for the current model
+         * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
+         */
+        @jakarta.annotation.Nonnull
+        public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
+            if (this.getContactExportEventPhoneMember1() != null) {
+                return ParseNodeHelper.mergeDeserializersForIntersectionWrapper(this.getContactExportEventPhoneMember1());
+            }
+            return new HashMap<String, java.util.function.Consumer<ParseNode>>();
+        }
+        /**
+         * Gets the string property value. Composed type representation for type {@link String}
+         * @return a {@link String}
+         */
+        @jakarta.annotation.Nullable
+        public String getString() {
+            return this.backingStore.get("string");
+        }
+        /**
+         * Serializes information the current object
+         * @param writer Serialization writer to use to serialize this model
+         */
+        public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
+            Objects.requireNonNull(writer);
+            if (this.getString() != null) {
+                writer.writeStringValue(null, this.getString());
+            } else {
+                writer.writeObjectValue(null, this.getContactExportEventPhoneMember1());
+            }
+        }
+        /**
+         * Sets the backingStore property value. Stores model information.
+         * @param value Value to set for the backingStore property.
+         */
+        public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
+            Objects.requireNonNull(value);
+            this.backingStore = value;
+        }
+        /**
+         * Sets the ContactExportEvent_phoneMember1 property value. Composed type representation for type {@link ContactExportEventPhoneMember1}
+         * @param value Value to set for the ContactExportEvent_phoneMember1 property.
+         */
+        public void setContactExportEventPhoneMember1(@jakarta.annotation.Nullable final ContactExportEventPhoneMember1 value) {
+            this.backingStore.set("contactExportEventPhoneMember1", value);
+        }
+        /**
+         * Sets the string property value. Composed type representation for type {@link String}
+         * @param value Value to set for the string property.
+         */
+        public void setString(@jakarta.annotation.Nullable final String value) {
+            this.backingStore.set("string", value);
+        }
+    }
+    /**
+     * Composed type wrapper for classes {@link ContactExportEventSourceIdMember1}, {@link String}
+     */
+    @jakarta.annotation.Generated("com.microsoft.kiota")
+    public static class ContactExportEventSourceId implements BackedModel, ComposedTypeWrapper, Parsable {
+        /**
+         * Stores model information.
+         */
+        @jakarta.annotation.Nonnull
+        protected BackingStore backingStore;
+        /**
+         * Instantiates a new {@link ContactExportEventSourceId} and sets the default values.
+         */
+        public ContactExportEventSourceId() {
+            this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
+        }
+        /**
+         * Creates a new instance of the appropriate class based on discriminator value
+         * @param parseNode The parse node to use to read the discriminator value and create the object
+         * @return a {@link ContactExportEventSourceId}
+         */
+        @jakarta.annotation.Nonnull
+        public static ContactExportEventSourceId createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
+            Objects.requireNonNull(parseNode);
+            final ContactExportEventSourceId result = new ContactExportEventSourceId();
+            if (parseNode.getStringValue() != null) {
+                result.setString(parseNode.getStringValue());
+            } else {
+                result.setContactExportEventSourceIdMember1(new ContactExportEventSourceIdMember1());
+            }
+            return result;
+        }
+        /**
+         * Gets the backingStore property value. Stores model information.
+         * @return a {@link BackingStore}
+         */
+        @jakarta.annotation.Nonnull
+        public BackingStore getBackingStore() {
+            return this.backingStore;
+        }
+        /**
+         * Gets the ContactExportEvent_sourceIdMember1 property value. Composed type representation for type {@link ContactExportEventSourceIdMember1}
+         * @return a {@link ContactExportEventSourceIdMember1}
+         */
+        @jakarta.annotation.Nullable
+        public ContactExportEventSourceIdMember1 getContactExportEventSourceIdMember1() {
+            return this.backingStore.get("contactExportEventSourceIdMember1");
+        }
+        /**
+         * The deserialization information for the current model
+         * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
+         */
+        @jakarta.annotation.Nonnull
+        public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
+            if (this.getContactExportEventSourceIdMember1() != null) {
+                return ParseNodeHelper.mergeDeserializersForIntersectionWrapper(this.getContactExportEventSourceIdMember1());
+            }
+            return new HashMap<String, java.util.function.Consumer<ParseNode>>();
+        }
+        /**
+         * Gets the string property value. Composed type representation for type {@link String}
+         * @return a {@link String}
+         */
+        @jakarta.annotation.Nullable
+        public String getString() {
+            return this.backingStore.get("string");
+        }
+        /**
+         * Serializes information the current object
+         * @param writer Serialization writer to use to serialize this model
+         */
+        public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
+            Objects.requireNonNull(writer);
+            if (this.getString() != null) {
+                writer.writeStringValue(null, this.getString());
+            } else {
+                writer.writeObjectValue(null, this.getContactExportEventSourceIdMember1());
+            }
+        }
+        /**
+         * Sets the backingStore property value. Stores model information.
+         * @param value Value to set for the backingStore property.
+         */
+        public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
+            Objects.requireNonNull(value);
+            this.backingStore = value;
+        }
+        /**
+         * Sets the ContactExportEvent_sourceIdMember1 property value. Composed type representation for type {@link ContactExportEventSourceIdMember1}
+         * @param value Value to set for the ContactExportEvent_sourceIdMember1 property.
+         */
+        public void setContactExportEventSourceIdMember1(@jakarta.annotation.Nullable final ContactExportEventSourceIdMember1 value) {
+            this.backingStore.set("contactExportEventSourceIdMember1", value);
+        }
+        /**
+         * Sets the string property value. Composed type representation for type {@link String}
+         * @param value Value to set for the string property.
+         */
+        public void setString(@jakarta.annotation.Nullable final String value) {
+            this.backingStore.set("string", value);
+        }
+    }
+    /**
+     * Composed type wrapper for classes {@link ContactExportEventVisitorIdMember1}, {@link String}
+     */
+    @jakarta.annotation.Generated("com.microsoft.kiota")
+    public static class ContactExportEventVisitorId implements BackedModel, ComposedTypeWrapper, Parsable {
+        /**
+         * Stores model information.
+         */
+        @jakarta.annotation.Nonnull
+        protected BackingStore backingStore;
+        /**
+         * Instantiates a new {@link ContactExportEventVisitorId} and sets the default values.
+         */
+        public ContactExportEventVisitorId() {
+            this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
+        }
+        /**
+         * Creates a new instance of the appropriate class based on discriminator value
+         * @param parseNode The parse node to use to read the discriminator value and create the object
+         * @return a {@link ContactExportEventVisitorId}
+         */
+        @jakarta.annotation.Nonnull
+        public static ContactExportEventVisitorId createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
+            Objects.requireNonNull(parseNode);
+            final ContactExportEventVisitorId result = new ContactExportEventVisitorId();
+            if (parseNode.getStringValue() != null) {
+                result.setString(parseNode.getStringValue());
+            } else {
+                result.setContactExportEventVisitorIdMember1(new ContactExportEventVisitorIdMember1());
+            }
+            return result;
+        }
+        /**
+         * Gets the backingStore property value. Stores model information.
+         * @return a {@link BackingStore}
+         */
+        @jakarta.annotation.Nonnull
+        public BackingStore getBackingStore() {
+            return this.backingStore;
+        }
+        /**
+         * Gets the ContactExportEvent_visitorIdMember1 property value. Composed type representation for type {@link ContactExportEventVisitorIdMember1}
+         * @return a {@link ContactExportEventVisitorIdMember1}
+         */
+        @jakarta.annotation.Nullable
+        public ContactExportEventVisitorIdMember1 getContactExportEventVisitorIdMember1() {
+            return this.backingStore.get("contactExportEventVisitorIdMember1");
+        }
+        /**
+         * The deserialization information for the current model
+         * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
+         */
+        @jakarta.annotation.Nonnull
+        public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
+            if (this.getContactExportEventVisitorIdMember1() != null) {
+                return ParseNodeHelper.mergeDeserializersForIntersectionWrapper(this.getContactExportEventVisitorIdMember1());
+            }
+            return new HashMap<String, java.util.function.Consumer<ParseNode>>();
+        }
+        /**
+         * Gets the string property value. Composed type representation for type {@link String}
+         * @return a {@link String}
+         */
+        @jakarta.annotation.Nullable
+        public String getString() {
+            return this.backingStore.get("string");
+        }
+        /**
+         * Serializes information the current object
+         * @param writer Serialization writer to use to serialize this model
+         */
+        public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
+            Objects.requireNonNull(writer);
+            if (this.getString() != null) {
+                writer.writeStringValue(null, this.getString());
+            } else {
+                writer.writeObjectValue(null, this.getContactExportEventVisitorIdMember1());
+            }
+        }
+        /**
+         * Sets the backingStore property value. Stores model information.
+         * @param value Value to set for the backingStore property.
+         */
+        public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
+            Objects.requireNonNull(value);
+            this.backingStore = value;
+        }
+        /**
+         * Sets the ContactExportEvent_visitorIdMember1 property value. Composed type representation for type {@link ContactExportEventVisitorIdMember1}
+         * @param value Value to set for the ContactExportEvent_visitorIdMember1 property.
+         */
+        public void setContactExportEventVisitorIdMember1(@jakarta.annotation.Nullable final ContactExportEventVisitorIdMember1 value) {
+            this.backingStore.set("contactExportEventVisitorIdMember1", value);
+        }
+        /**
+         * Sets the string property value. Composed type representation for type {@link String}
+         * @param value Value to set for the string property.
+         */
+        public void setString(@jakarta.annotation.Nullable final String value) {
+            this.backingStore.set("string", value);
+        }
     }
 }

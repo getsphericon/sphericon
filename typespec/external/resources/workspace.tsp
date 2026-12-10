@@ -4,6 +4,25 @@ using TypeSpec.OpenAPI;
 namespace Sphericon;
 
 /** The Workspace the token acts in */
+@example(#{
+  id: "1001",
+  name: "Acme",
+  postalAddress: #{
+    country: "US",
+    line1: "1 Market Street",
+    locality: "San Francisco",
+    region: "CA",
+    postalCode: "94105",
+  },
+  requireConfirmedOptIn: false,
+  engagementTrackingDefault: EngagementTrackingDecision.track,
+  linkIdentityEnabled: false,
+  linkIdentityHosts: #[],
+  timezone: "America/New_York",
+  sendCap: #{ perDay: 50000, sentLast24h: 1200 },
+  sendingRules: #{ frequencyCaps: #[], sendingWindows: #[] },
+  revision: 3,
+})
 model WorkspaceResource {
   /** The Workspace id: its short opaque public address */
   id: EntityId;
@@ -68,7 +87,7 @@ namespace Workspace {
    * rules. */
   @get
   @requiresScopes(#[])
-  op get(): WorkspaceResource | Problem;
+  op get(): ETagged<WorkspaceResource> | Problem;
 
   /** Read the Control group report (ADR 0163): per period, the Contacts held back from every
    * marketing message and the rest, their net revenue per Contact, the share of them that ordered
@@ -79,5 +98,5 @@ namespace Workspace {
   @get
   @route("/control-group-report")
   @requiresScopes(#[])
-  op controlGroupReport(): ControlGroupReport | Problem;
+  op controlGroupReport(): RateLimited<ControlGroupReport> | Problem;
 }

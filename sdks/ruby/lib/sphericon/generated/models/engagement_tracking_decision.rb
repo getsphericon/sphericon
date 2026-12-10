@@ -3,7 +3,7 @@
 module Sphericon
   module Generated
     module Models
-      # Whether a Destination's opens and clicks are tracked
+      # Whether the Destination's opens and clicks are tracked: what the consent says, else the Workspace's default
       EngagementTrackingDecision = {
         Track: "track",
         Dont_track: "dont_track"

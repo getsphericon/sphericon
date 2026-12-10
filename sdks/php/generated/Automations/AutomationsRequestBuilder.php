@@ -10,6 +10,7 @@ use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Automations\DryRunHttpStep\DryRunHttpStepRequestBuilder;
 use Sphericon\Generated\Automations\Item\AutomationItemRequestBuilder;
+use Sphericon\Generated\Models\AutomationList;
 use Sphericon\Generated\Models\AutomationResource;
 use Sphericon\Generated\Models\CreateAutomationInput;
 use Sphericon\Generated\Models\ProblemDetails;
@@ -43,7 +44,7 @@ class AutomationsRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/automations{?archived,page,pageSize}');
+        parent::__construct($requestAdapter, [], '{+baseurl}/automations{?archived,cursor,limit}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {
@@ -52,9 +53,9 @@ class AutomationsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List resources with pagination
+     * List resources, newest first, a page at a time (ADR 0222)
      * @param AutomationsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return Promise<AutomationsGetResponse|null>
+     * @return Promise<AutomationList|null>
      * @throws Exception
     */
     public function get(?AutomationsRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
@@ -62,7 +63,7 @@ class AutomationsRequestBuilder extends BaseRequestBuilder
         $errorMappings = [
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
-        return $this->requestAdapter->sendAsync($requestInfo, [AutomationsGetResponse::class, 'createFromDiscriminatorValue'], $errorMappings);
+        return $this->requestAdapter->sendAsync($requestInfo, [AutomationList::class, 'createFromDiscriminatorValue'], $errorMappings);
     }
 
     /**
@@ -81,7 +82,7 @@ class AutomationsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List resources with pagination
+     * List resources, newest first, a page at a time (ADR 0222)
      * @param AutomationsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */

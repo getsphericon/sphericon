@@ -47,16 +47,16 @@ namespace Sphericon.Generated.Models
         /// <summary>The From name; null when the message has none</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? FromName
+        public global::Sphericon.Generated.Models.CapturedMessageSummary.CapturedMessageSummary_fromName? FromName
         {
-            get { return BackingStore?.Get<string?>("fromName"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CapturedMessageSummary.CapturedMessageSummary_fromName?>("fromName"); }
             set { BackingStore?.Set("fromName", value); }
         }
 #nullable restore
 #else
-        public string FromName
+        public global::Sphericon.Generated.Models.CapturedMessageSummary.CapturedMessageSummary_fromName FromName
         {
-            get { return BackingStore?.Get<string>("fromName"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CapturedMessageSummary.CapturedMessageSummary_fromName>("fromName"); }
             set { BackingStore?.Set("fromName", value); }
         }
 #endif
@@ -101,16 +101,16 @@ namespace Sphericon.Generated.Models
         /// <summary>The Outbound message of the send; null for a Test send, which records none</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? OutboundMessageId
+        public global::Sphericon.Generated.Models.EntityId? OutboundMessageId
         {
-            get { return BackingStore?.Get<string?>("outboundMessageId"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EntityId?>("outboundMessageId"); }
             set { BackingStore?.Set("outboundMessageId", value); }
         }
 #nullable restore
 #else
-        public string OutboundMessageId
+        public global::Sphericon.Generated.Models.EntityId OutboundMessageId
         {
-            get { return BackingStore?.Get<string>("outboundMessageId"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EntityId>("outboundMessageId"); }
             set { BackingStore?.Set("outboundMessageId", value); }
         }
 #endif
@@ -133,16 +133,16 @@ namespace Sphericon.Generated.Models
         /// <summary>The Sending source of a Broadcast or Automation send; null for a Transactional or Test send</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.CapturedMessageSummary_sendingSource? SendingSource
+        public global::Sphericon.Generated.Models.SendingSource? SendingSource
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CapturedMessageSummary_sendingSource?>("sendingSource"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SendingSource?>("sendingSource"); }
             set { BackingStore?.Set("sendingSource", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.CapturedMessageSummary_sendingSource SendingSource
+        public global::Sphericon.Generated.Models.SendingSource SendingSource
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CapturedMessageSummary_sendingSource>("sendingSource"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SendingSource>("sendingSource"); }
             set { BackingStore?.Set("sendingSource", value); }
         }
 #endif
@@ -196,13 +196,13 @@ namespace Sphericon.Generated.Models
             {
                 { "createdAt", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
                 { "from", n => { From = n.GetStringValue(); } },
-                { "fromName", n => { FromName = n.GetStringValue(); } },
+                { "fromName", n => { FromName = n.GetObjectValue<global::Sphericon.Generated.Models.CapturedMessageSummary.CapturedMessageSummary_fromName>(global::Sphericon.Generated.Models.CapturedMessageSummary.CapturedMessageSummary_fromName.CreateFromDiscriminatorValue); } },
                 { "fromUnverified", n => { FromUnverified = n.GetBoolValue(); } },
                 { "id", n => { Id = n.GetStringValue(); } },
                 { "integrationId", n => { IntegrationId = n.GetStringValue(); } },
-                { "outboundMessageId", n => { OutboundMessageId = n.GetStringValue(); } },
+                { "outboundMessageId", n => { OutboundMessageId = n.GetObjectValue<global::Sphericon.Generated.Models.EntityId>(global::Sphericon.Generated.Models.EntityId.CreateFromDiscriminatorValue); } },
                 { "recipient", n => { Recipient = n.GetStringValue(); } },
-                { "sendingSource", n => { SendingSource = n.GetObjectValue<global::Sphericon.Generated.Models.CapturedMessageSummary_sendingSource>(global::Sphericon.Generated.Models.CapturedMessageSummary_sendingSource.CreateFromDiscriminatorValue); } },
+                { "sendingSource", n => { SendingSource = n.GetObjectValue<global::Sphericon.Generated.Models.SendingSource>(global::Sphericon.Generated.Models.SendingSource.CreateFromDiscriminatorValue); } },
                 { "subject", n => { Subject = n.GetStringValue(); } },
                 { "surface", n => { Surface = n.GetEnumValue<global::Sphericon.Generated.Models.CapturedMessageSurface>(); } },
             };
@@ -216,16 +216,109 @@ namespace Sphericon.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteDateTimeOffsetValue("createdAt", CreatedAt);
             writer.WriteStringValue("from", From);
-            writer.WriteStringValue("fromName", FromName);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.CapturedMessageSummary.CapturedMessageSummary_fromName>("fromName", FromName);
             writer.WriteBoolValue("fromUnverified", FromUnverified);
             writer.WriteStringValue("id", Id);
             writer.WriteStringValue("integrationId", IntegrationId);
-            writer.WriteStringValue("outboundMessageId", OutboundMessageId);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.EntityId>("outboundMessageId", OutboundMessageId);
             writer.WriteStringValue("recipient", Recipient);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.CapturedMessageSummary_sendingSource>("sendingSource", SendingSource);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.SendingSource>("sendingSource", SendingSource);
             writer.WriteStringValue("subject", Subject);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.CapturedMessageSurface>("surface", Surface);
             writer.WriteAdditionalData(AdditionalData);
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.CapturedMessageSummary_fromNameMember1"/>, <see cref="string"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class CapturedMessageSummary_fromName : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.CapturedMessageSummary_fromNameMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.CapturedMessageSummary_fromNameMember1? CapturedMessageSummaryFromNameMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.CapturedMessageSummary_fromNameMember1?>("CapturedMessageSummary_fromNameMember1"); }
+                set { BackingStore?.Set("CapturedMessageSummary_fromNameMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.CapturedMessageSummary_fromNameMember1 CapturedMessageSummaryFromNameMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.CapturedMessageSummary_fromNameMember1>("CapturedMessageSummary_fromNameMember1"); }
+                set { BackingStore?.Set("CapturedMessageSummary_fromNameMember1", value); }
+            }
+#endif
+            /// <summary>Composed type representation for type <see cref="string"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public string? String
+            {
+                get { return BackingStore?.Get<string?>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#nullable restore
+#else
+            public string String
+            {
+                get { return BackingStore?.Get<string>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#endif
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.CapturedMessageSummary.CapturedMessageSummary_fromName"/> and sets the default values.
+            /// </summary>
+            public CapturedMessageSummary_fromName()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.CapturedMessageSummary.CapturedMessageSummary_fromName"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.CapturedMessageSummary.CapturedMessageSummary_fromName CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.CapturedMessageSummary.CapturedMessageSummary_fromName();
+                if(parseNode.GetStringValue() is string stringValue)
+                {
+                    result.String = stringValue;
+                }
+                else {
+                    result.CapturedMessageSummaryFromNameMember1 = new global::Sphericon.Generated.Models.CapturedMessageSummary_fromNameMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(CapturedMessageSummaryFromNameMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(CapturedMessageSummaryFromNameMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(String != null)
+                {
+                    writer.WriteStringValue(null, String);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.CapturedMessageSummary_fromNameMember1>(null, CapturedMessageSummaryFromNameMember1);
+                }
+            }
         }
     }
 }

@@ -48,7 +48,7 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("condition", value); }
         }
 #endif
-        /// <summary>What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (422).</summary>
+        /// <summary>What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (400).</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Name
@@ -64,12 +64,6 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("name", value); }
         }
 #endif
-        /// <summary>The rule&apos;s `revision` the edit was made on (ADR 0119): the one it was read with</summary>
-        public int? Revision
-        {
-            get { return BackingStore?.Get<int?>("revision"); }
-            set { BackingStore?.Set("revision", value); }
-        }
         /// <summary>The Event actions that make the Rule fire; at least one</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -114,7 +108,6 @@ namespace Sphericon.Generated.Models
                 { "actions", n => { Actions = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.RuleActionInput>(global::Sphericon.Generated.Models.RuleActionInput.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "condition", n => { Condition = n.GetObjectValue<global::Sphericon.Generated.Models.RuleConditionInput>(global::Sphericon.Generated.Models.RuleConditionInput.CreateFromDiscriminatorValue); } },
                 { "name", n => { Name = n.GetStringValue(); } },
-                { "revision", n => { Revision = n.GetIntValue(); } },
                 { "triggerEvents", n => { TriggerEvents = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
             };
         }
@@ -128,7 +121,6 @@ namespace Sphericon.Generated.Models
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.RuleActionInput>("actions", Actions);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.RuleConditionInput>("condition", Condition);
             writer.WriteStringValue("name", Name);
-            writer.WriteIntValue("revision", Revision);
             writer.WriteCollectionOfPrimitiveValues<string>("triggerEvents", TriggerEvents);
         }
     }

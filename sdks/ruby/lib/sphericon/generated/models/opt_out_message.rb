@@ -61,8 +61,8 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "automationId" => ->(n) { @backing_store.set("automationId", n.get_string_value) },
-            "broadcastId" => ->(n) { @backing_store.set("broadcastId", n.get_string_value) }
+            "automationId" => ->(n) { @backing_store.set("automationId", n.get_object_value(->(pn) { Sphericon::Generated::Models::EntityId.create_from_discriminator_value(pn) })) },
+            "broadcastId" => ->(n) { @backing_store.set("broadcastId", n.get_object_value(->(pn) { Sphericon::Generated::Models::EntityId.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -72,8 +72,8 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          writer.write_string_value("automationId", @backing_store.get("automationId"))
-          writer.write_string_value("broadcastId", @backing_store.get("broadcastId"))
+          writer.write_object_value("automationId", @backing_store.get("automationId"))
+          writer.write_object_value("broadcastId", @backing_store.get("broadcastId"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

@@ -148,11 +148,11 @@ func TestSiteIntegrationsRefuseABlankFieldAndTrimTheRest(t *testing.T) {
 	account := env.Twilio.AddAccount()
 
 	for field, cfg := range map[string]siteapi.SiteIntegrationConfigInput{
-		"config.host":            smtpInput("  ", "pw"),
-		"config.region":          sesInput(" ", "AKIA1234", "secret"),
-		"config.accessKeyId":     sesInput("eu-west-1", "", "secret"),
-		"config.secretAccessKey": sesInput("eu-west-1", "AKIA1234", ""),
-		"config.secret":          testhelper.SiteTwilio(account.SID, "", "", testhelper.TwilioNumber),
+		"/config/host":            smtpInput("  ", "pw"),
+		"/config/region":          sesInput(" ", "AKIA1234", "secret"),
+		"/config/accessKeyId":     sesInput("eu-west-1", "", "secret"),
+		"/config/secretAccessKey": sesInput("eu-west-1", "AKIA1234", ""),
+		"/config/secret":          testhelper.SiteTwilio(account.SID, "", "", testhelper.TwilioNumber),
 	} {
 		t.Run(field, func(t *testing.T) {
 			_, err := create(cfg)

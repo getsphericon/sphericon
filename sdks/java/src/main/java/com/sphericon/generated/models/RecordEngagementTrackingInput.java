@@ -68,16 +68,16 @@ public class RecordEngagementTrackingInput implements BackedModel, Parsable {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(4);
         deserializerMap.put("channel", (n) -> { this.setChannel(n.getEnumValue(EngagementTrackingChannel::forValue)); });
         deserializerMap.put("destination", (n) -> { this.setDestination(n.getStringValue()); });
-        deserializerMap.put("occurredAt", (n) -> { this.setOccurredAt(n.getStringValue()); });
+        deserializerMap.put("occurredAt", (n) -> { this.setOccurredAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("state", (n) -> { this.setState(n.getEnumValue(EngagementTrackingState::forValue)); });
         return deserializerMap;
     }
     /**
      * Gets the occurredAt property value. When the person gave or refused the consent; now when omitted. A grant may not be in the future; a refusal dated in the future is taken as now
-     * @return a {@link String}
+     * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
-    public String getOccurredAt() {
+    public Timestamp getOccurredAt() {
         return this.backingStore.get("occurredAt");
     }
     /**
@@ -96,7 +96,7 @@ public class RecordEngagementTrackingInput implements BackedModel, Parsable {
         Objects.requireNonNull(writer);
         writer.writeEnumValue("channel", this.getChannel());
         writer.writeStringValue("destination", this.getDestination());
-        writer.writeStringValue("occurredAt", this.getOccurredAt());
+        writer.writeObjectValue("occurredAt", this.getOccurredAt());
         writer.writeEnumValue("state", this.getState());
     }
     /**
@@ -125,7 +125,7 @@ public class RecordEngagementTrackingInput implements BackedModel, Parsable {
      * Sets the occurredAt property value. When the person gave or refused the consent; now when omitted. A grant may not be in the future; a refusal dated in the future is taken as now
      * @param value Value to set for the occurredAt property.
      */
-    public void setOccurredAt(@jakarta.annotation.Nullable final String value) {
+    public void setOccurredAt(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("occurredAt", value);
     }
     /**

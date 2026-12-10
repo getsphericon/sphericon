@@ -1,6 +1,8 @@
 package testhelper
 
 import (
+	"context"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -14,7 +16,7 @@ import (
 )
 
 // statusProblem is the error a surface's client returns for a refused or failed call: the
-// contract's Problem with the status it came with (each surface's *ProblemDetailsStatusCode).
+// contract's Problem with the status it came with (each surface's *ProblemDetailsStatusCodeWithHeaders).
 type statusProblem[P any] interface {
 	error
 	GetStatusCode() int
@@ -34,37 +36,87 @@ func refusal[P any, E statusProblem[P]](tb testing.TB, err error, status int, ms
 // SiteRefusal is the problem a /site call was refused with, checked to have come with status.
 func SiteRefusal(tb testing.TB, err error, status int, msgAndArgs ...any) siteapi.ProblemDetails {
 	tb.Helper()
-	return refusal[siteapi.ProblemDetails, *siteapi.ProblemDetailsStatusCode](tb, err, status, msgAndArgs...)
+	return refusal[siteapi.ProblemDetails, *siteapi.ProblemDetailsStatusCodeWithHeaders](tb, err, status, msgAndArgs...)
 }
 
 // ExternalRefusal is the problem an /api call was refused with, checked to have come with status.
 func ExternalRefusal(tb testing.TB, err error, status int, msgAndArgs ...any) externalapi.ProblemDetails {
 	tb.Helper()
-	return refusal[externalapi.ProblemDetails, *externalapi.ProblemDetailsStatusCode](tb, err, status, msgAndArgs...)
+	return refusal[externalapi.ProblemDetails, *externalapi.ProblemDetailsStatusCodeWithHeaders](tb, err, status, msgAndArgs...)
 }
 
 // CollectRefusal is the problem a /collect call was refused with, checked to have come with status.
 func CollectRefusal(tb testing.TB, err error, status int, msgAndArgs ...any) collectapi.ProblemDetails {
 	tb.Helper()
-	return refusal[collectapi.ProblemDetails, *collectapi.ProblemDetailsStatusCode](tb, err, status, msgAndArgs...)
+	return refusal[collectapi.ProblemDetails, *collectapi.ProblemDetailsStatusCodeWithHeaders](tb, err, status, msgAndArgs...)
 }
 
 // StaffRefusal is the problem a core Staff call was refused with, checked to have come with status.
 func StaffRefusal(tb testing.TB, err error, status int, msgAndArgs ...any) staffapi.ProblemDetails {
 	tb.Helper()
-	return refusal[staffapi.ProblemDetails, *staffapi.ProblemDetailsStatusCode](tb, err, status, msgAndArgs...)
+	return refusal[staffapi.ProblemDetails, *staffapi.ProblemDetailsStatusCodeWithHeaders](tb, err, status, msgAndArgs...)
 }
 
 // StaffeeRefusal is the problem a call of the Staff console's Enterprise sections was refused
 // with, checked to have come with status.
 func StaffeeRefusal(tb testing.TB, err error, status int, msgAndArgs ...any) staffeeapi.ProblemDetails {
 	tb.Helper()
-	return refusal[staffeeapi.ProblemDetails, *staffeeapi.ProblemDetailsStatusCode](tb, err, status, msgAndArgs...)
+	return refusal[staffeeapi.ProblemDetails, *staffeeapi.ProblemDetailsStatusCodeWithHeaders](tb, err, status, msgAndArgs...)
 }
 
 // ServiceRefusal is the problem a service endpoint call was refused with, checked to have come
 // with status.
 func ServiceRefusal(tb testing.TB, err error, status int, msgAndArgs ...any) serviceapi.ProblemDetails {
 	tb.Helper()
-	return refusal[serviceapi.ProblemDetails, *serviceapi.ProblemDetailsStatusCode](tb, err, status, msgAndArgs...)
+	return refusal[serviceapi.ProblemDetails, *serviceapi.ProblemDetailsStatusCodeWithHeaders](tb, err, status, msgAndArgs...)
+}
+
+// FieldDetails is the field errors of a refused request, the details by the JSON Pointer of the
+// field they are about (`/content/subject`, `/entries/1/name`), for a test that checks where a
+// refusal is placed: errs is any surface's problem's `errors`.
+func FieldDetails[F any, P interface {
+	*F
+	GetPointer() string
+	GetDetail() string
+}](errs []F) map[string][]string {
+	details := map[string][]string{}
+	for i := range errs {
+		field := P(&errs[i])
+		details[field.GetPointer()] = append(details[field.GetPointer()], field.GetDetail())
+	}
+	return details
+}
+
+// FieldPointer is the JSON Pointer of a field a test names the way a form does (`entries[1].name`,
+// `steps.steps[1].doc[0]`), for a table whose rows name their field by suffix.
+func FieldPointer(name string) string {
+	var pointer strings.Builder
+	for part := range strings.SplitSeq(name, ".") {
+		key, indexes, _ := strings.Cut(part, "[")
+		if key != "" {
+			pointer.WriteString("/" + strings.NewReplacer("~", "~0", "/", "~1").Replace(key))
+		}
+		for index := range strings.SplitSeq(strings.TrimSuffix(indexes, "]"), "][") {
+			if index != "" {
+				pointer.WriteString("/" + index)
+			}
+		}
+	}
+	return pointer.String()
+}
+
+// RecordEvents sends req to POST /events and returns, as the error that Event alone would have been
+// refused with, the problem of the first failed item (a request refused as a whole is that error
+// already): a test of one Event reads its refusal the way it reads any other.
+func RecordEvents(ctx context.Context, c *externalapi.Client, req *externalapi.RecordEventsInput) error {
+	res, err := c.EventsCreate(ctx, req, externalapi.EventsCreateParams{})
+	if err != nil {
+		return err
+	}
+	for i := range res.Response.Results {
+		if failure, ok := res.Response.Results[i].Error.Get(); ok {
+			return &externalapi.ProblemDetailsStatusCodeWithHeaders{StatusCode: int(failure.Status.Or(0)), Response: failure}
+		}
+	}
+	return nil
 }

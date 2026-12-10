@@ -7,9 +7,9 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .engagement_tracking_decision import EngagementTrackingDecision
+    from .postal_address import PostalAddress
     from .sending_rules import SendingRules
-    from .workspace_resource_postal_address import WorkspaceResource_postalAddress
-    from .workspace_resource_send_cap import WorkspaceResource_sendCap
+    from .send_cap import SendCap
 
 @dataclass
 class WorkspaceResource(AdditionalDataHolder, BackedModel, Parsable):
@@ -32,13 +32,13 @@ class WorkspaceResource(AdditionalDataHolder, BackedModel, Parsable):
     # Display name
     name: Optional[str] = None
     # The physical postal address printed in the footer of every marketing email (ADR 0156); nullwhile the Workspace has none, and then Schedule of an email Broadcast and Publish of anAutomation with an email send step are a 409 postal_address_required. Read-only: only a personsets it, in the console's Workspace settings.
-    postal_address: Optional[WorkspaceResource_postalAddress] = None
+    postal_address: Optional[PostalAddress] = None
     # Whether email reaches an address only once it holds a Confirmation (confirmed opt-in, ADR0013); off, email is single opt-in by the Workspace's choice. Read-only: only a person turns iton, in the console's Workspace settings, affirming that the current mailable list consented.
     require_confirmed_opt_in: Optional[bool] = None
     # The revision of the Workspace this answer shows (ADR 0119)
     revision: Optional[int] = None
     # The Send cap the platform set on the Workspace, with its sends over the last 24 hours; nullwhen no Send cap applies
-    send_cap: Optional[WorkspaceResource_sendCap] = None
+    send_cap: Optional[SendCap] = None
     # The Workspace's sending rules (ADR 0134, ADR 0137): its Frequency caps and its Sending windows.Read-only: only a person changes them, in the console's Workspace settings.
     sending_rules: Optional[SendingRules] = None
     # The IANA time zone every analytics report counts its days in (ADR 0057)
@@ -61,14 +61,14 @@ class WorkspaceResource(AdditionalDataHolder, BackedModel, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         from .engagement_tracking_decision import EngagementTrackingDecision
+        from .postal_address import PostalAddress
         from .sending_rules import SendingRules
-        from .workspace_resource_postal_address import WorkspaceResource_postalAddress
-        from .workspace_resource_send_cap import WorkspaceResource_sendCap
+        from .send_cap import SendCap
 
         from .engagement_tracking_decision import EngagementTrackingDecision
+        from .postal_address import PostalAddress
         from .sending_rules import SendingRules
-        from .workspace_resource_postal_address import WorkspaceResource_postalAddress
-        from .workspace_resource_send_cap import WorkspaceResource_sendCap
+        from .send_cap import SendCap
 
         fields: dict[str, Callable[[Any], None]] = {
             "engagementTrackingDefault": lambda n : setattr(self, 'engagement_tracking_default', n.get_enum_value(EngagementTrackingDecision)),
@@ -76,10 +76,10 @@ class WorkspaceResource(AdditionalDataHolder, BackedModel, Parsable):
             "linkIdentityEnabled": lambda n : setattr(self, 'link_identity_enabled', n.get_bool_value()),
             "linkIdentityHosts": lambda n : setattr(self, 'link_identity_hosts', n.get_collection_of_primitive_values(str)),
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
-            "postalAddress": lambda n : setattr(self, 'postal_address', n.get_object_value(WorkspaceResource_postalAddress)),
+            "postalAddress": lambda n : setattr(self, 'postal_address', n.get_object_value(PostalAddress)),
             "requireConfirmedOptIn": lambda n : setattr(self, 'require_confirmed_opt_in', n.get_bool_value()),
             "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
-            "sendCap": lambda n : setattr(self, 'send_cap', n.get_object_value(WorkspaceResource_sendCap)),
+            "sendCap": lambda n : setattr(self, 'send_cap', n.get_object_value(SendCap)),
             "sendingRules": lambda n : setattr(self, 'sending_rules', n.get_object_value(SendingRules)),
             "timezone": lambda n : setattr(self, 'timezone', n.get_str_value()),
         }

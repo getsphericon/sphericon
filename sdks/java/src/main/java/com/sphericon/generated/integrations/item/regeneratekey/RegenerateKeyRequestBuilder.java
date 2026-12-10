@@ -36,7 +36,7 @@ public class RegenerateKeyRequestBuilder extends BaseRequestBuilder {
         super(requestAdapter, "{+baseurl}/integrations/{id}/regenerate-key", rawUrl);
     }
     /**
-     * Replace the Integration&apos;s hook key: the old hook URL stops working at once and the new one must be pasted into the provider; an enabled Telegram integration&apos;s webhook follows it (Telegram&apos;s refusal is a 422); a deleted integration answers 404. Needs a person: hidden from MCP.
+     * Replace the Integration&apos;s hook key: the old hook URL stops working at once and the new one must be pasted into the provider; an enabled Telegram integration&apos;s webhook follows it (Telegram&apos;s refusal is a 400); a deleted integration answers 404. Needs a person: hidden from MCP.
      * @return a {@link IntegrationResource}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
@@ -45,7 +45,7 @@ public class RegenerateKeyRequestBuilder extends BaseRequestBuilder {
         return post(null);
     }
     /**
-     * Replace the Integration&apos;s hook key: the old hook URL stops working at once and the new one must be pasted into the provider; an enabled Telegram integration&apos;s webhook follows it (Telegram&apos;s refusal is a 422); a deleted integration answers 404. Needs a person: hidden from MCP.
+     * Replace the Integration&apos;s hook key: the old hook URL stops working at once and the new one must be pasted into the provider; an enabled Telegram integration&apos;s webhook follows it (Telegram&apos;s refusal is a 400); a deleted integration answers 404. Needs a person: hidden from MCP.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link IntegrationResource}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -58,7 +58,7 @@ public class RegenerateKeyRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, IntegrationResource::createFromDiscriminatorValue);
     }
     /**
-     * Replace the Integration&apos;s hook key: the old hook URL stops working at once and the new one must be pasted into the provider; an enabled Telegram integration&apos;s webhook follows it (Telegram&apos;s refusal is a 422); a deleted integration answers 404. Needs a person: hidden from MCP.
+     * Replace the Integration&apos;s hook key: the old hook URL stops working at once and the new one must be pasted into the provider; an enabled Telegram integration&apos;s webhook follows it (Telegram&apos;s refusal is a 400); a deleted integration answers 404. Needs a person: hidden from MCP.
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -66,7 +66,7 @@ public class RegenerateKeyRequestBuilder extends BaseRequestBuilder {
         return toPostRequestInformation(null);
     }
     /**
-     * Replace the Integration&apos;s hook key: the old hook URL stops working at once and the new one must be pasted into the provider; an enabled Telegram integration&apos;s webhook follows it (Telegram&apos;s refusal is a 422); a deleted integration answers 404. Needs a person: hidden from MCP.
+     * Replace the Integration&apos;s hook key: the old hook URL stops working at once and the new one must be pasted into the provider; an enabled Telegram integration&apos;s webhook follows it (Telegram&apos;s refusal is a 400); a deleted integration answers 404. Needs a person: hidden from MCP.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */

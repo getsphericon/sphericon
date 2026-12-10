@@ -35,7 +35,7 @@ func TestEmailLinkAfterErasureRecordsAnUnlinkedOptOutAndEvent(t *testing.T) {
 		WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactErasableID,
 	}
 	client := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.InitechID, apitokens.ScopeContactsErase))
-	require.NoError(t, client.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: externalapi.EntityId(target.ContactID)}))
+	require.NoError(t, testhelper.ErrOf(client.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: externalapi.EntityId(target.ContactID)})))
 	require.NoError(t, testhelper.Module[*unsubscriberecording.UseCase](env).RecordLink(ctx, s, target))
 
 	optOut := s.Unsubscribe().Query().Where(unsubscribe.Destination(target.Destination), unsubscribes.FromSource(target.Source)).OnlyX(ctx)
@@ -73,7 +73,7 @@ func TestAcceptedAttributionSurvivesErasureInEitherHandlingOrder(t *testing.T) {
 			assert.Equal(t, []map[string]any{want}, queued, "one job, with no address and no Contact")
 			beforeErasure(t, env)
 			client := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.InitechID, apitokens.ScopeContactsErase))
-			err := client.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: externalapi.EntityId(fixtures.ContactErasableID)})
+			_, err := client.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: externalapi.EntityId(fixtures.ContactErasableID)})
 			require.NoError(t, err)
 			env.PerformEnqueuedJobs(t, jobs.BroadcastUnsubscribeEventArgs{})
 			r = env.DB.BroadcastRecipient.GetX(t.Context(), fixtures.BroadcastRecipientErasableID)

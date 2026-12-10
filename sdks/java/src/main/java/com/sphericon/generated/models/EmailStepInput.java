@@ -61,7 +61,7 @@ public class EmailStepInput implements BackedModel, Parsable {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(7);
         deserializerMap.put("doc", (n) -> { this.setDoc(n.getCollectionOfObjectValues(EmailBlock::createFromDiscriminatorValue)); });
         deserializerMap.put("id", (n) -> { this.setId(n.getUUIDValue()); });
-        deserializerMap.put("integrationId", (n) -> { this.setIntegrationId(n.getStringValue()); });
+        deserializerMap.put("integrationId", (n) -> { this.setIntegrationId(n.getObjectValue(EntityId::createFromDiscriminatorValue)); });
         deserializerMap.put("previewText", (n) -> { this.setPreviewText(n.getStringValue()); });
         deserializerMap.put("style", (n) -> { this.setStyle(n.getObjectValue(MessageStyleInput::createFromDiscriminatorValue)); });
         deserializerMap.put("subject", (n) -> { this.setSubject(n.getStringValue()); });
@@ -78,10 +78,10 @@ public class EmailStepInput implements BackedModel, Parsable {
     }
     /**
      * Gets the integrationId property value. The Integration the Step sends through, of the email Channel; null or omitted is the Channel&apos;s default
-     * @return a {@link String}
+     * @return a {@link EntityId}
      */
     @jakarta.annotation.Nullable
-    public String getIntegrationId() {
+    public EntityId getIntegrationId() {
         return this.backingStore.get("integrationId");
     }
     /**
@@ -124,7 +124,7 @@ public class EmailStepInput implements BackedModel, Parsable {
         Objects.requireNonNull(writer);
         writer.writeCollectionOfObjectValues("doc", this.getDoc());
         writer.writeUUIDValue("id", this.getId());
-        writer.writeStringValue("integrationId", this.getIntegrationId());
+        writer.writeObjectValue("integrationId", this.getIntegrationId());
         writer.writeStringValue("previewText", this.getPreviewText());
         writer.writeObjectValue("style", this.getStyle());
         writer.writeStringValue("subject", this.getSubject());
@@ -156,7 +156,7 @@ public class EmailStepInput implements BackedModel, Parsable {
      * Sets the integrationId property value. The Integration the Step sends through, of the email Channel; null or omitted is the Channel&apos;s default
      * @param value Value to set for the integrationId property.
      */
-    public void setIntegrationId(@jakarta.annotation.Nullable final String value) {
+    public void setIntegrationId(@jakarta.annotation.Nullable final EntityId value) {
         this.backingStore.set("integrationId", value);
     }
     /**

@@ -6,6 +6,7 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
+    from .automation_period_results_average_duration_seconds import AutomationPeriodResults_averageDurationSeconds
     from .automation_skipped_counts import AutomationSkippedCounts
     from .message_revenue import MessageRevenue
     from .revenue_per_recipient import RevenuePerRecipient
@@ -21,7 +22,7 @@ class AutomationPeriodResults(AdditionalDataHolder, BackedModel, Parsable):
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
     # Mean time in whole seconds from the beginning to the end of the enrollments that ended inthe period, whatever their outcome; null when none ended
-    average_duration_seconds: Optional[int] = None
+    average_duration_seconds: Optional[AutomationPeriodResults_averageDurationSeconds] = None
     # Enrollments that walked every step and ended in it
     completed: Optional[int] = None
     # Distinct contacts among the enrollments that began in the period: fewer than `entered` when acontact entered more than once
@@ -61,16 +62,18 @@ class AutomationPeriodResults(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .automation_period_results_average_duration_seconds import AutomationPeriodResults_averageDurationSeconds
         from .automation_skipped_counts import AutomationSkippedCounts
         from .message_revenue import MessageRevenue
         from .revenue_per_recipient import RevenuePerRecipient
 
+        from .automation_period_results_average_duration_seconds import AutomationPeriodResults_averageDurationSeconds
         from .automation_skipped_counts import AutomationSkippedCounts
         from .message_revenue import MessageRevenue
         from .revenue_per_recipient import RevenuePerRecipient
 
         fields: dict[str, Callable[[Any], None]] = {
-            "averageDurationSeconds": lambda n : setattr(self, 'average_duration_seconds', n.get_int_value()),
+            "averageDurationSeconds": lambda n : setattr(self, 'average_duration_seconds', n.get_object_value(AutomationPeriodResults_averageDurationSeconds)),
             "completed": lambda n : setattr(self, 'completed', n.get_int_value()),
             "contacts": lambda n : setattr(self, 'contacts', n.get_int_value()),
             "entered": lambda n : setattr(self, 'entered', n.get_int_value()),
@@ -93,7 +96,7 @@ class AutomationPeriodResults(AdditionalDataHolder, BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        writer.write_int_value("averageDurationSeconds", self.average_duration_seconds)
+        writer.write_object_value("averageDurationSeconds", self.average_duration_seconds)
         writer.write_int_value("completed", self.completed)
         writer.write_int_value("contacts", self.contacts)
         writer.write_int_value("entered", self.entered)

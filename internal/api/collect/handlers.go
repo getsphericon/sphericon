@@ -33,7 +33,7 @@ func (h *Handlers) CollectEventsCreate(ctx context.Context, req *collectapi.Coll
 		evt := visitors.CollectEventInput{
 			VisitorID:     e.VisitorId,
 			Action:        e.Action,
-			ClientEventID: e.ClientEventId.Or(""),
+			ClientEventID: string(e.ClientEventId.Or("")),
 			Properties:    convert.NumberMap(e.Properties.Or(nil)),
 		}
 		if ts, ok := e.OccurredAt.Get(); ok {
@@ -50,14 +50,14 @@ func (h *Handlers) CollectIdentifyCreate(ctx context.Context, req *collectapi.Co
 	input := visitoridentification.Input{
 		VisitorID:     req.VisitorId,
 		Email:         (*string)(req.Email.Ptr()),
-		Phone:         req.Phone.Ptr(),
-		SubjectID:     req.SubjectId.Ptr(),
-		IdentityToken: req.IdentityToken.Or(""),
+		Phone:         (*string)(req.Phone.Ptr()),
+		SubjectID:     (*string)(req.SubjectId.Ptr()),
+		IdentityToken: string(req.IdentityToken.Or("")),
 	}
 	input.Traits = convert.RawMap(req.Traits.Or(nil))
 	if browser, ok := req.Context.Get(); ok {
-		input.TimeZone = browser.TimeZone.Ptr()
-		input.Locale = browser.Locale.Ptr()
+		input.TimeZone = (*string)(browser.TimeZone.Ptr())
+		input.Locale = (*string)(browser.Locale.Ptr())
 	}
 
 	if err := h.identify.Identify(ctx, auth.CollectScoped(ctx), input); err != nil {
@@ -70,7 +70,7 @@ func (h *Handlers) CollectIdentifyCreate(ctx context.Context, req *collectapi.Co
 // or the Contact's an Identity token proves (ADR 0171).
 func (h *Handlers) CollectTelegramStartLinksCreate(ctx context.Context, req *collectapi.CollectTelegramStartLinkInput) (*collectapi.CollectTelegramStartLink, error) {
 	link, err := h.identify.StartLink(ctx, auth.CollectScoped(ctx), visitoridentification.StartLinkInput{
-		VisitorID: req.VisitorId, IdentityToken: req.IdentityToken.Or(""),
+		VisitorID: req.VisitorId, IdentityToken: string(req.IdentityToken.Or("")),
 	})
 	if err != nil {
 		return nil, err
@@ -90,6 +90,6 @@ var _ collectapi.Handler = (*Handlers)(nil)
 
 // NewError answers a refused or failed request with the contract's Problem: the status and
 // the body are decided once for every surface (internal/api/problem).
-func (*Handlers) NewError(ctx context.Context, err error) *collectapi.ProblemDetailsStatusCode {
+func (*Handlers) NewError(ctx context.Context, err error) *collectapi.ProblemDetailsStatusCodeWithHeaders {
 	return problem.Collect(ctx, err)
 }

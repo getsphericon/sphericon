@@ -32,6 +32,7 @@ class BootstrapRequestBuilder extends BaseRequestBuilder
     }
 
     /**
+     * Create the first API token of a Workspace from its one-time bootstrap token, without any other credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with none
      * @param CreateApiTokenInput $body The request body
      * @param BootstrapRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<CreateApiTokenResponse|null>
@@ -46,6 +47,7 @@ class BootstrapRequestBuilder extends BaseRequestBuilder
     }
 
     /**
+     * Create the first API token of a Workspace from its one-time bootstrap token, without any other credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with none
      * @param CreateApiTokenInput $body The request body
      * @param BootstrapRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation

@@ -68,7 +68,7 @@ func TestABirthdayWrittenThroughAnAgentConnectionStartsASendOnlyWithMCPSend(t *t
 			s := env.MCPClient(t, env.AgentConnectionBearer(t, fixtures.OwnerJohnEmail, c.scopes...))
 
 			written := call(t, s, "contacts_update", map[string]any{
-				"id": testhelper.ID(fixtures.ContactAliceID), "revision": 1, "birthday": "1990-03-14",
+				"id": testhelper.ID(fixtures.ContactAliceID), "ifMatch": testhelper.ETag(1), "birthday": "1990-03-14",
 			})
 			require.False(t, written.IsError, written.Text)
 			clock.Set(time.Date(2027, time.March, 14, 10, 5, 0, 0, time.UTC))

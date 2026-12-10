@@ -35,20 +35,20 @@ namespace Sphericon.Generated.Models
         /// <summary>The Event matcher that ends an active enrollment as goal_reached; null removes it, omittedkeeps it</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.UpdateAutomationInput_goalEvent? GoalEvent
+        public global::Sphericon.Generated.Models.EventMatcherInput? GoalEvent
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.UpdateAutomationInput_goalEvent?>("goalEvent"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EventMatcherInput?>("goalEvent"); }
             set { BackingStore?.Set("goalEvent", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.UpdateAutomationInput_goalEvent GoalEvent
+        public global::Sphericon.Generated.Models.EventMatcherInput GoalEvent
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.UpdateAutomationInput_goalEvent>("goalEvent"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EventMatcherInput>("goalEvent"); }
             set { BackingStore?.Set("goalEvent", value); }
         }
 #endif
-        /// <summary>What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (422).</summary>
+        /// <summary>What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (400).</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Name
@@ -64,12 +64,6 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("name", value); }
         }
 #endif
-        /// <summary>The automation&apos;s `revision` the edit was made on (ADR 0119): the one it was read with</summary>
-        public int? Revision
-        {
-            get { return BackingStore?.Get<int?>("revision"); }
-            set { BackingStore?.Set("revision", value); }
-        }
         /// <summary>The version&apos;s Steps: its root path</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -128,9 +122,8 @@ namespace Sphericon.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "exitEvents", n => { ExitEvents = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.EventMatcherInput>(global::Sphericon.Generated.Models.EventMatcherInput.CreateFromDiscriminatorValue)?.AsList(); } },
-                { "goalEvent", n => { GoalEvent = n.GetObjectValue<global::Sphericon.Generated.Models.UpdateAutomationInput_goalEvent>(global::Sphericon.Generated.Models.UpdateAutomationInput_goalEvent.CreateFromDiscriminatorValue); } },
+                { "goalEvent", n => { GoalEvent = n.GetObjectValue<global::Sphericon.Generated.Models.EventMatcherInput>(global::Sphericon.Generated.Models.EventMatcherInput.CreateFromDiscriminatorValue); } },
                 { "name", n => { Name = n.GetStringValue(); } },
-                { "revision", n => { Revision = n.GetIntValue(); } },
                 { "steps", n => { Steps = n.GetObjectValue<global::Sphericon.Generated.Models.AutomationPathInput>(global::Sphericon.Generated.Models.AutomationPathInput.CreateFromDiscriminatorValue); } },
                 { "trigger", n => { Trigger = n.GetObjectValue<global::Sphericon.Generated.Models.AutomationTriggerInput>(global::Sphericon.Generated.Models.AutomationTriggerInput.CreateFromDiscriminatorValue); } },
             };
@@ -143,9 +136,8 @@ namespace Sphericon.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.EventMatcherInput>("exitEvents", ExitEvents);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.UpdateAutomationInput_goalEvent>("goalEvent", GoalEvent);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.EventMatcherInput>("goalEvent", GoalEvent);
             writer.WriteStringValue("name", Name);
-            writer.WriteIntValue("revision", Revision);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.AutomationPathInput>("steps", Steps);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.AutomationTriggerInput>("trigger", Trigger);
         }

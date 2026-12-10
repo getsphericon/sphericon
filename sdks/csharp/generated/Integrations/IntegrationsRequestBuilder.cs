@@ -35,7 +35,7 @@ namespace Sphericon.Generated.Integrations
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public IntegrationsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/integrations{?page,pageSize}", pathParameters)
+        public IntegrationsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/integrations{?cursor,limit}", pathParameters)
         {
         }
         /// <summary>
@@ -43,23 +43,23 @@ namespace Sphericon.Generated.Integrations
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public IntegrationsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/integrations{?page,pageSize}", rawUrl)
+        public IntegrationsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/integrations{?cursor,limit}", rawUrl)
         {
         }
         /// <summary>
         /// List integrations with pagination
         /// </summary>
-        /// <returns>A <see cref="global::Sphericon.Generated.Integrations.IntegrationsGetResponse"/></returns>
+        /// <returns>A <see cref="global::Sphericon.Generated.Models.IntegrationList"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Sphericon.Generated.Integrations.IntegrationsGetResponse?> GetAsIntegrationsGetResponseAsync(Action<RequestConfiguration<global::Sphericon.Generated.Integrations.IntegrationsRequestBuilder.IntegrationsRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.IntegrationList?> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.Integrations.IntegrationsRequestBuilder.IntegrationsRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Sphericon.Generated.Integrations.IntegrationsGetResponse> GetAsIntegrationsGetResponseAsync(Action<RequestConfiguration<global::Sphericon.Generated.Integrations.IntegrationsRequestBuilder.IntegrationsRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.IntegrationList> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.Integrations.IntegrationsRequestBuilder.IntegrationsRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
@@ -67,37 +67,13 @@ namespace Sphericon.Generated.Integrations
             {
                 { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
             };
-            return await RequestAdapter.SendAsync<global::Sphericon.Generated.Integrations.IntegrationsGetResponse>(requestInfo, global::Sphericon.Generated.Integrations.IntegrationsGetResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
-        }
-        /// <summary>
-        /// List integrations with pagination
-        /// </summary>
-        /// <returns>A <see cref="global::Sphericon.Generated.Integrations.IntegrationsResponse"/></returns>
-        /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
-        /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
-        /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
-        [Obsolete("This method is obsolete. Use GetAsIntegrationsGetResponseAsync instead.")]
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public async Task<global::Sphericon.Generated.Integrations.IntegrationsResponse?> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.Integrations.IntegrationsRequestBuilder.IntegrationsRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
-        {
-#nullable restore
-#else
-        public async Task<global::Sphericon.Generated.Integrations.IntegrationsResponse> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.Integrations.IntegrationsRequestBuilder.IntegrationsRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
-        {
-#endif
-            var requestInfo = ToGetRequestInformation(requestConfiguration);
-            var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
-            {
-                { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
-            };
-            return await RequestAdapter.SendAsync<global::Sphericon.Generated.Integrations.IntegrationsResponse>(requestInfo, global::Sphericon.Generated.Integrations.IntegrationsResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.IntegrationList>(requestInfo, global::Sphericon.Generated.Models.IntegrationList.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Create an integration
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.IntegrationResource"/></returns>
-        /// <param name="body">Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 422. A Twilio account (`twilio`) is checked with Twilio and its sender&apos;s callbacks set before the save; a refusal is a 422</param>
+        /// <param name="body">Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilio`) is checked with Twilio and its sender&apos;s callbacks set before the save; a refusal is a 400</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
@@ -141,7 +117,7 @@ namespace Sphericon.Generated.Integrations
         /// Create an integration
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
-        /// <param name="body">Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 422. A Twilio account (`twilio`) is checked with Twilio and its sender&apos;s callbacks set before the save; a refusal is a 422</param>
+        /// <param name="body">Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilio`) is checked with Twilio and its sender&apos;s callbacks set before the save; a refusal is a 400</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -174,12 +150,19 @@ namespace Sphericon.Generated.Integrations
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class IntegrationsRequestBuilderGetQueryParameters 
         {
-            /// <summary>Page number (1-based)</summary>
-            [QueryParameter("page")]
-            public int? Page { get; set; }
-            /// <summary>Page size</summary>
-            [QueryParameter("pageSize")]
-            public int? PageSize { get; set; }
+            /// <summary>The `nextCursor` of the page before, opaque; absent for the first page</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            [QueryParameter("cursor")]
+            public string? Cursor { get; set; }
+#nullable restore
+#else
+            [QueryParameter("cursor")]
+            public string Cursor { get; set; }
+#endif
+            /// <summary>Most items on the page: 25 when absent, at most 100; a larger limit is refused</summary>
+            [QueryParameter("limit")]
+            public int? Limit { get; set; }
         }
         /// <summary>
         /// Configuration for the request such as headers, query parameters, and middleware options.

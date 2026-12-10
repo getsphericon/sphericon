@@ -59,6 +59,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/frequencycount"
 	"github.com/getsphericon/sphericon/ent/heldorderevent"
 	"github.com/getsphericon/sphericon/ent/hold"
+	"github.com/getsphericon/sphericon/ent/idempotencykey"
 	"github.com/getsphericon/sphericon/ent/identitysecret"
 	"github.com/getsphericon/sphericon/ent/image"
 	"github.com/getsphericon/sphericon/ent/instanceauditentry"
@@ -220,6 +221,8 @@ type Client struct {
 	HeldOrderEvent *HeldOrderEventClient
 	// Hold is the client for interacting with the Hold builders.
 	Hold *HoldClient
+	// IdempotencyKey is the client for interacting with the IdempotencyKey builders.
+	IdempotencyKey *IdempotencyKeyClient
 	// IdentitySecret is the client for interacting with the IdentitySecret builders.
 	IdentitySecret *IdentitySecretClient
 	// Image is the client for interacting with the Image builders.
@@ -403,6 +406,7 @@ func (c *Client) init() {
 	c.FrequencyCount = NewFrequencyCountClient(c.config)
 	c.HeldOrderEvent = NewHeldOrderEventClient(c.config)
 	c.Hold = NewHoldClient(c.config)
+	c.IdempotencyKey = NewIdempotencyKeyClient(c.config)
 	c.IdentitySecret = NewIdentitySecretClient(c.config)
 	c.Image = NewImageClient(c.config)
 	c.InstanceAuditEntry = NewInstanceAuditEntryClient(c.config)
@@ -603,6 +607,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		FrequencyCount:                NewFrequencyCountClient(cfg),
 		HeldOrderEvent:                NewHeldOrderEventClient(cfg),
 		Hold:                          NewHoldClient(cfg),
+		IdempotencyKey:                NewIdempotencyKeyClient(cfg),
 		IdentitySecret:                NewIdentitySecretClient(cfg),
 		Image:                         NewImageClient(cfg),
 		InstanceAuditEntry:            NewInstanceAuditEntryClient(cfg),
@@ -730,6 +735,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		FrequencyCount:                NewFrequencyCountClient(cfg),
 		HeldOrderEvent:                NewHeldOrderEventClient(cfg),
 		Hold:                          NewHoldClient(cfg),
+		IdempotencyKey:                NewIdempotencyKeyClient(cfg),
 		IdentitySecret:                NewIdentitySecretClient(cfg),
 		Image:                         NewImageClient(cfg),
 		InstanceAuditEntry:            NewInstanceAuditEntryClient(cfg),
@@ -834,21 +840,22 @@ func (c *Client) Use(hooks ...Hook) {
 		c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
 		c.EmailTemplateTransactionalUse, c.EngagementTrackingConsent, c.Erasure,
 		c.Event, c.EventJournalEntry, c.EventReceipt, c.FrequencyCap, c.FrequencyCount,
-		c.HeldOrderEvent, c.Hold, c.IdentitySecret, c.Image, c.InstanceAuditEntry,
-		c.InstanceState, c.Integration, c.IntegrationProviderState, c.Invitation,
-		c.JoinDomain, c.KnownHost, c.LegalDocumentDraft, c.LegalDocumentVersion,
-		c.Membership, c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken, c.Order,
-		c.OrderFact, c.OrderFactIdentity, c.OrderMovement, c.OutboundMessage,
-		c.Passkey, c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange,
-		c.ProviderLimiter, c.RecipientDomain, c.RecoveryCode, c.Rule, c.RuleAuthor,
-		c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger, c.SchemaState,
-		c.SecondFactor, c.Segment, c.SegmentAuthor, c.SendCapLimiter, c.SendingDomain,
-		c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential, c.SignupItem,
-		c.SignupSurveyResponse, c.StaffInvitation, c.StaffMember, c.StartToken,
-		c.Suppression, c.Tag, c.TestSendReceipt, c.TrackedLink, c.TrackingAttempt,
-		c.TrackingDomain, c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User,
-		c.UserIdentity, c.UserTombstone, c.Visitor, c.WebhookAttempt,
-		c.WebhookEndpoint, c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
+		c.HeldOrderEvent, c.Hold, c.IdempotencyKey, c.IdentitySecret, c.Image,
+		c.InstanceAuditEntry, c.InstanceState, c.Integration,
+		c.IntegrationProviderState, c.Invitation, c.JoinDomain, c.KnownHost,
+		c.LegalDocumentDraft, c.LegalDocumentVersion, c.Membership, c.OAuthClient,
+		c.OAuthCode, c.OAuthRefreshToken, c.Order, c.OrderFact, c.OrderFactIdentity,
+		c.OrderMovement, c.OutboundMessage, c.Passkey, c.PasskeyChallenge,
+		c.PendingSignup, c.PrivateRelayRange, c.ProviderLimiter, c.RecipientDomain,
+		c.RecoveryCode, c.Rule, c.RuleAuthor, c.RuleFiring, c.RuleVersion,
+		c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
+		c.SegmentAuthor, c.SendCapLimiter, c.SendingDomain, c.SendingDomainEnvelope,
+		c.SendingWindow, c.ServiceCredential, c.SignupItem, c.SignupSurveyResponse,
+		c.StaffInvitation, c.StaffMember, c.StartToken, c.Suppression, c.Tag,
+		c.TestSendReceipt, c.TrackedLink, c.TrackingAttempt, c.TrackingDomain,
+		c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User, c.UserIdentity,
+		c.UserTombstone, c.Visitor, c.WebhookAttempt, c.WebhookEndpoint,
+		c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
 	} {
 		n.Use(hooks...)
 	}
@@ -869,21 +876,22 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
 		c.EmailTemplateTransactionalUse, c.EngagementTrackingConsent, c.Erasure,
 		c.Event, c.EventJournalEntry, c.EventReceipt, c.FrequencyCap, c.FrequencyCount,
-		c.HeldOrderEvent, c.Hold, c.IdentitySecret, c.Image, c.InstanceAuditEntry,
-		c.InstanceState, c.Integration, c.IntegrationProviderState, c.Invitation,
-		c.JoinDomain, c.KnownHost, c.LegalDocumentDraft, c.LegalDocumentVersion,
-		c.Membership, c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken, c.Order,
-		c.OrderFact, c.OrderFactIdentity, c.OrderMovement, c.OutboundMessage,
-		c.Passkey, c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange,
-		c.ProviderLimiter, c.RecipientDomain, c.RecoveryCode, c.Rule, c.RuleAuthor,
-		c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger, c.SchemaState,
-		c.SecondFactor, c.Segment, c.SegmentAuthor, c.SendCapLimiter, c.SendingDomain,
-		c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential, c.SignupItem,
-		c.SignupSurveyResponse, c.StaffInvitation, c.StaffMember, c.StartToken,
-		c.Suppression, c.Tag, c.TestSendReceipt, c.TrackedLink, c.TrackingAttempt,
-		c.TrackingDomain, c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User,
-		c.UserIdentity, c.UserTombstone, c.Visitor, c.WebhookAttempt,
-		c.WebhookEndpoint, c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
+		c.HeldOrderEvent, c.Hold, c.IdempotencyKey, c.IdentitySecret, c.Image,
+		c.InstanceAuditEntry, c.InstanceState, c.Integration,
+		c.IntegrationProviderState, c.Invitation, c.JoinDomain, c.KnownHost,
+		c.LegalDocumentDraft, c.LegalDocumentVersion, c.Membership, c.OAuthClient,
+		c.OAuthCode, c.OAuthRefreshToken, c.Order, c.OrderFact, c.OrderFactIdentity,
+		c.OrderMovement, c.OutboundMessage, c.Passkey, c.PasskeyChallenge,
+		c.PendingSignup, c.PrivateRelayRange, c.ProviderLimiter, c.RecipientDomain,
+		c.RecoveryCode, c.Rule, c.RuleAuthor, c.RuleFiring, c.RuleVersion,
+		c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
+		c.SegmentAuthor, c.SendCapLimiter, c.SendingDomain, c.SendingDomainEnvelope,
+		c.SendingWindow, c.ServiceCredential, c.SignupItem, c.SignupSurveyResponse,
+		c.StaffInvitation, c.StaffMember, c.StartToken, c.Suppression, c.Tag,
+		c.TestSendReceipt, c.TrackedLink, c.TrackingAttempt, c.TrackingDomain,
+		c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User, c.UserIdentity,
+		c.UserTombstone, c.Visitor, c.WebhookAttempt, c.WebhookEndpoint,
+		c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -980,6 +988,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.HeldOrderEvent.mutate(ctx, m)
 	case *HoldMutation:
 		return c.Hold.mutate(ctx, m)
+	case *IdempotencyKeyMutation:
+		return c.IdempotencyKey.mutate(ctx, m)
 	case *IdentitySecretMutation:
 		return c.IdentitySecret.mutate(ctx, m)
 	case *ImageMutation:
@@ -1262,6 +1272,22 @@ func (c *ApiTokenClient) QueryOauthClient(_m *ApiToken) *OAuthClientQuery {
 			sqlgraph.From(apitoken.Table, apitoken.FieldID, id),
 			sqlgraph.To(oauthclient.Table, oauthclient.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, apitoken.OauthClientTable, apitoken.OauthClientColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryIdempotencyKeys queries the idempotency_keys edge of a ApiToken.
+func (c *ApiTokenClient) QueryIdempotencyKeys(_m *ApiToken) *IdempotencyKeyQuery {
+	query := (&IdempotencyKeyClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(apitoken.Table, apitoken.FieldID, id),
+			sqlgraph.To(idempotencykey.Table, idempotencykey.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, apitoken.IdempotencyKeysTable, apitoken.IdempotencyKeysColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -8616,6 +8642,171 @@ func (c *HoldClient) mutate(ctx context.Context, m *HoldMutation) (Value, error)
 		return (&HoldDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown Hold mutation op: %q", m.Op())
+	}
+}
+
+// IdempotencyKeyClient is a client for the IdempotencyKey schema.
+type IdempotencyKeyClient struct {
+	config
+}
+
+// NewIdempotencyKeyClient returns a client for the IdempotencyKey from the given config.
+func NewIdempotencyKeyClient(c config) *IdempotencyKeyClient {
+	return &IdempotencyKeyClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `idempotencykey.Hooks(f(g(h())))`.
+func (c *IdempotencyKeyClient) Use(hooks ...Hook) {
+	c.hooks.IdempotencyKey = append(c.hooks.IdempotencyKey, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `idempotencykey.Intercept(f(g(h())))`.
+func (c *IdempotencyKeyClient) Intercept(interceptors ...Interceptor) {
+	c.inters.IdempotencyKey = append(c.inters.IdempotencyKey, interceptors...)
+}
+
+// Create returns a builder for creating a IdempotencyKey entity.
+func (c *IdempotencyKeyClient) Create() *IdempotencyKeyCreate {
+	mutation := newIdempotencyKeyMutation(c.config, OpCreate)
+	return &IdempotencyKeyCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of IdempotencyKey entities.
+func (c *IdempotencyKeyClient) CreateBulk(builders ...*IdempotencyKeyCreate) *IdempotencyKeyCreateBulk {
+	return &IdempotencyKeyCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *IdempotencyKeyClient) MapCreateBulk(slice any, setFunc func(*IdempotencyKeyCreate, int)) *IdempotencyKeyCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &IdempotencyKeyCreateBulk{err: fmt.Errorf("calling to IdempotencyKeyClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*IdempotencyKeyCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &IdempotencyKeyCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for IdempotencyKey.
+func (c *IdempotencyKeyClient) Update() *IdempotencyKeyUpdate {
+	mutation := newIdempotencyKeyMutation(c.config, OpUpdate)
+	return &IdempotencyKeyUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *IdempotencyKeyClient) UpdateOne(_m *IdempotencyKey) *IdempotencyKeyUpdateOne {
+	mutation := newIdempotencyKeyMutation(c.config, OpUpdateOne, withIdempotencyKey(_m))
+	return &IdempotencyKeyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *IdempotencyKeyClient) UpdateOneID(id int64) *IdempotencyKeyUpdateOne {
+	mutation := newIdempotencyKeyMutation(c.config, OpUpdateOne, withIdempotencyKeyID(id))
+	return &IdempotencyKeyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for IdempotencyKey.
+func (c *IdempotencyKeyClient) Delete() *IdempotencyKeyDelete {
+	mutation := newIdempotencyKeyMutation(c.config, OpDelete)
+	return &IdempotencyKeyDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *IdempotencyKeyClient) DeleteOne(_m *IdempotencyKey) *IdempotencyKeyDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *IdempotencyKeyClient) DeleteOneID(id int64) *IdempotencyKeyDeleteOne {
+	builder := c.Delete().Where(idempotencykey.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &IdempotencyKeyDeleteOne{builder}
+}
+
+// Query returns a query builder for IdempotencyKey.
+func (c *IdempotencyKeyClient) Query() *IdempotencyKeyQuery {
+	return &IdempotencyKeyQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeIdempotencyKey},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a IdempotencyKey entity by its id.
+func (c *IdempotencyKeyClient) Get(ctx context.Context, id int64) (*IdempotencyKey, error) {
+	return c.Query().Where(idempotencykey.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *IdempotencyKeyClient) GetX(ctx context.Context, id int64) *IdempotencyKey {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a IdempotencyKey.
+func (c *IdempotencyKeyClient) QueryWorkspace(_m *IdempotencyKey) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(idempotencykey.Table, idempotencykey.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, idempotencykey.WorkspaceTable, idempotencykey.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryAPIToken queries the api_token edge of a IdempotencyKey.
+func (c *IdempotencyKeyClient) QueryAPIToken(_m *IdempotencyKey) *ApiTokenQuery {
+	query := (&ApiTokenClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(idempotencykey.Table, idempotencykey.FieldID, id),
+			sqlgraph.To(apitoken.Table, apitoken.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, idempotencykey.APITokenTable, idempotencykey.APITokenColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *IdempotencyKeyClient) Hooks() []Hook {
+	return c.hooks.IdempotencyKey
+}
+
+// Interceptors returns the client interceptors.
+func (c *IdempotencyKeyClient) Interceptors() []Interceptor {
+	return c.inters.IdempotencyKey
+}
+
+func (c *IdempotencyKeyClient) mutate(ctx context.Context, m *IdempotencyKeyMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&IdempotencyKeyCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&IdempotencyKeyUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&IdempotencyKeyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&IdempotencyKeyDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown IdempotencyKey mutation op: %q", m.Op())
 	}
 }
 
@@ -19565,6 +19756,22 @@ func (c *WorkspaceClient) QueryAPITokens(_m *Workspace) *ApiTokenQuery {
 	return query
 }
 
+// QueryIdempotencyKeys queries the idempotency_keys edge of a Workspace.
+func (c *WorkspaceClient) QueryIdempotencyKeys(_m *Workspace) *IdempotencyKeyQuery {
+	query := (&IdempotencyKeyClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(idempotencykey.Table, idempotencykey.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.IdempotencyKeysTable, workspace.IdempotencyKeysColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryOauthCodes queries the oauth_codes edge of a Workspace.
 func (c *WorkspaceClient) QueryOauthCodes(_m *Workspace) *OAuthCodeQuery {
 	query := (&OAuthCodeClient{config: c.config}).Query()
@@ -20695,19 +20902,20 @@ type (
 		CustomField, DefaultSendCap, DownloadLink, EmailChangeRecovery, EmailTemplate,
 		EmailTemplateAuthor, EmailTemplateTransactionalUse, EngagementTrackingConsent,
 		Erasure, Event, EventJournalEntry, EventReceipt, FrequencyCap, FrequencyCount,
-		HeldOrderEvent, Hold, IdentitySecret, Image, InstanceAuditEntry, InstanceState,
-		Integration, IntegrationProviderState, Invitation, JoinDomain, KnownHost,
-		LegalDocumentDraft, LegalDocumentVersion, Membership, OAuthClient, OAuthCode,
-		OAuthRefreshToken, Order, OrderFact, OrderFactIdentity, OrderMovement,
-		OutboundMessage, Passkey, PasskeyChallenge, PendingSignup, PrivateRelayRange,
-		ProviderLimiter, RecipientDomain, RecoveryCode, Rule, RuleAuthor, RuleFiring,
-		RuleVersion, RuleVersionTrigger, SchemaState, SecondFactor, Segment,
-		SegmentAuthor, SendCapLimiter, SendingDomain, SendingDomainEnvelope,
-		SendingWindow, ServiceCredential, SignupItem, SignupSurveyResponse,
-		StaffInvitation, StaffMember, StartToken, Suppression, Tag, TestSendReceipt,
-		TrackedLink, TrackingAttempt, TrackingDomain, TrackingHostChange, Unsubscribe,
-		Usage, User, UserIdentity, UserTombstone, Visitor, WebhookAttempt,
-		WebhookEndpoint, WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Hook
+		HeldOrderEvent, Hold, IdempotencyKey, IdentitySecret, Image,
+		InstanceAuditEntry, InstanceState, Integration, IntegrationProviderState,
+		Invitation, JoinDomain, KnownHost, LegalDocumentDraft, LegalDocumentVersion,
+		Membership, OAuthClient, OAuthCode, OAuthRefreshToken, Order, OrderFact,
+		OrderFactIdentity, OrderMovement, OutboundMessage, Passkey, PasskeyChallenge,
+		PendingSignup, PrivateRelayRange, ProviderLimiter, RecipientDomain,
+		RecoveryCode, Rule, RuleAuthor, RuleFiring, RuleVersion, RuleVersionTrigger,
+		SchemaState, SecondFactor, Segment, SegmentAuthor, SendCapLimiter,
+		SendingDomain, SendingDomainEnvelope, SendingWindow, ServiceCredential,
+		SignupItem, SignupSurveyResponse, StaffInvitation, StaffMember, StartToken,
+		Suppression, Tag, TestSendReceipt, TrackedLink, TrackingAttempt,
+		TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User, UserIdentity,
+		UserTombstone, Visitor, WebhookAttempt, WebhookEndpoint, WebhookEndpointHealth,
+		Workspace, WorkspaceStanding []ent.Hook
 	}
 	inters struct {
 		ApiToken, AttentionBaseline, AttentionItem, AuditEntry, AuthAttempt, Automation,
@@ -20719,20 +20927,20 @@ type (
 		CustomField, DefaultSendCap, DownloadLink, EmailChangeRecovery, EmailTemplate,
 		EmailTemplateAuthor, EmailTemplateTransactionalUse, EngagementTrackingConsent,
 		Erasure, Event, EventJournalEntry, EventReceipt, FrequencyCap, FrequencyCount,
-		HeldOrderEvent, Hold, IdentitySecret, Image, InstanceAuditEntry, InstanceState,
-		Integration, IntegrationProviderState, Invitation, JoinDomain, KnownHost,
-		LegalDocumentDraft, LegalDocumentVersion, Membership, OAuthClient, OAuthCode,
-		OAuthRefreshToken, Order, OrderFact, OrderFactIdentity, OrderMovement,
-		OutboundMessage, Passkey, PasskeyChallenge, PendingSignup, PrivateRelayRange,
-		ProviderLimiter, RecipientDomain, RecoveryCode, Rule, RuleAuthor, RuleFiring,
-		RuleVersion, RuleVersionTrigger, SchemaState, SecondFactor, Segment,
-		SegmentAuthor, SendCapLimiter, SendingDomain, SendingDomainEnvelope,
-		SendingWindow, ServiceCredential, SignupItem, SignupSurveyResponse,
-		StaffInvitation, StaffMember, StartToken, Suppression, Tag, TestSendReceipt,
-		TrackedLink, TrackingAttempt, TrackingDomain, TrackingHostChange, Unsubscribe,
-		Usage, User, UserIdentity, UserTombstone, Visitor, WebhookAttempt,
-		WebhookEndpoint, WebhookEndpointHealth, Workspace,
-		WorkspaceStanding []ent.Interceptor
+		HeldOrderEvent, Hold, IdempotencyKey, IdentitySecret, Image,
+		InstanceAuditEntry, InstanceState, Integration, IntegrationProviderState,
+		Invitation, JoinDomain, KnownHost, LegalDocumentDraft, LegalDocumentVersion,
+		Membership, OAuthClient, OAuthCode, OAuthRefreshToken, Order, OrderFact,
+		OrderFactIdentity, OrderMovement, OutboundMessage, Passkey, PasskeyChallenge,
+		PendingSignup, PrivateRelayRange, ProviderLimiter, RecipientDomain,
+		RecoveryCode, Rule, RuleAuthor, RuleFiring, RuleVersion, RuleVersionTrigger,
+		SchemaState, SecondFactor, Segment, SegmentAuthor, SendCapLimiter,
+		SendingDomain, SendingDomainEnvelope, SendingWindow, ServiceCredential,
+		SignupItem, SignupSurveyResponse, StaffInvitation, StaffMember, StartToken,
+		Suppression, Tag, TestSendReceipt, TrackedLink, TrackingAttempt,
+		TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User, UserIdentity,
+		UserTombstone, Visitor, WebhookAttempt, WebhookEndpoint, WebhookEndpointHealth,
+		Workspace, WorkspaceStanding []ent.Interceptor
 	}
 )
 

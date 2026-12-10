@@ -10,14 +10,14 @@ use Sphericon\Generated\Models\EnrollmentStatus;
 class EnrollmentsRequestBuilderGetQueryParameters 
 {
     /**
-     * @var int|null $page Page number (1-based)
+     * @var string|null $cursor The `nextCursor` of the page before, opaque; absent for the first page
     */
-    public ?int $page = null;
+    public ?string $cursor = null;
     
     /**
-     * @var int|null $pageSize Page size
+     * @var int|null $limit Most items on the page: 25 when absent, at most 100; a larger limit is refused
     */
-    public ?int $pageSize = null;
+    public ?int $limit = null;
     
     /**
      * @var EnrollmentStatus|null $status Only Enrollments in this status
@@ -26,13 +26,13 @@ class EnrollmentsRequestBuilderGetQueryParameters
     
     /**
      * Instantiates a new EnrollmentsRequestBuilderGetQueryParameters and sets the default values.
-     * @param int|null $page Page number (1-based)
-     * @param int|null $pageSize Page size
+     * @param string|null $cursor The `nextCursor` of the page before, opaque; absent for the first page
+     * @param int|null $limit Most items on the page: 25 when absent, at most 100; a larger limit is refused
      * @param EnrollmentStatus|null $status Only Enrollments in this status
     */
-    public function __construct(?int $page = null, ?int $pageSize = null, ?EnrollmentStatus $status = null) {
-        $this->page = $page;
-        $this->pageSize = $pageSize;
+    public function __construct(?string $cursor = null, ?int $limit = null, ?EnrollmentStatus $status = null) {
+        $this->cursor = $cursor;
+        $this->limit = $limit;
         $this->status = $status;
     }
 

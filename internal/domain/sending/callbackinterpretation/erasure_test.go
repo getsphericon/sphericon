@@ -41,7 +41,7 @@ func TestCallbacksThatArriveDuringErasureSeeAnUnknownDestination(t *testing.T) {
 	})
 	done := make(chan error, 1)
 	go func() {
-		done <- client.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: fixtures.ContactTexterID})
+		done <- testhelper.ErrOf(client.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: fixtures.ContactTexterID}))
 	}()
 	testhelper.Receive(t, entered, "the Contact has been erased in the open transaction")
 

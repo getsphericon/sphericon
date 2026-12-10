@@ -66,7 +66,7 @@ class StandingOptOut implements AdditionalDataHolder, BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'message' => fn(ParseNode $n) => $o->setMessage($n->getObjectValue([StandingOptOut_message::class, 'createFromDiscriminatorValue'])),
+            'message' => fn(ParseNode $n) => $o->setMessage($n->getObjectValue([OptOutMessage::class, 'createFromDiscriminatorValue'])),
             'optedOutAt' => fn(ParseNode $n) => $o->setOptedOutAt($n->getDateTimeValue()),
             'sendingSource' => fn(ParseNode $n) => $o->setSendingSource($n->getObjectValue([SendingSource::class, 'createFromDiscriminatorValue'])),
             'via' => fn(ParseNode $n) => $o->setVia($n->getEnumValue(OptOutVia::class)),
@@ -75,11 +75,11 @@ class StandingOptOut implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the message property value. The message whose link or button the person used; null for an opt-out recorded by hand or imported, made another way, or whose message is no longer named
-     * @return StandingOptOut_message|null
+     * @return OptOutMessage|null
     */
-    public function getMessage(): ?StandingOptOut_message {
+    public function getMessage(): ?OptOutMessage {
         $val = $this->getBackingStore()->get('message');
-        if (is_null($val) || $val instanceof StandingOptOut_message) {
+        if (is_null($val) || $val instanceof OptOutMessage) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'message'");
@@ -151,9 +151,9 @@ class StandingOptOut implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the message property value. The message whose link or button the person used; null for an opt-out recorded by hand or imported, made another way, or whose message is no longer named
-     * @param StandingOptOut_message|null $value Value to set for the message property.
+     * @param OptOutMessage|null $value Value to set for the message property.
     */
-    public function setMessage(?StandingOptOut_message $value): void {
+    public function setMessage(?OptOutMessage $value): void {
         $this->getBackingStore()->set('message', $value);
     }
 

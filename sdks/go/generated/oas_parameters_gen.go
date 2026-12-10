@@ -27,30 +27,62 @@ type AuditEntriesListParams struct {
 	IP OptString `json:",omitempty,omitzero"`
 	// Only entries made under this request id.
 	RequestId OptString `json:",omitempty,omitzero"`
-	// Cursor from a previous page.
+	// The `nextCursor` of the page before, opaque; absent for the first page.
 	Cursor OptString `json:",omitempty,omitzero"`
-	// Page size.
+	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
 	Limit OptInt32 `json:",omitempty,omitzero"`
 }
 
 // AuthTokensBootstrapParams is parameters of Auth_tokensBootstrap operation.
 type AuthTokensBootstrapParams struct {
+	// The one-time bootstrap token that authorizes creating the first API token.
 	XBootstrapToken string
+}
+
+// AuthTokensCreateParams is parameters of Auth_tokensCreate operation.
+type AuthTokensCreateParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
 // AuthTokensDeleteParams is parameters of Auth_tokensDelete operation.
 type AuthTokensDeleteParams struct {
+	// The id of the API token.
 	ID EntityId
+}
+
+// AuthTokensGetParams is parameters of Auth_tokensGet operation.
+type AuthTokensGetParams struct {
+	// The id of the API token.
+	ID EntityId
+}
+
+// AuthTokensListParams is parameters of Auth_tokensList operation.
+type AuthTokensListParams struct {
+	// The `nextCursor` of the page before, opaque; absent for the first page.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
+	Limit OptInt32 `json:",omitempty,omitzero"`
 }
 
 // AutomationsArchiveParams is parameters of Automations_archive operation.
 type AutomationsArchiveParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
 }
 
+// AutomationsCreateParams is parameters of Automations_create operation.
+type AutomationsCreateParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+}
+
 // AutomationsDeactivateParams is parameters of Automations_deactivate operation.
 type AutomationsDeactivateParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
 }
@@ -63,18 +95,24 @@ type AutomationsGetParams struct {
 
 // AutomationsListParams is parameters of Automations_list operation.
 type AutomationsListParams struct {
-	// Page number (1-based).
-	Page OptInt32 `json:",omitempty,omitzero"`
-	// Page size.
-	PageSize OptInt32 `json:",omitempty,omitzero"`
+	// The `nextCursor` of the page before, opaque; absent for the first page.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
+	Limit OptInt32 `json:",omitempty,omitzero"`
 	// True lists the archived automations instead of the kept ones; the default hides them.
 	Archived OptBool `json:",omitempty,omitzero"`
 }
 
 // AutomationsPublishParams is parameters of Automations_publish operation.
 type AutomationsPublishParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
+	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
+	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
+	// moved since.
+	IfMatch string
 }
 
 // AutomationsReportParams is parameters of Automations_report operation.
@@ -82,13 +120,19 @@ type AutomationsReportParams struct {
 	// Unique identifier.
 	ID EntityId
 	// The period the results are read over (defaults to 30d).
-	Period OptAutomationsReportPeriod `json:",omitempty,omitzero"`
+	Period OptAutomationReportPeriod `json:",omitempty,omitzero"`
 }
 
 // AutomationsRevertParams is parameters of Automations_revert operation.
 type AutomationsRevertParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
+	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
+	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
+	// moved since.
+	IfMatch string
 }
 
 // AutomationsReviewParams is parameters of Automations_review operation.
@@ -99,6 +143,8 @@ type AutomationsReviewParams struct {
 
 // AutomationsUnarchiveParams is parameters of Automations_unarchive operation.
 type AutomationsUnarchiveParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
 }
@@ -107,33 +153,32 @@ type AutomationsUnarchiveParams struct {
 type AutomationsUpdateParams struct {
 	// Unique identifier.
 	ID EntityId
+	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
+	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
+	// moved since.
+	IfMatch string
 }
 
 // BroadcastsArchiveParams is parameters of Broadcasts_archive operation.
 type BroadcastsArchiveParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
 }
 
 // BroadcastsCancelParams is parameters of Broadcasts_cancel operation.
 type BroadcastsCancelParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
 }
 
-// BroadcastsEmailGetParams is parameters of BroadcastsEmail_get operation.
-type BroadcastsEmailGetParams struct {
-	ID EntityId
-}
-
-// BroadcastsEmailTestSendParams is parameters of BroadcastsEmail_testSend operation.
-type BroadcastsEmailTestSendParams struct {
-	ID EntityId
-}
-
-// BroadcastsEmailUpdateParams is parameters of BroadcastsEmail_update operation.
-type BroadcastsEmailUpdateParams struct {
-	ID EntityId
+// BroadcastsCreateParams is parameters of Broadcasts_create operation.
+type BroadcastsCreateParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
 // BroadcastsGetParams is parameters of Broadcasts_get operation.
@@ -144,10 +189,10 @@ type BroadcastsGetParams struct {
 
 // BroadcastsListParams is parameters of Broadcasts_list operation.
 type BroadcastsListParams struct {
-	// Page number (1-based).
-	Page OptInt32 `json:",omitempty,omitzero"`
-	// Page size.
-	PageSize OptInt32 `json:",omitempty,omitzero"`
+	// The `nextCursor` of the page before, opaque; absent for the first page.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
+	Limit OptInt32 `json:",omitempty,omitzero"`
 	// True lists the archived broadcasts instead of the kept ones; the default hides them.
 	Archived OptBool `json:",omitempty,omitzero"`
 	// Only the broadcasts on this Channel; every Channel when absent.
@@ -168,51 +213,60 @@ type BroadcastsReviewParams struct {
 
 // BroadcastsScheduleParams is parameters of Broadcasts_schedule operation.
 type BroadcastsScheduleParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
+	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
+	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
+	// moved since.
+	IfMatch string
 }
 
 // BroadcastsSetSegmentParams is parameters of Broadcasts_setSegment operation.
 type BroadcastsSetSegmentParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
+	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
+	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
+	// moved since.
+	IfMatch string
 }
 
-// BroadcastsSmsGetParams is parameters of BroadcastsSms_get operation.
-type BroadcastsSmsGetParams struct {
-	ID EntityId
-}
-
-// BroadcastsSmsTestSendParams is parameters of BroadcastsSms_testSend operation.
-type BroadcastsSmsTestSendParams struct {
-	ID EntityId
-}
-
-// BroadcastsSmsUpdateParams is parameters of BroadcastsSms_update operation.
-type BroadcastsSmsUpdateParams struct {
-	ID EntityId
-}
-
-// BroadcastsTelegramGetParams is parameters of BroadcastsTelegram_get operation.
-type BroadcastsTelegramGetParams struct {
-	ID EntityId
-}
-
-// BroadcastsTelegramUpdateParams is parameters of BroadcastsTelegram_update operation.
-type BroadcastsTelegramUpdateParams struct {
+// BroadcastsTestSendParams is parameters of Broadcasts_testSend operation.
+type BroadcastsTestSendParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+	// Unique identifier.
 	ID EntityId
 }
 
 // BroadcastsUnarchiveParams is parameters of Broadcasts_unarchive operation.
 type BroadcastsUnarchiveParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
 }
 
 // BroadcastsUnscheduleParams is parameters of Broadcasts_unschedule operation.
 type BroadcastsUnscheduleParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
+}
+
+// BroadcastsUpdateParams is parameters of Broadcasts_update operation.
+type BroadcastsUpdateParams struct {
+	// Unique identifier.
+	ID EntityId
+	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
+	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
+	// moved since.
+	IfMatch string
 }
 
 // CapturedMessagesDeleteParams is parameters of CapturedMessages_delete operation.
@@ -229,44 +283,74 @@ type CapturedMessagesGetParams struct {
 
 // CapturedMessagesListParams is parameters of CapturedMessages_list operation.
 type CapturedMessagesListParams struct {
-	// Page number (1-based).
-	Page OptInt32 `json:",omitempty,omitzero"`
-	// Page size.
-	PageSize OptInt32 `json:",omitempty,omitzero"`
+	// The `nextCursor` of the page before, opaque; absent for the first page.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
+	Limit OptInt32 `json:",omitempty,omitzero"`
 }
 
 // ConfirmationRequestsCreateParams is parameters of ConfirmationRequests_create operation.
 type ConfirmationRequestsCreateParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+	// The id of the contact to send the confirmation email to.
 	ContactId EntityId
+}
+
+// ConfirmationsCreateParams is parameters of Confirmations_create operation.
+type ConfirmationsCreateParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+}
+
+// ConfirmationsGetParams is parameters of Confirmations_get operation.
+type ConfirmationsGetParams struct {
+	// The id of the confirmation.
+	ID EntityId
+}
+
+// ConfirmationsListParams is parameters of Confirmations_list operation.
+type ConfirmationsListParams struct {
+	// The `nextCursor` of the page before, opaque; absent for the first page.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
+	Limit OptInt32 `json:",omitempty,omitzero"`
 }
 
 // ContactConsentsGetParams is parameters of ContactConsents_get operation.
 type ContactConsentsGetParams struct {
+	// The id of the contact whose consent is read.
 	ContactId EntityId
+}
+
+// ContactErasuresCreateParams is parameters of ContactErasures_create operation.
+type ContactErasuresCreateParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+}
+
+// ContactExportsCreateParams is parameters of ContactExports_create operation.
+type ContactExportsCreateParams struct {
+	// Auto-generated parameter for the Accept header.
+	Accept ht.AcceptHeader
+}
+
+// ContactsBatchUpsertParams is parameters of ContactsBatch_upsert operation.
+type ContactsBatchUpsertParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+}
+
+// ContactsCreateParams is parameters of Contacts_create operation.
+type ContactsCreateParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
 // ContactsDeleteParams is parameters of Contacts_delete operation.
 type ContactsDeleteParams struct {
 	// Unique identifier.
 	ID EntityId
-}
-
-// ContactsEraseByParams is parameters of Contacts_eraseBy operation.
-type ContactsEraseByParams struct {
-	// The email address to erase.
-	Email OptEmailAddress `json:",omitempty,omitzero"`
-	// The anonymous visitor id to erase.
-	VisitorId OptString `json:",omitempty,omitzero"`
-}
-
-// ContactsExportParams is parameters of Contacts_export operation.
-type ContactsExportParams struct {
-	// The contact's id.
-	ID OptEntityId `json:",omitempty,omitzero"`
-	// The contact's email address.
-	Email OptEmailAddress `json:",omitempty,omitzero"`
-	// Auto-generated parameter for the Accept header.
-	Accept ht.AcceptHeader
 }
 
 // ContactsGetParams is parameters of Contacts_get operation.
@@ -277,52 +361,104 @@ type ContactsGetParams struct {
 
 // ContactsListParams is parameters of Contacts_list operation.
 type ContactsListParams struct {
-	// Page number (1-based).
-	Page OptInt32 `json:",omitempty,omitzero"`
-	// Page size.
-	PageSize OptInt32 `json:",omitempty,omitzero"`
+	// The `nextCursor` of the page before, opaque; absent for the first page.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
+	Limit OptInt32 `json:",omitempty,omitzero"`
 }
 
 // ContactsUpdateParams is parameters of Contacts_update operation.
 type ContactsUpdateParams struct {
 	// Unique identifier.
 	ID EntityId
+	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
+	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
+	// moved since.
+	IfMatch string
+}
+
+// CustomFieldsGetParams is parameters of CustomFields_get operation.
+type CustomFieldsGetParams struct {
+	// The id of the custom field.
+	ID EntityId
+}
+
+// CustomFieldsListParams is parameters of CustomFields_list operation.
+type CustomFieldsListParams struct {
+	// The `nextCursor` of the page before, opaque; absent for the first page.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
+	Limit OptInt32 `json:",omitempty,omitzero"`
 }
 
 // CustomFieldsUpdateParams is parameters of CustomFields_update operation.
 type CustomFieldsUpdateParams struct {
+	// The id of the custom field.
 	ID EntityId
+	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
+	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
+	// moved since.
+	IfMatch string
 }
 
 // EmailsSendParams is parameters of Emails_send operation.
 type EmailsSendParams struct {
-	// Client-supplied key that makes a retried send idempotent (Stripe-style).
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
+}
+
+// EngagementTrackingCreateParams is parameters of EngagementTracking_create operation.
+type EngagementTrackingCreateParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+}
+
+// EngagementTrackingGetParams is parameters of EngagementTracking_get operation.
+type EngagementTrackingGetParams struct {
+	// The id of the engagement tracking consent.
+	ID EntityId
+}
+
+// EngagementTrackingListParams is parameters of EngagementTracking_list operation.
+type EngagementTrackingListParams struct {
+	// The `nextCursor` of the page before, opaque; absent for the first page.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
+	Limit OptInt32 `json:",omitempty,omitzero"`
 }
 
 // EnrollmentsGetParams is parameters of Enrollments_get operation.
 type EnrollmentsGetParams struct {
+	// The id of the Automation the Enrollment belongs to.
 	AutomationId EntityId
+	// The id of the Enrollment to read.
 	EnrollmentId EntityId
 }
 
 // EnrollmentsListParams is parameters of Enrollments_list operation.
 type EnrollmentsListParams struct {
+	// The id of the Automation whose Enrollments are listed.
 	AutomationId EntityId
-	// Page number (1-based).
-	Page OptInt32 `json:",omitempty,omitzero"`
-	// Page size.
-	PageSize OptInt32 `json:",omitempty,omitzero"`
+	// The `nextCursor` of the page before, opaque; absent for the first page.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
+	Limit OptInt32 `json:",omitempty,omitzero"`
 	// Only Enrollments in this status.
 	Status OptEnrollmentStatus `json:",omitempty,omitzero"`
 }
 
 // EventActionsListParams is parameters of EventActions_list operation.
 type EventActionsListParams struct {
-	// Page number (1-based).
-	Page OptInt32 `json:",omitempty,omitzero"`
-	// Page size.
-	PageSize OptInt32 `json:",omitempty,omitzero"`
+	// The `nextCursor` of the page before, opaque; absent for the first page.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
+	Limit OptInt32 `json:",omitempty,omitzero"`
+}
+
+// EventsCreateParams is parameters of Events_create operation.
+type EventsCreateParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
 // ExportAuditParams is parameters of Export_audit operation.
@@ -365,6 +501,12 @@ type ExportMessagesParams struct {
 	Limit OptInt32 `json:",omitempty,omitzero"`
 }
 
+// IntegrationsCreateParams is parameters of Integrations_create operation.
+type IntegrationsCreateParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+}
+
 // IntegrationsDeleteParams is parameters of Integrations_delete operation.
 type IntegrationsDeleteParams struct {
 	// Unique identifier.
@@ -379,14 +521,16 @@ type IntegrationsGetParams struct {
 
 // IntegrationsListParams is parameters of Integrations_list operation.
 type IntegrationsListParams struct {
-	// Page number (1-based).
-	Page OptInt32 `json:",omitempty,omitzero"`
-	// Page size.
-	PageSize OptInt32 `json:",omitempty,omitzero"`
+	// The `nextCursor` of the page before, opaque; absent for the first page.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
+	Limit OptInt32 `json:",omitempty,omitzero"`
 }
 
 // IntegrationsRegenerateKeyParams is parameters of Integrations_regenerateKey operation.
 type IntegrationsRegenerateKeyParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
 }
@@ -395,19 +539,38 @@ type IntegrationsRegenerateKeyParams struct {
 type IntegrationsUpdateParams struct {
 	// Unique identifier.
 	ID EntityId
+	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
+	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
+	// moved since.
+	IfMatch string
+}
+
+// MessagesGetParams is parameters of Messages_get operation.
+type MessagesGetParams struct {
+	// Unique identifier.
+	ID EntityId
 }
 
 // RuleFiringsListParams is parameters of RuleFirings_list operation.
 type RuleFiringsListParams struct {
+	// The id of the Rule whose Firings are listed.
 	RuleId EntityId
-	// Page number (1-based).
-	Page OptInt32 `json:",omitempty,omitzero"`
-	// Page size.
-	PageSize OptInt32 `json:",omitempty,omitzero"`
+	// The `nextCursor` of the page before, opaque; absent for the first page.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
+	Limit OptInt32 `json:",omitempty,omitzero"`
+}
+
+// RulesCreateParams is parameters of Rules_create operation.
+type RulesCreateParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
 // RulesDeactivateParams is parameters of Rules_deactivate operation.
 type RulesDeactivateParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
 }
@@ -432,22 +595,34 @@ type RulesGetParams struct {
 
 // RulesListParams is parameters of Rules_list operation.
 type RulesListParams struct {
-	// Page number (1-based).
-	Page OptInt32 `json:",omitempty,omitzero"`
-	// Page size.
-	PageSize OptInt32 `json:",omitempty,omitzero"`
+	// The `nextCursor` of the page before, opaque; absent for the first page.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
+	Limit OptInt32 `json:",omitempty,omitzero"`
 }
 
 // RulesPublishParams is parameters of Rules_publish operation.
 type RulesPublishParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
+	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
+	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
+	// moved since.
+	IfMatch string
 }
 
 // RulesRevertParams is parameters of Rules_revert operation.
 type RulesRevertParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
+	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
+	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
+	// moved since.
+	IfMatch string
 }
 
 // RulesReviewParams is parameters of Rules_review operation.
@@ -460,12 +635,24 @@ type RulesReviewParams struct {
 type RulesUpdateParams struct {
 	// Unique identifier.
 	ID EntityId
+	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
+	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
+	// moved since.
+	IfMatch string
 }
 
 // SegmentsArchiveParams is parameters of Segments_archive operation.
 type SegmentsArchiveParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
+}
+
+// SegmentsCreateParams is parameters of Segments_create operation.
+type SegmentsCreateParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
 // SegmentsGetParams is parameters of Segments_get operation.
@@ -476,16 +663,18 @@ type SegmentsGetParams struct {
 
 // SegmentsListParams is parameters of Segments_list operation.
 type SegmentsListParams struct {
-	// Page number (1-based).
-	Page OptInt32 `json:",omitempty,omitzero"`
-	// Page size.
-	PageSize OptInt32 `json:",omitempty,omitzero"`
+	// The `nextCursor` of the page before, opaque; absent for the first page.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
+	Limit OptInt32 `json:",omitempty,omitzero"`
 	// True lists the archived resources instead of the kept ones; the default hides them.
 	Archived OptBool `json:",omitempty,omitzero"`
 }
 
 // SegmentsUnarchiveParams is parameters of Segments_unarchive operation.
 type SegmentsUnarchiveParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
 }
@@ -494,12 +683,22 @@ type SegmentsUnarchiveParams struct {
 type SegmentsUpdateParams struct {
 	// Unique identifier.
 	ID EntityId
+	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
+	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
+	// moved since.
+	IfMatch string
 }
 
 // SendingDomainRatesListParams is parameters of SendingDomainRates_list operation.
 type SendingDomainRatesListParams struct {
 	// Trailing window in days (1 to 90).
 	WindowDays OptInt32 `json:",omitempty,omitzero"`
+}
+
+// SendingDomainsCreateParams is parameters of SendingDomains_create operation.
+type SendingDomainsCreateParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
 // SendingDomainsDeleteParams is parameters of SendingDomains_delete operation.
@@ -516,10 +715,10 @@ type SendingDomainsGetParams struct {
 
 // SendingDomainsListParams is parameters of SendingDomains_list operation.
 type SendingDomainsListParams struct {
-	// Page number (1-based).
-	Page OptInt32 `json:",omitempty,omitzero"`
-	// Page size.
-	PageSize OptInt32 `json:",omitempty,omitzero"`
+	// The `nextCursor` of the page before, opaque; absent for the first page.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
+	Limit OptInt32 `json:",omitempty,omitzero"`
 }
 
 // SendingDomainsUpdateParams is parameters of SendingDomains_update operation.
@@ -530,57 +729,96 @@ type SendingDomainsUpdateParams struct {
 
 // SendingDomainsVerifyParams is parameters of SendingDomains_verify operation.
 type SendingDomainsVerifyParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
 }
 
 // SkippedEntriesListParams is parameters of SkippedEntries_list operation.
 type SkippedEntriesListParams struct {
+	// The id of the Automation whose skipped entries are listed.
 	AutomationId EntityId
-	// Page number (1-based).
-	Page OptInt32 `json:",omitempty,omitzero"`
-	// Page size.
-	PageSize OptInt32 `json:",omitempty,omitzero"`
+	// The `nextCursor` of the page before, opaque; absent for the first page.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
+	Limit OptInt32 `json:",omitempty,omitzero"`
 	// Only the skipped entries of this contact.
 	ContactId OptEntityId `json:",omitempty,omitzero"`
 }
 
+// SuppressionsCreateParams is parameters of Suppressions_create operation.
+type SuppressionsCreateParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+}
+
+// SuppressionsGetParams is parameters of Suppressions_get operation.
+type SuppressionsGetParams struct {
+	// The id of the suppression.
+	ID EntityId
+}
+
+// SuppressionsListParams is parameters of Suppressions_list operation.
+type SuppressionsListParams struct {
+	// The `nextCursor` of the page before, opaque; absent for the first page.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
+	Limit OptInt32 `json:",omitempty,omitzero"`
+}
+
 // TagsApplyParams is parameters of Tags_apply operation.
 type TagsApplyParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+	// The id of the contact.
 	ContactId EntityId
 }
 
 // TagsDeleteParams is parameters of Tags_delete operation.
 type TagsDeleteParams struct {
+	// The id of the tag.
 	ID EntityId
 }
 
 // TagsListParams is parameters of Tags_list operation.
 type TagsListParams struct {
-	// Page number (1-based).
-	Page OptInt32 `json:",omitempty,omitzero"`
-	// Page size.
-	PageSize OptInt32 `json:",omitempty,omitzero"`
+	// The `nextCursor` of the page before, opaque; absent for the first page.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
+	Limit OptInt32 `json:",omitempty,omitzero"`
 }
 
 // TagsListForContactParams is parameters of Tags_listForContact operation.
 type TagsListForContactParams struct {
+	// The id of the contact.
 	ContactId EntityId
-	// Page number (1-based).
-	Page OptInt32 `json:",omitempty,omitzero"`
-	// Page size.
-	PageSize OptInt32 `json:",omitempty,omitzero"`
+	// The `nextCursor` of the page before, opaque; absent for the first page.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
+	Limit OptInt32 `json:",omitempty,omitzero"`
 }
 
 // TagsRemoveParams is parameters of Tags_remove operation.
 type TagsRemoveParams struct {
+	// The id of the contact.
 	ContactId EntityId
-	Name      string
+	// The id of the tag to remove from the contact.
+	TagId EntityId
 }
 
 // TelegramStartLinksIssueParams is parameters of TelegramStartLinks_issue operation.
 type TelegramStartLinksIssueParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+	// The id of the contact the link is issued for.
 	ContactId EntityId
+}
+
+// TemplatesCreateParams is parameters of Templates_create operation.
+type TemplatesCreateParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
 // TemplatesDeleteParams is parameters of Templates_delete operation.
@@ -597,26 +835,72 @@ type TemplatesGetParams struct {
 
 // TemplatesListParams is parameters of Templates_list operation.
 type TemplatesListParams struct {
-	// Page number (1-based).
-	Page OptInt32 `json:",omitempty,omitzero"`
-	// Page size.
-	PageSize OptInt32 `json:",omitempty,omitzero"`
+	// The `nextCursor` of the page before, opaque; absent for the first page.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
+	Limit OptInt32 `json:",omitempty,omitzero"`
 }
 
 // TemplatesUpdateParams is parameters of Templates_update operation.
 type TemplatesUpdateParams struct {
 	// Unique identifier.
 	ID EntityId
+	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
+	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
+	// moved since.
+	IfMatch string
+}
+
+// TrackingDomainsCreateParams is parameters of TrackingDomains_create operation.
+type TrackingDomainsCreateParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+}
+
+// TrackingDomainsGetParams is parameters of TrackingDomains_get operation.
+type TrackingDomainsGetParams struct {
+	// The id of the Tracking domain.
+	ID EntityId
 }
 
 // TrackingDomainsRemoveParams is parameters of TrackingDomains_remove operation.
 type TrackingDomainsRemoveParams struct {
+	// The id of the Tracking domain to remove.
 	ID EntityId
 }
 
 // TrackingDomainsVerifyParams is parameters of TrackingDomains_verify operation.
 type TrackingDomainsVerifyParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+	// The id of the Tracking domain to check.
 	ID EntityId
+}
+
+// UnsubscribesCreateParams is parameters of Unsubscribes_create operation.
+type UnsubscribesCreateParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+}
+
+// UnsubscribesGetParams is parameters of Unsubscribes_get operation.
+type UnsubscribesGetParams struct {
+	// The id of the unsubscribe.
+	ID EntityId
+}
+
+// UnsubscribesListParams is parameters of Unsubscribes_list operation.
+type UnsubscribesListParams struct {
+	// The `nextCursor` of the page before, opaque; absent for the first page.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
+	Limit OptInt32 `json:",omitempty,omitzero"`
+}
+
+// WebhooksCreateParams is parameters of Webhooks_create operation.
+type WebhooksCreateParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
 // WebhooksDeleteParams is parameters of Webhooks_delete operation.
@@ -633,20 +917,24 @@ type WebhooksGetParams struct {
 
 // WebhooksListParams is parameters of Webhooks_list operation.
 type WebhooksListParams struct {
-	// Page number (1-based).
-	Page OptInt32 `json:",omitempty,omitzero"`
-	// Page size.
-	PageSize OptInt32 `json:",omitempty,omitzero"`
+	// The `nextCursor` of the page before, opaque; absent for the first page.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
+	Limit OptInt32 `json:",omitempty,omitzero"`
 }
 
 // WebhooksRegenerateSecretParams is parameters of Webhooks_regenerateSecret operation.
 type WebhooksRegenerateSecretParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
 }
 
 // WebhooksTestParams is parameters of Webhooks_test operation.
 type WebhooksTestParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
 }
@@ -655,4 +943,8 @@ type WebhooksTestParams struct {
 type WebhooksUpdateParams struct {
 	// Unique identifier.
 	ID EntityId
+	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
+	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
+	// moved since.
+	IfMatch string
 }

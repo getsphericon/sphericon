@@ -203,6 +203,8 @@ func (AutomationRun) Edges() []ent.Edge {
 
 func (AutomationRun) Indexes() []ent.Index {
 	return []ent.Index{
+		// Backs the external Enrollment list (ADR 0222): the keyset page newest first over (created_at, id) inside one Automation, which costs the same on every page.
+		index.Fields("workspace_id", "automation_id", "created_at", "id"),
 		// One active Enrollment per Automation, Contact and key value (ADR 0127, ADR 0165), a null
 		// key value one value (NullsNotDistinctIndexes): the entry checks find none under the Contact's
 		// lock before they make one.

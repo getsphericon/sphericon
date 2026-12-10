@@ -81,14 +81,14 @@ class TrackingDomainResource implements AdditionalDataHolder, BackedModel, Parsa
             'createdAt' => fn(ParseNode $n) => $o->setCreatedAt($n->getDateTimeValue()),
             'host' => fn(ParseNode $n) => $o->setHost($n->getStringValue()),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
-            'lastCheckedAt' => fn(ParseNode $n) => $o->setLastCheckedAt($n->getStringValue()),
+            'lastCheckedAt' => fn(ParseNode $n) => $o->setLastCheckedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'ownershipRecord' => fn(ParseNode $n) => $o->setOwnershipRecord($n->getObjectValue([DnsRecord::class, 'createFromDiscriminatorValue'])),
             'reason' => fn(ParseNode $n) => $o->setReason($n->getEnumValue(TrackingReason::class)),
             'record' => fn(ParseNode $n) => $o->setRecord($n->getObjectValue([CnameRecord::class, 'createFromDiscriminatorValue'])),
             'role' => fn(ParseNode $n) => $o->setRole($n->getEnumValue(TrackingDomainRole::class)),
-            'servedAt' => fn(ParseNode $n) => $o->setServedAt($n->getStringValue()),
+            'servedAt' => fn(ParseNode $n) => $o->setServedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'state' => fn(ParseNode $n) => $o->setState($n->getEnumValue(TrackingState::class)),
-            'stateChangedAt' => fn(ParseNode $n) => $o->setStateChangedAt($n->getStringValue()),
+            'stateChangedAt' => fn(ParseNode $n) => $o->setStateChangedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'updatedAt' => fn(ParseNode $n) => $o->setUpdatedAt($n->getDateTimeValue()),
         ];
     }
@@ -119,11 +119,11 @@ class TrackingDomainResource implements AdditionalDataHolder, BackedModel, Parsa
 
     /**
      * Gets the lastCheckedAt property value. When the host was most recently checked (null = never)
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getLastCheckedAt(): ?string {
+    public function getLastCheckedAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('lastCheckedAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'lastCheckedAt'");
@@ -179,11 +179,11 @@ class TrackingDomainResource implements AdditionalDataHolder, BackedModel, Parsa
 
     /**
      * Gets the servedAt property value. When the host first served (null = never): only a host that served is retired rather than deleted
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getServedAt(): ?string {
+    public function getServedAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('servedAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'servedAt'");
@@ -203,11 +203,11 @@ class TrackingDomainResource implements AdditionalDataHolder, BackedModel, Parsa
 
     /**
      * Gets the stateChangedAt property value. When the state most recently changed (null = never)
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getStateChangedAt(): ?string {
+    public function getStateChangedAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('stateChangedAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'stateChangedAt'");
@@ -233,14 +233,14 @@ class TrackingDomainResource implements AdditionalDataHolder, BackedModel, Parsa
         $writer->writeDateTimeValue('createdAt', $this->getCreatedAt());
         $writer->writeStringValue('host', $this->getHost());
         $writer->writeStringValue('id', $this->getId());
-        $writer->writeStringValue('lastCheckedAt', $this->getLastCheckedAt());
+        $writer->writeObjectValue('lastCheckedAt', $this->getLastCheckedAt());
         $writer->writeObjectValue('ownershipRecord', $this->getOwnershipRecord());
         $writer->writeEnumValue('reason', $this->getReason());
         $writer->writeObjectValue('record', $this->getRecord());
         $writer->writeEnumValue('role', $this->getRole());
-        $writer->writeStringValue('servedAt', $this->getServedAt());
+        $writer->writeObjectValue('servedAt', $this->getServedAt());
         $writer->writeEnumValue('state', $this->getState());
-        $writer->writeStringValue('stateChangedAt', $this->getStateChangedAt());
+        $writer->writeObjectValue('stateChangedAt', $this->getStateChangedAt());
         $writer->writeDateTimeValue('updatedAt', $this->getUpdatedAt());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
@@ -287,9 +287,9 @@ class TrackingDomainResource implements AdditionalDataHolder, BackedModel, Parsa
 
     /**
      * Sets the lastCheckedAt property value. When the host was most recently checked (null = never)
-     * @param string|null $value Value to set for the lastCheckedAt property.
+     * @param Timestamp|null $value Value to set for the lastCheckedAt property.
     */
-    public function setLastCheckedAt(?string $value): void {
+    public function setLastCheckedAt(?Timestamp $value): void {
         $this->getBackingStore()->set('lastCheckedAt', $value);
     }
 
@@ -327,9 +327,9 @@ class TrackingDomainResource implements AdditionalDataHolder, BackedModel, Parsa
 
     /**
      * Sets the servedAt property value. When the host first served (null = never): only a host that served is retired rather than deleted
-     * @param string|null $value Value to set for the servedAt property.
+     * @param Timestamp|null $value Value to set for the servedAt property.
     */
-    public function setServedAt(?string $value): void {
+    public function setServedAt(?Timestamp $value): void {
         $this->getBackingStore()->set('servedAt', $value);
     }
 
@@ -343,9 +343,9 @@ class TrackingDomainResource implements AdditionalDataHolder, BackedModel, Parsa
 
     /**
      * Sets the stateChangedAt property value. When the state most recently changed (null = never)
-     * @param string|null $value Value to set for the stateChangedAt property.
+     * @param Timestamp|null $value Value to set for the stateChangedAt property.
     */
-    public function setStateChangedAt(?string $value): void {
+    public function setStateChangedAt(?Timestamp $value): void {
         $this->getBackingStore()->set('stateChangedAt', $value);
     }
 

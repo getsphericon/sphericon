@@ -277,29 +277,29 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "bouncedCount" => ->(n) { @backing_store.set("bouncedCount", n.get_number_value) },
+            "bouncedCount" => ->(n) { @backing_store.set("bouncedCount", n.get_object_value(->(pn) { Sphericon::Generated::Models::BroadcastReportBouncedCount.create_from_discriminator_value(pn) })) },
             "cancelledCount" => ->(n) { @backing_store.set("cancelledCount", n.get_number_value) },
-            "capturedCount" => ->(n) { @backing_store.set("capturedCount", n.get_number_value) },
+            "capturedCount" => ->(n) { @backing_store.set("capturedCount", n.get_object_value(->(pn) { Sphericon::Generated::Models::BroadcastReportCapturedCount.create_from_discriminator_value(pn) })) },
             "clickRate" => ->(n) { @backing_store.set("clickRate", n.get_float_value) },
             "clickedCount" => ->(n) { @backing_store.set("clickedCount", n.get_number_value) },
-            "complainedCount" => ->(n) { @backing_store.set("complainedCount", n.get_number_value) },
-            "deliveredCount" => ->(n) { @backing_store.set("deliveredCount", n.get_number_value) },
+            "complainedCount" => ->(n) { @backing_store.set("complainedCount", n.get_object_value(->(pn) { Sphericon::Generated::Models::BroadcastReportComplainedCount.create_from_discriminator_value(pn) })) },
+            "deliveredCount" => ->(n) { @backing_store.set("deliveredCount", n.get_object_value(->(pn) { Sphericon::Generated::Models::BroadcastReportDeliveredCount.create_from_discriminator_value(pn) })) },
             "failedCount" => ->(n) { @backing_store.set("failedCount", n.get_number_value) },
             "holdReason" => ->(n) { @backing_store.set("holdReason", n.get_enum_value(Sphericon::Generated::Models::HoldReason)) },
-            "machineOpenedCount" => ->(n) { @backing_store.set("machineOpenedCount", n.get_object_value(->(pn) { Sphericon::Generated::Models::BroadcastReportMachineOpenedCount.create_from_discriminator_value(pn) })) },
+            "machineOpenedCount" => ->(n) { @backing_store.set("machineOpenedCount", n.get_object_value(->(pn) { Sphericon::Generated::Models::OpenCount.create_from_discriminator_value(pn) })) },
             "mailboxProviders" => ->(n) { @backing_store.set("mailboxProviders", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::MailboxProviderFigures.create_from_discriminator_value(pn) })) },
-            "openRate" => ->(n) { @backing_store.set("openRate", n.get_object_value(->(pn) { Sphericon::Generated::Models::BroadcastReportOpenRate.create_from_discriminator_value(pn) })) },
-            "openedCount" => ->(n) { @backing_store.set("openedCount", n.get_object_value(->(pn) { Sphericon::Generated::Models::BroadcastReportOpenedCount.create_from_discriminator_value(pn) })) },
+            "openRate" => ->(n) { @backing_store.set("openRate", n.get_object_value(->(pn) { Sphericon::Generated::Models::OpenRate.create_from_discriminator_value(pn) })) },
+            "openedCount" => ->(n) { @backing_store.set("openedCount", n.get_object_value(->(pn) { Sphericon::Generated::Models::OpenCount.create_from_discriminator_value(pn) })) },
             "pendingCount" => ->(n) { @backing_store.set("pendingCount", n.get_number_value) },
             "recipientsTotal" => ->(n) { @backing_store.set("recipientsTotal", n.get_number_value) },
             "revenue" => ->(n) { @backing_store.set("revenue", n.get_object_value(->(pn) { Sphericon::Generated::Models::MessageRevenue.create_from_discriminator_value(pn) })) },
             "revenuePerRecipient" => ->(n) { @backing_store.set("revenuePerRecipient", n.get_object_value(->(pn) { Sphericon::Generated::Models::RevenuePerRecipient.create_from_discriminator_value(pn) })) },
             "sentCount" => ->(n) { @backing_store.set("sentCount", n.get_number_value) },
-            "singleZoneCount" => ->(n) { @backing_store.set("singleZoneCount", n.get_number_value) },
+            "singleZoneCount" => ->(n) { @backing_store.set("singleZoneCount", n.get_object_value(->(pn) { Sphericon::Generated::Models::BroadcastReportSingleZoneCount.create_from_discriminator_value(pn) })) },
             "skippedByReason" => ->(n) { @backing_store.set("skippedByReason", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::SkippedReasonCount.create_from_discriminator_value(pn) })) },
             "skippedCount" => ->(n) { @backing_store.set("skippedCount", n.get_number_value) },
             "status" => ->(n) { @backing_store.set("status", n.get_enum_value(Sphericon::Generated::Models::BroadcastStatus)) },
-            "undeliveredCount" => ->(n) { @backing_store.set("undeliveredCount", n.get_number_value) },
+            "undeliveredCount" => ->(n) { @backing_store.set("undeliveredCount", n.get_object_value(->(pn) { Sphericon::Generated::Models::BroadcastReportUndeliveredCount.create_from_discriminator_value(pn) })) },
             "unsubscribedCount" => ->(n) { @backing_store.set("unsubscribedCount", n.get_number_value) },
             "untrackedCount" => ->(n) { @backing_store.set("untrackedCount", n.get_number_value) },
             "waitingByCause" => ->(n) { @backing_store.set("waitingByCause", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::DeferralCauseCount.create_from_discriminator_value(pn) })) }
@@ -312,13 +312,13 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          writer.write_number_value("bouncedCount", @backing_store.get("bouncedCount"))
+          writer.write_object_value("bouncedCount", @backing_store.get("bouncedCount"))
           writer.write_number_value("cancelledCount", @backing_store.get("cancelledCount"))
-          writer.write_number_value("capturedCount", @backing_store.get("capturedCount"))
+          writer.write_object_value("capturedCount", @backing_store.get("capturedCount"))
           writer.write_float_value("clickRate", @backing_store.get("clickRate"))
           writer.write_number_value("clickedCount", @backing_store.get("clickedCount"))
-          writer.write_number_value("complainedCount", @backing_store.get("complainedCount"))
-          writer.write_number_value("deliveredCount", @backing_store.get("deliveredCount"))
+          writer.write_object_value("complainedCount", @backing_store.get("complainedCount"))
+          writer.write_object_value("deliveredCount", @backing_store.get("deliveredCount"))
           writer.write_number_value("failedCount", @backing_store.get("failedCount"))
           writer.write_enum_value("holdReason", @backing_store.get("holdReason"))
           writer.write_object_value("machineOpenedCount", @backing_store.get("machineOpenedCount"))
@@ -330,11 +330,11 @@ module Sphericon
           writer.write_object_value("revenue", @backing_store.get("revenue"))
           writer.write_object_value("revenuePerRecipient", @backing_store.get("revenuePerRecipient"))
           writer.write_number_value("sentCount", @backing_store.get("sentCount"))
-          writer.write_number_value("singleZoneCount", @backing_store.get("singleZoneCount"))
+          writer.write_object_value("singleZoneCount", @backing_store.get("singleZoneCount"))
           writer.write_collection_of_object_values("skippedByReason", @backing_store.get("skippedByReason"))
           writer.write_number_value("skippedCount", @backing_store.get("skippedCount"))
           writer.write_enum_value("status", @backing_store.get("status"))
-          writer.write_number_value("undeliveredCount", @backing_store.get("undeliveredCount"))
+          writer.write_object_value("undeliveredCount", @backing_store.get("undeliveredCount"))
           writer.write_number_value("unsubscribedCount", @backing_store.get("unsubscribedCount"))
           writer.write_number_value("untrackedCount", @backing_store.get("untrackedCount"))
           writer.write_collection_of_object_values("waitingByCause", @backing_store.get("waitingByCause"))

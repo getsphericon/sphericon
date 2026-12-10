@@ -382,8 +382,8 @@ type Inputs interface {
 	// goverter:map Phone | emptyNil
 	// goverter:map FirstName | emptyNil
 	// goverter:map LastName | emptyNil
-	// goverter:map TimeZone | nilStringPtrIn
-	// goverter:map Country | nilStringPtrIn
+	// goverter:map TimeZone | nilTimeZonePtrIn
+	// goverter:map Country | nilCountryPtrIn
 	// goverter:map Locale | emptyNil
 	// goverter:map City | emptyNil
 	// goverter:map Avatar | emptyNil
@@ -539,10 +539,9 @@ type Inputs interface {
 	// goverter:enum:map SiteAnalyticsRange30d Window30Days
 	// goverter:enum:map SiteAnalyticsRange90d Window90Days
 	AnalyticsWindow(source siteapi.SiteAnalyticsRange) analyticsreport.Window
-	// ent's EntryPolicy has a Default constant beside EntryPolicyOnce, so every member is mapped.
-	// goverter:enum:map EventTriggerInputEntryPolicyOnce EntryPolicyOnce
-	// goverter:enum:map EventTriggerInputEntryPolicyAgain EntryPolicyAgain
-	EntryPolicy(source siteapi.EventTriggerInputEntryPolicy) automationversion.EntryPolicy
+	// ent's EntryPolicy has a Default constant of the same value as EntryPolicyOnce, so the
+	// members match by name, as the contract and ent name them alike.
+	EntryPolicy(source siteapi.EntryPolicy) automationversion.EntryPolicy
 	// goverter:enum:transform value
 	DateRecurrence(source siteapi.DateRecurrence) localcalendar.Recurrence
 	// A date Trigger and a Wait until on a date take the same occurrence of a date (ADR 0126).
@@ -550,16 +549,12 @@ type Inputs interface {
 	WaitUntilDateIn(source siteapi.WaitUntilDateInput) datetrigger.Date
 	// goverter:enum:transform value
 	SuppressionChannel(source siteapi.SuppressionChannel) channels.Channel
-	// goverter:enum:map SiteAnalyticsRevenueRange7d Window7Days
-	// goverter:enum:map SiteAnalyticsRevenueRange30d Window30Days
-	// goverter:enum:map SiteAnalyticsRevenueRange90d Window90Days
-	AnalyticsRevenueWindow(source siteapi.SiteAnalyticsRevenueRange) analyticsreport.Window
 	// The contract names a period "7d", the module counts its days: each member is mapped.
-	// goverter:enum:map SiteAutomationReportsGetPeriod7d ReportPeriod7Days
-	// goverter:enum:map SiteAutomationReportsGetPeriod14d ReportPeriod14Days
-	// goverter:enum:map SiteAutomationReportsGetPeriod30d ReportPeriod30Days
-	// goverter:enum:map SiteAutomationReportsGetPeriod90d ReportPeriod90Days
-	AutomationReportPeriod(source siteapi.SiteAutomationReportsGetPeriod) automations.ReportPeriod
+	// goverter:enum:map AutomationReportPeriod7d ReportPeriod7Days
+	// goverter:enum:map AutomationReportPeriod14d ReportPeriod14Days
+	// goverter:enum:map AutomationReportPeriod30d ReportPeriod30Days
+	// goverter:enum:map AutomationReportPeriod90d ReportPeriod90Days
+	AutomationReportPeriod(source siteapi.AutomationReportPeriod) automations.ReportPeriod
 	// ent's Status has a Default constant beside StatusDraft, so every member is mapped.
 	// goverter:enum:map BroadcastStatusDraft StatusDraft
 	// goverter:enum:map BroadcastStatusScheduled StatusScheduled
@@ -618,6 +613,8 @@ func entityIDPtrIn(o siteapi.OptEntityId) *int64                      { return (
 func nilStringPtrIn(o siteapi.OptNilString) *string                   { return o.Ptr() }
 func nilEmailPtrIn(o siteapi.OptNilEmailAddress) *string              { return (*string)(o.Ptr()) }
 func nilCountryIn(o siteapi.NilCountryCode) *string                   { return (*string)(o.Ptr()) }
+func nilCountryPtrIn(o siteapi.OptNilCountryCode) *string             { return (*string)(o.Ptr()) }
+func nilTimeZonePtrIn(o siteapi.OptNilTimeZoneName) *string           { return (*string)(o.Ptr()) }
 
 // listStatesIn is the Channel states the Contacts list keeps on each Channel it names states of.
 func listStatesIn(c Inputs, p siteapi.SiteContactsListParams) map[channels.Channel][]eligibility.State {
@@ -920,7 +917,7 @@ func ruleTriggersSetIn(triggers []string) *[]string { return new(triggers) }
 
 // ruleAutomationIn is the Automation an enroll Action names; 0, none, while the request names
 // none, which the rules module refuses for an enroll Action and ignores for another kind.
-func ruleAutomationIn(o siteapi.OptNilStringInt64) int64 { return o.Or(0) }
+func ruleAutomationIn(o siteapi.OptNilEntityId) int64 { return int64(o.Or(0)) }
 
 // ruleAutomationEditIn is the Automation an updated enroll Action names; 0, none, while it is null.
 func ruleAutomationEditIn(o siteapi.NilEntityId) int64 { return int64(o.Or(0)) }

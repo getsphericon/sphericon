@@ -21,11 +21,21 @@ namespace Sphericon.Generated.Models
             set { BackingStore.Set("AdditionalData", value); }
         }
         /// <summary>Mean time in whole seconds from the beginning to the end of the enrollments that ended inthe period, whatever their outcome; null when none ended</summary>
-        public long? AverageDurationSeconds
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.AutomationPeriodResults.AutomationPeriodResults_averageDurationSeconds? AverageDurationSeconds
         {
-            get { return BackingStore?.Get<long?>("averageDurationSeconds"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AutomationPeriodResults.AutomationPeriodResults_averageDurationSeconds?>("averageDurationSeconds"); }
             set { BackingStore?.Set("averageDurationSeconds", value); }
         }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.AutomationPeriodResults.AutomationPeriodResults_averageDurationSeconds AverageDurationSeconds
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AutomationPeriodResults.AutomationPeriodResults_averageDurationSeconds>("averageDurationSeconds"); }
+            set { BackingStore?.Set("averageDurationSeconds", value); }
+        }
+#endif
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
         /// <summary>Enrollments that walked every step and ended in it</summary>
@@ -170,7 +180,7 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "averageDurationSeconds", n => { AverageDurationSeconds = n.GetLongValue(); } },
+                { "averageDurationSeconds", n => { AverageDurationSeconds = n.GetObjectValue<global::Sphericon.Generated.Models.AutomationPeriodResults.AutomationPeriodResults_averageDurationSeconds>(global::Sphericon.Generated.Models.AutomationPeriodResults.AutomationPeriodResults_averageDurationSeconds.CreateFromDiscriminatorValue); } },
                 { "completed", n => { Completed = n.GetIntValue(); } },
                 { "contacts", n => { Contacts = n.GetIntValue(); } },
                 { "entered", n => { Entered = n.GetIntValue(); } },
@@ -191,7 +201,7 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteLongValue("averageDurationSeconds", AverageDurationSeconds);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.AutomationPeriodResults.AutomationPeriodResults_averageDurationSeconds>("averageDurationSeconds", AverageDurationSeconds);
             writer.WriteIntValue("completed", Completed);
             writer.WriteIntValue("contacts", Contacts);
             writer.WriteIntValue("entered", Entered);
@@ -204,6 +214,89 @@ namespace Sphericon.Generated.Models
             writer.WriteObjectValue<global::Sphericon.Generated.Models.AutomationSkippedCounts>("skipped", Skipped);
             writer.WriteStringValue("to", To);
             writer.WriteAdditionalData(AdditionalData);
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.AutomationPeriodResults_averageDurationSecondsMember1"/>, <see cref="long"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class AutomationPeriodResults_averageDurationSeconds : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.AutomationPeriodResults_averageDurationSecondsMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.AutomationPeriodResults_averageDurationSecondsMember1? AutomationPeriodResultsAverageDurationSecondsMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.AutomationPeriodResults_averageDurationSecondsMember1?>("AutomationPeriodResults_averageDurationSecondsMember1"); }
+                set { BackingStore?.Set("AutomationPeriodResults_averageDurationSecondsMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.AutomationPeriodResults_averageDurationSecondsMember1 AutomationPeriodResultsAverageDurationSecondsMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.AutomationPeriodResults_averageDurationSecondsMember1>("AutomationPeriodResults_averageDurationSecondsMember1"); }
+                set { BackingStore?.Set("AutomationPeriodResults_averageDurationSecondsMember1", value); }
+            }
+#endif
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="long"/></summary>
+            public long? Int64
+            {
+                get { return BackingStore?.Get<long?>("int64"); }
+                set { BackingStore?.Set("int64", value); }
+            }
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.AutomationPeriodResults.AutomationPeriodResults_averageDurationSeconds"/> and sets the default values.
+            /// </summary>
+            public AutomationPeriodResults_averageDurationSeconds()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.AutomationPeriodResults.AutomationPeriodResults_averageDurationSeconds"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.AutomationPeriodResults.AutomationPeriodResults_averageDurationSeconds CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.AutomationPeriodResults.AutomationPeriodResults_averageDurationSeconds();
+                if(parseNode.GetLongValue() is long int64Value)
+                {
+                    result.Int64 = int64Value;
+                }
+                else {
+                    result.AutomationPeriodResultsAverageDurationSecondsMember1 = new global::Sphericon.Generated.Models.AutomationPeriodResults_averageDurationSecondsMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(AutomationPeriodResultsAverageDurationSecondsMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(AutomationPeriodResultsAverageDurationSecondsMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(Int64 != null)
+                {
+                    writer.WriteLongValue(null, Int64);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.AutomationPeriodResults_averageDurationSecondsMember1>(null, AutomationPeriodResultsAverageDurationSecondsMember1);
+                }
+            }
         }
     }
 }

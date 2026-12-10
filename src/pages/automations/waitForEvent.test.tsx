@@ -288,7 +288,7 @@ test('a wait for an open stored without its unknown path switches to an Event', 
 test("Publish's refusal of a wait for an open without its unknown path shows in the editor", async () => {
   const refusal = `step ${stepId(20)} (wait_for_event): a wait for an open or a click needs an unknown path, taken when the app cannot know whether one happened`
   const { screen } = await editing([WELCOME, opened(null)])
-  worker.use(handleSiteAutomationsPublish(() => problem(422, { detail: refusal })))
+  worker.use(handleSiteAutomationsPublish(() => problem(400, { detail: refusal })))
 
   await screen.getByRole('button', { name: 'Publish' }).click()
   await confirmPublish(screen, 'Publish this automation?')

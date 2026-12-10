@@ -48,12 +48,6 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("name", value); }
         }
 #endif
-        /// <summary>The segment&apos;s `revision` the edit was made on (ADR 0119): the one it was read with</summary>
-        public int? Revision
-        {
-            get { return BackingStore?.Get<int?>("revision"); }
-            set { BackingStore?.Set("revision", value); }
-        }
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.UpdateSegmentInput"/> and sets the default values.
         /// </summary>
@@ -81,7 +75,6 @@ namespace Sphericon.Generated.Models
             {
                 { "condition", n => { Condition = n.GetObjectValue<global::Sphericon.Generated.Models.SegmentConditionInput>(global::Sphericon.Generated.Models.SegmentConditionInput.CreateFromDiscriminatorValue); } },
                 { "name", n => { Name = n.GetStringValue(); } },
-                { "revision", n => { Revision = n.GetIntValue(); } },
             };
         }
         /// <summary>
@@ -93,7 +86,6 @@ namespace Sphericon.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteObjectValue<global::Sphericon.Generated.Models.SegmentConditionInput>("condition", Condition);
             writer.WriteStringValue("name", Name);
-            writer.WriteIntValue("revision", Revision);
         }
     }
 }

@@ -10,9 +10,9 @@ use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Emails\Lint\LintRequestBuilder;
 use Sphericon\Generated\Emails\Schema\SchemaRequestBuilder;
+use Sphericon\Generated\Models\MessageResource;
 use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\SendTransactionalEmailInput;
-use Sphericon\Generated\Models\SendTransactionalEmailResponse;
 
 /**
  * Builds and executes requests for operations under /emails
@@ -48,10 +48,10 @@ class EmailsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Send a transactional email. The referenced Template's current content isrendered with the supplied variables at send time. Respects the workspaceSuppression list (a suppressed destination returns status `suppressed`) butnot marketing Unsubscribe — transactional mail carries no sending source.Supply an `Idempotency-Key` to make retries safe: a repeated key replays theoriginal result without sending a second email, a key whose first requestis still in flight returns 409, and a key repeated with a different request(another template, destination, variables or tracking) returns 422.
+     * Send a transactional email and answer `202` with the Message it queued, which`GET /messages/{id}` reads again as its delivery moves. The referenced Template's currentcontent is rendered with the supplied variables at send time. Respects the workspaceSuppression list (a suppressed destination answers a Message with status `skipped` and`skippedReason` `suppressed`) but not marketing Unsubscribe — transactional mail carries nosending source.Supply an `Idempotency-Key` to make retries safe: a repeated key replays theoriginal answer without sending a second email, a key whose first requestis still in flight returns 409, and a key repeated with a different bodyreturns 400.
      * @param SendTransactionalEmailInput $body Send a single transactional email by rendering a referenced template.
      * @param EmailsRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return Promise<SendTransactionalEmailResponse|null>
+     * @return Promise<MessageResource|null>
      * @throws Exception
     */
     public function post(SendTransactionalEmailInput $body, ?EmailsRequestBuilderPostRequestConfiguration $requestConfiguration = null): Promise {
@@ -59,11 +59,11 @@ class EmailsRequestBuilder extends BaseRequestBuilder
         $errorMappings = [
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
-        return $this->requestAdapter->sendAsync($requestInfo, [SendTransactionalEmailResponse::class, 'createFromDiscriminatorValue'], $errorMappings);
+        return $this->requestAdapter->sendAsync($requestInfo, [MessageResource::class, 'createFromDiscriminatorValue'], $errorMappings);
     }
 
     /**
-     * Send a transactional email. The referenced Template's current content isrendered with the supplied variables at send time. Respects the workspaceSuppression list (a suppressed destination returns status `suppressed`) butnot marketing Unsubscribe — transactional mail carries no sending source.Supply an `Idempotency-Key` to make retries safe: a repeated key replays theoriginal result without sending a second email, a key whose first requestis still in flight returns 409, and a key repeated with a different request(another template, destination, variables or tracking) returns 422.
+     * Send a transactional email and answer `202` with the Message it queued, which`GET /messages/{id}` reads again as its delivery moves. The referenced Template's currentcontent is rendered with the supplied variables at send time. Respects the workspaceSuppression list (a suppressed destination answers a Message with status `skipped` and`skippedReason` `suppressed`) but not marketing Unsubscribe — transactional mail carries nosending source.Supply an `Idempotency-Key` to make retries safe: a repeated key replays theoriginal answer without sending a second email, a key whose first requestis still in flight returns 409, and a key repeated with a different bodyreturns 400.
      * @param SendTransactionalEmailInput $body Send a single transactional email by rendering a referenced template.
      * @param EmailsRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation

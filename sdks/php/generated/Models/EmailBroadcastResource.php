@@ -53,11 +53,11 @@ class EmailBroadcastResource implements AdditionalDataHolder, BackedModel, Parsa
 
     /**
      * Gets the archivedAt property value. When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived.
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getArchivedAt(): ?string {
+    public function getArchivedAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('archivedAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'archivedAt'");
@@ -69,6 +69,18 @@ class EmailBroadcastResource implements AdditionalDataHolder, BackedModel, Parsa
     */
     public function getBackingStore(): BackingStore {
         return $this->backingStore;
+    }
+
+    /**
+     * Gets the channel property value. The Channel the broadcast sends on, fixed when it was created
+     * @return EmailBroadcastResource_channel|null
+    */
+    public function getChannel(): ?EmailBroadcastResource_channel {
+        $val = $this->getBackingStore()->get('channel');
+        if (is_null($val) || $val instanceof EmailBroadcastResource_channel) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'channel'");
     }
 
     /**
@@ -97,11 +109,11 @@ class EmailBroadcastResource implements AdditionalDataHolder, BackedModel, Parsa
 
     /**
      * Gets the failedAt property value. When the broadcast failed
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getFailedAt(): ?string {
+    public function getFailedAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('failedAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'failedAt'");
@@ -114,16 +126,17 @@ class EmailBroadcastResource implements AdditionalDataHolder, BackedModel, Parsa
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'archivedAt' => fn(ParseNode $n) => $o->setArchivedAt($n->getStringValue()),
+            'archivedAt' => fn(ParseNode $n) => $o->setArchivedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
+            'channel' => fn(ParseNode $n) => $o->setChannel($n->getEnumValue(EmailBroadcastResource_channel::class)),
             'content' => fn(ParseNode $n) => $o->setContent($n->getObjectValue([EmailBroadcastContent::class, 'createFromDiscriminatorValue'])),
             'createdAt' => fn(ParseNode $n) => $o->setCreatedAt($n->getDateTimeValue()),
-            'failedAt' => fn(ParseNode $n) => $o->setFailedAt($n->getStringValue()),
+            'failedAt' => fn(ParseNode $n) => $o->setFailedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
             'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
-            'scheduledAt' => fn(ParseNode $n) => $o->setScheduledAt($n->getStringValue()),
-            'segmentId' => fn(ParseNode $n) => $o->setSegmentId($n->getStringValue()),
-            'sentAt' => fn(ParseNode $n) => $o->setSentAt($n->getStringValue()),
+            'scheduledAt' => fn(ParseNode $n) => $o->setScheduledAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
+            'segmentId' => fn(ParseNode $n) => $o->setSegmentId($n->getObjectValue([EntityId::class, 'createFromDiscriminatorValue'])),
+            'sentAt' => fn(ParseNode $n) => $o->setSentAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'status' => fn(ParseNode $n) => $o->setStatus($n->getEnumValue(BroadcastStatus::class)),
             'updatedAt' => fn(ParseNode $n) => $o->setUpdatedAt($n->getDateTimeValue()),
         ];
@@ -167,11 +180,11 @@ class EmailBroadcastResource implements AdditionalDataHolder, BackedModel, Parsa
 
     /**
      * Gets the scheduledAt property value. When the broadcast is scheduled to send
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getScheduledAt(): ?string {
+    public function getScheduledAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('scheduledAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'scheduledAt'");
@@ -179,11 +192,11 @@ class EmailBroadcastResource implements AdditionalDataHolder, BackedModel, Parsa
 
     /**
      * Gets the segmentId property value. Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from.
-     * @return string|null
+     * @return EntityId|null
     */
-    public function getSegmentId(): ?string {
+    public function getSegmentId(): ?EntityId {
         $val = $this->getBackingStore()->get('segmentId');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof EntityId) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'segmentId'");
@@ -191,11 +204,11 @@ class EmailBroadcastResource implements AdditionalDataHolder, BackedModel, Parsa
 
     /**
      * Gets the sentAt property value. When the broadcast finished sending
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getSentAt(): ?string {
+    public function getSentAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('sentAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'sentAt'");
@@ -230,16 +243,17 @@ class EmailBroadcastResource implements AdditionalDataHolder, BackedModel, Parsa
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeStringValue('archivedAt', $this->getArchivedAt());
+        $writer->writeObjectValue('archivedAt', $this->getArchivedAt());
+        $writer->writeEnumValue('channel', $this->getChannel());
         $writer->writeObjectValue('content', $this->getContent());
         $writer->writeDateTimeValue('createdAt', $this->getCreatedAt());
-        $writer->writeStringValue('failedAt', $this->getFailedAt());
+        $writer->writeObjectValue('failedAt', $this->getFailedAt());
         $writer->writeStringValue('id', $this->getId());
         $writer->writeStringValue('name', $this->getName());
         $writer->writeIntegerValue('revision', $this->getRevision());
-        $writer->writeStringValue('scheduledAt', $this->getScheduledAt());
-        $writer->writeStringValue('segmentId', $this->getSegmentId());
-        $writer->writeStringValue('sentAt', $this->getSentAt());
+        $writer->writeObjectValue('scheduledAt', $this->getScheduledAt());
+        $writer->writeObjectValue('segmentId', $this->getSegmentId());
+        $writer->writeObjectValue('sentAt', $this->getSentAt());
         $writer->writeEnumValue('status', $this->getStatus());
         $writer->writeDateTimeValue('updatedAt', $this->getUpdatedAt());
         $writer->writeAdditionalData($this->getAdditionalData());
@@ -255,9 +269,9 @@ class EmailBroadcastResource implements AdditionalDataHolder, BackedModel, Parsa
 
     /**
      * Sets the archivedAt property value. When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived.
-     * @param string|null $value Value to set for the archivedAt property.
+     * @param Timestamp|null $value Value to set for the archivedAt property.
     */
-    public function setArchivedAt(?string $value): void {
+    public function setArchivedAt(?Timestamp $value): void {
         $this->getBackingStore()->set('archivedAt', $value);
     }
 
@@ -267,6 +281,14 @@ class EmailBroadcastResource implements AdditionalDataHolder, BackedModel, Parsa
     */
     public function setBackingStore(BackingStore $value): void {
         $this->backingStore = $value;
+    }
+
+    /**
+     * Sets the channel property value. The Channel the broadcast sends on, fixed when it was created
+     * @param EmailBroadcastResource_channel|null $value Value to set for the channel property.
+    */
+    public function setChannel(?EmailBroadcastResource_channel $value): void {
+        $this->getBackingStore()->set('channel', $value);
     }
 
     /**
@@ -287,9 +309,9 @@ class EmailBroadcastResource implements AdditionalDataHolder, BackedModel, Parsa
 
     /**
      * Sets the failedAt property value. When the broadcast failed
-     * @param string|null $value Value to set for the failedAt property.
+     * @param Timestamp|null $value Value to set for the failedAt property.
     */
-    public function setFailedAt(?string $value): void {
+    public function setFailedAt(?Timestamp $value): void {
         $this->getBackingStore()->set('failedAt', $value);
     }
 
@@ -319,25 +341,25 @@ class EmailBroadcastResource implements AdditionalDataHolder, BackedModel, Parsa
 
     /**
      * Sets the scheduledAt property value. When the broadcast is scheduled to send
-     * @param string|null $value Value to set for the scheduledAt property.
+     * @param Timestamp|null $value Value to set for the scheduledAt property.
     */
-    public function setScheduledAt(?string $value): void {
+    public function setScheduledAt(?Timestamp $value): void {
         $this->getBackingStore()->set('scheduledAt', $value);
     }
 
     /**
      * Sets the segmentId property value. Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from.
-     * @param string|null $value Value to set for the segmentId property.
+     * @param EntityId|null $value Value to set for the segmentId property.
     */
-    public function setSegmentId(?string $value): void {
+    public function setSegmentId(?EntityId $value): void {
         $this->getBackingStore()->set('segmentId', $value);
     }
 
     /**
      * Sets the sentAt property value. When the broadcast finished sending
-     * @param string|null $value Value to set for the sentAt property.
+     * @param Timestamp|null $value Value to set for the sentAt property.
     */
-    public function setSentAt(?string $value): void {
+    public function setSentAt(?Timestamp $value): void {
         $this->getBackingStore()->set('sentAt', $value);
     }
 

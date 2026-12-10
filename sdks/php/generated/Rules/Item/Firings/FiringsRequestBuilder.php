@@ -9,6 +9,7 @@ use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Models\ProblemDetails;
+use Sphericon\Generated\Models\RuleFiringList;
 
 /**
  * Builds and executes requests for operations under /rules/{-id}/firings
@@ -21,7 +22,7 @@ class FiringsRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/rules/{%2Did}/firings{?page,pageSize}');
+        parent::__construct($requestAdapter, [], '{+baseurl}/rules/{%2Did}/firings{?cursor,limit}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {
@@ -32,7 +33,7 @@ class FiringsRequestBuilder extends BaseRequestBuilder
     /**
      * List a Rule's Firings, newest first. Needs the automations:read scope.
      * @param FiringsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return Promise<FiringsGetResponse|null>
+     * @return Promise<RuleFiringList|null>
      * @throws Exception
     */
     public function get(?FiringsRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
@@ -40,7 +41,7 @@ class FiringsRequestBuilder extends BaseRequestBuilder
         $errorMappings = [
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
-        return $this->requestAdapter->sendAsync($requestInfo, [FiringsGetResponse::class, 'createFromDiscriminatorValue'], $errorMappings);
+        return $this->requestAdapter->sendAsync($requestInfo, [RuleFiringList::class, 'createFromDiscriminatorValue'], $errorMappings);
     }
 
     /**

@@ -28,7 +28,7 @@ func TestAttentionGetShowsTheLostDomain(t *testing.T) {
 	env := testhelper.Setup(t)
 	report, err := env.ExternalScoped(t, apitokens.ScopeAttentionRead).AttentionGet(t.Context())
 	require.NoError(t, err)
-	lost, ok := attentionAbout(report.Items, externalapi.AttentionKindSendingDomainVerificationLost,
+	lost, ok := attentionAbout(report.Response.Items, externalapi.AttentionKindSendingDomainVerificationLost,
 		externalapi.NewAttentionSendingDomainObjectAttentionObjectSum(externalapi.AttentionSendingDomainObject{
 			Type: externalapi.AttentionSendingDomainObjectTypeSendingDomain, ID: fixtures.SendingDomainLostID,
 		}))
@@ -47,11 +47,11 @@ func TestAttentionGetShowsAHeldBroadcastWithItsChannel(t *testing.T) {
 	report, err := c.AttentionGet(t.Context())
 	require.NoError(t, err)
 
-	email, ok := attentionAbout(report.Items, externalapi.AttentionKindBroadcastHeld, heldBroadcast(fixtures.BroadcastMeridianFromNewsID, externalapi.BroadcastChannelEmail))
+	email, ok := attentionAbout(report.Response.Items, externalapi.AttentionKindBroadcastHeld, heldBroadcast(fixtures.BroadcastMeridianFromNewsID, externalapi.BroadcastChannelEmail))
 	require.True(t, ok)
 	assert.Equal(t, externalapi.AttentionSeverityBlocked, email.Severity)
 	assert.True(t, email.Since.Null)
-	_, ok = attentionAbout(report.Items, externalapi.AttentionKindBroadcastHeld, heldBroadcast(fixtures.BroadcastMeridianTelegramID, externalapi.BroadcastChannelTelegram))
+	_, ok = attentionAbout(report.Response.Items, externalapi.AttentionKindBroadcastHeld, heldBroadcast(fixtures.BroadcastMeridianTelegramID, externalapi.BroadcastChannelTelegram))
 	assert.True(t, ok)
 }
 
@@ -67,7 +67,7 @@ func TestAttentionGetShowsMissingPostalAddress(t *testing.T) {
 	env.ClearPostalAddress(t, fixtures.AcmeID)
 	report, err := env.ExternalScoped(t, apitokens.ScopeAttentionRead).AttentionGet(t.Context())
 	require.NoError(t, err)
-	assert.Contains(t, report.Items, externalapi.AttentionItem{
+	assert.Contains(t, report.Response.Items, externalapi.AttentionItem{
 		Kind: externalapi.AttentionKindPostalAddressMissing, Severity: externalapi.AttentionSeverityBlocked,
 		Object: externalapi.NilAttentionObject{Null: true}, Since: externalapi.NilTimestamp{Null: true},
 	})
@@ -78,7 +78,7 @@ func TestAttentionGetReturnsAnEmptyListForAHealthyWorkspace(t *testing.T) {
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.VandelayID, apitokens.ScopeAttentionRead))
 	report, err := c.AttentionGet(t.Context())
 	require.NoError(t, err)
-	assert.Empty(t, report.Items)
+	assert.Empty(t, report.Response.Items)
 }
 
 func TestAttentionGetRequiresItsReadScope(t *testing.T) {
@@ -98,5 +98,5 @@ func TestAttentionGetOmitsWorkspaceStanding(t *testing.T) {
 	env.ExtendHold(ctx, fixtures.AcmeID, fixtures.HoldAcmeLapsedID, now.Add(time.Hour))
 	after, err := client.AttentionGet(ctx)
 	require.NoError(t, err)
-	require.ElementsMatch(t, before.Items, after.Items)
+	require.ElementsMatch(t, before.Response.Items, after.Response.Items)
 }

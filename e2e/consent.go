@@ -107,11 +107,11 @@ func (w *Workspace) RequireUnsubscribed(email string) {
 // yet), and an error when the call or the export itself fails.
 func (w *Workspace) contactExport(email string) (doc externalapi.ContactExportDocument, found bool, err error) {
 	w.t.Helper()
-	res, err := w.api.ContactsExport(w.t.Context(), externalapi.ContactsExportParams{Email: externalapi.NewOptEmailAddress(externalapi.EmailAddress(email))})
+	res, err := w.api.ContactExportsCreate(w.t.Context(), &externalapi.ContactExportInput{Email: externalapi.NewOptEmailAddress(externalapi.EmailAddress(email))}, externalapi.ContactExportsCreateParams{})
 	if err != nil {
 		return doc, false, err
 	}
-	dl, isDL := res.(*externalapi.ContactsExportOKApplicationOctetStreamHeaders)
+	dl, isDL := res.(*externalapi.ContactExportsCreateOKApplicationOctetStreamHeaders)
 	if !isDL {
 		return doc, false, nil
 	}

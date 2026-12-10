@@ -65,18 +65,18 @@ class ProviderLimitValue implements AdditionalDataHolder, BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'limit' => fn(ParseNode $n) => $o->setLimit($n->getIntegerValue()),
+            'limit' => fn(ParseNode $n) => $o->setLimit($n->getObjectValue([ProviderLimitValue_limit::class, 'createFromDiscriminatorValue'])),
             'source' => fn(ParseNode $n) => $o->setSource($n->getEnumValue(ProviderLimitSource::class)),
         ];
     }
 
     /**
      * Gets the limit property value. The ceiling in messages; null means this window is not limited
-     * @return int|null
+     * @return ProviderLimitValue_limit|null
     */
-    public function getLimit(): ?int {
+    public function getLimit(): ?ProviderLimitValue_limit {
         $val = $this->getBackingStore()->get('limit');
-        if (is_null($val) || is_int($val)) {
+        if (is_null($val) || $val instanceof ProviderLimitValue_limit) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'limit'");
@@ -99,7 +99,7 @@ class ProviderLimitValue implements AdditionalDataHolder, BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeIntegerValue('limit', $this->getLimit());
+        $writer->writeObjectValue('limit', $this->getLimit());
         $writer->writeEnumValue('source', $this->getSource());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
@@ -122,9 +122,9 @@ class ProviderLimitValue implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the limit property value. The ceiling in messages; null means this window is not limited
-     * @param int|null $value Value to set for the limit property.
+     * @param ProviderLimitValue_limit|null $value Value to set for the limit property.
     */
-    public function setLimit(?int $value): void {
+    public function setLimit(?ProviderLimitValue_limit $value): void {
         $this->getBackingStore()->set('limit', $value);
     }
 

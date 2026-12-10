@@ -18,8 +18,8 @@ import (
 func againTrigger(action string, hours int32) siteapi.AutomationTriggerInput {
 	return siteapi.AutomationTriggerInput{OneOf: siteapi.NewEventTriggerInputAutomationTriggerInputSum(siteapi.EventTriggerInput{
 		Kind: siteapi.EventTriggerInputKindEvent, Action: action,
-		EntryPolicy:   siteapi.NewOptEventTriggerInputEntryPolicy(siteapi.EventTriggerInputEntryPolicyAgain),
-		CooldownHours: siteapi.NewOptInt32(hours),
+		EntryPolicy:   siteapi.NewOptEntryPolicy(siteapi.EntryPolicyAgain),
+		CooldownHours: siteapi.NewOptEntryCooldownHours(siteapi.EntryCooldownHours(hours)),
 	})}
 }
 

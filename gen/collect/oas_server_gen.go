@@ -28,15 +28,15 @@ type Handler interface {
 	CollectLinkIdentitiesCreate(ctx context.Context, req *CollectLinkIdentityInput) error
 	// CollectTelegramStartLinksCreate implements CollectTelegramStartLinks_create operation.
 	//
-	// Issues a start link on the workspace's default Telegram integration. It is refused with 422 when the
+	// Issues a start link on the workspace's default Telegram integration. It is refused with 400 when the
 	// workspace has no enabled default one.
 	//
 	// POST /telegram-start-links
 	CollectTelegramStartLinksCreate(ctx context.Context, req *CollectTelegramStartLinkInput) (*CollectTelegramStartLink, error)
-	// NewError creates *ProblemDetailsStatusCode from error returned by handler.
+	// NewError creates *ProblemDetailsStatusCodeWithHeaders from error returned by handler.
 	//
 	// Used for common default response.
-	NewError(ctx context.Context, err error) *ProblemDetailsStatusCode
+	NewError(ctx context.Context, err error) *ProblemDetailsStatusCodeWithHeaders
 }
 
 // Server implements http server based on OpenAPI v3 specification and

@@ -28,12 +28,12 @@ class IntegrationsRequestBuilderGetRequestConfiguration extends BaseRequestConfi
 
     /**
      * Instantiates a new IntegrationsRequestBuilderGetQueryParameters.
-     * @param int|null $page Page number (1-based)
-     * @param int|null $pageSize Page size
+     * @param string|null $cursor The `nextCursor` of the page before, opaque; absent for the first page
+     * @param int|null $limit Most items on the page: 25 when absent, at most 100; a larger limit is refused
      * @return IntegrationsRequestBuilderGetQueryParameters
     */
-    public static function createQueryParameters(?int $page = null, ?int $pageSize = null): IntegrationsRequestBuilderGetQueryParameters {
-        return new IntegrationsRequestBuilderGetQueryParameters($page, $pageSize);
+    public static function createQueryParameters(?string $cursor = null, ?int $limit = null): IntegrationsRequestBuilderGetQueryParameters {
+        return new IntegrationsRequestBuilderGetQueryParameters($cursor, $limit);
     }
 
 }

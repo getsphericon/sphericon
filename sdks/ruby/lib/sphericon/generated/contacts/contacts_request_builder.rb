@@ -3,9 +3,8 @@
 require "microsoft_kiota_abstractions"
 require_relative "../models/models"
 require_relative "./batch/batch_request_builder"
-require_relative "./contacts"
-require_relative "./erase/erase_request_builder"
-require_relative "./export/export_request_builder"
+require_relative "./erasures/erasures_request_builder"
+require_relative "./exports/exports_request_builder"
 require_relative "./item/contact_item_request_builder"
 
 module Sphericon
@@ -18,14 +17,14 @@ module Sphericon
           Sphericon::Generated::Contacts::Batch::BatchRequestBuilder.new(@path_parameters, @request_adapter)
         end
 
-        # The erase property
-        def erase
-          Sphericon::Generated::Contacts::Erase::EraseRequestBuilder.new(@path_parameters, @request_adapter)
+        # The erasures property
+        def erasures
+          Sphericon::Generated::Contacts::Erasures::ErasuresRequestBuilder.new(@path_parameters, @request_adapter)
         end
 
-        # The export property
-        def export
-          Sphericon::Generated::Contacts::Export::ExportRequestBuilder.new(@path_parameters, @request_adapter)
+        # The exports property
+        def exports
+          Sphericon::Generated::Contacts::Exports::ExportsRequestBuilder.new(@path_parameters, @request_adapter)
         end
 
         # Gets an item from the Sphericon::Generated.contacts.item collection
@@ -44,17 +43,17 @@ module Sphericon
         # @param request_adapter The request adapter to use to execute the requests.
         # @return a void
         def initialize(path_parameters, request_adapter)
-          super(path_parameters, request_adapter, "{+baseurl}/contacts{?page,pageSize}")
+          super(path_parameters, request_adapter, "{+baseurl}/contacts{?cursor,limit}")
         end
 
-        # List resources with pagination
+        # List resources, newest first, a page at a time (ADR 0222)
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
-        # @return a Fiber of contacts_get_response
+        # @return a Fiber of contact_list
         def get(request_configuration = nil)
           request_info = to_get_request_information(request_configuration)
           error_mapping = {}
           error_mapping["XXX"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
-          @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Contacts::ContactsGetResponse.create_from_discriminator_value(pn) }, error_mapping)
+          @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::ContactList.create_from_discriminator_value(pn) }, error_mapping)
         end
 
         # Create a resource
@@ -70,7 +69,7 @@ module Sphericon
           @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::ContactResource.create_from_discriminator_value(pn) }, error_mapping)
         end
 
-        # List resources with pagination
+        # List resources, newest first, a page at a time (ADR 0222)
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a request_information
         def to_get_request_information(request_configuration = nil)
@@ -116,27 +115,13 @@ module Sphericon
           ContactsRequestBuilder.new(raw_url, @request_adapter)
         end
 
-        # List resources with pagination
+        # List resources, newest first, a page at a time (ADR 0222)
         class ContactsRequestBuilderGetQueryParameters
-          # Page number (1-based)
-          attr_accessor :page
+          # The `nextCursor` of the page before, opaque; absent for the first page
+          attr_accessor :cursor
 
-          # Page size
-          attr_accessor :page_size
-
-          # Maps the query parameters names to their encoded names for the URI template parsing.
-          # @param original_name The original query parameter name in the class.
-          # @return a string
-          def get_query_parameter(original_name)
-            raise StandardError, "original_name cannot be null" if original_name.nil?
-
-            case original_name
-            when "page_size"
-              "pageSize"
-            else
-              original_name
-            end
-          end
+          # Most items on the page: 25 when absent, at most 100; a larger limit is refused
+          attr_accessor :limit
         end
       end
     end

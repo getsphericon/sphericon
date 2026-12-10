@@ -116,7 +116,7 @@ public class BrandKitResource implements AdditionalDataHolder, BackedModel, Pars
         deserializerMap.put("revision", (n) -> { this.setRevision(n.getIntegerValue()); });
         deserializerMap.put("saved", (n) -> { this.setSaved(n.getBooleanValue()); });
         deserializerMap.put("textColor", (n) -> { this.setTextColor(n.getStringValue()); });
-        deserializerMap.put("updatedAt", (n) -> { this.setUpdatedAt(n.getStringValue()); });
+        deserializerMap.put("updatedAt", (n) -> { this.setUpdatedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("websiteUrl", (n) -> { this.setWebsiteUrl(n.getStringValue()); });
         return deserializerMap;
     }
@@ -170,10 +170,10 @@ public class BrandKitResource implements AdditionalDataHolder, BackedModel, Pars
     }
     /**
      * Gets the updatedAt property value. When the Brand kit was last saved; null while it is not saved
-     * @return a {@link String}
+     * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
-    public String getUpdatedAt() {
+    public Timestamp getUpdatedAt() {
         return this.backingStore.get("updatedAt");
     }
     /**
@@ -201,7 +201,7 @@ public class BrandKitResource implements AdditionalDataHolder, BackedModel, Pars
         writer.writeIntegerValue("revision", this.getRevision());
         writer.writeBooleanValue("saved", this.getSaved());
         writer.writeStringValue("textColor", this.getTextColor());
-        writer.writeStringValue("updatedAt", this.getUpdatedAt());
+        writer.writeObjectValue("updatedAt", this.getUpdatedAt());
         writer.writeStringValue("websiteUrl", this.getWebsiteUrl());
         writer.writeAdditionalData(this.getAdditionalData());
     }
@@ -301,7 +301,7 @@ public class BrandKitResource implements AdditionalDataHolder, BackedModel, Pars
      * Sets the updatedAt property value. When the Brand kit was last saved; null while it is not saved
      * @param value Value to set for the updatedAt property.
      */
-    public void setUpdatedAt(@jakarta.annotation.Nullable final String value) {
+    public void setUpdatedAt(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("updatedAt", value);
     }
     /**

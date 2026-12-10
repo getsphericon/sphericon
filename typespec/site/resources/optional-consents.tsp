@@ -64,7 +64,7 @@ namespace SiteOptionalConsents {
 
   /** Give or withdraw an optional consent. Giving it records `accepted` on the current version,
    * withdrawing a given one records `withdrawn`, both with the source account settings; a change
-   * that leaves the answer as it is records nothing. 404 for an item not in effect. 422 for a
+   * that leaves the answer as it is records nothing. 404 for an item not in effect. 400 for a
    * required acceptance or a notice, which cannot be changed here, and for a version that is not
    * the current one (field `version`). */
   @put

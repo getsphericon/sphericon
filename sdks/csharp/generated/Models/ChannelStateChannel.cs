@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>A Channel a Contact has a Channel state on</summary>
+    /// <summary>The Channel whose state is tested</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum ChannelStateChannel
     {

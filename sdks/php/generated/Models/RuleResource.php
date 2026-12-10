@@ -40,11 +40,11 @@ class RuleResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the activatedAt property value. When the Rule last became active by Publish. It acts only on Events recorded after it.
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getActivatedAt(): ?string {
+    public function getActivatedAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('activatedAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'activatedAt'");
@@ -85,11 +85,11 @@ class RuleResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the discardedAt property value. When the Rule was deleted (discarded): it is kept with its Firings, read by id only, never fires and changes no more. Null while it is kept.
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getDiscardedAt(): ?string {
+    public function getDiscardedAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('discardedAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'discardedAt'");
@@ -97,11 +97,11 @@ class RuleResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the draft property value. Unpublished changes, the one version above live; null when there are none
-     * @return RuleResource_draft|null
+     * @return RuleVersion|null
     */
-    public function getDraft(): ?RuleResource_draft {
+    public function getDraft(): ?RuleVersion {
         $val = $this->getBackingStore()->get('draft');
-        if (is_null($val) || $val instanceof RuleResource_draft) {
+        if (is_null($val) || $val instanceof RuleVersion) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'draft'");
@@ -114,12 +114,12 @@ class RuleResource implements AdditionalDataHolder, BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'activatedAt' => fn(ParseNode $n) => $o->setActivatedAt($n->getStringValue()),
+            'activatedAt' => fn(ParseNode $n) => $o->setActivatedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'createdAt' => fn(ParseNode $n) => $o->setCreatedAt($n->getDateTimeValue()),
-            'discardedAt' => fn(ParseNode $n) => $o->setDiscardedAt($n->getStringValue()),
-            'draft' => fn(ParseNode $n) => $o->setDraft($n->getObjectValue([RuleResource_draft::class, 'createFromDiscriminatorValue'])),
+            'discardedAt' => fn(ParseNode $n) => $o->setDiscardedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
+            'draft' => fn(ParseNode $n) => $o->setDraft($n->getObjectValue([RuleVersion::class, 'createFromDiscriminatorValue'])),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
-            'live' => fn(ParseNode $n) => $o->setLive($n->getObjectValue([RuleResource_live::class, 'createFromDiscriminatorValue'])),
+            'live' => fn(ParseNode $n) => $o->setLive($n->getObjectValue([RuleVersion::class, 'createFromDiscriminatorValue'])),
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
             'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
             'status' => fn(ParseNode $n) => $o->setStatus($n->getEnumValue(RuleStatus::class)),
@@ -141,11 +141,11 @@ class RuleResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the live property value. What the Rule does now; null until it is first published
-     * @return RuleResource_live|null
+     * @return RuleVersion|null
     */
-    public function getLive(): ?RuleResource_live {
+    public function getLive(): ?RuleVersion {
         $val = $this->getBackingStore()->get('live');
-        if (is_null($val) || $val instanceof RuleResource_live) {
+        if (is_null($val) || $val instanceof RuleVersion) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'live'");
@@ -164,7 +164,7 @@ class RuleResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the revision property value. The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it
+     * Gets the revision property value. The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it in `If-Match`; it is the answer's `ETag`
      * @return int|null
     */
     public function getRevision(): ?int {
@@ -204,9 +204,9 @@ class RuleResource implements AdditionalDataHolder, BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeStringValue('activatedAt', $this->getActivatedAt());
+        $writer->writeObjectValue('activatedAt', $this->getActivatedAt());
         $writer->writeDateTimeValue('createdAt', $this->getCreatedAt());
-        $writer->writeStringValue('discardedAt', $this->getDiscardedAt());
+        $writer->writeObjectValue('discardedAt', $this->getDiscardedAt());
         $writer->writeObjectValue('draft', $this->getDraft());
         $writer->writeStringValue('id', $this->getId());
         $writer->writeObjectValue('live', $this->getLive());
@@ -219,9 +219,9 @@ class RuleResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the activatedAt property value. When the Rule last became active by Publish. It acts only on Events recorded after it.
-     * @param string|null $value Value to set for the activatedAt property.
+     * @param Timestamp|null $value Value to set for the activatedAt property.
     */
-    public function setActivatedAt(?string $value): void {
+    public function setActivatedAt(?Timestamp $value): void {
         $this->getBackingStore()->set('activatedAt', $value);
     }
 
@@ -251,17 +251,17 @@ class RuleResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the discardedAt property value. When the Rule was deleted (discarded): it is kept with its Firings, read by id only, never fires and changes no more. Null while it is kept.
-     * @param string|null $value Value to set for the discardedAt property.
+     * @param Timestamp|null $value Value to set for the discardedAt property.
     */
-    public function setDiscardedAt(?string $value): void {
+    public function setDiscardedAt(?Timestamp $value): void {
         $this->getBackingStore()->set('discardedAt', $value);
     }
 
     /**
      * Sets the draft property value. Unpublished changes, the one version above live; null when there are none
-     * @param RuleResource_draft|null $value Value to set for the draft property.
+     * @param RuleVersion|null $value Value to set for the draft property.
     */
-    public function setDraft(?RuleResource_draft $value): void {
+    public function setDraft(?RuleVersion $value): void {
         $this->getBackingStore()->set('draft', $value);
     }
 
@@ -275,9 +275,9 @@ class RuleResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the live property value. What the Rule does now; null until it is first published
-     * @param RuleResource_live|null $value Value to set for the live property.
+     * @param RuleVersion|null $value Value to set for the live property.
     */
-    public function setLive(?RuleResource_live $value): void {
+    public function setLive(?RuleVersion $value): void {
         $this->getBackingStore()->set('live', $value);
     }
 
@@ -290,7 +290,7 @@ class RuleResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the revision property value. The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it
+     * Sets the revision property value. The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it in `If-Match`; it is the answer's `ETag`
      * @param int|null $value Value to set for the revision property.
     */
     public function setRevision(?int $value): void {

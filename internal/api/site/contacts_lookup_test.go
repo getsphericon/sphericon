@@ -125,7 +125,7 @@ func TestSiteContactsLookupRejectsAnInvalidAddress(t *testing.T) {
 		Address:     "not an address",
 	})
 
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
 // A padded, mixed-case address is trimmed and lowercased, not refused by the

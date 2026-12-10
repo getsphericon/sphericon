@@ -21,9 +21,7 @@ model CollectEventInput {
    * An explicit occurredAt must match the accepted time. Omitting it on a retry reuses that time.
    * Conflicting financial input is refused. Other Events without an ID are recorded individually.
    */
-  @minLength(1)
-  @maxLength(255)
-  clientEventId?: string | null;
+  clientEventId?: ClientEventId | null;
 
   properties?: JsonObject | null;
   occurredAt?: Timestamp | null;

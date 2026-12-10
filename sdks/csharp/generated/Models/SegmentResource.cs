@@ -23,16 +23,16 @@ namespace Sphericon.Generated.Models
         /// <summary>When the segment was archived; null while it is kept</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? ArchivedAt
+        public global::Sphericon.Generated.Models.Timestamp? ArchivedAt
         {
-            get { return BackingStore?.Get<string?>("archivedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("archivedAt"); }
             set { BackingStore?.Set("archivedAt", value); }
         }
 #nullable restore
 #else
-        public string ArchivedAt
+        public global::Sphericon.Generated.Models.Timestamp ArchivedAt
         {
-            get { return BackingStore?.Get<string>("archivedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("archivedAt"); }
             set { BackingStore?.Set("archivedAt", value); }
         }
 #endif
@@ -108,7 +108,7 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("name", value); }
         }
 #endif
-        /// <summary>The revision of the state this answer shows (ADR 0119): an update names it</summary>
+        /// <summary>The revision of the state this answer shows (ADR 0119, 0222), which is also the answer&apos;s `ETag`: an update names it in `If-Match`</summary>
         public int? Revision
         {
             get { return BackingStore?.Get<int?>("revision"); }
@@ -146,7 +146,7 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "archivedAt", n => { ArchivedAt = n.GetStringValue(); } },
+                { "archivedAt", n => { ArchivedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "authors", n => { Authors = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.Author>(global::Sphericon.Generated.Models.Author.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "condition", n => { Condition = n.GetObjectValue<global::Sphericon.Generated.Models.SegmentCondition>(global::Sphericon.Generated.Models.SegmentCondition.CreateFromDiscriminatorValue); } },
                 { "createdAt", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
@@ -163,7 +163,7 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteStringValue("archivedAt", ArchivedAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("archivedAt", ArchivedAt);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.Author>("authors", Authors);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.SegmentCondition>("condition", Condition);
             writer.WriteDateTimeOffsetValue("createdAt", CreatedAt);

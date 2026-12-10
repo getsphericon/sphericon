@@ -8,6 +8,8 @@ use Microsoft\Kiota\Abstractions\BaseRequestBuilder;
 use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
+use Sphericon\Generated\Confirmations\Item\ConfirmationsItemRequestBuilder;
+use Sphericon\Generated\Models\ConfirmationList;
 use Sphericon\Generated\Models\ConfirmationResource;
 use Sphericon\Generated\Models\CreateConfirmationInput;
 use Sphericon\Generated\Models\ProblemDetails;
@@ -18,17 +20,42 @@ use Sphericon\Generated\Models\ProblemDetails;
 class ConfirmationsRequestBuilder extends BaseRequestBuilder 
 {
     /**
+     * Gets an item from the Sphericon/Generated.confirmations.item collection
+     * @param string $id The id of the confirmation
+     * @return ConfirmationsItemRequestBuilder
+    */
+    public function byId(string $id): ConfirmationsItemRequestBuilder {
+        $urlTplParams = $this->pathParameters;
+        $urlTplParams['id'] = $id;
+        return new ConfirmationsItemRequestBuilder($urlTplParams, $this->requestAdapter);
+    }
+
+    /**
      * Instantiates a new ConfirmationsRequestBuilder and sets the default values.
      * @param array<string, mixed>|string $pathParametersOrRawUrl Path parameters for the request or a String representing the raw URL.
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/confirmations');
+        parent::__construct($requestAdapter, [], '{+baseurl}/confirmations{?cursor,limit}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {
             $this->pathParameters = ['request-raw-url' => $pathParametersOrRawUrl];
         }
+    }
+
+    /**
+     * List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+     * @param ConfirmationsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @return Promise<ConfirmationList|null>
+     * @throws Exception
+    */
+    public function get(?ConfirmationsRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
+        $requestInfo = $this->toGetRequestInformation($requestConfiguration);
+        $errorMappings = [
+                'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
+        ];
+        return $this->requestAdapter->sendAsync($requestInfo, [ConfirmationList::class, 'createFromDiscriminatorValue'], $errorMappings);
     }
 
     /**
@@ -44,6 +71,27 @@ class ConfirmationsRequestBuilder extends BaseRequestBuilder
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [ConfirmationResource::class, 'createFromDiscriminatorValue'], $errorMappings);
+    }
+
+    /**
+     * List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+     * @param ConfirmationsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @return RequestInformation
+    */
+    public function toGetRequestInformation(?ConfirmationsRequestBuilderGetRequestConfiguration $requestConfiguration = null): RequestInformation {
+        $requestInfo = new RequestInformation();
+        $requestInfo->urlTemplate = $this->urlTemplate;
+        $requestInfo->pathParameters = $this->pathParameters;
+        $requestInfo->httpMethod = HttpMethod::GET;
+        if ($requestConfiguration !== null) {
+            $requestInfo->addHeaders($requestConfiguration->headers);
+            if ($requestConfiguration->queryParameters !== null) {
+                $requestInfo->setQueryParameters($requestConfiguration->queryParameters);
+            }
+            $requestInfo->addRequestOptions(...$requestConfiguration->options);
+        }
+        $requestInfo->tryAddHeader('Accept', "application/json");
+        return $requestInfo;
     }
 
     /**

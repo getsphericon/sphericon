@@ -46,20 +46,20 @@ namespace Sphericon.Generated.Emails
         {
         }
         /// <summary>
-        /// Send a transactional email. The referenced Template&apos;s current content isrendered with the supplied variables at send time. Respects the workspaceSuppression list (a suppressed destination returns status `suppressed`) butnot marketing Unsubscribe — transactional mail carries no sending source.Supply an `Idempotency-Key` to make retries safe: a repeated key replays theoriginal result without sending a second email, a key whose first requestis still in flight returns 409, and a key repeated with a different request(another template, destination, variables or tracking) returns 422.
+        /// Send a transactional email and answer `202` with the Message it queued, which`GET /messages/{id}` reads again as its delivery moves. The referenced Template&apos;s currentcontent is rendered with the supplied variables at send time. Respects the workspaceSuppression list (a suppressed destination answers a Message with status `skipped` and`skippedReason` `suppressed`) but not marketing Unsubscribe — transactional mail carries nosending source.Supply an `Idempotency-Key` to make retries safe: a repeated key replays theoriginal answer without sending a second email, a key whose first requestis still in flight returns 409, and a key repeated with a different bodyreturns 400.
         /// </summary>
-        /// <returns>A <see cref="global::Sphericon.Generated.Models.SendTransactionalEmailResponse"/></returns>
+        /// <returns>A <see cref="global::Sphericon.Generated.Models.MessageResource"/></returns>
         /// <param name="body">Send a single transactional email by rendering a referenced template.</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Sphericon.Generated.Models.SendTransactionalEmailResponse?> PostAsync(global::Sphericon.Generated.Models.SendTransactionalEmailInput body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.MessageResource?> PostAsync(global::Sphericon.Generated.Models.SendTransactionalEmailInput body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Sphericon.Generated.Models.SendTransactionalEmailResponse> PostAsync(global::Sphericon.Generated.Models.SendTransactionalEmailInput body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.MessageResource> PostAsync(global::Sphericon.Generated.Models.SendTransactionalEmailInput body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
@@ -68,10 +68,10 @@ namespace Sphericon.Generated.Emails
             {
                 { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
             };
-            return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.SendTransactionalEmailResponse>(requestInfo, global::Sphericon.Generated.Models.SendTransactionalEmailResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.MessageResource>(requestInfo, global::Sphericon.Generated.Models.MessageResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Send a transactional email. The referenced Template&apos;s current content isrendered with the supplied variables at send time. Respects the workspaceSuppression list (a suppressed destination returns status `suppressed`) butnot marketing Unsubscribe — transactional mail carries no sending source.Supply an `Idempotency-Key` to make retries safe: a repeated key replays theoriginal result without sending a second email, a key whose first requestis still in flight returns 409, and a key repeated with a different request(another template, destination, variables or tracking) returns 422.
+        /// Send a transactional email and answer `202` with the Message it queued, which`GET /messages/{id}` reads again as its delivery moves. The referenced Template&apos;s currentcontent is rendered with the supplied variables at send time. Respects the workspaceSuppression list (a suppressed destination answers a Message with status `skipped` and`skippedReason` `suppressed`) but not marketing Unsubscribe — transactional mail carries nosending source.Supply an `Idempotency-Key` to make retries safe: a repeated key replays theoriginal answer without sending a second email, a key whose first requestis still in flight returns 409, and a key repeated with a different bodyreturns 400.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">Send a single transactional email by rendering a referenced template.</param>

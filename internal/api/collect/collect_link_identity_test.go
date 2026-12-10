@@ -112,7 +112,7 @@ func TestOnlyAProvenIdentifyMovesAVisitorATokenBound(t *testing.T) {
 	token := signed(t, secret, jwt.MapClaims{"email": fixtures.ContactAliceEmail, "exp": time.Now().Add(time.Hour).Unix()})
 	err := identifyProven(t, env, collectapi.CollectIdentifyInput{
 		VisitorId:     "dev-forwarded",
-		IdentityToken: collectapi.NewOptNilString(token),
+		IdentityToken: collectapi.NewOptNilIdentityToken(collectapi.IdentityToken(token)),
 	})
 	require.NoError(t, err)
 	proven := visitorContact(t, env, "dev-forwarded")

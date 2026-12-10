@@ -105,7 +105,7 @@ test('a blank name is refused under its field, and nothing is created', async ()
     handleSiteBrandKitGet({ body: UNSAVED_BRAND_KIT }),
     handleSiteTemplatesCreate(async ({ request }) => {
       bodies.push(await request.json())
-      return problem(422, { title: 'Unprocessable', errors: { name: ['Name is required'] } })
+      return problem(400, { title: 'Unprocessable', errors: { name: ['Name is required'] } })
     }),
   )
 

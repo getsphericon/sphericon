@@ -3,7 +3,7 @@
 module Sphericon
   module Generated
     module Models
-      # Automation lifecycle status: active enrolls Contacts, inactive enrolls nobody
+      # Lifecycle status
       AutomationStatus = {
         Active: "active",
         Inactive: "inactive"

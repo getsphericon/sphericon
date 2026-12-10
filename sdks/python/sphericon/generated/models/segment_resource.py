@@ -9,6 +9,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 if TYPE_CHECKING:
     from .author import Author
     from .segment_condition import SegmentCondition
+    from .timestamp import Timestamp
 
 @dataclass
 class SegmentResource(AdditionalDataHolder, BackedModel, Parsable):
@@ -21,7 +22,7 @@ class SegmentResource(AdditionalDataHolder, BackedModel, Parsable):
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
     # When the segment was archived; null while it is kept
-    archived_at: Optional[str] = None
+    archived_at: Optional[Timestamp] = None
     # Every author of a change to the segment's name or condition since it was made, earliest first (ADR 0132): a segment is never approved
     authors: Optional[list[Author]] = None
     # Segment condition: the tree of tests; an empty group matches all contacts
@@ -32,7 +33,7 @@ class SegmentResource(AdditionalDataHolder, BackedModel, Parsable):
     id: Optional[str] = None
     # Segment name
     name: Optional[str] = None
-    # The revision of the state this answer shows (ADR 0119): an update names it
+    # The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`
     revision: Optional[int] = None
     # Last update timestamp
     updated_at: Optional[datetime.datetime] = None
@@ -55,12 +56,14 @@ class SegmentResource(AdditionalDataHolder, BackedModel, Parsable):
         """
         from .author import Author
         from .segment_condition import SegmentCondition
+        from .timestamp import Timestamp
 
         from .author import Author
         from .segment_condition import SegmentCondition
+        from .timestamp import Timestamp
 
         fields: dict[str, Callable[[Any], None]] = {
-            "archivedAt": lambda n : setattr(self, 'archived_at', n.get_str_value()),
+            "archivedAt": lambda n : setattr(self, 'archived_at', n.get_object_value(Timestamp)),
             "authors": lambda n : setattr(self, 'authors', n.get_collection_of_object_values(Author)),
             "condition": lambda n : setattr(self, 'condition', n.get_object_value(SegmentCondition)),
             "createdAt": lambda n : setattr(self, 'created_at', n.get_datetime_value()),
@@ -79,7 +82,7 @@ class SegmentResource(AdditionalDataHolder, BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        writer.write_str_value("archivedAt", self.archived_at)
+        writer.write_object_value("archivedAt", self.archived_at)
         writer.write_collection_of_object_values("authors", self.authors)
         writer.write_object_value("condition", self.condition)
         writer.write_datetime_value("createdAt", self.created_at)

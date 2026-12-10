@@ -14,16 +14,18 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 from warnings import warn
 
 if TYPE_CHECKING:
-    from ...models.broadcast_summary import BroadcastSummary
     from ...models.problem_details import ProblemDetails
     from .archive.archive_request_builder import ArchiveRequestBuilder
+    from .broadcast_resource import BroadcastResource
     from .cancel.cancel_request_builder import CancelRequestBuilder
     from .report.report_request_builder import ReportRequestBuilder
     from .review.review_request_builder import ReviewRequestBuilder
     from .schedule.schedule_request_builder import ScheduleRequestBuilder
     from .segment.segment_request_builder import SegmentRequestBuilder
+    from .test_send.test_send_request_builder import TestSendRequestBuilder
     from .unarchive.unarchive_request_builder import UnarchiveRequestBuilder
     from .unschedule.unschedule_request_builder import UnscheduleRequestBuilder
+    from .update_broadcast_input import UpdateBroadcastInput
 
 class BroadcastsItemRequestBuilder(BaseRequestBuilder):
     """
@@ -38,11 +40,11 @@ class BroadcastsItemRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/broadcasts/{id}", path_parameters)
     
-    async def get(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[BroadcastSummary]:
+    async def get(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[BroadcastResource]:
         """
-        Read a broadcast of any Channel as its summary; its Channel's own read answers its content
+        Read a broadcast of any Channel, with its content in its Channel's shape. The answer's `ETag` is its Revision
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: Optional[BroadcastSummary]
+        Returns: Optional[BroadcastResource]
         """
         request_info = self.to_get_request_information(
             request_configuration
@@ -54,19 +56,57 @@ class BroadcastsItemRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        from ...models.broadcast_summary import BroadcastSummary
+        from .broadcast_resource import BroadcastResource
 
-        return await self.request_adapter.send_async(request_info, BroadcastSummary, error_mapping)
+        return await self.request_adapter.send_async(request_info, BroadcastResource, error_mapping)
+    
+    async def patch(self,body: UpdateBroadcastInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[BroadcastResource]:
+        """
+        Update a draft broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. The body names the broadcast's `channel`, which cannot change (400). Requires `If-Match`. An archived broadcast is a 409, and so is one past draft. The answer's `ETag` is the new Revision
+        param body: Request body for updating a draft broadcast, a JSON Merge Patch (ADR 0222) by the broadcast's `channel`: a field it leaves out keeps its value and `null` clears it
+        param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
+        Returns: Optional[BroadcastResource]
+        """
+        if body is None:
+            raise TypeError("body cannot be null.")
+        request_info = self.to_patch_request_information(
+            body, request_configuration
+        )
+        from ...models.problem_details import ProblemDetails
+
+        error_mapping: dict[str, type[ParsableFactory]] = {
+            "XXX": ProblemDetails,
+        }
+        if not self.request_adapter:
+            raise Exception("Http core is null") 
+        from .broadcast_resource import BroadcastResource
+
+        return await self.request_adapter.send_async(request_info, BroadcastResource, error_mapping)
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Read a broadcast of any Channel as its summary; its Channel's own read answers its content
+        Read a broadcast of any Channel, with its content in its Channel's shape. The answer's `ETag` is its Revision
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
         request_info = RequestInformation(Method.GET, self.url_template, self.path_parameters)
         request_info.configure(request_configuration)
         request_info.headers.try_add("Accept", "application/json")
+        return request_info
+    
+    def to_patch_request_information(self,body: UpdateBroadcastInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
+        """
+        Update a draft broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. The body names the broadcast's `channel`, which cannot change (400). Requires `If-Match`. An archived broadcast is a 409, and so is one past draft. The answer's `ETag` is the new Revision
+        param body: Request body for updating a draft broadcast, a JSON Merge Patch (ADR 0222) by the broadcast's `channel`: a field it leaves out keeps its value and `null` clears it
+        param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
+        Returns: RequestInformation
+        """
+        if body is None:
+            raise TypeError("body cannot be null.")
+        request_info = RequestInformation(Method.PATCH, self.url_template, self.path_parameters)
+        request_info.configure(request_configuration)
+        request_info.headers.try_add("Accept", "application/json")
+        request_info.set_content_from_parsable(self.request_adapter, "application/merge-patch+json", body)
         return request_info
     
     def with_url(self,raw_url: str) -> BroadcastsItemRequestBuilder:
@@ -134,6 +174,15 @@ class BroadcastsItemRequestBuilder(BaseRequestBuilder):
         return SegmentRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
+    def test_send(self) -> TestSendRequestBuilder:
+        """
+        The testSend property
+        """
+        from .test_send.test_send_request_builder import TestSendRequestBuilder
+
+        return TestSendRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
     def unarchive(self) -> UnarchiveRequestBuilder:
         """
         The unarchive property
@@ -153,6 +202,13 @@ class BroadcastsItemRequestBuilder(BaseRequestBuilder):
     
     @dataclass
     class BroadcastsItemRequestBuilderGetRequestConfiguration(RequestConfiguration[QueryParameters]):
+        """
+        Configuration for the request such as headers, query parameters, and middleware options.
+        """
+        warn("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.", DeprecationWarning)
+    
+    @dataclass
+    class BroadcastsItemRequestBuilderPatchRequestConfiguration(RequestConfiguration[QueryParameters]):
         """
         Configuration for the request such as headers, query parameters, and middleware options.
         """

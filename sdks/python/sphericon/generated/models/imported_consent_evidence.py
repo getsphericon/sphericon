@@ -5,6 +5,9 @@ from kiota_abstractions.serialization import Parsable, ParseNode, SerializationW
 from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFactorySingleton
 from typing import Any, Optional, TYPE_CHECKING, Union
 
+if TYPE_CHECKING:
+    from .timestamp import Timestamp
+
 @dataclass
 class ImportedConsentEvidence(BackedModel, Parsable):
     """
@@ -16,7 +19,7 @@ class ImportedConsentEvidence(BackedModel, Parsable):
     # The brand the person agreed to hear from
     brand: Optional[str] = None
     # When the person gave the consent; now when omitted. A time in the future is taken as now. Consent given before the destination last withdrew it changes nothing
-    occurred_at: Optional[str] = None
+    occurred_at: Optional[Timestamp] = None
     # Where the consent was collected: a form, a page, a checkout, a verification service
     source: Optional[str] = None
     # The consent wording the person was shown and agreed to
@@ -38,9 +41,13 @@ class ImportedConsentEvidence(BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .timestamp import Timestamp
+
+        from .timestamp import Timestamp
+
         fields: dict[str, Callable[[Any], None]] = {
             "brand": lambda n : setattr(self, 'brand', n.get_str_value()),
-            "occurredAt": lambda n : setattr(self, 'occurred_at', n.get_str_value()),
+            "occurredAt": lambda n : setattr(self, 'occurred_at', n.get_object_value(Timestamp)),
             "source": lambda n : setattr(self, 'source', n.get_str_value()),
             "wording": lambda n : setattr(self, 'wording', n.get_str_value()),
         }
@@ -55,7 +62,7 @@ class ImportedConsentEvidence(BackedModel, Parsable):
         if writer is None:
             raise TypeError("writer cannot be null.")
         writer.write_str_value("brand", self.brand)
-        writer.write_str_value("occurredAt", self.occurred_at)
+        writer.write_object_value("occurredAt", self.occurred_at)
         writer.write_str_value("source", self.source)
         writer.write_str_value("wording", self.wording)
     

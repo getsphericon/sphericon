@@ -5,12 +5,12 @@ package siteapi
 // setDefaults set default value of fields.
 func (s *EventTriggerInput) setDefaults() {
 	{
-		val := EventTriggerInputEntryPolicy("once")
+		val := EntryPolicy("once")
 		s.EntryPolicy.SetTo(val)
 	}
 	{
 		val := int32(1)
-		s.CooldownHours.SetTo(val)
+		s.CooldownHours.SetTo(EntryCooldownHours(val))
 	}
 }
 
@@ -22,11 +22,11 @@ func (s *SendingWindowDay) setDefaults() {
 	}
 	{
 		val := string("08:00")
-		s.Opens = val
+		s.Opens = LocalTime(val)
 	}
 	{
 		val := string("20:00")
-		s.Closes = val
+		s.Closes = LocalTime(val)
 	}
 }
 
@@ -79,7 +79,7 @@ func (s *SiteCreateContactInput) setDefaults() {
 func (s *SiteCreateRuleInput) setDefaults() {
 	{
 		val := string("")
-		s.Name.SetTo(val)
+		s.Name.SetTo(Name(val))
 	}
 	{
 		var defaultVal0 []string

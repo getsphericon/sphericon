@@ -1,10 +1,10 @@
 import { queryOptions } from '@tanstack/react-query'
 import type { QueryKey } from '@tanstack/react-query'
 
-import { hasErrorStatus } from './apiErrors.ts'
+import { isInvalidReferenceError } from './apiErrors.ts'
 
 // oneShotTokenQuery reads what the token of a link that works once yields: `send` answers, and a
-// refused link (400: spent, garbage or expired) answers `spent` rather than failing. A POST has no
+// refused link (invalid_reference: spent, garbage or expired) answers `spent` rather than failing. A POST has no
 // generated query key, so the key is its mutation key, which names the operation and the token,
 // followed by `spent`, which the answer holds too; a Site Auth mutation invalidates it by that key's
 // tag, which a static query never refetches. The answer is kept for good (the token is spent by
@@ -21,7 +21,7 @@ export function oneShotTokenQuery<TQueryKey extends QueryKey, TAnswer, TSpent>(
       try {
         return await send()
       } catch (error) {
-        if (hasErrorStatus(error, [400])) {
+        if (isInvalidReferenceError(error)) {
           return spent
         }
         throw error

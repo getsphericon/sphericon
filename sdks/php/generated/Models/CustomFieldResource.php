@@ -138,7 +138,7 @@ class CustomFieldResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the revision property value. The revision of the state this answer shows (ADR 0119): an update names it
+     * Gets the revision property value. The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`
      * @return int|null
     */
     public function getRevision(): ?int {
@@ -246,7 +246,7 @@ class CustomFieldResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the revision property value. The revision of the state this answer shows (ADR 0119): an update names it
+     * Sets the revision property value. The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`
      * @param int|null $value Value to set for the revision property.
     */
     public function setRevision(?int $value): void {

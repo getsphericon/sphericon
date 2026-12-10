@@ -3,7 +3,7 @@
 module Sphericon
   module Generated
     module Models
-      # Whether a Destination agreed to have its opens and clicks tracked (ADR 0120)
+      # Whether the person agreed to have their opens and clicks tracked, or refused
       EngagementTrackingState = {
         Granted: "granted",
         Denied: "denied"

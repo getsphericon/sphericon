@@ -44,10 +44,11 @@ func (w *Workspace) publishAutomation(kind string, in externalapi.CreateAutomati
 	w.t.Helper()
 	ctx := w.t.Context()
 	in.Name = externalapi.Name("e2e " + kind + " automation " + uniq())
-	res, err := w.api.AutomationsCreate(ctx, &in)
-	created := ok[externalapi.AutomationResource](w.t, "create "+kind+" automation", res, err)
-	published, err := w.api.AutomationsPublish(ctx, &externalapi.RevisionInput{Revision: created.Revision}, externalapi.AutomationsPublishParams{ID: created.ID})
-	got := ok[externalapi.AutomationResource](w.t, "publish "+kind+" automation", published, err)
+	res, err := w.api.AutomationsCreate(ctx, &in, externalapi.AutomationsCreateParams{})
+	created := ok[externalapi.AutomationResourceHeaders](w.t, "create "+kind+" automation", res, err)
+	// Publishing is conditional on the ETag the Automation was created with (ADR 0222).
+	published, err := w.api.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: created.Response.ID, IfMatch: created.ETag})
+	got := ok[externalapi.AutomationsGetOKHeaders](w.t, "publish "+kind+" automation", published, err).Response
 	require.Equal(w.t, externalapi.AutomationStatusActive, got.Status)
 	return got.ID
 }
@@ -128,8 +129,8 @@ func (w *Workspace) EnrollmentsByKey(automationID externalapi.EntityId) map[stri
 	listed, err := w.api.EnrollmentsList(w.t.Context(), externalapi.EnrollmentsListParams{AutomationId: automationID})
 	require.NoError(w.t, err, "list enrollments")
 	byKey := map[string]externalapi.EnrollmentStatus{}
-	for i := range listed.Items {
-		byKey[listed.Items[i].KeyValue.Or("")] = listed.Items[i].Status
+	for i := range listed.Response.Items {
+		byKey[listed.Response.Items[i].KeyValue.Or("")] = listed.Response.Items[i].Status
 	}
 	return byKey
 }
@@ -193,15 +194,19 @@ func (w *Workspace) RecordEventWith(email, action string, properties map[string]
 // recordEvent records the event, with its properties if any, for the Contact with the email.
 func (w *Workspace) recordEvent(email, action string, properties externalapi.OptNilJsonObject) {
 	w.t.Helper()
-	err := w.api.EventsCreate(w.t.Context(), &externalapi.RecordEventsInput{
+	recorded, err := w.api.EventsCreate(w.t.Context(), &externalapi.RecordEventsInput{
 		Events: []externalapi.EventInput{{
 			SubjectId:  "subject-" + email,
 			Action:     action,
 			Email:      externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)),
 			Properties: properties,
 		}},
-	})
+	}, externalapi.EventsCreateParams{})
 	require.NoError(w.t, err, "record event")
+	for i := range recorded.Response.Results {
+		r := &recorded.Response.Results[i]
+		require.True(w.t, r.Error.IsNull(), "record event: %+v", r.Error.Value)
+	}
 }
 
 // OpenMail opens a tracked email the way a mail client does: it loads the open pixel from the
@@ -305,9 +310,9 @@ func (w *Workspace) WaitingContacts(automationID externalapi.EntityId) []externa
 	})
 	require.NoError(w.t, err, "list enrollments")
 	var waiting []externalapi.EntityId
-	for i := range listed.Items {
-		if listed.Items[i].ResumeAt.Set {
-			waiting = append(waiting, listed.Items[i].ContactId)
+	for i := range listed.Response.Items {
+		if listed.Response.Items[i].ResumeAt.Set {
+			waiting = append(waiting, listed.Response.Items[i].ContactId)
 		}
 	}
 	return waiting

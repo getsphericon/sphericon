@@ -80,15 +80,15 @@ func TestExternalEnrollmentsReturnTheKeptEventWhileTheEnrollmentRuns(t *testing.
 	ended, err := c.EnrollmentsGet(ctx, get)
 	require.NoError(t, err)
 
-	assert.Empty(t, waiting.Awaited, "nothing arrived yet")
-	awaited := lo.Map(running.Awaited, func(e externalapi.KeptEvent, _ int) string { return e.Name })
+	assert.Empty(t, waiting.Response.Awaited, "nothing arrived yet")
+	awaited := lo.Map(running.Response.Awaited, func(e externalapi.KeptEvent, _ int) string { return e.Name })
 	require.Equal(t, []string{"purchase"}, awaited)
-	kept := running.Awaited[0]
+	kept := running.Response.Awaited[0]
 	assert.Equal(t, "order.created", kept.Action)
 	assert.JSONEq(t, `"Lamp"`, string(kept.Properties["product"]))
-	listedIDs := lo.Map(listed.Items, func(e externalapi.EnrollmentResource, _ int) int64 { return int64(e.ID) })
+	listedIDs := lo.Map(listed.Response.Items, func(e externalapi.EnrollmentResource, _ int) int64 { return int64(e.ID) })
 	require.Equal(t, []int64{runID}, listedIDs)
-	assert.Equal(t, running.Awaited, listed.Items[0].Awaited, "the list returns it too")
-	assert.Equal(t, externalapi.EnrollmentStatusExited, ended.Status)
-	assert.Empty(t, ended.Awaited, "cleared when it ended")
+	assert.Equal(t, running.Response.Awaited, listed.Response.Items[0].Awaited, "the list returns it too")
+	assert.Equal(t, externalapi.EnrollmentStatusExited, ended.Response.Status)
+	assert.Empty(t, ended.Response.Awaited, "cleared when it ended")
 }

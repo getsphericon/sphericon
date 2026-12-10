@@ -1,0 +1,66 @@
+from __future__ import annotations
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from kiota_abstractions.serialization import ComposedTypeWrapper, Parsable, ParseNode, ParseNodeHelper, SerializationWriter
+from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFactorySingleton
+from typing import Any, Optional, TYPE_CHECKING, Union
+
+if TYPE_CHECKING:
+    from .destination_confirmation_brand_member1 import DestinationConfirmation_brandMember1
+
+@dataclass
+class DestinationConfirmation_brand(BackedModel, ComposedTypeWrapper, Parsable):
+    """
+    Composed type wrapper for classes DestinationConfirmation_brandMember1, str
+    """
+    # Stores model information.
+    backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
+
+    # Composed type representation for type DestinationConfirmation_brandMember1
+    destination_confirmation_brand_member1: Optional[DestinationConfirmation_brandMember1] = None
+    # Composed type representation for type str
+    string: Optional[str] = None
+    
+    @staticmethod
+    def create_from_discriminator_value(parse_node: ParseNode) -> DestinationConfirmation_brand:
+        """
+        Creates a new instance of the appropriate class based on discriminator value
+        param parse_node: The parse node to use to read the discriminator value and create the object
+        Returns: DestinationConfirmation_brand
+        """
+        if parse_node is None:
+            raise TypeError("parse_node cannot be null.")
+        result = DestinationConfirmation_brand()
+        if string_value := parse_node.get_str_value():
+            result.string = string_value
+        else:
+            from .destination_confirmation_brand_member1 import DestinationConfirmation_brandMember1
+
+            result.destination_confirmation_brand_member1 = DestinationConfirmation_brandMember1()
+        return result
+    
+    def get_field_deserializers(self,) -> dict[str, Callable[[ParseNode], None]]:
+        """
+        The deserialization information for the current model
+        Returns: dict[str, Callable[[ParseNode], None]]
+        """
+        from .destination_confirmation_brand_member1 import DestinationConfirmation_brandMember1
+
+        if self.destination_confirmation_brand_member1:
+            return ParseNodeHelper.merge_deserializers_for_intersection_wrapper(self.destination_confirmation_brand_member1)
+        return {}
+    
+    def serialize(self,writer: SerializationWriter) -> None:
+        """
+        Serializes information the current object
+        param writer: Serialization writer to use to serialize this model
+        Returns: None
+        """
+        if writer is None:
+            raise TypeError("writer cannot be null.")
+        if self.string:
+            writer.write_str_value(None, self.string)
+        else:
+            writer.write_object_value(None, self.destination_confirmation_brand_member1)
+    
+

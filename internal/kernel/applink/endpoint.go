@@ -9,7 +9,8 @@ import (
 // Endpoint is a route the Instance links to, written as ServeMux reads a pattern (`/e/o/{token}`, a
 // `{name}` segment a parameter): a route the server registers on a ServeMux, whose one value
 // registers the handler (Pattern) and builds the link (Link), so the two cannot drift apart, and
-// the generated links of the /site operations (sitelinks) and of the app's pages (pagelinks).
+// the generated links of the /site and /api operations (sitelinks, apilinks) and of the app's
+// pages (pagelinks).
 type Endpoint struct {
 	pattern string
 }

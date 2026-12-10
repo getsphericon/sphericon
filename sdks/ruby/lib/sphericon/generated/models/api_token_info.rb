@@ -116,11 +116,11 @@ module Sphericon
         def get_field_deserializers
           {
             "createdAt" => ->(n) { @backing_store.set("createdAt", n.get_date_time_value) },
-            "expiresAt" => ->(n) { @backing_store.set("expiresAt", n.get_string_value) },
+            "expiresAt" => ->(n) { @backing_store.set("expiresAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "id" => ->(n) { @backing_store.set("id", n.get_string_value) },
-            "lastUsedAt" => ->(n) { @backing_store.set("lastUsedAt", n.get_string_value) },
+            "lastUsedAt" => ->(n) { @backing_store.set("lastUsedAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "name" => ->(n) { @backing_store.set("name", n.get_string_value) },
-            "revokedAt" => ->(n) { @backing_store.set("revokedAt", n.get_string_value) },
+            "revokedAt" => ->(n) { @backing_store.set("revokedAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "scopes" => ->(n) { @backing_store.set("scopes", n.get_collection_of_enum_values(Sphericon::Generated::Models::ApiTokenScope)) },
             "updatedAt" => ->(n) { @backing_store.set("updatedAt", n.get_date_time_value) }
           }
@@ -133,11 +133,11 @@ module Sphericon
           raise StandardError, "writer cannot be null" if writer.nil?
 
           writer.write_date_time_value("createdAt", @backing_store.get("createdAt"))
-          writer.write_string_value("expiresAt", @backing_store.get("expiresAt"))
+          writer.write_object_value("expiresAt", @backing_store.get("expiresAt"))
           writer.write_string_value("id", @backing_store.get("id"))
-          writer.write_string_value("lastUsedAt", @backing_store.get("lastUsedAt"))
+          writer.write_object_value("lastUsedAt", @backing_store.get("lastUsedAt"))
           writer.write_string_value("name", @backing_store.get("name"))
-          writer.write_string_value("revokedAt", @backing_store.get("revokedAt"))
+          writer.write_object_value("revokedAt", @backing_store.get("revokedAt"))
           writer.write_collection_of_enum_values("scopes", @backing_store.get("scopes"))
           writer.write_date_time_value("updatedAt", @backing_store.get("updatedAt"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))

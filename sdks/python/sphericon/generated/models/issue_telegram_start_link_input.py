@@ -5,6 +5,9 @@ from kiota_abstractions.serialization import Parsable, ParseNode, SerializationW
 from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFactorySingleton
 from typing import Any, Optional, TYPE_CHECKING, Union
 
+if TYPE_CHECKING:
+    from .entity_id import EntityId
+
 @dataclass
 class IssueTelegramStartLinkInput(BackedModel, Parsable):
     """
@@ -13,8 +16,8 @@ class IssueTelegramStartLinkInput(BackedModel, Parsable):
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
-    # The Telegram bot the link is for; null or omitted means the workspace's default Telegram integration. A disabled or archived bot, or an integration of another channel, is refused with 422.
-    integration_id: Optional[str] = None
+    # The Telegram bot the link is for; null or omitted means the workspace's default Telegram integration. A disabled or archived bot, or an integration of another channel, is refused with 400.
+    integration_id: Optional[EntityId] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> IssueTelegramStartLinkInput:
@@ -32,8 +35,12 @@ class IssueTelegramStartLinkInput(BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .entity_id import EntityId
+
+        from .entity_id import EntityId
+
         fields: dict[str, Callable[[Any], None]] = {
-            "integrationId": lambda n : setattr(self, 'integration_id', n.get_str_value()),
+            "integrationId": lambda n : setattr(self, 'integration_id', n.get_object_value(EntityId)),
         }
         return fields
     
@@ -45,6 +52,6 @@ class IssueTelegramStartLinkInput(BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        writer.write_str_value("integrationId", self.integration_id)
+        writer.write_object_value("integrationId", self.integration_id)
     
 

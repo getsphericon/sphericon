@@ -1334,7 +1334,7 @@ func decodeSiteAnalyticsRecentActivityParams(args [1]string, argsEscaped bool, r
 type SiteAnalyticsRevenueParams struct {
 	WorkspaceId EntityId
 	// Window to sum over (defaults to 30d).
-	Range OptSiteAnalyticsRevenueRange `json:",omitempty,omitzero"`
+	Range OptSiteAnalyticsRange `json:",omitempty,omitzero"`
 }
 
 func unpackSiteAnalyticsRevenueParams(packed middleware.Parameters) (params SiteAnalyticsRevenueParams) {
@@ -1351,7 +1351,7 @@ func unpackSiteAnalyticsRevenueParams(packed middleware.Parameters) (params Site
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.Range = v.(OptSiteAnalyticsRevenueRange)
+			params.Range = v.(OptSiteAnalyticsRange)
 		}
 	}
 	return params
@@ -1413,7 +1413,7 @@ func decodeSiteAnalyticsRevenueParams(args [1]string, argsEscaped bool, r *http.
 	}
 	// Set default value for query: range.
 	{
-		val := SiteAnalyticsRevenueRange("30d")
+		val := SiteAnalyticsRange("30d")
 		params.Range.SetTo(val)
 	}
 	// Decode query: range.
@@ -1426,7 +1426,7 @@ func decodeSiteAnalyticsRevenueParams(args [1]string, argsEscaped bool, r *http.
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotRangeVal SiteAnalyticsRevenueRange
+				var paramsDotRangeVal SiteAnalyticsRange
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -1438,7 +1438,7 @@ func decodeSiteAnalyticsRevenueParams(args [1]string, argsEscaped bool, r *http.
 						return err
 					}
 
-					paramsDotRangeVal = SiteAnalyticsRevenueRange(c)
+					paramsDotRangeVal = SiteAnalyticsRange(c)
 					return nil
 				}(); err != nil {
 					return err
@@ -2719,9 +2719,9 @@ type SiteAuditListParams struct {
 	IP OptString `json:",omitempty,omitzero"`
 	// Only entries made under this request id.
 	RequestId OptString `json:",omitempty,omitzero"`
-	// Cursor from a previous page.
+	// The `nextCursor` of the page before, opaque; absent for the first page.
 	Cursor OptString `json:",omitempty,omitzero"`
-	// Page size.
+	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
 	Limit OptInt32 `json:",omitempty,omitzero"`
 }
 
@@ -4239,7 +4239,7 @@ type SiteAutomationReportsGetParams struct {
 	WorkspaceId  EntityId
 	AutomationId EntityId
 	// The period the results are read over (defaults to 30d).
-	Period OptSiteAutomationReportsGetPeriod `json:",omitempty,omitzero"`
+	Period OptAutomationReportPeriod `json:",omitempty,omitzero"`
 }
 
 func unpackSiteAutomationReportsGetParams(packed middleware.Parameters) (params SiteAutomationReportsGetParams) {
@@ -4263,7 +4263,7 @@ func unpackSiteAutomationReportsGetParams(packed middleware.Parameters) (params 
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.Period = v.(OptSiteAutomationReportsGetPeriod)
+			params.Period = v.(OptAutomationReportPeriod)
 		}
 	}
 	return params
@@ -4377,7 +4377,7 @@ func decodeSiteAutomationReportsGetParams(args [2]string, argsEscaped bool, r *h
 	}
 	// Set default value for query: period.
 	{
-		val := SiteAutomationReportsGetPeriod("30d")
+		val := AutomationReportPeriod("30d")
 		params.Period.SetTo(val)
 	}
 	// Decode query: period.
@@ -4390,7 +4390,7 @@ func decodeSiteAutomationReportsGetParams(args [2]string, argsEscaped bool, r *h
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotPeriodVal SiteAutomationReportsGetPeriod
+				var paramsDotPeriodVal AutomationReportPeriod
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -4402,7 +4402,7 @@ func decodeSiteAutomationReportsGetParams(args [2]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotPeriodVal = SiteAutomationReportsGetPeriod(c)
+					paramsDotPeriodVal = AutomationReportPeriod(c)
 					return nil
 				}(); err != nil {
 					return err
@@ -11194,7 +11194,7 @@ type SiteContactsEraseParams struct {
 	// (ADR 0043).
 	WorkspaceId EntityId
 	// The email address to erase, as typed. The schema checks no format: the server trims and lowercases
-	// it, and refuses it (422) unless it is a single plain address.
+	// it, and refuses it (400) unless it is a single plain address.
 	Email string
 }
 
@@ -12373,7 +12373,7 @@ type SiteContactsLookupParams struct {
 	WorkspaceId EntityId
 	// The email address or the phone number, as typed. The schema checks no format: the server reads a
 	// value with an `@` as an email address, trimmed and lowercased, and any other as a phone number with
-	// its country code, and refuses it (422) unless it is a single plain address or a valid number.
+	// its country code, and refuses it (400) unless it is a single plain address or a valid number.
 	Address string
 }
 
@@ -21715,9 +21715,9 @@ func decodeSiteRulesUpdateParams(args [2]string, argsEscaped bool, r *http.Reque
 type SiteSegmentContactsListParams struct {
 	WorkspaceId EntityId
 	SegmentId   EntityId
-	// Cursor from a previous page.
+	// The `nextCursor` of the page before, opaque; absent for the first page.
 	Cursor OptString `json:",omitempty,omitzero"`
-	// Page size.
+	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
 	Limit OptInt32 `json:",omitempty,omitzero"`
 	// Contact name or email contains this text, ignoring case.
 	Search OptString `json:",omitempty,omitzero"`

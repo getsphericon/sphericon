@@ -22,7 +22,7 @@ func TestSiteWebhooksCRUD(t *testing.T) {
 	// Invalid URL is rejected.
 	_, err := c.SiteWebhooksCreate(ctx, &siteapi.CreateWebhookInput{URL: "not-a-url"},
 		siteapi.SiteWebhooksCreateParams{WorkspaceId: workspaceID})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
 	// Create with an event filter.
 	created, err := c.SiteWebhooksCreate(ctx, &siteapi.CreateWebhookInput{

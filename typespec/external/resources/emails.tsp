@@ -4,16 +4,13 @@ using TypeSpec.Rest;
 
 namespace Sphericon;
 
-/** Outcome of a transactional send */
-enum TransactionalSendStatus {
-  /** Accepted by the email provider */
-  sent,
-
-  /** Skipped: the destination is on the workspace suppression list */
-  suppressed,
-}
-
 /** Send a single transactional email by rendering a referenced template. */
+@example(#{
+  templateId: "7001",
+  destination: "ann@example.com",
+  variables: #{ firstName: "Ann" },
+  track: false,
+})
 model SendTransactionalEmailInput {
   /** The Template to render at send time (bound by reference, not copied) */
   templateId: EntityId;
@@ -33,19 +30,12 @@ model SendTransactionalEmailInput {
   track?: boolean = false;
 }
 
-/** Result of a transactional send */
-model SendTransactionalEmailResponse {
-  /** The id of the durable send record (the send-history trace) */
-  id: EntityId;
-
-  /** Whether the message was sent or skipped as suppressed */
-  status: TransactionalSendStatus;
-
-  /** The normalized destination the result applies to */
-  destination: string;
-}
-
 /** The message to lint */
+@example(#{
+  subject: "Welcome, {{ firstName }}",
+  doc: #[#{ id: "b1", type: "paragraph", content: "Hello there" }],
+  fromEmail: "hello@example.com",
+})
 model LintEmailInput {
   /** Subject line, with Liquid merge tags */
   subject?: string;
@@ -70,6 +60,16 @@ model LintEmailInput {
 }
 
 /** What the lint found in a message */
+@example(#{
+  errors: #[],
+  warnings: #[
+    #{
+      code: LintCode.missing_alt,
+      message: "An image has no alt attribute",
+      element: "<img src=\"https://example.com/a.png\">",
+    }
+  ],
+})
 model LintEmailResult {
   /** What blocks a save and a send: the message cannot render. Empty when it can */
   errors: LintFinding[];
@@ -92,11 +92,17 @@ namespace EmailLint {
   @post
   @requiresScopes(#[ApiTokenScope.templatesRead])
   @effect(Effect.read)
-  op lint(@body body: LintEmailInput): LintEmailResult | Problem;
+  op lint(@body body: LintEmailInput): RateLimited<LintEmailResult> | Problem;
 }
 
 /** The email's document and style described to an agent (ADR 0218): what it writes as `doc` and
  * `style` */
+@example(#{
+  document: #{ type: "array" },
+  style: #{ type: "object" },
+  rules: #["Link URLs must be absolute https URLs"],
+  example: #[#{ id: "b1", type: "paragraph", content: "Hello there" }],
+})
 model EmailSchemaResult {
   /** The JSON Schema (draft 2020-12) of the document: BlockNote's `Block[]` restricted to the
    * Email blocks, their props, inline content and styles */
@@ -124,35 +130,34 @@ namespace EmailSchema {
    */
   @get
   @requiresScopes(#[ApiTokenScope.templatesRead])
-  op get(): EmailSchemaResult | Problem;
+  op get(): RateLimited<EmailSchemaResult> | Problem;
 }
 
 @route("/emails")
 @tag("Emails")
 namespace Emails {
   /**
-   * Send a transactional email. The referenced Template's current content is
-   * rendered with the supplied variables at send time. Respects the workspace
-   * Suppression list (a suppressed destination returns status `suppressed`) but
-   * not marketing Unsubscribe — transactional mail carries no sending source.
+   * Send a transactional email and answer `202` with the Message it queued, which
+   * `GET /messages/{id}` reads again as its delivery moves. The referenced Template's current
+   * content is rendered with the supplied variables at send time. Respects the workspace
+   * Suppression list (a suppressed destination answers a Message with status `skipped` and
+   * `skippedReason` `suppressed`) but not marketing Unsubscribe — transactional mail carries no
+   * sending source.
    *
    * Supply an `Idempotency-Key` to make retries safe: a repeated key replays the
-   * original result without sending a second email, a key whose first request
-   * is still in flight returns 409, and a key repeated with a different request
-   * (another template, destination, variables or tracking) returns 422.
+   * original answer without sending a second email, a key whose first request
+   * is still in flight returns 409, and a key repeated with a different body
+   * returns 400.
    */
   @post
   @requiresScopes(#[ApiTokenScope.emailsSend])
   @effect(Effect.send)
-  op send(
-    @body body: SendTransactionalEmailInput,
-
-    /** Client-supplied key that makes a retried send idempotent (Stripe-style) */
-    @header("Idempotency-Key") idempotencyKey?: string,
-  ):
+  op send(...IdempotencyKeyHeader, @body body: SendTransactionalEmailInput):
     | {
+        ...RateLimitHeaders;
+        ...IdempotentReplayHeader;
         @statusCode statusCode: 202;
-        @body body: SendTransactionalEmailResponse;
+        @body body: MessageResource;
       }
     | Problem;
 }

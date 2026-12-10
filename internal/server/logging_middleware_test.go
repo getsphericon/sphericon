@@ -104,7 +104,7 @@ func TestAPanicIsAnswered500AndLoggedWithTheRequestID(t *testing.T) {
 
 func TestAccessLogWritesOneLinePerRequest(t *testing.T) {
 	buf := captureLogs(t)
-	h := internalServer(t, statusHandler(http.StatusUnprocessableEntity))
+	h := internalServer(t, statusHandler(http.StatusBadRequest))
 
 	serveRequest(t, h, http.MethodPost, "/service/workspaces/1?token=secret", map[string]string{"X-Request-ID": "req-abc"})
 
@@ -113,7 +113,7 @@ func TestAccessLogWritesOneLinePerRequest(t *testing.T) {
 	assert.Equal(t, "req-abc", line["request_id"])
 	assert.Equal(t, "POST", line["method"])
 	assert.Equal(t, "/service/workspaces/1", line["path"])
-	assert.InDelta(t, http.StatusUnprocessableEntity, line["status"], 0)
+	assert.InDelta(t, http.StatusBadRequest, line["status"], 0)
 	assert.NotContains(t, buf.String(), "secret", "the query string is not logged")
 }
 

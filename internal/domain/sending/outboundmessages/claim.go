@@ -175,7 +175,7 @@ func (m *Module) decideOverCap(ctx context.Context, s *ent.Scoped, req Request, 
 		if err != nil || holder == nil {
 			return newRow{until: over.until}, err
 		}
-		return newRow{holder: holder}, sameRequest(holder, req)
+		return newRow{holder: holder}, nil
 	}
 	id, holder, err := m.insert(ctx, s, req, m.skippedMessage(s, req, dest, g, over.skip))
 	return newRow{id: id, holder: holder, skip: over.skip}, err
@@ -322,9 +322,6 @@ func (m *Module) newMessage(s *ent.Scoped, req Request, dest string, g gateResul
 	req.Ref.stamp(create)
 	req.Waited.stamp(create)
 	create.SetWindowZones(windowZones(req.window))
-	if req.digest != "" {
-		create.SetRequestDigest(req.digest)
-	}
 	return create
 }
 
@@ -347,9 +344,6 @@ func (m *Module) insert(ctx context.Context, s *ent.Scoped, req Request, create 
 	}
 	if holder == nil {
 		return 0, nil, fmt.Errorf("%w: %q", errKeyVanished, req.Key)
-	}
-	if err := sameRequest(holder, req); err != nil {
-		return 0, nil, err
 	}
 	return 0, holder, nil
 }

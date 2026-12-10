@@ -7,6 +7,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .api_token_scope import ApiTokenScope
+    from .timestamp import Timestamp
 
 @dataclass
 class CreateApiTokenInput(BackedModel, Parsable):
@@ -14,8 +15,8 @@ class CreateApiTokenInput(BackedModel, Parsable):
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
     # The expiresAt property
-    expires_at: Optional[str] = None
-    # What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (422).
+    expires_at: Optional[Timestamp] = None
+    # What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (400).
     name: Optional[str] = None
     # The scopes property
     scopes: Optional[list[ApiTokenScope]] = None
@@ -37,11 +38,13 @@ class CreateApiTokenInput(BackedModel, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         from .api_token_scope import ApiTokenScope
+        from .timestamp import Timestamp
 
         from .api_token_scope import ApiTokenScope
+        from .timestamp import Timestamp
 
         fields: dict[str, Callable[[Any], None]] = {
-            "expiresAt": lambda n : setattr(self, 'expires_at', n.get_str_value()),
+            "expiresAt": lambda n : setattr(self, 'expires_at', n.get_object_value(Timestamp)),
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
             "scopes": lambda n : setattr(self, 'scopes', n.get_collection_of_enum_values(ApiTokenScope)),
         }
@@ -55,7 +58,7 @@ class CreateApiTokenInput(BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        writer.write_str_value("expiresAt", self.expires_at)
+        writer.write_object_value("expiresAt", self.expires_at)
         writer.write_str_value("name", self.name)
         writer.write_collection_of_enum_values("scopes", self.scopes)
     

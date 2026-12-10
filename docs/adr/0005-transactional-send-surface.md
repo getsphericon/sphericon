@@ -71,7 +71,8 @@ only provenance and outcome, never the rendered content.
 
 The `TransactionalEmail` record and its `(workspace, key)` claim generalise to every surface as
 the **Outbound message** ([[0015-outbound-send-single-chokepoint]]). A Transactional send stays
-synchronous and keeps its optional `Idempotency-Key`; the claim, the Suppression check, the
+synchronous and keeps its optional `Idempotency-Key`, which is kept by the external API for
+every operation that creates or acts, not by the send (ADR 0222); the claim, the Suppression check, the
 Sending-domain gate and the freeze check now run inside the shared Outbound send module rather
 than in the HTTP handler. A reversible hold on the Workspace or its Sending domain is returned to
 the client as a 4xx, not recorded as a failed send.

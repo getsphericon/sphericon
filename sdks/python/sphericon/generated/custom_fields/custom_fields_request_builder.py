@@ -14,8 +14,8 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 from warnings import warn
 
 if TYPE_CHECKING:
+    from ..models.custom_field_list import CustomFieldList
     from ..models.problem_details import ProblemDetails
-    from .custom_fields_get_response import CustomFieldsGetResponse
     from .item.custom_fields_item_request_builder import CustomFieldsItemRequestBuilder
 
 class CustomFieldsRequestBuilder(BaseRequestBuilder):
@@ -29,12 +29,12 @@ class CustomFieldsRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/custom-fields", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/custom-fields{?cursor,limit}", path_parameters)
     
     def by_id(self,id: str) -> CustomFieldsItemRequestBuilder:
         """
         Gets an item from the sphericon.generated.customFields.item collection
-        param id: Unique identifier of the item
+        param id: The id of the custom field
         Returns: CustomFieldsItemRequestBuilder
         """
         if id is None:
@@ -45,11 +45,11 @@ class CustomFieldsRequestBuilder(BaseRequestBuilder):
         url_tpl_params["id"] = id
         return CustomFieldsItemRequestBuilder(self.request_adapter, url_tpl_params)
     
-    async def get(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[CustomFieldsGetResponse]:
+    async def get(self,request_configuration: Optional[RequestConfiguration[CustomFieldsRequestBuilderGetQueryParameters]] = None) -> Optional[CustomFieldList]:
         """
-        List the workspace's custom field definitions
+        List the workspace's custom field definitions, newest first, a page at a time
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: Optional[CustomFieldsGetResponse]
+        Returns: Optional[CustomFieldList]
         """
         request_info = self.to_get_request_information(
             request_configuration
@@ -61,13 +61,13 @@ class CustomFieldsRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        from .custom_fields_get_response import CustomFieldsGetResponse
+        from ..models.custom_field_list import CustomFieldList
 
-        return await self.request_adapter.send_async(request_info, CustomFieldsGetResponse, error_mapping)
+        return await self.request_adapter.send_async(request_info, CustomFieldList, error_mapping)
     
-    def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
+    def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[CustomFieldsRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
-        List the workspace's custom field definitions
+        List the workspace's custom field definitions, newest first, a page at a time
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -87,7 +87,19 @@ class CustomFieldsRequestBuilder(BaseRequestBuilder):
         return CustomFieldsRequestBuilder(self.request_adapter, raw_url)
     
     @dataclass
-    class CustomFieldsRequestBuilderGetRequestConfiguration(RequestConfiguration[QueryParameters]):
+    class CustomFieldsRequestBuilderGetQueryParameters():
+        """
+        List the workspace's custom field definitions, newest first, a page at a time
+        """
+        # The `nextCursor` of the page before, opaque; absent for the first page
+        cursor: Optional[str] = None
+
+        # Most items on the page: 25 when absent, at most 100; a larger limit is refused
+        limit: Optional[int] = None
+
+    
+    @dataclass
+    class CustomFieldsRequestBuilderGetRequestConfiguration(RequestConfiguration[CustomFieldsRequestBuilderGetQueryParameters]):
         """
         Configuration for the request such as headers, query parameters, and middleware options.
         """

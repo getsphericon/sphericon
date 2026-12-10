@@ -21,11 +21,11 @@ func TestATokenReadsTheControlGroupReport(t *testing.T) {
 	got, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.HoldoutID)).WorkspaceControlGroupReport(t.Context())
 	require.NoError(t, err)
 
-	starts := lo.Map(got.Periods, func(p externalapi.ControlGroupPeriodReport, _ int) string {
+	starts := lo.Map(got.Response.Periods, func(p externalapi.ControlGroupPeriodReport, _ int) string {
 		return time.Time(p.StartedAt).UTC().Format(time.DateOnly)
 	})
 	require.Equal(t, []string{"2026-03-01"}, starts, "the Holdout's one period, of March")
-	march := got.Periods[0]
+	march := got.Response.Periods[0]
 	assert.False(t, march.EndedAt.Null)
 	assert.Equal(t, "USD", string(march.ReportingCurrency.Value))
 	assert.Equal(t, []int32{185, 1815}, []int32{march.ControlGroupContacts, march.RestContacts})

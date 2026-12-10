@@ -3,7 +3,7 @@
 module Sphericon
   module Generated
     module Models
-      # What sends the message a message's System event is about
+      # Whether a Broadcast or an Automation sent it
       MessageSender = {
         Broadcast: "broadcast",
         Automation: "automation"

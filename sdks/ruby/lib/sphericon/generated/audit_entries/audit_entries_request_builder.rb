@@ -63,7 +63,7 @@ module Sphericon
           # Only entries by this kind of actor
           attr_accessor :actor_kind
 
-          # Cursor from a previous page
+          # The `nextCursor` of the page before, opaque; absent for the first page
           attr_accessor :cursor
 
           # Only entries at or after this time
@@ -72,7 +72,7 @@ module Sphericon
           # Only entries from this client address
           attr_accessor :ip
 
-          # Page size
+          # Most items on the page: 25 when absent, at most 100; a larger limit is refused
           attr_accessor :limit
 
           # Only entries made under this request id

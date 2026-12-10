@@ -146,7 +146,7 @@ test('a user with no password sees the no-restore warning before asking for the 
 
 test('a refusal for a sole owned workspace names the workspaces and stays put', async () => {
   serve([])(() =>
-    problem(422, {
+    problem(400, {
       detail: 'only owner',
       workspaces: [{ id: '10', name: 'Pied Piper' }],
     }),

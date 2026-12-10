@@ -97,7 +97,7 @@ func TestConsentBoundsTheScopesByTheUsersRole(t *testing.T) {
 			_, err := mary.SiteOAuthDecide(t.Context(), &in)
 
 			refused := testhelper.SiteRefusal(t, err, http.StatusForbidden)
-			assert.Equal(t, siteapi.ProblemCodePermissionRequired, refused.Code.Value)
+			assert.Equal(t, siteapi.ProblemCodePermissionRequired, refused.Code)
 			issued, err := env.DB.OAuthCode.Query().Where(oauthcode.MembershipID(fixtures.AcmeMemberMembershipID)).Exist(t.Context())
 			require.NoError(t, err)
 			assert.False(t, issued, "a refused consent issues no code")
@@ -118,7 +118,7 @@ func TestADemotionTakesEffectOnTheNextRequest(t *testing.T) {
 
 	_, err = api.WebhooksList(t.Context(), externalapi.WebhooksListParams{})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	assert.Equal(t, externalapi.ProblemCodePermissionRequired, refused.Code.Value)
+	assert.Equal(t, externalapi.ProblemCodePermissionRequired, refused.Code)
 }
 
 // An owner and an admin may grant exporting a Contact and adding a Suppression, which their Roles
@@ -131,11 +131,11 @@ func TestAnOwnerOrAdminGrantsExportAndSuppressions(t *testing.T) {
 			assert.Equal(t, "contacts:export suppressions:write", tok.Scope)
 			api := env.ExternalWithToken(t, tok.AccessToken)
 
-			exported, err := api.ContactsExport(t.Context(), externalapi.ContactsExportParams{Email: externalapi.NewOptEmailAddress(fixtures.ContactBobEmail)})
+			exported, err := api.ContactExportsCreate(t.Context(), &externalapi.ContactExportInput{Email: externalapi.NewOptEmailAddress(fixtures.ContactBobEmail)}, externalapi.ContactExportsCreateParams{})
 			require.NoError(t, err)
-			assert.IsType(t, &externalapi.ContactsExportOKApplicationOctetStreamHeaders{}, exported)
+			assert.IsType(t, &externalapi.ContactExportsCreateOKApplicationOctetStreamHeaders{}, exported)
 
-			_, err = api.SuppressionsCreate(t.Context(), &externalapi.CreateSuppressionInput{Destination: "bounded@example.com"})
+			_, err = api.SuppressionsCreate(t.Context(), &externalapi.CreateSuppressionInput{Destination: "bounded@example.com"}, externalapi.SuppressionsCreateParams{})
 			require.NoError(t, err)
 		})
 	}
@@ -150,13 +150,13 @@ func TestADemotionTakesExportAndSuppressionsAway(t *testing.T) {
 
 	env.DemoteVehementAdmin(t)
 
-	_, err := api.ContactsExport(t.Context(), externalapi.ContactsExportParams{ID: externalapi.NewOptEntityId(externalapi.EntityId(fixtures.ContactVehementVicID))})
+	_, err := api.ContactExportsCreate(t.Context(), &externalapi.ContactExportInput{ID: externalapi.NewOptEntityId(externalapi.EntityId(fixtures.ContactVehementVicID))}, externalapi.ContactExportsCreateParams{})
 	refusedExport := testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	assert.Equal(t, externalapi.ProblemCodePermissionRequired, refusedExport.Code.Value)
+	assert.Equal(t, externalapi.ProblemCodePermissionRequired, refusedExport.Code)
 
-	_, err = api.SuppressionsCreate(t.Context(), &externalapi.CreateSuppressionInput{Destination: "bounded@example.com"})
+	_, err = api.SuppressionsCreate(t.Context(), &externalapi.CreateSuppressionInput{Destination: "bounded@example.com"}, externalapi.SuppressionsCreateParams{})
 	refusedSuppression := testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	assert.Equal(t, externalapi.ProblemCodePermissionRequired, refusedSuppression.Code.Value)
+	assert.Equal(t, externalapi.ProblemCodePermissionRequired, refusedSuppression.Code)
 	added, err := env.DB.Suppression.Query().Where(suppression.Destination("bounded@example.com")).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, added, "the refused call suppressed nothing")
@@ -226,8 +226,8 @@ func TestAnAgentConnectionActsAsItsUser(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	_, err := env.ExternalWithToken(t, melsAgentConnection).ContactsUpdate(t.Context(),
-		&externalapi.UpdateContactInput{Revision: externalapi.Revision(env.ContactRevision(t.Context(), t, int64(externalapi.EntityId(fixtures.ContactVehementVicID)))), FirstName: externalapi.NewOptNilString("Renamed")},
-		externalapi.ContactsUpdateParams{ID: externalapi.EntityId(fixtures.ContactVehementVicID)})
+		&externalapi.UpdateContactInput{FirstName: externalapi.NewOptNilString("Renamed")},
+		externalapi.ContactsUpdateParams{ID: externalapi.EntityId(fixtures.ContactVehementVicID), IfMatch: testhelper.ETag(env.ContactRevision(t.Context(), t, int64(externalapi.EntityId(fixtures.ContactVehementVicID))))})
 	require.NoError(t, err)
 
 	got := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
@@ -251,8 +251,8 @@ func TestAnAgentConnectionOfAMetadataDocumentClientCarriesItsHost(t *testing.T) 
 	lenas := credentials.APIToken.Value(fixtures.LacunaOwnerAgentConnectionPrefix, fixtures.LacunaOwnerAgentConnectionSecret)
 
 	_, err := env.ExternalWithToken(t, lenas).ContactsUpdate(t.Context(),
-		&externalapi.UpdateContactInput{Revision: externalapi.Revision(env.ContactRevision(t.Context(), t, int64(externalapi.EntityId(fixtures.ContactLacunaAdaID)))), FirstName: externalapi.NewOptNilString("Renamed")},
-		externalapi.ContactsUpdateParams{ID: externalapi.EntityId(fixtures.ContactLacunaAdaID)})
+		&externalapi.UpdateContactInput{FirstName: externalapi.NewOptNilString("Renamed")},
+		externalapi.ContactsUpdateParams{ID: externalapi.EntityId(fixtures.ContactLacunaAdaID), IfMatch: testhelper.ETag(env.ContactRevision(t.Context(), t, int64(externalapi.EntityId(fixtures.ContactLacunaAdaID))))})
 	require.NoError(t, err)
 
 	got := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)

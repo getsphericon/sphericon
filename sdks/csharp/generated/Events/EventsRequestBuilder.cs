@@ -4,7 +4,6 @@ using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
 using Sphericon.Generated.Events.Actions;
-using Sphericon.Generated.Events.Batch;
 using Sphericon.Generated.Models;
 using System.Collections.Generic;
 using System.IO;
@@ -24,11 +23,6 @@ namespace Sphericon.Generated.Events
         {
             get => new global::Sphericon.Generated.Events.Actions.ActionsRequestBuilder(PathParameters, RequestAdapter);
         }
-        /// <summary>The batch property</summary>
-        public global::Sphericon.Generated.Events.Batch.BatchRequestBuilder Batch
-        {
-            get => new global::Sphericon.Generated.Events.Batch.BatchRequestBuilder(PathParameters, RequestAdapter);
-        }
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Events.EventsRequestBuilder"/> and sets the default values.
         /// </summary>
@@ -46,19 +40,20 @@ namespace Sphericon.Generated.Events
         {
         }
         /// <summary>
-        /// Record events in batch
+        /// Record one Event or many, at most 1000. The answer is `200` with a result per Event, inrequest order: a failing Event does not affect the others, and each failed one carries itserror shaped like a problem. A request that is refused as a whole (a body that is not valid,more than 1000 Events) is a `400` problem. With `backfill: true` the Events are history.
         /// </summary>
+        /// <returns>A <see cref="global::Sphericon.Generated.Models.RecordEventsResult"/></returns>
         /// <param name="body">Request body for recording events</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task PostAsync(global::Sphericon.Generated.Models.RecordEventsInput body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.RecordEventsResult?> PostAsync(global::Sphericon.Generated.Models.RecordEventsInput body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task PostAsync(global::Sphericon.Generated.Models.RecordEventsInput body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.RecordEventsResult> PostAsync(global::Sphericon.Generated.Models.RecordEventsInput body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
@@ -67,10 +62,10 @@ namespace Sphericon.Generated.Events
             {
                 { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
             };
-            await RequestAdapter.SendNoContentAsync(requestInfo, errorMapping, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.RecordEventsResult>(requestInfo, global::Sphericon.Generated.Models.RecordEventsResult.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Record events in batch
+        /// Record one Event or many, at most 1000. The answer is `200` with a result per Event, inrequest order: a failing Event does not affect the others, and each failed one carries itserror shaped like a problem. A request that is refused as a whole (a body that is not valid,more than 1000 Events) is a `400` problem. With `backfill: true` the Events are history.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">Request body for recording events</param>
@@ -87,7 +82,7 @@ namespace Sphericon.Generated.Events
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
             var requestInfo = new RequestInformation(Method.POST, UrlTemplate, PathParameters);
             requestInfo.Configure(requestConfiguration);
-            requestInfo.Headers.TryAdd("Accept", "application/problem+json");
+            requestInfo.Headers.TryAdd("Accept", "application/json");
             requestInfo.SetContentFromParsable(RequestAdapter, "application/json", body);
             return requestInfo;
         }

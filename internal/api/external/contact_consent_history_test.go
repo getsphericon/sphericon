@@ -92,8 +92,8 @@ func TestTheConsentReadOfAContactWithoutAnAddressGivesThePastHistoryAlone(t *tes
 	read, err := c.ContactsGet(t.Context(), externalapi.ContactsGetParams{ID: id})
 	require.NoError(t, err)
 	_, err = c.ContactsUpdate(t.Context(), &externalapi.UpdateContactInput{
-		Revision: read.Revision, Email: externalapi.OptNilEmailAddress{Set: true, Null: true},
-	}, externalapi.ContactsUpdateParams{ID: id})
+		Email: externalapi.OptNilEmailAddress{Set: true, Null: true},
+	}, externalapi.ContactsUpdateParams{ID: id, IfMatch: read.ETag})
 	require.NoError(t, err)
 
 	email := channelOf(t, consentOf(t, c, fixtures.VantageReachableID), externalapi.ChannelStateChannelEmail)

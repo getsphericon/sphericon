@@ -7,6 +7,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .broadcast_channel import BroadcastChannel
+    from .entity_id import EntityId
     from .segment_condition_input import SegmentConditionInput
 
 @dataclass
@@ -22,7 +23,7 @@ class PreviewSegmentInput(BackedModel, Parsable):
     # Condition; absent means all contacts
     condition: Optional[SegmentConditionInput] = None
     # The Integration the Broadcast routes through; null or absent is the Channel's default. Only read with a channel
-    integration_id: Optional[str] = None
+    integration_id: Optional[EntityId] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> PreviewSegmentInput:
@@ -41,15 +42,17 @@ class PreviewSegmentInput(BackedModel, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         from .broadcast_channel import BroadcastChannel
+        from .entity_id import EntityId
         from .segment_condition_input import SegmentConditionInput
 
         from .broadcast_channel import BroadcastChannel
+        from .entity_id import EntityId
         from .segment_condition_input import SegmentConditionInput
 
         fields: dict[str, Callable[[Any], None]] = {
             "channel": lambda n : setattr(self, 'channel', n.get_enum_value(BroadcastChannel)),
             "condition": lambda n : setattr(self, 'condition', n.get_object_value(SegmentConditionInput)),
-            "integrationId": lambda n : setattr(self, 'integration_id', n.get_str_value()),
+            "integrationId": lambda n : setattr(self, 'integration_id', n.get_object_value(EntityId)),
         }
         return fields
     
@@ -63,6 +66,6 @@ class PreviewSegmentInput(BackedModel, Parsable):
             raise TypeError("writer cannot be null.")
         writer.write_enum_value("channel", self.channel)
         writer.write_object_value("condition", self.condition)
-        writer.write_str_value("integrationId", self.integration_id)
+        writer.write_object_value("integrationId", self.integration_id)
     
 

@@ -11,7 +11,12 @@ namespace TelegramStartLinks {
   @post
   @requiresScopes(#[ApiTokenScope.contactsWrite])
   @effect(Effect.create)
-  op issue(@path contactId: EntityId, @body body: IssueTelegramStartLinkInput):
-    | TelegramStartLinkResource
-    | Problem;
+  op issue(
+    ...IdempotencyKeyHeader,
+
+    /** The id of the contact the link is issued for */
+    @path contactId: EntityId,
+
+    @body body: IssueTelegramStartLinkInput,
+  ): RateLimited<TelegramStartLinkResource> | Problem;
 }

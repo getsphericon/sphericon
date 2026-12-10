@@ -11,6 +11,7 @@ import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
 import com.sphericon.generated.models.CreateSendingDomainInput;
 import com.sphericon.generated.models.ProblemDetails;
+import com.sphericon.generated.models.SendingDomainList;
 import com.sphericon.generated.models.SendingDomainResource;
 import com.sphericon.generated.sendingdomains.item.SendingDomainsItemRequestBuilder;
 import com.sphericon.generated.sendingdomains.rates.RatesRequestBuilder;
@@ -49,7 +50,7 @@ public class SendingDomainsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public SendingDomainsRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/sending-domains{?page,pageSize}", pathParameters);
+        super(requestAdapter, "{+baseurl}/sending-domains{?cursor,limit}", pathParameters);
     }
     /**
      * Instantiates a new {@link SendingDomainsRequestBuilder} and sets the default values.
@@ -57,29 +58,29 @@ public class SendingDomainsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public SendingDomainsRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/sending-domains{?page,pageSize}", rawUrl);
+        super(requestAdapter, "{+baseurl}/sending-domains{?cursor,limit}", rawUrl);
     }
     /**
      * List resources with pagination
-     * @return a {@link SendingDomainsGetResponse}
+     * @return a {@link SendingDomainList}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public SendingDomainsGetResponse get() {
+    public SendingDomainList get() {
         return get(null);
     }
     /**
      * List resources with pagination
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return a {@link SendingDomainsGetResponse}
+     * @return a {@link SendingDomainList}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public SendingDomainsGetResponse get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
+    public SendingDomainList get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toGetRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
-        return this.requestAdapter.send(requestInfo, errorMapping, SendingDomainsGetResponse::createFromDiscriminatorValue);
+        return this.requestAdapter.send(requestInfo, errorMapping, SendingDomainList::createFromDiscriminatorValue);
     }
     /**
      * Create a resource
@@ -166,15 +167,15 @@ public class SendingDomainsRequestBuilder extends BaseRequestBuilder {
     @jakarta.annotation.Generated("com.microsoft.kiota")
     public class GetQueryParameters implements QueryParameters {
         /**
-         * Page number (1-based)
+         * The `nextCursor` of the page before, opaque; absent for the first page
          */
         @jakarta.annotation.Nullable
-        public Integer page;
+        public String cursor;
         /**
-         * Page size
+         * Most items on the page: 25 when absent, at most 100; a larger limit is refused
          */
         @jakarta.annotation.Nullable
-        public Integer pageSize;
+        public Integer limit;
         /**
          * Extracts the query parameters into a map for the URI template parsing.
          * @return a {@link Map<String, Object>}
@@ -182,8 +183,8 @@ public class SendingDomainsRequestBuilder extends BaseRequestBuilder {
         @jakarta.annotation.Nonnull
         public Map<String, Object> toQueryParameters() {
             final Map<String, Object> allQueryParams = new HashMap();
-            allQueryParams.put("page", page);
-            allQueryParams.put("pageSize", pageSize);
+            allQueryParams.put("cursor", cursor);
+            allQueryParams.put("limit", limit);
             return allQueryParams;
         }
     }

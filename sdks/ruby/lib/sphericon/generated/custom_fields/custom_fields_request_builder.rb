@@ -2,7 +2,6 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../models/models"
-require_relative "./custom_fields"
 require_relative "./item/custom_fields_item_request_builder"
 
 module Sphericon
@@ -11,7 +10,7 @@ module Sphericon
       # Builds and executes requests for operations under #custom-fields
       class CustomFieldsRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
         # Gets an item from the Sphericon::Generated.customFields.item collection
-        # @param id Unique identifier of the item
+        # @param id The id of the custom field
         # @return a custom_fields_item_request_builder
         def by_id(id)
           raise StandardError, "id cannot be null" if id.nil?
@@ -26,26 +25,27 @@ module Sphericon
         # @param request_adapter The request adapter to use to execute the requests.
         # @return a void
         def initialize(path_parameters, request_adapter)
-          super(path_parameters, request_adapter, "{+baseurl}/custom-fields")
+          super(path_parameters, request_adapter, "{+baseurl}/custom-fields{?cursor,limit}")
         end
 
-        # List the workspace's custom field definitions
+        # List the workspace's custom field definitions, newest first, a page at a time
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
-        # @return a Fiber of custom_fields_get_response
+        # @return a Fiber of custom_field_list
         def get(request_configuration = nil)
           request_info = to_get_request_information(request_configuration)
           error_mapping = {}
           error_mapping["XXX"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
-          @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::CustomFields::CustomFieldsGetResponse.create_from_discriminator_value(pn) }, error_mapping)
+          @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::CustomFieldList.create_from_discriminator_value(pn) }, error_mapping)
         end
 
-        # List the workspace's custom field definitions
+        # List the workspace's custom field definitions, newest first, a page at a time
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a request_information
         def to_get_request_information(request_configuration = nil)
           request_info = MicrosoftKiotaAbstractions::RequestInformation.new
           unless request_configuration.nil?
             request_info.add_headers_from_raw_object(request_configuration.headers)
+            request_info.set_query_string_parameters_from_raw_object(request_configuration.query_parameters)
             request_info.add_request_options(request_configuration.options)
           end
           request_info.url_template = @url_template
@@ -62,6 +62,15 @@ module Sphericon
           raise StandardError, "raw_url cannot be null" if raw_url.nil?
 
           CustomFieldsRequestBuilder.new(raw_url, @request_adapter)
+        end
+
+        # List the workspace's custom field definitions, newest first, a page at a time
+        class CustomFieldsRequestBuilderGetQueryParameters
+          # The `nextCursor` of the page before, opaque; absent for the first page
+          attr_accessor :cursor
+
+          # Most items on the page: 25 when absent, at most 100; a larger limit is refused
+          attr_accessor :limit
         end
       end
     end

@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>Whether a Destination&apos;s opens and clicks are tracked</summary>
+    /// <summary>Whether the Destination&apos;s opens and clicks are tracked: what the consent says, else the Workspace&apos;s default</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum EngagementTrackingDecision
     {

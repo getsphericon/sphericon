@@ -441,10 +441,6 @@ type Request struct {
 	// message keeps once decided (ADR 0178); the zero value for a send that has not waited.
 	Waited Waited
 
-	// digest is what a Transactional request with the caller's key asked for (requestDigest); ""
-	// for every other send. Only Transactional sets it.
-	digest string
-
 	// window is what the Sending window said of the send at this attempt, which its message keeps
 	// (how many zones judged it, windowZones). Only Send sets it, once it has read the window.
 	window sendingwindow.Judgement
@@ -539,9 +535,6 @@ func (m *Module) Send(ctx context.Context, s *ent.Scoped, req Request) (Result, 
 	// message already left (or was already decided), nothing new is being sent.
 	existing, err := m.find(ctx, s, req.Key)
 	if err != nil {
-		return Result{}, err
-	}
-	if err := sameRequest(existing, req); err != nil {
 		return Result{}, err
 	}
 	if existing != nil && existing.Status != outboundmessage.StatusPending {
@@ -1315,19 +1308,4 @@ func (m *Module) recordOptedOut(ctx context.Context, s *ent.Scoped, ch channel, 
 	return m.freePlace(ctx, s, msg.ID, t, func(ts *ent.Scoped, pub events.Publisher) error {
 		return ch.optedOut(ctx, ts, pub, g.route.Integration, msg, t, m.now())
 	})
-}
-
-// ErrKeyReused is a request whose key an earlier send already holds for a different request: the
-// caller reused its Idempotency-Key. Replaying the earlier send would answer a request that was
-// never made, so it is refused.
-var ErrKeyReused = errors.New("outbound: the idempotency key was used for a different request")
-
-// sameRequest refuses req when the send recorded under its key (existing, nil for none) was made
-// for a different request. A send without a digest (every surface but a Transactional one with a
-// client key, and a message whose digest Erasure cleared) is not compared.
-func sameRequest(existing *ent.OutboundMessage, req Request) error {
-	if existing == nil || existing.RequestDigest == nil || req.digest == "" || *existing.RequestDigest == req.digest {
-		return nil
-	}
-	return ErrKeyReused
 }

@@ -98,7 +98,7 @@ func TestConsentScreenRejectsMismatchedRedirect(t *testing.T) {
 		ClientId:    fixtureClientID,
 		RedirectUri: "https://evil.example/cb",
 	})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
 func TestConsentRequiresASession(t *testing.T) {

@@ -29,6 +29,6 @@ func TestSiteSendingDomainsCreateNormalizesAndValidatesNames(t *testing.T) {
 
 	for _, bad := range []string{"192.0.2.1", "-bad.example.com", "exa mple.com", "https://example.com", "under_score.example.com"} {
 		_, err := create(bad)
-		testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity, bad)
+		testhelper.SiteRefusal(t, err, http.StatusBadRequest, bad)
 	}
 }

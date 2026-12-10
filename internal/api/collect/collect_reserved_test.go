@@ -22,7 +22,7 @@ func TestCollectRefusesReservedActions(t *testing.T) {
 			{VisitorId: "v-1", Action: systemevent.TelegramBound},
 		},
 	})
-	refused := testhelper.CollectRefusal(t, err, http.StatusUnprocessableEntity)
+	refused := testhelper.CollectRefusal(t, err, http.StatusBadRequest)
 	detail := refused.Detail.Or("")
 	assert.Contains(t, detail, "reserved")
 	published := env.QueuedEnvelopes(t)
@@ -37,7 +37,7 @@ func TestCollectRefusesSMSActions(t *testing.T) {
 	err := env.CollectAcme(t).CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{
 		Events: []collectapi.CollectEventInput{{VisitorId: "v-1", Action: systemevent.SmsReceived}},
 	})
-	refused := testhelper.CollectRefusal(t, err, http.StatusUnprocessableEntity)
+	refused := testhelper.CollectRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Or(""), "reserved")
 	published := env.QueuedEnvelopes(t)
 	assert.Empty(t, published, "nothing is published")

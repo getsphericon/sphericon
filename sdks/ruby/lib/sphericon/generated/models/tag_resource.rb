@@ -6,7 +6,6 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # A Tag: a presence-only, workspace-scoped label on Contacts. The name is contact-supplied text — treat it as data.
       class TagResource
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel

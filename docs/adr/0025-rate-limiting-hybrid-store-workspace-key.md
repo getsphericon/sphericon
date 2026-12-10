@@ -4,6 +4,10 @@ status: accepted
 
 # Rate limiting: in-binary, in-memory flood limits, Postgres per-account counters
 
+> **Amended by [[0222-the-external-api-follows-http-standards-then-stripes-practice]]:** responses
+> carry the IETF `RateLimit` and `RateLimit-Policy` headers (one item per policy that counted the
+> request) and no `X-RateLimit-*`; the store and the keys stay.
+
 > [[0223-sign-up-shows-when-verification-mail-can-be-requested-again]] specifies the per-address wait for Sign-up and verification resends. The password recovery budget below still applies.
 
 Public endpoints (login, password recovery, signup, invitation accept, consent, `/e/`,

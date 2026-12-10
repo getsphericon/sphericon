@@ -179,7 +179,7 @@ model SiteTwilioConfig {
   callbacksSet: boolean;
 }
 
-/** A Twilio account as the console writes it. Saving it reads the sender with the credentials (a wrong or revoked key is a 422) and points the sender's inbound messages, and a Messaging Service's delivery reports, at the integration's hook */
+/** A Twilio account as the console writes it. Saving it reads the sender with the credentials (a wrong or revoked key is a 400) and points the sender's inbound messages, and a Messaging Service's delivery reports, at the integration's hook */
 @takesTheRead(SiteTwilioConfig)
 model SiteTwilioConfigInput {
   kind: "twilio";
@@ -220,7 +220,7 @@ union SiteIntegrationConfigInput {
   twilio: SiteTwilioConfigInput,
 }
 
-/** Connect a provider from the console. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 422. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 422 */
+/** Connect a provider from the console. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 400 */
 model SiteCreateIntegrationInput {
   /** Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender */
   name?: Name;
@@ -385,7 +385,7 @@ namespace SiteIntegrations {
     @body body: SiteSaveIntegrationCredentialsInput,
   ): SiteIntegrationResource | Problem;
 
-  /** Replace the integration's hook key: the old hook URL stops working at once; an enabled Telegram integration's webhook follows it (Telegram's refusal is a 422); a deleted integration answers 404. Owners and admins only. */
+  /** Replace the integration's hook key: the old hook URL stops working at once; an enabled Telegram integration's webhook follows it (Telegram's refusal is a 400); a deleted integration answers 404. Owners and admins only. */
   @action("regenerate-key")
   @post
   @autoRoute

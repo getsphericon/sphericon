@@ -9,7 +9,10 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
+	"github.com/getsphericon/sphericon/internal/kernel/apilinks"
+	"github.com/getsphericon/sphericon/internal/kernel/etag"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -20,16 +23,16 @@ import (
 
 // IntegrationsList returns the Workspace's sending-provider Integrations with the Send
 // rate limit as enforced and the last 24 hours of usage.
-func (h *Handlers) IntegrationsList(ctx context.Context, params externalapi.IntegrationsListParams) (*externalapi.IntegrationsListOK, error) {
-	page, err := h.integrations.List(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize))
+func (h *Handlers) IntegrationsList(ctx context.Context, params externalapi.IntegrationsListParams) (*externalapi.IntegrationListHeaders, error) {
+	page, err := h.integrations.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit))
 	if err != nil {
 		return nil, err
 	}
-	return mapper.IntegrationsListPage(page.Map(integrationResource)), nil
+	return &externalapi.IntegrationListHeaders{Response: *mapper.IntegrationList(page.Map(integrationResource))}, nil
 }
 
 // IntegrationsCreate stores a new Integration; credentials are sealed and never returned.
-func (h *Handlers) IntegrationsCreate(ctx context.Context, req *externalapi.CreateIntegrationInput) (*externalapi.IntegrationResource, error) {
+func (h *Handlers) IntegrationsCreate(ctx context.Context, req *externalapi.CreateIntegrationInput, _ externalapi.IntegrationsCreateParams) (*externalapi.IntegrationResourceHeaders, error) {
 	in, err := inputs.IntegrationCreate(req)
 	if err != nil {
 		return nil, err
@@ -39,48 +42,53 @@ func (h *Handlers) IntegrationsCreate(ctx context.Context, req *externalapi.Crea
 		return nil, err
 	}
 	res := integrationResource(v)
-	return &res, nil
+	return &externalapi.IntegrationResourceHeaders{ETag: etag.Of(int64(res.Revision)), Location: apilinks.IntegrationsGet(idOf(res.ID)).String(), Response: res}, nil
 }
 
 // IntegrationsGet returns one Integration with secrets redacted.
-func (h *Handlers) IntegrationsGet(ctx context.Context, params externalapi.IntegrationsGetParams) (*externalapi.IntegrationResource, error) {
+func (h *Handlers) IntegrationsGet(ctx context.Context, params externalapi.IntegrationsGetParams) (*externalapi.IntegrationsGetOKHeaders, error) {
 	v, err := h.integrations.View(ctx, auth.TokenScoped(ctx), int64(params.ID))
 	if err != nil {
 		return nil, err
 	}
 	res := integrationResource(v)
-	return &res, nil
+	return &externalapi.IntegrationsGetOKHeaders{ETag: etag.Of(int64(res.Revision)), Response: res}, nil
 }
 
 // IntegrationsUpdate edits an Integration. Omitting config keeps the stored credentials;
 // blank secret fields inside a supplied config keep the stored secret.
-func (h *Handlers) IntegrationsUpdate(ctx context.Context, req *externalapi.UpdateIntegrationInput, params externalapi.IntegrationsUpdateParams) (*externalapi.IntegrationResource, error) {
+func (h *Handlers) IntegrationsUpdate(ctx context.Context, req *externalapi.UpdateIntegrationInput, params externalapi.IntegrationsUpdateParams) (*externalapi.IntegrationsGetOKHeaders, error) {
+	revision, err := problem.RevisionOf(params.IfMatch)
+	if err != nil {
+		return nil, err
+	}
 	in, err := inputs.IntegrationUpdate(req)
 	if err != nil {
 		return nil, err
 	}
+	in.Revision = &revision
 	v, err := h.integrations.Update(ctx, auth.TokenScoped(ctx), int64(params.ID), in)
 	if err != nil {
 		return nil, err
 	}
 	res := integrationResource(v)
-	return &res, nil
+	return &externalapi.IntegrationsGetOKHeaders{ETag: etag.Of(int64(res.Revision)), Response: res}, nil
 }
 
 // IntegrationsRegenerateKey gives the Integration a new hook key: the old hook URL stops
 // working at once. Hidden from MCP, because it breaks a working URL and needs a person.
-func (h *Handlers) IntegrationsRegenerateKey(ctx context.Context, params externalapi.IntegrationsRegenerateKeyParams) (*externalapi.IntegrationResource, error) {
+func (h *Handlers) IntegrationsRegenerateKey(ctx context.Context, params externalapi.IntegrationsRegenerateKeyParams) (*externalapi.IntegrationsGetOKHeaders, error) {
 	v, err := h.integrations.RegenerateKey(ctx, auth.TokenScoped(ctx), int64(params.ID))
 	if err != nil {
 		return nil, err
 	}
 	res := integrationResource(v)
-	return &res, nil
+	return &externalapi.IntegrationsGetOKHeaders{ETag: etag.Of(int64(res.Revision)), Response: res}, nil
 }
 
 // PresetsList returns the Presets the Instance offers with the params schema of each:
 // how an agent learns what an Integration's `params` takes.
-func (h *Handlers) PresetsList(_ context.Context) (*externalapi.PresetsListOK, error) {
+func (h *Handlers) PresetsList(_ context.Context) (*externalapi.PresetListHeaders, error) {
 	choosable := h.integrations.Choosable()
 	items := make([]externalapi.PresetResource, 0, len(choosable))
 	for _, p := range choosable {
@@ -89,13 +97,16 @@ func (h *Handlers) PresetsList(_ context.Context) (*externalapi.PresetsListOK, e
 			ParamsSchema: externalapi.JsonObject(integrations.RawOf(p.ParamsSchema())),
 		})
 	}
-	return mapper.PresetsListPage(pagination.Whole(items)), nil
+	return &externalapi.PresetListHeaders{Response: *mapper.PresetList(pagination.NewestPage[externalapi.PresetResource]{Items: items})}, nil
 }
 
 // IntegrationsDelete deletes an Integration for good (ADR 0049): it leaves the list and gives up
 // the default, unless live work uses it (409).
-func (h *Handlers) IntegrationsDelete(ctx context.Context, params externalapi.IntegrationsDeleteParams) error {
-	return h.integrationDeletion.Delete(ctx, auth.TokenScoped(ctx), int64(params.ID))
+func (h *Handlers) IntegrationsDelete(ctx context.Context, params externalapi.IntegrationsDeleteParams) (*externalapi.IntegrationsDeleteNoContent, error) {
+	if err := h.integrationDeletion.Delete(ctx, auth.TokenScoped(ctx), int64(params.ID)); err != nil {
+		return nil, err
+	}
+	return &externalapi.IntegrationsDeleteNoContent{}, nil
 }
 
 // integrationResource maps the Integration's View: the row with goverter, then what the module

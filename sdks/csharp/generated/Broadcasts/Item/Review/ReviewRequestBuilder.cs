@@ -34,7 +34,7 @@ namespace Sphericon.Generated.Broadcasts.Item.Review
         {
         }
         /// <summary>
-        /// Read what scheduling the broadcast would approve (ADR 0132): every author of a change to it since it was last scheduled or sent, and the revision that was read on. It warns and never blocks: Schedule does not need it read. A draft whose audience is not chosen has no review: it is a 422 naming `segmentId`, as Schedule would be. Not send-class: over MCP no mcp:send.
+        /// Read what scheduling the broadcast would approve (ADR 0132): every author of a change to it since it was last scheduled or sent, and the revision that was read on. It warns and never blocks: Schedule does not need it read. A draft whose audience is not chosen has no review: it is a 400 naming `segmentId`, as Schedule would be. Not send-class: over MCP no mcp:send.
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.BroadcastReview"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -57,7 +57,7 @@ namespace Sphericon.Generated.Broadcasts.Item.Review
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.BroadcastReview>(requestInfo, global::Sphericon.Generated.Models.BroadcastReview.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Read what scheduling the broadcast would approve (ADR 0132): every author of a change to it since it was last scheduled or sent, and the revision that was read on. It warns and never blocks: Schedule does not need it read. A draft whose audience is not chosen has no review: it is a 422 naming `segmentId`, as Schedule would be. Not send-class: over MCP no mcp:send.
+        /// Read what scheduling the broadcast would approve (ADR 0132): every author of a change to it since it was last scheduled or sent, and the revision that was read on. It warns and never blocks: Schedule does not need it read. A draft whose audience is not chosen has no review: it is a 400 naming `segmentId`, as Schedule would be. Not send-class: over MCP no mcp:send.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>

@@ -111,7 +111,7 @@ namespace SiteSecondFactor {
    * success the Second factor is active, every other session ends and the acting
    * one continues under the cookie set here; the Recovery codes are returned once.
    * 403 on a wrong password (or, for a User with no password, no provider sign-in or Passkey check in the last few minutes) (it feeds the Login throttle: 429 while its delay
-   * runs), 422 on a wrong code, 409 without a pending enrollment or when that enrollment was replaced or reset. */
+   * runs), 400 on a wrong code, 409 without a pending enrollment or when that enrollment was replaced or reset. */
   @post
   @route("/enrollment/confirm")
   op confirmEnrollment(@body body: SiteSecondFactorConfirmInput):
@@ -144,7 +144,7 @@ namespace SiteSecondFactor {
 
   /** Disable the Second factor, proving the password and a current code. Every
    * other session ends; the acting one continues under the cookie set here. 403 on
-   * a wrong password (it feeds the Login throttle: 429 while its delay runs), 422
+   * a wrong password (it feeds the Login throttle: 429 while its delay runs), 400
    * on a wrong code, 409 without an active Second factor. */
   @post
   @route("/disable")

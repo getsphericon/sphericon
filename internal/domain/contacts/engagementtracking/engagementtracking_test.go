@@ -115,21 +115,21 @@ func TestARefusalOfAnErasedNumberHoldsInTheSQLFormAsForOneDestination(t *testing
 	ctx := t.Context()
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeContactsErase)
 	number := "+14155550851"
-	first, err := c.ContactsCreate(ctx, &externalapi.CreateContactInput{Phone: externalapi.NewOptNilString(number)})
+	first, err := c.ContactsCreate(ctx, &externalapi.CreateContactInput{Phone: externalapi.NewOptNilString(number)}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
 	_, err = c.EngagementTrackingCreate(ctx, &externalapi.RecordEngagementTrackingInput{
 		Channel: externalapi.EngagementTrackingChannelSMS, Destination: number, State: externalapi.EngagementTrackingStateDenied,
-	})
+	}, externalapi.EngagementTrackingCreateParams{})
 	require.NoError(t, err)
-	require.NoError(t, c.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: first.ID}))
-	again, err := c.ContactsCreate(ctx, &externalapi.CreateContactInput{Phone: externalapi.NewOptNilString(number)})
+	require.NoError(t, testhelper.ErrOf(c.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: first.Response.ID})))
+	again, err := c.ContactsCreate(ctx, &externalapi.CreateContactInput{Phone: externalapi.NewOptNilString(number)}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
 	s := env.DB.Scoped(fixtures.AcmeID)
 
 	one, err := testhelper.Module[*engagementtracking.Module](env).Of(ctx, s, channels.SMS, number)
 	require.NoError(t, err)
 	untracked, err := s.Contact().Query().
-		Where(contact.ID(int64(again.ID)), predicate.Contact(engagementtracking.UntrackedWhere(channels.SMS, engagementtracking.Track, contact.FieldPhone))).
+		Where(contact.ID(int64(again.Response.ID)), predicate.Contact(engagementtracking.UntrackedWhere(channels.SMS, engagementtracking.Track, contact.FieldPhone))).
 		Exist(ctx)
 	require.NoError(t, err)
 

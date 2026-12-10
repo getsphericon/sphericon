@@ -90,10 +90,10 @@ class WorkspaceResource implements AdditionalDataHolder, BackedModel, Parsable
                 $this->setLinkIdentityHosts($val);
             },
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
-            'postalAddress' => fn(ParseNode $n) => $o->setPostalAddress($n->getObjectValue([WorkspaceResource_postalAddress::class, 'createFromDiscriminatorValue'])),
+            'postalAddress' => fn(ParseNode $n) => $o->setPostalAddress($n->getObjectValue([PostalAddress::class, 'createFromDiscriminatorValue'])),
             'requireConfirmedOptIn' => fn(ParseNode $n) => $o->setRequireConfirmedOptIn($n->getBooleanValue()),
             'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
-            'sendCap' => fn(ParseNode $n) => $o->setSendCap($n->getObjectValue([WorkspaceResource_sendCap::class, 'createFromDiscriminatorValue'])),
+            'sendCap' => fn(ParseNode $n) => $o->setSendCap($n->getObjectValue([SendCap::class, 'createFromDiscriminatorValue'])),
             'sendingRules' => fn(ParseNode $n) => $o->setSendingRules($n->getObjectValue([SendingRules::class, 'createFromDiscriminatorValue'])),
             'timezone' => fn(ParseNode $n) => $o->setTimezone($n->getStringValue()),
         ];
@@ -151,11 +151,11 @@ class WorkspaceResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the postalAddress property value. The physical postal address printed in the footer of every marketing email (ADR 0156); nullwhile the Workspace has none, and then Schedule of an email Broadcast and Publish of anAutomation with an email send step are a 409 postal_address_required. Read-only: only a personsets it, in the console's Workspace settings.
-     * @return WorkspaceResource_postalAddress|null
+     * @return PostalAddress|null
     */
-    public function getPostalAddress(): ?WorkspaceResource_postalAddress {
+    public function getPostalAddress(): ?PostalAddress {
         $val = $this->getBackingStore()->get('postalAddress');
-        if (is_null($val) || $val instanceof WorkspaceResource_postalAddress) {
+        if (is_null($val) || $val instanceof PostalAddress) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'postalAddress'");
@@ -187,11 +187,11 @@ class WorkspaceResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the sendCap property value. The Send cap the platform set on the Workspace, with its sends over the last 24 hours; nullwhen no Send cap applies
-     * @return WorkspaceResource_sendCap|null
+     * @return SendCap|null
     */
-    public function getSendCap(): ?WorkspaceResource_sendCap {
+    public function getSendCap(): ?SendCap {
         $val = $this->getBackingStore()->get('sendCap');
-        if (is_null($val) || $val instanceof WorkspaceResource_sendCap) {
+        if (is_null($val) || $val instanceof SendCap) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'sendCap'");
@@ -298,9 +298,9 @@ class WorkspaceResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the postalAddress property value. The physical postal address printed in the footer of every marketing email (ADR 0156); nullwhile the Workspace has none, and then Schedule of an email Broadcast and Publish of anAutomation with an email send step are a 409 postal_address_required. Read-only: only a personsets it, in the console's Workspace settings.
-     * @param WorkspaceResource_postalAddress|null $value Value to set for the postalAddress property.
+     * @param PostalAddress|null $value Value to set for the postalAddress property.
     */
-    public function setPostalAddress(?WorkspaceResource_postalAddress $value): void {
+    public function setPostalAddress(?PostalAddress $value): void {
         $this->getBackingStore()->set('postalAddress', $value);
     }
 
@@ -322,9 +322,9 @@ class WorkspaceResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the sendCap property value. The Send cap the platform set on the Workspace, with its sends over the last 24 hours; nullwhen no Send cap applies
-     * @param WorkspaceResource_sendCap|null $value Value to set for the sendCap property.
+     * @param SendCap|null $value Value to set for the sendCap property.
     */
-    public function setSendCap(?WorkspaceResource_sendCap $value): void {
+    public function setSendCap(?SendCap $value): void {
         $this->getBackingStore()->set('sendCap', $value);
     }
 

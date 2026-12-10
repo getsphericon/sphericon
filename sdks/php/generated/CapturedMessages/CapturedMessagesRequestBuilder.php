@@ -8,8 +8,8 @@ use Microsoft\Kiota\Abstractions\BaseRequestBuilder;
 use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
-use Sphericon\Generated\CapturedMessages\All\AllRequestBuilder;
 use Sphericon\Generated\CapturedMessages\Item\CapturedMessagesItemRequestBuilder;
+use Sphericon\Generated\Models\CapturedMessageList;
 use Sphericon\Generated\Models\ProblemDetails;
 
 /**
@@ -17,13 +17,6 @@ use Sphericon\Generated\Models\ProblemDetails;
 */
 class CapturedMessagesRequestBuilder extends BaseRequestBuilder 
 {
-    /**
-     * The all property
-    */
-    public function all(): AllRequestBuilder {
-        return new AllRequestBuilder($this->pathParameters, $this->requestAdapter);
-    }
-    
     /**
      * Gets an item from the Sphericon/Generated.capturedMessages.item collection
      * @param string $id Unique identifier
@@ -41,7 +34,7 @@ class CapturedMessagesRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/captured-messages{?page,pageSize}');
+        parent::__construct($requestAdapter, [], '{+baseurl}/captured-messages{?cursor,limit}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {
@@ -50,9 +43,23 @@ class CapturedMessagesRequestBuilder extends BaseRequestBuilder
     }
 
     /**
+     * Delete every Captured message of the Workspace. Needs a person: hidden from MCP.
+     * @param CapturedMessagesRequestBuilderDeleteRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @return Promise<void|null>
+     * @throws Exception
+    */
+    public function delete(?CapturedMessagesRequestBuilderDeleteRequestConfiguration $requestConfiguration = null): Promise {
+        $requestInfo = $this->toDeleteRequestInformation($requestConfiguration);
+        $errorMappings = [
+                'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
+        ];
+        return $this->requestAdapter->sendNoContentAsync($requestInfo, $errorMappings);
+    }
+
+    /**
      * List the Captured messages, newest first, without their content (read one for it)
      * @param CapturedMessagesRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return Promise<CapturedMessagesGetResponse|null>
+     * @return Promise<CapturedMessageList|null>
      * @throws Exception
     */
     public function get(?CapturedMessagesRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
@@ -60,7 +67,25 @@ class CapturedMessagesRequestBuilder extends BaseRequestBuilder
         $errorMappings = [
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
-        return $this->requestAdapter->sendAsync($requestInfo, [CapturedMessagesGetResponse::class, 'createFromDiscriminatorValue'], $errorMappings);
+        return $this->requestAdapter->sendAsync($requestInfo, [CapturedMessageList::class, 'createFromDiscriminatorValue'], $errorMappings);
+    }
+
+    /**
+     * Delete every Captured message of the Workspace. Needs a person: hidden from MCP.
+     * @param CapturedMessagesRequestBuilderDeleteRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @return RequestInformation
+    */
+    public function toDeleteRequestInformation(?CapturedMessagesRequestBuilderDeleteRequestConfiguration $requestConfiguration = null): RequestInformation {
+        $requestInfo = new RequestInformation();
+        $requestInfo->urlTemplate = $this->urlTemplate;
+        $requestInfo->pathParameters = $this->pathParameters;
+        $requestInfo->httpMethod = HttpMethod::DELETE;
+        if ($requestConfiguration !== null) {
+            $requestInfo->addHeaders($requestConfiguration->headers);
+            $requestInfo->addRequestOptions(...$requestConfiguration->options);
+        }
+        $requestInfo->tryAddHeader('Accept', "application/problem+json");
+        return $requestInfo;
     }
 
     /**

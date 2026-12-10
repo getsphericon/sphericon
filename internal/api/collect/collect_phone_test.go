@@ -29,7 +29,7 @@ func TestCollectIdentifyWithALocalPhoneResolvesTheContactStoredInE164(t *testing
 	// ContactTexter's phone, +14155550810, written as a US local number.
 	identify(collectapi.CollectIdentifyInput{
 		VisitorId: "dev-phone-2",
-		Phone:     collectapi.NewOptNilString("(415) 555-0810"),
+		Phone:     collectapi.NewOptNilIdentifyPhone(collectapi.IdentifyPhone("(415) 555-0810")),
 		Traits:    collectapi.NewOptNilJsonObject(collectapi.JsonObject{"country": jx.Raw(`"US"`)}),
 	})
 
@@ -54,7 +54,7 @@ func TestCollectIdentifyReadsALocalPhoneWithTheCountryOfTheContactItFindsAndGive
 	_, err = c.CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
 		VisitorId: "dev-alice",
 		Email:     collectapi.NewOptNilEmailAddress(fixtures.ContactAliceEmail),
-		Phone:     collectapi.NewOptNilString("030 1234567"),
+		Phone:     collectapi.NewOptNilIdentifyPhone(collectapi.IdentifyPhone("030 1234567")),
 	})
 	require.NoError(t, err)
 
@@ -69,9 +69,9 @@ func TestCollectIdentifyRefusesALocalPhoneWithoutACountry(t *testing.T) {
 
 	_, err := env.CollectAcme(t).CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
 		VisitorId: "dev-local",
-		Phone:     collectapi.NewOptNilString("415 555 0107"),
+		Phone:     collectapi.NewOptNilIdentifyPhone(collectapi.IdentifyPhone("415 555 0107")),
 	})
-	testhelper.CollectRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.CollectRefusal(t, err, http.StatusBadRequest)
 
 	withNumber, err := env.DB.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.PhoneContains("5550107")).IDs(ctx)
 	require.NoError(t, err)

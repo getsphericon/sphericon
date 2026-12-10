@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * Request body for scheduling a broadcast
+ * Request body for scheduling a broadcast. The broadcast's Revision is the request's `If-Match`: the one of what the person scheduling was shown, so a broadcast changed since is refused with 412 and is not scheduled.
 */
 class ScheduleBroadcastInput implements BackedModel, Parsable 
 {
@@ -51,21 +51,8 @@ class ScheduleBroadcastInput implements BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
             'scheduledAt' => fn(ParseNode $n) => $o->setScheduledAt($n->getDateTimeValue()),
         ];
-    }
-
-    /**
-     * Gets the revision property value. The broadcast's `revision` the schedule was made on (ADR 0119): the one of what the person scheduling was shown, so a broadcast changed since is a 409 revision_changed and is not scheduled
-     * @return int|null
-    */
-    public function getRevision(): ?int {
-        $val = $this->getBackingStore()->get('revision');
-        if (is_null($val) || is_int($val)) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'revision'");
     }
 
     /**
@@ -85,7 +72,6 @@ class ScheduleBroadcastInput implements BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeIntegerValue('revision', $this->getRevision());
         $writer->writeDateTimeValue('scheduledAt', $this->getScheduledAt());
     }
 
@@ -95,14 +81,6 @@ class ScheduleBroadcastInput implements BackedModel, Parsable
     */
     public function setBackingStore(BackingStore $value): void {
         $this->backingStore = $value;
-    }
-
-    /**
-     * Sets the revision property value. The broadcast's `revision` the schedule was made on (ADR 0119): the one of what the person scheduling was shown, so a broadcast changed since is a 409 revision_changed and is not scheduled
-     * @param int|null $value Value to set for the revision property.
-    */
-    public function setRevision(?int $value): void {
-        $this->getBackingStore()->set('revision', $value);
     }
 
     /**

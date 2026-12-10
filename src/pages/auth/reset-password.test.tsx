@@ -49,7 +49,11 @@ test('rejects mismatching passwords without calling the API', async () => {
 })
 
 test('shows the API error and clears both fields on failure', async () => {
-  worker.use(handleSiteAuthResetPassword(() => problem(400, { detail: 'Token expired' })))
+  worker.use(
+    handleSiteAuthResetPassword(() =>
+      problem(400, { code: 'invalid_reference', detail: 'Token expired' }),
+    ),
+  )
   const { screen, router } = await renderWithRouter(<ResetPasswordPage />, MOUNT)
 
   await fill(screen, 'new-secret', 'new-secret')

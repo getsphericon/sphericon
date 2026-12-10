@@ -23,32 +23,32 @@ namespace Sphericon.Generated.Models
         /// <summary>Automation that produced the message</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? AutomationId
+        public global::Sphericon.Generated.Models.EntityId? AutomationId
         {
-            get { return BackingStore?.Get<string?>("automationId"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EntityId?>("automationId"); }
             set { BackingStore?.Set("automationId", value); }
         }
 #nullable restore
 #else
-        public string AutomationId
+        public global::Sphericon.Generated.Models.EntityId AutomationId
         {
-            get { return BackingStore?.Get<string>("automationId"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EntityId>("automationId"); }
             set { BackingStore?.Set("automationId", value); }
         }
 #endif
         /// <summary>Id of the automation Step that produced the message, the same in every version</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? AutomationStepId
+        public global::Sphericon.Generated.Models.StepId? AutomationStepId
         {
-            get { return BackingStore?.Get<string?>("automationStepId"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.StepId?>("automationStepId"); }
             set { BackingStore?.Set("automationStepId", value); }
         }
 #nullable restore
 #else
-        public string AutomationStepId
+        public global::Sphericon.Generated.Models.StepId AutomationStepId
         {
-            get { return BackingStore?.Get<string>("automationStepId"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.StepId>("automationStepId"); }
             set { BackingStore?.Set("automationStepId", value); }
         }
 #endif
@@ -57,32 +57,32 @@ namespace Sphericon.Generated.Models
         /// <summary>When the provider first reported the message bounced</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? BouncedAt
+        public global::Sphericon.Generated.Models.Timestamp? BouncedAt
         {
-            get { return BackingStore?.Get<string?>("bouncedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("bouncedAt"); }
             set { BackingStore?.Set("bouncedAt", value); }
         }
 #nullable restore
 #else
-        public string BouncedAt
+        public global::Sphericon.Generated.Models.Timestamp BouncedAt
         {
-            get { return BackingStore?.Get<string>("bouncedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("bouncedAt"); }
             set { BackingStore?.Set("bouncedAt", value); }
         }
 #endif
         /// <summary>Broadcast that produced the message</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? BroadcastId
+        public global::Sphericon.Generated.Models.EntityId? BroadcastId
         {
-            get { return BackingStore?.Get<string?>("broadcastId"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EntityId?>("broadcastId"); }
             set { BackingStore?.Set("broadcastId", value); }
         }
 #nullable restore
 #else
-        public string BroadcastId
+        public global::Sphericon.Generated.Models.EntityId BroadcastId
         {
-            get { return BackingStore?.Get<string>("broadcastId"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EntityId>("broadcastId"); }
             set { BackingStore?.Set("broadcastId", value); }
         }
 #endif
@@ -117,32 +117,32 @@ namespace Sphericon.Generated.Models
         /// <summary>When the contact first clicked a link of the message (a person, not a mail client)</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? ClickedAt
+        public global::Sphericon.Generated.Models.Timestamp? ClickedAt
         {
-            get { return BackingStore?.Get<string?>("clickedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("clickedAt"); }
             set { BackingStore?.Set("clickedAt", value); }
         }
 #nullable restore
 #else
-        public string ClickedAt
+        public global::Sphericon.Generated.Models.Timestamp ClickedAt
         {
-            get { return BackingStore?.Get<string>("clickedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("clickedAt"); }
             set { BackingStore?.Set("clickedAt", value); }
         }
 #endif
         /// <summary>When the provider first reported a spam complaint about the message</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? ComplainedAt
+        public global::Sphericon.Generated.Models.Timestamp? ComplainedAt
         {
-            get { return BackingStore?.Get<string?>("complainedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("complainedAt"); }
             set { BackingStore?.Set("complainedAt", value); }
         }
 #nullable restore
 #else
-        public string ComplainedAt
+        public global::Sphericon.Generated.Models.Timestamp ComplainedAt
         {
-            get { return BackingStore?.Get<string>("complainedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("complainedAt"); }
             set { BackingStore?.Set("complainedAt", value); }
         }
 #endif
@@ -155,16 +155,16 @@ namespace Sphericon.Generated.Models
         /// <summary>When the provider first reported the message delivered</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? DeliveredAt
+        public global::Sphericon.Generated.Models.Timestamp? DeliveredAt
         {
-            get { return BackingStore?.Get<string?>("deliveredAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("deliveredAt"); }
             set { BackingStore?.Set("deliveredAt", value); }
         }
 #nullable restore
 #else
-        public string DeliveredAt
+        public global::Sphericon.Generated.Models.Timestamp DeliveredAt
         {
-            get { return BackingStore?.Get<string>("deliveredAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("deliveredAt"); }
             set { BackingStore?.Set("deliveredAt", value); }
         }
 #endif
@@ -187,32 +187,32 @@ namespace Sphericon.Generated.Models
         /// <summary>Every address a message rendered once for several went to (a Telegram message to thecontact&apos;s chats), `destination` among them; null for a message to one</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<string>? Destinations
+        public global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_destinations? Destinations
         {
-            get { return BackingStore?.Get<List<string>?>("destinations"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_destinations?>("destinations"); }
             set { BackingStore?.Set("destinations", value); }
         }
 #nullable restore
 #else
-        public List<string> Destinations
+        public global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_destinations Destinations
         {
-            get { return BackingStore?.Get<List<string>>("destinations"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_destinations>("destinations"); }
             set { BackingStore?.Set("destinations", value); }
         }
 #endif
         /// <summary>What a failed message failed with</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? Failure
+        public global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_failure? Failure
         {
-            get { return BackingStore?.Get<string?>("failure"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_failure?>("failure"); }
             set { BackingStore?.Set("failure", value); }
         }
 #nullable restore
 #else
-        public string Failure
+        public global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_failure Failure
         {
-            get { return BackingStore?.Get<string>("failure"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_failure>("failure"); }
             set { BackingStore?.Set("failure", value); }
         }
 #endif
@@ -251,80 +251,80 @@ namespace Sphericon.Generated.Models
         /// <summary>When the contact first opened the message (a person, not a mail client)</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? OpenedAt
+        public global::Sphericon.Generated.Models.Timestamp? OpenedAt
         {
-            get { return BackingStore?.Get<string?>("openedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("openedAt"); }
             set { BackingStore?.Set("openedAt", value); }
         }
 #nullable restore
 #else
-        public string OpenedAt
+        public global::Sphericon.Generated.Models.Timestamp OpenedAt
         {
-            get { return BackingStore?.Get<string>("openedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("openedAt"); }
             set { BackingStore?.Set("openedAt", value); }
         }
 #endif
         /// <summary>The provider&apos;s message id</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? ProviderMessageId
+        public global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_providerMessageId? ProviderMessageId
         {
-            get { return BackingStore?.Get<string?>("providerMessageId"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_providerMessageId?>("providerMessageId"); }
             set { BackingStore?.Set("providerMessageId", value); }
         }
 #nullable restore
 #else
-        public string ProviderMessageId
+        public global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_providerMessageId ProviderMessageId
         {
-            get { return BackingStore?.Get<string>("providerMessageId"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_providerMessageId>("providerMessageId"); }
             set { BackingStore?.Set("providerMessageId", value); }
         }
 #endif
         /// <summary>Sending domain</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? SendingDomain
+        public global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_sendingDomain? SendingDomain
         {
-            get { return BackingStore?.Get<string?>("sendingDomain"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_sendingDomain?>("sendingDomain"); }
             set { BackingStore?.Set("sendingDomain", value); }
         }
 #nullable restore
 #else
-        public string SendingDomain
+        public global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_sendingDomain SendingDomain
         {
-            get { return BackingStore?.Get<string>("sendingDomain"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_sendingDomain>("sendingDomain"); }
             set { BackingStore?.Set("sendingDomain", value); }
         }
 #endif
         /// <summary>The unsubscribe Sending source; null for a transactional or confirmation message</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.ContactExportOutboundMessage_sendingSource? SendingSource
+        public global::Sphericon.Generated.Models.SendingSource? SendingSource
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactExportOutboundMessage_sendingSource?>("sendingSource"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SendingSource?>("sendingSource"); }
             set { BackingStore?.Set("sendingSource", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.ContactExportOutboundMessage_sendingSource SendingSource
+        public global::Sphericon.Generated.Models.SendingSource SendingSource
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactExportOutboundMessage_sendingSource>("sendingSource"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SendingSource>("sendingSource"); }
             set { BackingStore?.Set("sendingSource", value); }
         }
 #endif
         /// <summary>When the message was sent</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? SentAt
+        public global::Sphericon.Generated.Models.Timestamp? SentAt
         {
-            get { return BackingStore?.Get<string?>("sentAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("sentAt"); }
             set { BackingStore?.Set("sentAt", value); }
         }
 #nullable restore
 #else
-        public string SentAt
+        public global::Sphericon.Generated.Models.Timestamp SentAt
         {
-            get { return BackingStore?.Get<string>("sentAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("sentAt"); }
             set { BackingStore?.Set("sentAt", value); }
         }
 #endif
@@ -353,16 +353,16 @@ namespace Sphericon.Generated.Models
         /// <summary>Template the message was rendered from</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? TemplateId
+        public global::Sphericon.Generated.Models.EntityId? TemplateId
         {
-            get { return BackingStore?.Get<string?>("templateId"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EntityId?>("templateId"); }
             set { BackingStore?.Set("templateId", value); }
         }
 #nullable restore
 #else
-        public string TemplateId
+        public global::Sphericon.Generated.Models.EntityId TemplateId
         {
-            get { return BackingStore?.Get<string>("templateId"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EntityId>("templateId"); }
             set { BackingStore?.Set("templateId", value); }
         }
 #endif
@@ -375,64 +375,64 @@ namespace Sphericon.Generated.Models
         /// <summary>When a render decided whether the message goes out tracked; null for a message no renderdecided, and for one sent before the moment was recorded, which went out tracked</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? TrackingDecidedAt
+        public global::Sphericon.Generated.Models.Timestamp? TrackingDecidedAt
         {
-            get { return BackingStore?.Get<string?>("trackingDecidedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("trackingDecidedAt"); }
             set { BackingStore?.Set("trackingDecidedAt", value); }
         }
 #nullable restore
 #else
-        public string TrackingDecidedAt
+        public global::Sphericon.Generated.Models.Timestamp TrackingDecidedAt
         {
-            get { return BackingStore?.Get<string>("trackingDecidedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("trackingDecidedAt"); }
             set { BackingStore?.Set("trackingDecidedAt", value); }
         }
 #endif
         /// <summary>When the message&apos;s tracking was withdrawn (a refusal of the contact&apos;s, or the Workspace&apos;sdefault turned to `dont_track`); null while it was not</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? TrackingWithdrawnAt
+        public global::Sphericon.Generated.Models.Timestamp? TrackingWithdrawnAt
         {
-            get { return BackingStore?.Get<string?>("trackingWithdrawnAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("trackingWithdrawnAt"); }
             set { BackingStore?.Set("trackingWithdrawnAt", value); }
         }
 #nullable restore
 #else
-        public string TrackingWithdrawnAt
+        public global::Sphericon.Generated.Models.Timestamp TrackingWithdrawnAt
         {
-            get { return BackingStore?.Get<string>("trackingWithdrawnAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("trackingWithdrawnAt"); }
             set { BackingStore?.Set("trackingWithdrawnAt", value); }
         }
 #endif
         /// <summary>When the provider reported the message undelivered (SMS); a message delivered first is never undelivered after</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? UndeliveredAt
+        public global::Sphericon.Generated.Models.Timestamp? UndeliveredAt
         {
-            get { return BackingStore?.Get<string?>("undeliveredAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("undeliveredAt"); }
             set { BackingStore?.Set("undeliveredAt", value); }
         }
 #nullable restore
 #else
-        public string UndeliveredAt
+        public global::Sphericon.Generated.Models.Timestamp UndeliveredAt
         {
-            get { return BackingStore?.Get<string>("undeliveredAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("undeliveredAt"); }
             set { BackingStore?.Set("undeliveredAt", value); }
         }
 #endif
         /// <summary>The provider&apos;s error code of the undelivered report (Twilio&apos;s ErrorCode)</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? UndeliveredCode
+        public global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_undeliveredCode? UndeliveredCode
         {
-            get { return BackingStore?.Get<string?>("undeliveredCode"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_undeliveredCode?>("undeliveredCode"); }
             set { BackingStore?.Set("undeliveredCode", value); }
         }
 #nullable restore
 #else
-        public string UndeliveredCode
+        public global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_undeliveredCode UndeliveredCode
         {
-            get { return BackingStore?.Get<string>("undeliveredCode"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_undeliveredCode>("undeliveredCode"); }
             set { BackingStore?.Set("undeliveredCode", value); }
         }
 #endif
@@ -462,35 +462,35 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "automationId", n => { AutomationId = n.GetStringValue(); } },
-                { "automationStepId", n => { AutomationStepId = n.GetStringValue(); } },
-                { "bouncedAt", n => { BouncedAt = n.GetStringValue(); } },
-                { "broadcastId", n => { BroadcastId = n.GetStringValue(); } },
+                { "automationId", n => { AutomationId = n.GetObjectValue<global::Sphericon.Generated.Models.EntityId>(global::Sphericon.Generated.Models.EntityId.CreateFromDiscriminatorValue); } },
+                { "automationStepId", n => { AutomationStepId = n.GetObjectValue<global::Sphericon.Generated.Models.StepId>(global::Sphericon.Generated.Models.StepId.CreateFromDiscriminatorValue); } },
+                { "bouncedAt", n => { BouncedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
+                { "broadcastId", n => { BroadcastId = n.GetObjectValue<global::Sphericon.Generated.Models.EntityId>(global::Sphericon.Generated.Models.EntityId.CreateFromDiscriminatorValue); } },
                 { "captured", n => { Captured = n.GetBoolValue(); } },
                 { "channel", n => { Channel = n.GetStringValue(); } },
                 { "claimedAt", n => { ClaimedAt = n.GetDateTimeOffsetValue(); } },
-                { "clickedAt", n => { ClickedAt = n.GetStringValue(); } },
-                { "complainedAt", n => { ComplainedAt = n.GetStringValue(); } },
+                { "clickedAt", n => { ClickedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
+                { "complainedAt", n => { ComplainedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "createdAt", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
-                { "deliveredAt", n => { DeliveredAt = n.GetStringValue(); } },
+                { "deliveredAt", n => { DeliveredAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "destination", n => { Destination = n.GetStringValue(); } },
-                { "destinations", n => { Destinations = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
-                { "failure", n => { Failure = n.GetStringValue(); } },
+                { "destinations", n => { Destinations = n.GetObjectValue<global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_destinations>(global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_destinations.CreateFromDiscriminatorValue); } },
+                { "failure", n => { Failure = n.GetObjectValue<global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_failure>(global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_failure.CreateFromDiscriminatorValue); } },
                 { "id", n => { Id = n.GetStringValue(); } },
                 { "kind", n => { Kind = n.GetStringValue(); } },
-                { "openedAt", n => { OpenedAt = n.GetStringValue(); } },
-                { "providerMessageId", n => { ProviderMessageId = n.GetStringValue(); } },
-                { "sendingDomain", n => { SendingDomain = n.GetStringValue(); } },
-                { "sendingSource", n => { SendingSource = n.GetObjectValue<global::Sphericon.Generated.Models.ContactExportOutboundMessage_sendingSource>(global::Sphericon.Generated.Models.ContactExportOutboundMessage_sendingSource.CreateFromDiscriminatorValue); } },
-                { "sentAt", n => { SentAt = n.GetStringValue(); } },
+                { "openedAt", n => { OpenedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
+                { "providerMessageId", n => { ProviderMessageId = n.GetObjectValue<global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_providerMessageId>(global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_providerMessageId.CreateFromDiscriminatorValue); } },
+                { "sendingDomain", n => { SendingDomain = n.GetObjectValue<global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_sendingDomain>(global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_sendingDomain.CreateFromDiscriminatorValue); } },
+                { "sendingSource", n => { SendingSource = n.GetObjectValue<global::Sphericon.Generated.Models.SendingSource>(global::Sphericon.Generated.Models.SendingSource.CreateFromDiscriminatorValue); } },
+                { "sentAt", n => { SentAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "skippedReason", n => { SkippedReason = n.GetEnumValue<global::Sphericon.Generated.Models.SkippedReason>(); } },
                 { "status", n => { Status = n.GetStringValue(); } },
-                { "templateId", n => { TemplateId = n.GetStringValue(); } },
+                { "templateId", n => { TemplateId = n.GetObjectValue<global::Sphericon.Generated.Models.EntityId>(global::Sphericon.Generated.Models.EntityId.CreateFromDiscriminatorValue); } },
                 { "tracked", n => { Tracked = n.GetBoolValue(); } },
-                { "trackingDecidedAt", n => { TrackingDecidedAt = n.GetStringValue(); } },
-                { "trackingWithdrawnAt", n => { TrackingWithdrawnAt = n.GetStringValue(); } },
-                { "undeliveredAt", n => { UndeliveredAt = n.GetStringValue(); } },
-                { "undeliveredCode", n => { UndeliveredCode = n.GetStringValue(); } },
+                { "trackingDecidedAt", n => { TrackingDecidedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
+                { "trackingWithdrawnAt", n => { TrackingWithdrawnAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
+                { "undeliveredAt", n => { UndeliveredAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
+                { "undeliveredCode", n => { UndeliveredCode = n.GetObjectValue<global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_undeliveredCode>(global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_undeliveredCode.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -500,36 +500,501 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteStringValue("automationId", AutomationId);
-            writer.WriteStringValue("automationStepId", AutomationStepId);
-            writer.WriteStringValue("bouncedAt", BouncedAt);
-            writer.WriteStringValue("broadcastId", BroadcastId);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.EntityId>("automationId", AutomationId);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.StepId>("automationStepId", AutomationStepId);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("bouncedAt", BouncedAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.EntityId>("broadcastId", BroadcastId);
             writer.WriteBoolValue("captured", Captured);
             writer.WriteStringValue("channel", Channel);
             writer.WriteDateTimeOffsetValue("claimedAt", ClaimedAt);
-            writer.WriteStringValue("clickedAt", ClickedAt);
-            writer.WriteStringValue("complainedAt", ComplainedAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("clickedAt", ClickedAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("complainedAt", ComplainedAt);
             writer.WriteDateTimeOffsetValue("createdAt", CreatedAt);
-            writer.WriteStringValue("deliveredAt", DeliveredAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("deliveredAt", DeliveredAt);
             writer.WriteStringValue("destination", Destination);
-            writer.WriteCollectionOfPrimitiveValues<string>("destinations", Destinations);
-            writer.WriteStringValue("failure", Failure);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_destinations>("destinations", Destinations);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_failure>("failure", Failure);
             writer.WriteStringValue("id", Id);
             writer.WriteStringValue("kind", Kind);
-            writer.WriteStringValue("openedAt", OpenedAt);
-            writer.WriteStringValue("providerMessageId", ProviderMessageId);
-            writer.WriteStringValue("sendingDomain", SendingDomain);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.ContactExportOutboundMessage_sendingSource>("sendingSource", SendingSource);
-            writer.WriteStringValue("sentAt", SentAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("openedAt", OpenedAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_providerMessageId>("providerMessageId", ProviderMessageId);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_sendingDomain>("sendingDomain", SendingDomain);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.SendingSource>("sendingSource", SendingSource);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("sentAt", SentAt);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.SkippedReason>("skippedReason", SkippedReason);
             writer.WriteStringValue("status", Status);
-            writer.WriteStringValue("templateId", TemplateId);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.EntityId>("templateId", TemplateId);
             writer.WriteBoolValue("tracked", Tracked);
-            writer.WriteStringValue("trackingDecidedAt", TrackingDecidedAt);
-            writer.WriteStringValue("trackingWithdrawnAt", TrackingWithdrawnAt);
-            writer.WriteStringValue("undeliveredAt", UndeliveredAt);
-            writer.WriteStringValue("undeliveredCode", UndeliveredCode);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("trackingDecidedAt", TrackingDecidedAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("trackingWithdrawnAt", TrackingWithdrawnAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("undeliveredAt", UndeliveredAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_undeliveredCode>("undeliveredCode", UndeliveredCode);
             writer.WriteAdditionalData(AdditionalData);
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.ContactExportOutboundMessage_destinationsMember1"/>, List&lt;string&gt;
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class ContactExportOutboundMessage_destinations : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.ContactExportOutboundMessage_destinationsMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.ContactExportOutboundMessage_destinationsMember1? ContactExportOutboundMessageDestinationsMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactExportOutboundMessage_destinationsMember1?>("ContactExportOutboundMessage_destinationsMember1"); }
+                set { BackingStore?.Set("ContactExportOutboundMessage_destinationsMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.ContactExportOutboundMessage_destinationsMember1 ContactExportOutboundMessageDestinationsMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactExportOutboundMessage_destinationsMember1>("ContactExportOutboundMessage_destinationsMember1"); }
+                set { BackingStore?.Set("ContactExportOutboundMessage_destinationsMember1", value); }
+            }
+#endif
+            /// <summary>Composed type representation for type List&lt;string&gt;</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public List<string>? String
+            {
+                get { return BackingStore?.Get<List<string>?>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#nullable restore
+#else
+            public List<string> String
+            {
+                get { return BackingStore?.Get<List<string>>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#endif
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_destinations"/> and sets the default values.
+            /// </summary>
+            public ContactExportOutboundMessage_destinations()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_destinations"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_destinations CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_destinations();
+                if(parseNode.GetCollectionOfPrimitiveValues<string>()?.AsList() is List<string> stringValue)
+                {
+                    result.String = stringValue;
+                }
+                else {
+                    result.ContactExportOutboundMessageDestinationsMember1 = new global::Sphericon.Generated.Models.ContactExportOutboundMessage_destinationsMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(ContactExportOutboundMessageDestinationsMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(ContactExportOutboundMessageDestinationsMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(String != null)
+                {
+                    writer.WriteCollectionOfPrimitiveValues<string>(null, String);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.ContactExportOutboundMessage_destinationsMember1>(null, ContactExportOutboundMessageDestinationsMember1);
+                }
+            }
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.ContactExportOutboundMessage_failureMember1"/>, <see cref="string"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class ContactExportOutboundMessage_failure : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.ContactExportOutboundMessage_failureMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.ContactExportOutboundMessage_failureMember1? ContactExportOutboundMessageFailureMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactExportOutboundMessage_failureMember1?>("ContactExportOutboundMessage_failureMember1"); }
+                set { BackingStore?.Set("ContactExportOutboundMessage_failureMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.ContactExportOutboundMessage_failureMember1 ContactExportOutboundMessageFailureMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactExportOutboundMessage_failureMember1>("ContactExportOutboundMessage_failureMember1"); }
+                set { BackingStore?.Set("ContactExportOutboundMessage_failureMember1", value); }
+            }
+#endif
+            /// <summary>Composed type representation for type <see cref="string"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public string? String
+            {
+                get { return BackingStore?.Get<string?>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#nullable restore
+#else
+            public string String
+            {
+                get { return BackingStore?.Get<string>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#endif
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_failure"/> and sets the default values.
+            /// </summary>
+            public ContactExportOutboundMessage_failure()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_failure"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_failure CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_failure();
+                if(parseNode.GetStringValue() is string stringValue)
+                {
+                    result.String = stringValue;
+                }
+                else {
+                    result.ContactExportOutboundMessageFailureMember1 = new global::Sphericon.Generated.Models.ContactExportOutboundMessage_failureMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(ContactExportOutboundMessageFailureMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(ContactExportOutboundMessageFailureMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(String != null)
+                {
+                    writer.WriteStringValue(null, String);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.ContactExportOutboundMessage_failureMember1>(null, ContactExportOutboundMessageFailureMember1);
+                }
+            }
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.ContactExportOutboundMessage_providerMessageIdMember1"/>, <see cref="string"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class ContactExportOutboundMessage_providerMessageId : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.ContactExportOutboundMessage_providerMessageIdMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.ContactExportOutboundMessage_providerMessageIdMember1? ContactExportOutboundMessageProviderMessageIdMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactExportOutboundMessage_providerMessageIdMember1?>("ContactExportOutboundMessage_providerMessageIdMember1"); }
+                set { BackingStore?.Set("ContactExportOutboundMessage_providerMessageIdMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.ContactExportOutboundMessage_providerMessageIdMember1 ContactExportOutboundMessageProviderMessageIdMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactExportOutboundMessage_providerMessageIdMember1>("ContactExportOutboundMessage_providerMessageIdMember1"); }
+                set { BackingStore?.Set("ContactExportOutboundMessage_providerMessageIdMember1", value); }
+            }
+#endif
+            /// <summary>Composed type representation for type <see cref="string"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public string? String
+            {
+                get { return BackingStore?.Get<string?>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#nullable restore
+#else
+            public string String
+            {
+                get { return BackingStore?.Get<string>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#endif
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_providerMessageId"/> and sets the default values.
+            /// </summary>
+            public ContactExportOutboundMessage_providerMessageId()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_providerMessageId"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_providerMessageId CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_providerMessageId();
+                if(parseNode.GetStringValue() is string stringValue)
+                {
+                    result.String = stringValue;
+                }
+                else {
+                    result.ContactExportOutboundMessageProviderMessageIdMember1 = new global::Sphericon.Generated.Models.ContactExportOutboundMessage_providerMessageIdMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(ContactExportOutboundMessageProviderMessageIdMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(ContactExportOutboundMessageProviderMessageIdMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(String != null)
+                {
+                    writer.WriteStringValue(null, String);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.ContactExportOutboundMessage_providerMessageIdMember1>(null, ContactExportOutboundMessageProviderMessageIdMember1);
+                }
+            }
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.ContactExportOutboundMessage_sendingDomainMember1"/>, <see cref="string"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class ContactExportOutboundMessage_sendingDomain : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.ContactExportOutboundMessage_sendingDomainMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.ContactExportOutboundMessage_sendingDomainMember1? ContactExportOutboundMessageSendingDomainMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactExportOutboundMessage_sendingDomainMember1?>("ContactExportOutboundMessage_sendingDomainMember1"); }
+                set { BackingStore?.Set("ContactExportOutboundMessage_sendingDomainMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.ContactExportOutboundMessage_sendingDomainMember1 ContactExportOutboundMessageSendingDomainMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactExportOutboundMessage_sendingDomainMember1>("ContactExportOutboundMessage_sendingDomainMember1"); }
+                set { BackingStore?.Set("ContactExportOutboundMessage_sendingDomainMember1", value); }
+            }
+#endif
+            /// <summary>Composed type representation for type <see cref="string"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public string? String
+            {
+                get { return BackingStore?.Get<string?>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#nullable restore
+#else
+            public string String
+            {
+                get { return BackingStore?.Get<string>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#endif
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_sendingDomain"/> and sets the default values.
+            /// </summary>
+            public ContactExportOutboundMessage_sendingDomain()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_sendingDomain"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_sendingDomain CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_sendingDomain();
+                if(parseNode.GetStringValue() is string stringValue)
+                {
+                    result.String = stringValue;
+                }
+                else {
+                    result.ContactExportOutboundMessageSendingDomainMember1 = new global::Sphericon.Generated.Models.ContactExportOutboundMessage_sendingDomainMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(ContactExportOutboundMessageSendingDomainMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(ContactExportOutboundMessageSendingDomainMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(String != null)
+                {
+                    writer.WriteStringValue(null, String);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.ContactExportOutboundMessage_sendingDomainMember1>(null, ContactExportOutboundMessageSendingDomainMember1);
+                }
+            }
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.ContactExportOutboundMessage_undeliveredCodeMember1"/>, <see cref="string"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class ContactExportOutboundMessage_undeliveredCode : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.ContactExportOutboundMessage_undeliveredCodeMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.ContactExportOutboundMessage_undeliveredCodeMember1? ContactExportOutboundMessageUndeliveredCodeMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactExportOutboundMessage_undeliveredCodeMember1?>("ContactExportOutboundMessage_undeliveredCodeMember1"); }
+                set { BackingStore?.Set("ContactExportOutboundMessage_undeliveredCodeMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.ContactExportOutboundMessage_undeliveredCodeMember1 ContactExportOutboundMessageUndeliveredCodeMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactExportOutboundMessage_undeliveredCodeMember1>("ContactExportOutboundMessage_undeliveredCodeMember1"); }
+                set { BackingStore?.Set("ContactExportOutboundMessage_undeliveredCodeMember1", value); }
+            }
+#endif
+            /// <summary>Composed type representation for type <see cref="string"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public string? String
+            {
+                get { return BackingStore?.Get<string?>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#nullable restore
+#else
+            public string String
+            {
+                get { return BackingStore?.Get<string>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#endif
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_undeliveredCode"/> and sets the default values.
+            /// </summary>
+            public ContactExportOutboundMessage_undeliveredCode()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_undeliveredCode"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_undeliveredCode CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_undeliveredCode();
+                if(parseNode.GetStringValue() is string stringValue)
+                {
+                    result.String = stringValue;
+                }
+                else {
+                    result.ContactExportOutboundMessageUndeliveredCodeMember1 = new global::Sphericon.Generated.Models.ContactExportOutboundMessage_undeliveredCodeMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(ContactExportOutboundMessageUndeliveredCodeMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(ContactExportOutboundMessageUndeliveredCodeMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(String != null)
+                {
+                    writer.WriteStringValue(null, String);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.ContactExportOutboundMessage_undeliveredCodeMember1>(null, ContactExportOutboundMessageUndeliveredCodeMember1);
+                }
+            }
         }
     }
 }

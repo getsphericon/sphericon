@@ -26,11 +26,13 @@ if TYPE_CHECKING:
     from .confirmations.confirmations_request_builder import ConfirmationsRequestBuilder
     from .contacts.contacts_request_builder import ContactsRequestBuilder
     from .custom_fields.custom_fields_request_builder import CustomFieldsRequestBuilder
+    from .destinations.destinations_request_builder import DestinationsRequestBuilder
     from .emails.emails_request_builder import EmailsRequestBuilder
     from .engagement_tracking_consents.engagement_tracking_consents_request_builder import EngagementTrackingConsentsRequestBuilder
     from .events.events_request_builder import EventsRequestBuilder
     from .export.export_request_builder import ExportRequestBuilder
     from .integrations.integrations_request_builder import IntegrationsRequestBuilder
+    from .messages.messages_request_builder import MessagesRequestBuilder
     from .presets.presets_request_builder import PresetsRequestBuilder
     from .rules.rules_request_builder import RulesRequestBuilder
     from .segments.segments_request_builder import SegmentsRequestBuilder
@@ -65,7 +67,7 @@ class ApiClient(BaseRequestBuilder):
         register_default_deserializer(TextParseNodeFactory)
         register_default_deserializer(FormParseNodeFactory)
         if not self.request_adapter.base_url:
-            self.request_adapter.base_url = "http://localhost:3000/api"
+            self.request_adapter.base_url = "http://localhost:3000/api/v1"
         self.path_parameters["base_url"] = self.request_adapter.base_url
         self.request_adapter.enable_backing_store(backing_store)
     
@@ -160,6 +162,15 @@ class ApiClient(BaseRequestBuilder):
         return CustomFieldsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
+    def destinations(self) -> DestinationsRequestBuilder:
+        """
+        The destinations property
+        """
+        from .destinations.destinations_request_builder import DestinationsRequestBuilder
+
+        return DestinationsRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
     def emails(self) -> EmailsRequestBuilder:
         """
         The emails property
@@ -203,6 +214,15 @@ class ApiClient(BaseRequestBuilder):
         from .integrations.integrations_request_builder import IntegrationsRequestBuilder
 
         return IntegrationsRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def messages(self) -> MessagesRequestBuilder:
+        """
+        The messages property
+        """
+        from .messages.messages_request_builder import MessagesRequestBuilder
+
+        return MessagesRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def presets(self) -> PresetsRequestBuilder:

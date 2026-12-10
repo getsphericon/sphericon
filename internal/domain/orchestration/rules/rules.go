@@ -319,11 +319,22 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Rule, e
 // List returns one page of the Workspace's Rules with their live and draft versions, newest
 // first.
 func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, search string) (pagination.Page[*ent.Rule], error) {
+	return pagination.List(ctx, p, listQuery(s, search).Order(ent.Desc(rule.FieldID)))
+}
+
+// Page returns one page of the Workspace's Rules with their live and draft versions, newest first
+// with the id as the tiebreaker (ADR 0222). A cursor no page handed out is pagination.ErrBadCursor.
+func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams, search string) (pagination.NewestPage[*ent.Rule], error) {
+	return pagination.ReadNewest(ctx, listQuery(s, search), p, func(r *ent.Rule) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
+}
+
+// listQuery is the Rules a search lets through, with their versions.
+func listQuery(s *ent.Scoped, search string) *ent.RuleQuery {
 	q := s.Rule().Query()
 	if search != "" {
 		q.Where(rule.NameContainsFold(search))
 	}
-	return pagination.List(ctx, p, withVersions(q).Order(ent.Desc(rule.FieldID)))
+	return withVersions(q)
 }
 
 // withVersions loads a Rule's live and draft versions with their Trigger events.
@@ -383,8 +394,28 @@ type FiringsFilter struct {
 
 // Firings returns one page of a Rule's Firings, newest first, a deleted Rule's too.
 func (m *Module) Firings(ctx context.Context, s *ent.Scoped, p pagination.Params, f FiringsFilter) (pagination.Page[*ent.RuleFiring], error) {
-	if _, err := m.Get(ctx, s, f.RuleID); err != nil {
+	q, err := m.firingsQuery(ctx, s, f)
+	if err != nil {
 		return pagination.Page[*ent.RuleFiring]{}, err
+	}
+	return pagination.List(ctx, p, q.Order(ent.Desc(rulefiring.FieldID)))
+}
+
+// FiringsPage is Firings read by cursor (ADR 0222): one page of a Rule's Firings, newest first with
+// the id as the tiebreaker, a deleted Rule's too. A cursor no page handed out is
+// pagination.ErrBadCursor.
+func (m *Module) FiringsPage(ctx context.Context, s *ent.Scoped, p pagination.NewestParams, f FiringsFilter) (pagination.NewestPage[*ent.RuleFiring], error) {
+	q, err := m.firingsQuery(ctx, s, f)
+	if err != nil {
+		return pagination.NewestPage[*ent.RuleFiring]{}, err
+	}
+	return pagination.ReadNewest(ctx, q, p, func(r *ent.RuleFiring) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
+}
+
+// firingsQuery is the Firings f lets through; the Rule's own error when it is unknown.
+func (m *Module) firingsQuery(ctx context.Context, s *ent.Scoped, f FiringsFilter) (*ent.RuleFiringQuery, error) {
+	if _, err := m.Get(ctx, s, f.RuleID); err != nil {
+		return nil, err
 	}
 	q := s.RuleFiring().Query().Where(rulefiring.RuleID(f.RuleID))
 	if f.Event != "" {
@@ -393,7 +424,7 @@ func (m *Module) Firings(ctx context.Context, s *ent.Scoped, p pagination.Params
 	if search := strings.TrimSpace(f.Search); search != "" {
 		q.Where(resultActionContains(search))
 	}
-	return pagination.List(ctx, p, q.Order(ent.Desc(rulefiring.FieldID)))
+	return q, nil
 }
 
 // Triggers returns a Rule version's Trigger event actions, in order, as Get and List load them.

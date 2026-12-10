@@ -10,8 +10,12 @@ if TYPE_CHECKING:
     from .integration_channel import IntegrationChannel
     from .integration_config import IntegrationConfig
     from .integration_provider import IntegrationProvider
+    from .integration_resource_max_per_day import IntegrationResource_maxPerDay
+    from .integration_resource_max_per_second import IntegrationResource_maxPerSecond
+    from .integration_resource_preset import IntegrationResource_preset
     from .json_object import JsonObject
     from .provider_limit_status import ProviderLimitStatus
+    from .timestamp import Timestamp
 
 @dataclass
 class IntegrationResource(AdditionalDataHolder, BackedModel, Parsable):
@@ -30,7 +34,7 @@ class IntegrationResource(AdditionalDataHolder, BackedModel, Parsable):
     # Creation timestamp
     created_at: Optional[datetime.datetime] = None
     # When the integration was deleted (discarded); null while it is kept. A deleted integration is no longer listed, is read-only and cannot be restored, but stays readable by id for the history that names it; it is never the default, takes no new work, and its hook still reads the provider's callbacks.
-    discarded_at: Optional[str] = None
+    discarded_at: Optional[Timestamp] = None
     # Whether this integration may be used for sending
     enabled: Optional[bool] = None
     # Where the provider posts this Integration's callbacks: paste it into the provider. The key in it is an address, not the authentication (the Preset's signature or secret is)
@@ -40,20 +44,20 @@ class IntegrationResource(AdditionalDataHolder, BackedModel, Parsable):
     # Whether this is the default provider for its channel
     is_default: Optional[bool] = None
     # Provider limit set on the Integration: most messages per rolling 24 hours; null means none
-    max_per_day: Optional[int] = None
+    max_per_day: Optional[IntegrationResource_maxPerDay] = None
     # Provider limit set on the Integration: most messages per second; null means none
-    max_per_second: Optional[int] = None
+    max_per_second: Optional[IntegrationResource_maxPerSecond] = None
     # Human-readable label
     name: Optional[str] = None
     # The Preset's params as saved. A secret param (`writeOnly` in the Preset's schema) is shown as `********`, never its value
     params: Optional[JsonObject] = None
     # The Preset this Integration's provider callbacks are read with; null when it receives none
-    preset: Optional[str] = None
+    preset: Optional[IntegrationResource_preset] = None
     # Concrete provider
     provider: Optional[IntegrationProvider] = None
     # The Provider limit as enforced and 24-hour usage
     provider_limit: Optional[ProviderLimitStatus] = None
-    # The revision of the state this answer shows (ADR 0119): an update names it. A provider's reading of the integration (its quota, standing and refusal) does not move it
+    # The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`. A provider's reading of the integration (its quota, standing and refusal) does not move it
     revision: Optional[int] = None
     # Names of the secret params that are rotating: a retiring value is still accepted beside the current one
     secrets_retiring: Optional[list[str]] = None
@@ -79,29 +83,37 @@ class IntegrationResource(AdditionalDataHolder, BackedModel, Parsable):
         from .integration_channel import IntegrationChannel
         from .integration_config import IntegrationConfig
         from .integration_provider import IntegrationProvider
+        from .integration_resource_max_per_day import IntegrationResource_maxPerDay
+        from .integration_resource_max_per_second import IntegrationResource_maxPerSecond
+        from .integration_resource_preset import IntegrationResource_preset
         from .json_object import JsonObject
         from .provider_limit_status import ProviderLimitStatus
+        from .timestamp import Timestamp
 
         from .integration_channel import IntegrationChannel
         from .integration_config import IntegrationConfig
         from .integration_provider import IntegrationProvider
+        from .integration_resource_max_per_day import IntegrationResource_maxPerDay
+        from .integration_resource_max_per_second import IntegrationResource_maxPerSecond
+        from .integration_resource_preset import IntegrationResource_preset
         from .json_object import JsonObject
         from .provider_limit_status import ProviderLimitStatus
+        from .timestamp import Timestamp
 
         fields: dict[str, Callable[[Any], None]] = {
             "channel": lambda n : setattr(self, 'channel', n.get_enum_value(IntegrationChannel)),
             "config": lambda n : setattr(self, 'config', n.get_object_value(IntegrationConfig)),
             "createdAt": lambda n : setattr(self, 'created_at', n.get_datetime_value()),
-            "discardedAt": lambda n : setattr(self, 'discarded_at', n.get_str_value()),
+            "discardedAt": lambda n : setattr(self, 'discarded_at', n.get_object_value(Timestamp)),
             "enabled": lambda n : setattr(self, 'enabled', n.get_bool_value()),
             "hookUrl": lambda n : setattr(self, 'hook_url', n.get_str_value()),
             "id": lambda n : setattr(self, 'id', n.get_str_value()),
             "isDefault": lambda n : setattr(self, 'is_default', n.get_bool_value()),
-            "maxPerDay": lambda n : setattr(self, 'max_per_day', n.get_int_value()),
-            "maxPerSecond": lambda n : setattr(self, 'max_per_second', n.get_int_value()),
+            "maxPerDay": lambda n : setattr(self, 'max_per_day', n.get_object_value(IntegrationResource_maxPerDay)),
+            "maxPerSecond": lambda n : setattr(self, 'max_per_second', n.get_object_value(IntegrationResource_maxPerSecond)),
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
             "params": lambda n : setattr(self, 'params', n.get_object_value(JsonObject)),
-            "preset": lambda n : setattr(self, 'preset', n.get_str_value()),
+            "preset": lambda n : setattr(self, 'preset', n.get_object_value(IntegrationResource_preset)),
             "provider": lambda n : setattr(self, 'provider', n.get_enum_value(IntegrationProvider)),
             "providerLimit": lambda n : setattr(self, 'provider_limit', n.get_object_value(ProviderLimitStatus)),
             "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
@@ -121,16 +133,16 @@ class IntegrationResource(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_enum_value("channel", self.channel)
         writer.write_object_value("config", self.config)
         writer.write_datetime_value("createdAt", self.created_at)
-        writer.write_str_value("discardedAt", self.discarded_at)
+        writer.write_object_value("discardedAt", self.discarded_at)
         writer.write_bool_value("enabled", self.enabled)
         writer.write_str_value("hookUrl", self.hook_url)
         writer.write_str_value("id", self.id)
         writer.write_bool_value("isDefault", self.is_default)
-        writer.write_int_value("maxPerDay", self.max_per_day)
-        writer.write_int_value("maxPerSecond", self.max_per_second)
+        writer.write_object_value("maxPerDay", self.max_per_day)
+        writer.write_object_value("maxPerSecond", self.max_per_second)
         writer.write_str_value("name", self.name)
         writer.write_object_value("params", self.params)
-        writer.write_str_value("preset", self.preset)
+        writer.write_object_value("preset", self.preset)
         writer.write_enum_value("provider", self.provider)
         writer.write_object_value("providerLimit", self.provider_limit)
         writer.write_int_value("revision", self.revision)

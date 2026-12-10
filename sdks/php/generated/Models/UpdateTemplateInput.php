@@ -45,7 +45,7 @@ class UpdateTemplateInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the doc property value. The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored.
+     * Gets the doc property value. The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored.
      * @return array<EmailBlock>|null
     */
     public function getDoc(): ?array {
@@ -68,7 +68,6 @@ class UpdateTemplateInput implements BackedModel, Parsable
             'doc' => fn(ParseNode $n) => $o->setDoc($n->getCollectionOfObjectValues([EmailBlock::class, 'createFromDiscriminatorValue'])),
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
             'previewText' => fn(ParseNode $n) => $o->setPreviewText($n->getStringValue()),
-            'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
             'style' => fn(ParseNode $n) => $o->setStyle($n->getObjectValue([MessageStyleInput::class, 'createFromDiscriminatorValue'])),
             'subject' => fn(ParseNode $n) => $o->setSubject($n->getStringValue()),
         ];
@@ -96,18 +95,6 @@ class UpdateTemplateInput implements BackedModel, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'previewText'");
-    }
-
-    /**
-     * Gets the revision property value. The template's `revision` the edit was made on (ADR 0119): the one it was read with
-     * @return int|null
-    */
-    public function getRevision(): ?int {
-        $val = $this->getBackingStore()->get('revision');
-        if (is_null($val) || is_int($val)) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'revision'");
     }
 
     /**
@@ -142,7 +129,6 @@ class UpdateTemplateInput implements BackedModel, Parsable
         $writer->writeCollectionOfObjectValues('doc', $this->getDoc());
         $writer->writeStringValue('name', $this->getName());
         $writer->writeStringValue('previewText', $this->getPreviewText());
-        $writer->writeIntegerValue('revision', $this->getRevision());
         $writer->writeObjectValue('style', $this->getStyle());
         $writer->writeStringValue('subject', $this->getSubject());
     }
@@ -156,7 +142,7 @@ class UpdateTemplateInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the doc property value. The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored.
+     * Sets the doc property value. The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored.
      * @param array<EmailBlock>|null $value Value to set for the doc property.
     */
     public function setDoc(?array $value): void {
@@ -177,14 +163,6 @@ class UpdateTemplateInput implements BackedModel, Parsable
     */
     public function setPreviewText(?string $value): void {
         $this->getBackingStore()->set('previewText', $value);
-    }
-
-    /**
-     * Sets the revision property value. The template's `revision` the edit was made on (ADR 0119): the one it was read with
-     * @param int|null $value Value to set for the revision property.
-    */
-    public function setRevision(?int $value): void {
-        $this->getBackingStore()->set('revision', $value);
     }
 
     /**

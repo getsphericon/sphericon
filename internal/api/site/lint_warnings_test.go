@@ -74,7 +74,7 @@ func TestSiteTemplateSaveRefusesOnlyWhatCannotRender(t *testing.T) {
 	_, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
 		Name: "Broken", Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("{% if %}")),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	_, lookupErr := env.DB.Scoped(fixtures.AcmeID).EmailTemplate().Query().Where(emailtemplate.Name("Broken")).Only(ctx)
 	assert.True(t, ent.IsNotFound(lookupErr))
 }
@@ -219,7 +219,7 @@ func TestSiteAutomationSaveRefusesAnEmailStepThatCannotRender(t *testing.T) {
 		Trigger: testhelper.SiteTrigger(systemevent.ContactCreated),
 		Steps:   testhelper.SitePathEdit(siteapi.EmailStepInput{Subject: "Hi", Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("{% if %}"))}),
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
 // stepFindings are the findings of each email step, by its id, as findings lists them.

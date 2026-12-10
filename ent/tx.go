@@ -102,6 +102,8 @@ type Tx struct {
 	HeldOrderEvent *HeldOrderEventClient
 	// Hold is the client for interacting with the Hold builders.
 	Hold *HoldClient
+	// IdempotencyKey is the client for interacting with the IdempotencyKey builders.
+	IdempotencyKey *IdempotencyKeyClient
 	// IdentitySecret is the client for interacting with the IdentitySecret builders.
 	IdentitySecret *IdentitySecretClient
 	// Image is the client for interacting with the Image builders.
@@ -405,6 +407,7 @@ func (tx *Tx) init() {
 	tx.FrequencyCount = NewFrequencyCountClient(tx.config)
 	tx.HeldOrderEvent = NewHeldOrderEventClient(tx.config)
 	tx.Hold = NewHoldClient(tx.config)
+	tx.IdempotencyKey = NewIdempotencyKeyClient(tx.config)
 	tx.IdentitySecret = NewIdentitySecretClient(tx.config)
 	tx.Image = NewImageClient(tx.config)
 	tx.InstanceAuditEntry = NewInstanceAuditEntryClient(tx.config)

@@ -8,7 +8,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 @dataclass
 class EmailBlock(AdditionalDataHolder, BackedModel, Parsable):
     """
-    One Email block of a message's document (ADR 0218): an object as the editor (BlockNote) stores it,`{ id, type, props, content, children }`, which the server checks against the schema of the Emailblocks: an invalid block is a 422 with every reason, never repaired. A document is its Email blocksin order, BlockNote's `Block[]` stored as the editor gives it.
+    One Email block of a message's document (ADR 0218): an object as the editor (BlockNote) stores it,`{ id, type, props, content, children }`, which the server checks against the schema of the Emailblocks: an invalid block is a 400 with every reason, never repaired. A document is its Email blocksin order, BlockNote's `Block[]` stored as the editor gives it.
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)

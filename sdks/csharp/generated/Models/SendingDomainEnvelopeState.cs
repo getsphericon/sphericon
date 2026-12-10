@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>Where an email Integration&apos;s envelope domain (MAIL FROM, Return-Path) is set for a Sendingdomain, and so where SPF is checked for its mail (ADR 0184).</summary>
+    /// <summary>Where the envelope is set</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum SendingDomainEnvelopeState
     {

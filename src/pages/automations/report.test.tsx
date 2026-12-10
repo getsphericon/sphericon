@@ -720,7 +720,7 @@ test('a refused publish shows the reason', async () => {
     handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
     handleSiteEnrollmentsList({ body: page([]) }),
     handleSiteAutomationsReview({ body: NO_DRAFT_REVIEW }),
-    handleSiteAutomationsPublish(() => problem(422, { detail: 'integration not found' })),
+    handleSiteAutomationsPublish(() => problem(400, { detail: 'integration not found' })),
   )
 
   const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)

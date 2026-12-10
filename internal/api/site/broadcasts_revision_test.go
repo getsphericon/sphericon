@@ -28,15 +28,15 @@ func TestSiteSendNowFromAnEditorLoadedBeforeASegmentChangeIsRefused(t *testing.T
 
 	api := env.ExternalScoped(t, apitokens.ScopeBroadcastsWrite)
 	_, err = api.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{
-		Revision: externalapi.Revision(shown.Revision), SegmentId: externalapi.EntityId(fixtures.SegmentProPlanID),
-	}, externalapi.BroadcastsSetSegmentParams{ID: externalapi.EntityId(fixtures.BroadcastDraftID)})
+		SegmentId: externalapi.EntityId(fixtures.SegmentProPlanID),
+	}, externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(shown.Revision))), ID: externalapi.EntityId(fixtures.BroadcastDraftID)})
 	require.NoError(t, err)
 
 	_, err = c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: shown.Revision},
 		siteapi.SiteBroadcastsSendParams(params))
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Equal(t, siteapi.ProblemCodeRevisionChanged, refused.Code.Value)
+	assert.Equal(t, siteapi.ProblemCodeRevisionChanged, refused.Code)
 	stored := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 	assert.Equal(t, broadcast.StatusDraft, stored.Status, "nothing is sent")
 	assert.Equal(t, int64(fixtures.SegmentProPlanID), *stored.SegmentID)
@@ -66,7 +66,7 @@ func TestSiteBroadcastSavesOnOneReadAreWrittenAndAStaleScheduleIsRefused(t *test
 	require.NoError(t, firstErr)
 	require.NoError(t, secondErr)
 	refused := testhelper.SiteRefusal(t, scheduled, http.StatusConflict)
-	assert.Equal(t, siteapi.ProblemCodeRevisionChanged, refused.Code.Value)
+	assert.Equal(t, siteapi.ProblemCodeRevisionChanged, refused.Code)
 	stored := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 	assert.Equal(t, "Second", stored.Name)
 	assert.Equal(t, broadcast.StatusDraft, stored.Status)
@@ -85,10 +85,10 @@ func TestSiteBroadcastPastDraftIsRefusedForItsStatusBeforeItsRevision(t *testing
 		in.Revision, in.Name = asRead(stale), "x"
 	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastSentID)})
 	notDraft := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.NotEqual(t, siteapi.ProblemCodeRevisionChanged, notDraft.Code.Value)
+	assert.NotEqual(t, siteapi.ProblemCodeRevisionChanged, notDraft.Code)
 
 	_, err = c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: stale},
 		siteapi.SiteBroadcastsSendParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastSentID)})
 	notSendable := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.NotEqual(t, siteapi.ProblemCodeRevisionChanged, notSendable.Code.Value)
+	assert.NotEqual(t, siteapi.ProblemCodeRevisionChanged, notSendable.Code)
 }

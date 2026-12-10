@@ -52,12 +52,12 @@ func TestOwnerDeletesWorkspaceByTypingItsName(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
-func TestDeleteWithWrongNameIsUnprocessable(t *testing.T) {
+func TestDeleteWithWrongNameIsABadRequest(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
 
 	for _, typed := range []string{"initech", "Initech ", "", "Acme"} {
-		testhelper.SiteRefusal(t, tryDeleteWorkspace(t, c, fixtures.InitechID, typed), http.StatusUnprocessableEntity, "typed %q", typed)
+		testhelper.SiteRefusal(t, tryDeleteWorkspace(t, c, fixtures.InitechID, typed), http.StatusBadRequest, "typed %q", typed)
 	}
 	list, err := c.SiteWorkspacesList(t.Context())
 	require.NoError(t, err)

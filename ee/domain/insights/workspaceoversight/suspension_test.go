@@ -50,15 +50,19 @@ func (h *harness) unsuspend(t *testing.T, c *staffeeapi.Client, id int64) *staff
 }
 
 // trySendOnAPI sends the welcome template to on /api.
-func (h *harness) trySendOnAPI(t *testing.T, to string) (*externalapi.SendTransactionalEmailResponse, error) {
+func (h *harness) trySendOnAPI(t *testing.T, to string) (*externalapi.MessageResource, error) {
 	t.Helper()
-	return h.env.ExternalScoped(t, apitokens.ScopeEmailsSend).EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
+	res, err := h.env.ExternalScoped(t, apitokens.ScopeEmailsSend).EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
 		TemplateId: externalapi.EntityId(int64(fixtures.TemplateWelcomeID)), Destination: externalapi.EmailAddress(to),
 	}, externalapi.EmailsSendParams{})
+	if err != nil {
+		return nil, err
+	}
+	return &res.Response, nil
 }
 
 // sendOnAPI is trySendOnAPI for a send that is expected to go through.
-func (h *harness) sendOnAPI(t *testing.T, to string) *externalapi.SendTransactionalEmailResponse {
+func (h *harness) sendOnAPI(t *testing.T, to string) *externalapi.MessageResource {
 	t.Helper()
 	res, err := h.trySendOnAPI(t, to)
 	require.NoError(t, err)
@@ -69,7 +73,7 @@ func (h *harness) sendOnAPI(t *testing.T, to string) *externalapi.SendTransactio
 func (h *harness) refusedSendOnAPI(t *testing.T, to string, msgAndArgs ...any) externalapi.ProblemDetails {
 	t.Helper()
 	_, err := h.trySendOnAPI(t, to)
-	return testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity, msgAndArgs...)
+	return testhelper.ExternalRefusal(t, err, http.StatusBadRequest, msgAndArgs...)
 }
 
 func TestAnStaffSuspendsAndUnsuspendsAWorkspace(t *testing.T) {
@@ -114,7 +118,7 @@ func TestSuspendRequiresAReason(t *testing.T) {
 	c, _ := h.staffSession(t)
 
 	_, err := h.trySuspend(t, c, fixtures.AcmeID, "   ")
-	testhelper.StaffeeRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.StaffeeRefusal(t, err, http.StatusBadRequest)
 	assert.Nil(t, h.env.DB.Workspace.GetX(t.Context(), fixtures.AcmeID).SuspendedAt)
 }
 

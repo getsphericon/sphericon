@@ -28,14 +28,14 @@ func TestExternalHTTPStepIsMaskedOnRead(t *testing.T) {
 			Headers: []externalapi.AutomationHttpHeaderInput{{Name: "X-Key", Value: externalapi.NewOptString("hunter2")}},
 			Secret:  externalapi.NewOptString(testhelper.SigningSecret("http")),
 		}),
-	})
+	}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
-	step := res.Draft.Value.Steps.Steps[0].OneOf.HttpStep
+	step := res.Response.Draft.Value.Steps.Steps[0].OneOf.HttpStep
 	assert.True(t, step.HasSecret)
 	headers := lo.Map(step.Headers, func(h externalapi.AutomationHttpHeader, _ int) string { return h.Name })
 	require.Equal(t, []string{"X-Key"}, headers)
 	assert.Empty(t, step.Headers[0].Value, "a header value reads blank")
-	read := testhelper.JSONOf(t, &res.Draft.Value.Steps)
+	read := testhelper.JSONOf(t, &res.Response.Draft.Value.Steps)
 	assert.NotContains(t, read, "SECRETPATH", "the URL is never returned")
 	assert.NotContains(t, read, "hunter2", "a header value is never returned")
 }
@@ -50,5 +50,5 @@ func TestExternalHTTPStepDryRunNeedsAutomationsWriteAndContactsRead(t *testing.T
 
 	res, err := env.ExternalScoped(t, apitokens.ScopeAutomationsWrite, apitokens.ScopeContactsRead).AutomationsDryRunHttpStep(ctx, in)
 	require.NoError(t, err)
-	assert.JSONEq(t, `{"name":"Alice"}`, res.Body.Or(""))
+	assert.JSONEq(t, `{"name":"Alice"}`, res.Response.Body.Or(""))
 }

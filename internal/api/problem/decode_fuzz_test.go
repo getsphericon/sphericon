@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -18,6 +19,7 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/problem"
+	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // A request body is the client's bytes, and the path of a property it fails at is read from the
@@ -45,11 +47,21 @@ func FuzzUndecodedBodyNamesWholePaths(f *testing.F) {
 
 			assert.Containsf(t, []int{0, http.StatusBadRequest}, status, "%q", body)
 			for path, reasons := range fields {
+				path = presentPart(path, reasons)
 				assert.Truef(t, leadsInto(body, path), "%q: %q leads nowhere in the body", body, path)
 				assert.NotEmptyf(t, reasons, "%q", body)
 			}
 		}
 	})
+}
+
+// presentPart is the part of path the body holds: a property it leaves out is not in it, its
+// object is.
+func presentPart(path string, reasons []string) string {
+	if slices.Equal(reasons, []string{problem.FieldRequired}) {
+		return path[:strings.LastIndex(path, "/")]
+	}
+	return path
 }
 
 // operation is an /api operation and its request body type.
@@ -65,7 +77,7 @@ type decodable interface {
 }
 
 var (
-	emailBroadcastCreate = operation{externalapi.BroadcastsEmailCreateOperation, func() decodable { return &externalapi.CreateEmailBroadcastInput{} }}
+	emailBroadcastCreate = operation{externalapi.BroadcastsCreateOperation, func() decodable { return &externalapi.CreateBroadcastInput{} }}
 	segmentCreate        = operation{externalapi.SegmentsCreateOperation, func() decodable { return &externalapi.CreateSegmentInput{} }}
 )
 
@@ -80,7 +92,7 @@ func answerTo(op operation, body string) (status int, fields map[string][]string
 	h := problem.Middleware[externalapi.Handler](http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
 		var answer *siteapi.ProblemDetails
 		status, answer = problem.Of(r.Context(), refused)
-		fields = answer.Errors.Or(nil)
+		fields = testhelper.FieldDetails(answer.Errors)
 	}))
 	h.ServeHTTP(httptest.NewRecorder(), httptest.NewRequestWithContext(context.Background(), http.MethodPost, "/", http.NoBody))
 	return status, fields
@@ -102,37 +114,41 @@ func refusalOf(op operation, body string) error {
 	return nil
 }
 
-// leadsInto reports whether path names a place in body: each key a member of the object it is
-// in, each index an item of the array. An array a path crosses without an index (a failure the
+// leadsInto reports whether pointer names a place in body: each key a member of the object it is
+// in, each index an item of the array. An array a pointer crosses without an index (a failure the
 // answer could not place in it) leads on through any of its items. A body that is no JSON
 // document, which a decoder may stop in before its end, is not checked, nor one that is not UTF-8,
 // whose keys encoding/json would read otherwise.
-func leadsInto(body, path string) bool {
+func leadsInto(body, pointer string) bool {
 	var doc any
 	if !utf8.ValidString(body) || json.Unmarshal([]byte(body), &doc) != nil {
 		return true
 	}
-	segments, ok := splitPath(path)
-	return ok && reaches(doc, segments)
+	if pointer == "" {
+		return true
+	}
+	rest, ok := strings.CutPrefix(pointer, "/")
+	if !ok {
+		return false
+	}
+	var segments []string
+	for segment := range strings.SplitSeq(rest, "/") {
+		segments = append(segments, strings.NewReplacer("~1", "/", "~0", "~").Replace(segment))
+	}
+	return reaches(doc, segments)
 }
 
 func reaches(value any, segments []string) bool {
 	if len(segments) == 0 {
 		return true
 	}
-	head := segments[0]
 	switch v := value.(type) {
 	case map[string]any:
-		key, ok := keyOf(head)
-		if !ok {
-			return false
-		}
-		item, found := v[key]
+		item, found := v[segments[0]]
 		return found && reaches(item, segments[1:])
 	case []any:
-		if digits, isItem := strings.CutPrefix(head, "["); isItem {
-			i, err := strconv.Atoi(strings.TrimSuffix(digits, "]"))
-			return err == nil && i >= 0 && i < len(v) && reaches(v[i], segments[1:])
+		if i, err := strconv.Atoi(segments[0]); err == nil {
+			return i >= 0 && i < len(v) && reaches(v[i], segments[1:])
 		}
 		for _, item := range v {
 			if reaches(item, segments) {
@@ -143,59 +159,6 @@ func reaches(value any, segments []string) bool {
 	return false
 }
 
-// keyOf is the object key a segment names, unquoted when it is quoted; ok is false for an index.
-func keyOf(segment string) (key string, ok bool) {
-	switch {
-	case strings.HasPrefix(segment, "["):
-		return "", false
-	case strings.HasPrefix(segment, `"`):
-		unquoted, err := strconv.Unquote(segment)
-		return unquoted, err == nil
-	}
-	return segment, true
-}
-
-// splitPath is path's segments (ADR 0206): a key, a quoted one kept quoted, and an index kept in
-// its brackets (`[1]`); ok is false for an empty key or a path that does not parse.
-func splitPath(path string) (segments []string, ok bool) {
-	for rest := path; rest != ""; {
-		var segment string
-		switch {
-		case strings.HasPrefix(rest, "["):
-			end := strings.IndexByte(rest, ']')
-			if end < 0 {
-				return nil, false
-			}
-			segment, rest = rest[:end+1], rest[end+1:]
-		case strings.HasPrefix(rest, `"`):
-			quoted, err := strconv.QuotedPrefix(rest)
-			if err != nil {
-				return nil, false
-			}
-			segment, rest = quoted, rest[len(quoted):]
-		default:
-			end := strings.IndexAny(rest, ".[")
-			if end < 0 {
-				end = len(rest)
-			}
-			segment, rest = rest[:end], rest[end:]
-		}
-		if segment == "" {
-			return nil, false
-		}
-		segments = append(segments, segment)
-		if after, dotted := strings.CutPrefix(rest, "."); dotted {
-			if after == "" || after[0] == '[' {
-				return nil, false
-			}
-			rest = after
-		} else if rest != "" && rest[0] != '[' {
-			return nil, false
-		}
-	}
-	return segments, len(segments) > 0
-}
-
 // A body nested deeper than the item search may decode it again for is still refused, and its
 // field error names the keys alone: the work a refused request costs is bounded.
 func TestAFailureNestedPastTheSearchNamesItsKeys(t *testing.T) {
@@ -204,14 +167,14 @@ func TestAFailureNestedPastTheSearchNamesItsKeys(t *testing.T) {
 	path := "bogus"
 	for range depth {
 		condition = `{"kind":"group","combinator":"and","entries":[` + condition + `]}`
-		path = "entries." + path
+		path = "entries/" + path
 	}
 	body := `{"name":"x","condition":` + condition + `}`
 
 	status, fields := answerTo(segmentCreate, body)
 
 	assert.Equal(t, http.StatusBadRequest, status)
-	assert.Equal(t, map[string][]string{"condition." + path: {problem.UnknownProperty}}, fields)
+	assert.Equal(t, map[string][]string{"/condition/" + path: {problem.UnknownProperty}}, fields)
 }
 
 // A failure nested within the search names the item of every array on the way.
@@ -221,14 +184,14 @@ func TestAFailureNestedWithinTheSearchNamesEveryItem(t *testing.T) {
 	path := "bogus"
 	for range depth {
 		condition = `{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"v","operator":"has"},` + condition + `]}`
-		path = "entries[1]." + path
+		path = "entries/1/" + path
 	}
 	body := `{"name":"x","condition":` + condition + `}`
 
 	status, fields := answerTo(segmentCreate, body)
 
 	assert.Equal(t, http.StatusBadRequest, status)
-	assert.Equal(t, map[string][]string{"condition." + path: {problem.UnknownProperty}}, fields)
+	assert.Equal(t, map[string][]string{"/condition/" + path: {problem.UnknownProperty}}, fields)
 }
 
 // A body that decodes but holds a value outside the contract (an operator its test does not take,
@@ -250,7 +213,7 @@ func TestAValueOutsideTheContractNamesItsPath(t *testing.T) {
 
 	assert.Equal(t, http.StatusBadRequest, status)
 	assert.Equal(t, map[string][]string{
-		"condition.entries[1].entries[0].test.operator": {"invalid value: contains"},
-		"condition.entries[1].entries[1].attribute":     {"invalid value: password"},
+		"/condition/entries/1/entries/0/test/operator": {"invalid value: contains"},
+		"/condition/entries/1/entries/1/attribute":     {"invalid value: password"},
 	}, fields)
 }

@@ -91,6 +91,18 @@ func (f ListFilter) terms() []automation.OrderOption {
 // List returns one page of the Workspace's Automations that f lets through, in its order: the kept
 // ones, or with Archived the archived ones.
 func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f ListFilter) (pagination.Page[*ent.Automation], error) {
+	return pagination.List(ctx, p, listQuery(s, f).Order(f.terms()...))
+}
+
+// Page returns one page of the Workspace's Automations that f lets through, newest first with the id
+// as the tiebreaker (ADR 0222); f's sort is not read. A cursor no page handed out is
+// pagination.ErrBadCursor.
+func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams, f ListFilter) (pagination.NewestPage[*ent.Automation], error) {
+	return pagination.ReadNewest(ctx, listQuery(s, f), p, func(r *ent.Automation) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
+}
+
+// listQuery is the Automations f lets through, with their versions.
+func listQuery(s *ent.Scoped, f ListFilter) *ent.AutomationQuery {
 	q := s.Automation().Query()
 	if f.Archived {
 		q = s.Automation().QueryArchived()
@@ -104,7 +116,7 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f
 	if len(f.States) > 0 {
 		q = q.Where(automation.Or(lo.Map(f.States, func(s State, _ int) predicate.Automation { return s.where() })...))
 	}
-	return pagination.List(ctx, p, withVersions(q).Order(f.terms()...))
+	return withVersions(q)
 }
 
 // emailStep is the SQL/JSON path of an email step in a version's Steps: any object of the document,

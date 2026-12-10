@@ -61,7 +61,7 @@ var (
 	ErrNotArchivable = validation.Conflict("broadcasts: a scheduled or sending broadcast cannot be archived", i18n.ErrorsBroadcastNotArchivable)
 	// ErrArchived: the Broadcast is archived, so it is read-only to its owner until it is
 	// unarchived (ADR 0100).
-	ErrArchived = validation.Conflict("broadcasts: broadcast is archived", i18n.ErrorsBroadcastArchived)
+	ErrArchived = validation.Conflict("broadcasts: broadcast is archived", i18n.ErrorsBroadcastArchived).Coded(validation.CodeArchived)
 	// ErrNotSending: only a sending Broadcast is cancelled (ADR 0150); a draft, a scheduled one and
 	// a finished one (sent, failed, cancelled) are not.
 	ErrNotSending = validation.Conflict("broadcasts: broadcast is not sending", i18n.ErrorsBroadcastNotSending)
@@ -606,6 +606,18 @@ type ListFilter struct {
 
 // List returns one page of the Workspace's Broadcasts that f lets through, in its order.
 func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f ListFilter) (pagination.Page[*ent.Broadcast], error) {
+	return pagination.List(ctx, p, listQuery(s, f).Order(f.Order.terms()...))
+}
+
+// Page returns one page of the Workspace's Broadcasts that f lets through, newest first with the id
+// as the tiebreaker (ADR 0222); f's order is not read. A cursor no page handed out is
+// pagination.ErrBadCursor.
+func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams, f ListFilter) (pagination.NewestPage[*ent.Broadcast], error) {
+	return pagination.ReadNewest(ctx, listQuery(s, f), p, func(r *ent.Broadcast) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
+}
+
+// listQuery is the Broadcasts f lets through.
+func listQuery(s *ent.Scoped, f ListFilter) *ent.BroadcastQuery {
 	q := s.Broadcast().Query()
 	if f.Archived {
 		q = s.Broadcast().QueryArchived()
@@ -619,7 +631,7 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f
 	if len(f.Channels) > 0 {
 		q = q.Where(broadcast.ChannelIn(f.Channels...))
 	}
-	return pagination.List(ctx, p, q.Order(f.Order.terms()...))
+	return q
 }
 
 // Order is the order of the Broadcast list.
@@ -661,6 +673,20 @@ func (m *Module) UpdateOn(ctx context.Context, s *ent.Scoped, on OnChannel, f Up
 	cur, err := m.GetOn(ctx, s, on)
 	if err != nil {
 		return nil, err
+	}
+	return m.update(ctx, s, cur, f)
+}
+
+// UpdateAs is UpdateOn for a contract whose body names the Channel, on.Channel (ADR 0222): a Broadcast
+// of another Channel than the one named is ErrChannelFixed on `channel`, as content of another Channel
+// is, and not ErrNotFound.
+func (m *Module) UpdateAs(ctx context.Context, s *ent.Scoped, on OnChannel, f UpdateInput) (*ent.Broadcast, error) {
+	cur, err := s.Broadcast().QueryWithArchived().Where(broadcast.ID(on.ID)).Only(ctx)
+	if err != nil {
+		return nil, db.NotFoundAs(err, ErrNotFound)
+	}
+	if cur.Channel != on.Channel {
+		return nil, ErrChannelFixed.On(fieldname.Channel)
 	}
 	return m.update(ctx, s, cur, f)
 }

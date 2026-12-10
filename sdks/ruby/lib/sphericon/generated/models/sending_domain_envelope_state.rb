@@ -3,7 +3,7 @@
 module Sphericon
   module Generated
     module Models
-      # Where an email Integration's envelope domain (MAIL FROM, Return-Path) is set for a Sendingdomain, and so where SPF is checked for its mail (ADR 0184).
+      # Where the envelope is set
       SendingDomainEnvelopeState = {
         Provider_default: "provider_default",
         Custom: "custom",

@@ -6,22 +6,13 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # Request body for scheduling a broadcast
+      # Request body for scheduling a broadcast. The broadcast's Revision is the request's `If-Match`: the one of what the person scheduling was shown, so a broadcast changed since is refused with 412 and is not scheduled.
       class ScheduleBroadcastInput
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
 
         # Stores model information.
         attr_accessor :backing_store
-
-        # The broadcast's `revision` the schedule was made on (ADR 0119): the one of what the person scheduling was shown, so a broadcast changed since is a 409 revision_changed and is not scheduled
-        def revision
-          @backing_store.get("revision")
-        end
-
-        def revision=(value)
-          @backing_store.set("revision", value)
-        end
 
         # When the broadcast should be sent
         def scheduled_at
@@ -51,7 +42,6 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "revision" => ->(n) { @backing_store.set("revision", n.get_number_value) },
             "scheduledAt" => ->(n) { @backing_store.set("scheduledAt", n.get_date_time_value) }
           }
         end
@@ -62,7 +52,6 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          writer.write_number_value("revision", @backing_store.get("revision"))
           writer.write_date_time_value("scheduledAt", @backing_store.get("scheduledAt"))
         end
       end

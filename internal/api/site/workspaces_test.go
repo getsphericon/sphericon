@@ -80,7 +80,7 @@ func TestSiteWorkspacesUpdateRejectsBlankName(t *testing.T) {
 	_, err := c.SiteWorkspacesUpdate(t.Context(),
 		&siteapi.SiteUpdateWorkspaceInput{Name: "   "},
 		siteapi.SiteWorkspacesUpdateParams{WorkspaceId: fixtures.AcmeID})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
 // The owner sees a suspension (ADR 0007): the workspace resource carries when it was
@@ -225,14 +225,13 @@ func TestSiteWorkspacesCreateRefusesAnUnverifiedUser(t *testing.T) {
 
 	_, err := c.SiteWorkspacesCreate(t.Context(), &siteapi.SiteCreateWorkspaceInput{Name: "Sneaky"})
 	refused := testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	code, _ := refused.Code.Get()
-	assert.Equal(t, siteapi.ProblemCodeEmailVerificationRequired, code)
+	assert.Equal(t, siteapi.ProblemCodeEmailVerificationRequired, refused.Code)
 }
 
 func TestSiteWorkspacesCreateRejectsBlankName(t *testing.T) {
 	env := testhelper.Setup(t)
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteWorkspacesCreate(t.Context(), &siteapi.SiteCreateWorkspaceInput{Name: " "})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
 func TestSiteWorkspacesUpdateIsForOwnerAndAdminOnly(t *testing.T) {

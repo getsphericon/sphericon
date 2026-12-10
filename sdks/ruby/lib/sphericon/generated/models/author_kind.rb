@@ -3,7 +3,7 @@
 module Sphericon
   module Generated
     module Models
-      # What wrote a change to an authored object (ADR 0132)
+      # What wrote it
       AuthorKind = {
         User: "user",
         Api_token: "api_token",

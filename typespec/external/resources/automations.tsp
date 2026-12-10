@@ -10,6 +10,7 @@ namespace Sphericon;
  * automations are always inactive, with the definition as their draft. */
 @resource("automations")
 @segment("automations")
+@example(automationExample)
 model AutomationResource {
   /** Unique identifier */
   @key
@@ -30,7 +31,7 @@ model AutomationResource {
   /** When the automation was archived; null while it is kept */
   archivedAt: Timestamp | null;
 
-  /** The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it */
+  /** The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it in `If-Match`; it is the answer's `ETag` */
   revision: Revision;
 
   /** Creation timestamp */
@@ -46,38 +47,46 @@ model AutomationsListFilter {
   @query archived?: boolean;
 }
 
+/** A page of the Workspace's Automations. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
+@example(#{ items: #[automationExample], nextCursor: null })
+model AutomationList is CursorPage<AutomationResource>;
+
 /**
  * An automation is archived, never deleted (ADR 0100): it has no delete. An archived automation is
  * read-only until it is unarchived: an edit, publish, revert or deactivate of it is a 409.
  */
 @tag("Automations")
 interface Automations
-  extends ExternalCrudArchivable<
+  extends ExternalCrudArchivableConditional<
       AutomationResource,
       CreateAutomationInput,
       UpdateAutomationInput,
       ApiTokenScope.automationsRead,
       ApiTokenScope.automationsWrite,
-      AutomationsListFilter
+      AutomationsListFilter,
+      AutomationList
     > {
-  /** Publish an automation: the draft becomes live and the automation active, enrolling contacts; with no draft, the live version is resumed. 409 with neither, and 409 when any send step of the version going live sends through an integration that cannot send (disabled, archived, of another channel, or no default for the step's channel): a draft may name such an integration, only publishing it is refused. 409 for an archived automation too, and 409 postal_address_required when the version has an email send step and the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156). Needs the automations:publish scope. */
+  /** Publish an automation, conditional on `If-Match` (`428` without it, `412` when the automation has moved): the draft becomes live and the automation active, enrolling contacts; with no draft, the live version is resumed. 409 with neither, and 409 when any send step of the version going live sends through an integration that cannot send (disabled, archived, of another channel, or no default for the step's channel): a draft may name such an integration, only publishing it is refused. 409 for an archived automation too, and 409 postal_address_required when the version has an email send step and the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156). Needs the automations:publish scope. */
   @action("publish")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.automationsPublish])
   @effect(Effect.send)
   publish(
+    ...IdempotencyKeyHeader,
     ...ResourceParameters<AutomationResource>,
-    @body body: RevisionInput,
-  ): AutomationResource | Problem;
+    ...IfMatch,
+  ): ETagged<AutomationResource> | Problem;
 
-  /** Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live, or when the automation is archived. Needs the automations:write scope. */
+  /** Drop the draft, conditional on `If-Match`: the live version is again the latest. 409 when there is no draft or nothing is live, or when the automation is archived. Needs the automations:write scope. */
   @action("revert")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.automationsWrite])
   @effect(Effect.change)
-  revert(...ResourceParameters<AutomationResource>, @body body: RevisionInput):
-    | AutomationResource
-    | Problem;
+  revert(
+    ...IdempotencyKeyHeader,
+    ...ResourceParameters<AutomationResource>,
+    ...IfMatch,
+  ): ETagged<AutomationResource> | Problem;
 
   /** Read what publishing the automation would approve (ADR 0132): every author of a change to its draft since it was last published, every host its messages reach and the host of every HTTP step URL the draft adds, and the revision that was read on. It warns and never blocks: Publish does not need it read. Not send-class: over MCP no mcp:send. Needs the automations:read scope. */
   @action("review")
@@ -85,7 +94,7 @@ interface Automations
   @autoRoute
   @requiresScopes(#[ApiTokenScope.automationsRead])
   review(...ResourceParameters<AutomationResource>):
-    | AutomationDraftReview
+    | RateLimited<AutomationDraftReview>
     | Problem;
 
   /** Read the report: the engagement of the automation's emails over its whole history, the orders
@@ -101,16 +110,17 @@ interface Automations
 
     /** The period the results are read over (defaults to 30d) */
     @query period?: AutomationReportPeriod = AutomationReportPeriod.`30d`,
-  ): AutomationReport | Problem;
+  ): RateLimited<AutomationReport> | Problem;
 
   /** Deactivate an automation (stops new enrollments; in-flight ones finish). 409 when it is archived. Needs the automations:write scope. */
   @action("deactivate")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.automationsWrite])
   @effect(Effect.change)
-  deactivate(...ResourceParameters<AutomationResource>):
-    | AutomationResource
-    | Problem;
+  deactivate(
+    ...IdempotencyKeyHeader,
+    ...ResourceParameters<AutomationResource>,
+  ): ETagged<AutomationResource> | Problem;
 
   /** Render an HTTP step's body for a Contact and validate it, calling nothing */
   @collectionAction(AutomationResource, "dry-run-http-step")
@@ -120,7 +130,7 @@ interface Automations
   dryRunHttpStep(
     ...ResourceCollectionParameters<AutomationResource>,
     @body body: DryRunHttpStepInput,
-  ): DryRunHttpStepResult | Problem;
+  ): RateLimited<DryRunHttpStepResult> | Problem;
 }
 
 @@doc(
@@ -137,3 +147,16 @@ interface Automations
   Automations.update,
   "Update an automation: its name, and its definition written to the draft. 409 when the automation is archived. Needs the automations:write scope."
 );
+
+/** An Automation as the API shows it */
+const automationExample: AutomationResource = #{
+  id: "aut_01HZX9A1B2C3D4E5F6G7H8J9K0",
+  name: "Welcome",
+  status: AutomationStatus.active,
+  live: automationVersionExample,
+  draft: null,
+  archivedAt: null,
+  revision: 2,
+  createdAt: "2026-03-14T09:00:00Z",
+  updatedAt: "2026-03-14T09:30:00Z",
+};

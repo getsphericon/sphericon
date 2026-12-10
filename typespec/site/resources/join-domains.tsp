@@ -48,7 +48,7 @@ namespace SiteJoinDomains {
 
   /** Add a Join domain (owner and admin only). It starts pending, with the TXT record to publish at
    * `_sphericon-join.<domain>`. Another Workspace's claim never blocks it. An invalid
-   * hostname is 422, a domain the Workspace already has is 409. */
+   * hostname is 400, a domain the Workspace already has is 409. */
   @post
   @requiresPermissions(#[Permission.joinDomainsManage])
   op add(@path workspaceId: EntityId, @body body: SiteAddJoinDomainInput):
@@ -60,7 +60,7 @@ namespace SiteJoinDomains {
 
   /** Check the TXT record now (owner and admin only) and verify the domain when it is published. A
    * domain another Workspace has verified is re-checked at that Workspace first: 409 while
-   * its record is still published, otherwise the domain moves here. 422 when the record is
+   * its record is still published, otherwise the domain moves here. 400 when the record is
    * not found, 409 when a concurrent check changed the domain first. */
   @post
   @route("/{id}/verify")

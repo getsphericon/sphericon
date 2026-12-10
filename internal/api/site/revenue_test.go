@@ -58,17 +58,17 @@ func (s shop) completed(id, total, currency string) {
 
 func (s shop) send(in externalapi.EventInput) {
 	s.t.Helper()
-	err := s.api.EventsCreate(s.t.Context(), &externalapi.RecordEventsInput{Events: []externalapi.EventInput{in}})
+	err := testhelper.RecordEvents(s.t.Context(), s.api, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{in}})
 	require.NoError(s.t, err)
 }
 
-func revenue(t *testing.T, c *siteapi.Client, rng siteapi.OptSiteAnalyticsRevenueRange) *siteapi.SiteAnalyticsRevenue {
+func revenue(t *testing.T, c *siteapi.Client, rng siteapi.OptSiteAnalyticsRange) *siteapi.SiteAnalyticsRevenue {
 	t.Helper()
 	return revenueOf(t, c, fixtures.AcmeID, rng)
 }
 
 // revenueOf is the revenue overview of the Workspace with the public id ws.
-func revenueOf(t *testing.T, c *siteapi.Client, ws siteapi.EntityId, rng siteapi.OptSiteAnalyticsRevenueRange) *siteapi.SiteAnalyticsRevenue {
+func revenueOf(t *testing.T, c *siteapi.Client, ws siteapi.EntityId, rng siteapi.OptSiteAnalyticsRange) *siteapi.SiteAnalyticsRevenue {
 	t.Helper()
 	got, err := c.SiteAnalyticsRevenue(t.Context(), siteapi.SiteAnalyticsRevenueParams{WorkspaceId: ws, Range: rng})
 	require.NoError(t, err)
@@ -97,7 +97,7 @@ func TestACompletedOrderIsRevenueInTheMinorUnitOfTheReportingCurrency(t *testing
 	newShop(t, env).completed("A-1", "19.99", "USD")
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
-	got := revenue(t, env.SiteActor(t, fixtures.MemberMaryEmail), siteapi.OptSiteAnalyticsRevenueRange{})
+	got := revenue(t, env.SiteActor(t, fixtures.MemberMaryEmail), siteapi.OptSiteAnalyticsRange{})
 	assert.Equal(t, siteapi.CurrencyCode("USD"), got.ReportingCurrency.Value)
 	assert.EqualValues(t, 1999, got.Current.Total)
 	assert.EqualValues(t, 1, got.Current.Orders)
@@ -117,7 +117,7 @@ func TestYenAreWholeUnitsAndTheRangeCanBeSevenDays(t *testing.T) {
 	newShop(t, env).completed("A-1", "1500", "JPY")
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
-	got := revenue(t, env.SiteActor(t, fixtures.MemberMaryEmail), siteapi.NewOptSiteAnalyticsRevenueRange(siteapi.SiteAnalyticsRevenueRange7d))
+	got := revenue(t, env.SiteActor(t, fixtures.MemberMaryEmail), siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
 	assert.EqualValues(t, 1500, got.Current.Total)
 	dates := revenueDates(got.Series)
 	today := acmeToday(t, env, clock.Now())
@@ -127,14 +127,14 @@ func TestYenAreWholeUnitsAndTheRangeCanBeSevenDays(t *testing.T) {
 func TestRevenueIsUnsetUntilTheFirstOrderThenCountsInItsCurrency(t *testing.T) {
 	env := testhelper.Setup(t)
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
-	before := revenue(t, member, siteapi.OptSiteAnalyticsRevenueRange{})
+	before := revenue(t, member, siteapi.OptSiteAnalyticsRange{})
 	s := newShop(t, env)
 
 	s.completed("A-1", "10.00", "EUR")
 	s.completed("A-2", "500", "JPY")
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
-	after := revenue(t, member, siteapi.OptSiteAnalyticsRevenueRange{})
+	after := revenue(t, member, siteapi.OptSiteAnalyticsRange{})
 	assert.True(t, before.ReportingCurrency.Null)
 	assert.Equal(t, []siteapi.SiteOrdersInCurrency{}, before.Current.OtherCurrencyOrders, "a list, empty, not null")
 	assert.Equal(t, []siteapi.SiteOrdersInCurrency{}, before.Previous.OtherCurrencyOrders, "a list, empty, not null")
@@ -167,7 +167,7 @@ func TestAnOrderOfAnUnknownContactCountsAndCreatesNoContact(t *testing.T) {
 	newShop(t, env).send(in)
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
-	got := revenue(t, env.SiteActor(t, fixtures.MemberMaryEmail), siteapi.OptSiteAnalyticsRevenueRange{})
+	got := revenue(t, env.SiteActor(t, fixtures.MemberMaryEmail), siteapi.OptSiteAnalyticsRange{})
 	assert.EqualValues(t, 725, got.Current.Total)
 	created := env.QueuedMatching(t, systemevent.ContactCreated, map[string]any{"email": ""})
 	assert.Empty(t, created, "no Contact is created")
@@ -185,11 +185,11 @@ func TestErasingTheContactUnlinksItsOrdersAndTheAmountsStay(t *testing.T) {
 	linked := env.DB.Scoped(fixtures.AcmeID).Order().Query().Where(order.OrderID("A-1")).OnlyX(t.Context())
 	require.NotNil(t, linked.ContactID)
 
-	err := s.api.ContactsEraseBy(t.Context(), externalapi.ContactsEraseByParams{Email: externalapi.NewOptEmailAddress(fixtures.ContactAliceEmail)})
+	_, err := s.api.ContactErasuresCreate(t.Context(), &externalapi.ContactErasureInput{Email: externalapi.NewOptEmailAddress(fixtures.ContactAliceEmail)}, externalapi.ContactErasuresCreateParams{})
 	require.NoError(t, err)
 
 	kept := env.DB.Scoped(fixtures.AcmeID).Order().Query().Where(order.OrderID("A-1")).OnlyX(t.Context())
-	got := revenue(t, env.SiteActor(t, fixtures.MemberMaryEmail), siteapi.OptSiteAnalyticsRevenueRange{})
+	got := revenue(t, env.SiteActor(t, fixtures.MemberMaryEmail), siteapi.OptSiteAnalyticsRange{})
 	gone := env.DB.Scoped(fixtures.AcmeID).Contact().Query().Where(contact.Email(fixtures.ContactAliceEmail)).ExistX(t.Context())
 	assert.False(t, gone)
 	assert.Nil(t, kept.ContactID)
@@ -201,7 +201,7 @@ func TestErasingTheContactUnlinksItsOrdersAndTheAmountsStay(t *testing.T) {
 	refund.OccurredAt = externalapi.NewOptNilTimestamp(externalapi.Timestamp(noonDaysAgo(2)))
 	s.backfill(refund)
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-	got = revenue(t, env.SiteActor(t, fixtures.MemberMaryEmail), siteapi.OptSiteAnalyticsRevenueRange{})
+	got = revenue(t, env.SiteActor(t, fixtures.MemberMaryEmail), siteapi.OptSiteAnalyticsRange{})
 	assert.Zero(t, got.Current.Total)
 	assert.Contains(t, got.Series, siteapi.SiteRevenuePoint{Date: reportDay(2), Amount: -1200})
 	assert.Contains(t, got.Series, siteapi.SiteRevenuePoint{Date: reportDay(1), Amount: -800})
@@ -214,7 +214,7 @@ func backfillCompleted(t *testing.T, env *testhelper.TestEnv, old externalapi.Ti
 	in := orderInput("alice", "Order Completed", map[string]string{"order_id": `"H-1"`, "total": `30.00`, "currency": `"USD"`})
 	in.OccurredAt = externalapi.NewOptNilTimestamp(old)
 
-	_, err := newShop(t, env).api.EventsBatchSubmit(t.Context(), &externalapi.RecordEventsBatchInput{Backfill: externalapi.NewOptBool(true), Events: []externalapi.EventInput{in}})
+	_, err := newShop(t, env).api.EventsCreate(t.Context(), &externalapi.RecordEventsInput{Backfill: externalapi.NewOptBool(true), Events: []externalapi.EventInput{in}}, externalapi.EventsCreateParams{})
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 }
@@ -226,8 +226,8 @@ func TestABackfilledHistoryBuildsOrdersOnTheDaysTheyHappened(t *testing.T) {
 	backfillCompleted(t, env, old)
 
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
-	thirty := revenue(t, member, siteapi.OptSiteAnalyticsRevenueRange{})
-	ninety := revenue(t, member, siteapi.NewOptSiteAnalyticsRevenueRange(siteapi.SiteAnalyticsRevenueRange90d))
+	thirty := revenue(t, member, siteapi.OptSiteAnalyticsRange{})
+	ninety := revenue(t, member, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange90d))
 	assert.EqualValues(t, 0, thirty.Current.Total)
 	assert.EqualValues(t, 3000, thirty.Previous.Total, "40 days back is in the 30 days before the range")
 	assert.EqualValues(t, 1, thirty.Previous.Orders)
@@ -246,10 +246,10 @@ func TestAResentBackfillLoadChangesNothing(t *testing.T) {
 	load := func(clientEventID, orderID string) {
 		in := orderInput("alice", "Order Completed", map[string]string{"order_id": `"` + orderID + `"`, "total": `30.00`, "currency": `"USD"`})
 		in.OccurredAt = occurred
-		in.ClientEventId = externalapi.NewOptNilString(clientEventID)
-		batch, err := api.EventsBatchSubmit(t.Context(), &externalapi.RecordEventsBatchInput{Backfill: externalapi.NewOptBool(true), Events: []externalapi.EventInput{in}})
+		in.ClientEventId = externalapi.NewOptNilClientEventId(externalapi.ClientEventId(clientEventID))
+		batch, err := api.EventsCreate(t.Context(), &externalapi.RecordEventsInput{Backfill: externalapi.NewOptBool(true), Events: []externalapi.EventInput{in}}, externalapi.EventsCreateParams{})
 		require.NoError(t, err)
-		require.Equal(t, externalapi.EventBatchStatusAccepted, batch.Results[0].Status, batch.Results[0].Error.Or(""))
+		require.Equal(t, externalapi.EventResultStatusAccepted, batch.Response.Results[0].Status, batch.Response.Results[0].Error.Value.Detail.Or(""))
 		env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 	}
 
@@ -257,7 +257,7 @@ func TestAResentBackfillLoadChangesNothing(t *testing.T) {
 	load("ce-1", "H-1") // the same load resent: the clientEventId dedups it
 	load("ce-2", "H-1") // a new Event for the same order: the order_id rule makes it a no-op
 
-	got := revenue(t, env.SiteActor(t, fixtures.MemberMaryEmail), siteapi.NewOptSiteAnalyticsRevenueRange(siteapi.SiteAnalyticsRevenueRange90d))
+	got := revenue(t, env.SiteActor(t, fixtures.MemberMaryEmail), siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange90d))
 	assert.EqualValues(t, 3000, got.Current.Total)
 	assert.EqualValues(t, 1, got.Current.Orders)
 }
@@ -268,16 +268,16 @@ func TestALiveOrderEventOlderThanTheLiveWindowIsRefusedNamingBackfill(t *testing
 	in := orderInput("alice", "Order Completed", map[string]string{"order_id": `"S-1"`, "total": `30.00`, "currency": `"USD"`})
 	in.OccurredAt = externalapi.NewOptNilTimestamp(externalapi.Timestamp(time.Now().AddDate(0, 0, -40)))
 
-	res, err := newShop(t, env).api.EventsBatchSubmit(t.Context(), &externalapi.RecordEventsBatchInput{Events: []externalapi.EventInput{in}})
+	res, err := newShop(t, env).api.EventsCreate(t.Context(), &externalapi.RecordEventsInput{Events: []externalapi.EventInput{in}}, externalapi.EventsCreateParams{})
 	require.NoError(t, err)
 	batch := res
-	indexes := lo.Map(batch.Results, func(r externalapi.EventBatchItemResult, _ int) int32 { return r.Index })
+	indexes := lo.Map(batch.Response.Results, func(r externalapi.EventResult, _ int) int32 { return r.Index })
 	require.Equal(t, []int32{0}, indexes)
-	assert.Equal(t, externalapi.EventBatchStatusFailed, batch.Results[0].Status)
-	assert.Contains(t, batch.Results[0].Error.Or(""), "backfill")
+	assert.Equal(t, externalapi.EventResultStatusFailed, batch.Response.Results[0].Status)
+	assert.Contains(t, batch.Response.Results[0].Error.Value.Detail.Or(""), "backfill")
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
-	got := revenue(t, env.SiteActor(t, fixtures.MemberMaryEmail), siteapi.NewOptSiteAnalyticsRevenueRange(siteapi.SiteAnalyticsRevenueRange90d))
+	got := revenue(t, env.SiteActor(t, fixtures.MemberMaryEmail), siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange90d))
 	assert.EqualValues(t, 0, got.Current.Total)
 }
 
@@ -301,10 +301,10 @@ func TestErasureKeepsTheRevenueOfOrdersStillWaitingForTheirWorker(t *testing.T) 
 	refund := orderInput(buyer, "Order Refunded", orderProps("pending-erasure", "5.00",
 		"refund_id", `"shopper-personal-refund"`, "note", `"personal note"`))
 	refund.Email = purchase.Email
-	refund.ClientEventId = externalapi.NewOptNilString("shopper-personal-event")
+	refund.ClientEventId = externalapi.NewOptNilClientEventId("shopper-personal-event")
 	s.send(refund)
 
-	err := s.api.ContactsEraseBy(t.Context(), externalapi.ContactsEraseByParams{Email: externalapi.NewOptEmailAddress(buyer)})
+	_, err := s.api.ContactErasuresCreate(t.Context(), &externalapi.ContactErasureInput{Email: externalapi.NewOptEmailAddress(buyer)}, externalapi.ContactErasuresCreateParams{})
 	require.NoError(t, err)
 	// A waiting financial job survives erasure. Its identifiers are opaque and its fields
 	// cannot expose the original subject, destination, arbitrary properties or client IDs.
@@ -323,7 +323,7 @@ func TestErasureKeepsTheRevenueOfOrdersStillWaitingForTheirWorker(t *testing.T) 
 	}
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
-	got := revenueOf(t, env.SiteActor(t, fixtures.RevenueOwnerRitaEmail), fixtures.SoukID, siteapi.OptSiteAnalyticsRevenueRange{})
+	got := revenueOf(t, env.SiteActor(t, fixtures.RevenueOwnerRitaEmail), fixtures.SoukID, siteapi.OptSiteAnalyticsRange{})
 	assert.EqualValues(t, 1500, got.Current.Total)
 	assert.EqualValues(t, 1, got.Current.Orders)
 	assert.Zero(t, got.Current.Credited)

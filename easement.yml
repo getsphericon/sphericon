@@ -56,6 +56,7 @@ forbid_symbol:
       - internal/domain/contacts/contactimports/*.go
       - internal/domain/identity/apitokens/*.go
       - internal/domain/identity/consentrecords/*.go
+      - internal/domain/identity/idempotencykeys/*.go
       - internal/domain/identity/invitations/*.go
       - internal/domain/identity/joindomains/*.go
       - internal/domain/identity/noticedelivery/*.go

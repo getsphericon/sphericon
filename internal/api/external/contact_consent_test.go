@@ -23,7 +23,7 @@ func consentOf(t *testing.T, c *externalapi.Client, contactID int64) *externalap
 	t.Helper()
 	read, err := c.ContactConsentsGet(t.Context(), externalapi.ContactConsentsGetParams{ContactId: externalapi.EntityId(contactID)})
 	require.NoError(t, err)
-	return read
+	return &read.Response
 }
 
 // statesOf is each Channel's state in a consent read, keyed by the Channel.
@@ -142,7 +142,7 @@ func TestTheConsentReadNamesNoMessageForAnAutomationOptOutRecordedByHand(t *test
 	_, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
 		Destination:   fixtures.VantageReachableEmail,
 		SendingSource: testhelper.SendingSourceIn(sendingsource.Automation(fixtures.AutomationVantageWelcomeID)),
-	})
+	}, externalapi.UnsubscribesCreateParams{})
 	require.NoError(t, err)
 
 	email := channelOf(t, consentOf(t, c, fixtures.VantageReachableID), externalapi.ChannelStateChannelEmail)
@@ -204,7 +204,7 @@ func TestTheReadsTheConsentReadReplacesAreGone(t *testing.T) {
 	env := testhelper.Setup(t)
 	token := env.ScopedBearer(t, apitokens.ScopeContactsRead)
 	status := func(read string) int {
-		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, fmt.Sprintf("/api/contacts/%d/%s", fixtures.ContactAliceID, read), nil)
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, fmt.Sprintf("/api/v1/contacts/%d/%s", fixtures.ContactAliceID, read), nil)
 		req.Header.Set("Authorization", "Bearer "+token)
 		return env.Serve(req).Code
 	}

@@ -3,7 +3,7 @@
 module Sphericon
   module Generated
     module Models
-      # What a Deferral waits for: the send is not consumed and goes through every check again when it is retried
+      # The cause, one of the closed list
       DeferralCause = {
         Provider_limit: "provider_limit",
         Send_cap: "send_cap",

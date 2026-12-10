@@ -24,7 +24,7 @@ func TestExternalRulesReadAnEnrollAction(t *testing.T) {
 
 	rule, err := reader.RulesGet(ctx, externalapi.RulesGetParams{ID: entityIDString(fixtures.RuleEnrollGreetingID)})
 	require.NoError(t, err)
-	live, published := rule.Live.Get()
+	live, published := rule.Response.Live.Get()
 	require.True(t, published)
 	actionTypes := lo.Map(live.Actions, func(a externalapi.RuleAction, _ int) externalapi.RuleActionType { return a.Type })
 	require.Equal(t, []externalapi.RuleActionType{externalapi.RuleActionTypeEnrollAutomation}, actionTypes)
@@ -38,11 +38,11 @@ func TestExternalRulesReadNeedsTheAutomationsReadScope(t *testing.T) {
 
 	rule, err := reader.RulesGet(ctx, externalapi.RulesGetParams{ID: entityIDString(fixtures.RuleVipOnlyID)})
 	require.NoError(t, err)
-	assert.Equal(t, fixtures.RuleVipOnlyName, rule.Name)
-	assert.Equal(t, externalapi.RuleStatusActive, rule.Status)
-	live, published := rule.Live.Get()
+	assert.Equal(t, fixtures.RuleVipOnlyName, rule.Response.Name)
+	assert.Equal(t, externalapi.RuleStatusActive, rule.Response.Status)
+	live, published := rule.Response.Live.Get()
 	require.True(t, published)
-	assert.True(t, rule.Draft.Null, "no unpublished changes")
+	assert.True(t, rule.Response.Draft.Null, "no unpublished changes")
 	assert.EqualValues(t, 1, live.Number)
 	assert.Equal(t, []string{"rule_vip"}, live.TriggerEvents)
 	condition := testhelper.JSONOf(t, &live.Condition)
@@ -53,7 +53,8 @@ func TestExternalRulesReadNeedsTheAutomationsReadScope(t *testing.T) {
 
 	listed, err := reader.RuleFiringsList(ctx, externalapi.RuleFiringsListParams{RuleId: entityIDString(fixtures.RuleTagClickedID)})
 	require.NoError(t, err)
-	assert.EqualValues(t, 2, listed.TotalItems)
+	assert.NotEmpty(t, lo.Drop(listed.Response.Items, 1), "two firings")
+	assert.Empty(t, lo.Drop(listed.Response.Items, 2), "no more than two")
 
 	_, err = reader.RulesGet(ctx, externalapi.RulesGetParams{ID: entityIDString(fixtures.RuleGlobexID)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
@@ -76,24 +77,24 @@ func TestExternalRulesCreatePublishAndDeactivate(t *testing.T) {
 		Name:          "Tag who clicks",
 		TriggerEvents: []string{systemevent.EmailClicked},
 		Actions:       []externalapi.RuleActionInput{{Type: externalapi.RuleActionTypeApplyTag, Tag: externalapi.NewOptString("clicker")}},
-	})
+	}, externalapi.RulesCreateParams{})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.RuleStatusInactive, res.Status)
+	assert.Equal(t, externalapi.RuleStatusInactive, res.Response.Status)
 
-	_, err = author.RulesPublish(ctx, &externalapi.RevisionInput{Revision: externalapi.Revision(env.RuleRevision(ctx, t, int64(res.ID)))}, externalapi.RulesPublishParams{ID: res.ID})
+	_, err = author.RulesPublish(ctx, externalapi.RulesPublishParams{ID: res.Response.ID, IfMatch: testhelper.ETag(env.RuleRevision(ctx, t, int64(res.Response.ID)))})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
-	active, err := publisher.RulesPublish(ctx, &externalapi.RevisionInput{Revision: externalapi.Revision(env.RuleRevision(ctx, t, int64(res.ID)))}, externalapi.RulesPublishParams{ID: res.ID})
+	active, err := publisher.RulesPublish(ctx, externalapi.RulesPublishParams{ID: res.Response.ID, IfMatch: testhelper.ETag(env.RuleRevision(ctx, t, int64(res.Response.ID)))})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.RuleStatusActive, active.Status)
+	assert.Equal(t, externalapi.RuleStatusActive, active.Response.Status)
 
 	_, err = author.RulesCreate(ctx, &externalapi.CreateRuleInput{
 		Name:          "Typo",
 		TriggerEvents: []string{systemevent.EmailClicked},
 		Condition: externalapi.NewOptRuleConditionInput(testhelper.ConditionInput[externalapi.RuleConditionInput](t,
 			`{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"no_such_field","test":{"kind":"text","operator":"eq","value":"x"}}]}`)),
-	})
-	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	}, externalapi.RulesCreateParams{})
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
 	_, err = author.RulesCreate(ctx, &externalapi.CreateRuleInput{
 		Name:          "Clicked twice this week",
@@ -101,13 +102,13 @@ func TestExternalRulesCreatePublishAndDeactivate(t *testing.T) {
 		Actions:       []externalapi.RuleActionInput{{Type: externalapi.RuleActionTypeApplyTag, Tag: externalapi.NewOptString("keen")}},
 		Condition: externalapi.NewOptRuleConditionInput(testhelper.ConditionInput[externalapi.RuleConditionInput](t,
 			`{"kind":"group","combinator":"and","entries":[{"kind":"event","action":"email.clicked","operator":"atLeast","times":2,"withinDays":7}]}`)),
-	})
+	}, externalapi.RulesCreateParams{})
 	require.NoError(t, err)
 
-	_, err = publisher.RulesDeactivate(ctx, externalapi.RulesDeactivateParams{ID: res.ID})
+	_, err = publisher.RulesDeactivate(ctx, externalapi.RulesDeactivateParams{ID: res.Response.ID})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
-	inactive, err := author.RulesDeactivate(ctx, externalapi.RulesDeactivateParams{ID: res.ID})
+	inactive, err := author.RulesDeactivate(ctx, externalapi.RulesDeactivateParams{ID: res.Response.ID})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.RuleStatusInactive, inactive.Status)
+	assert.Equal(t, externalapi.RuleStatusInactive, inactive.Response.Status)
 }

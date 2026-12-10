@@ -8,10 +8,10 @@ import (
 )
 
 // AttentionGet reads the same live report as the console.
-func (h *Handlers) AttentionGet(ctx context.Context) (*externalapi.AttentionList, error) {
+func (h *Handlers) AttentionGet(ctx context.Context) (*externalapi.AttentionListHeaders, error) {
 	items, err := h.attention.Items(ctx, auth.TokenScoped(ctx))
 	if err != nil {
 		return nil, err
 	}
-	return &externalapi.AttentionList{Items: mapper.AttentionItemsToResources(items)}, nil
+	return &externalapi.AttentionListHeaders{Response: externalapi.AttentionList{Items: mapper.AttentionItemsToResources(items)}}, nil
 }

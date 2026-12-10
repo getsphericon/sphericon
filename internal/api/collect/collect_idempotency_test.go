@@ -18,7 +18,7 @@ func clientEvent(id, action string) collectapi.CollectEventInput {
 	return collectapi.CollectEventInput{
 		VisitorId:     "v-idem",
 		Action:        action,
-		ClientEventId: collectapi.NewOptNilString(id),
+		ClientEventId: collectapi.NewOptNilClientEventId(collectapi.ClientEventId(id)),
 	}
 }
 

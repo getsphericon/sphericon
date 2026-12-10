@@ -72,7 +72,7 @@ func TestSiteContactsEraseByEmailRejectsAnInvalidAddress(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	err := eraseByEmail(t, c, fixtures.AcmeID, "not an address")
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
 // A plain member is refused and nothing is touched.

@@ -32,6 +32,7 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/kernel/clientip"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
 // Policy names. They are the `policy` label of ratelimit_rejected_total, so they
@@ -95,8 +96,8 @@ func NewPolicy(name string, limit int, window time.Duration) *Policy {
 }
 
 // Allow counts one request against key and reports whether it may proceed. On a
-// rejection it has already answered 429 (X-RateLimit-* and Retry-After headers,
-// problem body), counted and logged it, and the caller must stop.
+// rejection it has already answered 429 (RateLimit, RateLimit-Policy and Retry-After
+// headers, problem body), counted and logged it, and the caller must stop.
 func (p *Policy) Allow(w http.ResponseWriter, r *http.Request, key string) bool {
 	if p.Reject(w, r, key) == nil {
 		return true
@@ -107,14 +108,86 @@ func (p *Policy) Allow(w http.ResponseWriter, r *http.Request, key string) bool 
 
 // Reject counts one request against key like Allow but leaves the response to the
 // caller: it returns a *LimitedError (headers set, rejection counted and logged)
-// when the budget is spent and nil otherwise. X-RateLimit-* headers are set on w
-// either way, so they reach the successful response too.
+// when the budget is spent and nil otherwise. The policy's RateLimit and
+// RateLimit-Policy items are set on w either way, so they reach the successful
+// response too.
 func (p *Policy) Reject(w http.ResponseWriter, r *http.Request, key string) error {
-	if p == nil || !p.rl.OnLimit(w, r, key) {
+	if p == nil {
+		return nil
+	}
+	limited := p.rl.OnLimit(w, r, key)
+	p.report(w.Header(), time.Now())
+	if !limited {
 		return nil
 	}
 	Rejected(r.Context(), p.name)
 	return &LimitedError{Policy: p.name}
+}
+
+// report moves the count httprate wrote in its X-RateLimit-* headers into the policy's items
+// of the IETF RateLimit and RateLimit-Policy headers (ADR 0222): the quota left and the seconds
+// until the window resets. httprate cannot write that format itself, so its headers are read and
+// removed here, and no X-RateLimit-* header leaves the server.
+//
+// Temporary (review rule 3, a workaround of a library): httprate can rename its headers but not
+// write the draft's structured fields. It goes when go-chi/httprate writes them (to propose upstream,
+// next to its ResponseHeaders option); until then the one place is here.
+func (p *Policy) report(h http.Header, now time.Time) {
+	available, err := strconv.Atoi(h.Get(httprateRemaining))
+	if err != nil {
+		available = 0
+	}
+	reset, err := strconv.ParseInt(h.Get(httprateReset), 10, 64)
+	if err != nil {
+		reset = now.Add(p.window).Unix()
+	}
+	for _, name := range []string{httprateLimit, httprateRemaining, httprateReset, httprateIncrement} {
+		h.Del(name)
+	}
+	setItems(h, p.name, p.limit, p.window, max(available, 0), time.Duration(max(reset-now.Unix(), 0))*time.Second)
+}
+
+// The headers httprate writes, which report turns into RateLimit and RateLimit-Policy, in Go's
+// canonical form.
+const (
+	httprateLimit     = "X-Ratelimit-Limit"
+	httprateRemaining = "X-Ratelimit-Remaining"
+	httprateReset     = "X-Ratelimit-Reset"
+	httprateIncrement = "X-Ratelimit-Increment"
+)
+
+// setItems sets policy's items of the RateLimit-Policy header (its quota of limit per window, the
+// window left out when it is 0) and of the RateLimit header (available left, resetting in reset),
+// as draft-ietf-httpapi-ratelimit-headers writes them: `"api";q=600;w=60` and `"api";a=599;w=42`.
+// A request several policies count (the Workspace's burst and steady windows) gets one item per
+// policy in each header; an item of the same policy already there is replaced.
+func setItems(h http.Header, policy string, limit int, window time.Duration, available int, reset time.Duration) {
+	name := strconv.Quote(policy)
+	quota := name + ";q=" + strconv.Itoa(limit)
+	if window > 0 {
+		quota += ";w=" + strconv.Itoa(seconds(window))
+	}
+	setItem(h, "RateLimit-Policy", name, quota)
+	setItem(h, "RateLimit", name, name+";a="+strconv.Itoa(available)+";w="+strconv.Itoa(seconds(reset)))
+}
+
+// setItem puts item, the list member of the policy quoted as name, into the list header field,
+// in place of a member of the same policy.
+func setItem(h http.Header, field, name, item string) {
+	var items []string
+	if current := h.Get(field); current != "" {
+		for member := range strings.SplitSeq(current, ", ") {
+			if !strings.HasPrefix(member, name+";") {
+				items = append(items, member)
+			}
+		}
+	}
+	h.Set(field, strings.Join(append(items, item), ", "))
+}
+
+// seconds is d in whole seconds, rounded up.
+func seconds(d time.Duration) int {
+	return int(math.Ceil(d.Seconds()))
 }
 
 // Blocked reports, without counting, whether key has already spent its budget. It
@@ -128,7 +201,7 @@ func (p *Policy) Blocked(w http.ResponseWriter, r *http.Request, key string) err
 	if err == nil && ok && rate < float64(p.limit) {
 		return nil
 	}
-	return refuse(r.Context(), w.Header(), p.name, p.limit, p.window, time.Now())
+	return refuse(r.Context(), w.Header(), p.name, p.limit, p.window, p.window)
 }
 
 // recordingPolicy is a limiter for a recording guard: the caller keeps serving the response and
@@ -141,8 +214,7 @@ type recordingPolicy struct {
 }
 
 // newRecordingPolicy builds a recording guard of limit requests per window, nil when limit is not
-// positive. Its limiter writes no X-RateLimit-* header (httprate skips a header whose name is
-// empty) and answers nothing on a counter error, which counts as exceeded.
+// positive. Its limiter writes no header (httprate skips a header whose name is empty) and answers nothing on a counter error, which counts as exceeded.
 func newRecordingPolicy(name string, limit int, window time.Duration) *recordingPolicy {
 	if limit <= 0 {
 		return nil
@@ -176,13 +248,14 @@ func Rejected(ctx context.Context, policy string) {
 	slog.WarnContext(ctx, "rate limit exceeded", "policy", policy, "ip", clientip.FromContext(ctx))
 }
 
-// WriteProblem renders the RFC 7807 429 body. Headers already on w (Retry-After,
-// X-RateLimit-*, CORS) are kept; the Retry-After seconds are repeated in the body
+// WriteProblem renders the RFC 9457 429 body, with the catalog's `rate_limited` as its code. Headers already on w (Retry-After,
+// RateLimit, RateLimit-Policy, CORS) are kept; the Retry-After seconds are repeated in the body
 // as retryAfter, so a client that only sees the body can show the wait.
 func WriteProblem(ctx context.Context, w http.ResponseWriter) {
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(http.StatusTooManyRequests)
 	body := map[string]any{
+		"code":   validation.CodeRateLimited,
 		"status": http.StatusTooManyRequests,
 		"title":  http.StatusText(http.StatusTooManyRequests),
 		"detail": "rate limit exceeded, retry later",
@@ -248,7 +321,7 @@ func FromContext(ctx context.Context) *Exchange {
 // steady windows stacked. It charges at most once per HTTP request however many
 // times the request is authenticated (/mcp authenticates its call again when it
 // dispatches in-process to /api), so /api and /mcp draw one budget at one request
-// each. Its X-RateLimit-* headers land on the shared writer and so on the
+// each. Its RateLimit headers land on the shared writer and so on the
 // successful response.
 func (e *Exchange) ChargeWorkspace(workspaceID int64) error {
 	if !e.chargeOnce() {
@@ -314,8 +387,8 @@ type Refusal struct {
 
 // WaitError is a request a budget of a module turned away (the Test sends from the System sender,
 // ADR 0041): the module decides it and returns it as its refusal, and the server's error handler
-// answers it as any rate limit, 429 with Retry-After and X-RateLimit-*, counted under Policy
-// (Exchange.Delay). At is when it was refused, on the module's clock: the budget resets At+Wait.
+// answers it as any rate limit, 429 with Retry-After, RateLimit and RateLimit-Policy, counted
+// under Policy (Exchange.Delay). At is when it was refused, on the module's clock.
 type WaitError struct {
 	Refusal
 
@@ -331,26 +404,24 @@ func (e *WaitError) Error() string {
 
 // Delay refuses a request that must wait out a delay rather than a window budget
 // (the per-account login delay, ADR 0025): the caller may retry `wait` from now.
-// limit is the budget reported in X-RateLimit-Limit; Remaining is always 0. Like
+// limit is the quota reported in RateLimit-Policy; the quota available is always 0. Like
 // the other rejections it sets the 429 headers on the shared writer, counts and logs
 // the rejection under policy, and returns the *LimitedError the error handler
 // renders.
-func (e *Exchange) Delay(ctx context.Context, policy string, limit int, wait time.Duration, now time.Time) error {
+func (e *Exchange) Delay(ctx context.Context, policy string, limit int, wait time.Duration) error {
 	h := http.Header{}
 	if e != nil {
 		h = e.w.Header()
 	}
-	return refuse(ctx, h, policy, limit, wait, now)
+	return refuse(ctx, h, policy, limit, 0, wait)
 }
 
 // refuse answers a request refused under policy: the 429 headers on h (the client may retry wait
-// from now, of a budget of limit), the rejection counted and logged, and the *LimitedError the
-// error handler renders.
-func refuse(ctx context.Context, h http.Header, policy string, limit int, wait time.Duration, now time.Time) error {
-	h.Set("Retry-After", strconv.Itoa(int(math.Ceil(wait.Seconds()))))
-	h.Set("X-Ratelimit-Limit", strconv.Itoa(limit))
-	h.Set("X-Ratelimit-Remaining", "0")
-	h.Set("X-Ratelimit-Reset", strconv.FormatInt(now.Add(wait).Unix(), 10))
+// from now, of a quota of limit per window, 0 when the policy has no fixed window), the rejection
+// counted and logged, and the *LimitedError the error handler renders.
+func refuse(ctx context.Context, h http.Header, policy string, limit int, window, wait time.Duration) error {
+	h.Set("Retry-After", strconv.Itoa(seconds(wait)))
+	setItems(h, policy, limit, window, 0, wait)
 	Rejected(ctx, policy)
 	return &LimitedError{Policy: policy}
 }

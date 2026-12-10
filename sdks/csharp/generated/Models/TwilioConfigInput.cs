@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// A Workspace&apos;s own Twilio account on the `sms` channel. Saving it reads the sender with the credentials (a wrong or revoked key is a 422) and points the sender&apos;s inbound messages, and a Messaging Service&apos;s delivery reports, at the integration&apos;s hook. The Auth Token that signs Twilio&apos;s callbacks is the `twilio` Preset&apos;s `auth_token` param, kept and rotated apart from these credentials
+    /// A Workspace&apos;s own Twilio account on the `sms` channel. Saving it reads the sender with the credentials (a wrong or revoked key is a 400) and points the sender&apos;s inbound messages, and a Messaging Service&apos;s delivery reports, at the integration&apos;s hook. The Auth Token that signs Twilio&apos;s callbacks is the `twilio` Preset&apos;s `auth_token` param, kept and rotated apart from these credentials
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class TwilioConfigInput : IBackedModel, IParsable
@@ -33,16 +33,16 @@ namespace Sphericon.Generated.Models
         /// <summary>An API key&apos;s SID (`SK…`) to send with; omit or null to send with the Account SID and its Auth Token</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? ApiKeySid
+        public global::Sphericon.Generated.Models.TwilioConfigInput.TwilioConfigInput_apiKeySid? ApiKeySid
         {
-            get { return BackingStore?.Get<string?>("apiKeySid"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.TwilioConfigInput.TwilioConfigInput_apiKeySid?>("apiKeySid"); }
             set { BackingStore?.Set("apiKeySid", value); }
         }
 #nullable restore
 #else
-        public string ApiKeySid
+        public global::Sphericon.Generated.Models.TwilioConfigInput.TwilioConfigInput_apiKeySid ApiKeySid
         {
-            get { return BackingStore?.Get<string>("apiKeySid"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.TwilioConfigInput.TwilioConfigInput_apiKeySid>("apiKeySid"); }
             set { BackingStore?.Set("apiKeySid", value); }
         }
 #endif
@@ -112,7 +112,7 @@ namespace Sphericon.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "accountSid", n => { AccountSid = n.GetStringValue(); } },
-                { "apiKeySid", n => { ApiKeySid = n.GetStringValue(); } },
+                { "apiKeySid", n => { ApiKeySid = n.GetObjectValue<global::Sphericon.Generated.Models.TwilioConfigInput.TwilioConfigInput_apiKeySid>(global::Sphericon.Generated.Models.TwilioConfigInput.TwilioConfigInput_apiKeySid.CreateFromDiscriminatorValue); } },
                 { "from", n => { From = n.GetStringValue(); } },
                 { "kind", n => { Kind = n.GetEnumValue<global::Sphericon.Generated.Models.TwilioConfigInput_kind>(); } },
                 { "secret", n => { Secret = n.GetStringValue(); } },
@@ -126,10 +126,103 @@ namespace Sphericon.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteStringValue("accountSid", AccountSid);
-            writer.WriteStringValue("apiKeySid", ApiKeySid);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.TwilioConfigInput.TwilioConfigInput_apiKeySid>("apiKeySid", ApiKeySid);
             writer.WriteStringValue("from", From);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.TwilioConfigInput_kind>("kind", Kind);
             writer.WriteStringValue("secret", Secret);
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.TwilioConfigInput_apiKeySidMember1"/>, <see cref="string"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class TwilioConfigInput_apiKeySid : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="string"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public string? String
+            {
+                get { return BackingStore?.Get<string?>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#nullable restore
+#else
+            public string String
+            {
+                get { return BackingStore?.Get<string>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#endif
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.TwilioConfigInput_apiKeySidMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.TwilioConfigInput_apiKeySidMember1? TwilioConfigInputApiKeySidMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.TwilioConfigInput_apiKeySidMember1?>("TwilioConfigInput_apiKeySidMember1"); }
+                set { BackingStore?.Set("TwilioConfigInput_apiKeySidMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.TwilioConfigInput_apiKeySidMember1 TwilioConfigInputApiKeySidMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.TwilioConfigInput_apiKeySidMember1>("TwilioConfigInput_apiKeySidMember1"); }
+                set { BackingStore?.Set("TwilioConfigInput_apiKeySidMember1", value); }
+            }
+#endif
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.TwilioConfigInput.TwilioConfigInput_apiKeySid"/> and sets the default values.
+            /// </summary>
+            public TwilioConfigInput_apiKeySid()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.TwilioConfigInput.TwilioConfigInput_apiKeySid"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.TwilioConfigInput.TwilioConfigInput_apiKeySid CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.TwilioConfigInput.TwilioConfigInput_apiKeySid();
+                if(parseNode.GetStringValue() is string stringValue)
+                {
+                    result.String = stringValue;
+                }
+                else {
+                    result.TwilioConfigInputApiKeySidMember1 = new global::Sphericon.Generated.Models.TwilioConfigInput_apiKeySidMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(TwilioConfigInputApiKeySidMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(TwilioConfigInputApiKeySidMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(String != null)
+                {
+                    writer.WriteStringValue(null, String);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.TwilioConfigInput_apiKeySidMember1>(null, TwilioConfigInputApiKeySidMember1);
+                }
+            }
         }
     }
 }

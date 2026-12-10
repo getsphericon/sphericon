@@ -13,7 +13,7 @@ import (
 )
 
 // A Broadcast's From is a verified Sending domain of the Workspace (ADR 0010): setting another
-// one is a 422 on create and on update, empty stays valid, and an update that writes the From back
+// one is a 400 on create and on update, empty stays valid, and an update that writes the From back
 // unchanged is not re-validated, so a draft whose domain lost verification stays editable.
 func TestSiteBroadcastsFromEmailMustBeAVerifiedSendingDomain(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -37,10 +37,10 @@ func TestSiteBroadcastsFromEmailMustBeAVerifiedSendingDomain(t *testing.T) {
 		"news@" + fixtures.SendingDomainArchivedDomain,
 		"news@nowhere.example",
 	} {
-		testhelper.SiteRefusal(t, create(from), http.StatusUnprocessableEntity, from)
+		testhelper.SiteRefusal(t, create(from), http.StatusBadRequest, from)
 	}
 	refused := create("news@" + fixtures.SendingDomainUnverifiedDomain)
-	problem := testhelper.SiteRefusal(t, refused, http.StatusUnprocessableEntity)
+	problem := testhelper.SiteRefusal(t, refused, http.StatusBadRequest)
 	assert.Contains(t, problem.Detail.Or(""), fixtures.SendingDomainUnverifiedDomain, "the refusal names the domain")
 
 	_, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{Name: "no from", Content: testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{}), SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID)}, createParams)
@@ -52,11 +52,11 @@ func TestSiteBroadcastsFromEmailMustBeAVerifiedSendingDomain(t *testing.T) {
 		})
 	}
 	_, err = c.SiteEmailBroadcastsUpdate(ctx, fromEdit("news@"+fixtures.SendingDomainUnverifiedDomain), updateParams)
-	unverified := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Contains(t, unverified.Errors.Or(nil), "content.fromEmail", "the refusal is placed on the From")
+	unverified := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, testhelper.FieldDetails(unverified.Errors), "/content/fromEmail", "the refusal is placed on the From")
 	_, err = c.SiteEmailBroadcastsUpdate(ctx, fromEdit("a b@"+fixtures.SendingDomainVerifiedDomain), updateParams)
-	notAnAddress := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity, "a From is one bare address")
-	assert.Contains(t, notAnAddress.Errors.Or(nil), "content.fromEmail")
+	notAnAddress := testhelper.SiteRefusal(t, err, http.StatusBadRequest, "a From is one bare address")
+	assert.Contains(t, testhelper.FieldDetails(notAnAddress.Errors), "/content/fromEmail")
 	_, err = c.SiteEmailBroadcastsUpdate(ctx, fromEdit("news@"+fixtures.SendingDomainVerifiedDomain), updateParams)
 	require.NoError(t, err)
 

@@ -42,8 +42,8 @@ func TestATemplateListsEveryAuthorAcrossSchedules(t *testing.T) {
 	agent := env.MetadataClientBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite)
 	api := env.ExternalWithToken(t, agent)
 	revision := templateOf(t, env, fixtures.OwnerJohnEmail, fixtures.AcmeID, fixtures.TemplateAuthoredID).Revision
-	edited, err := api.TemplatesUpdate(ctx, &externalapi.UpdateTemplateInput{Revision: externalapi.Revision(revision), Subject: externalapi.NewOptString("An agent's subject")},
-		externalapi.TemplatesUpdateParams{ID: externalapi.EntityId(fixtures.TemplateAuthoredID)})
+	edited, err := api.TemplatesUpdate(ctx, &externalapi.UpdateTemplateInput{Subject: externalapi.NewOptString("An agent's subject")},
+		externalapi.TemplatesUpdateParams{ID: externalapi.EntityId(fixtures.TemplateAuthoredID), IfMatch: testhelper.ETag(int64(revision))})
 	require.NoError(t, err)
 	_, err = env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{
 		Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastDraftID)), ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour)),
@@ -60,7 +60,7 @@ func TestATemplateListsEveryAuthorAcrossSchedules(t *testing.T) {
 	read := templateOf(t, env, fixtures.OwnerJohnEmail, fixtures.AcmeID, fixtures.TemplateAuthoredID)
 	assert.Equal(t, want, shownList(read.Authors))
 	assert.Equal(t, want, shownList(updated.Authors), "the update's answer lists them too")
-	editedKinds := lo.Map(edited.Authors, func(a externalapi.Author, _ int) externalapi.AuthorKind { return a.Kind })
+	editedKinds := lo.Map(edited.Response.Authors, func(a externalapi.Author, _ int) externalapi.AuthorKind { return a.Kind })
 	assert.Equal(t, []externalapi.AuthorKind{externalapi.AuthorKindAgentConnection}, editedKinds, "/api answers with the authors so far")
 
 	page, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteTemplatesList(ctx, siteapi.SiteTemplatesListParams{

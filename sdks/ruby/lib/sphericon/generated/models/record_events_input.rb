@@ -10,10 +10,19 @@ module Sphericon
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
 
+        # Load history: the events are only recorded, so segments see them but no Automationenrolls on them and no webhook endpoint receives them. Use it to bring the events ofan earlier system into a new setup. Defaults to false.
+        def backfill
+          @backing_store.get("backfill")
+        end
+
+        def backfill=(value)
+          @backing_store.set("backfill", value)
+        end
+
         # Stores model information.
         attr_accessor :backing_store
 
-        # Events to record
+        # Events to record, at most 1000
         def events
           @backing_store.get("events")
         end
@@ -41,6 +50,7 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
+            "backfill" => ->(n) { @backing_store.set("backfill", n.get_boolean_value) },
             "events" => ->(n) { @backing_store.set("events", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::EventInput.create_from_discriminator_value(pn) })) }
           }
         end
@@ -51,6 +61,7 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
+          writer.write_boolean_value("backfill", @backing_store.get("backfill"))
           writer.write_collection_of_object_values("events", @backing_store.get("events"))
         end
       end

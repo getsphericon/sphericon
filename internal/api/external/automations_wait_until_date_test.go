@@ -33,13 +33,13 @@ func TestExternalAutomationKeepsAWaitUntilOnADate(t *testing.T) {
 			testhelper.ExternalWaitUntil(t, threeDaysBeforeTrialEnds),
 			testhelper.ExternalSplit(t, nextBirthday),
 		)),
-	})
+	}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
 
-	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{ID: created.ID})
+	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{ID: created.Response.ID})
 
 	require.NoError(t, err)
-	steps := got.Draft.Value.Steps.Steps
+	steps := got.Response.Draft.Value.Steps.Steps
 	types := stepTypes(steps)
 	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.WaitUntilStepAutomationStepSum, externalapi.SplitStepAutomationStepSum}, types)
 	waitUntil := testhelper.JSONOf(t, &steps[0].OneOf.WaitUntilStep)
@@ -51,7 +51,7 @@ func TestExternalAutomationKeepsAWaitUntilOnADate(t *testing.T) {
 	assert.JSONEq(t, `{"form":"date","field":{"kind":"birthday"},"recurrence":"yearly","offsetDays":0,"localTime":"10:00"}`, nestedUntil)
 }
 
-// The date form is refused at save as a date Trigger is (422, naming the Step): a Custom field the
+// The date form is refused at save as a date Trigger is (400, naming the Step): a Custom field the
 // catalogue lacks, one of another type than datetime, and `once` on the birthday, which is always
 // past (decision 5 of #1613).
 func TestExternalAutomationRefusesAWaitUntilOnADateItCannotReach(t *testing.T) {
@@ -84,10 +84,10 @@ func TestExternalAutomationRefusesAWaitUntilOnADateOutsideTheContract(t *testing
 		edit func(until map[string]any)
 		path string
 	}{
-		{"an offset beyond a year", func(until map[string]any) { until["offsetDays"] = 366 }, "steps.steps[0].until.offsetDays"},
-		{"a local time not written HH:MM", func(until map[string]any) { until["localTime"] = "10am" }, "steps.steps[0].until.localTime"},
-		{"a field of no known kind", func(until map[string]any) { until["field"] = map[string]any{"kind": "anniversary"} }, "steps.steps[0].until.field"},
-		{"a field the form does not hold", func(until map[string]any) { until["weekdays"] = []any{"monday"} }, "steps.steps[0].until.weekdays"},
+		{"an offset beyond a year", func(until map[string]any) { until["offsetDays"] = 366 }, "/steps/steps/0/until/offsetDays"},
+		{"a local time not written HH:MM", func(until map[string]any) { until["localTime"] = "10am" }, "/steps/steps/0/until/localTime"},
+		{"a field of no known kind", func(until map[string]any) { until["field"] = map[string]any{"kind": "anniversary"} }, "/steps/steps/0/until/field"},
+		{"a field the form does not hold", func(until map[string]any) { until["weekdays"] = []any{"monday"} }, "/steps/steps/0/until/weekdays"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
@@ -99,7 +99,7 @@ func TestExternalAutomationRefusesAWaitUntilOnADateOutsideTheContract(t *testing
 			_, err := saveWaitUntil(t, edited, threeDaysBeforeTrialEnds)
 
 			refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-			assert.Equal(t, []string{tc.path}, slices.Collect(maps.Keys(refused.Errors.Or(nil))))
+			assert.Equal(t, []string{tc.path}, slices.Collect(maps.Keys(testhelper.FieldDetails(refused.Errors))))
 		})
 	}
 }

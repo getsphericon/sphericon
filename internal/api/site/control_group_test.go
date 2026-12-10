@@ -145,7 +145,7 @@ func TestTheControlGroupRefusesWhatItCannotDo(t *testing.T) {
 	testhelper.SiteRefusal(t, resetOff, http.StatusConflict)
 	testhelper.SiteRefusal(t, shareOff, http.StatusConflict)
 	testhelper.SiteRefusal(t, member, http.StatusForbidden)
-	testhelper.SiteRefusal(t, offAndReset, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, offAndReset, http.StatusBadRequest)
 	after := controlGroup(t, owner)
 	assert.True(t, after.Enabled, "the contradicting change did not turn it off")
 	assert.Equal(t, siteapi.ControlGroupShare(5), after.Share, "the refused share was not taken")

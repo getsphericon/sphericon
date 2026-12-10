@@ -44,7 +44,7 @@ public class CreateTemplateInput implements BackedModel, Parsable {
         return this.backingStore;
     }
     /**
-     * Gets the doc property value. The message&apos;s document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored.
+     * Gets the doc property value. The message&apos;s document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored.
      * @return a {@link java.util.List<EmailBlock>}
      */
     @jakarta.annotation.Nullable
@@ -118,7 +118,7 @@ public class CreateTemplateInput implements BackedModel, Parsable {
         this.backingStore = value;
     }
     /**
-     * Sets the doc property value. The message&apos;s document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored.
+     * Sets the doc property value. The message&apos;s document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored.
      * @param value Value to set for the doc property.
      */
     public void setDoc(@jakarta.annotation.Nullable final java.util.List<EmailBlock> value) {

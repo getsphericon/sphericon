@@ -95,7 +95,7 @@ class EmailStep implements AdditionalDataHolder, BackedModel, Parsable
             'body' => fn(ParseNode $n) => $o->setBody($n->getStringValue()),
             'doc' => fn(ParseNode $n) => $o->setDoc($n->getCollectionOfObjectValues([EmailBlock::class, 'createFromDiscriminatorValue'])),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
-            'integrationId' => fn(ParseNode $n) => $o->setIntegrationId($n->getStringValue()),
+            'integrationId' => fn(ParseNode $n) => $o->setIntegrationId($n->getObjectValue([EntityId::class, 'createFromDiscriminatorValue'])),
             'previewText' => fn(ParseNode $n) => $o->setPreviewText($n->getStringValue()),
             'style' => fn(ParseNode $n) => $o->setStyle($n->getObjectValue([MessageStyle::class, 'createFromDiscriminatorValue'])),
             'subject' => fn(ParseNode $n) => $o->setSubject($n->getStringValue()),
@@ -117,11 +117,11 @@ class EmailStep implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the integrationId property value. The Integration the Step sends through, of the email Channel; null is the Channel's default. Each send step names its own, so one automation may send through several (ADR 0081).
-     * @return string|null
+     * @return EntityId|null
     */
-    public function getIntegrationId(): ?string {
+    public function getIntegrationId(): ?EntityId {
         $val = $this->getBackingStore()->get('integrationId');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof EntityId) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'integrationId'");
@@ -183,7 +183,7 @@ class EmailStep implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeStringValue('body', $this->getBody());
         $writer->writeCollectionOfObjectValues('doc', $this->getDoc());
         $writer->writeStringValue('id', $this->getId());
-        $writer->writeStringValue('integrationId', $this->getIntegrationId());
+        $writer->writeObjectValue('integrationId', $this->getIntegrationId());
         $writer->writeStringValue('previewText', $this->getPreviewText());
         $writer->writeObjectValue('style', $this->getStyle());
         $writer->writeStringValue('subject', $this->getSubject());
@@ -233,9 +233,9 @@ class EmailStep implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the integrationId property value. The Integration the Step sends through, of the email Channel; null is the Channel's default. Each send step names its own, so one automation may send through several (ADR 0081).
-     * @param string|null $value Value to set for the integrationId property.
+     * @param EntityId|null $value Value to set for the integrationId property.
     */
-    public function setIntegrationId(?string $value): void {
+    public function setIntegrationId(?EntityId $value): void {
         $this->getBackingStore()->set('integrationId', $value);
     }
 

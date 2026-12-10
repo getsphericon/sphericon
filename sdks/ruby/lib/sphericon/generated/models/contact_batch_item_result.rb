@@ -32,7 +32,7 @@ module Sphericon
           @backing_store.set("contactId", value)
         end
 
-        # Why the item failed; absent on success
+        # Why a `failed` item was refused, shaped like the problem the item alone would have beenanswered with: its `code`, `status`, `detail` and `errors`, whose pointers are into therequest (`/contacts/1/email`). Null when the item succeeded
         def error
           @backing_store.get("error")
         end
@@ -89,7 +89,7 @@ module Sphericon
         def get_field_deserializers
           {
             "contactId" => ->(n) { @backing_store.set("contactId", n.get_string_value) },
-            "error" => ->(n) { @backing_store.set("error", n.get_string_value) },
+            "error" => ->(n) { @backing_store.set("error", n.get_object_value(->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) })) },
             "index" => ->(n) { @backing_store.set("index", n.get_number_value) },
             "status" => ->(n) { @backing_store.set("status", n.get_enum_value(Sphericon::Generated::Models::ContactBatchStatus)) },
             "warnings" => ->(n) { @backing_store.set("warnings", n.get_collection_of_enum_values(Sphericon::Generated::Models::ContactBatchWarning)) }
@@ -103,7 +103,7 @@ module Sphericon
           raise StandardError, "writer cannot be null" if writer.nil?
 
           writer.write_string_value("contactId", @backing_store.get("contactId"))
-          writer.write_string_value("error", @backing_store.get("error"))
+          writer.write_object_value("error", @backing_store.get("error"))
           writer.write_number_value("index", @backing_store.get("index"))
           writer.write_enum_value("status", @backing_store.get("status"))
           writer.write_collection_of_enum_values("warnings", @backing_store.get("warnings"))

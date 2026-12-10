@@ -7,6 +7,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .provider_limit_source import ProviderLimitSource
+    from .provider_limit_value_limit import ProviderLimitValue_limit
 
 @dataclass
 class ProviderLimitValue(AdditionalDataHolder, BackedModel, Parsable):
@@ -19,7 +20,7 @@ class ProviderLimitValue(AdditionalDataHolder, BackedModel, Parsable):
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
     # The ceiling in messages; null means this window is not limited
-    limit: Optional[int] = None
+    limit: Optional[ProviderLimitValue_limit] = None
     # Where the ceiling comes from; null when there is none
     source: Optional[ProviderLimitSource] = None
     
@@ -40,11 +41,13 @@ class ProviderLimitValue(AdditionalDataHolder, BackedModel, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         from .provider_limit_source import ProviderLimitSource
+        from .provider_limit_value_limit import ProviderLimitValue_limit
 
         from .provider_limit_source import ProviderLimitSource
+        from .provider_limit_value_limit import ProviderLimitValue_limit
 
         fields: dict[str, Callable[[Any], None]] = {
-            "limit": lambda n : setattr(self, 'limit', n.get_int_value()),
+            "limit": lambda n : setattr(self, 'limit', n.get_object_value(ProviderLimitValue_limit)),
             "source": lambda n : setattr(self, 'source', n.get_enum_value(ProviderLimitSource)),
         }
         return fields
@@ -57,7 +60,7 @@ class ProviderLimitValue(AdditionalDataHolder, BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        writer.write_int_value("limit", self.limit)
+        writer.write_object_value("limit", self.limit)
         writer.write_enum_value("source", self.source)
         writer.write_additional_data_value(self.additional_data)
     

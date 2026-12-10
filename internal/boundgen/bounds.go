@@ -60,7 +60,7 @@ var Bounds = []Bound{
 	},
 	{
 		Name: "HoldActionURL", Doc: "is where an Owner or Admin can resolve a Hold.",
-		Spec: service, Schema: "HoldInput", Property: "actionUrl", Owners: []string{"Hold"},
+		Spec: service, Schema: "HoldActionUrl", Owners: []string{"Hold"},
 	},
 	{
 		Name: "MaxPerDay", Doc: "is a rolling 24-hour limit: a Provider limit's daily value or a Send cap.",
@@ -95,10 +95,8 @@ var Bounds = []Bound{
 	{Name: "HTTPCallHeaders", Spec: site, Schema: "HttpStepInput", Property: "headers"},
 	{
 		Name: contactCity, Doc: "is a Contact's city.",
-		Spec: external, Schema: "UpsertContactInput", Property: city, Owners: []string{contactOwner},
+		Spec: external, Schema: contactCity, Owners: []string{contactOwner},
 	},
-	{Name: contactCity, Spec: external, Schema: "CreateContactInput", Property: city},
-	{Name: contactCity, Spec: external, Schema: "UpdateContactInput", Property: city},
 	{Name: contactCity, Spec: site, Schema: "SiteCreateContactInput", Property: city},
 	{Name: contactCity, Spec: site, Schema: "SiteUpdateContactInput", Property: city},
 	{
@@ -263,13 +261,16 @@ var Bounds = []Bound{
 	},
 	{
 		Name: "ClientEventID", Doc: "is a client's own id of an Event, which makes a retry of it a no-op.",
-		Spec: collect, Schema: "CollectEventInput", Property: "clientEventId",
+		Spec: collect, Schema: "ClientEventId",
 		Owners: []string{"internal/domain/contacts/visitors", "internal/domain/contacts/eventrecording"},
 	},
-	{Name: "ClientEventID", Spec: external, Schema: "EventInput", Property: "clientEventId"},
+	{
+		Name: "IdempotencyKey", Doc: "is a client's own key of a request that creates or acts, which makes a retry of it a no-op.",
+		Spec: external, Parameter: "IdempotencyKeyHeader", Owners: []string{"internal/domain/identity/idempotencykeys"},
+	},
 	{
 		Name: "EventBatch", Doc: "are the Events one request of the external API records.",
-		Spec: external, Schema: "RecordEventsBatchInput", Property: "events",
+		Spec: external, Schema: "RecordEventsInput", Property: "events",
 		Owners: []string{"internal/domain/contacts/eventrecording"},
 	},
 	{
@@ -311,22 +312,22 @@ var Bounds = []Bound{
 	},
 	{
 		Name: "IdentifyPhone", Doc: "is the phone an Identify of the tracker names its Contact by.",
-		Spec: collect, Schema: "CollectIdentifyInput", Property: "phone",
+		Spec: collect, Schema: "IdentifyPhone",
 		Owners: []string{"internal/usecase/visitoridentification"},
 	},
 	{
 		Name: "IdentifySubjectID", Doc: "is the subject id an Identify of the tracker names its Contact by.",
-		Spec: collect, Schema: "CollectIdentifyInput", Property: "subjectId",
+		Spec: collect, Schema: "IdentifySubjectId",
 		Owners: []string{"internal/usecase/visitoridentification"},
 	},
 	{
 		Name: "IdentifyTimeZone", Doc: "is the time zone the browser of an Identify reports.",
-		Spec: collect, Schema: "CollectIdentifyContext", Property: "timeZone",
+		Spec: collect, Schema: "BrowserTimeZone",
 		Owners: []string{"internal/usecase/visitoridentification"},
 	},
 	{
 		Name: "IdentifyLocale", Doc: "is the language the browser of an Identify reports.",
-		Spec: collect, Schema: "CollectIdentifyContext", Property: "locale",
+		Spec: collect, Schema: "BrowserLocale",
 		Owners: []string{"internal/usecase/visitoridentification"},
 	},
 	{
@@ -338,6 +339,7 @@ var Bounds = []Bound{
 	{Name: consentDest, Spec: site, Schema: "SiteRecordEngagementTrackingInput", Property: destination},
 	{Name: consentDest, Spec: external, Schema: "CreateSuppressionInput", Property: destination},
 	{Name: consentDest, Spec: external, Schema: "CreateUnsubscribeInput", Property: destination},
+	{Name: consentDest, Spec: external, Schema: "LookupDestinationInput", Property: destination},
 	{
 		Name: "RuleTriggerEvents", Doc: "are the Event actions that fire a Rule.",
 		Spec: site, Schema: "SiteCreateRuleInput", Property: "triggerEvents", Owners: []string{"Rule"},
@@ -452,6 +454,28 @@ var TransportOnly = []TransportBound{
 	},
 	{Spec: external, Parameter: "ExportPageQuery.limit", Doc: "is the size of a page an export reads."},
 	{Spec: external, Operation: "AuditEntries_list", Parameter: limit, Doc: "is the size of a page of the Audit log a read returns."},
+	{Spec: external, Operation: "Contacts_list", Parameter: limit, Doc: "is the size of a page of the Contacts a read returns."},
+	{Spec: external, Operation: "Confirmations_list", Parameter: limit, Doc: "is the size of a page of the Confirmations a read returns."},
+	{Spec: external, Operation: "EngagementTracking_list", Parameter: limit, Doc: "is the size of a page of the Engagement tracking consents a read returns."},
+	{Spec: external, Operation: "Suppressions_list", Parameter: limit, Doc: "is the size of a page of the Suppressions a read returns."},
+	{Spec: external, Operation: "Unsubscribes_list", Parameter: limit, Doc: "is the size of a page of the Unsubscribes a read returns."},
+	{Spec: external, Operation: "Auth_tokensList", Parameter: limit, Doc: "is the size of a page of the API tokens a read returns."},
+	{Spec: external, Operation: "Automations_list", Parameter: limit, Doc: "is the size of a page of the Automations a read returns."},
+	{Spec: external, Operation: "Broadcasts_list", Parameter: limit, Doc: "is the size of a page of the Broadcasts a read returns."},
+	{Spec: external, Operation: "CapturedMessages_list", Parameter: limit, Doc: "is the size of a page of the Captured messages a read returns."},
+	{Spec: external, Operation: "CustomFields_list", Parameter: limit, Doc: "is the size of a page of the Custom fields a read returns."},
+	{Spec: external, Operation: "Enrollments_list", Parameter: limit, Doc: "is the size of a page of the Enrollments of an Automation a read returns."},
+	{Spec: external, Operation: "EventActions_list", Parameter: limit, Doc: "is the size of a page of the event actions a read returns."},
+	{Spec: external, Operation: "Integrations_list", Parameter: limit, Doc: "is the size of a page of the Integrations a read returns."},
+	{Spec: external, Operation: "RuleFirings_list", Parameter: limit, Doc: "is the size of a page of the Firings of a Rule a read returns."},
+	{Spec: external, Operation: "Rules_list", Parameter: limit, Doc: "is the size of a page of the Rules a read returns."},
+	{Spec: external, Operation: "Segments_list", Parameter: limit, Doc: "is the size of a page of the Segments a read returns."},
+	{Spec: external, Operation: "SendingDomains_list", Parameter: limit, Doc: "is the size of a page of the Sending domains a read returns."},
+	{Spec: external, Operation: "SkippedEntries_list", Parameter: limit, Doc: "is the size of a page of the skipped entries of an Automation a read returns."},
+	{Spec: external, Operation: "Tags_list", Parameter: limit, Doc: "is the size of a page of the Tags a read returns."},
+	{Spec: external, Operation: "Tags_listForContact", Parameter: limit, Doc: "is the size of a page of the Tags of a Contact a read returns."},
+	{Spec: external, Operation: "Templates_list", Parameter: limit, Doc: "is the size of a page of the Templates a read returns."},
+	{Spec: external, Operation: "Webhooks_list", Parameter: limit, Doc: "is the size of a page of the Webhook endpoints a read returns."},
 	{Spec: external, Operation: "SendingDomainRates_list", Parameter: "windowDays", Doc: "is how many days of a Sending domain's rates a read returns."},
 	{Spec: site, Operation: "SiteAudit_list", Parameter: limit, Doc: "is the size of a page of the Audit log a read returns."},
 	{Spec: site, Operation: "SiteSegmentContacts_list", Parameter: limit, Doc: "is the size of a page of a Segment's Contacts a read returns."},
@@ -469,11 +493,7 @@ var TransportOnly = []TransportBound{
 	{Spec: staff, Operation: "StaffJobs_list", Parameter: limit, Doc: "is the size of the job queue page a read returns."},
 	{Spec: staffee, Operation: "StaffWorkspaceAudit_list", Parameter: limit, Doc: "is the size of a page of the Audit log a read returns."},
 	{
-		Spec: collect, Schema: "CollectIdentifyInput", Property: "identityToken",
-		Doc: "is an Identity token, which the module verifies and never stores: its length caps only what the transport reads.",
-	},
-	{
-		Spec: collect, Schema: "CollectTelegramStartLinkInput", Property: "identityToken",
+		Spec: collect, Schema: "IdentityToken",
 		Doc: "is an Identity token, which the module verifies and never stores: its length caps only what the transport reads.",
 	},
 	{

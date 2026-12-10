@@ -58,7 +58,7 @@ func TestSiteAutomationStepsNameTheirIntegration(t *testing.T) {
 	require.Equal(t, []siteapi.EntityId{0}, afterVia, "a step written without one goes back to the default")
 }
 
-// A step's Integration that does not exist in the Workspace is a 422 and stores nothing.
+// A step's Integration that does not exist in the Workspace is a 400 and stores nothing.
 func TestSiteAutomationsRefuseAStepsUnknownIntegration(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -72,8 +72,8 @@ func TestSiteAutomationsRefuseAStepsUnknownIntegration(t *testing.T) {
 	_, update := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{Steps: steps},
 		siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, ID: idStr(fixtures.AutomationWelcomeSeriesID)})
 
-	testhelper.SiteRefusal(t, create, http.StatusUnprocessableEntity)
-	testhelper.SiteRefusal(t, update, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, create, http.StatusBadRequest)
+	testhelper.SiteRefusal(t, update, http.StatusBadRequest)
 	assert.False(t, env.DB.Automation.Query().Where(automation.Name("x")).ExistX(ctx), "a refused create stores nothing")
 	assert.Equal(t, draftBefore, env.DB.AutomationVersion.GetX(ctx, fixtures.AutomationWelcomeSeriesDraftVersionID).Steps, "a refused update changes nothing")
 }

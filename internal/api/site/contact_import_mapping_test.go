@@ -83,22 +83,22 @@ func TestAContactImportMappingRefusalNamesTheFieldRefused(t *testing.T) {
 	require.NoError(t, err, "the mapping before each edit saves")
 
 	for path, edit := range map[string]func(in *siteapi.ContactImportMappingInput){
-		"columns[1].dateFormat": func(in *siteapi.ContactImportMappingInput) {
+		"/columns/1/dateFormat": func(in *siteapi.ContactImportMappingInput) {
 			in.Columns[1].OneOf.ContactImportAttributeColumnInput.DateFormat = siteapi.NilContactImportDateFormat{Null: true}
 		},
-		"columns[2].values[1].value": func(in *siteapi.ContactImportMappingInput) {
+		"/columns/2/values/1/value": func(in *siteapi.ContactImportMappingInput) {
 			in.Columns[2] = refusalColumn(siteapi.ContactImportRefusalChannelEmail, siteapi.ContactImportRefusalUnsubscribeEverything, "unsubscribed", "  ")
 		},
-		"columns[2].values[0].refusal": func(in *siteapi.ContactImportMappingInput) {
+		"/columns/2/values/0/refusal": func(in *siteapi.ContactImportMappingInput) {
 			in.Columns[2] = refusalColumn(siteapi.ContactImportRefusalChannelSMS, siteapi.ContactImportRefusalUnsubscribeBroadcasts, "unsubscribed")
 		},
-		"columns[3].evidence.wording": func(in *siteapi.ContactImportMappingInput) {
+		"/columns/3/evidence/wording": func(in *siteapi.ContactImportMappingInput) {
 			in.Columns[3].OneOf.ContactImportConsentColumnInput.Evidence.Wording = "  "
 		},
-		"columns[4].label": func(in *siteapi.ContactImportMappingInput) {
+		"/columns/4/label": func(in *siteapi.ContactImportMappingInput) {
 			in.Columns[4].OneOf.ContactImportNewCustomFieldColumnInput.Label = " "
 		},
-		"columns[4]": func(in *siteapi.ContactImportMappingInput) {
+		"/columns/4": func(in *siteapi.ContactImportMappingInput) {
 			in.Columns[4] = in.Columns[0]
 		},
 	} {
@@ -108,8 +108,8 @@ func TestAContactImportMappingRefusalNamesTheFieldRefused(t *testing.T) {
 
 			_, err := saveMapping(t, owner, imp, in)
 
-			refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-			assert.Contains(t, refused.Errors.Or(nil), path)
+			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			assert.Contains(t, testhelper.FieldDetails(refused.Errors), path)
 		})
 	}
 }

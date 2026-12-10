@@ -32,7 +32,7 @@ func TestExternalWebhookRegenerateSecretReplacesItAndNeverReturnsIt(t *testing.T
 
 	hook, err := env.ExternalScoped(t, apitokens.ScopeWebhooksRegenerate).WebhooksRegenerateSecret(ctx, externalapi.WebhooksRegenerateSecretParams{ID: id})
 	require.NoError(t, err)
-	assert.Equal(t, "https://codebasics.dev/webhooks/sphericon", hook.URL)
+	assert.Equal(t, "https://codebasics.dev/webhooks/sphericon", hook.Response.URL)
 
 	after, err := env.DB.WebhookEndpoint.Query().Where(webhookendpoint.ID(fixtures.WebhookCodebasicsID)).WithHealth().Only(ctx)
 	require.NoError(t, err)
@@ -66,23 +66,23 @@ func TestExternalWebhookTestSendReportsTheReceiversAnswer(t *testing.T) {
 	res, err := c.WebhooksTest(ctx, input, params)
 	require.NoError(t, err)
 	ok := res
-	assert.True(t, ok.Delivered)
-	assert.Equal(t, int32(http.StatusAccepted), ok.Status.Value)
+	assert.True(t, ok.Response.Delivered)
+	assert.Equal(t, int32(http.StatusAccepted), ok.Response.Status.Value)
 
 	status = http.StatusServiceUnavailable
 	res, err = c.WebhooksTest(ctx, input, params)
 	require.NoError(t, err)
 	failed := res
-	assert.False(t, failed.Delivered)
-	assert.Equal(t, externalapi.WebhookErrorKindHTTPStatus, failed.Kind.Value)
-	assert.Equal(t, int32(http.StatusServiceUnavailable), failed.Status.Value)
+	assert.False(t, failed.Response.Delivered)
+	assert.Equal(t, externalapi.WebhookErrorKindHTTPStatus, failed.Response.Kind.Value)
+	assert.Equal(t, int32(http.StatusServiceUnavailable), failed.Response.Status.Value)
 
 	after, err := env.DB.WebhookEndpoint.Query().Where(webhookendpoint.ID(fixtures.WebhookCodebasicsFailingID)).WithHealth().Only(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, before.Edges.Health.ConsecutiveFailures, after.Edges.Health.ConsecutiveFailures, "a test never touches the failure state")
 
 	_, err = c.WebhooksTest(ctx, &externalapi.TestWebhookInput{EventType: " "}, params)
-	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }
 
 func TestExternalWebhookActionsAreAuditedAsTheAPIToken(t *testing.T) {

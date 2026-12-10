@@ -41,11 +41,11 @@ func TestSiteBroadcastCreatedWithoutAnAudienceIsScheduledOnceChosen(t *testing.T
 	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
 	require.NoError(t, err)
 
-	refused := testhelper.SiteRefusal(t, refusedErr, http.StatusUnprocessableEntity)
+	refused := testhelper.SiteRefusal(t, refusedErr, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Or(""), "choose the segment the broadcast goes to")
-	assert.Contains(t, refused.Errors.Or(nil), "segmentId", "the refusal is placed on segmentId")
-	reviewRefused := testhelper.SiteRefusal(t, reviewErr, http.StatusUnprocessableEntity)
-	assert.Contains(t, reviewRefused.Errors.Or(nil), "segmentId")
+	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/segmentId", "the refusal is placed on segmentId")
+	reviewRefused := testhelper.SiteRefusal(t, reviewErr, http.StatusBadRequest)
+	assert.Contains(t, testhelper.FieldDetails(reviewRefused.Errors), "/segmentId")
 	require.NoError(t, schedule(chosen.Revision))
 }
 
@@ -69,8 +69,8 @@ func TestSiteBroadcastAudienceIsUnchosenByANullSegment(t *testing.T) {
 		Revision:    unchosen.Revision,
 		ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour)),
 	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: fixtures.AcmeID, ID: params.ID})
-	refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Contains(t, refused.Errors.Or(nil), "segmentId")
+	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/segmentId")
 }
 
 // Schedule answers the Recipients the Broadcast would take at that moment (ADR 0149): the figure

@@ -89,9 +89,8 @@ foreach ($client->contacts() as $contact) {
 
 $contact = $client->api->contacts()->byContactId($id)->get()->wait();
 $change = new UpdateContactInput();
-$change->setRevision($contact->getRevision());
 $change->setFirstName(null);
-$updated = $client->updateContact($id, $change);
+$updated = $client->updateContact($id, $change, '"' . $contact->getRevision() . '"');
 ```
 
 ## Ruby

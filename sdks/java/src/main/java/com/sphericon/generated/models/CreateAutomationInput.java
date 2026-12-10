@@ -59,7 +59,7 @@ public class CreateAutomationInput implements BackedModel, Parsable {
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(5);
         deserializerMap.put("exitEvents", (n) -> { this.setExitEvents(n.getCollectionOfObjectValues(EventMatcherInput::createFromDiscriminatorValue)); });
-        deserializerMap.put("goalEvent", (n) -> { this.setGoalEvent(n.getObjectValue(CreateAutomationInputGoalEvent::createFromDiscriminatorValue)); });
+        deserializerMap.put("goalEvent", (n) -> { this.setGoalEvent(n.getObjectValue(EventMatcherInput::createFromDiscriminatorValue)); });
         deserializerMap.put("name", (n) -> { this.setName(n.getStringValue()); });
         deserializerMap.put("steps", (n) -> { this.setSteps(n.getObjectValue(AutomationPathInput::createFromDiscriminatorValue)); });
         deserializerMap.put("trigger", (n) -> { this.setTrigger(n.getObjectValue(AutomationTriggerInput::createFromDiscriminatorValue)); });
@@ -67,14 +67,14 @@ public class CreateAutomationInput implements BackedModel, Parsable {
     }
     /**
      * Gets the goalEvent property value. The Event matcher that ends an active enrollment as goal_reached; it may share an action withthe trigger and the exits. Null or omitted is none.
-     * @return a {@link CreateAutomationInputGoalEvent}
+     * @return a {@link EventMatcherInput}
      */
     @jakarta.annotation.Nullable
-    public CreateAutomationInputGoalEvent getGoalEvent() {
+    public EventMatcherInput getGoalEvent() {
         return this.backingStore.get("goalEvent");
     }
     /**
-     * Gets the name property value. What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (422).
+     * Gets the name property value. What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (400).
      * @return a {@link String}
      */
     @jakarta.annotation.Nullable
@@ -128,11 +128,11 @@ public class CreateAutomationInput implements BackedModel, Parsable {
      * Sets the goalEvent property value. The Event matcher that ends an active enrollment as goal_reached; it may share an action withthe trigger and the exits. Null or omitted is none.
      * @param value Value to set for the goalEvent property.
      */
-    public void setGoalEvent(@jakarta.annotation.Nullable final CreateAutomationInputGoalEvent value) {
+    public void setGoalEvent(@jakarta.annotation.Nullable final EventMatcherInput value) {
         this.backingStore.set("goalEvent", value);
     }
     /**
-     * Sets the name property value. What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (422).
+     * Sets the name property value. What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (400).
      * @param value Value to set for the name property.
      */
     public void setName(@jakarta.annotation.Nullable final String value) {

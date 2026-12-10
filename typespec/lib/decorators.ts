@@ -8,14 +8,27 @@
 import {
   $doc,
   createTypeSpecLibrary,
+  getDoc,
   getDocData,
+  getExamples,
   getEffectiveModelType,
   getErrorsDocData,
   getLocationContext,
+  getMaxItems,
+  getMaxLength,
+  getMaxValue,
+  getMaxValueExclusive,
+  getMinItems,
+  getMinLength,
+  getMinValue,
+  getMinValueExclusive,
+  getOpExamples,
+  getPattern,
   getReturnsDocData,
   getSourceLocation,
   getSummary,
   isArrayModelType,
+  isDeprecated,
   isNullType,
   isNumericType,
   navigateProgram,
@@ -67,6 +80,32 @@ export const $lib = createTypeSpecLibrary({
       messages: {
         default:
           'A raw @extension("additionalProperties") decides on its own whether a model takes unknown properties: a surface closes its request bodies with @closedRequestBodies, a map whose keys are data is declared @openMap, and every other model stays open (ADR 0148)',
+      },
+    },
+    'sunset-not-deprecated': {
+      severity: 'error',
+      messages: {
+        default:
+          '@sunset dates an operation that is not deprecated: mark it `#deprecated` too, or drop @sunset',
+      },
+    },
+    'deprecated-without-sunset': {
+      severity: 'error',
+      messages: {
+        default:
+          'A deprecated operation names the day it was deprecated and the day it goes with @sunset (ADR 0222)',
+      },
+    },
+    'sunset-date': {
+      severity: 'error',
+      messages: {
+        default: paramMessage`@sunset's ${'name'} "${'value'}" is not a day written YYYY-MM-DD`,
+      },
+    },
+    'sunset-order': {
+      severity: 'error',
+      messages: {
+        default: "@sunset's sunset must come after the day the operation was deprecated",
       },
     },
     'declared-twice': {
@@ -138,6 +177,32 @@ export const $lib = createTypeSpecLibrary({
           'The operation does not answer its errors with the Problem as its default response: return its success type `| Problem` (ADR 0103)',
       },
     },
+    'rate-limit-headers-missing': {
+      severity: 'error',
+      messages: {
+        default:
+          'A success response of the operation does not declare both the `RateLimit` and `RateLimit-Policy` headers: spread RateLimitHeaders into it, or wrap its body in RateLimited (ADR 0222)',
+      },
+    },
+    'operation-undescribed': {
+      severity: 'error',
+      messages: {
+        default:
+          'An operation of the surface carries no description: say what the call does, in a doc comment (ADR 0222)',
+      },
+    },
+    'parameter-undescribed': {
+      severity: 'error',
+      messages: {
+        default: paramMessage`The parameter ${'name'} carries no description: say what it takes, in a doc comment (ADR 0222)`,
+      },
+    },
+    'body-unexemplified': {
+      severity: 'error',
+      messages: {
+        default: paramMessage`The body model ${'name'} carries no example: put an @example on it, or an @opExample on the operation, with the values of a working call (ADR 0222)`,
+      },
+    },
     'implementation-in-description': {
       severity: 'error',
       messages: {
@@ -172,6 +237,12 @@ export const $lib = createTypeSpecLibrary({
           'A model of a request body is also in a response, where it must stay open: give the request a model of its own, such as an `Input` instance of a shared template (ADR 0148)',
       },
     },
+    'bound-on-nullable': {
+      severity: 'error',
+      messages: {
+        default: paramMessage`The property ${'name'} may be null and carries a bound, which the generated server drops: declare the bound on a named scalar or model and type the property \`Bounded | null\` (ADR 0222)`,
+      },
+    },
     'optional-null-in-response': {
       severity: 'error',
       messages: {
@@ -199,6 +270,7 @@ const extensions = {
   allowedWhileWithheld: 'x-allowed-while-withheld',
   grantable: 'x-grant-permissions',
   rateLimited: 'x-rate-limit',
+  sunset: 'x-sunset',
 } as const
 
 type DecoratorName = keyof typeof extensions
@@ -341,6 +413,74 @@ function $rateLimited(
   declare(context, target, { decorator: 'rateLimited', value: policy })
 }
 
+/** The keys of `@sunset`: two days, each written YYYY-MM-DD. */
+interface Sunset {
+  deprecated: string
+  sunset: string
+}
+
+const day = /^\d{4}-\d{2}-\d{2}$/
+
+/**
+ * Whether the text is a day of the calendar written YYYY-MM-DD: a day that does not exist is not
+ * read at all (month 13) or read as another one (February 30), which writes another text back.
+ */
+function isDay(text: string) {
+  if (!day.test(text)) {
+    return false
+  }
+  const at = new Date(`${text}T00:00:00Z`)
+  return !Number.isNaN(at.getTime()) && at.toISOString().slice(0, 10) === text
+}
+
+/**
+ * `@sunset`: the day a deprecated operation was deprecated and the day it goes (ADR 0222), which
+ * the server answers as its `Deprecation` (RFC 9745) and `Sunset` (RFC 8594) headers. Only an
+ * operation marked `#deprecated` carries it, and every one does (`checkSunsets`).
+ */
+function $sunset(context: DecoratorContext, target: Operation, dates: Sunset) {
+  const at = context.getArgumentTarget(0) ?? target
+  for (const name of ['deprecated', 'sunset'] as const) {
+    if (!isDay(dates[name])) {
+      report(context.program, {
+        code: 'sunset-date',
+        format: { name, value: dates[name] },
+        target: at,
+      })
+      return
+    }
+  }
+  if (dates.sunset <= dates.deprecated) {
+    report(context.program, { code: 'sunset-order', target: at })
+    return
+  }
+  declare(context, target, {
+    decorator: 'sunset',
+    value: { deprecated: dates.deprecated, sunset: dates.sunset },
+  })
+}
+
+/** Refuses a @sunset on an operation that is not deprecated, and a deprecated one without it. */
+function checkSunsets(program: Program) {
+  navigateProgram(program, {
+    operation: (op) => {
+      const dated = getExtensions(program, op).has(extensions.sunset)
+      const deprecated = isDeprecated(program, op)
+      if (dated && !deprecated) {
+        report(program, { code: 'sunset-not-deprecated', target: op })
+      }
+      if (deprecated && !dated && !hasSunsetDecorator(op)) {
+        report(program, { code: 'deprecated-without-sunset', target: op })
+      }
+    },
+  })
+}
+
+/** Whether @sunset is applied to the operation, even one whose dates it refused. */
+function hasSunsetDecorator(op: Operation) {
+  return op.decorators.some((application) => application.decorator === $sunset)
+}
+
 /** The @grantable enums, and the Permission of each member that carries @grantedWith. */
 const grantableKey = Symbol('sphericon.grantable')
 const grantedWithKey = Symbol('sphericon.grantedWith')
@@ -399,7 +539,14 @@ function isSpreadCopy(member: EnumMember) {
 }
 
 /** A rule of `@everyOperationDeclares`: what every operation of a surface declares. */
-type Rule = 'effect' | 'scopes' | 'workspacePermissions' | 'problem'
+type Rule =
+  | 'effect'
+  | 'scopes'
+  | 'workspacePermissions'
+  | 'problem'
+  | 'described'
+  | 'exemplified'
+  | 'rateLimitHeaders'
 
 /** The rules of each surface, by surface namespace. */
 const rulesKey = Symbol('sphericon.everyOperationDeclares')
@@ -485,6 +632,7 @@ export const $decorators = {
     // A User withheld by the Two-factor requirement may call it (ADR 0020).
     allowedWhileWithheld: flag('allowedWhileWithheld'),
     rateLimited: $rateLimited,
+    sunset: $sunset,
     grantable: $grantable,
     grantedWith: $grantedWith,
     everyOperationDeclares: $everyOperationDeclares,
@@ -649,7 +797,7 @@ function checkDescriptions(program: Program) {
   })
 }
 
-/** A diagnostic of a rule of `@everyOperationDeclares`, reported at the operation. */
+/** A diagnostic of a rule of `@everyOperationDeclares`, reported at the operation or at `at`. */
 type Finding =
   | {
       code:
@@ -659,11 +807,24 @@ type Finding =
         | 'scopes-missing'
         | 'permissions-missing'
         | 'problem-missing'
+        | 'rate-limit-headers-missing'
+        | 'operation-undescribed'
     }
   | { code: 'outside-workspace'; format: { decorator: string } }
+  | { code: 'parameter-undescribed'; format: { name: string }; at: Type }
+  | { code: 'body-unexemplified'; format: { name: string }; at: Type }
 
 /** The check of a rule: what the operation fails it with. */
 type Check = (httpOperation: HttpOperation) => Finding[]
+
+/** Whether a response's status is a success: a code or a range within 2xx. */
+function isSuccess(status: number | { start: number; end: number } | '*') {
+  if (status === '*') {
+    return false
+  }
+  const [first, last] = typeof status === 'number' ? [status, status] : [status.start, status.end]
+  return first >= 200 && last < 300
+}
 
 /** The check of each rule. */
 function checksOf(program: Program): Record<Rule, Check> {
@@ -708,6 +869,65 @@ function checksOf(program: Program): Record<Rule, Check> {
         .filter((decorator) => declared.has(extensions[decorator]))
         .map((decorator) => ({ code: 'outside-workspace', format: { decorator } }))
     },
+    described: ({ operation, parameters }) => [
+      ...(getDoc(program, operation) === undefined
+        ? [{ code: 'operation-undescribed' as const }]
+        : []),
+      ...parameters.properties
+        .filter(
+          (p) =>
+            (p.kind === 'path' || p.kind === 'query' || p.kind === 'header') &&
+            getDoc(program, p.property) === undefined,
+        )
+        .map((p) => ({
+          code: 'parameter-undescribed' as const,
+          format: { name: p.property.name },
+          at: p.property,
+        })),
+    ],
+    // The request body and every resource a success answers has an example, on its model or, for
+    // this operation, as an `@opExample`. A body that is no model (a file, a stream) has none.
+    exemplified: ({ operation, parameters, responses }) => {
+      const operationExamples = getOpExamples(program, operation).length > 0
+      const bodies = [
+        parameters.body,
+        ...responses
+          .filter((r) => isSuccess(r.statusCodes))
+          .flatMap((r) => r.responses.map((content) => content.body)),
+      ]
+      return operationExamples
+        ? []
+        : bodies.flatMap((body) =>
+            body?.bodyKind === 'single' &&
+            body.type.kind === 'Model' &&
+            !isArrayModelType(body.type) &&
+            getExamples(program, body.type).length === 0
+              ? [
+                  {
+                    code: 'body-unexemplified' as const,
+                    format: { name: body.type.name === '' ? 'anonymous' : body.type.name },
+                    at: body.type,
+                  },
+                ]
+              : [],
+          )
+    },
+    // Every success response declares both headers the rate-limit middleware writes. The
+    // middleware stays their one writer: they are optional, so no handler sets them.
+    rateLimitHeaders: ({ responses }) =>
+      responses.some((response) =>
+        isSuccess(response.statusCodes)
+          ? response.responses.some(
+              (content) =>
+                !(
+                  'RateLimit' in (content.headers ?? {}) &&
+                  'RateLimit-Policy' in (content.headers ?? {})
+                ),
+            )
+          : false,
+      )
+        ? [{ code: 'rate-limit-headers-missing' }]
+        : [],
     // Every operation answers its errors with the Problem (`common/errors.tsp`), an `@error` model
     // with no status code, which the emitter writes as the `default` response (ADR 0103).
     problem: ({ responses }) =>
@@ -732,19 +952,21 @@ function checkSurfaces(program: Program, services: HttpService[]) {
         checks[rule](httpOperation).map((finding) => ({
           finding,
           operation: httpOperation.operation,
+          at: 'at' in finding ? finding.at : httpOperation.operation,
         })),
       ),
     )
   })
   const seen = new Set<string>()
-  for (const { finding, operation } of findings) {
-    const at = getSourceLocation(operation)
-    const key = `${JSON.stringify(finding)}:${at.file.path}:${at.pos}`
+  for (const { finding, at } of findings) {
+    const location = getSourceLocation(at)
+    const key = `${JSON.stringify({ ...finding, at: undefined })}:${location.file.path}:${location.pos}`
     if (seen.has(key)) {
       continue
     }
     seen.add(key)
-    report(program, { ...finding, target: operation })
+    const { at: _at, ...diagnostic } = finding as Finding & { at?: Type }
+    report(program, { ...diagnostic, target: at })
   }
 }
 
@@ -886,6 +1108,36 @@ function refuseOptionalNullInResponses(program: Program, services: HttpService[]
   }
 }
 
+/** The bounds a property can carry, which OpenAPI writes on the property's own schema. */
+const bounds = [
+  getMinLength,
+  getMaxLength,
+  getPattern,
+  getMinValue,
+  getMaxValue,
+  getMinValueExclusive,
+  getMaxValueExclusive,
+  getMinItems,
+  getMaxItems,
+]
+
+/**
+ * Refuses a bound on a property that may be null. OpenAPI 3.2 writes such a property as an anyOf
+ * of its type and null with the bound beside it, and ogen keeps only the anyOf's arm, so the server
+ * would accept any value (ADR 0222). On a named scalar or model the bound sits inside the arm.
+ */
+function checkNullableBounds(program: Program) {
+  visitDeclarations(program, (type) => {
+    if (
+      type.kind === 'ModelProperty' &&
+      isNullable(type.type) &&
+      bounds.some((bound) => bound(program, type) !== undefined)
+    ) {
+      report(program, { code: 'bound-on-nullable', target: type, format: { name: type.name } })
+    }
+  })
+}
+
 /** Whether the type is a union with a `null` variant. */
 function isNullable(type: Type) {
   return (
@@ -993,10 +1245,12 @@ function checkOpenFigures(program: Program) {
 
 export function $onValidate(program: Program) {
   checkGrantedWith(program)
+  checkSunsets(program)
   checkRawExtensions(program)
   checkDescriptions(program)
   checkRevenuePerRecipient(program)
   checkOpenFigures(program)
+  checkNullableBounds(program)
   // The rest reads the HTTP operations, which only a surface that declares a rule needs resolved.
   if (program.stateMap(rulesKey).size === 0 && program.stateSet(closedSurfacesKey).size === 0) {
     return

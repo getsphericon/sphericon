@@ -5,7 +5,7 @@ namespace Sphericon;
 
 /** What a User is called, as a person sets it: at most 100 characters. Surrounding spaces are
  * trimmed; an empty name, or one with a control, line-breaking or invisible character, is refused
- * by the handler (422), which applies the same limit to a Sign-in provider's name. */
+ * by the handler (400), which applies the same limit to a Sign-in provider's name. */
 @maxLength(100)
 scalar UserName extends string;
 
@@ -59,11 +59,11 @@ model SiteUpdateMeInput {
   /** New display name */
   name?: UserName;
 
-  /** New User time zone, an IANA name (422 when the zone database does not know it); null
+  /** New User time zone, an IANA name (400 when the zone database does not know it); null
    * clears it, so the app follows the browser again */
   timezone?: TimeZoneName | null;
 
-  /** New Regional format, a well-formed BCP 47 tag (422 when it is malformed; it is stored in
+  /** New Regional format, a well-formed BCP 47 tag (400 when it is malformed; it is stored in
    * its canonical spelling); null clears it, so the app follows the Instance's language again */
   regionalFormat?: RegionalFormat | null;
 
@@ -151,7 +151,7 @@ namespace SiteUser {
    * password (a User with no password, signed in only through a Sign-in provider, sends the
    * token of the link mailed by `deleteUserLink` instead: 400 when it is expired, used, or
    * was issued to another User) and, with a Second factor, a current code. 403 on a wrong
-   * password or code (both feed the Login throttle: 429 while its delay runs). 422 when the typed email is not the
+   * password or code (both feed the Login throttle: 429 while its delay runs). 400 when the typed email is not the
    * User's, or while the User is the only Owner of a Workspace that is not in its deletion
    * window: the Workspaces are listed and nothing is deleted. A Workspace in its deletion
    * window does not block. */
@@ -168,7 +168,7 @@ namespace SiteUser {
 
   /** Mail the one-time deletion link to a User with no password (ADR 0050): it goes to the
    * User's Verified email, is bound to the User (not the address), expires after an hour and
-   * works once. 202 whether or not a mail is due (a mail flood is throttled silently). 422
+   * works once. 202 whether or not a mail is due (a mail flood is throttled silently). 400
    * when the typed email is not the User's, or when the User has a password and confirms with
    * it instead. */
   @post

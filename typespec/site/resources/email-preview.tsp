@@ -27,7 +27,7 @@ namespace SiteEmailPreview {
   /**
    * Render a message's content on email that is not saved, for its editor's Preview: the body a
    * save of the same document, style and preview text would store, from the same render. It writes
-   * nothing. An invalid document or style is a 422 with every reason under its path, as a save's.
+   * nothing. An invalid document or style is a 400 with every reason under its path, as a save's.
    * Every Member who may edit a message may preview it.
    */
   @post

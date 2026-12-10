@@ -282,7 +282,7 @@ interface SiteContacts
     /**
      * The email address or the phone number, as typed. The schema checks no format: the server
      * reads a value with an `@` as an email address, trimmed and lowercased, and any other as a
-     * phone number with its country code, and refuses it (422) unless it is a single plain address
+     * phone number with its country code, and refuses it (400) unless it is a single plain address
      * or a valid number.
      */
     @maxLength(320) @query address: string,
@@ -304,7 +304,7 @@ interface SiteContacts
 
     /**
      * The email address to erase, as typed. The schema checks no format: the server trims and
-     * lowercases it, and refuses it (422) unless it is a single plain address.
+     * lowercases it, and refuses it (400) unless it is a single plain address.
      */
     @maxLength(320) @query email: string,
   ): NoContentResponse | Problem;

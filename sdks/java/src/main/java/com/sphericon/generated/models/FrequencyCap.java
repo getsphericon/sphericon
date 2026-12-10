@@ -68,10 +68,10 @@ public class FrequencyCap implements AdditionalDataHolder, BackedModel, Parsable
     }
     /**
      * Gets the country property value. The country of the numbers it is for, on a phone Channel only; null for every Destination onthe Channel
-     * @return a {@link String}
+     * @return a {@link CountryCode}
      */
     @jakarta.annotation.Nullable
-    public String getCountry() {
+    public CountryCode getCountry() {
         return this.backingStore.get("country");
     }
     /**
@@ -82,25 +82,25 @@ public class FrequencyCap implements AdditionalDataHolder, BackedModel, Parsable
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(4);
         deserializerMap.put("channel", (n) -> { this.setChannel(n.getEnumValue(FrequencyCapChannel::forValue)); });
-        deserializerMap.put("country", (n) -> { this.setCountry(n.getStringValue()); });
-        deserializerMap.put("maxMessages", (n) -> { this.setMaxMessages(n.getIntegerValue()); });
-        deserializerMap.put("periodMinutes", (n) -> { this.setPeriodMinutes(n.getIntegerValue()); });
+        deserializerMap.put("country", (n) -> { this.setCountry(n.getObjectValue(CountryCode::createFromDiscriminatorValue)); });
+        deserializerMap.put("maxMessages", (n) -> { this.setMaxMessages(n.getObjectValue(FrequencyCapMaxMessages::createFromDiscriminatorValue)); });
+        deserializerMap.put("periodMinutes", (n) -> { this.setPeriodMinutes(n.getObjectValue(FrequencyCapPeriodMinutes::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
      * Gets the maxMessages property value. The most marketing messages one Destination receives in the period; null removes the cap
-     * @return a {@link Integer}
+     * @return a {@link FrequencyCapMaxMessages}
      */
     @jakarta.annotation.Nullable
-    public Integer getMaxMessages() {
+    public FrequencyCapMaxMessages getMaxMessages() {
         return this.backingStore.get("maxMessages");
     }
     /**
      * Gets the periodMinutes property value. The rolling period in minutes; null exactly when the maximum is
-     * @return a {@link Integer}
+     * @return a {@link FrequencyCapPeriodMinutes}
      */
     @jakarta.annotation.Nullable
-    public Integer getPeriodMinutes() {
+    public FrequencyCapPeriodMinutes getPeriodMinutes() {
         return this.backingStore.get("periodMinutes");
     }
     /**
@@ -110,9 +110,9 @@ public class FrequencyCap implements AdditionalDataHolder, BackedModel, Parsable
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
         writer.writeEnumValue("channel", this.getChannel());
-        writer.writeStringValue("country", this.getCountry());
-        writer.writeIntegerValue("maxMessages", this.getMaxMessages());
-        writer.writeIntegerValue("periodMinutes", this.getPeriodMinutes());
+        writer.writeObjectValue("country", this.getCountry());
+        writer.writeObjectValue("maxMessages", this.getMaxMessages());
+        writer.writeObjectValue("periodMinutes", this.getPeriodMinutes());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -141,21 +141,21 @@ public class FrequencyCap implements AdditionalDataHolder, BackedModel, Parsable
      * Sets the country property value. The country of the numbers it is for, on a phone Channel only; null for every Destination onthe Channel
      * @param value Value to set for the country property.
      */
-    public void setCountry(@jakarta.annotation.Nullable final String value) {
+    public void setCountry(@jakarta.annotation.Nullable final CountryCode value) {
         this.backingStore.set("country", value);
     }
     /**
      * Sets the maxMessages property value. The most marketing messages one Destination receives in the period; null removes the cap
      * @param value Value to set for the maxMessages property.
      */
-    public void setMaxMessages(@jakarta.annotation.Nullable final Integer value) {
+    public void setMaxMessages(@jakarta.annotation.Nullable final FrequencyCapMaxMessages value) {
         this.backingStore.set("maxMessages", value);
     }
     /**
      * Sets the periodMinutes property value. The rolling period in minutes; null exactly when the maximum is
      * @param value Value to set for the periodMinutes property.
      */
-    public void setPeriodMinutes(@jakarta.annotation.Nullable final Integer value) {
+    public void setPeriodMinutes(@jakarta.annotation.Nullable final FrequencyCapPeriodMinutes value) {
         this.backingStore.set("periodMinutes", value);
     }
 }

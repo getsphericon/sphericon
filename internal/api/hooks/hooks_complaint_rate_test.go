@@ -51,7 +51,7 @@ func apiCodebasicsRates(t *testing.T, env *testhelper.TestEnv) externalapi.Sendi
 	res, err := env.ExternalScoped(t, apitokens.ScopeSendingDomainsRead).SendingDomainRatesList(t.Context(),
 		externalapi.SendingDomainRatesListParams{WindowDays: externalapi.NewOptInt32(1)})
 	require.NoError(t, err)
-	for _, r := range res.Items {
+	for _, r := range res.Response.Items {
 		if r.Domain == fixtures.SendingDomainCodebasicsDomain {
 			return r
 		}

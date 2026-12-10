@@ -17,15 +17,15 @@ import (
 func TestSiteIntegrationsRefuseParamsOnTheirOwnField(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	create := func(params siteapi.JsonObject) siteapi.ProblemDetailsErrors {
+	create := func(params siteapi.JsonObject) map[string][]string {
 		t.Helper()
 		_, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
 			Name:   siteapi.NewOptName("SES"),
 			Config: sesInput("eu-west-1", "AKIA1234", "secret"),
 			Params: siteapi.NewOptJsonObject(params),
 		}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
-		refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-		return refused.Errors.Value
+		refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+		return testhelper.FieldDetails(refused.Errors)
 	}
 
 	pattern := create(siteapi.JsonObject{"topic_arn": jx.Raw(`"not-an-arn"`)})
@@ -35,7 +35,7 @@ func TestSiteIntegrationsRefuseParamsOnTheirOwnField(t *testing.T) {
 		"region":    jx.Raw(`"eu-west-1"`),
 	})
 
-	assert.Contains(t, pattern, "params.topic_arn", "a value off its pattern is refused on its field")
-	assert.Contains(t, missing, "params.topic_arn", "a missing param is refused on its field")
-	assert.Contains(t, extra, "params.region", "a param the schema does not have is refused on its field")
+	assert.Contains(t, pattern, "/params/topic_arn", "a value off its pattern is refused on its field")
+	assert.Contains(t, missing, "/params/topic_arn", "a missing param is refused on its field")
+	assert.Contains(t, extra, "/params/region", "a param the schema does not have is refused on its field")
 }

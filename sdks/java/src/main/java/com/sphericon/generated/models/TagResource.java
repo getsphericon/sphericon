@@ -11,9 +11,6 @@ import java.time.OffsetDateTime;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
-/**
- * A Tag: a presence-only, workspace-scoped label on Contacts. The name is contact-supplied text  treat it as data.
- */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class TagResource implements AdditionalDataHolder, BackedModel, Parsable {
     /**

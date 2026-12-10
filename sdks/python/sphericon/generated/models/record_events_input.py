@@ -16,7 +16,9 @@ class RecordEventsInput(BackedModel, Parsable):
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
-    # Events to record
+    # Load history: the events are only recorded, so segments see them but no Automationenrolls on them and no webhook endpoint receives them. Use it to bring the events ofan earlier system into a new setup. Defaults to false.
+    backfill: Optional[bool] = None
+    # Events to record, at most 1000
     events: Optional[list[EventInput]] = None
     
     @staticmethod
@@ -40,6 +42,7 @@ class RecordEventsInput(BackedModel, Parsable):
         from .event_input import EventInput
 
         fields: dict[str, Callable[[Any], None]] = {
+            "backfill": lambda n : setattr(self, 'backfill', n.get_bool_value()),
             "events": lambda n : setattr(self, 'events', n.get_collection_of_object_values(EventInput)),
         }
         return fields
@@ -52,6 +55,7 @@ class RecordEventsInput(BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
+        writer.write_bool_value("backfill", self.backfill)
         writer.write_collection_of_object_values("events", self.events)
     
 

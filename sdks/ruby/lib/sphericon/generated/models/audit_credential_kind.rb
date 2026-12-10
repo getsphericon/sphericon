@@ -3,7 +3,7 @@
 module Sphericon
   module Generated
     module Models
-      # What the actor of an audited change acted with
+      # What the actor acted with; a Personal token and an Agent connection act as their User
       AuditCredentialKind = {
         Session: "session",
         Personal_token: "personal_token",

@@ -145,13 +145,13 @@ module Sphericon
           {
             "createdAt" => ->(n) { @backing_store.set("createdAt", n.get_date_time_value) },
             "from" => ->(n) { @backing_store.set("from", n.get_string_value) },
-            "fromName" => ->(n) { @backing_store.set("fromName", n.get_string_value) },
+            "fromName" => ->(n) { @backing_store.set("fromName", n.get_object_value(->(pn) { Sphericon::Generated::Models::CapturedMessageSummaryFromName.create_from_discriminator_value(pn) })) },
             "fromUnverified" => ->(n) { @backing_store.set("fromUnverified", n.get_boolean_value) },
             "id" => ->(n) { @backing_store.set("id", n.get_string_value) },
             "integrationId" => ->(n) { @backing_store.set("integrationId", n.get_string_value) },
-            "outboundMessageId" => ->(n) { @backing_store.set("outboundMessageId", n.get_string_value) },
+            "outboundMessageId" => ->(n) { @backing_store.set("outboundMessageId", n.get_object_value(->(pn) { Sphericon::Generated::Models::EntityId.create_from_discriminator_value(pn) })) },
             "recipient" => ->(n) { @backing_store.set("recipient", n.get_string_value) },
-            "sendingSource" => ->(n) { @backing_store.set("sendingSource", n.get_object_value(->(pn) { Sphericon::Generated::Models::CapturedMessageSummarySendingSource.create_from_discriminator_value(pn) })) },
+            "sendingSource" => ->(n) { @backing_store.set("sendingSource", n.get_object_value(->(pn) { Sphericon::Generated::Models::SendingSource.create_from_discriminator_value(pn) })) },
             "subject" => ->(n) { @backing_store.set("subject", n.get_string_value) },
             "surface" => ->(n) { @backing_store.set("surface", n.get_enum_value(Sphericon::Generated::Models::CapturedMessageSurface)) }
           }
@@ -165,11 +165,11 @@ module Sphericon
 
           writer.write_date_time_value("createdAt", @backing_store.get("createdAt"))
           writer.write_string_value("from", @backing_store.get("from"))
-          writer.write_string_value("fromName", @backing_store.get("fromName"))
+          writer.write_object_value("fromName", @backing_store.get("fromName"))
           writer.write_boolean_value("fromUnverified", @backing_store.get("fromUnverified"))
           writer.write_string_value("id", @backing_store.get("id"))
           writer.write_string_value("integrationId", @backing_store.get("integrationId"))
-          writer.write_string_value("outboundMessageId", @backing_store.get("outboundMessageId"))
+          writer.write_object_value("outboundMessageId", @backing_store.get("outboundMessageId"))
           writer.write_string_value("recipient", @backing_store.get("recipient"))
           writer.write_object_value("sendingSource", @backing_store.get("sendingSource"))
           writer.write_string_value("subject", @backing_store.get("subject"))

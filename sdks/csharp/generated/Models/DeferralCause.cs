@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>What a Deferral waits for: the send is not consumed and goes through every check again when it is retried</summary>
+    /// <summary>The cause, one of the closed list</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum DeferralCause
     {

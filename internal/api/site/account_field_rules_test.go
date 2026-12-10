@@ -27,8 +27,8 @@ func TestSigningUpWithANameThatBreaksALineIsRefused(t *testing.T) {
 	_, err := env.SiteAnonymous(t).SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
 		Name: "Grace\r\nBcc: all@example.com", Email: "grace@example.com", Password: siteapi.NewOptString("grace-password-1"),
 	})
-	problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Equal(t, siteapi.ProblemDetailsErrors{"name": {badNameMessage}}, problem.Errors.Value)
+	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, map[string][]string{"/name": {badNameMessage}}, testhelper.FieldDetails(problem.Errors))
 	assert.Empty(t, env.SystemMail.Messages())
 }
 
@@ -38,8 +38,8 @@ func TestSigningUpATakenAddressWithABadNameIsAnsweredAsANewOne(t *testing.T) {
 	_, err := env.SiteAnonymous(t).SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
 		Name: "John\u2028Smith", Email: fixtures.OwnerJohnEmail, Password: siteapi.NewOptString("john-password-12"),
 	})
-	problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Equal(t, siteapi.ProblemDetailsErrors{"name": {badNameMessage}}, problem.Errors.Value)
+	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, map[string][]string{"/name": {badNameMessage}}, testhelper.FieldDetails(problem.Errors))
 	assert.Empty(t, env.SystemMail.Messages(), "nothing says the address is taken")
 }
 
@@ -63,8 +63,8 @@ func TestAcceptingAnInvitationWithAnInvisibleNameIsRefused(t *testing.T) {
 	err := env.SiteAnonymous(t).SitePublicInvitationsAccept(t.Context(),
 		&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("\u200b\u200d"), Password: siteapi.NewOptString(formPassword)},
 		siteapi.SitePublicInvitationsAcceptParams{Token: token})
-	problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Equal(t, siteapi.ProblemDetailsErrors{"name": {badNameMessage}}, problem.Errors.Value)
+	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, map[string][]string{"/name": {badNameMessage}}, testhelper.FieldDetails(problem.Errors))
 	status := loginStatus(t, env, fixtures.InvitationAcmeNewcomerEmail, formPassword)
 	assert.Equal(t, http.StatusUnauthorized, status, "no account was made")
 }
@@ -76,8 +76,8 @@ func TestRenamingToANameWithABidiOverrideIsRefusedAndKeepsTheOldOne(t *testing.T
 	require.NoError(t, err)
 
 	_, err = c.SiteUserUpdateMe(t.Context(), &siteapi.SiteUpdateMeInput{Name: siteapi.NewOptUserName("John \u202eetisoppo")})
-	problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Equal(t, siteapi.ProblemDetailsErrors{"name": {badNameMessage}}, problem.Errors.Value)
+	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, map[string][]string{"/name": {badNameMessage}}, testhelper.FieldDetails(problem.Errors))
 	after, err := c.SiteUserGetMe(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, before.Name, after.Name)
@@ -89,8 +89,8 @@ func TestSigningUpWithAPasswordOfSpacesIsRefused(t *testing.T) {
 	_, err := env.SiteAnonymous(t).SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
 		Name: "Grace Hopper", Email: "grace@example.com", Password: siteapi.NewOptString("        "),
 	})
-	problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Equal(t, siteapi.ProblemDetailsErrors{"password": {"the password must not be only spaces"}}, problem.Errors.Value)
+	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, map[string][]string{"/password": {"the password must not be only spaces"}}, testhelper.FieldDetails(problem.Errors))
 }
 
 func TestResettingToAShortPasswordIsRefusedAndKeepsTheLink(t *testing.T) {
@@ -102,8 +102,8 @@ func TestResettingToAShortPasswordIsRefusedAndKeepsTheLink(t *testing.T) {
 	token := tokenFromEmail(t, body)
 
 	err = c.SiteAuthResetPassword(t.Context(), &siteapi.SiteResetPasswordInput{Token: token, Password: "1"})
-	problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Equal(t, siteapi.ProblemDetailsErrors{"password": {shortPasswordMessage}}, problem.Errors.Value)
+	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, map[string][]string{"/password": {shortPasswordMessage}}, testhelper.FieldDetails(problem.Errors))
 	assert.Equal(t, shortPasswordMessage, problem.Detail.Value, "a single failure is the detail the SPA shows")
 	status := loginStatus(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword)
 	assert.Equal(t, http.StatusOK, status)
@@ -118,8 +118,8 @@ func TestTheLinkInAnotherBrowserRefusesAShortPasswordAndStaysValid(t *testing.T)
 
 	_, err := env.SiteBrowser(t).SiteAuthVerifyEmail(t.Context(),
 		&siteapi.SiteVerifyEmailInput{Token: token, Password: siteapi.NewOptString("1")}, siteapi.SiteAuthVerifyEmailParams{})
-	problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Equal(t, siteapi.ProblemDetailsErrors{"password": {shortPasswordMessage}}, problem.Errors.Value)
+	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, map[string][]string{"/password": {shortPasswordMessage}}, testhelper.FieldDetails(problem.Errors))
 	grace := userByEmail(t, env, "grace@example.com")
 	assert.Nil(t, grace.EmailVerifiedAt)
 
@@ -135,8 +135,8 @@ func TestAcceptingAnInvitationWithAShortPasswordIsRefused(t *testing.T) {
 	err := env.SiteAnonymous(t).SitePublicInvitationsAccept(t.Context(),
 		&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("Newcomer"), Password: siteapi.NewOptString("1")},
 		siteapi.SitePublicInvitationsAcceptParams{Token: token})
-	problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Equal(t, siteapi.ProblemDetailsErrors{"password": {shortPasswordMessage}}, problem.Errors.Value)
+	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, map[string][]string{"/password": {shortPasswordMessage}}, testhelper.FieldDetails(problem.Errors))
 	status := loginStatus(t, env, "newcomer@example.com", "1")
 	assert.Equal(t, http.StatusUnauthorized, status, "no account was made")
 }
@@ -147,8 +147,8 @@ func TestChangingToAShortPasswordIsRefusedAndKeepsTheOldOne(t *testing.T) {
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteUserUpdateMe(t.Context(), &siteapi.SiteUpdateMeInput{
 		CurrentPassword: siteapi.NewOptString(fixtures.OwnerJohnPassword), NewPassword: siteapi.NewOptString("1"),
 	})
-	problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Equal(t, siteapi.ProblemDetailsErrors{"newPassword": {shortPasswordMessage}}, problem.Errors.Value)
+	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, map[string][]string{"/newPassword": {shortPasswordMessage}}, testhelper.FieldDetails(problem.Errors))
 	status := loginStatus(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword)
 	assert.Equal(t, http.StatusOK, status)
 }
@@ -159,8 +159,8 @@ func TestInvitingAnUnreachableAddressIsRefused(t *testing.T) {
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteInvitationsCreate(t.Context(),
 		&siteapi.SiteCreateInvitationInput{Email: "newcomer@example", Role: siteapi.SiteInvitableRoleAdmin},
 		siteapi.SiteInvitationsCreateParams{WorkspaceId: fixtures.AcmeID})
-	problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Contains(t, problem.Errors.Value, "email")
+	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/email")
 	assert.Empty(t, env.SystemMail.Messages())
 }
 
@@ -170,7 +170,7 @@ func TestChangingTheEmailToAnUnreachableAddressIsRefused(t *testing.T) {
 	err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteUserEmailChange(t.Context(), &siteapi.SiteEmailChangeInput{
 		NewEmail: "john@example", CurrentPassword: fixtures.OwnerJohnPassword,
 	})
-	problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Contains(t, problem.Errors.Value, "newEmail")
+	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/newEmail")
 	assert.Empty(t, env.SystemMail.Messages())
 }

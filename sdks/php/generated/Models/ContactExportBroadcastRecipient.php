@@ -93,7 +93,7 @@ class ContactExportBroadcastRecipient implements AdditionalDataHolder, BackedMod
             'broadcastId' => fn(ParseNode $n) => $o->setBroadcastId($n->getStringValue()),
             'createdAt' => fn(ParseNode $n) => $o->setCreatedAt($n->getDateTimeValue()),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
-            'unsubscribedAt' => fn(ParseNode $n) => $o->setUnsubscribedAt($n->getStringValue()),
+            'unsubscribedAt' => fn(ParseNode $n) => $o->setUnsubscribedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -111,11 +111,11 @@ class ContactExportBroadcastRecipient implements AdditionalDataHolder, BackedMod
 
     /**
      * Gets the unsubscribedAt property value. When the contact unsubscribed from it
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getUnsubscribedAt(): ?string {
+    public function getUnsubscribedAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('unsubscribedAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'unsubscribedAt'");
@@ -129,7 +129,7 @@ class ContactExportBroadcastRecipient implements AdditionalDataHolder, BackedMod
         $writer->writeStringValue('broadcastId', $this->getBroadcastId());
         $writer->writeDateTimeValue('createdAt', $this->getCreatedAt());
         $writer->writeStringValue('id', $this->getId());
-        $writer->writeStringValue('unsubscribedAt', $this->getUnsubscribedAt());
+        $writer->writeObjectValue('unsubscribedAt', $this->getUnsubscribedAt());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -175,9 +175,9 @@ class ContactExportBroadcastRecipient implements AdditionalDataHolder, BackedMod
 
     /**
      * Sets the unsubscribedAt property value. When the contact unsubscribed from it
-     * @param string|null $value Value to set for the unsubscribedAt property.
+     * @param Timestamp|null $value Value to set for the unsubscribedAt property.
     */
-    public function setUnsubscribedAt(?string $value): void {
+    public function setUnsubscribedAt(?Timestamp $value): void {
         $this->getBackingStore()->set('unsubscribedAt', $value);
     }
 

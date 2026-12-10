@@ -3,4 +3,5 @@ emit:
 options:
   '@typespec/openapi3':
     output-file: staff.openapi.json
+    openapi-versions: ['3.2.0']
     emitter-output-dir: '{project-root}/../../openapi'

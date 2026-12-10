@@ -141,8 +141,8 @@ func TestSiteTelegramBroadcastRefusesAnEmailIntegration(t *testing.T) {
 		in.IntegrationId = siteapi.NewNilEntityId(email)
 	})
 
-	testhelper.SiteRefusal(t, created, http.StatusUnprocessableEntity, "an email Integration never sends a Telegram Broadcast")
-	testhelper.SiteRefusal(t, saved, http.StatusUnprocessableEntity, "nor is a Telegram draft saved onto one")
+	testhelper.SiteRefusal(t, created, http.StatusBadRequest, "an email Integration never sends a Telegram Broadcast")
+	testhelper.SiteRefusal(t, saved, http.StatusBadRequest, "nor is a Telegram draft saved onto one")
 }
 
 func TestSiteTelegramBroadcastScheduleChecksTheRouteAndTheWrittenLengthAndHasNoTestSend(t *testing.T) {
@@ -172,8 +172,8 @@ func TestSiteTelegramBroadcastScheduleChecksTheRouteAndTheWrittenLengthAndHasNoT
 		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: fixtures.AcmeID, ID: okID})
 
 	testhelper.SiteRefusal(t, noDefault, http.StatusConflict)
-	testhelper.SiteRefusal(t, tooLong, http.StatusUnprocessableEntity)
-	testhelper.SiteRefusal(t, empty, http.StatusUnprocessableEntity, "a blank text would fail every recipient")
+	testhelper.SiteRefusal(t, tooLong, http.StatusBadRequest)
+	testhelper.SiteRefusal(t, empty, http.StatusBadRequest, "a blank text would fail every recipient")
 	require.NoError(t, scheduled)
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	assert.Empty(t, env.CustomerMail.Messages(), "no Test send went out")
@@ -230,8 +230,8 @@ func TestSiteTelegramBroadcastCarriesTheMessageContentOfAStep(t *testing.T) {
 	badButton := edit(func(in *siteapi.SiteTelegramBroadcastContentInput) {
 		in.Buttons = []siteapi.TelegramButtonInput{{Label: "x", URL: "javascript:1"}}
 	})
-	testhelper.SiteRefusal(t, badImage, http.StatusUnprocessableEntity, "an image is an https URL")
-	testhelper.SiteRefusal(t, badButton, http.StatusUnprocessableEntity, "a button URL is http or https")
+	testhelper.SiteRefusal(t, badImage, http.StatusBadRequest, "an image is an https URL")
+	testhelper.SiteRefusal(t, badButton, http.StatusBadRequest, "a button URL is http or https")
 }
 
 // Schedule applies the rule an Automation's Publish applies to a step: the text as written is
@@ -255,8 +255,8 @@ func TestSiteTelegramBroadcastScheduleKnowsTheCaptionLimit(t *testing.T) {
 	const image = "https://cdn.example.com/a.png"
 
 	require.NoError(t, scheduled(strings.Repeat("a", 4096), ""))
-	testhelper.SiteRefusal(t, scheduled(strings.Repeat("a", 1025), image), http.StatusUnprocessableEntity, "a caption is 1024 at most")
+	testhelper.SiteRefusal(t, scheduled(strings.Repeat("a", 1025), image), http.StatusBadRequest, "a caption is 1024 at most")
 	assert.NoError(t, scheduled(strings.Repeat("a", 1024), image))
 	assert.NoError(t, scheduled("", image), "an image alone is a message")
-	testhelper.SiteRefusal(t, scheduled(" ", ""), http.StatusUnprocessableEntity, "no text and no image")
+	testhelper.SiteRefusal(t, scheduled(" ", ""), http.StatusBadRequest, "no text and no image")
 }

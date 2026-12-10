@@ -85,11 +85,16 @@ func (ApiToken) Edges() []ent.Edge {
 			Field("oauth_client_id").
 			Unique().
 			Immutable(),
+		// The Idempotency-Keys it sent end with it (ADR 0222).
+		edge.To("idempotency_keys", IdempotencyKey.Type).
+			Annotations(entsql.OnDelete(entsql.Cascade)),
 	}
 }
 
 func (ApiToken) Indexes() []ent.Index {
 	return []ent.Index{
+		// Backs the external API token list (ADR 0222): the keyset page newest first over (created_at, id) inside one Workspace, which costs the same on every page.
+		index.Fields("workspace_id", "created_at", "id"),
 		index.Fields("workspace_id", "membership_id"),
 		index.Fields("oauth_client_id"),
 	}

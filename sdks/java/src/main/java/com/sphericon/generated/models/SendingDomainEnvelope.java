@@ -1,8 +1,10 @@
 package com.sphericon.generated.models;
 
 import com.microsoft.kiota.serialization.AdditionalDataHolder;
+import com.microsoft.kiota.serialization.ComposedTypeWrapper;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParseNode;
+import com.microsoft.kiota.serialization.ParseNodeHelper;
 import com.microsoft.kiota.serialization.SerializationWriter;
 import com.microsoft.kiota.store.BackedModel;
 import com.microsoft.kiota.store.BackingStore;
@@ -60,10 +62,10 @@ public class SendingDomainEnvelope implements AdditionalDataHolder, BackedModel,
     }
     /**
      * Gets the checkedAt property value. When the envelope was last read; null for an SMTP relay and before the first read
-     * @return a {@link String}
+     * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
-    public String getCheckedAt() {
+    public Timestamp getCheckedAt() {
         return this.backingStore.get("checkedAt");
     }
     /**
@@ -73,11 +75,11 @@ public class SendingDomainEnvelope implements AdditionalDataHolder, BackedModel,
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(8);
-        deserializerMap.put("checkedAt", (n) -> { this.setCheckedAt(n.getStringValue()); });
+        deserializerMap.put("checkedAt", (n) -> { this.setCheckedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("integrationId", (n) -> { this.setIntegrationId(n.getStringValue()); });
         deserializerMap.put("integrationName", (n) -> { this.setIntegrationName(n.getStringValue()); });
-        deserializerMap.put("mailFrom", (n) -> { this.setMailFrom(n.getObjectValue(SendingDomainEnvelopeMailFrom::createFromDiscriminatorValue)); });
-        deserializerMap.put("permissionNeeded", (n) -> { this.setPermissionNeeded(n.getStringValue()); });
+        deserializerMap.put("mailFrom", (n) -> { this.setMailFrom(n.getObjectValue(SendingDomainMailFrom::createFromDiscriminatorValue)); });
+        deserializerMap.put("permissionNeeded", (n) -> { this.setPermissionNeeded(n.getObjectValue(SendingDomainEnvelopePermissionNeeded::createFromDiscriminatorValue)); });
         deserializerMap.put("provider", (n) -> { this.setProvider(n.getEnumValue(IntegrationProvider::forValue)); });
         deserializerMap.put("records", (n) -> { this.setRecords(n.getCollectionOfObjectValues(MailFromRecord::createFromDiscriminatorValue)); });
         deserializerMap.put("state", (n) -> { this.setState(n.getEnumValue(SendingDomainEnvelopeState::forValue)); });
@@ -101,18 +103,18 @@ public class SendingDomainEnvelope implements AdditionalDataHolder, BackedModel,
     }
     /**
      * Gets the mailFrom property value. The custom MAIL FROM; null unless `state` is `custom`
-     * @return a {@link SendingDomainEnvelopeMailFrom}
+     * @return a {@link SendingDomainMailFrom}
      */
     @jakarta.annotation.Nullable
-    public SendingDomainEnvelopeMailFrom getMailFrom() {
+    public SendingDomainMailFrom getMailFrom() {
         return this.backingStore.get("mailFrom");
     }
     /**
      * Gets the permissionNeeded property value. The permission the Integration&apos;s credentials need to read the identity at SES; null unless `state` is `unknown`
-     * @return a {@link String}
+     * @return a {@link SendingDomainEnvelopePermissionNeeded}
      */
     @jakarta.annotation.Nullable
-    public String getPermissionNeeded() {
+    public SendingDomainEnvelopePermissionNeeded getPermissionNeeded() {
         return this.backingStore.get("permissionNeeded");
     }
     /**
@@ -145,11 +147,11 @@ public class SendingDomainEnvelope implements AdditionalDataHolder, BackedModel,
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        writer.writeStringValue("checkedAt", this.getCheckedAt());
+        writer.writeObjectValue("checkedAt", this.getCheckedAt());
         writer.writeStringValue("integrationId", this.getIntegrationId());
         writer.writeStringValue("integrationName", this.getIntegrationName());
         writer.writeObjectValue("mailFrom", this.getMailFrom());
-        writer.writeStringValue("permissionNeeded", this.getPermissionNeeded());
+        writer.writeObjectValue("permissionNeeded", this.getPermissionNeeded());
         writer.writeEnumValue("provider", this.getProvider());
         writer.writeCollectionOfObjectValues("records", this.getRecords());
         writer.writeEnumValue("state", this.getState());
@@ -174,7 +176,7 @@ public class SendingDomainEnvelope implements AdditionalDataHolder, BackedModel,
      * Sets the checkedAt property value. When the envelope was last read; null for an SMTP relay and before the first read
      * @param value Value to set for the checkedAt property.
      */
-    public void setCheckedAt(@jakarta.annotation.Nullable final String value) {
+    public void setCheckedAt(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("checkedAt", value);
     }
     /**
@@ -195,14 +197,14 @@ public class SendingDomainEnvelope implements AdditionalDataHolder, BackedModel,
      * Sets the mailFrom property value. The custom MAIL FROM; null unless `state` is `custom`
      * @param value Value to set for the mailFrom property.
      */
-    public void setMailFrom(@jakarta.annotation.Nullable final SendingDomainEnvelopeMailFrom value) {
+    public void setMailFrom(@jakarta.annotation.Nullable final SendingDomainMailFrom value) {
         this.backingStore.set("mailFrom", value);
     }
     /**
      * Sets the permissionNeeded property value. The permission the Integration&apos;s credentials need to read the identity at SES; null unless `state` is `unknown`
      * @param value Value to set for the permissionNeeded property.
      */
-    public void setPermissionNeeded(@jakarta.annotation.Nullable final String value) {
+    public void setPermissionNeeded(@jakarta.annotation.Nullable final SendingDomainEnvelopePermissionNeeded value) {
         this.backingStore.set("permissionNeeded", value);
     }
     /**
@@ -225,5 +227,107 @@ public class SendingDomainEnvelope implements AdditionalDataHolder, BackedModel,
      */
     public void setState(@jakarta.annotation.Nullable final SendingDomainEnvelopeState value) {
         this.backingStore.set("state", value);
+    }
+    /**
+     * Composed type wrapper for classes {@link SendingDomainEnvelopePermissionNeededMember1}, {@link String}
+     */
+    @jakarta.annotation.Generated("com.microsoft.kiota")
+    public static class SendingDomainEnvelopePermissionNeeded implements BackedModel, ComposedTypeWrapper, Parsable {
+        /**
+         * Stores model information.
+         */
+        @jakarta.annotation.Nonnull
+        protected BackingStore backingStore;
+        /**
+         * Instantiates a new {@link SendingDomainEnvelopePermissionNeeded} and sets the default values.
+         */
+        public SendingDomainEnvelopePermissionNeeded() {
+            this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
+        }
+        /**
+         * Creates a new instance of the appropriate class based on discriminator value
+         * @param parseNode The parse node to use to read the discriminator value and create the object
+         * @return a {@link SendingDomainEnvelopePermissionNeeded}
+         */
+        @jakarta.annotation.Nonnull
+        public static SendingDomainEnvelopePermissionNeeded createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
+            Objects.requireNonNull(parseNode);
+            final SendingDomainEnvelopePermissionNeeded result = new SendingDomainEnvelopePermissionNeeded();
+            if (parseNode.getStringValue() != null) {
+                result.setString(parseNode.getStringValue());
+            } else {
+                result.setSendingDomainEnvelopePermissionNeededMember1(new SendingDomainEnvelopePermissionNeededMember1());
+            }
+            return result;
+        }
+        /**
+         * Gets the backingStore property value. Stores model information.
+         * @return a {@link BackingStore}
+         */
+        @jakarta.annotation.Nonnull
+        public BackingStore getBackingStore() {
+            return this.backingStore;
+        }
+        /**
+         * The deserialization information for the current model
+         * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
+         */
+        @jakarta.annotation.Nonnull
+        public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
+            if (this.getSendingDomainEnvelopePermissionNeededMember1() != null) {
+                return ParseNodeHelper.mergeDeserializersForIntersectionWrapper(this.getSendingDomainEnvelopePermissionNeededMember1());
+            }
+            return new HashMap<String, java.util.function.Consumer<ParseNode>>();
+        }
+        /**
+         * Gets the SendingDomainEnvelope_permissionNeededMember1 property value. Composed type representation for type {@link SendingDomainEnvelopePermissionNeededMember1}
+         * @return a {@link SendingDomainEnvelopePermissionNeededMember1}
+         */
+        @jakarta.annotation.Nullable
+        public SendingDomainEnvelopePermissionNeededMember1 getSendingDomainEnvelopePermissionNeededMember1() {
+            return this.backingStore.get("sendingDomainEnvelopePermissionNeededMember1");
+        }
+        /**
+         * Gets the string property value. Composed type representation for type {@link String}
+         * @return a {@link String}
+         */
+        @jakarta.annotation.Nullable
+        public String getString() {
+            return this.backingStore.get("string");
+        }
+        /**
+         * Serializes information the current object
+         * @param writer Serialization writer to use to serialize this model
+         */
+        public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
+            Objects.requireNonNull(writer);
+            if (this.getString() != null) {
+                writer.writeStringValue(null, this.getString());
+            } else {
+                writer.writeObjectValue(null, this.getSendingDomainEnvelopePermissionNeededMember1());
+            }
+        }
+        /**
+         * Sets the backingStore property value. Stores model information.
+         * @param value Value to set for the backingStore property.
+         */
+        public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
+            Objects.requireNonNull(value);
+            this.backingStore = value;
+        }
+        /**
+         * Sets the SendingDomainEnvelope_permissionNeededMember1 property value. Composed type representation for type {@link SendingDomainEnvelopePermissionNeededMember1}
+         * @param value Value to set for the SendingDomainEnvelope_permissionNeededMember1 property.
+         */
+        public void setSendingDomainEnvelopePermissionNeededMember1(@jakarta.annotation.Nullable final SendingDomainEnvelopePermissionNeededMember1 value) {
+            this.backingStore.set("sendingDomainEnvelopePermissionNeededMember1", value);
+        }
+        /**
+         * Sets the string property value. Composed type representation for type {@link String}
+         * @param value Value to set for the string property.
+         */
+        public void setString(@jakarta.annotation.Nullable final String value) {
+            this.backingStore.set("string", value);
+        }
     }
 }

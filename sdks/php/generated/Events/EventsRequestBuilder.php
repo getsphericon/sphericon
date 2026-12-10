@@ -9,9 +9,9 @@ use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Events\Actions\ActionsRequestBuilder;
-use Sphericon\Generated\Events\Batch\BatchRequestBuilder;
 use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\RecordEventsInput;
+use Sphericon\Generated\Models\RecordEventsResult;
 
 /**
  * Builds and executes requests for operations under /events
@@ -23,13 +23,6 @@ class EventsRequestBuilder extends BaseRequestBuilder
     */
     public function actions(): ActionsRequestBuilder {
         return new ActionsRequestBuilder($this->pathParameters, $this->requestAdapter);
-    }
-    
-    /**
-     * The batch property
-    */
-    public function batch(): BatchRequestBuilder {
-        return new BatchRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**
@@ -47,10 +40,10 @@ class EventsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Record events in batch
+     * Record one Event or many, at most 1000. The answer is `200` with a result per Event, inrequest order: a failing Event does not affect the others, and each failed one carries itserror shaped like a problem. A request that is refused as a whole (a body that is not valid,more than 1000 Events) is a `400` problem. With `backfill: true` the Events are history.
      * @param RecordEventsInput $body Request body for recording events
      * @param EventsRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return Promise<void|null>
+     * @return Promise<RecordEventsResult|null>
      * @throws Exception
     */
     public function post(RecordEventsInput $body, ?EventsRequestBuilderPostRequestConfiguration $requestConfiguration = null): Promise {
@@ -58,11 +51,11 @@ class EventsRequestBuilder extends BaseRequestBuilder
         $errorMappings = [
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
-        return $this->requestAdapter->sendNoContentAsync($requestInfo, $errorMappings);
+        return $this->requestAdapter->sendAsync($requestInfo, [RecordEventsResult::class, 'createFromDiscriminatorValue'], $errorMappings);
     }
 
     /**
-     * Record events in batch
+     * Record one Event or many, at most 1000. The answer is `200` with a result per Event, inrequest order: a failing Event does not affect the others, and each failed one carries itserror shaped like a problem. A request that is refused as a whole (a body that is not valid,more than 1000 Events) is a `400` problem. With `backfill: true` the Events are history.
      * @param RecordEventsInput $body Request body for recording events
      * @param EventsRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
@@ -76,7 +69,7 @@ class EventsRequestBuilder extends BaseRequestBuilder
             $requestInfo->addHeaders($requestConfiguration->headers);
             $requestInfo->addRequestOptions(...$requestConfiguration->options);
         }
-        $requestInfo->tryAddHeader('Accept', "application/problem+json");
+        $requestInfo->tryAddHeader('Accept', "application/json");
         $requestInfo->setContentFromParsable($this->requestAdapter, "application/json", $body);
         return $requestInfo;
     }

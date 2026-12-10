@@ -22,6 +22,7 @@ const (
 	ScopeAutomationsRead       Scope = "automations:read"
 	ScopeAutomationsWrite      Scope = "automations:write"
 	ScopeEnrollmentsRead       Scope = "enrollments:read"
+	ScopeMessagesRead          Scope = "messages:read"
 	ScopeTemplatesRead         Scope = "templates:read"
 	ScopeTemplatesWrite        Scope = "templates:write"
 	ScopeWebhooksRead          Scope = "webhooks:read"
@@ -66,6 +67,7 @@ var Scopes = []Scope{
 	ScopeAutomationsRead,
 	ScopeAutomationsWrite,
 	ScopeEnrollmentsRead,
+	ScopeMessagesRead,
 	ScopeTemplatesRead,
 	ScopeTemplatesWrite,
 	ScopeWebhooksRead,

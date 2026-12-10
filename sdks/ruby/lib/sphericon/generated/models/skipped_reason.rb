@@ -3,7 +3,7 @@
 module Sphericon
   module Generated
     module Models
-      # Why an Outbound message was Skipped: final for its Destination, never retried. The first fiveare Send-eligibility's; a client switches over the list.
+      # The reason, one of the closed list
       SkippedReason = {
         Suppressed: "suppressed",
         Unsubscribed_everything: "unsubscribed_everything",

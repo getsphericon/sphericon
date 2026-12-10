@@ -53,16 +53,16 @@ namespace Sphericon.Generated.Models
         /// <summary>When the problem began, when known.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? Since
+        public global::Sphericon.Generated.Models.Timestamp? Since
         {
-            get { return BackingStore?.Get<string?>("since"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("since"); }
             set { BackingStore?.Set("since", value); }
         }
 #nullable restore
 #else
-        public string Since
+        public global::Sphericon.Generated.Models.Timestamp Since
         {
-            get { return BackingStore?.Get<string>("since"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("since"); }
             set { BackingStore?.Set("since", value); }
         }
 #endif
@@ -95,7 +95,7 @@ namespace Sphericon.Generated.Models
                 { "kind", n => { Kind = n.GetEnumValue<global::Sphericon.Generated.Models.AttentionKind>(); } },
                 { "object", n => { Object = n.GetObjectValue<global::Sphericon.Generated.Models.AttentionObject>(global::Sphericon.Generated.Models.AttentionObject.CreateFromDiscriminatorValue); } },
                 { "severity", n => { Severity = n.GetEnumValue<global::Sphericon.Generated.Models.AttentionSeverity>(); } },
-                { "since", n => { Since = n.GetStringValue(); } },
+                { "since", n => { Since = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -108,7 +108,7 @@ namespace Sphericon.Generated.Models
             writer.WriteEnumValue<global::Sphericon.Generated.Models.AttentionKind>("kind", Kind);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.AttentionObject>("object", Object);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.AttentionSeverity>("severity", Severity);
-            writer.WriteStringValue("since", Since);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("since", Since);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

@@ -120,7 +120,7 @@ class AuditEntriesRequestBuilder(BaseRequestBuilder):
         # Only entries by this kind of actor
         actor_kind: Optional[AuditActorKind] = None
 
-        # Cursor from a previous page
+        # The `nextCursor` of the page before, opaque; absent for the first page
         cursor: Optional[str] = None
 
         # Only entries at or after this time
@@ -129,7 +129,7 @@ class AuditEntriesRequestBuilder(BaseRequestBuilder):
         # Only entries from this client address
         ip: Optional[str] = None
 
-        # Page size
+        # Most items on the page: 25 when absent, at most 100; a larger limit is refused
         limit: Optional[int] = None
 
         # Only entries made under this request id

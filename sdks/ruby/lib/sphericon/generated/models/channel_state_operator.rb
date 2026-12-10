@@ -3,7 +3,7 @@
 module Sphericon
   module Generated
     module Models
-      # Whether a Contact's Channel state is one of the states named, or none of them
+      # Whether the state is one of the states, or none of them
       ChannelStateOperator = {
         Is: "is",
         IsNot: "isNot"

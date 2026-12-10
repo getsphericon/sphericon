@@ -6,6 +6,7 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
+    from .mail_from_record_found import MailFromRecord_found
     from .mail_from_record_type import MailFromRecord_type
 
 @dataclass
@@ -19,7 +20,7 @@ class MailFromRecord(AdditionalDataHolder, BackedModel, Parsable):
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
     # Whether DNS has this record; null when the lookup could not answer
-    found: Optional[bool] = None
+    found: Optional[MailFromRecord_found] = None
     # The custom MAIL FROM subdomain, configured or recommended
     host: Optional[str] = None
     # The MX or SPF TXT record
@@ -43,12 +44,14 @@ class MailFromRecord(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .mail_from_record_found import MailFromRecord_found
         from .mail_from_record_type import MailFromRecord_type
 
+        from .mail_from_record_found import MailFromRecord_found
         from .mail_from_record_type import MailFromRecord_type
 
         fields: dict[str, Callable[[Any], None]] = {
-            "found": lambda n : setattr(self, 'found', n.get_bool_value()),
+            "found": lambda n : setattr(self, 'found', n.get_object_value(MailFromRecord_found)),
             "host": lambda n : setattr(self, 'host', n.get_str_value()),
             "type": lambda n : setattr(self, 'type', n.get_enum_value(MailFromRecord_type)),
             "value": lambda n : setattr(self, 'value', n.get_str_value()),
@@ -63,7 +66,7 @@ class MailFromRecord(AdditionalDataHolder, BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        writer.write_bool_value("found", self.found)
+        writer.write_object_value("found", self.found)
         writer.write_str_value("host", self.host)
         writer.write_enum_value("type", self.type)
         writer.write_str_value("value", self.value)

@@ -6,6 +6,7 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
+    from .audit_entry_list_next_cursor import AuditEntryList_nextCursor
     from .audit_entry_resource import AuditEntryResource
 
 @dataclass
@@ -21,7 +22,7 @@ class AuditEntryList(AdditionalDataHolder, BackedModel, Parsable):
     # The items property
     items: Optional[list[AuditEntryResource]] = None
     # Pass as `cursor` for the next page; null on the last page
-    next_cursor: Optional[str] = None
+    next_cursor: Optional[AuditEntryList_nextCursor] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> AuditEntryList:
@@ -39,13 +40,15 @@ class AuditEntryList(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .audit_entry_list_next_cursor import AuditEntryList_nextCursor
         from .audit_entry_resource import AuditEntryResource
 
+        from .audit_entry_list_next_cursor import AuditEntryList_nextCursor
         from .audit_entry_resource import AuditEntryResource
 
         fields: dict[str, Callable[[Any], None]] = {
             "items": lambda n : setattr(self, 'items', n.get_collection_of_object_values(AuditEntryResource)),
-            "nextCursor": lambda n : setattr(self, 'next_cursor', n.get_str_value()),
+            "nextCursor": lambda n : setattr(self, 'next_cursor', n.get_object_value(AuditEntryList_nextCursor)),
         }
         return fields
     
@@ -58,7 +61,7 @@ class AuditEntryList(AdditionalDataHolder, BackedModel, Parsable):
         if writer is None:
             raise TypeError("writer cannot be null.")
         writer.write_collection_of_object_values("items", self.items)
-        writer.write_str_value("nextCursor", self.next_cursor)
+        writer.write_object_value("nextCursor", self.next_cursor)
         writer.write_additional_data_value(self.additional_data)
     
 

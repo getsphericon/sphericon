@@ -90,9 +90,9 @@ module Sphericon
           {
             "controlGroup" => ->(n) { @backing_store.set("controlGroup", n.get_float_value) },
             "difference" => ->(n) { @backing_store.set("difference", n.get_float_value) },
-            "lower" => ->(n) { @backing_store.set("lower", n.get_float_value) },
+            "lower" => ->(n) { @backing_store.set("lower", n.get_object_value(->(pn) { Sphericon::Generated::Models::ControlGroupComparisonLower.create_from_discriminator_value(pn) })) },
             "rest" => ->(n) { @backing_store.set("rest", n.get_float_value) },
-            "upper" => ->(n) { @backing_store.set("upper", n.get_float_value) }
+            "upper" => ->(n) { @backing_store.set("upper", n.get_object_value(->(pn) { Sphericon::Generated::Models::ControlGroupComparisonUpper.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -104,9 +104,9 @@ module Sphericon
 
           writer.write_float_value("controlGroup", @backing_store.get("controlGroup"))
           writer.write_float_value("difference", @backing_store.get("difference"))
-          writer.write_float_value("lower", @backing_store.get("lower"))
+          writer.write_object_value("lower", @backing_store.get("lower"))
           writer.write_float_value("rest", @backing_store.get("rest"))
-          writer.write_float_value("upper", @backing_store.get("upper"))
+          writer.write_object_value("upper", @backing_store.get("upper"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

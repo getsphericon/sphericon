@@ -59,16 +59,14 @@ func TestCheckPassesUnrelatedValuesAndGoBounds(t *testing.T) {
 
 // An untrusted image field of a contract the console renders is held back by the click-to-load
 // rule (rule 20) under its name, in every one of the rule's lists, or named Member-written in it.
-// Here: coverImage is an image by its name and on no list, and logo, an ImageUrl, is on one list
-// of two.
+// Here: coverImage is an image by its name and on no list, logo, an ImageUrl, is on one list of
+// two, and banner is an ImageUrl that may be null, as OpenAPI 3.2 writes it (an anyOf with null).
 func TestCheckImagesFlagsAnUntrustedImageTheRuleMisses(t *testing.T) {
 	findings, err := contractcopy.CheckImages("testdata/images/bad", "openapi")
 	require.NoError(t, err)
 	fields := lo.Map(findings, func(f string, _ int) string { return strings.SplitN(f, ": rule ", 2)[0] })
-	require.Equal(t, []string{"site.openapi.json: Contact.coverImage", "site.openapi.json: Contact.logo"}, fields)
+	require.Equal(t, []string{"site.openapi.json: Contact.banner", "site.openapi.json: Contact.coverImage", "site.openapi.json: Contact.logo"}, fields)
 
-	require.Contains(t, findings[0], "site.openapi.json: Contact.coverImage")
-	require.Contains(t, findings[1], "site.openapi.json: Contact.logo")
 	require.Contains(t, findings[0], "rule 20: ")
 }
 

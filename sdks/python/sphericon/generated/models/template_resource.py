@@ -35,7 +35,7 @@ class TemplateResource(AdditionalDataHolder, BackedModel, Parsable):
     name: Optional[str] = None
     # The line an inbox shows after the subject; empty for none
     preview_text: Optional[str] = None
-    # The revision of the state this answer shows (ADR 0119): an update names it
+    # The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`
     revision: Optional[int] = None
     # The message's style, copied from the Brand kit when the template was made
     style: Optional[MessageStyle] = None

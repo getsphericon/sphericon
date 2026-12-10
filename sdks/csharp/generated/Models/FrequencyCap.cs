@@ -31,31 +31,51 @@ namespace Sphericon.Generated.Models
         /// <summary>The country of the numbers it is for, on a phone Channel only; null for every Destination onthe Channel</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? Country
+        public global::Sphericon.Generated.Models.CountryCode? Country
         {
-            get { return BackingStore?.Get<string?>("country"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CountryCode?>("country"); }
             set { BackingStore?.Set("country", value); }
         }
 #nullable restore
 #else
-        public string Country
+        public global::Sphericon.Generated.Models.CountryCode Country
         {
-            get { return BackingStore?.Get<string>("country"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CountryCode>("country"); }
             set { BackingStore?.Set("country", value); }
         }
 #endif
         /// <summary>The most marketing messages one Destination receives in the period; null removes the cap</summary>
-        public int? MaxMessages
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.FrequencyCapMaxMessages? MaxMessages
         {
-            get { return BackingStore?.Get<int?>("maxMessages"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.FrequencyCapMaxMessages?>("maxMessages"); }
             set { BackingStore?.Set("maxMessages", value); }
         }
-        /// <summary>The rolling period in minutes; null exactly when the maximum is</summary>
-        public int? PeriodMinutes
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.FrequencyCapMaxMessages MaxMessages
         {
-            get { return BackingStore?.Get<int?>("periodMinutes"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.FrequencyCapMaxMessages>("maxMessages"); }
+            set { BackingStore?.Set("maxMessages", value); }
+        }
+#endif
+        /// <summary>The rolling period in minutes; null exactly when the maximum is</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.FrequencyCapPeriodMinutes? PeriodMinutes
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.FrequencyCapPeriodMinutes?>("periodMinutes"); }
             set { BackingStore?.Set("periodMinutes", value); }
         }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.FrequencyCapPeriodMinutes PeriodMinutes
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.FrequencyCapPeriodMinutes>("periodMinutes"); }
+            set { BackingStore?.Set("periodMinutes", value); }
+        }
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.FrequencyCap"/> and sets the default values.
         /// </summary>
@@ -83,9 +103,9 @@ namespace Sphericon.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "channel", n => { Channel = n.GetEnumValue<global::Sphericon.Generated.Models.FrequencyCapChannel>(); } },
-                { "country", n => { Country = n.GetStringValue(); } },
-                { "maxMessages", n => { MaxMessages = n.GetIntValue(); } },
-                { "periodMinutes", n => { PeriodMinutes = n.GetIntValue(); } },
+                { "country", n => { Country = n.GetObjectValue<global::Sphericon.Generated.Models.CountryCode>(global::Sphericon.Generated.Models.CountryCode.CreateFromDiscriminatorValue); } },
+                { "maxMessages", n => { MaxMessages = n.GetObjectValue<global::Sphericon.Generated.Models.FrequencyCapMaxMessages>(global::Sphericon.Generated.Models.FrequencyCapMaxMessages.CreateFromDiscriminatorValue); } },
+                { "periodMinutes", n => { PeriodMinutes = n.GetObjectValue<global::Sphericon.Generated.Models.FrequencyCapPeriodMinutes>(global::Sphericon.Generated.Models.FrequencyCapPeriodMinutes.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -96,9 +116,9 @@ namespace Sphericon.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteEnumValue<global::Sphericon.Generated.Models.FrequencyCapChannel>("channel", Channel);
-            writer.WriteStringValue("country", Country);
-            writer.WriteIntValue("maxMessages", MaxMessages);
-            writer.WriteIntValue("periodMinutes", PeriodMinutes);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.CountryCode>("country", Country);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.FrequencyCapMaxMessages>("maxMessages", MaxMessages);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.FrequencyCapPeriodMinutes>("periodMinutes", PeriodMinutes);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

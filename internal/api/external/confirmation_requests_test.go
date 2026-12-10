@@ -51,9 +51,9 @@ func TestAConfirmationRequestMakesAnUnconfirmedContactMailable(t *testing.T) {
 	require.NoError(t, err)
 	c := requester(t, env)
 	const address = "late.reader@example.com"
-	created, err := c.ContactsCreate(ctx, &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress(address)})
+	created, err := c.ContactsCreate(ctx, &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress(address)}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
-	contactID := int64(created.ID)
+	contactID := int64(created.Response.ID)
 	audience := func() []int64 {
 		s := env.DB.Scoped(fixtures.AcmeID)
 		p, err := eligibility.BroadcastAudience(channels.Email, 0)
@@ -65,7 +65,7 @@ func TestAConfirmationRequestMakesAnUnconfirmedContactMailable(t *testing.T) {
 
 	res, err := askConfirmation(t, c, contactID)
 	require.NoError(t, err)
-	assert.Equal(t, &externalapi.ConfirmationRequestsCreateAccepted{Status: externalapi.ConfirmationRequestStatusAccepted}, res)
+	assert.Equal(t, &externalapi.ConfirmationRequestsCreateAccepted{Response: externalapi.ConfirmationRequestResult{Status: externalapi.ConfirmationRequestStatusAccepted}}, res)
 	env.PerformEnqueuedJobs(t, confirmationrequests.SendArgs{})
 
 	mail := env.CustomerMail.Messages()
@@ -91,7 +91,7 @@ func TestAConfirmationRequestForAConfirmedAddressSendsNothing(t *testing.T) {
 	res, err := askConfirmation(t, requester(t, env), fixtures.ContactLiamID)
 	require.NoError(t, err)
 	queued := env.JobRowsOf(t, confirmationrequests.SendArgs{}.Kind())
-	assert.Equal(t, &externalapi.ConfirmationRequestsCreateOK{Status: externalapi.ConfirmationRequestStatusConfirmed}, res)
+	assert.Equal(t, &externalapi.ConfirmationRequestsCreateOK{Response: externalapi.ConfirmationRequestResult{Status: externalapi.ConfirmationRequestStatusConfirmed}}, res)
 	assert.Empty(t, queued)
 }
 

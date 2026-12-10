@@ -66,5 +66,5 @@ func TestSiteOutsideWindowRefusesAConditionThatDoesNotCompile(t *testing.T) {
 		ScheduledAt: siteapi.NewOptLocalDateTime(testhelper.SiteLocal(time.Date(2027, time.January, 15, 21, 0, 0, 0, time.UTC))),
 	}, siteapi.SiteBroadcastsOutsideWindowParams{WorkspaceId: fixtures.DunderID})
 
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }

@@ -115,11 +115,11 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "checkedAt" => ->(n) { @backing_store.set("checkedAt", n.get_string_value) },
+            "checkedAt" => ->(n) { @backing_store.set("checkedAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "integrationId" => ->(n) { @backing_store.set("integrationId", n.get_string_value) },
             "integrationName" => ->(n) { @backing_store.set("integrationName", n.get_string_value) },
-            "mailFrom" => ->(n) { @backing_store.set("mailFrom", n.get_object_value(->(pn) { Sphericon::Generated::Models::SendingDomainEnvelopeMailFrom.create_from_discriminator_value(pn) })) },
-            "permissionNeeded" => ->(n) { @backing_store.set("permissionNeeded", n.get_string_value) },
+            "mailFrom" => ->(n) { @backing_store.set("mailFrom", n.get_object_value(->(pn) { Sphericon::Generated::Models::SendingDomainMailFrom.create_from_discriminator_value(pn) })) },
+            "permissionNeeded" => ->(n) { @backing_store.set("permissionNeeded", n.get_object_value(->(pn) { Sphericon::Generated::Models::SendingDomainEnvelopePermissionNeeded.create_from_discriminator_value(pn) })) },
             "provider" => ->(n) { @backing_store.set("provider", n.get_enum_value(Sphericon::Generated::Models::IntegrationProvider)) },
             "records" => ->(n) { @backing_store.set("records", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::MailFromRecord.create_from_discriminator_value(pn) })) },
             "state" => ->(n) { @backing_store.set("state", n.get_enum_value(Sphericon::Generated::Models::SendingDomainEnvelopeState)) }
@@ -132,11 +132,11 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          writer.write_string_value("checkedAt", @backing_store.get("checkedAt"))
+          writer.write_object_value("checkedAt", @backing_store.get("checkedAt"))
           writer.write_string_value("integrationId", @backing_store.get("integrationId"))
           writer.write_string_value("integrationName", @backing_store.get("integrationName"))
           writer.write_object_value("mailFrom", @backing_store.get("mailFrom"))
-          writer.write_string_value("permissionNeeded", @backing_store.get("permissionNeeded"))
+          writer.write_object_value("permissionNeeded", @backing_store.get("permissionNeeded"))
           writer.write_enum_value("provider", @backing_store.get("provider"))
           writer.write_collection_of_object_values("records", @backing_store.get("records"))
           writer.write_enum_value("state", @backing_store.get("state"))

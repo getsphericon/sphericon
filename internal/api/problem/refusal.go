@@ -17,10 +17,10 @@ import (
 // The refusals every surface answers alike (review rule 15): a handler returns the module's error
 // and refusal turns it into the problem, so no handler maps them itself. The core error types know
 // nothing of HTTP; this is where they meet a status. A module's sentinel refusal
-// (validation.RefusalError) carries its kind, which decides the status (not found 404, refused 422,
+// (validation.RefusalError) carries its kind, which decides the status (not found 404, refused 400,
 // conflict 409, denied 403, unauthorized 401, an invalid reference 400, incomplete 428, a capability
-// the License does not include 402), and the code it was marked with, which the problem carries as
-// it is (refusalBody).
+// the License does not include 402, an Idempotency-Key kept for another request 422), and the code it was marked with,
+// which the problem carries as it is (refusalBody).
 
 // refusal is the status and the problem err is answered with, or false when err is not one of the
 // refusals a module decides.
@@ -39,9 +39,10 @@ func refusal(err error) (int, *siteapi.ProblemDetails, bool) {
 		return status, p, true
 	}
 	if form, ok := errors.AsType[*validation.FieldsError](err); ok {
-		p := Body(http.StatusUnprocessableEntity, form.Detail())
-		p.Errors = siteapi.NewOptProblemDetailsErrors(siteapi.ProblemDetailsErrors(form.Messages()))
-		return http.StatusUnprocessableEntity, p, true
+		status := kindStatus(validation.KindRefused)
+		p := Body(status, form.Detail())
+		p.Errors = fieldProblems(fieldsOf(form))
+		return status, p, true
 	}
 
 	// A module's sentinel refusal. The detail is the message of the outermost refusal in the chain,
@@ -57,10 +58,12 @@ func refusal(err error) (int, *siteapi.ProblemDetails, bool) {
 // status, its code is the problem's code, and the field it names lists detail.
 func refusalBody(r *validation.RefusalError, detail string) (int, *siteapi.ProblemDetails) {
 	status := kindStatus(r.Kind())
-	p := fieldBody(status, r.Field(), detail)
-	if code := r.Code(); code != "" {
-		p.Code = siteapi.NewOptProblemCode(mapper.Code(code))
+	code := r.Code()
+	p := fieldBody(status, r.Field(), code, detail)
+	if code == "" {
+		code = kindCode(r.Kind(), status)
 	}
+	p.Code = mapper.Code(code)
 	return status, p
 }
 
@@ -68,7 +71,7 @@ func refusalBody(r *validation.RefusalError, detail string) (int, *siteapi.Probl
 func kindStatus(kind validation.Kind) int {
 	switch kind {
 	case validation.KindRefused:
-		return http.StatusUnprocessableEntity
+		return http.StatusBadRequest
 	case validation.KindNotFound:
 		return http.StatusNotFound
 	case validation.KindConflict:
@@ -83,24 +86,61 @@ func kindStatus(kind validation.Kind) int {
 		return http.StatusPreconditionRequired
 	case validation.KindUnlicensed:
 		return http.StatusPaymentRequired
+	case validation.KindUnprocessable:
+		return http.StatusUnprocessableEntity
 	}
-	return http.StatusUnprocessableEntity
+	return http.StatusBadRequest
+}
+
+// kindCode is the code a refusal of kind answers with when its module names none: its status's
+// generic code, except for an invalid reference, which shares its status with a refused input and
+// has a code of its own.
+func kindCode(kind validation.Kind, status int) validation.Code {
+	if kind == validation.KindInvalidReference {
+		return validation.CodeInvalidReference
+	}
+	return StatusCode(status)
 }
 
 // fieldBody is the problem of a refusal that names the request field it is about, or the plain
 // problem when field is "".
-func fieldBody(status int, field, detail string) *siteapi.ProblemDetails {
+func fieldBody(status int, field string, code validation.Code, detail string) *siteapi.ProblemDetails {
 	p := Body(status, detail)
 	if field != "" {
-		p.Errors = siteapi.NewOptProblemDetailsErrors(siteapi.ProblemDetailsErrors{field: {detail}})
+		p.Errors = fieldProblems([]fieldFailure{{pointer: namePointer(field), code: fieldCode(status, code), detail: detail}})
 	}
 	return p
+}
+
+// fieldsOf is the entries of a refused form's `errors`: one per failure, in the order the module
+// reported the fields.
+func fieldsOf(form *validation.FieldsError) []fieldFailure {
+	var out []fieldFailure
+	for _, f := range form.Fields {
+		for _, message := range f.Messages {
+			out = append(out, fieldFailure{pointer: namePointer(f.Name), code: fieldCode(http.StatusBadRequest, f.Code), detail: message})
+		}
+	}
+	return out
+}
+
+// fieldCode is the code of a refused field: the refusal's own, otherwise `invalid_value` for an
+// input the rule refused and the status's generic code for a state that refuses it.
+func fieldCode(status int, code validation.Code) validation.Code {
+	switch {
+	case code != "":
+		return code
+	case status == http.StatusBadRequest:
+		return validation.CodeInvalidValue
+	}
+	return StatusCode(status)
 }
 
 // inUseBody is the problem of a removal refused because live work uses the row (ADR 0049):
 // `usedBy` names the users, with a count only for an entry that stands for several rows.
 func inUseBody(e *liveuse.Error) *siteapi.ProblemDetails {
 	p := Body(http.StatusConflict, e.Error())
+	p.Code = mapper.Code(validation.CodeInUse)
 	p.UsedBy = lo.Map(e.Users, func(u liveuse.User, _ int) siteapi.UsedBy {
 		by := siteapi.UsedBy{Kind: mapper.UsedByKind(u.Kind), ID: siteapi.EntityId(u.ID), Name: u.Name}
 		if u.Count > 0 {

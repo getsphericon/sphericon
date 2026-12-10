@@ -111,13 +111,13 @@ func TestJoinDomainsAddStoresTheCanonicalFormAndRefusesBadAndDuplicateDomains(t 
 	_, err := addJoinDomain(owner, ws, "BÜCHER-canon.test")
 	testhelper.SiteRefusal(t, err, http.StatusConflict, "the same domain in another spelling is a duplicate")
 	_, err = addJoinDomain(owner, ws, "not a domain")
-	problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, "not a valid domain name", problem.Detail.Value, "the detail is worded, not the message id")
-	assert.Equal(t, []string{"not a valid domain name"}, problem.Errors.Value["domain"])
+	assert.Equal(t, []string{"not a valid domain name"}, testhelper.FieldDetails(problem.Errors)["/domain"])
 	_, err = addJoinDomain(owner, ws, "192.0.2.1")
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	_, err = addJoinDomain(owner, ws, "localhost")
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
 func TestJoinDomainsPendingClaimOfAnotherWorkspaceNeverBlocks(t *testing.T) {
@@ -139,11 +139,11 @@ func TestJoinDomainsVerifyNeedsTheRecordToBePublished(t *testing.T) {
 	claim := joinDomain(t, owner, ws, fixtures.JoinDomainPendingID)
 
 	_, err := verifyJoinDomain(owner, ws, claim.ID)
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
 	zone.PublishTXT(t, claim.Record.Host, "another value")
 	_, err = verifyJoinDomain(owner, ws, claim.ID)
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity, "a record with another value proves nothing")
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest, "a record with another value proves nothing")
 
 	zone.PublishTXT(t, claim.Record.Host, claim.Record.Value)
 	verified, err := verifyJoinDomain(owner, ws, claim.ID)

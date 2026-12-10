@@ -1,8 +1,10 @@
 package com.sphericon.generated.models;
 
 import com.microsoft.kiota.serialization.AdditionalDataHolder;
+import com.microsoft.kiota.serialization.ComposedTypeWrapper;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParseNode;
+import com.microsoft.kiota.serialization.ParseNodeHelper;
 import com.microsoft.kiota.serialization.SerializationWriter;
 import com.microsoft.kiota.store.BackedModel;
 import com.microsoft.kiota.store.BackingStore;
@@ -92,8 +94,8 @@ public class EmailBroadcastContent implements AdditionalDataHolder, BackedModel,
         deserializerMap.put("body", (n) -> { this.setBody(n.getStringValue()); });
         deserializerMap.put("channel", (n) -> { this.setChannel(n.getEnumValue(EmailBroadcastContentChannel::forValue)); });
         deserializerMap.put("doc", (n) -> { this.setDoc(n.getCollectionOfObjectValues(EmailBlock::createFromDiscriminatorValue)); });
-        deserializerMap.put("fromEmail", (n) -> { this.setFromEmail(n.getStringValue()); });
-        deserializerMap.put("fromName", (n) -> { this.setFromName(n.getStringValue()); });
+        deserializerMap.put("fromEmail", (n) -> { this.setFromEmail(n.getObjectValue(EmailAddress::createFromDiscriminatorValue)); });
+        deserializerMap.put("fromName", (n) -> { this.setFromName(n.getObjectValue(EmailBroadcastContentFromName::createFromDiscriminatorValue)); });
         deserializerMap.put("previewText", (n) -> { this.setPreviewText(n.getStringValue()); });
         deserializerMap.put("style", (n) -> { this.setStyle(n.getObjectValue(MessageStyle::createFromDiscriminatorValue)); });
         deserializerMap.put("subject", (n) -> { this.setSubject(n.getStringValue()); });
@@ -101,18 +103,18 @@ public class EmailBroadcastContent implements AdditionalDataHolder, BackedModel,
     }
     /**
      * Gets the fromEmail property value. Sender email address (defaults to the integration&apos;s)
-     * @return a {@link String}
+     * @return a {@link EmailAddress}
      */
     @jakarta.annotation.Nullable
-    public String getFromEmail() {
+    public EmailAddress getFromEmail() {
         return this.backingStore.get("fromEmail");
     }
     /**
      * Gets the fromName property value. Sender display name (defaults to the integration&apos;s)
-     * @return a {@link String}
+     * @return a {@link EmailBroadcastContentFromName}
      */
     @jakarta.annotation.Nullable
-    public String getFromName() {
+    public EmailBroadcastContentFromName getFromName() {
         return this.backingStore.get("fromName");
     }
     /**
@@ -148,8 +150,8 @@ public class EmailBroadcastContent implements AdditionalDataHolder, BackedModel,
         writer.writeStringValue("body", this.getBody());
         writer.writeEnumValue("channel", this.getChannel());
         writer.writeCollectionOfObjectValues("doc", this.getDoc());
-        writer.writeStringValue("fromEmail", this.getFromEmail());
-        writer.writeStringValue("fromName", this.getFromName());
+        writer.writeObjectValue("fromEmail", this.getFromEmail());
+        writer.writeObjectValue("fromName", this.getFromName());
         writer.writeStringValue("previewText", this.getPreviewText());
         writer.writeObjectValue("style", this.getStyle());
         writer.writeStringValue("subject", this.getSubject());
@@ -195,14 +197,14 @@ public class EmailBroadcastContent implements AdditionalDataHolder, BackedModel,
      * Sets the fromEmail property value. Sender email address (defaults to the integration&apos;s)
      * @param value Value to set for the fromEmail property.
      */
-    public void setFromEmail(@jakarta.annotation.Nullable final String value) {
+    public void setFromEmail(@jakarta.annotation.Nullable final EmailAddress value) {
         this.backingStore.set("fromEmail", value);
     }
     /**
      * Sets the fromName property value. Sender display name (defaults to the integration&apos;s)
      * @param value Value to set for the fromName property.
      */
-    public void setFromName(@jakarta.annotation.Nullable final String value) {
+    public void setFromName(@jakarta.annotation.Nullable final EmailBroadcastContentFromName value) {
         this.backingStore.set("fromName", value);
     }
     /**
@@ -225,5 +227,107 @@ public class EmailBroadcastContent implements AdditionalDataHolder, BackedModel,
      */
     public void setSubject(@jakarta.annotation.Nullable final String value) {
         this.backingStore.set("subject", value);
+    }
+    /**
+     * Composed type wrapper for classes {@link EmailBroadcastContentFromNameMember1}, {@link String}
+     */
+    @jakarta.annotation.Generated("com.microsoft.kiota")
+    public static class EmailBroadcastContentFromName implements BackedModel, ComposedTypeWrapper, Parsable {
+        /**
+         * Stores model information.
+         */
+        @jakarta.annotation.Nonnull
+        protected BackingStore backingStore;
+        /**
+         * Instantiates a new {@link EmailBroadcastContentFromName} and sets the default values.
+         */
+        public EmailBroadcastContentFromName() {
+            this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
+        }
+        /**
+         * Creates a new instance of the appropriate class based on discriminator value
+         * @param parseNode The parse node to use to read the discriminator value and create the object
+         * @return a {@link EmailBroadcastContentFromName}
+         */
+        @jakarta.annotation.Nonnull
+        public static EmailBroadcastContentFromName createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
+            Objects.requireNonNull(parseNode);
+            final EmailBroadcastContentFromName result = new EmailBroadcastContentFromName();
+            if (parseNode.getStringValue() != null) {
+                result.setString(parseNode.getStringValue());
+            } else {
+                result.setEmailBroadcastContentFromNameMember1(new EmailBroadcastContentFromNameMember1());
+            }
+            return result;
+        }
+        /**
+         * Gets the backingStore property value. Stores model information.
+         * @return a {@link BackingStore}
+         */
+        @jakarta.annotation.Nonnull
+        public BackingStore getBackingStore() {
+            return this.backingStore;
+        }
+        /**
+         * Gets the EmailBroadcastContent_fromNameMember1 property value. Composed type representation for type {@link EmailBroadcastContentFromNameMember1}
+         * @return a {@link EmailBroadcastContentFromNameMember1}
+         */
+        @jakarta.annotation.Nullable
+        public EmailBroadcastContentFromNameMember1 getEmailBroadcastContentFromNameMember1() {
+            return this.backingStore.get("emailBroadcastContentFromNameMember1");
+        }
+        /**
+         * The deserialization information for the current model
+         * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
+         */
+        @jakarta.annotation.Nonnull
+        public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
+            if (this.getEmailBroadcastContentFromNameMember1() != null) {
+                return ParseNodeHelper.mergeDeserializersForIntersectionWrapper(this.getEmailBroadcastContentFromNameMember1());
+            }
+            return new HashMap<String, java.util.function.Consumer<ParseNode>>();
+        }
+        /**
+         * Gets the string property value. Composed type representation for type {@link String}
+         * @return a {@link String}
+         */
+        @jakarta.annotation.Nullable
+        public String getString() {
+            return this.backingStore.get("string");
+        }
+        /**
+         * Serializes information the current object
+         * @param writer Serialization writer to use to serialize this model
+         */
+        public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
+            Objects.requireNonNull(writer);
+            if (this.getString() != null) {
+                writer.writeStringValue(null, this.getString());
+            } else {
+                writer.writeObjectValue(null, this.getEmailBroadcastContentFromNameMember1());
+            }
+        }
+        /**
+         * Sets the backingStore property value. Stores model information.
+         * @param value Value to set for the backingStore property.
+         */
+        public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
+            Objects.requireNonNull(value);
+            this.backingStore = value;
+        }
+        /**
+         * Sets the EmailBroadcastContent_fromNameMember1 property value. Composed type representation for type {@link EmailBroadcastContentFromNameMember1}
+         * @param value Value to set for the EmailBroadcastContent_fromNameMember1 property.
+         */
+        public void setEmailBroadcastContentFromNameMember1(@jakarta.annotation.Nullable final EmailBroadcastContentFromNameMember1 value) {
+            this.backingStore.set("emailBroadcastContentFromNameMember1", value);
+        }
+        /**
+         * Sets the string property value. Composed type representation for type {@link String}
+         * @param value Value to set for the string property.
+         */
+        public void setString(@jakarta.annotation.Nullable final String value) {
+            this.backingStore.set("string", value);
+        }
     }
 }

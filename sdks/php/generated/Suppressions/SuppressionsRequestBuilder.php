@@ -10,7 +10,9 @@ use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Models\CreateSuppressionInput;
 use Sphericon\Generated\Models\ProblemDetails;
+use Sphericon\Generated\Models\SuppressionList;
 use Sphericon\Generated\Models\SuppressionResource;
+use Sphericon\Generated\Suppressions\Item\SuppressionsItemRequestBuilder;
 
 /**
  * Builds and executes requests for operations under /suppressions
@@ -18,17 +20,42 @@ use Sphericon\Generated\Models\SuppressionResource;
 class SuppressionsRequestBuilder extends BaseRequestBuilder 
 {
     /**
+     * Gets an item from the Sphericon/Generated.suppressions.item collection
+     * @param string $id The id of the suppression
+     * @return SuppressionsItemRequestBuilder
+    */
+    public function byId(string $id): SuppressionsItemRequestBuilder {
+        $urlTplParams = $this->pathParameters;
+        $urlTplParams['id'] = $id;
+        return new SuppressionsItemRequestBuilder($urlTplParams, $this->requestAdapter);
+    }
+
+    /**
      * Instantiates a new SuppressionsRequestBuilder and sets the default values.
      * @param array<string, mixed>|string $pathParametersOrRawUrl Path parameters for the request or a String representing the raw URL.
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/suppressions');
+        parent::__construct($requestAdapter, [], '{+baseurl}/suppressions{?cursor,limit}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {
             $this->pathParameters = ['request-raw-url' => $pathParametersOrRawUrl];
         }
+    }
+
+    /**
+     * List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+     * @param SuppressionsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @return Promise<SuppressionList|null>
+     * @throws Exception
+    */
+    public function get(?SuppressionsRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
+        $requestInfo = $this->toGetRequestInformation($requestConfiguration);
+        $errorMappings = [
+                'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
+        ];
+        return $this->requestAdapter->sendAsync($requestInfo, [SuppressionList::class, 'createFromDiscriminatorValue'], $errorMappings);
     }
 
     /**
@@ -44,6 +71,27 @@ class SuppressionsRequestBuilder extends BaseRequestBuilder
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [SuppressionResource::class, 'createFromDiscriminatorValue'], $errorMappings);
+    }
+
+    /**
+     * List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+     * @param SuppressionsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @return RequestInformation
+    */
+    public function toGetRequestInformation(?SuppressionsRequestBuilderGetRequestConfiguration $requestConfiguration = null): RequestInformation {
+        $requestInfo = new RequestInformation();
+        $requestInfo->urlTemplate = $this->urlTemplate;
+        $requestInfo->pathParameters = $this->pathParameters;
+        $requestInfo->httpMethod = HttpMethod::GET;
+        if ($requestConfiguration !== null) {
+            $requestInfo->addHeaders($requestConfiguration->headers);
+            if ($requestConfiguration->queryParameters !== null) {
+                $requestInfo->setQueryParameters($requestConfiguration->queryParameters);
+            }
+            $requestInfo->addRequestOptions(...$requestConfiguration->options);
+        }
+        $requestInfo->tryAddHeader('Accept', "application/json");
+        return $requestInfo;
     }
 
     /**

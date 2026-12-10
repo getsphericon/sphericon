@@ -14,7 +14,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 from warnings import warn
 
 if TYPE_CHECKING:
-    from ...models.api_token_list_response import ApiTokenListResponse
+    from ...models.api_token_list import ApiTokenList
     from ...models.create_api_token_input import CreateApiTokenInput
     from ...models.create_api_token_response import CreateApiTokenResponse
     from ...models.problem_details import ProblemDetails
@@ -32,12 +32,12 @@ class TokensRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/auth/tokens", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/auth/tokens{?cursor,limit}", path_parameters)
     
     def by_id(self,id: str) -> TokensItemRequestBuilder:
         """
         Gets an item from the sphericon.generated.auth.tokens.item collection
-        param id: Unique identifier of the item
+        param id: The id of the API token
         Returns: TokensItemRequestBuilder
         """
         if id is None:
@@ -48,10 +48,11 @@ class TokensRequestBuilder(BaseRequestBuilder):
         url_tpl_params["id"] = id
         return TokensItemRequestBuilder(self.request_adapter, url_tpl_params)
     
-    async def get(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[ApiTokenListResponse]:
+    async def get(self,request_configuration: Optional[RequestConfiguration[TokensRequestBuilderGetQueryParameters]] = None) -> Optional[ApiTokenList]:
         """
+        List the Workspace's API tokens, newest first, a page at a time
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: Optional[ApiTokenListResponse]
+        Returns: Optional[ApiTokenList]
         """
         request_info = self.to_get_request_information(
             request_configuration
@@ -63,12 +64,13 @@ class TokensRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        from ...models.api_token_list_response import ApiTokenListResponse
+        from ...models.api_token_list import ApiTokenList
 
-        return await self.request_adapter.send_async(request_info, ApiTokenListResponse, error_mapping)
+        return await self.request_adapter.send_async(request_info, ApiTokenList, error_mapping)
     
     async def post(self,body: CreateApiTokenInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[CreateApiTokenResponse]:
         """
+        Create an API token for the Workspace; its secret is shown once, in this answer
         param body: The request body
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[CreateApiTokenResponse]
@@ -89,8 +91,9 @@ class TokensRequestBuilder(BaseRequestBuilder):
 
         return await self.request_adapter.send_async(request_info, CreateApiTokenResponse, error_mapping)
     
-    def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
+    def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[TokensRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
+        List the Workspace's API tokens, newest first, a page at a time
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -101,6 +104,7 @@ class TokensRequestBuilder(BaseRequestBuilder):
     
     def to_post_request_information(self,body: CreateApiTokenInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
+        Create an API token for the Workspace; its secret is shown once, in this answer
         param body: The request body
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
@@ -133,7 +137,19 @@ class TokensRequestBuilder(BaseRequestBuilder):
         return BootstrapRequestBuilder(self.request_adapter, self.path_parameters)
     
     @dataclass
-    class TokensRequestBuilderGetRequestConfiguration(RequestConfiguration[QueryParameters]):
+    class TokensRequestBuilderGetQueryParameters():
+        """
+        List the Workspace's API tokens, newest first, a page at a time
+        """
+        # The `nextCursor` of the page before, opaque; absent for the first page
+        cursor: Optional[str] = None
+
+        # Most items on the page: 25 when absent, at most 100; a larger limit is refused
+        limit: Optional[int] = None
+
+    
+    @dataclass
+    class TokensRequestBuilderGetRequestConfiguration(RequestConfiguration[TokensRequestBuilderGetQueryParameters]):
         """
         Configuration for the request such as headers, query parameters, and middleware options.
         """

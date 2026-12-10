@@ -65,19 +65,19 @@ class AuditActor implements AdditionalDataHolder, BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
+            'id' => fn(ParseNode $n) => $o->setId($n->getObjectValue([AuditActor_id::class, 'createFromDiscriminatorValue'])),
             'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(AuditActorKind::class)),
-            'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
+            'name' => fn(ParseNode $n) => $o->setName($n->getObjectValue([AuditActor_name::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
     /**
      * Gets the id property value. The actor's id (a User id or an API token id); null for the system
-     * @return string|null
+     * @return AuditActor_id|null
     */
-    public function getId(): ?string {
+    public function getId(): ?AuditActor_id {
         $val = $this->getBackingStore()->get('id');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof AuditActor_id) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'id'");
@@ -97,11 +97,11 @@ class AuditActor implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the name property value. Display name snapshot taken when the entry was written
-     * @return string|null
+     * @return AuditActor_name|null
     */
-    public function getName(): ?string {
+    public function getName(): ?AuditActor_name {
         $val = $this->getBackingStore()->get('name');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof AuditActor_name) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'name'");
@@ -112,9 +112,9 @@ class AuditActor implements AdditionalDataHolder, BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeStringValue('id', $this->getId());
+        $writer->writeObjectValue('id', $this->getId());
         $writer->writeEnumValue('kind', $this->getKind());
-        $writer->writeStringValue('name', $this->getName());
+        $writer->writeObjectValue('name', $this->getName());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -136,9 +136,9 @@ class AuditActor implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the id property value. The actor's id (a User id or an API token id); null for the system
-     * @param string|null $value Value to set for the id property.
+     * @param AuditActor_id|null $value Value to set for the id property.
     */
-    public function setId(?string $value): void {
+    public function setId(?AuditActor_id $value): void {
         $this->getBackingStore()->set('id', $value);
     }
 
@@ -152,9 +152,9 @@ class AuditActor implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the name property value. Display name snapshot taken when the entry was written
-     * @param string|null $value Value to set for the name property.
+     * @param AuditActor_name|null $value Value to set for the name property.
     */
-    public function setName(?string $value): void {
+    public function setName(?AuditActor_name $value): void {
         $this->getBackingStore()->set('name', $value);
     }
 

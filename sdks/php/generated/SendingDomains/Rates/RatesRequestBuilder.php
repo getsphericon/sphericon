@@ -9,6 +9,7 @@ use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Models\ProblemDetails;
+use Sphericon\Generated\Models\SendingDomainRatesList;
 
 /**
  * Builds and executes requests for operations under /sending-domains/rates
@@ -32,7 +33,7 @@ class RatesRequestBuilder extends BaseRequestBuilder
     /**
      * Complaint and bounce rates per sending domain over a trailing window
      * @param RatesRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return Promise<RatesGetResponse|null>
+     * @return Promise<SendingDomainRatesList|null>
      * @throws Exception
     */
     public function get(?RatesRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
@@ -40,7 +41,7 @@ class RatesRequestBuilder extends BaseRequestBuilder
         $errorMappings = [
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
-        return $this->requestAdapter->sendAsync($requestInfo, [RatesGetResponse::class, 'createFromDiscriminatorValue'], $errorMappings);
+        return $this->requestAdapter->sendAsync($requestInfo, [SendingDomainRatesList::class, 'createFromDiscriminatorValue'], $errorMappings);
     }
 
     /**

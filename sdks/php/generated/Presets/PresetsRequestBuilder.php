@@ -8,6 +8,7 @@ use Microsoft\Kiota\Abstractions\BaseRequestBuilder;
 use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
+use Sphericon\Generated\Models\PresetList;
 use Sphericon\Generated\Models\ProblemDetails;
 
 /**
@@ -32,7 +33,7 @@ class PresetsRequestBuilder extends BaseRequestBuilder
     /**
      * List the Presets the Instance offers, with the params schema of each
      * @param PresetsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return Promise<PresetsGetResponse|null>
+     * @return Promise<PresetList|null>
      * @throws Exception
     */
     public function get(?PresetsRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
@@ -40,7 +41,7 @@ class PresetsRequestBuilder extends BaseRequestBuilder
         $errorMappings = [
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
-        return $this->requestAdapter->sendAsync($requestInfo, [PresetsGetResponse::class, 'createFromDiscriminatorValue'], $errorMappings);
+        return $this->requestAdapter->sendAsync($requestInfo, [PresetList::class, 'createFromDiscriminatorValue'], $errorMappings);
     }
 
     /**

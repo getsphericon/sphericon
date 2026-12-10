@@ -43,6 +43,23 @@ func (m *Module) RemoveTag(ctx context.Context, s *ent.Scoped, contactID int64, 
 	})
 }
 
+// RemoveTagByID takes the Tag with the id off the Contact in a transaction of its own, as
+// RemoveTagIn does by name. A Tag the Workspace does not hold is the catalogue's not-found; one the
+// Contact does not have changes and records nothing.
+func (m *Module) RemoveTagByID(ctx context.Context, s *ent.Scoped, contactID, tagID int64) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		c, err := m.lockTagged(ctx, ts, contactID)
+		if err != nil {
+			return err
+		}
+		t, err := m.tags.Get(ctx, ts, tagID)
+		if err != nil {
+			return err
+		}
+		return m.untag(ctx, ts, c, t)
+	})
+}
+
 // ApplyTagIn gives the Contact the named Tag, creating the Tag on first use (tags.Module.EnsureIn), and
 // publishes contact.tagged, inside the transaction s is bound to, which the module's bus opened. It is idempotent:
 // applying a Tag the Contact already has changes and records nothing. The Contact is checked before
@@ -84,14 +101,20 @@ func (m *Module) RemoveTagIn(ctx context.Context, s *ent.Scoped, contactID int64
 	if err != nil {
 		return err
 	}
-	has, err := hasTag(ctx, s, contactID, t.ID)
+	return m.untag(ctx, s, c, t)
+}
+
+// untag takes the Tag off the locked Contact and publishes contact.untagged, unless the Contact
+// does not have it.
+func (m *Module) untag(ctx context.Context, s *ent.Scoped, c *ent.Contact, t *ent.Tag) error {
+	has, err := hasTag(ctx, s, c.ID, t.ID)
 	if err != nil || !has {
 		return err
 	}
-	if _, err := s.ContactTag().Delete().Where(contacttag.ContactID(contactID), contacttag.TagID(t.ID)).Exec(ctx); err != nil {
+	if _, err := s.ContactTag().Delete().Where(contacttag.ContactID(c.ID), contacttag.TagID(t.ID)).Exec(ctx); err != nil {
 		return err
 	}
-	if err := touch(ctx, s, contactID); err != nil {
+	if err := touch(ctx, s, c.ID); err != nil {
 		return err
 	}
 	return m.publishTagChange(ctx, s, systemevent.ContactUntagged, c, t)

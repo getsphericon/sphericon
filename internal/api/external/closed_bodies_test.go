@@ -25,13 +25,13 @@ func TestExternalBroadcastRefusesAPropertyTheContractDoesNotDeclare(t *testing.T
 		edit func(body map[string]any)
 		path string
 	}{
-		{"at the top", func(body map[string]any) { body["segment_id"] = "x" }, "segment_id"},
+		{"at the top", func(body map[string]any) { body["segment_id"] = "x" }, "/segment_id"},
 		{"in the content", func(body map[string]any) {
 			body["content"].(map[string]any)["subjct"] = "Hello"
-		}, "content.subjct"},
+		}, "/content/subjct"},
 		{"a body in the content, which is the render of its document (ADR 0216)", func(body map[string]any) {
 			body["content"].(map[string]any)["body"] = "<p>Hello</p>"
-		}, "content.body"},
+		}, "/content/body"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -42,7 +42,7 @@ func TestExternalBroadcastRefusesAPropertyTheContractDoesNotDeclare(t *testing.T
 			before, err := c.BroadcastsList(ctx, externalapi.BroadcastsListParams{})
 			require.NoError(t, err)
 
-			_, err = edited.BroadcastsEmailCreate(ctx, &externalapi.CreateEmailBroadcastInput{
+			_, err = testhelper.CreateEmailBroadcast(ctx, edited, &externalapi.CreateEmailBroadcastInput{
 				Name:      "Typo",
 				Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Hello")}),
 				SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
@@ -52,9 +52,9 @@ func TestExternalBroadcastRefusesAPropertyTheContractDoesNotDeclare(t *testing.T
 
 			require.NoError(t, listErr)
 			refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-			reasons := refused.Errors.Or(nil)[tc.path]
+			reasons := testhelper.FieldDetails(refused.Errors)[tc.path]
 			assert.Equal(t, []string{"unknown property: the contract does not declare it"}, reasons)
-			assert.Equal(t, before.TotalItems, after.TotalItems, "a refused create stores nothing")
+			assert.Equal(t, before.Response.Items, after.Response.Items, "a refused create stores nothing")
 		})
 	}
 }
@@ -74,14 +74,14 @@ func TestExternalSegmentRefusesAPropertyNestedInItsCondition(t *testing.T) {
 	_, err = edited.SegmentsCreate(ctx, &externalapi.CreateSegmentInput{
 		Name:      "Pros",
 		Condition: testhelper.ConditionInput[externalapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"pro"}}]}`),
-	})
+	}, externalapi.SegmentsCreateParams{})
 	after, listErr := c.SegmentsList(ctx, externalapi.SegmentsListParams{})
 
 	require.NoError(t, listErr)
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-	reasons := refused.Errors.Or(nil)["condition.negate"]
+	reasons := testhelper.FieldDetails(refused.Errors)["/condition/negate"]
 	assert.Equal(t, []string{"unknown property: the contract does not declare it"}, reasons)
-	assert.Equal(t, before.TotalItems, after.TotalItems, "a refused create stores nothing")
+	assert.Equal(t, before.Response.Items, after.Response.Items, "a refused create stores nothing")
 }
 
 // The maps whose keys are data stay open: a Contact upsert's Custom field values and an Event's
@@ -97,8 +97,8 @@ func TestExternalOpenMapsTakeAnyKey(t *testing.T) {
 			Email:        externalapi.NewOptNilEmailAddress("open-map@example.com"),
 			CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{"favourite_colour": []byte(`"teal"`)}),
 		}},
-	})
-	eventErr := events.EventsCreate(ctx, &externalapi.RecordEventsInput{
+	}, externalapi.ContactsBatchUpsertParams{})
+	eventErr := testhelper.RecordEvents(ctx, events, &externalapi.RecordEventsInput{
 		Events: []externalapi.EventInput{{
 			SubjectId:  "s-1",
 			Action:     "order_paid",
@@ -108,10 +108,10 @@ func TestExternalOpenMapsTakeAnyKey(t *testing.T) {
 
 	require.NoError(t, upsertErr)
 	require.NoError(t, eventErr)
-	indexes := lo.Map(upserted.Results, func(r externalapi.ContactBatchItemResult, _ int) int32 { return r.Index })
+	indexes := lo.Map(upserted.Response.Results, func(r externalapi.ContactBatchItemResult, _ int) int32 { return r.Index })
 	require.Equal(t, []int32{0}, indexes)
-	result := upserted.Results[0]
-	assert.Equal(t, externalapi.ContactBatchStatusCreated, result.Status, result.Error.Or(""))
+	result := upserted.Response.Results[0]
+	assert.Equal(t, externalapi.ContactBatchStatusCreated, result.Status, result.Error.Value.Detail.Or(""))
 }
 
 // A failure inside an array names the item it is in: the index of the item the decoder failed at,
@@ -135,24 +135,24 @@ func TestExternalSegmentNamesTheItemOfAnArrayItFailsAt(t *testing.T) {
 		{
 			"a key another variant declares",
 			group(group(leaf(nil)), leaf(map[string]any{"combinator": "or"})),
-			"condition.entries[1].combinator",
+			"/condition/entries/1/combinator",
 		},
 		{
 			"a value of the wrong type",
 			group(leaf(nil), leaf(nil), leaf(map[string]any{"name": 3})),
-			"condition.entries[2].name",
+			"/condition/entries/2/name",
 		},
 		{
 			"in a nested array",
 			group(group(leaf(nil)), group(leaf(nil), leaf(map[string]any{"bogus": true}))),
-			"condition.entries[1].entries[1].bogus",
+			"/condition/entries/1/entries/1/bogus",
 		},
 		{
 			"inside a leaf's test",
 			group(leaf(nil), map[string]any{"kind": "customField", "key": "plan", "test": map[string]any{
 				"kind": "text", "operator": "eq", "value": "pro", "bogus": true,
 			}}),
-			"condition.entries[1].test.bogus",
+			"/condition/entries/1/test/bogus",
 		},
 	}
 	for _, tc := range cases {
@@ -167,10 +167,10 @@ func TestExternalSegmentNamesTheItemOfAnArrayItFailsAt(t *testing.T) {
 			_, err := edited.SegmentsCreate(ctx, &externalapi.CreateSegmentInput{
 				Name:      "Pros",
 				Condition: testhelper.ConditionInput[externalapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`),
-			})
+			}, externalapi.SegmentsCreateParams{})
 
 			refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-			assert.Equal(t, []string{tc.path}, slices.Collect(maps.Keys(refused.Errors.Or(nil))))
+			assert.Equal(t, []string{tc.path}, slices.Collect(maps.Keys(testhelper.FieldDetails(refused.Errors))))
 		})
 	}
 }

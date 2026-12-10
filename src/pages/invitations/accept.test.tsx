@@ -100,7 +100,7 @@ test('shows a refused password under it, with no toast', async () => {
     handleSiteWorkspacesList(() => problem(401)),
     handleSitePublicInvitationsLookup({ body: invite }),
     handleSitePublicInvitationsAccept(() =>
-      problem(422, { errors: { password: ['Use at least 8 characters.'] } }),
+      problem(400, { errors: { password: ['Use at least 8 characters.'] } }),
     ),
   )
   const { screen } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
@@ -204,7 +204,7 @@ test('shows the refusal of a required acceptance under its box, and clears it on
     handleSitePublicInvitationsLookup({ body: invite }),
     handleSiteLegalDocumentsSignupItems({ body: { items: SIGNUP_ITEMS } }),
     handleSitePublicInvitationsAccept(() =>
-      problem(422, {
+      problem(400, {
         detail: 'accept the Terms of service to sign up',
         errors: { 'signupItems[0].accepted': ['accept the Terms of service to sign up'] },
       }),

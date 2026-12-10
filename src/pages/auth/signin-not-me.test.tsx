@@ -34,7 +34,7 @@ test('unlinks the provider once, under StrictMode too, and links to sign in', as
 })
 
 test('shows the failure state when the link is rejected', async () => {
-  worker.use(handleSiteAuthSigninNotMe(() => problem(400, {})))
+  worker.use(handleSiteAuthSigninNotMe(() => problem(400, { code: 'invalid_reference' })))
   const { screen } = await renderWithRouter(<SigninNotMePage />, MOUNT)
 
   await expect.element(screen.getByText('Link not accepted')).toBeInTheDocument()

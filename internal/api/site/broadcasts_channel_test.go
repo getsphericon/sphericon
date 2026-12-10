@@ -86,9 +86,9 @@ func TestSiteBroadcastRefusesAnIntegrationOfAnotherChannel(t *testing.T) {
 	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)})
 	after := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 
-	refusedCreate := testhelper.SiteRefusal(t, created, http.StatusUnprocessableEntity)
+	refusedCreate := testhelper.SiteRefusal(t, created, http.StatusBadRequest)
 	assert.Contains(t, refusedCreate.Detail.Value, "another channel")
-	testhelper.SiteRefusal(t, updated, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, updated, http.StatusBadRequest)
 	assert.Equal(t, before.IntegrationID, after.IntegrationID, "a refused update changes nothing")
 }
 

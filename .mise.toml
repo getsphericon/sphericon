@@ -174,9 +174,9 @@ SPHERICON_DEMO_COLLECT_URL = "https://{{ env.SPHERICON_COLLECT_HOST }}{% if env.
 # The snippet on the Tracking settings page shows the same tracker host.
 SPHERICON_TRACKER_URL = "{{ env.SPHERICON_DEMO_COLLECT_URL }}"
 SPHERICON_DEMO_COLLECT_KEY = "omck_test_brightpath_collect_key"
-# The site's server calls the external API at the api. host with the "Demo site" token
+# The site's server calls the external API's v1 at the api. host with the "Demo site" token
 # (committed dev secret: fixtures/api_tokens.yml).
-SPHERICON_DEMO_API_URL = "https://{{ env.SPHERICON_API_HOST }}{% if env.CADDY_PORT != '443' %}:{{ env.CADDY_PORT }}{% endif %}"
+SPHERICON_DEMO_API_URL = "https://{{ env.SPHERICON_API_HOST }}{% if env.CADDY_PORT != '443' %}:{{ env.CADDY_PORT }}{% endif %}/v1"
 SPHERICON_DEMO_API_TOKEN = "omtk_demosite0001_demo-token-secret-0000000000000000000000"
 SPHERICON_SMTP_HOST = "127.0.0.1"
 SPHERICON_SMTP_PORT = "{{ env.MAILPIT_PORT | int - 8025 + 1025 }}"

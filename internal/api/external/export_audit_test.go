@@ -37,10 +37,10 @@ func TestExportAuditReadsOldestFirst(t *testing.T) {
 	assert.NotEmpty(t, page.cursor)
 	first := page.row(fixtures.GlobexAuditEntryID)
 	assert.Equal(t, fixtures.GlobexAuditEntryAction, first["action"])
-	assert.Equal(t, "Jane", first["actor_name"])
+	assert.Equal(t, "Jane", first["actorName"])
 	assert.Equal(t, map[string]any{"role": map[string]any{"from": "admin", "to": "owner"}}, first["diff"])
 	assert.Equal(t, map[string]any{}, page.row(fixtures.GlobexAuditIntegrationUpdateID)["diff"], "an absent diff is an empty object")
-	assert.Nil(t, page.row(fixtures.GlobexAuditIntegrationUpdateID)["actor_name"])
+	assert.Nil(t, page.row(fixtures.GlobexAuditIntegrationUpdateID)["actorName"])
 }
 
 func TestExportAuditPagesWithoutLosingARow(t *testing.T) {
@@ -64,9 +64,9 @@ func TestExportAuditShowsAStaffMemberAsSphericonStaff(t *testing.T) {
 
 	staff := page.row(fixtures.InitechAuditStaffSuspendID)
 	require.NotNil(t, staff)
-	assert.Equal(t, "staff", staff["actor_kind"])
-	assert.Equal(t, "Sphericon staff", staff["actor_name"])
-	assert.Nil(t, staff["actor_id"], "the Staff member's identity is never exposed")
+	assert.Equal(t, "staff", staff["actorKind"])
+	assert.Equal(t, "Sphericon staff", staff["actorName"])
+	assert.Nil(t, staff["actorId"], "the Staff member's identity is never exposed")
 }
 
 func TestExportAuditNeverReadsAnotherWorkspace(t *testing.T) {

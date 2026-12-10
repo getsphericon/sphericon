@@ -59,9 +59,11 @@ type ApiTokenEdges struct {
 	Membership *Membership `json:"membership,omitempty"`
 	// OauthClient holds the value of the oauth_client edge.
 	OauthClient *OAuthClient `json:"oauth_client,omitempty"`
+	// IdempotencyKeys holds the value of the idempotency_keys edge.
+	IdempotencyKeys []*IdempotencyKey `json:"idempotency_keys,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [3]bool
+	loadedTypes [4]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -95,6 +97,15 @@ func (e ApiTokenEdges) OauthClientOrErr() (*OAuthClient, error) {
 		return nil, &NotFoundError{label: oauthclient.Label}
 	}
 	return nil, &NotLoadedError{edge: "oauth_client"}
+}
+
+// IdempotencyKeysOrErr returns the IdempotencyKeys value or an error if the edge
+// was not loaded in eager-loading.
+func (e ApiTokenEdges) IdempotencyKeysOrErr() ([]*IdempotencyKey, error) {
+	if e.loadedTypes[3] {
+		return e.IdempotencyKeys, nil
+	}
+	return nil, &NotLoadedError{edge: "idempotency_keys"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -236,6 +247,11 @@ func (_m *ApiToken) QueryMembership() *MembershipQuery {
 // QueryOauthClient queries the "oauth_client" edge of the ApiToken entity.
 func (_m *ApiToken) QueryOauthClient() *OAuthClientQuery {
 	return NewApiTokenClient(_m.config).QueryOauthClient(_m)
+}
+
+// QueryIdempotencyKeys queries the "idempotency_keys" edge of the ApiToken entity.
+func (_m *ApiToken) QueryIdempotencyKeys() *IdempotencyKeyQuery {
+	return NewApiTokenClient(_m.config).QueryIdempotencyKeys(_m)
 }
 
 // Update returns a builder for updating this ApiToken.

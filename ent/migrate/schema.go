@@ -52,6 +52,11 @@ var (
 		},
 		Indexes: []*schema.Index{
 			{
+				Name:    "apitoken_workspace_id_created_at_id",
+				Unique:  false,
+				Columns: []*schema.Column{APITokensColumns[12], APITokensColumns[1], APITokensColumns[0]},
+			},
+			{
 				Name:    "apitoken_workspace_id_membership_id",
 				Unique:  false,
 				Columns: []*schema.Column{APITokensColumns[12], APITokensColumns[10]},
@@ -265,6 +270,11 @@ var (
 				Unique:  false,
 				Columns: []*schema.Column{AutomationsColumns[10], AutomationsColumns[9]},
 			},
+			{
+				Name:    "automation_workspace_id_created_at_id",
+				Unique:  false,
+				Columns: []*schema.Column{AutomationsColumns[10], AutomationsColumns[1], AutomationsColumns[0]},
+			},
 		},
 	}
 	// AutomationAuthorsColumns holds the columns for the "automation_authors" table.
@@ -451,6 +461,11 @@ var (
 		},
 		Indexes: []*schema.Index{
 			{
+				Name:    "automationrun_workspace_id_automation_id_created_at_id",
+				Unique:  false,
+				Columns: []*schema.Column{AutomationRunsColumns[24], AutomationRunsColumns[20], AutomationRunsColumns[1], AutomationRunsColumns[0]},
+			},
+			{
 				Name:    "automation_runs_active_enrollment",
 				Unique:  true,
 				Columns: []*schema.Column{AutomationRunsColumns[24], AutomationRunsColumns[20], AutomationRunsColumns[21], AutomationRunsColumns[11]},
@@ -554,6 +569,11 @@ var (
 			},
 		},
 		Indexes: []*schema.Index{
+			{
+				Name:    "automationskippedentry_workspace_id_automation_id_created_at_id",
+				Unique:  false,
+				Columns: []*schema.Column{AutomationSkippedEntriesColumns[10], AutomationSkippedEntriesColumns[7], AutomationSkippedEntriesColumns[1], AutomationSkippedEntriesColumns[0]},
+			},
 			{
 				Name:    "automation_skipped_entries_workspace_automation_source",
 				Unique:  true,
@@ -879,6 +899,11 @@ var (
 		},
 		Indexes: []*schema.Index{
 			{
+				Name:    "broadcast_workspace_id_created_at_id",
+				Unique:  false,
+				Columns: []*schema.Column{BroadcastsColumns[31], BroadcastsColumns[1], BroadcastsColumns[0]},
+			},
+			{
 				Name:    "broadcast_workspace_id_segment_id",
 				Unique:  false,
 				Columns: []*schema.Column{BroadcastsColumns[31], BroadcastsColumns[29]},
@@ -1134,6 +1159,11 @@ var (
 		},
 		Indexes: []*schema.Index{
 			{
+				Name:    "confirmation_workspace_id_created_at_id",
+				Unique:  false,
+				Columns: []*schema.Column{ConfirmationsColumns[10], ConfirmationsColumns[1], ConfirmationsColumns[0]},
+			},
+			{
 				Name:    "confirmations_ws_channel_dest",
 				Unique:  true,
 				Columns: []*schema.Column{ConfirmationsColumns[10], ConfirmationsColumns[3], ConfirmationsColumns[4]},
@@ -1303,6 +1333,11 @@ var (
 				Name:    "contact_workspace_id_updated_at_id",
 				Unique:  false,
 				Columns: []*schema.Column{ContactsColumns[18], ContactsColumns[2], ContactsColumns[0]},
+			},
+			{
+				Name:    "contact_workspace_id_created_at_id",
+				Unique:  false,
+				Columns: []*schema.Column{ContactsColumns[18], ContactsColumns[1], ContactsColumns[0]},
 			},
 			{
 				Name:    "contacts_workspace_id_identified",
@@ -1629,6 +1664,11 @@ var (
 		},
 		Indexes: []*schema.Index{
 			{
+				Name:    "customfield_workspace_id_created_at_id",
+				Unique:  false,
+				Columns: []*schema.Column{CustomFieldsColumns[7], CustomFieldsColumns[1], CustomFieldsColumns[0]},
+			},
+			{
 				Name:    "custom_fields_workspace_id_key",
 				Unique:  true,
 				Columns: []*schema.Column{CustomFieldsColumns[7], CustomFieldsColumns[4]},
@@ -1740,6 +1780,13 @@ var (
 				Columns:    []*schema.Column{EmailTemplatesColumns[10]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "emailtemplate_workspace_id_created_at_id",
+				Unique:  false,
+				Columns: []*schema.Column{EmailTemplatesColumns[10], EmailTemplatesColumns[1], EmailTemplatesColumns[0]},
 			},
 		},
 	}
@@ -1881,6 +1928,11 @@ var (
 			},
 		},
 		Indexes: []*schema.Index{
+			{
+				Name:    "engagementtrackingconsent_workspace_id_created_at_id",
+				Unique:  false,
+				Columns: []*schema.Column{EngagementTrackingConsentsColumns[7], EngagementTrackingConsentsColumns[1], EngagementTrackingConsentsColumns[0]},
+			},
 			{
 				Name:    "engagement_tracking_consents_ws_channel_dest",
 				Unique:  true,
@@ -2284,6 +2336,52 @@ var (
 			},
 		},
 	}
+	// IdempotencyKeysColumns holds the columns for the "idempotency_keys" table.
+	IdempotencyKeysColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "key", Type: field.TypeString},
+		{Name: "request_hash", Type: field.TypeString},
+		{Name: "completed_at", Type: field.TypeTime, Nullable: true},
+		{Name: "response_status", Type: field.TypeInt, Nullable: true},
+		{Name: "response_headers", Type: field.TypeJSON, Nullable: true},
+		{Name: "response_body", Type: field.TypeBytes, Nullable: true},
+		{Name: "api_token_id", Type: field.TypeInt64},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// IdempotencyKeysTable holds the schema information for the "idempotency_keys" table.
+	IdempotencyKeysTable = &schema.Table{
+		Name:       "idempotency_keys",
+		Columns:    IdempotencyKeysColumns,
+		PrimaryKey: []*schema.Column{IdempotencyKeysColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "idempotency_keys_api_tokens_idempotency_keys",
+				Columns:    []*schema.Column{IdempotencyKeysColumns[9]},
+				RefColumns: []*schema.Column{APITokensColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "idempotency_keys_workspaces_idempotency_keys",
+				Columns:    []*schema.Column{IdempotencyKeysColumns[10]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "idempotencykey_workspace_id_api_token_id_key",
+				Unique:  true,
+				Columns: []*schema.Column{IdempotencyKeysColumns[10], IdempotencyKeysColumns[9], IdempotencyKeysColumns[3]},
+			},
+			{
+				Name:    "idempotencykey_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{IdempotencyKeysColumns[1]},
+			},
+		},
+	}
 	// IdentitySecretsColumns holds the columns for the "identity_secrets" table.
 	IdentitySecretsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -2460,6 +2558,11 @@ var (
 			},
 		},
 		Indexes: []*schema.Index{
+			{
+				Name:    "integration_workspace_id_created_at_id",
+				Unique:  false,
+				Columns: []*schema.Column{IntegrationsColumns[16], IntegrationsColumns[1], IntegrationsColumns[0]},
+			},
 			{
 				Name:    "integration_workspace_id_channel",
 				Unique:  true,
@@ -3130,7 +3233,6 @@ var (
 		{Name: "tracking_withdrawn_at", Type: field.TypeTime, Nullable: true},
 		{Name: "automation_version_number", Type: field.TypeInt, Nullable: true},
 		{Name: "automation_step_id", Type: field.TypeUUID, Nullable: true},
-		{Name: "request_digest", Type: field.TypeString, Nullable: true},
 		{Name: "subject", Type: field.TypeString, Nullable: true},
 		{Name: "app_origin", Type: field.TypeString, Nullable: true},
 		{Name: "broadcast_id", Type: field.TypeInt64, Nullable: true},
@@ -3151,55 +3253,55 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "outbound_messages_broadcasts_broadcast",
-				Columns:    []*schema.Column{OutboundMessagesColumns[35]},
+				Columns:    []*schema.Column{OutboundMessagesColumns[34]},
 				RefColumns: []*schema.Column{BroadcastsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "outbound_messages_automations_automation",
-				Columns:    []*schema.Column{OutboundMessagesColumns[36]},
+				Columns:    []*schema.Column{OutboundMessagesColumns[35]},
 				RefColumns: []*schema.Column{AutomationsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "outbound_messages_automation_versions_automation_version",
-				Columns:    []*schema.Column{OutboundMessagesColumns[37]},
+				Columns:    []*schema.Column{OutboundMessagesColumns[36]},
 				RefColumns: []*schema.Column{AutomationVersionsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "outbound_messages_integrations_integration",
-				Columns:    []*schema.Column{OutboundMessagesColumns[38]},
+				Columns:    []*schema.Column{OutboundMessagesColumns[37]},
 				RefColumns: []*schema.Column{IntegrationsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "outbound_messages_broadcast_recipients_broadcast_recipient",
-				Columns:    []*schema.Column{OutboundMessagesColumns[39]},
+				Columns:    []*schema.Column{OutboundMessagesColumns[38]},
 				RefColumns: []*schema.Column{BroadcastRecipientsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "outbound_messages_automation_runs_automation_run",
-				Columns:    []*schema.Column{OutboundMessagesColumns[40]},
+				Columns:    []*schema.Column{OutboundMessagesColumns[39]},
 				RefColumns: []*schema.Column{AutomationRunsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "outbound_messages_contacts_contact",
-				Columns:    []*schema.Column{OutboundMessagesColumns[41]},
+				Columns:    []*schema.Column{OutboundMessagesColumns[40]},
 				RefColumns: []*schema.Column{ContactsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "outbound_messages_email_templates_template",
-				Columns:    []*schema.Column{OutboundMessagesColumns[42]},
+				Columns:    []*schema.Column{OutboundMessagesColumns[41]},
 				RefColumns: []*schema.Column{EmailTemplatesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "outbound_messages_workspaces_outbound_messages",
-				Columns:    []*schema.Column{OutboundMessagesColumns[43]},
+				Columns:    []*schema.Column{OutboundMessagesColumns[42]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -3208,37 +3310,37 @@ var (
 			{
 				Name:    "outbound_messages_workspace_id_idempotency_key",
 				Unique:  true,
-				Columns: []*schema.Column{OutboundMessagesColumns[43], OutboundMessagesColumns[4]},
+				Columns: []*schema.Column{OutboundMessagesColumns[42], OutboundMessagesColumns[4]},
 			},
 			{
 				Name:    "outboundmessage_workspace_id_kind_created_at",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[43], OutboundMessagesColumns[3], OutboundMessagesColumns[1]},
+				Columns: []*schema.Column{OutboundMessagesColumns[42], OutboundMessagesColumns[3], OutboundMessagesColumns[1]},
 			},
 			{
 				Name:    "outboundmessage_workspace_id_integration_id_sent_at",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[43], OutboundMessagesColumns[38], OutboundMessagesColumns[18]},
+				Columns: []*schema.Column{OutboundMessagesColumns[42], OutboundMessagesColumns[37], OutboundMessagesColumns[18]},
 			},
 			{
 				Name:    "outboundmessage_workspace_id_sending_domain_created_at",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[43], OutboundMessagesColumns[9], OutboundMessagesColumns[1]},
+				Columns: []*schema.Column{OutboundMessagesColumns[42], OutboundMessagesColumns[9], OutboundMessagesColumns[1]},
 			},
 			{
 				Name:    "outbound_messages_workspace_id_provider_message_id",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[43], OutboundMessagesColumns[10]},
+				Columns: []*schema.Column{OutboundMessagesColumns[42], OutboundMessagesColumns[10]},
 			},
 			{
 				Name:    "outboundmessage_workspace_id_updated_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[43], OutboundMessagesColumns[2], OutboundMessagesColumns[0]},
+				Columns: []*schema.Column{OutboundMessagesColumns[42], OutboundMessagesColumns[2], OutboundMessagesColumns[0]},
 			},
 			{
 				Name:    "outboundmessage_workspace_id_destination_id",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[43], OutboundMessagesColumns[6], OutboundMessagesColumns[0]},
+				Columns: []*schema.Column{OutboundMessagesColumns[42], OutboundMessagesColumns[6], OutboundMessagesColumns[0]},
 			},
 			{
 				Name:    "outboundmessage_destinations",
@@ -3252,42 +3354,42 @@ var (
 			{
 				Name:    "outbound_messages_workspace_id_contact_id",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[43], OutboundMessagesColumns[41]},
+				Columns: []*schema.Column{OutboundMessagesColumns[42], OutboundMessagesColumns[40]},
 			},
 			{
 				Name:    "outboundmessage_workspace_id_broadcast_id_status",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[43], OutboundMessagesColumns[35], OutboundMessagesColumns[11]},
+				Columns: []*schema.Column{OutboundMessagesColumns[42], OutboundMessagesColumns[34], OutboundMessagesColumns[11]},
 			},
 			{
 				Name:    "outbound_messages_workspace_id_broadcast_recipient_id",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[43], OutboundMessagesColumns[39]},
+				Columns: []*schema.Column{OutboundMessagesColumns[42], OutboundMessagesColumns[38]},
 			},
 			{
 				Name:    "outbound_messages_workspace_id_automation_id",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[43], OutboundMessagesColumns[36]},
+				Columns: []*schema.Column{OutboundMessagesColumns[42], OutboundMessagesColumns[35]},
 			},
 			{
 				Name:    "outbound_messages_workspace_id_automation_run_id",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[43], OutboundMessagesColumns[40]},
+				Columns: []*schema.Column{OutboundMessagesColumns[42], OutboundMessagesColumns[39]},
 			},
 			{
 				Name:    "outbound_messages_workspace_id_automation_version_id",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[43], OutboundMessagesColumns[37]},
+				Columns: []*schema.Column{OutboundMessagesColumns[42], OutboundMessagesColumns[36]},
 			},
 			{
 				Name:    "outbound_messages_workspace_id_template_id",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[43], OutboundMessagesColumns[42]},
+				Columns: []*schema.Column{OutboundMessagesColumns[42], OutboundMessagesColumns[41]},
 			},
 			{
 				Name:    "outbound_messages_workspace_id_sent_at_broadcast",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[43], OutboundMessagesColumns[18]},
+				Columns: []*schema.Column{OutboundMessagesColumns[42], OutboundMessagesColumns[18]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "broadcast_recipient_id IS NOT NULL",
 				},
@@ -3534,6 +3636,11 @@ var (
 				Unique:  false,
 				Columns: []*schema.Column{RulesColumns[10], RulesColumns[9]},
 			},
+			{
+				Name:    "rule_workspace_id_created_at_id",
+				Unique:  false,
+				Columns: []*schema.Column{RulesColumns[10], RulesColumns[1], RulesColumns[0]},
+			},
 		},
 	}
 	// RuleAuthorsColumns holds the columns for the "rule_authors" table.
@@ -3661,6 +3768,11 @@ var (
 			},
 		},
 		Indexes: []*schema.Index{
+			{
+				Name:    "rulefiring_workspace_id_rule_id_created_at_id",
+				Unique:  false,
+				Columns: []*schema.Column{RuleFiringsColumns[11], RuleFiringsColumns[8], RuleFiringsColumns[1], RuleFiringsColumns[0]},
+			},
 			{
 				Name:    "rulefiring_workspace_id_rule_id_source_id",
 				Unique:  true,
@@ -3820,6 +3932,13 @@ var (
 				OnDelete:   schema.NoAction,
 			},
 		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "segment_workspace_id_created_at_id",
+				Unique:  false,
+				Columns: []*schema.Column{SegmentsColumns[7], SegmentsColumns[1], SegmentsColumns[0]},
+			},
+		},
 	}
 	// SegmentAuthorsColumns holds the columns for the "segment_authors" table.
 	SegmentAuthorsColumns = []*schema.Column{
@@ -3960,6 +4079,11 @@ var (
 			},
 		},
 		Indexes: []*schema.Index{
+			{
+				Name:    "sendingdomain_workspace_id_created_at_id",
+				Unique:  false,
+				Columns: []*schema.Column{SendingDomainsColumns[13], SendingDomainsColumns[1], SendingDomainsColumns[0]},
+			},
 			{
 				Name:    "sendingdomain_workspace_id_domain",
 				Unique:  true,
@@ -4298,6 +4422,11 @@ var (
 		},
 		Indexes: []*schema.Index{
 			{
+				Name:    "suppression_workspace_id_created_at_id",
+				Unique:  false,
+				Columns: []*schema.Column{SuppressionsColumns[8], SuppressionsColumns[1], SuppressionsColumns[0]},
+			},
+			{
 				Name:    "suppressions_workspace_id_channel_destination",
 				Unique:  true,
 				Columns: []*schema.Column{SuppressionsColumns[8], SuppressionsColumns[3], SuppressionsColumns[4]},
@@ -4335,6 +4464,11 @@ var (
 			},
 		},
 		Indexes: []*schema.Index{
+			{
+				Name:    "tag_workspace_id_created_at_id",
+				Unique:  false,
+				Columns: []*schema.Column{TagsColumns[5], TagsColumns[1], TagsColumns[0]},
+			},
 			{
 				Name:    "tags_workspace_id_name_key",
 				Unique:  true,
@@ -4593,6 +4727,11 @@ var (
 		},
 		Indexes: []*schema.Index{
 			{
+				Name:    "unsubscribe_workspace_id_created_at_id",
+				Unique:  false,
+				Columns: []*schema.Column{UnsubscribesColumns[9], UnsubscribesColumns[1], UnsubscribesColumns[0]},
+			},
+			{
 				Name:    "unsubscribes_ws_channel_dest_source",
 				Unique:  true,
 				Columns: []*schema.Column{UnsubscribesColumns[9], UnsubscribesColumns[3], UnsubscribesColumns[4], UnsubscribesColumns[5], UnsubscribesColumns[8]},
@@ -4842,6 +4981,11 @@ var (
 		},
 		Indexes: []*schema.Index{
 			{
+				Name:    "webhookendpoint_workspace_id_created_at_id",
+				Unique:  false,
+				Columns: []*schema.Column{WebhookEndpointsColumns[10], WebhookEndpointsColumns[1], WebhookEndpointsColumns[0]},
+			},
+			{
 				Name:    "webhookendpoint_workspace_id_disabled_at",
 				Unique:  false,
 				Columns: []*schema.Column{WebhookEndpointsColumns[10], WebhookEndpointsColumns[7]},
@@ -5012,6 +5156,7 @@ var (
 		FrequencyCountsTable,
 		HeldOrderEventsTable,
 		HoldsTable,
+		IdempotencyKeysTable,
 		IdentitySecretsTable,
 		ImagesTable,
 		InstanceAuditEntriesTable,
@@ -5294,6 +5439,11 @@ func init() {
 	HoldsTable.ForeignKeys[0].RefTable = WorkspacesTable
 	HoldsTable.Annotation = &entsql.Annotation{
 		Table: "holds",
+	}
+	IdempotencyKeysTable.ForeignKeys[0].RefTable = APITokensTable
+	IdempotencyKeysTable.ForeignKeys[1].RefTable = WorkspacesTable
+	IdempotencyKeysTable.Annotation = &entsql.Annotation{
+		Table: "idempotency_keys",
 	}
 	IdentitySecretsTable.ForeignKeys[0].RefTable = WorkspacesTable
 	IdentitySecretsTable.Annotation = &entsql.Annotation{

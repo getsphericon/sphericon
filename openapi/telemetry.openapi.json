@@ -1,5 +1,5 @@
 {
-  "openapi": "3.0.0",
+  "openapi": "3.2.0",
   "info": {
     "title": "Sphericon Telemetry API",
     "version": "1.0.0",
@@ -134,11 +134,7 @@
             "description": "The major version of the Postgres server, for example `17`."
           },
           "locale": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/TelemetryLocale"
-              }
-            ],
+            "$ref": "#/components/schemas/TelemetryLocale",
             "description": "The Instance's configured locale."
           },
           "instanceAgeDays": {
@@ -151,19 +147,11 @@
             "$ref": "#/components/schemas/OrderOfMagnitude"
           },
           "contacts": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/OrderOfMagnitude"
-              }
-            ],
+            "$ref": "#/components/schemas/OrderOfMagnitude",
             "description": "Identified Contacts, excluding erased ones."
           },
           "emailsSent30d": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/OrderOfMagnitude"
-              }
-            ],
+            "$ref": "#/components/schemas/OrderOfMagnitude",
             "description": "Emails sent in the last 30 days."
           },
           "usedBroadcasts30d": {

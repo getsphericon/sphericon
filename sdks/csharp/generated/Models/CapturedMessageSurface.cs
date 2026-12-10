@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>The surface that asked for the send a Captured message belongs to</summary>
+    /// <summary>The surface that asked for the send</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum CapturedMessageSurface
     {

@@ -40,10 +40,10 @@ public class RuleResource implements AdditionalDataHolder, BackedModel, Parsable
     }
     /**
      * Gets the activatedAt property value. When the Rule last became active by Publish. It acts only on Events recorded after it.
-     * @return a {@link String}
+     * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
-    public String getActivatedAt() {
+    public Timestamp getActivatedAt() {
         return this.backingStore.get("activatedAt");
     }
     /**
@@ -77,18 +77,18 @@ public class RuleResource implements AdditionalDataHolder, BackedModel, Parsable
     }
     /**
      * Gets the discardedAt property value. When the Rule was deleted (discarded): it is kept with its Firings, read by id only, never fires and changes no more. Null while it is kept.
-     * @return a {@link String}
+     * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
-    public String getDiscardedAt() {
+    public Timestamp getDiscardedAt() {
         return this.backingStore.get("discardedAt");
     }
     /**
      * Gets the draft property value. Unpublished changes, the one version above live; null when there are none
-     * @return a {@link RuleResourceDraft}
+     * @return a {@link RuleVersion}
      */
     @jakarta.annotation.Nullable
-    public RuleResourceDraft getDraft() {
+    public RuleVersion getDraft() {
         return this.backingStore.get("draft");
     }
     /**
@@ -98,12 +98,12 @@ public class RuleResource implements AdditionalDataHolder, BackedModel, Parsable
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(10);
-        deserializerMap.put("activatedAt", (n) -> { this.setActivatedAt(n.getStringValue()); });
+        deserializerMap.put("activatedAt", (n) -> { this.setActivatedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("createdAt", (n) -> { this.setCreatedAt(n.getOffsetDateTimeValue()); });
-        deserializerMap.put("discardedAt", (n) -> { this.setDiscardedAt(n.getStringValue()); });
-        deserializerMap.put("draft", (n) -> { this.setDraft(n.getObjectValue(RuleResourceDraft::createFromDiscriminatorValue)); });
+        deserializerMap.put("discardedAt", (n) -> { this.setDiscardedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
+        deserializerMap.put("draft", (n) -> { this.setDraft(n.getObjectValue(RuleVersion::createFromDiscriminatorValue)); });
         deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
-        deserializerMap.put("live", (n) -> { this.setLive(n.getObjectValue(RuleResourceLive::createFromDiscriminatorValue)); });
+        deserializerMap.put("live", (n) -> { this.setLive(n.getObjectValue(RuleVersion::createFromDiscriminatorValue)); });
         deserializerMap.put("name", (n) -> { this.setName(n.getStringValue()); });
         deserializerMap.put("revision", (n) -> { this.setRevision(n.getIntegerValue()); });
         deserializerMap.put("status", (n) -> { this.setStatus(n.getEnumValue(RuleStatus::forValue)); });
@@ -120,10 +120,10 @@ public class RuleResource implements AdditionalDataHolder, BackedModel, Parsable
     }
     /**
      * Gets the live property value. What the Rule does now; null until it is first published
-     * @return a {@link RuleResourceLive}
+     * @return a {@link RuleVersion}
      */
     @jakarta.annotation.Nullable
-    public RuleResourceLive getLive() {
+    public RuleVersion getLive() {
         return this.backingStore.get("live");
     }
     /**
@@ -135,7 +135,7 @@ public class RuleResource implements AdditionalDataHolder, BackedModel, Parsable
         return this.backingStore.get("name");
     }
     /**
-     * Gets the revision property value. The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it
+     * Gets the revision property value. The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it in `If-Match`; it is the answer&apos;s `ETag`
      * @return a {@link Integer}
      */
     @jakarta.annotation.Nullable
@@ -164,9 +164,9 @@ public class RuleResource implements AdditionalDataHolder, BackedModel, Parsable
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        writer.writeStringValue("activatedAt", this.getActivatedAt());
+        writer.writeObjectValue("activatedAt", this.getActivatedAt());
         writer.writeOffsetDateTimeValue("createdAt", this.getCreatedAt());
-        writer.writeStringValue("discardedAt", this.getDiscardedAt());
+        writer.writeObjectValue("discardedAt", this.getDiscardedAt());
         writer.writeObjectValue("draft", this.getDraft());
         writer.writeStringValue("id", this.getId());
         writer.writeObjectValue("live", this.getLive());
@@ -180,7 +180,7 @@ public class RuleResource implements AdditionalDataHolder, BackedModel, Parsable
      * Sets the activatedAt property value. When the Rule last became active by Publish. It acts only on Events recorded after it.
      * @param value Value to set for the activatedAt property.
      */
-    public void setActivatedAt(@jakarta.annotation.Nullable final String value) {
+    public void setActivatedAt(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("activatedAt", value);
     }
     /**
@@ -209,14 +209,14 @@ public class RuleResource implements AdditionalDataHolder, BackedModel, Parsable
      * Sets the discardedAt property value. When the Rule was deleted (discarded): it is kept with its Firings, read by id only, never fires and changes no more. Null while it is kept.
      * @param value Value to set for the discardedAt property.
      */
-    public void setDiscardedAt(@jakarta.annotation.Nullable final String value) {
+    public void setDiscardedAt(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("discardedAt", value);
     }
     /**
      * Sets the draft property value. Unpublished changes, the one version above live; null when there are none
      * @param value Value to set for the draft property.
      */
-    public void setDraft(@jakarta.annotation.Nullable final RuleResourceDraft value) {
+    public void setDraft(@jakarta.annotation.Nullable final RuleVersion value) {
         this.backingStore.set("draft", value);
     }
     /**
@@ -230,7 +230,7 @@ public class RuleResource implements AdditionalDataHolder, BackedModel, Parsable
      * Sets the live property value. What the Rule does now; null until it is first published
      * @param value Value to set for the live property.
      */
-    public void setLive(@jakarta.annotation.Nullable final RuleResourceLive value) {
+    public void setLive(@jakarta.annotation.Nullable final RuleVersion value) {
         this.backingStore.set("live", value);
     }
     /**
@@ -241,7 +241,7 @@ public class RuleResource implements AdditionalDataHolder, BackedModel, Parsable
         this.backingStore.set("name", value);
     }
     /**
-     * Sets the revision property value. The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it
+     * Sets the revision property value. The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it in `If-Match`; it is the answer&apos;s `ETag`
      * @param value Value to set for the revision property.
      */
     public void setRevision(@jakarta.annotation.Nullable final Integer value) {

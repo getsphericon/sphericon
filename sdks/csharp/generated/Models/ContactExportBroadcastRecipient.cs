@@ -63,16 +63,16 @@ namespace Sphericon.Generated.Models
         /// <summary>When the contact unsubscribed from it</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? UnsubscribedAt
+        public global::Sphericon.Generated.Models.Timestamp? UnsubscribedAt
         {
-            get { return BackingStore?.Get<string?>("unsubscribedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("unsubscribedAt"); }
             set { BackingStore?.Set("unsubscribedAt", value); }
         }
 #nullable restore
 #else
-        public string UnsubscribedAt
+        public global::Sphericon.Generated.Models.Timestamp UnsubscribedAt
         {
-            get { return BackingStore?.Get<string>("unsubscribedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("unsubscribedAt"); }
             set { BackingStore?.Set("unsubscribedAt", value); }
         }
 #endif
@@ -105,7 +105,7 @@ namespace Sphericon.Generated.Models
                 { "broadcastId", n => { BroadcastId = n.GetStringValue(); } },
                 { "createdAt", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
                 { "id", n => { Id = n.GetStringValue(); } },
-                { "unsubscribedAt", n => { UnsubscribedAt = n.GetStringValue(); } },
+                { "unsubscribedAt", n => { UnsubscribedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -118,7 +118,7 @@ namespace Sphericon.Generated.Models
             writer.WriteStringValue("broadcastId", BroadcastId);
             writer.WriteDateTimeOffsetValue("createdAt", CreatedAt);
             writer.WriteStringValue("id", Id);
-            writer.WriteStringValue("unsubscribedAt", UnsubscribedAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("unsubscribedAt", UnsubscribedAt);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

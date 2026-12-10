@@ -24,11 +24,11 @@ func TestWebhookEndpointSelectsAuditEntryOnlyUnderLicense(t *testing.T) {
 
 	err := create(testhelper.Setup(t))
 	require.NoError(t, err)
-	testhelper.SiteRefusal(t, create(testhelper.Setup(t, testhelper.WithoutLicense())), http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, create(testhelper.Setup(t, testhelper.WithoutLicense())), http.StatusBadRequest)
 
 	env := testhelper.Setup(t, testhelper.WithoutLicense())
 	_, err = env.SiteActor(t, fixtures.OwnerJohnEmail).SiteWebhooksUpdate(ctx,
 		&siteapi.SiteUpdateWebhookInput{EventTypes: []string{"audit.entry"}},
 		siteapi.SiteWebhooksUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.WebhookCodebasicsID)})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }

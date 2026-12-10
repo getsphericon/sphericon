@@ -62,7 +62,7 @@ func TestSiteContactsExportIsForOwnersAndAdmins(t *testing.T) {
 
 	_, err = env.SiteActor(t, fixtures.MemberMaryEmail).SiteContactsExport(t.Context(), params)
 	refused := testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	assert.Equal(t, siteapi.ProblemCodePermissionRequired, refused.Code.Value)
+	assert.Equal(t, siteapi.ProblemCodePermissionRequired, refused.Code)
 }
 
 func TestSiteContactsExportByEmail(t *testing.T) {

@@ -5,10 +5,12 @@ require_relative "../../models/models"
 require_relative "../broadcasts"
 require_relative "./archive/archive_request_builder"
 require_relative "./cancel/cancel_request_builder"
+require_relative "./item"
 require_relative "./report/report_request_builder"
 require_relative "./review/review_request_builder"
 require_relative "./schedule/schedule_request_builder"
 require_relative "./segment/segment_request_builder"
+require_relative "./test_send/test_send_request_builder"
 require_relative "./unarchive/unarchive_request_builder"
 require_relative "./unschedule/unschedule_request_builder"
 
@@ -48,6 +50,11 @@ module Sphericon
             Sphericon::Generated::Broadcasts::Item::Segment::SegmentRequestBuilder.new(@path_parameters, @request_adapter)
           end
 
+          # The testSend property
+          def test_send
+            Sphericon::Generated::Broadcasts::Item::TestSend::TestSendRequestBuilder.new(@path_parameters, @request_adapter)
+          end
+
           # The unarchive property
           def unarchive
             Sphericon::Generated::Broadcasts::Item::Unarchive::UnarchiveRequestBuilder.new(@path_parameters, @request_adapter)
@@ -66,17 +73,30 @@ module Sphericon
             super(path_parameters, request_adapter, "{+baseurl}/broadcasts/{id}")
           end
 
-          # Read a broadcast of any Channel as its summary; its Channel's own read answers its content
+          # Read a broadcast of any Channel, with its content in its Channel's shape. The answer's `ETag` is its Revision
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
-          # @return a Fiber of broadcast_summary
+          # @return a Fiber of broadcast_resource
           def get(request_configuration = nil)
             request_info = to_get_request_information(request_configuration)
             error_mapping = {}
             error_mapping["XXX"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
-            @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::BroadcastSummary.create_from_discriminator_value(pn) }, error_mapping)
+            @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Broadcasts::Item::BroadcastResource.create_from_discriminator_value(pn) }, error_mapping)
           end
 
-          # Read a broadcast of any Channel as its summary; its Channel's own read answers its content
+          # Update a draft broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. The body names the broadcast's `channel`, which cannot change (400). Requires `If-Match`. An archived broadcast is a 409, and so is one past draft. The answer's `ETag` is the new Revision
+          # @param body Request body for updating a draft broadcast, a JSON Merge Patch (ADR 0222) by the broadcast's `channel`: a field it leaves out keeps its value and `null` clears it
+          # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
+          # @return a Fiber of broadcast_resource
+          def patch(body, request_configuration = nil)
+            raise StandardError, "body cannot be null" if body.nil?
+
+            request_info = to_patch_request_information(body, request_configuration)
+            error_mapping = {}
+            error_mapping["XXX"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
+            @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Broadcasts::Item::BroadcastResource.create_from_discriminator_value(pn) }, error_mapping)
+          end
+
+          # Read a broadcast of any Channel, with its content in its Channel's shape. The answer's `ETag` is its Revision
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a request_information
           def to_get_request_information(request_configuration = nil)
@@ -88,6 +108,26 @@ module Sphericon
             request_info.url_template = @url_template
             request_info.path_parameters = @path_parameters
             request_info.http_method = :GET
+            request_info.headers.try_add("Accept", "application/json")
+            request_info
+          end
+
+          # Update a draft broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. The body names the broadcast's `channel`, which cannot change (400). Requires `If-Match`. An archived broadcast is a 409, and so is one past draft. The answer's `ETag` is the new Revision
+          # @param body Request body for updating a draft broadcast, a JSON Merge Patch (ADR 0222) by the broadcast's `channel`: a field it leaves out keeps its value and `null` clears it
+          # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
+          # @return a request_information
+          def to_patch_request_information(body, request_configuration = nil)
+            raise StandardError, "body cannot be null" if body.nil?
+
+            request_info = MicrosoftKiotaAbstractions::RequestInformation.new
+            unless request_configuration.nil?
+              request_info.add_headers_from_raw_object(request_configuration.headers)
+              request_info.add_request_options(request_configuration.options)
+            end
+            request_info.set_content_from_parsable(@request_adapter, "application/merge-patch+json", body)
+            request_info.url_template = @url_template
+            request_info.path_parameters = @path_parameters
+            request_info.http_method = :PATCH
             request_info.headers.try_add("Accept", "application/json")
             request_info
           end

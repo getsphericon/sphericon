@@ -42,7 +42,7 @@ func TestTheAutomationReportCountsAnEnrollmentThatEndsTodayInThePeriod(t *testin
 	params := siteapi.SiteAutomationReportsGetParams{
 		WorkspaceId:  fixtures.AcmeID,
 		AutomationId: idStr(fixtures.AutomationTagOnEngagementID),
-		Period:       siteapi.NewOptSiteAutomationReportsGetPeriod(siteapi.SiteAutomationReportsGetPeriod7d),
+		Period:       siteapi.NewOptAutomationReportPeriod(siteapi.AutomationReportPeriod7d),
 	}
 	before := automationResults(t, c, params)
 

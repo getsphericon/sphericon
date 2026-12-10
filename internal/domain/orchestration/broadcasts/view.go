@@ -147,6 +147,22 @@ func (v *Views) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f 
 	}), nil
 }
 
+// Page is List read by cursor (ADR 0222): one page of the Workspace's Broadcasts, newest first, with
+// their figures.
+func (v *Views) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams, f ListFilter) (pagination.NewestPage[View], error) {
+	page, err := v.m.Page(ctx, s, p, f)
+	if err != nil {
+		return pagination.NewestPage[View]{}, err
+	}
+	figures, err := v.m.StatsFor(ctx, s, page.Items...)
+	if err != nil {
+		return pagination.NewestPage[View]{}, err
+	}
+	return page.Map(func(b *ent.Broadcast) View {
+		return View{Broadcast: b, Stats: figures[b.ID]}
+	}), nil
+}
+
 // Send moves a draft or scheduled Broadcast to sending (Module.Send) and returns its view.
 func (v *Views) Send(ctx context.Context, s *ent.Scoped, id, revision int64) (View, error) {
 	b, err := v.m.Send(ctx, s, id, revision)

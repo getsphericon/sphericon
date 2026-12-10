@@ -183,8 +183,8 @@ func TestExportEventsReadsTheWholeHistoryFromAnEmptyCursor(t *testing.T) {
 	assert.Equal(t, fixtures.ContactErasableEmail, custom["email"])
 	anonymous := page.row(fixtures.EventErasableAnonymousID)
 	require.NotNil(t, anonymous)
-	assert.Nil(t, anonymous["contact_id"])
-	assert.Equal(t, "vis-erasable-laptop", anonymous["visitor_id"])
+	assert.Nil(t, anonymous["contactId"])
+	assert.Equal(t, "vis-erasable-laptop", anonymous["visitorId"])
 }
 
 func TestExportEventsPagingLosesNothingAcrossEqualUpdatedAt(t *testing.T) {
@@ -193,7 +193,7 @@ func TestExportEventsPagingLosesNothingAcrossEqualUpdatedAt(t *testing.T) {
 	whole := readExportEvents(t, c, "", 0)
 	require.Subset(t, whole.ids(), []int64{fixtures.EventErasableCustomID, fixtures.EventErasableSentID, fixtures.EventErasableOpenedID, fixtures.EventErasableClickedID},
 		"the fixture Workspace has several Events, more than one page of three")
-	first, last := whole.rows[0]["updated_at"], whole.rows[len(whole.rows)-1]["updated_at"]
+	first, last := whole.rows[0]["updatedAt"], whole.rows[len(whole.rows)-1]["updatedAt"]
 	require.Equal(t, first, last, "the fixture rows share one updated_at, so every page edge is a tie")
 
 	seen, _ := pageThrough(func(cursor string, limit int32) exportPage { return readExportEvents(t, c, cursor, limit) }, 3, len(whole.rows)+1)
@@ -206,7 +206,7 @@ func TestExportEventsDeliversAStitchedAnonymousEventAgain(t *testing.T) {
 	ctx := t.Context()
 	c := exportClient(t, env, fixtures.InitechID)
 	before := readExportEvents(t, c, "", 0)
-	require.Nil(t, before.row(fixtures.EventErasableAnonymousID)["contact_id"])
+	require.Nil(t, before.row(fixtures.EventErasableAnonymousID)["contactId"])
 
 	_, err := env.CollectWithKey(t, fixtures.InitechCollectKey).CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
 		VisitorId: "vis-erasable-laptop",
@@ -217,7 +217,7 @@ func TestExportEventsDeliversAStitchedAnonymousEventAgain(t *testing.T) {
 	after := readExportEvents(t, c, before.cursor, 0)
 	stitched := after.row(fixtures.EventErasableAnonymousID)
 	require.NotNil(t, stitched, "the stitched Event comes again from the cursor taken before")
-	assert.NotNil(t, stitched["contact_id"])
+	assert.NotNil(t, stitched["contactId"])
 }
 
 func TestExportEventsDeliversAnAnonymizedSystemEventAgain(t *testing.T) {

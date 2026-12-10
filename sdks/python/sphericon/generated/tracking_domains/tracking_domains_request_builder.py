@@ -16,6 +16,7 @@ from warnings import warn
 if TYPE_CHECKING:
     from ..models.problem_details import ProblemDetails
     from ..models.set_tracking_domain_input import SetTrackingDomainInput
+    from ..models.tracking_domain_list import TrackingDomainList
     from ..models.tracking_domain_resource import TrackingDomainResource
     from .item.tracking_domains_item_request_builder import TrackingDomainsItemRequestBuilder
 
@@ -35,7 +36,7 @@ class TrackingDomainsRequestBuilder(BaseRequestBuilder):
     def by_id(self,id: str) -> TrackingDomainsItemRequestBuilder:
         """
         Gets an item from the sphericon.generated.trackingDomains.item collection
-        param id: Unique identifier of the item
+        param id: The id of the Tracking domain
         Returns: TrackingDomainsItemRequestBuilder
         """
         if id is None:
@@ -46,11 +47,11 @@ class TrackingDomainsRequestBuilder(BaseRequestBuilder):
         url_tpl_params["id"] = id
         return TrackingDomainsItemRequestBuilder(self.request_adapter, url_tpl_params)
     
-    async def get(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[list[TrackingDomainResource]]:
+    async def get(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[TrackingDomainList]:
         """
-        List the Workspace's Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none.
+        List the Workspace's Tracking domains: the current one, the replacement, then the retired ones, every one in one response (ADR 0222). Empty while the Instance offers none.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: Optional[list[TrackingDomainResource]]
+        Returns: Optional[TrackingDomainList]
         """
         request_info = self.to_get_request_information(
             request_configuration
@@ -62,13 +63,13 @@ class TrackingDomainsRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        from ..models.tracking_domain_resource import TrackingDomainResource
+        from ..models.tracking_domain_list import TrackingDomainList
 
-        return await self.request_adapter.send_collection_async(request_info, TrackingDomainResource, error_mapping)
+        return await self.request_adapter.send_async(request_info, TrackingDomainList, error_mapping)
     
     async def post(self,body: SetTrackingDomainInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[TrackingDomainResource]:
         """
-        Set the Workspace's Tracking domain. With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance's own is 422; 404 when the Instance offers no Tracking domains.
+        Create a Tracking domain of the Workspace. With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance's own is refused; 404 when the Instance offers no Tracking domains.
         param body: Set the Workspace's Tracking domain
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[TrackingDomainResource]
@@ -91,7 +92,7 @@ class TrackingDomainsRequestBuilder(BaseRequestBuilder):
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        List the Workspace's Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none.
+        List the Workspace's Tracking domains: the current one, the replacement, then the retired ones, every one in one response (ADR 0222). Empty while the Instance offers none.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -102,7 +103,7 @@ class TrackingDomainsRequestBuilder(BaseRequestBuilder):
     
     def to_post_request_information(self,body: SetTrackingDomainInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Set the Workspace's Tracking domain. With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance's own is 422; 404 when the Instance offers no Tracking domains.
+        Create a Tracking domain of the Workspace. With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance's own is refused; 404 when the Instance offers no Tracking domains.
         param body: Set the Workspace's Tracking domain
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation

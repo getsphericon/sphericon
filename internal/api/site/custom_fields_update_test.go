@@ -28,7 +28,7 @@ func writeFields(t *testing.T, api *externalapi.Client, email string, values map
 	_, err := api.ContactsCreate(t.Context(), &externalapi.CreateContactInput{
 		Email:        externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)),
 		CustomFields: externalapi.NewOptNilJsonObject(fields),
-	})
+	}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
 }
 

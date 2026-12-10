@@ -3,7 +3,7 @@
 module Sphericon
   module Generated
     module Models
-      # A Channel a Contact has a Channel state on
+      # The Channel whose state is tested
       ChannelStateChannel = {
         Email: "email",
         Sms: "sms",

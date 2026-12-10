@@ -2,7 +2,7 @@ package webhookendpoints_test
 
 import (
 	"context"
-
+	"encoding/json"
 	"errors"
 	"io"
 	"net/http"
@@ -210,9 +210,12 @@ type receiver struct {
 	got []delivery
 }
 
+// delivery is one request the receiver got: its body, the event type the body names, its headers
+// and whether its signature verified.
 type delivery struct {
 	body     []byte
 	event    string
+	header   http.Header
 	verified error
 }
 
@@ -230,8 +233,15 @@ func newReceiver(t *testing.T, secret string, status int) *receiver {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
+		var payload struct {
+			Type string `json:"type"`
+		}
+		if err := json.Unmarshal(body, &payload); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
 		r.mu.Lock()
-		r.got = append(r.got, delivery{body: body, event: req.Header.Get(webhook.EventHeader), verified: wh.Verify(body, req.Header)})
+		r.got = append(r.got, delivery{body: body, event: payload.Type, header: req.Header.Clone(), verified: wh.Verify(body, req.Header)})
 		r.mu.Unlock()
 		w.WriteHeader(status)
 	}))
@@ -309,7 +319,14 @@ func TestTestSendDeliversASignedSampleOfTheChosenTypeAndReportsTheStatus(t *test
 	receivedEvents := lo.Map(got, deliveryEvent)
 	require.Equal(t, []string{systemevent.EmailOpened}, receivedEvents)
 	require.NoError(t, got[0].verified)
-	assert.Contains(t, string(got[0].body), `"type":"email.opened"`)
+	assert.NotContains(t, got[0].header, "X-Sphericon-Event", "the payload's type names the event")
+	var sample struct {
+		Data struct {
+			Email string `json:"email"`
+		} `json:"data"`
+	}
+	require.NoError(t, json.Unmarshal(got[0].body, &sample))
+	assert.Equal(t, "person@example.com", sample.Data.Email, "the sample has the data of an email.opened")
 }
 
 func TestTestSendReportsTheErrorKindAndLeavesTheFailureStateAlone(t *testing.T) {

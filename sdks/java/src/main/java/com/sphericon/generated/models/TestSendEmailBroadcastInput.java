@@ -44,6 +44,14 @@ public class TestSendEmailBroadcastInput implements BackedModel, Parsable {
         return this.backingStore;
     }
     /**
+     * Gets the channel property value. The Channel of the broadcast: email
+     * @return a {@link TestSendEmailBroadcastInputChannel}
+     */
+    @jakarta.annotation.Nullable
+    public TestSendEmailBroadcastInputChannel getChannel() {
+        return this.backingStore.get("channel");
+    }
+    /**
      * Gets the email property value. Address to send the rendered preview to
      * @return a {@link String}
      */
@@ -57,7 +65,8 @@ public class TestSendEmailBroadcastInput implements BackedModel, Parsable {
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(1);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(2);
+        deserializerMap.put("channel", (n) -> { this.setChannel(n.getEnumValue(TestSendEmailBroadcastInputChannel::forValue)); });
         deserializerMap.put("email", (n) -> { this.setEmail(n.getStringValue()); });
         return deserializerMap;
     }
@@ -67,6 +76,7 @@ public class TestSendEmailBroadcastInput implements BackedModel, Parsable {
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
+        writer.writeEnumValue("channel", this.getChannel());
         writer.writeStringValue("email", this.getEmail());
     }
     /**
@@ -76,6 +86,13 @@ public class TestSendEmailBroadcastInput implements BackedModel, Parsable {
     public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
         Objects.requireNonNull(value);
         this.backingStore = value;
+    }
+    /**
+     * Sets the channel property value. The Channel of the broadcast: email
+     * @param value Value to set for the channel property.
+     */
+    public void setChannel(@jakarta.annotation.Nullable final TestSendEmailBroadcastInputChannel value) {
+        this.backingStore.set("channel", value);
     }
     /**
      * Sets the email property value. Address to send the rendered preview to

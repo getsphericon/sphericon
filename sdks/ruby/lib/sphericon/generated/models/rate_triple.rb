@@ -72,7 +72,7 @@ module Sphericon
           {
             "denominator" => ->(n) { @backing_store.set("denominator", n.get_number_value) },
             "numerator" => ->(n) { @backing_store.set("numerator", n.get_number_value) },
-            "rate" => ->(n) { @backing_store.set("rate", n.get_float_value) }
+            "rate" => ->(n) { @backing_store.set("rate", n.get_object_value(->(pn) { Sphericon::Generated::Models::RateTripleRate.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -84,7 +84,7 @@ module Sphericon
 
           writer.write_number_value("denominator", @backing_store.get("denominator"))
           writer.write_number_value("numerator", @backing_store.get("numerator"))
-          writer.write_float_value("rate", @backing_store.get("rate"))
+          writer.write_object_value("rate", @backing_store.get("rate"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

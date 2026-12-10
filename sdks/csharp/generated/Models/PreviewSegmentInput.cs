@@ -41,16 +41,16 @@ namespace Sphericon.Generated.Models
         /// <summary>The Integration the Broadcast routes through; null or absent is the Channel&apos;s default. Only read with a channel</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? IntegrationId
+        public global::Sphericon.Generated.Models.EntityId? IntegrationId
         {
-            get { return BackingStore?.Get<string?>("integrationId"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EntityId?>("integrationId"); }
             set { BackingStore?.Set("integrationId", value); }
         }
 #nullable restore
 #else
-        public string IntegrationId
+        public global::Sphericon.Generated.Models.EntityId IntegrationId
         {
-            get { return BackingStore?.Get<string>("integrationId"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EntityId>("integrationId"); }
             set { BackingStore?.Set("integrationId", value); }
         }
 #endif
@@ -81,7 +81,7 @@ namespace Sphericon.Generated.Models
             {
                 { "channel", n => { Channel = n.GetEnumValue<global::Sphericon.Generated.Models.BroadcastChannel>(); } },
                 { "condition", n => { Condition = n.GetObjectValue<global::Sphericon.Generated.Models.SegmentConditionInput>(global::Sphericon.Generated.Models.SegmentConditionInput.CreateFromDiscriminatorValue); } },
-                { "integrationId", n => { IntegrationId = n.GetStringValue(); } },
+                { "integrationId", n => { IntegrationId = n.GetObjectValue<global::Sphericon.Generated.Models.EntityId>(global::Sphericon.Generated.Models.EntityId.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -93,7 +93,7 @@ namespace Sphericon.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteEnumValue<global::Sphericon.Generated.Models.BroadcastChannel>("channel", Channel);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.SegmentConditionInput>("condition", Condition);
-            writer.WriteStringValue("integrationId", IntegrationId);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.EntityId>("integrationId", IntegrationId);
         }
     }
 }

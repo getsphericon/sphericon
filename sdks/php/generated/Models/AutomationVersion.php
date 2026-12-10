@@ -81,7 +81,7 @@ class AutomationVersion implements AdditionalDataHolder, BackedModel, Parsable
         $o = $this;
         return  [
             'exitEvents' => fn(ParseNode $n) => $o->setExitEvents($n->getCollectionOfObjectValues([EventMatcher::class, 'createFromDiscriminatorValue'])),
-            'goalEvent' => fn(ParseNode $n) => $o->setGoalEvent($n->getObjectValue([AutomationVersion_goalEvent::class, 'createFromDiscriminatorValue'])),
+            'goalEvent' => fn(ParseNode $n) => $o->setGoalEvent($n->getObjectValue([EventMatcher::class, 'createFromDiscriminatorValue'])),
             'number' => fn(ParseNode $n) => $o->setNumber($n->getIntegerValue()),
             'steps' => fn(ParseNode $n) => $o->setSteps($n->getObjectValue([AutomationPath::class, 'createFromDiscriminatorValue'])),
             'trigger' => fn(ParseNode $n) => $o->setTrigger($n->getObjectValue([AutomationTrigger::class, 'createFromDiscriminatorValue'])),
@@ -90,11 +90,11 @@ class AutomationVersion implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the goalEvent property value. The Event matcher that ends an active enrollment as goal_reached; an Event that matches it andan exit reaches the goal. Null when there is none.
-     * @return AutomationVersion_goalEvent|null
+     * @return EventMatcher|null
     */
-    public function getGoalEvent(): ?AutomationVersion_goalEvent {
+    public function getGoalEvent(): ?EventMatcher {
         $val = $this->getBackingStore()->get('goalEvent');
-        if (is_null($val) || $val instanceof AutomationVersion_goalEvent) {
+        if (is_null($val) || $val instanceof EventMatcher) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'goalEvent'");
@@ -175,9 +175,9 @@ class AutomationVersion implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the goalEvent property value. The Event matcher that ends an active enrollment as goal_reached; an Event that matches it andan exit reaches the goal. Null when there is none.
-     * @param AutomationVersion_goalEvent|null $value Value to set for the goalEvent property.
+     * @param EventMatcher|null $value Value to set for the goalEvent property.
     */
-    public function setGoalEvent(?AutomationVersion_goalEvent $value): void {
+    public function setGoalEvent(?EventMatcher $value): void {
         $this->getBackingStore()->set('goalEvent', $value);
     }
 

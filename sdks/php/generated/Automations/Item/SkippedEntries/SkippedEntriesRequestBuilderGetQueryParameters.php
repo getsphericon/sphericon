@@ -13,25 +13,25 @@ class SkippedEntriesRequestBuilderGetQueryParameters
     public ?string $contactId = null;
     
     /**
-     * @var int|null $page Page number (1-based)
+     * @var string|null $cursor The `nextCursor` of the page before, opaque; absent for the first page
     */
-    public ?int $page = null;
+    public ?string $cursor = null;
     
     /**
-     * @var int|null $pageSize Page size
+     * @var int|null $limit Most items on the page: 25 when absent, at most 100; a larger limit is refused
     */
-    public ?int $pageSize = null;
+    public ?int $limit = null;
     
     /**
      * Instantiates a new SkippedEntriesRequestBuilderGetQueryParameters and sets the default values.
      * @param string|null $contactId Only the skipped entries of this contact
-     * @param int|null $page Page number (1-based)
-     * @param int|null $pageSize Page size
+     * @param string|null $cursor The `nextCursor` of the page before, opaque; absent for the first page
+     * @param int|null $limit Most items on the page: 25 when absent, at most 100; a larger limit is refused
     */
-    public function __construct(?string $contactId = null, ?int $page = null, ?int $pageSize = null) {
+    public function __construct(?string $contactId = null, ?string $cursor = null, ?int $limit = null) {
         $this->contactId = $contactId;
-        $this->page = $page;
-        $this->pageSize = $pageSize;
+        $this->cursor = $cursor;
+        $this->limit = $limit;
     }
 
 }

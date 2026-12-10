@@ -33,14 +33,31 @@ var (
 // Length refuses value on field when it has fewer than lo or more than hi characters (the
 // contract's minLength and maxLength count characters); lo 0 sets no lower bound.
 func Length(field, value string, lo, hi int) error {
+	return lengthRefusal(field, value, lo, hi, true)
+}
+
+// HeaderLength is Length for a request header: the refusal names the header in its message and
+// reports no field, since a header is no part of the body a JSON Pointer points into (ADR 0222),
+// as the refusal of an unreadable If-Match reports none.
+func HeaderLength(header, value string, lo, hi int) error {
+	return lengthRefusal(header, value, lo, hi, false)
+}
+
+func lengthRefusal(name, value string, lo, hi int, field bool) error {
 	n := utf8.RuneCountInString(value)
-	if n < lo {
-		return ErrTooShort.On(field).Args(map[string]any{argField: field, argMin: lo})
+	var r *RefusalError
+	switch {
+	case n < lo:
+		r = ErrTooShort.Args(map[string]any{argField: name, argMin: lo})
+	case n > hi:
+		r = ErrTooLong.Args(map[string]any{argField: name, argMax: hi})
+	default:
+		return nil
 	}
-	if n > hi {
-		return ErrTooLong.On(field).Args(map[string]any{argField: field, argMax: hi})
+	if field {
+		return r.On(name)
 	}
-	return nil
+	return r
 }
 
 // MaxLength is Length with no lower bound.

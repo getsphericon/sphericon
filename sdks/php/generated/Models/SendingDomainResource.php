@@ -74,11 +74,11 @@ class SendingDomainResource implements AdditionalDataHolder, BackedModel, Parsab
 
     /**
      * Gets the discardedAt property value. When the domain was deleted (discarded); null while it is kept. A deleted domain is no longer listed, is read-only, is never checked again and cannot be restored, but stays readable by id.
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getDiscardedAt(): ?string {
+    public function getDiscardedAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('discardedAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'discardedAt'");
@@ -110,11 +110,11 @@ class SendingDomainResource implements AdditionalDataHolder, BackedModel, Parsab
 
     /**
      * Gets the dmarcCheckedAt property value. When a DMARC lookup of the domain most recently answered, the record found or not (null = none has)
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getDmarcCheckedAt(): ?string {
+    public function getDmarcCheckedAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('dmarcCheckedAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'dmarcCheckedAt'");
@@ -122,11 +122,11 @@ class SendingDomainResource implements AdditionalDataHolder, BackedModel, Parsab
 
     /**
      * Gets the dmarcFoundAt property value. When a lookup first found a DMARC record published for the domain, at the domain or a parentof it (the DNS tree walk of RFC 9989) (null = the last lookup found none, or none has answered).The domain is bulk-ready while it is set (ADR 0012); it never gates sending.
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getDmarcFoundAt(): ?string {
+    public function getDmarcFoundAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('dmarcFoundAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'dmarcFoundAt'");
@@ -178,20 +178,20 @@ class SendingDomainResource implements AdditionalDataHolder, BackedModel, Parsab
         $o = $this;
         return  [
             'createdAt' => fn(ParseNode $n) => $o->setCreatedAt($n->getDateTimeValue()),
-            'discardedAt' => fn(ParseNode $n) => $o->setDiscardedAt($n->getStringValue()),
+            'discardedAt' => fn(ParseNode $n) => $o->setDiscardedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'dkimRecord' => fn(ParseNode $n) => $o->setDkimRecord($n->getObjectValue([DnsRecord::class, 'createFromDiscriminatorValue'])),
             'dkimSelector' => fn(ParseNode $n) => $o->setDkimSelector($n->getStringValue()),
-            'dmarcCheckedAt' => fn(ParseNode $n) => $o->setDmarcCheckedAt($n->getStringValue()),
-            'dmarcFoundAt' => fn(ParseNode $n) => $o->setDmarcFoundAt($n->getStringValue()),
+            'dmarcCheckedAt' => fn(ParseNode $n) => $o->setDmarcCheckedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
+            'dmarcFoundAt' => fn(ParseNode $n) => $o->setDmarcFoundAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'dmarcRecord' => fn(ParseNode $n) => $o->setDmarcRecord($n->getObjectValue([DnsRecord::class, 'createFromDiscriminatorValue'])),
             'domain' => fn(ParseNode $n) => $o->setDomain($n->getStringValue()),
             'envelopes' => fn(ParseNode $n) => $o->setEnvelopes($n->getCollectionOfObjectValues([SendingDomainEnvelope::class, 'createFromDiscriminatorValue'])),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
-            'lastCheckedAt' => fn(ParseNode $n) => $o->setLastCheckedAt($n->getStringValue()),
+            'lastCheckedAt' => fn(ParseNode $n) => $o->setLastCheckedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'updatedAt' => fn(ParseNode $n) => $o->setUpdatedAt($n->getDateTimeValue()),
-            'verificationLostAt' => fn(ParseNode $n) => $o->setVerificationLostAt($n->getStringValue()),
+            'verificationLostAt' => fn(ParseNode $n) => $o->setVerificationLostAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'verified' => fn(ParseNode $n) => $o->setVerified($n->getBooleanValue()),
-            'verifiedAt' => fn(ParseNode $n) => $o->setVerifiedAt($n->getStringValue()),
+            'verifiedAt' => fn(ParseNode $n) => $o->setVerifiedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -209,11 +209,11 @@ class SendingDomainResource implements AdditionalDataHolder, BackedModel, Parsab
 
     /**
      * Gets the lastCheckedAt property value. When the DKIM DNS was most recently checked (null = never)
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getLastCheckedAt(): ?string {
+    public function getLastCheckedAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('lastCheckedAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'lastCheckedAt'");
@@ -233,11 +233,11 @@ class SendingDomainResource implements AdditionalDataHolder, BackedModel, Parsab
 
     /**
      * Gets the verificationLostAt property value. When a re-check most recently found the verified DKIM DNS gone (null = not lost: never verified, or verified again since)
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getVerificationLostAt(): ?string {
+    public function getVerificationLostAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('verificationLostAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'verificationLostAt'");
@@ -257,11 +257,11 @@ class SendingDomainResource implements AdditionalDataHolder, BackedModel, Parsab
 
     /**
      * Gets the verifiedAt property value. When the domain most recently became verified (null = never); kept after a loss
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getVerifiedAt(): ?string {
+    public function getVerifiedAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('verifiedAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'verifiedAt'");
@@ -273,20 +273,20 @@ class SendingDomainResource implements AdditionalDataHolder, BackedModel, Parsab
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeDateTimeValue('createdAt', $this->getCreatedAt());
-        $writer->writeStringValue('discardedAt', $this->getDiscardedAt());
+        $writer->writeObjectValue('discardedAt', $this->getDiscardedAt());
         $writer->writeObjectValue('dkimRecord', $this->getDkimRecord());
         $writer->writeStringValue('dkimSelector', $this->getDkimSelector());
-        $writer->writeStringValue('dmarcCheckedAt', $this->getDmarcCheckedAt());
-        $writer->writeStringValue('dmarcFoundAt', $this->getDmarcFoundAt());
+        $writer->writeObjectValue('dmarcCheckedAt', $this->getDmarcCheckedAt());
+        $writer->writeObjectValue('dmarcFoundAt', $this->getDmarcFoundAt());
         $writer->writeObjectValue('dmarcRecord', $this->getDmarcRecord());
         $writer->writeStringValue('domain', $this->getDomain());
         $writer->writeCollectionOfObjectValues('envelopes', $this->getEnvelopes());
         $writer->writeStringValue('id', $this->getId());
-        $writer->writeStringValue('lastCheckedAt', $this->getLastCheckedAt());
+        $writer->writeObjectValue('lastCheckedAt', $this->getLastCheckedAt());
         $writer->writeDateTimeValue('updatedAt', $this->getUpdatedAt());
-        $writer->writeStringValue('verificationLostAt', $this->getVerificationLostAt());
+        $writer->writeObjectValue('verificationLostAt', $this->getVerificationLostAt());
         $writer->writeBooleanValue('verified', $this->getVerified());
-        $writer->writeStringValue('verifiedAt', $this->getVerifiedAt());
+        $writer->writeObjectValue('verifiedAt', $this->getVerifiedAt());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -316,9 +316,9 @@ class SendingDomainResource implements AdditionalDataHolder, BackedModel, Parsab
 
     /**
      * Sets the discardedAt property value. When the domain was deleted (discarded); null while it is kept. A deleted domain is no longer listed, is read-only, is never checked again and cannot be restored, but stays readable by id.
-     * @param string|null $value Value to set for the discardedAt property.
+     * @param Timestamp|null $value Value to set for the discardedAt property.
     */
-    public function setDiscardedAt(?string $value): void {
+    public function setDiscardedAt(?Timestamp $value): void {
         $this->getBackingStore()->set('discardedAt', $value);
     }
 
@@ -340,17 +340,17 @@ class SendingDomainResource implements AdditionalDataHolder, BackedModel, Parsab
 
     /**
      * Sets the dmarcCheckedAt property value. When a DMARC lookup of the domain most recently answered, the record found or not (null = none has)
-     * @param string|null $value Value to set for the dmarcCheckedAt property.
+     * @param Timestamp|null $value Value to set for the dmarcCheckedAt property.
     */
-    public function setDmarcCheckedAt(?string $value): void {
+    public function setDmarcCheckedAt(?Timestamp $value): void {
         $this->getBackingStore()->set('dmarcCheckedAt', $value);
     }
 
     /**
      * Sets the dmarcFoundAt property value. When a lookup first found a DMARC record published for the domain, at the domain or a parentof it (the DNS tree walk of RFC 9989) (null = the last lookup found none, or none has answered).The domain is bulk-ready while it is set (ADR 0012); it never gates sending.
-     * @param string|null $value Value to set for the dmarcFoundAt property.
+     * @param Timestamp|null $value Value to set for the dmarcFoundAt property.
     */
-    public function setDmarcFoundAt(?string $value): void {
+    public function setDmarcFoundAt(?Timestamp $value): void {
         $this->getBackingStore()->set('dmarcFoundAt', $value);
     }
 
@@ -388,9 +388,9 @@ class SendingDomainResource implements AdditionalDataHolder, BackedModel, Parsab
 
     /**
      * Sets the lastCheckedAt property value. When the DKIM DNS was most recently checked (null = never)
-     * @param string|null $value Value to set for the lastCheckedAt property.
+     * @param Timestamp|null $value Value to set for the lastCheckedAt property.
     */
-    public function setLastCheckedAt(?string $value): void {
+    public function setLastCheckedAt(?Timestamp $value): void {
         $this->getBackingStore()->set('lastCheckedAt', $value);
     }
 
@@ -404,9 +404,9 @@ class SendingDomainResource implements AdditionalDataHolder, BackedModel, Parsab
 
     /**
      * Sets the verificationLostAt property value. When a re-check most recently found the verified DKIM DNS gone (null = not lost: never verified, or verified again since)
-     * @param string|null $value Value to set for the verificationLostAt property.
+     * @param Timestamp|null $value Value to set for the verificationLostAt property.
     */
-    public function setVerificationLostAt(?string $value): void {
+    public function setVerificationLostAt(?Timestamp $value): void {
         $this->getBackingStore()->set('verificationLostAt', $value);
     }
 
@@ -420,9 +420,9 @@ class SendingDomainResource implements AdditionalDataHolder, BackedModel, Parsab
 
     /**
      * Sets the verifiedAt property value. When the domain most recently became verified (null = never); kept after a loss
-     * @param string|null $value Value to set for the verifiedAt property.
+     * @param Timestamp|null $value Value to set for the verifiedAt property.
     */
-    public function setVerifiedAt(?string $value): void {
+    public function setVerifiedAt(?Timestamp $value): void {
         $this->getBackingStore()->set('verifiedAt', $value);
     }
 

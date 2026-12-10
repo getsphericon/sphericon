@@ -785,7 +785,7 @@ export const staffSignupItemsCreate = <ThrowOnError extends boolean = false>(opt
 
 /**
  * Put the Sign-up items in a new order, the order the sign-up form asks them in. A list that
- * is not the id of every item that is not deleted, exactly once, is refused (422).
+ * is not the id of every item that is not deleted, exactly once, is refused (400).
  */
 export const staffSignupItemsReorder = <ThrowOnError extends boolean = false>(options: Options<StaffSignupItemsReorderData, ThrowOnError>): RequestResult<StaffSignupItemsReorderResponses, StaffSignupItemsReorderErrors, ThrowOnError> => (options.client ?? client).put<StaffSignupItemsReorderResponses, StaffSignupItemsReorderErrors, ThrowOnError>({
   requestValidator: async (data) => await z.object({
@@ -809,7 +809,7 @@ export const staffSignupItemsReorder = <ThrowOnError extends boolean = false>(op
 /**
  * Delete the Sign-up item: it leaves the sign-up form, its public page and this list at once,
  * and is never restored; its published versions and Users' answers stay. Deleting a deleted item
- * changes nothing. The item that stands for consent to the operator's mailings is refused (422)
+ * changes nothing. The item that stands for consent to the operator's mailings is refused (400)
  * until it is unmarked.
  */
 export const staffSignupItemsDelete = <ThrowOnError extends boolean = false>(options: Options<StaffSignupItemsDeleteData, ThrowOnError>): RequestResult<StaffSignupItemsDeleteResponses, StaffSignupItemsDeleteErrors, ThrowOnError> => (options.client ?? client).delete<StaffSignupItemsDeleteResponses, StaffSignupItemsDeleteErrors, ThrowOnError>({
@@ -847,7 +847,7 @@ export const staffSignupItemsGet = <ThrowOnError extends boolean = false>(option
 
 /**
  * Change a Sign-up item. A blank title and a mailings consent on an item that is not an
- * optional consent are refused (422), a second mailings consent (409); a deleted item is not
+ * optional consent are refused (400), a second mailings consent (409); a deleted item is not
  * found.
  */
 export const staffSignupItemsUpdate = <ThrowOnError extends boolean = false>(options: Options<StaffSignupItemsUpdateData, ThrowOnError>): RequestResult<StaffSignupItemsUpdateResponses, StaffSignupItemsUpdateErrors, ThrowOnError> => (options.client ?? client).patch<StaffSignupItemsUpdateResponses, StaffSignupItemsUpdateErrors, ThrowOnError>({
@@ -913,7 +913,7 @@ export const staffSignupItemsListVersions = <ThrowOnError extends boolean = fals
 
 /**
  * Publish the draft as a new version under a label: sign-up asks for it at once, Users who
- * signed up before are asked nothing, and it is never changed or removed afterwards. An item whose draft is blank is refused (422), a label the item
+ * signed up before are asked nothing, and it is never changed or removed afterwards. An item whose draft is blank is refused (400), a label the item
  * already has (409); a deleted item is not found.
  */
 export const staffSignupItemsPublish = <ThrowOnError extends boolean = false>(options: Options<StaffSignupItemsPublishData, ThrowOnError>): RequestResult<StaffSignupItemsPublishResponses, StaffSignupItemsPublishErrors, ThrowOnError> => (options.client ?? client).post<StaffSignupItemsPublishResponses, StaffSignupItemsPublishErrors, ThrowOnError>({

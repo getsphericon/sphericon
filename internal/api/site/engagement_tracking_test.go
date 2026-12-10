@@ -116,7 +116,7 @@ func TestTrackingConsentOnTheCardIsTheContactsOwnAndNotFoundInAnotherWorkspace(t
 	bob, err := readTracking(ctx, owner, trackingParams(fixtures.ContactBobID))
 	require.NoError(t, err)
 
-	testhelper.SiteRefusal(t, notHers, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, notHers, http.StatusBadRequest)
 	testhelper.SiteRefusal(t, foreignRead, http.StatusNotFound)
 	testhelper.SiteRefusal(t, foreignWrite, http.StatusNotFound)
 	bobDestinations := consentDestinations(bob.Destinations)
@@ -169,7 +169,7 @@ func TestTheCardListsThePhoneAndEachChatAndRecordsTheirConsent(t *testing.T) {
 	assert.Equal(t, siteapi.EngagementTrackingReadingDenied, refused.Consent.State)
 	assert.Equal(t, siteapi.EngagementTrackingProvenanceManual, refused.Consent.Provenance.Value)
 	testhelper.SiteRefusal(t, regrant, http.StatusConflict)
-	testhelper.SiteRefusal(t, notHis, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, notHis, http.StatusBadRequest)
 	env.QueuedOne(t, systemevent.TelegramEngagementTrackingDenied, map[string]any{
 		"destination": fixtures.BindingLiamDestination, "contactId": fixtures.ContactLiamID, "provenance": "manual",
 	})

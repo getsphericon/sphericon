@@ -19,7 +19,7 @@ func emailStepVia(id externalapi.OptNilEntityId) externalapi.EmailStepInput {
 }
 
 // /api names the Integration of each send step like /site does: saved with the step, read back on
-// it, none for the default, refused with a 422 when it is not the Workspace's (ADR 0081).
+// it, none for the default, refused with a 400 when it is not the Workspace's (ADR 0081).
 func TestExternalAutomationStepsNameTheirIntegration(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
@@ -29,21 +29,21 @@ func TestExternalAutomationStepsNameTheirIntegration(t *testing.T) {
 	res, err := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{
 		Name: "Onboarding", Trigger: testhelper.ExternalTrigger("signup"),
 		Steps: testhelper.ExternalPathEdit(emailStepVia(mailgun), emailStepVia(externalapi.OptNilEntityId{})),
-	})
+	}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
-	steps := res.Draft.Value.Steps.Steps
+	steps := res.Response.Draft.Value.Steps.Steps
 
 	bad := externalapi.NewOptNilEntityId(entityIDString(fixtures.IntegrationGlobexID)) // another Workspace's
 	_, refusedCreate := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{
 		Name: "x", Trigger: testhelper.ExternalTrigger("signup"), Steps: testhelper.ExternalPathEdit(emailStepVia(bad)),
-	})
-	_, refusedUpdate := c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Revision: externalapi.Revision(env.AutomationRevision(ctx, t, int64(res.ID))), Steps: testhelper.ExternalPathEdit(emailStepVia(bad))},
-		externalapi.AutomationsUpdateParams{ID: res.ID})
+	}, externalapi.AutomationsCreateParams{})
+	_, refusedUpdate := c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Steps: testhelper.ExternalPathEdit(emailStepVia(bad))},
+		externalapi.AutomationsUpdateParams{ID: res.Response.ID, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, int64(res.Response.ID)))})
 
 	types := stepTypes(steps)
 	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.EmailStepAutomationStepSum, externalapi.EmailStepAutomationStepSum}, types)
 	assert.EqualValues(t, fixtures.IntegrationAcmeMailgunID, steps[0].OneOf.EmailStep.IntegrationId.Or(0), "the first step through the relay")
 	assert.True(t, steps[1].OneOf.EmailStep.IntegrationId.Null, "the second step names none: the default")
-	testhelper.ExternalRefusal(t, refusedCreate, http.StatusUnprocessableEntity)
-	testhelper.ExternalRefusal(t, refusedUpdate, http.StatusUnprocessableEntity)
+	testhelper.ExternalRefusal(t, refusedCreate, http.StatusBadRequest)
+	testhelper.ExternalRefusal(t, refusedUpdate, http.StatusBadRequest)
 }

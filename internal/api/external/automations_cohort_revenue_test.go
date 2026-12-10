@@ -32,20 +32,20 @@ func TestTheAutomationReportsPeriodsCarryTheirSendCohortsRevenuePerRecipient(t *
 
 	report, err := c.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{
 		ID:     externalapi.EntityId(fixtures.AutomationLacunaSmsCartID),
-		Period: externalapi.NewOptAutomationsReportPeriod(externalapi.AutomationsReportPeriod7d),
+		Period: externalapi.NewOptAutomationReportPeriod(externalapi.AutomationReportPeriod7d),
 	})
 
 	require.NoError(t, err)
-	previous := report.Results.Previous.RevenuePerRecipient
+	previous := report.Response.Results.Previous.RevenuePerRecipient
 	assert.Equal(t, externalapi.NewNilCurrencyCode("USD"), previous.ReportingCurrency)
 	assert.EqualValues(t, 2000, previous.Amount)
 	assert.EqualValues(t, 2, previous.TrackedMessages)
 	assert.Equal(t, externalapi.NewNilFloat64(1000), previous.Value)
 	assert.False(t, previous.CreditClosesAt.Null)
-	assert.Zero(t, report.Results.Previous.Revenue.Amount)
-	current := report.Results.Current.RevenuePerRecipient
+	assert.Zero(t, report.Response.Results.Previous.Revenue.Amount)
+	current := report.Response.Results.Current.RevenuePerRecipient
 	assert.Zero(t, current.Amount)
 	assert.Zero(t, current.TrackedMessages)
 	assert.True(t, current.Value.Null)
-	assert.EqualValues(t, 2000, report.Results.Current.Revenue.Amount)
+	assert.EqualValues(t, 2000, report.Response.Results.Current.Revenue.Amount)
 }

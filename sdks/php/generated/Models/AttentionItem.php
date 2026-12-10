@@ -80,7 +80,7 @@ class AttentionItem implements AdditionalDataHolder, BackedModel, Parsable
             'object' => fn(ParseNode $n) => $o->setEscapedObject($n->getObjectValue([AttentionObject::class, 'createFromDiscriminatorValue'])),
             'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(AttentionKind::class)),
             'severity' => fn(ParseNode $n) => $o->setSeverity($n->getEnumValue(AttentionSeverity::class)),
-            'since' => fn(ParseNode $n) => $o->setSince($n->getStringValue()),
+            'since' => fn(ParseNode $n) => $o->setSince($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -110,11 +110,11 @@ class AttentionItem implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the since property value. When the problem began, when known.
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getSince(): ?string {
+    public function getSince(): ?Timestamp {
         $val = $this->getBackingStore()->get('since');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'since'");
@@ -128,7 +128,7 @@ class AttentionItem implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeObjectValue('object', $this->getEscapedObject());
         $writer->writeEnumValue('kind', $this->getKind());
         $writer->writeEnumValue('severity', $this->getSeverity());
-        $writer->writeStringValue('since', $this->getSince());
+        $writer->writeObjectValue('since', $this->getSince());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -174,9 +174,9 @@ class AttentionItem implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the since property value. When the problem began, when known.
-     * @param string|null $value Value to set for the since property.
+     * @param Timestamp|null $value Value to set for the since property.
     */
-    public function setSince(?string $value): void {
+    public function setSince(?Timestamp $value): void {
         $this->getBackingStore()->set('since', $value);
     }
 

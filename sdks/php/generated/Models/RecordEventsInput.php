@@ -37,6 +37,18 @@ class RecordEventsInput implements BackedModel, Parsable
     }
 
     /**
+     * Gets the backfill property value. Load history: the events are only recorded, so segments see them but no Automationenrolls on them and no webhook endpoint receives them. Use it to bring the events ofan earlier system into a new setup. Defaults to false.
+     * @return bool|null
+    */
+    public function getBackfill(): ?bool {
+        $val = $this->getBackingStore()->get('backfill');
+        if (is_null($val) || is_bool($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'backfill'");
+    }
+
+    /**
      * Gets the BackingStore property value. Stores model information.
      * @return BackingStore
     */
@@ -45,7 +57,7 @@ class RecordEventsInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the events property value. Events to record
+     * Gets the events property value. Events to record, at most 1000
      * @return array<EventInput>|null
     */
     public function getEvents(): ?array {
@@ -65,6 +77,7 @@ class RecordEventsInput implements BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
+            'backfill' => fn(ParseNode $n) => $o->setBackfill($n->getBooleanValue()),
             'events' => fn(ParseNode $n) => $o->setEvents($n->getCollectionOfObjectValues([EventInput::class, 'createFromDiscriminatorValue'])),
         ];
     }
@@ -74,7 +87,16 @@ class RecordEventsInput implements BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
+        $writer->writeBooleanValue('backfill', $this->getBackfill());
         $writer->writeCollectionOfObjectValues('events', $this->getEvents());
+    }
+
+    /**
+     * Sets the backfill property value. Load history: the events are only recorded, so segments see them but no Automationenrolls on them and no webhook endpoint receives them. Use it to bring the events ofan earlier system into a new setup. Defaults to false.
+     * @param bool|null $value Value to set for the backfill property.
+    */
+    public function setBackfill(?bool $value): void {
+        $this->getBackingStore()->set('backfill', $value);
     }
 
     /**
@@ -86,7 +108,7 @@ class RecordEventsInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the events property value. Events to record
+     * Sets the events property value. Events to record, at most 1000
      * @param array<EventInput>|null $value Value to set for the events property.
     */
     public function setEvents(?array $value): void {

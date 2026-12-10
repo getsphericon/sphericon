@@ -52,10 +52,10 @@ public class OptOutMessage implements AdditionalDataHolder, BackedModel, Parsabl
     }
     /**
      * Gets the automationId property value. The Automation whose message the person answered; null when the message was a Broadcast&apos;s
-     * @return a {@link String}
+     * @return a {@link EntityId}
      */
     @jakarta.annotation.Nullable
-    public String getAutomationId() {
+    public EntityId getAutomationId() {
         return this.backingStore.get("automationId");
     }
     /**
@@ -68,10 +68,10 @@ public class OptOutMessage implements AdditionalDataHolder, BackedModel, Parsabl
     }
     /**
      * Gets the broadcastId property value. The Broadcast whose message the person answered; null when the message was an Automation&apos;s
-     * @return a {@link String}
+     * @return a {@link EntityId}
      */
     @jakarta.annotation.Nullable
-    public String getBroadcastId() {
+    public EntityId getBroadcastId() {
         return this.backingStore.get("broadcastId");
     }
     /**
@@ -81,8 +81,8 @@ public class OptOutMessage implements AdditionalDataHolder, BackedModel, Parsabl
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(2);
-        deserializerMap.put("automationId", (n) -> { this.setAutomationId(n.getStringValue()); });
-        deserializerMap.put("broadcastId", (n) -> { this.setBroadcastId(n.getStringValue()); });
+        deserializerMap.put("automationId", (n) -> { this.setAutomationId(n.getObjectValue(EntityId::createFromDiscriminatorValue)); });
+        deserializerMap.put("broadcastId", (n) -> { this.setBroadcastId(n.getObjectValue(EntityId::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
@@ -91,8 +91,8 @@ public class OptOutMessage implements AdditionalDataHolder, BackedModel, Parsabl
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        writer.writeStringValue("automationId", this.getAutomationId());
-        writer.writeStringValue("broadcastId", this.getBroadcastId());
+        writer.writeObjectValue("automationId", this.getAutomationId());
+        writer.writeObjectValue("broadcastId", this.getBroadcastId());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -106,7 +106,7 @@ public class OptOutMessage implements AdditionalDataHolder, BackedModel, Parsabl
      * Sets the automationId property value. The Automation whose message the person answered; null when the message was a Broadcast&apos;s
      * @param value Value to set for the automationId property.
      */
-    public void setAutomationId(@jakarta.annotation.Nullable final String value) {
+    public void setAutomationId(@jakarta.annotation.Nullable final EntityId value) {
         this.backingStore.set("automationId", value);
     }
     /**
@@ -121,7 +121,7 @@ public class OptOutMessage implements AdditionalDataHolder, BackedModel, Parsabl
      * Sets the broadcastId property value. The Broadcast whose message the person answered; null when the message was an Automation&apos;s
      * @param value Value to set for the broadcastId property.
      */
-    public void setBroadcastId(@jakarta.annotation.Nullable final String value) {
+    public void setBroadcastId(@jakarta.annotation.Nullable final EntityId value) {
         this.backingStore.set("broadcastId", value);
     }
 }

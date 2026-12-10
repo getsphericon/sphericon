@@ -3,7 +3,7 @@
 module Sphericon
   module Generated
     module Models
-      # Kind of Rule action
+      # Action kind
       RuleActionType = {
         Apply_tag: "apply_tag",
         Remove_tag: "remove_tag",

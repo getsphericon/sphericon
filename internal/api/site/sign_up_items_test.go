@@ -60,10 +60,10 @@ func TestASignUpWithoutARequiredAcceptanceIsRefusedWithAFieldNamingIt(t *testing
 
 	err := signUpAnswering(t, env, "grace@example.com", newsUnticked, termsUnticked)
 
-	problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Equal(t, siteapi.ProblemDetailsErrors{
-		"signupItems[1].accepted": {"accept the Terms of service to sign up"},
-	}, problem.Errors.Value)
+	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, map[string][]string{
+		"/signupItems/1/accepted": {"accept the Terms of service to sign up"},
+	}, testhelper.FieldDetails(problem.Errors))
 	assert.Equal(t, "accept the Terms of service to sign up", problem.Detail.Value)
 	exists := userExists(t, env, "grace@example.com")
 	assert.False(t, exists)
@@ -76,8 +76,8 @@ func TestARefusedItemAndARefusedFieldAreNamedTogether(t *testing.T) {
 
 	err := trySignUpWithPassword(t, env, " ", "grace@example.com", formPassword)
 
-	problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Equal(t, []string{"name", "signupItems"}, slices.Sorted(maps.Keys(problem.Errors.Value)))
+	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, []string{"/name", "/signupItems"}, slices.Sorted(maps.Keys(testhelper.FieldDetails(problem.Errors))))
 	assert.Equal(t, "check the name and sign-up items", problem.Detail.Value)
 }
 
@@ -108,8 +108,8 @@ func TestAnUnknownItemOrAStaleVersionIsRefused(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			err := signUpAnswering(t, env, "grace@example.com", termsTicked, wrong)
 
-			problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-			assert.Equal(t, []string{"signupItems"}, lo.Keys(problem.Errors.Value))
+			problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			assert.Equal(t, []string{"/signupItems"}, lo.Keys(testhelper.FieldDetails(problem.Errors)))
 			exists := userExists(t, env, "grace@example.com")
 			assert.False(t, exists)
 		})

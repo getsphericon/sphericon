@@ -37,6 +37,7 @@ export const zApiTokenScope = z.enum([
   'automations:read',
   'automations:write',
   'enrollments:read',
+  'messages:read',
   'templates:read',
   'templates:write',
   'webhooks:read',
@@ -534,6 +535,11 @@ export const zContactAttribute = z.enum([
   'locale',
   'city'
 ]);
+
+/**
+ * A Contact's city
+ */
+export const zContactCity = z.string().max(255);
 
 /**
  * A choice of columns of the CSV export of contacts. A key or a core attribute is one column, under
@@ -1095,7 +1101,7 @@ export const zEmailAddress = z.email().max(320);
 /**
  * One Email block of a message's document (ADR 0218): an object as the editor (BlockNote) stores it,
  * `{ id, type, props, content, children }`, which the server checks against the schema of the Email
- * blocks: an invalid block is a 422 with every reason, never repaired. A document is its Email blocks
+ * blocks: an invalid block is a 400 with every reason, never repaired. A document is its Email blocks
  * in order, BlockNote's `Block[]` stored as the editor gives it.
  */
 export const zEmailBlock = z.record(z.string(), z.unknown());
@@ -1327,6 +1333,7 @@ export const zGrantableScope = z.enum([
   'automations:read',
   'automations:write',
   'enrollments:read',
+  'messages:read',
   'templates:read',
   'templates:write',
   'webhooks:read',
@@ -1382,6 +1389,13 @@ export const zHttpBodyDropped = z.enum([
   'not_object',
   'too_large'
 ]);
+
+/**
+ * The header of an answer that is a repeat (ADR 0222): a request that carried an `Idempotency-Key`
+ * the server has already answered gets the stored answer again, success or refusal, and this
+ * header says so. Only the operations that take the key can answer it; no other answer carries it.
+ */
+export const zIdempotentReplayHeader = z.record(z.string(), z.unknown());
 
 /**
  * The type of an Image's file, read from its bytes
@@ -1730,7 +1744,7 @@ export const zMxFailureBehavior = z.enum(['fall_back', 'reject']);
 /**
  * What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, a
  * Broadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surrounding
- * spaces are trimmed before the name is stored, and a name that is empty then is refused (422).
+ * spaces are trimmed before the name is stored, and a name that is empty then is refused (400).
  */
 export const zName = z.string().max(100);
 
@@ -1824,6 +1838,11 @@ export const zContactImportMappingInput = z.strictObject({
   onlyAddNew: z.boolean(),
   asNewSignUps: z.boolean()
 });
+
+/**
+ * A `204` that declares the rate limit headers
+ */
+export const zNoContentRateLimited = z.record(z.string(), z.unknown());
 
 /**
  * How a number test compares the value with its own: greater than, greater than or equal, less
@@ -1956,6 +1975,7 @@ export const zPersonalScope = z.enum([
   'automations:read',
   'automations:write',
   'enrollments:read',
+  'messages:read',
   'templates:read',
   'templates:write',
   'webhooks:read',
@@ -2119,19 +2139,54 @@ export const zEmailBroadcastContentInput = z.strictObject({
 });
 
 /**
- * A machine-readable reason a client branches on, beyond the HTTP status
+ * The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the
+ * HTTP status. Every problem carries one `code`, and so does each of its field errors. Within `v1`
+ * the catalog only grows: a client treats a value it does not know as the generic code of the
+ * problem's status.
  */
 export const zProblemCode = z.enum([
+  'invalid_request',
+  'invalid_reference',
+  'unauthorized',
+  'license_required',
+  'forbidden',
+  'not_found',
+  'invalid_state',
+  'already_exists',
+  'archived',
+  'in_use',
+  'gone',
+  'payload_too_large',
+  'input_required',
+  'rate_limited',
+  'internal_error',
+  'unavailable',
+  'required',
+  'invalid_type',
+  'invalid_value',
+  'unknown_property',
   'second_factor_required',
   'email_verification_required',
   'staff_totp_reconfirmation_required',
   'permission_required',
   'migrations_pending',
   'revision_changed',
+  'precondition_required',
+  'idempotency_key_reused',
+  'idempotency_key_in_use',
   'postal_address_required',
   'confirmation_email_required',
   'image_storage_not_configured'
 ]);
+
+/**
+ * One field of the request a problem is about (ADR 0222)
+ */
+export const zFieldProblem = z.object({
+  pointer: z.string(),
+  code: zProblemCode,
+  detail: z.string()
+});
 
 /**
  * What a development server adds to a 500 so the page can show the fault; a production
@@ -2180,6 +2235,14 @@ export const zProviderLimitStatus = z.object({
 });
 
 /**
+ * The rate limit of the token a response answers, in the headers of the IETF draft (ADR 0222): every
+ * success response of /api spreads them. The rate-limit middleware writes them before the handler
+ * runs, so they are optional here and no handler sets them: the server is their one writer
+ * (ADR 0025).
+ */
+export const zRateLimitHeaders = z.record(z.string(), z.unknown());
+
+/**
  * A rate as the (numerator, denominator, rate) triple (ADR 0011). The rate is null when it is
  * undefined: when the denominator is zero, and for the Complaint rate while its denominator is
  * under the volume floor (ADR 0185). An undefined rate is never reported as 0; the counts always
@@ -2209,7 +2272,7 @@ export const zMailboxProviderFigures = z.object({
 
 /**
  * A BCP 47 tag, with its region, that a User picks for how the app shows dates, times and
- * numbers (`en-GB`, `de-DE`). A malformed tag is refused by the handler (422).
+ * numbers (`en-GB`, `de-DE`). A malformed tag is refused by the handler (400).
  */
 export const zRegionalFormat = z.string().max(35);
 
@@ -4842,7 +4905,7 @@ export const zSmsBroadcastContentInput = z.strictObject({
 });
 
 /**
- * Request body for creating an SMS broadcast: an omitted field takes its default. A Workspace with no SMS integration is refused with 422.
+ * Request body for creating an SMS broadcast: an omitted field takes its default. A Workspace with no SMS integration is refused with 400.
  */
 export const zSiteCreateSmsBroadcastInput = z.strictObject({
   name: zName,
@@ -5437,7 +5500,7 @@ export const zTelegramBroadcastContentInput = z.strictObject({
 });
 
 /**
- * Request body for creating a Telegram broadcast: an omitted field takes its default. A Workspace with no Telegram integration is refused with 422.
+ * Request body for creating a Telegram broadcast: an omitted field takes its default. A Workspace with no Telegram integration is refused with 400.
  */
 export const zSiteCreateTelegramBroadcastInput = z.strictObject({
   name: zName,
@@ -5643,7 +5706,7 @@ export const zCreateContactInput = z.object({
   country: zCountryCode.nullable().exactOptional(),
   locale: zLocaleTag.nullable().exactOptional(),
   birthday: z.iso.date().nullable().exactOptional(),
-  city: z.string().max(255).nullable().exactOptional(),
+  city: zContactCity.nullable().exactOptional(),
   avatar: zImageUrl.nullable().exactOptional(),
   customFields: zJsonObject.nullable().exactOptional()
 });
@@ -6247,10 +6310,9 @@ export const zRuleFiringResource = z.object({
 });
 
 /**
- * Request body for scheduling a broadcast
+ * Request body for scheduling a broadcast. The broadcast's Revision is the request's `If-Match`: the one of what the person scheduling was shown, so a broadcast changed since is refused with 412 and is not scheduled.
  */
 export const zScheduleBroadcastInput = z.object({
-  revision: zRevision,
   scheduledAt: zTimestamp
 });
 
@@ -7492,7 +7554,7 @@ export const zIntegrationConfig = z.discriminatedUnion('kind', [
 ]);
 
 /**
- * A Workspace's own Twilio account on the `sms` channel. Saving it reads the sender with the credentials (a wrong or revoked key is a 422) and points the sender's inbound messages, and a Messaging Service's delivery reports, at the integration's hook. The Auth Token that signs Twilio's callbacks is the `twilio` Preset's `auth_token` param, kept and rotated apart from these credentials
+ * A Workspace's own Twilio account on the `sms` channel. Saving it reads the sender with the credentials (a wrong or revoked key is a 400) and points the sender's inbound messages, and a Messaging Service's delivery reports, at the integration's hook. The Auth Token that signs Twilio's callbacks is the `twilio` Preset's `auth_token` param, kept and rotated apart from these credentials
  */
 export const zTwilioConfigInput = z.object({
   kind: z.enum(['twilio']),
@@ -7514,7 +7576,7 @@ export const zIntegrationConfigInput = z.discriminatedUnion('kind', [
 ]);
 
 /**
- * Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 422. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 422
+ * Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 400
  */
 export const zCreateIntegrationInput = z.object({
   name: zName,
@@ -7583,7 +7645,7 @@ export const zSiteIntegrationResource = z.object({
 });
 
 /**
- * A Twilio account as the console writes it. Saving it reads the sender with the credentials (a wrong or revoked key is a 422) and points the sender's inbound messages, and a Messaging Service's delivery reports, at the integration's hook
+ * A Twilio account as the console writes it. Saving it reads the sender with the credentials (a wrong or revoked key is a 400) and points the sender's inbound messages, and a Messaging Service's delivery reports, at the integration's hook
  */
 export const zSiteTwilioConfigInput = z.strictObject({
   kind: z.enum(['twilio']),
@@ -7608,7 +7670,7 @@ export const zSiteIntegrationConfigInput = z.discriminatedUnion('kind', [
 ]);
 
 /**
- * Connect a provider from the console. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 422. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 422
+ * Connect a provider from the console. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 400
  */
 export const zSiteCreateIntegrationInput = z.strictObject({
   name: zName.exactOptional(),
@@ -7647,10 +7709,10 @@ export const zSiteSaveIntegrationCredentialsInput = z.strictObject({
 });
 
 /**
- * Request body for updating a contact
+ * Request body for updating a contact, a JSON Merge Patch (ADR 0222): a field it leaves out keeps
+ * its value and `null` clears it. The Contact's Revision is the request's `If-Match`, not a field.
  */
 export const zUpdateContactInput = z.object({
-  revision: zRevision,
   subjectId: z.string().nullable().exactOptional(),
   email: zEmailAddress.nullable().exactOptional(),
   phone: z.string().nullable().exactOptional(),
@@ -7660,7 +7722,7 @@ export const zUpdateContactInput = z.object({
   country: zCountryCode.nullable().exactOptional(),
   locale: zLocaleTag.nullable().exactOptional(),
   birthday: z.iso.date().nullable().exactOptional(),
-  city: z.string().max(255).nullable().exactOptional(),
+  city: zContactCity.nullable().exactOptional(),
   avatar: zImageUrl.nullable().exactOptional(),
   customFields: zJsonObject.nullable().exactOptional()
 });
@@ -7669,7 +7731,6 @@ export const zUpdateContactInput = z.object({
  * Request body for updating a custom field: its key never changes
  */
 export const zUpdateCustomFieldInput = z.object({
-  revision: zRevision,
   name: zName.exactOptional(),
   type: zCustomFieldType.exactOptional()
 });
@@ -7678,7 +7739,6 @@ export const zUpdateCustomFieldInput = z.object({
  * Update an Integration. Omit `config` to keep stored credentials; blank secret fields inside it keep the stored secret.
  */
 export const zUpdateIntegrationInput = z.object({
-  revision: zRevision,
   name: zName.exactOptional(),
   enabled: z.boolean().exactOptional(),
   isDefault: z.boolean().exactOptional(),
@@ -7694,7 +7754,6 @@ export const zUpdateIntegrationInput = z.object({
  * Request body for updating a template
  */
 export const zUpdateTemplateInput = z.object({
-  revision: zRevision,
   name: zName.exactOptional(),
   subject: z.string().exactOptional(),
   previewText: zPreviewText.exactOptional(),
@@ -7706,7 +7765,6 @@ export const zUpdateTemplateInput = z.object({
  * Request body for updating a webhook endpoint
  */
 export const zUpdateWebhookInput = z.object({
-  revision: zRevision,
   url: z.string().exactOptional(),
   eventTypes: z.array(z.string()).exactOptional(),
   enabled: z.boolean().exactOptional()
@@ -7736,18 +7794,16 @@ export const zUsedBy = z.object({
 });
 
 /**
- * RFC 7807 Problem Details
+ * RFC 9457 Problem Details
  */
 export const zProblemDetails = z.object({
-  code: zProblemCode.exactOptional(),
+  code: zProblemCode,
   type: z.string().exactOptional(),
   title: z.string().exactOptional(),
   status: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
   detail: z.string().exactOptional(),
   instance: z.string().exactOptional(),
-  errors: z.record(z.string(), z.array(z.string())).exactOptional(),
-  form: z.string().exactOptional(),
-  fields: z.record(z.string(), z.string()).exactOptional(),
+  errors: z.array(zFieldProblem).exactOptional(),
   retryAfter: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
   debug: zProblemDebug.exactOptional(),
   usedBy: z.array(zUsedBy).exactOptional(),
@@ -7757,13 +7813,13 @@ export const zProblemDetails = z.object({
 /**
  * What a User is called, as a person sets it: at most 100 characters. Surrounding spaces are
  * trimmed; an empty name, or one with a control, line-breaking or invisible character, is refused
- * by the handler (422), which applies the same limit to a Sign-in provider's name.
+ * by the handler (400), which applies the same limit to a Sign-in provider's name.
  */
 export const zUserName = z.string().max(100);
 
 /**
  * Accept an invite. For an address with no User or an Unverified User, name + password
- * are required (422 otherwise), and the Sign-up items are answered as on the sign-up form. For a
+ * are required (400 otherwise), and the Sign-up items are answered as on the sign-up form. For a
  * Verified User the body is not read: the session of that same User is the proof, and consent
  * follows the User, so nothing is asked again (ADR 0062).
  */
@@ -9140,7 +9196,6 @@ export const zSplitStepInput = z.strictObject({
  * version's, and only publishing makes the draft live.
  */
 export const zUpdateAutomationInput = z.object({
-  revision: zRevision,
   name: zName.exactOptional(),
   trigger: zAutomationTriggerInput.exactOptional(),
   exitEvents: z.array(zEventMatcherInput).exactOptional(),
@@ -9152,7 +9207,6 @@ export const zUpdateAutomationInput = z.object({
  * Request body for updating a Rule. The name is the Rule's own; the Trigger events, condition and Actions write the draft, and the ones left out keep the draft's, else the live version's.
  */
 export const zUpdateRuleInput = z.object({
-  revision: zRevision,
   name: zName.exactOptional(),
   triggerEvents: z.array(z.string()).min(1).exactOptional(),
   condition: zRuleConditionInput.exactOptional(),
@@ -9163,7 +9217,6 @@ export const zUpdateRuleInput = z.object({
  * Request body for updating a segment
  */
 export const zUpdateSegmentInput = z.object({
-  revision: zRevision,
   name: zName.exactOptional(),
   condition: zSegmentConditionInput.exactOptional()
 });
@@ -9820,9 +9873,9 @@ export const zSiteAuthSigninCallbackQuery = z.object({
  * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
  * status is the response's and the body's `status`, and `code` tells apart the answers a client
  * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
- * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
- * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
- * as the `default` response (ADR 0103).
+ * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+ * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+ * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
  */
 export const zSiteAuthSigninCallbackResponse = zProblemDetails;
 
@@ -9839,9 +9892,9 @@ export const zSiteAuthSigninStartQuery = z.object({
  * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
  * status is the response's and the body's `status`, and `code` tells apart the answers a client
  * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
- * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
- * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
- * as the `default` response (ADR 0103).
+ * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+ * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+ * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
  */
 export const zSiteAuthSigninStartResponse = zProblemDetails;
 

@@ -3,31 +3,54 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
+/** The Workspace's Tracking domains by role: a bounded set (a current one, a replacement and the few it retired), so every one is in one response, with no cursor and no total. */
+@example(#{ items: #[ExampleTrackingDomain] })
+model TrackingDomainList is BoundedList<TrackingDomainResource>;
+
 @route("/tracking-domains")
 @tag("Tracking domains")
 namespace TrackingDomains {
-  /** List the Workspace's Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none. */
+  /** List the Workspace's Tracking domains: the current one, the replacement, then the retired ones, every one in one response (ADR 0222). Empty while the Instance offers none. */
   @get
   @requiresScopes(#[ApiTokenScope.trackingDomainsRead])
-  op list(): TrackingDomainResource[] | Problem;
+  op list(): RateLimited<TrackingDomainList> | Problem;
 
-  /** Set the Workspace's Tracking domain. With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance's own is 422; 404 when the Instance offers no Tracking domains. */
+  /** Create a Tracking domain of the Workspace. With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance's own is refused; 404 when the Instance offers no Tracking domains. */
   @post
   @requiresScopes(#[ApiTokenScope.trackingDomainsWrite])
-  @effect(Effect.change)
-  op set(@body body: SetTrackingDomainInput): TrackingDomainResource | Problem;
+  @effect(Effect.create)
+  op create(...IdempotencyKeyHeader, @body body: SetTrackingDomainInput):
+    | Created<TrackingDomainResource>
+    | Problem;
+
+  /** Read a Tracking domain of the Workspace, with the records to publish */
+  @get
+  @route("/{id}")
+  @requiresScopes(#[ApiTokenScope.trackingDomainsRead])
+  op get(
+    /** The id of the Tracking domain */
+    @path id: EntityId,
+  ): RateLimited<TrackingDomainResource> | Problem;
 
   /** Check the host now and answer once the check is done: the Tracking domain as it left it. A replacement that reaches `serving` becomes current. Verification is never set by the caller. */
   @post
   @route("/{id}/verify")
   @requiresScopes(#[ApiTokenScope.trackingDomainsWrite])
   @effect(Effect.change)
-  op verify(@path id: EntityId): TrackingDomainResource | Problem;
+  op verify(
+    ...IdempotencyKeyHeader,
+
+    /** The id of the Tracking domain to check */
+    @path id: EntityId,
+  ): RateLimited<TrackingDomainResource> | Problem;
 
   /** Remove a Tracking domain by its role. The current one stops being used: it is retired when it served (links already sent on it keep working while its CNAME points at the edge), deleted otherwise, and a replacement becomes current. A replacement is cancelled. A retired one is forgotten: links sent on it stop working. */
   @delete
   @route("/{id}")
   @requiresScopes(#[ApiTokenScope.trackingDomainsWrite])
   @effect(Effect.remove)
-  op remove(@path id: EntityId): NoContentResponse | Problem;
+  op remove(
+    /** The id of the Tracking domain to remove */
+    @path id: EntityId,
+  ): NoContentRateLimited | Problem;
 }

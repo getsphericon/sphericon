@@ -67,7 +67,7 @@ class EmailStepInput implements BackedModel, Parsable
         return  [
             'doc' => fn(ParseNode $n) => $o->setDoc($n->getCollectionOfObjectValues([EmailBlock::class, 'createFromDiscriminatorValue'])),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
-            'integrationId' => fn(ParseNode $n) => $o->setIntegrationId($n->getStringValue()),
+            'integrationId' => fn(ParseNode $n) => $o->setIntegrationId($n->getObjectValue([EntityId::class, 'createFromDiscriminatorValue'])),
             'previewText' => fn(ParseNode $n) => $o->setPreviewText($n->getStringValue()),
             'style' => fn(ParseNode $n) => $o->setStyle($n->getObjectValue([MessageStyleInput::class, 'createFromDiscriminatorValue'])),
             'subject' => fn(ParseNode $n) => $o->setSubject($n->getStringValue()),
@@ -89,11 +89,11 @@ class EmailStepInput implements BackedModel, Parsable
 
     /**
      * Gets the integrationId property value. The Integration the Step sends through, of the email Channel; null or omitted is the Channel's default
-     * @return string|null
+     * @return EntityId|null
     */
-    public function getIntegrationId(): ?string {
+    public function getIntegrationId(): ?EntityId {
         $val = $this->getBackingStore()->get('integrationId');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof EntityId) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'integrationId'");
@@ -154,7 +154,7 @@ class EmailStepInput implements BackedModel, Parsable
     public function serialize(SerializationWriter $writer): void {
         $writer->writeCollectionOfObjectValues('doc', $this->getDoc());
         $writer->writeStringValue('id', $this->getId());
-        $writer->writeStringValue('integrationId', $this->getIntegrationId());
+        $writer->writeObjectValue('integrationId', $this->getIntegrationId());
         $writer->writeStringValue('previewText', $this->getPreviewText());
         $writer->writeObjectValue('style', $this->getStyle());
         $writer->writeStringValue('subject', $this->getSubject());
@@ -187,9 +187,9 @@ class EmailStepInput implements BackedModel, Parsable
 
     /**
      * Sets the integrationId property value. The Integration the Step sends through, of the email Channel; null or omitted is the Channel's default
-     * @param string|null $value Value to set for the integrationId property.
+     * @param EntityId|null $value Value to set for the integrationId property.
     */
-    public function setIntegrationId(?string $value): void {
+    public function setIntegrationId(?EntityId $value): void {
         $this->getBackingStore()->set('integrationId', $value);
     }
 

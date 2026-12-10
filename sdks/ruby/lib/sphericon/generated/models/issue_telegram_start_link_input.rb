@@ -13,7 +13,7 @@ module Sphericon
         # Stores model information.
         attr_accessor :backing_store
 
-        # The Telegram bot the link is for; null or omitted means the workspace's default Telegram integration. A disabled or archived bot, or an integration of another channel, is refused with 422.
+        # The Telegram bot the link is for; null or omitted means the workspace's default Telegram integration. A disabled or archived bot, or an integration of another channel, is refused with 400.
         def integration_id
           @backing_store.get("integrationId")
         end
@@ -41,7 +41,7 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "integrationId" => ->(n) { @backing_store.set("integrationId", n.get_string_value) }
+            "integrationId" => ->(n) { @backing_store.set("integrationId", n.get_object_value(->(pn) { Sphericon::Generated::Models::EntityId.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -51,7 +51,7 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          writer.write_string_value("integrationId", @backing_store.get("integrationId"))
+          writer.write_object_value("integrationId", @backing_store.get("integrationId"))
         end
       end
     end

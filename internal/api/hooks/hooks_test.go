@@ -296,13 +296,12 @@ func TestHookRedeliveryHasTheEffectOfOnce(t *testing.T) {
 
 func updateParams(t *testing.T, c *externalapi.Client, id int64, update *externalapi.UpdateIntegrationInput) *externalapi.IntegrationResource {
 	t.Helper()
-	// An edit names the revision it was made on (ADR 0119), so the client reads the Integration first.
+	// An edit names the ETag of the read it was made on (ADR 0222), so the client reads the Integration first.
 	read, err := c.IntegrationsGet(t.Context(), externalapi.IntegrationsGetParams{ID: externalapi.EntityId(id)})
 	require.NoError(t, err)
-	update.Revision = read.Revision
-	out, err := c.IntegrationsUpdate(t.Context(), update, externalapi.IntegrationsUpdateParams{ID: externalapi.EntityId(id)})
+	out, err := c.IntegrationsUpdate(t.Context(), update, externalapi.IntegrationsUpdateParams{ID: externalapi.EntityId(id), IfMatch: read.ETag})
 	require.NoError(t, err)
-	return out
+	return &out.Response
 }
 
 func secretParam(secret string) externalapi.OptJsonObject {
@@ -349,9 +348,10 @@ func TestRegeneratingTheKeyInvalidatesTheOldURL(t *testing.T) {
 
 	got, err := c.IntegrationsRegenerateKey(t.Context(), externalapi.IntegrationsRegenerateKeyParams{ID: externalapi.EntityId(fixtures.IntegrationAcmeGenericAID)})
 	require.NoError(t, err)
-	require.Contains(t, got.HookUrl, "/hooks/omik_", got.HookUrl)
-	require.NotContains(t, got.HookUrl, old)
-	newKey := got.HookUrl[strings.LastIndex(got.HookUrl, "/")+1:]
+	hookURL := got.Response.HookUrl
+	require.Contains(t, hookURL, "/hooks/omik_", hookURL)
+	require.NotContains(t, hookURL, old)
+	newKey := hookURL[strings.LastIndex(hookURL, "/")+1:]
 
 	body := failureBody("evt_1", "a@example.com", true)
 	oldURL := signedPost(t, env, old, secretA, "msg_1", body)
@@ -373,9 +373,8 @@ func TestIntegrationParamsAreValidatedAgainstThePresetSchema(t *testing.T) {
 		})},
 		"a Preset that does not exist": {Preset: externalapi.NewOptNilString("nope")},
 	} {
-		in.Revision = externalapi.Revision(env.IntegrationRevision(t.Context(), t, int64(id)))
-		_, err := c.IntegrationsUpdate(t.Context(), &in, externalapi.IntegrationsUpdateParams{ID: id})
-		testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity, name)
+		_, err := c.IntegrationsUpdate(t.Context(), &in, externalapi.IntegrationsUpdateParams{ID: id, IfMatch: testhelper.ETag(env.IntegrationRevision(t.Context(), t, int64(id)))})
+		testhelper.ExternalRefusal(t, err, http.StatusBadRequest, name)
 	}
 }
 
@@ -393,9 +392,9 @@ func TestChoosingAPresetAgainNeedsItsParamsInFull(t *testing.T) {
 	assert.Equal(t, http.StatusNotFound, withoutPreset.Code,
 		"an SMTP Integration with no Preset receives nothing")
 
-	_, err := c.IntegrationsUpdate(t.Context(), &externalapi.UpdateIntegrationInput{Revision: externalapi.Revision(env.IntegrationRevision(t.Context(), t, int64(externalapi.EntityId(id)))), Preset: externalapi.NewOptNilString("generic")},
-		externalapi.IntegrationsUpdateParams{ID: externalapi.EntityId(id)})
-	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	_, err := c.IntegrationsUpdate(t.Context(), &externalapi.UpdateIntegrationInput{Preset: externalapi.NewOptNilString("generic")},
+		externalapi.IntegrationsUpdateParams{ID: externalapi.EntityId(id), IfMatch: testhelper.ETag(env.IntegrationRevision(t.Context(), t, id))})
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
 	updateParams(t, c, id, &externalapi.UpdateIntegrationInput{Preset: externalapi.NewOptNilString("generic"), Params: secretParam(secretA)})
 	withPreset := signedPost(t, env, key, secretA, "msg_2", failureBody("evt_1", "a@example.com", true))
@@ -420,7 +419,7 @@ func TestPresetsListCarriesTheParamsSchemaOfEachPreset(t *testing.T) {
 
 	list, err := c.PresetsList(t.Context())
 	require.NoError(t, err)
-	generic, found := lo.Find(list.Items, func(p externalapi.PresetResource) bool { return p.Name == "generic" })
+	generic, found := lo.Find(list.Response.Items, func(p externalapi.PresetResource) bool { return p.Name == "generic" })
 	require.True(t, found)
 	assert.Contains(t, string(generic.ParamsSchema["properties"]), "writeOnly")
 }
@@ -454,14 +453,14 @@ func TestEveryReadOfAnIntegrationCarriesItsHookURL(t *testing.T) {
 
 	got, err := c.IntegrationsGet(t.Context(), externalapi.IntegrationsGetParams{ID: externalapi.EntityId(fixtures.IntegrationAcmeGenericAID)})
 	require.NoError(t, err)
-	assert.True(t, strings.HasSuffix(got.HookUrl, "/hooks/"+fixtures.IntegrationAcmeGenericAIngestKey), got.HookUrl)
-	preset, _ := got.Preset.Get()
+	assert.True(t, strings.HasSuffix(got.Response.HookUrl, "/hooks/"+fixtures.IntegrationAcmeGenericAIngestKey), got.Response.HookUrl)
+	preset, _ := got.Response.Preset.Get()
 	assert.Equal(t, "generic", preset)
 
 	list, err := c.IntegrationsList(t.Context(), externalapi.IntegrationsListParams{})
 	require.NoError(t, err)
 	page := list
-	for _, item := range page.Items {
+	for _, item := range page.Response.Items {
 		assert.Contains(t, item.HookUrl, "/hooks/omik_")
 	}
 }

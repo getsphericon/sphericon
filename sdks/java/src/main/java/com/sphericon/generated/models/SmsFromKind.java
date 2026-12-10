@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * What an SMS integration&apos;s messages go out from
+ * What kind of sender `from` is
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum SmsFromKind implements ValuedEnum {

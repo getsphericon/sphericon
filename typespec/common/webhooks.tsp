@@ -3,6 +3,11 @@
 namespace Sphericon;
 
 /** Request body for creating a webhook endpoint */
+@example(#{
+  url: "https://example.com/hooks/sphericon",
+  eventTypes: #["contact.created"],
+  enabled: true,
+})
 model CreateWebhookInput {
   /** Destination URL (absolute http or https) */
   url: string;
@@ -16,10 +21,8 @@ model CreateWebhookInput {
 }
 
 /** Request body for updating a webhook endpoint */
+@example(#{ enabled: false })
 model UpdateWebhookInput {
-  /** The webhook's `revision` the edit was made on (ADR 0119): the one it was read with */
-  revision: Revision;
-
   /** Destination URL (absolute http or https) */
   url?: string;
 
@@ -32,6 +35,7 @@ model UpdateWebhookInput {
 }
 
 /** Request body for sending a sample event to a webhook endpoint */
+@example(#{ eventType: "contact.created" })
 model TestWebhookInput {
   /** The event name the sample carries, for example `contact.created` */
   eventType: string;
@@ -80,6 +84,7 @@ model WebhookFailure {
 }
 
 /** What the receiver answered to a test delivery. The endpoint's failure state is not touched. */
+@example(#{ delivered: true, status: 200 })
 model WebhookTestResult {
   /** Whether the receiver answered 2xx */
   delivered: boolean;

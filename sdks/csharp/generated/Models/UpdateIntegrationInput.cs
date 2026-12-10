@@ -45,18 +45,38 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("isDefault", value); }
         }
         /// <summary>Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep. An SES Integration with an `endpoint` cannot be left without it</summary>
-        public int? MaxPerDay
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.MaxPerDay? MaxPerDay
         {
-            get { return BackingStore?.Get<int?>("maxPerDay"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.MaxPerDay?>("maxPerDay"); }
             set { BackingStore?.Set("maxPerDay", value); }
         }
-        /// <summary>Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An SES Integration with an `endpoint` cannot be left without it</summary>
-        public int? MaxPerSecond
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.MaxPerDay MaxPerDay
         {
-            get { return BackingStore?.Get<int?>("maxPerSecond"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.MaxPerDay>("maxPerDay"); }
+            set { BackingStore?.Set("maxPerDay", value); }
+        }
+#endif
+        /// <summary>Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An SES Integration with an `endpoint` cannot be left without it</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.MaxPerSecond? MaxPerSecond
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.MaxPerSecond?>("maxPerSecond"); }
             set { BackingStore?.Set("maxPerSecond", value); }
         }
-        /// <summary>What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (422).</summary>
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.MaxPerSecond MaxPerSecond
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.MaxPerSecond>("maxPerSecond"); }
+            set { BackingStore?.Set("maxPerSecond", value); }
+        }
+#endif
+        /// <summary>What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (400).</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Name
@@ -91,16 +111,16 @@ namespace Sphericon.Generated.Models
         /// <summary>Name of a Preset from `presets_list`; null removes it. Changing it requires `params` in full: no secret carries over. A Telegram or Twilio integration&apos;s Preset is fixed, and no other integration takes the `telegram` or the `twilio` Preset</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? Preset
+        public global::Sphericon.Generated.Models.UpdateIntegrationInput.UpdateIntegrationInput_preset? Preset
         {
-            get { return BackingStore?.Get<string?>("preset"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.UpdateIntegrationInput.UpdateIntegrationInput_preset?>("preset"); }
             set { BackingStore?.Set("preset", value); }
         }
 #nullable restore
 #else
-        public string Preset
+        public global::Sphericon.Generated.Models.UpdateIntegrationInput.UpdateIntegrationInput_preset Preset
         {
-            get { return BackingStore?.Get<string>("preset"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.UpdateIntegrationInput.UpdateIntegrationInput_preset>("preset"); }
             set { BackingStore?.Set("preset", value); }
         }
 #endif
@@ -109,12 +129,6 @@ namespace Sphericon.Generated.Models
         {
             get { return BackingStore?.Get<bool?>("retireSecrets"); }
             set { BackingStore?.Set("retireSecrets", value); }
-        }
-        /// <summary>The integration&apos;s `revision` the edit was made on (ADR 0119): the one it was read with</summary>
-        public int? Revision
-        {
-            get { return BackingStore?.Get<int?>("revision"); }
-            set { BackingStore?.Set("revision", value); }
         }
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.UpdateIntegrationInput"/> and sets the default values.
@@ -144,13 +158,12 @@ namespace Sphericon.Generated.Models
                 { "config", n => { Config = n.GetObjectValue<global::Sphericon.Generated.Models.IntegrationConfigInput>(global::Sphericon.Generated.Models.IntegrationConfigInput.CreateFromDiscriminatorValue); } },
                 { "enabled", n => { Enabled = n.GetBoolValue(); } },
                 { "isDefault", n => { IsDefault = n.GetBoolValue(); } },
-                { "maxPerDay", n => { MaxPerDay = n.GetIntValue(); } },
-                { "maxPerSecond", n => { MaxPerSecond = n.GetIntValue(); } },
+                { "maxPerDay", n => { MaxPerDay = n.GetObjectValue<global::Sphericon.Generated.Models.MaxPerDay>(global::Sphericon.Generated.Models.MaxPerDay.CreateFromDiscriminatorValue); } },
+                { "maxPerSecond", n => { MaxPerSecond = n.GetObjectValue<global::Sphericon.Generated.Models.MaxPerSecond>(global::Sphericon.Generated.Models.MaxPerSecond.CreateFromDiscriminatorValue); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "params", n => { Params = n.GetObjectValue<global::Sphericon.Generated.Models.JsonObject>(global::Sphericon.Generated.Models.JsonObject.CreateFromDiscriminatorValue); } },
-                { "preset", n => { Preset = n.GetStringValue(); } },
+                { "preset", n => { Preset = n.GetObjectValue<global::Sphericon.Generated.Models.UpdateIntegrationInput.UpdateIntegrationInput_preset>(global::Sphericon.Generated.Models.UpdateIntegrationInput.UpdateIntegrationInput_preset.CreateFromDiscriminatorValue); } },
                 { "retireSecrets", n => { RetireSecrets = n.GetBoolValue(); } },
-                { "revision", n => { Revision = n.GetIntValue(); } },
             };
         }
         /// <summary>
@@ -163,13 +176,105 @@ namespace Sphericon.Generated.Models
             writer.WriteObjectValue<global::Sphericon.Generated.Models.IntegrationConfigInput>("config", Config);
             writer.WriteBoolValue("enabled", Enabled);
             writer.WriteBoolValue("isDefault", IsDefault);
-            writer.WriteIntValue("maxPerDay", MaxPerDay);
-            writer.WriteIntValue("maxPerSecond", MaxPerSecond);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.MaxPerDay>("maxPerDay", MaxPerDay);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.MaxPerSecond>("maxPerSecond", MaxPerSecond);
             writer.WriteStringValue("name", Name);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.JsonObject>("params", Params);
-            writer.WriteStringValue("preset", Preset);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.UpdateIntegrationInput.UpdateIntegrationInput_preset>("preset", Preset);
             writer.WriteBoolValue("retireSecrets", RetireSecrets);
-            writer.WriteIntValue("revision", Revision);
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.UpdateIntegrationInput_presetMember1"/>, <see cref="string"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class UpdateIntegrationInput_preset : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="string"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public string? String
+            {
+                get { return BackingStore?.Get<string?>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#nullable restore
+#else
+            public string String
+            {
+                get { return BackingStore?.Get<string>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#endif
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.UpdateIntegrationInput_presetMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.UpdateIntegrationInput_presetMember1? UpdateIntegrationInputPresetMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.UpdateIntegrationInput_presetMember1?>("UpdateIntegrationInput_presetMember1"); }
+                set { BackingStore?.Set("UpdateIntegrationInput_presetMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.UpdateIntegrationInput_presetMember1 UpdateIntegrationInputPresetMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.UpdateIntegrationInput_presetMember1>("UpdateIntegrationInput_presetMember1"); }
+                set { BackingStore?.Set("UpdateIntegrationInput_presetMember1", value); }
+            }
+#endif
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.UpdateIntegrationInput.UpdateIntegrationInput_preset"/> and sets the default values.
+            /// </summary>
+            public UpdateIntegrationInput_preset()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.UpdateIntegrationInput.UpdateIntegrationInput_preset"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.UpdateIntegrationInput.UpdateIntegrationInput_preset CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.UpdateIntegrationInput.UpdateIntegrationInput_preset();
+                if(parseNode.GetStringValue() is string stringValue)
+                {
+                    result.String = stringValue;
+                }
+                else {
+                    result.UpdateIntegrationInputPresetMember1 = new global::Sphericon.Generated.Models.UpdateIntegrationInput_presetMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(UpdateIntegrationInputPresetMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(UpdateIntegrationInputPresetMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(String != null)
+                {
+                    writer.WriteStringValue(null, String);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.UpdateIntegrationInput_presetMember1>(null, UpdateIntegrationInputPresetMember1);
+                }
+            }
         }
     }
 }

@@ -3,6 +3,7 @@ package com.sphericon.generated.auth.tokens;
 import com.microsoft.kiota.BaseRequestBuilder;
 import com.microsoft.kiota.BaseRequestConfiguration;
 import com.microsoft.kiota.HttpMethod;
+import com.microsoft.kiota.QueryParameters;
 import com.microsoft.kiota.RequestAdapter;
 import com.microsoft.kiota.RequestInformation;
 import com.microsoft.kiota.RequestOption;
@@ -10,7 +11,7 @@ import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
 import com.sphericon.generated.auth.tokens.bootstrap.BootstrapRequestBuilder;
 import com.sphericon.generated.auth.tokens.item.TokensItemRequestBuilder;
-import com.sphericon.generated.models.ApiTokenListResponse;
+import com.sphericon.generated.models.ApiTokenList;
 import com.sphericon.generated.models.CreateApiTokenInput;
 import com.sphericon.generated.models.CreateApiTokenResponse;
 import com.sphericon.generated.models.ProblemDetails;
@@ -33,7 +34,7 @@ public class TokensRequestBuilder extends BaseRequestBuilder {
     }
     /**
      * Gets an item from the com.sphericon.generated.auth.tokens.item collection
-     * @param id Unique identifier of the item
+     * @param id The id of the API token
      * @return a {@link TokensItemRequestBuilder}
      */
     @jakarta.annotation.Nonnull
@@ -49,7 +50,7 @@ public class TokensRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public TokensRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/auth/tokens", pathParameters);
+        super(requestAdapter, "{+baseurl}/auth/tokens{?cursor,limit}", pathParameters);
     }
     /**
      * Instantiates a new {@link TokensRequestBuilder} and sets the default values.
@@ -57,29 +58,32 @@ public class TokensRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public TokensRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/auth/tokens", rawUrl);
+        super(requestAdapter, "{+baseurl}/auth/tokens{?cursor,limit}", rawUrl);
     }
     /**
-     * @return a {@link ApiTokenListResponse}
+     * List the Workspace&apos;s API tokens, newest first, a page at a time
+     * @return a {@link ApiTokenList}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public ApiTokenListResponse get() {
+    public ApiTokenList get() {
         return get(null);
     }
     /**
+     * List the Workspace&apos;s API tokens, newest first, a page at a time
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return a {@link ApiTokenListResponse}
+     * @return a {@link ApiTokenList}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public ApiTokenListResponse get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
+    public ApiTokenList get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toGetRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
-        return this.requestAdapter.send(requestInfo, errorMapping, ApiTokenListResponse::createFromDiscriminatorValue);
+        return this.requestAdapter.send(requestInfo, errorMapping, ApiTokenList::createFromDiscriminatorValue);
     }
     /**
+     * Create an API token for the Workspace; its secret is shown once, in this answer
      * @param body The request body
      * @return a {@link CreateApiTokenResponse}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -89,6 +93,7 @@ public class TokensRequestBuilder extends BaseRequestBuilder {
         return post(body, null);
     }
     /**
+     * Create an API token for the Workspace; its secret is shown once, in this answer
      * @param body The request body
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link CreateApiTokenResponse}
@@ -103,6 +108,7 @@ public class TokensRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, CreateApiTokenResponse::createFromDiscriminatorValue);
     }
     /**
+     * List the Workspace&apos;s API tokens, newest first, a page at a time
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -110,17 +116,19 @@ public class TokensRequestBuilder extends BaseRequestBuilder {
         return toGetRequestInformation(null);
     }
     /**
+     * List the Workspace&apos;s API tokens, newest first, a page at a time
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
     public RequestInformation toGetRequestInformation(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = new RequestInformation(HttpMethod.GET, urlTemplate, pathParameters);
-        requestInfo.configure(requestConfiguration, GetRequestConfiguration::new);
+        requestInfo.configure(requestConfiguration, GetRequestConfiguration::new, x -> x.queryParameters);
         requestInfo.headers.tryAdd("Accept", "application/json");
         return requestInfo;
     }
     /**
+     * Create an API token for the Workspace; its secret is shown once, in this answer
      * @param body The request body
      * @return a {@link RequestInformation}
      */
@@ -129,6 +137,7 @@ public class TokensRequestBuilder extends BaseRequestBuilder {
         return toPostRequestInformation(body, null);
     }
     /**
+     * Create an API token for the Workspace; its secret is shown once, in this answer
      * @param body The request body
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
@@ -153,10 +162,42 @@ public class TokensRequestBuilder extends BaseRequestBuilder {
         return new TokensRequestBuilder(rawUrl, requestAdapter);
     }
     /**
+     * List the Workspace&apos;s API tokens, newest first, a page at a time
+     */
+    @jakarta.annotation.Generated("com.microsoft.kiota")
+    public class GetQueryParameters implements QueryParameters {
+        /**
+         * The `nextCursor` of the page before, opaque; absent for the first page
+         */
+        @jakarta.annotation.Nullable
+        public String cursor;
+        /**
+         * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+         */
+        @jakarta.annotation.Nullable
+        public Integer limit;
+        /**
+         * Extracts the query parameters into a map for the URI template parsing.
+         * @return a {@link Map<String, Object>}
+         */
+        @jakarta.annotation.Nonnull
+        public Map<String, Object> toQueryParameters() {
+            final Map<String, Object> allQueryParams = new HashMap();
+            allQueryParams.put("cursor", cursor);
+            allQueryParams.put("limit", limit);
+            return allQueryParams;
+        }
+    }
+    /**
      * Configuration for the request such as headers, query parameters, and middleware options.
      */
     @jakarta.annotation.Generated("com.microsoft.kiota")
     public class GetRequestConfiguration extends BaseRequestConfiguration {
+        /**
+         * Request query parameters
+         */
+        @jakarta.annotation.Nullable
+        public GetQueryParameters queryParameters = new GetQueryParameters();
     }
     /**
      * Configuration for the request such as headers, query parameters, and middleware options.

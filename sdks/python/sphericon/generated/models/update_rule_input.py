@@ -21,10 +21,8 @@ class UpdateRuleInput(BackedModel, Parsable):
     actions: Optional[list[RuleActionInput]] = None
     # A Rule's Condition: the tree of tests the Contact and the Event that fired the Rule match
     condition: Optional[RuleConditionInput] = None
-    # What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (422).
+    # What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (400).
     name: Optional[str] = None
-    # The rule's `revision` the edit was made on (ADR 0119): the one it was read with
-    revision: Optional[int] = None
     # The Event actions that make the Rule fire; at least one
     trigger_events: Optional[list[str]] = None
     
@@ -54,7 +52,6 @@ class UpdateRuleInput(BackedModel, Parsable):
             "actions": lambda n : setattr(self, 'actions', n.get_collection_of_object_values(RuleActionInput)),
             "condition": lambda n : setattr(self, 'condition', n.get_object_value(RuleConditionInput)),
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
-            "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
             "triggerEvents": lambda n : setattr(self, 'trigger_events', n.get_collection_of_primitive_values(str)),
         }
         return fields
@@ -70,7 +67,6 @@ class UpdateRuleInput(BackedModel, Parsable):
         writer.write_collection_of_object_values("actions", self.actions)
         writer.write_object_value("condition", self.condition)
         writer.write_str_value("name", self.name)
-        writer.write_int_value("revision", self.revision)
         writer.write_collection_of_primitive_values("triggerEvents", self.trigger_events)
     
 

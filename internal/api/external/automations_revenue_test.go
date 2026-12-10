@@ -29,8 +29,8 @@ func TestTheAutomationReportCarriesItsRevenuePerRecipient(t *testing.T) {
 	report, err := c.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{ID: externalapi.EntityId(fixtures.AutomationLacunaSmsCartID)})
 
 	require.NoError(t, err)
-	assert.EqualValues(t, 2000, report.Revenue.Amount)
-	perRecipient := report.RevenuePerRecipient
+	assert.EqualValues(t, 2000, report.Response.Revenue.Amount)
+	perRecipient := report.Response.RevenuePerRecipient
 	assert.Equal(t, externalapi.NewNilCurrencyCode("USD"), perRecipient.ReportingCurrency)
 	assert.EqualValues(t, 2000, perRecipient.Amount)
 	assert.EqualValues(t, 2, perRecipient.TrackedMessages)
@@ -56,8 +56,8 @@ func TestADefaultsWithdrawalTakesACreditedTextOutOfTheAutomationReportsRevenuePe
 	report, err := c.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{ID: externalapi.EntityId(fixtures.AutomationLacunaSmsCartID)})
 
 	require.NoError(t, err)
-	assert.EqualValues(t, 2000, report.Revenue.Amount, "the revenue keeps Bea's Order")
-	perRecipient := report.RevenuePerRecipient
+	assert.EqualValues(t, 2000, report.Response.Revenue.Amount, "the revenue keeps Bea's Order")
+	perRecipient := report.Response.RevenuePerRecipient
 	assert.Zero(t, perRecipient.Amount)
 	assert.EqualValues(t, 1, perRecipient.TrackedMessages)
 	assert.Equal(t, externalapi.NewNilFloat64(0), perRecipient.Value)

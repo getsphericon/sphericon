@@ -16,3 +16,20 @@ func ErrorContainsOrNone(tb testing.TB, err error, want string) {
 	}
 	assert.ErrorContains(tb, err, want)
 }
+
+// ErrOf is the error of a call of the external client that answers a body or an empty success with
+// its headers: a test of a delete or an erasure asks only whether it failed, as the call read before
+// the rate limit headers were declared (ADR 0222).
+func ErrOf[T any](_ T, err error) error {
+	return err
+}
+
+// ResponseOf is the body of a call of the external client that answers it with its headers (ADR
+// 0222), for a test that reads only the body.
+func ResponseOf[H interface{ GetResponse() T }, T any](res H, err error) (*T, error) {
+	if err != nil {
+		return nil, err
+	}
+	body := res.GetResponse()
+	return &body, nil
+}

@@ -65,7 +65,7 @@ class MailFromRecord implements AdditionalDataHolder, BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'found' => fn(ParseNode $n) => $o->setFound($n->getBooleanValue()),
+            'found' => fn(ParseNode $n) => $o->setFound($n->getObjectValue([MailFromRecord_found::class, 'createFromDiscriminatorValue'])),
             'host' => fn(ParseNode $n) => $o->setHost($n->getStringValue()),
             'type' => fn(ParseNode $n) => $o->setType($n->getEnumValue(MailFromRecord_type::class)),
             'value' => fn(ParseNode $n) => $o->setValue($n->getStringValue()),
@@ -74,11 +74,11 @@ class MailFromRecord implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the found property value. Whether DNS has this record; null when the lookup could not answer
-     * @return bool|null
+     * @return MailFromRecord_found|null
     */
-    public function getFound(): ?bool {
+    public function getFound(): ?MailFromRecord_found {
         $val = $this->getBackingStore()->get('found');
-        if (is_null($val) || is_bool($val)) {
+        if (is_null($val) || $val instanceof MailFromRecord_found) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'found'");
@@ -125,7 +125,7 @@ class MailFromRecord implements AdditionalDataHolder, BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeBooleanValue('found', $this->getFound());
+        $writer->writeObjectValue('found', $this->getFound());
         $writer->writeStringValue('host', $this->getHost());
         $writer->writeEnumValue('type', $this->getType());
         $writer->writeStringValue('value', $this->getValue());
@@ -150,9 +150,9 @@ class MailFromRecord implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the found property value. Whether DNS has this record; null when the lookup could not answer
-     * @param bool|null $value Value to set for the found property.
+     * @param MailFromRecord_found|null $value Value to set for the found property.
     */
-    public function setFound(?bool $value): void {
+    public function setFound(?MailFromRecord_found $value): void {
         $this->getBackingStore()->set('found', $value);
     }
 

@@ -69,7 +69,7 @@ func TestSMSConsentIsRefusedForAContactWithoutAPhoneAndNotFoundInAnotherWorkspac
 	none, err := owner.SiteContactConsentsGet(ctx, smsParams(fixtures.ContactAliceID))
 	require.NoError(t, err)
 
-	testhelper.SiteRefusal(t, noPhone, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, noPhone, http.StatusBadRequest)
 	testhelper.SiteRefusal(t, foreign, http.StatusNotFound)
 	channelsRead := lo.Map(none.Channels, func(c siteapi.ChannelConsent, _ int) siteapi.ChannelStateChannel { return c.Channel })
 	assert.Equal(t, []siteapi.ChannelStateChannel{siteapi.ChannelStateChannelEmail}, channelsRead, "no phone, so no SMS")

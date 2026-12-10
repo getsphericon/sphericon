@@ -65,7 +65,7 @@ func TestSiteAutomationRefusesAStepAfterAnEnd(t *testing.T) {
 		),
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
 
-	refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	detail := refused.Detail.Or("")
 	assert.Contains(t, detail, after)
 	assert.Contains(t, detail, "apply_tag")

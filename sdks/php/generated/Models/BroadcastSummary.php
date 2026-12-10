@@ -12,7 +12,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * A broadcast of any Channel, as the list, its shared read and every operation every Channel sharesanswer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, withoutits content, which its Channel's own read (`/broadcasts/<channel>/{id}`) answers.
+ * A broadcast of any Channel, as the list, its shared read and every operation every Channel sharesanswer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, withoutits content, which `GET /broadcasts/{id}` answers.
 */
 class BroadcastSummary implements AdditionalDataHolder, BackedModel, Parsable 
 {
@@ -53,11 +53,11 @@ class BroadcastSummary implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the archivedAt property value. When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived.
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getArchivedAt(): ?string {
+    public function getArchivedAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('archivedAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'archivedAt'");
@@ -72,7 +72,7 @@ class BroadcastSummary implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the channel property value. The Channel the broadcast sends on, fixed when it was created: its own endpoints are this Channel's
+     * Gets the channel property value. The Channel the broadcast sends on, fixed when it was created
      * @return BroadcastChannel|null
     */
     public function getChannel(): ?BroadcastChannel {
@@ -97,11 +97,11 @@ class BroadcastSummary implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the failedAt property value. When the broadcast failed
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getFailedAt(): ?string {
+    public function getFailedAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('failedAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'failedAt'");
@@ -114,18 +114,18 @@ class BroadcastSummary implements AdditionalDataHolder, BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'archivedAt' => fn(ParseNode $n) => $o->setArchivedAt($n->getStringValue()),
+            'archivedAt' => fn(ParseNode $n) => $o->setArchivedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'channel' => fn(ParseNode $n) => $o->setChannel($n->getEnumValue(BroadcastChannel::class)),
             'createdAt' => fn(ParseNode $n) => $o->setCreatedAt($n->getDateTimeValue()),
-            'failedAt' => fn(ParseNode $n) => $o->setFailedAt($n->getStringValue()),
+            'failedAt' => fn(ParseNode $n) => $o->setFailedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'holdReason' => fn(ParseNode $n) => $o->setHoldReason($n->getEnumValue(HoldReason::class)),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
             'recipients' => fn(ParseNode $n) => $o->setRecipients($n->getIntegerValue()),
             'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
-            'scheduledAt' => fn(ParseNode $n) => $o->setScheduledAt($n->getStringValue()),
-            'segmentId' => fn(ParseNode $n) => $o->setSegmentId($n->getStringValue()),
-            'sentAt' => fn(ParseNode $n) => $o->setSentAt($n->getStringValue()),
+            'scheduledAt' => fn(ParseNode $n) => $o->setScheduledAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
+            'segmentId' => fn(ParseNode $n) => $o->setSegmentId($n->getObjectValue([EntityId::class, 'createFromDiscriminatorValue'])),
+            'sentAt' => fn(ParseNode $n) => $o->setSentAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'stats' => fn(ParseNode $n) => $o->setStats($n->getObjectValue([BroadcastFigures::class, 'createFromDiscriminatorValue'])),
             'status' => fn(ParseNode $n) => $o->setStatus($n->getEnumValue(BroadcastStatus::class)),
             'unsent' => fn(ParseNode $n) => $o->setUnsent($n->getIntegerValue()),
@@ -195,11 +195,11 @@ class BroadcastSummary implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the scheduledAt property value. When the broadcast is scheduled to send
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getScheduledAt(): ?string {
+    public function getScheduledAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('scheduledAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'scheduledAt'");
@@ -207,11 +207,11 @@ class BroadcastSummary implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the segmentId property value. Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from.
-     * @return string|null
+     * @return EntityId|null
     */
-    public function getSegmentId(): ?string {
+    public function getSegmentId(): ?EntityId {
         $val = $this->getBackingStore()->get('segmentId');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof EntityId) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'segmentId'");
@@ -219,11 +219,11 @@ class BroadcastSummary implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the sentAt property value. When the broadcast finished sending
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getSentAt(): ?string {
+    public function getSentAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('sentAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'sentAt'");
@@ -282,18 +282,18 @@ class BroadcastSummary implements AdditionalDataHolder, BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeStringValue('archivedAt', $this->getArchivedAt());
+        $writer->writeObjectValue('archivedAt', $this->getArchivedAt());
         $writer->writeEnumValue('channel', $this->getChannel());
         $writer->writeDateTimeValue('createdAt', $this->getCreatedAt());
-        $writer->writeStringValue('failedAt', $this->getFailedAt());
+        $writer->writeObjectValue('failedAt', $this->getFailedAt());
         $writer->writeEnumValue('holdReason', $this->getHoldReason());
         $writer->writeStringValue('id', $this->getId());
         $writer->writeStringValue('name', $this->getName());
         $writer->writeIntegerValue('recipients', $this->getRecipients());
         $writer->writeIntegerValue('revision', $this->getRevision());
-        $writer->writeStringValue('scheduledAt', $this->getScheduledAt());
-        $writer->writeStringValue('segmentId', $this->getSegmentId());
-        $writer->writeStringValue('sentAt', $this->getSentAt());
+        $writer->writeObjectValue('scheduledAt', $this->getScheduledAt());
+        $writer->writeObjectValue('segmentId', $this->getSegmentId());
+        $writer->writeObjectValue('sentAt', $this->getSentAt());
         $writer->writeObjectValue('stats', $this->getStats());
         $writer->writeEnumValue('status', $this->getStatus());
         $writer->writeIntegerValue('unsent', $this->getUnsent());
@@ -311,9 +311,9 @@ class BroadcastSummary implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the archivedAt property value. When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived.
-     * @param string|null $value Value to set for the archivedAt property.
+     * @param Timestamp|null $value Value to set for the archivedAt property.
     */
-    public function setArchivedAt(?string $value): void {
+    public function setArchivedAt(?Timestamp $value): void {
         $this->getBackingStore()->set('archivedAt', $value);
     }
 
@@ -326,7 +326,7 @@ class BroadcastSummary implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the channel property value. The Channel the broadcast sends on, fixed when it was created: its own endpoints are this Channel's
+     * Sets the channel property value. The Channel the broadcast sends on, fixed when it was created
      * @param BroadcastChannel|null $value Value to set for the channel property.
     */
     public function setChannel(?BroadcastChannel $value): void {
@@ -343,9 +343,9 @@ class BroadcastSummary implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the failedAt property value. When the broadcast failed
-     * @param string|null $value Value to set for the failedAt property.
+     * @param Timestamp|null $value Value to set for the failedAt property.
     */
-    public function setFailedAt(?string $value): void {
+    public function setFailedAt(?Timestamp $value): void {
         $this->getBackingStore()->set('failedAt', $value);
     }
 
@@ -391,25 +391,25 @@ class BroadcastSummary implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the scheduledAt property value. When the broadcast is scheduled to send
-     * @param string|null $value Value to set for the scheduledAt property.
+     * @param Timestamp|null $value Value to set for the scheduledAt property.
     */
-    public function setScheduledAt(?string $value): void {
+    public function setScheduledAt(?Timestamp $value): void {
         $this->getBackingStore()->set('scheduledAt', $value);
     }
 
     /**
      * Sets the segmentId property value. Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from.
-     * @param string|null $value Value to set for the segmentId property.
+     * @param EntityId|null $value Value to set for the segmentId property.
     */
-    public function setSegmentId(?string $value): void {
+    public function setSegmentId(?EntityId $value): void {
         $this->getBackingStore()->set('segmentId', $value);
     }
 
     /**
      * Sets the sentAt property value. When the broadcast finished sending
-     * @param string|null $value Value to set for the sentAt property.
+     * @param Timestamp|null $value Value to set for the sentAt property.
     */
-    public function setSentAt(?string $value): void {
+    public function setSentAt(?Timestamp $value): void {
         $this->getBackingStore()->set('sentAt', $value);
     }
 

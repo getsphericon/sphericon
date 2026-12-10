@@ -19,21 +19,21 @@ const ContactsSchema = "ExportContactRow"
 // the Tags are their names.
 type ContactRow struct {
 	ID           int64          `json:"id,string"`
-	SubjectID    *string        `json:"subject_id"`
+	SubjectID    *string        `json:"subjectId"`
 	Email        *string        `json:"email"`
 	Phone        *string        `json:"phone"`
-	FirstName    *string        `json:"first_name"`
-	LastName     *string        `json:"last_name"`
-	TimeZone     *string        `json:"time_zone"`
+	FirstName    *string        `json:"firstName"`
+	LastName     *string        `json:"lastName"`
+	TimeZone     *string        `json:"timeZone"`
 	Country      *string        `json:"country"`
 	Locale       *string        `json:"locale"`
 	Birthday     *string        `json:"birthday"`
 	City         *string        `json:"city"`
 	Avatar       *string        `json:"avatar"`
-	CustomFields map[string]any `json:"custom_fields"`
+	CustomFields map[string]any `json:"customFields"`
 	Tags         []string       `json:"tags"`
-	CreatedAt    time.Time      `json:"created_at"`
-	UpdatedAt    time.Time      `json:"updated_at"`
+	CreatedAt    time.Time      `json:"createdAt"`
+	UpdatedAt    time.Time      `json:"updatedAt"`
 }
 
 // dateOnly is a calendar date as the contract writes it (`2006-01-02`), nil for none.

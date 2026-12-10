@@ -1,8 +1,10 @@
 package com.sphericon.generated.models;
 
 import com.microsoft.kiota.serialization.AdditionalDataHolder;
+import com.microsoft.kiota.serialization.ComposedTypeWrapper;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParseNode;
+import com.microsoft.kiota.serialization.ParseNodeHelper;
 import com.microsoft.kiota.serialization.SerializationWriter;
 import com.microsoft.kiota.store.BackedModel;
 import com.microsoft.kiota.store.BackingStore;
@@ -60,10 +62,10 @@ public class TwilioConfig implements AdditionalDataHolder, BackedModel, Parsable
     }
     /**
      * Gets the apiKeySid property value. The API key messages are sent with; null when they are sent with the Auth Token
-     * @return a {@link String}
+     * @return a {@link TwilioConfigApiKeySid}
      */
     @jakarta.annotation.Nullable
-    public String getApiKeySid() {
+    public TwilioConfigApiKeySid getApiKeySid() {
         return this.backingStore.get("apiKeySid");
     }
     /**
@@ -90,7 +92,7 @@ public class TwilioConfig implements AdditionalDataHolder, BackedModel, Parsable
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(6);
         deserializerMap.put("accountSid", (n) -> { this.setAccountSid(n.getStringValue()); });
-        deserializerMap.put("apiKeySid", (n) -> { this.setApiKeySid(n.getStringValue()); });
+        deserializerMap.put("apiKeySid", (n) -> { this.setApiKeySid(n.getObjectValue(TwilioConfigApiKeySid::createFromDiscriminatorValue)); });
         deserializerMap.put("callbacksSet", (n) -> { this.setCallbacksSet(n.getBooleanValue()); });
         deserializerMap.put("from", (n) -> { this.setFrom(n.getStringValue()); });
         deserializerMap.put("fromKind", (n) -> { this.setFromKind(n.getEnumValue(SmsFromKind::forValue)); });
@@ -128,7 +130,7 @@ public class TwilioConfig implements AdditionalDataHolder, BackedModel, Parsable
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
         writer.writeStringValue("accountSid", this.getAccountSid());
-        writer.writeStringValue("apiKeySid", this.getApiKeySid());
+        writer.writeObjectValue("apiKeySid", this.getApiKeySid());
         writer.writeBooleanValue("callbacksSet", this.getCallbacksSet());
         writer.writeStringValue("from", this.getFrom());
         writer.writeEnumValue("fromKind", this.getFromKind());
@@ -153,7 +155,7 @@ public class TwilioConfig implements AdditionalDataHolder, BackedModel, Parsable
      * Sets the apiKeySid property value. The API key messages are sent with; null when they are sent with the Auth Token
      * @param value Value to set for the apiKeySid property.
      */
-    public void setApiKeySid(@jakarta.annotation.Nullable final String value) {
+    public void setApiKeySid(@jakarta.annotation.Nullable final TwilioConfigApiKeySid value) {
         this.backingStore.set("apiKeySid", value);
     }
     /**
@@ -191,5 +193,107 @@ public class TwilioConfig implements AdditionalDataHolder, BackedModel, Parsable
      */
     public void setKind(@jakarta.annotation.Nullable final TwilioConfigKind value) {
         this.backingStore.set("kind", value);
+    }
+    /**
+     * Composed type wrapper for classes {@link String}, {@link TwilioConfigApiKeySidMember1}
+     */
+    @jakarta.annotation.Generated("com.microsoft.kiota")
+    public static class TwilioConfigApiKeySid implements BackedModel, ComposedTypeWrapper, Parsable {
+        /**
+         * Stores model information.
+         */
+        @jakarta.annotation.Nonnull
+        protected BackingStore backingStore;
+        /**
+         * Instantiates a new {@link TwilioConfigApiKeySid} and sets the default values.
+         */
+        public TwilioConfigApiKeySid() {
+            this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
+        }
+        /**
+         * Creates a new instance of the appropriate class based on discriminator value
+         * @param parseNode The parse node to use to read the discriminator value and create the object
+         * @return a {@link TwilioConfigApiKeySid}
+         */
+        @jakarta.annotation.Nonnull
+        public static TwilioConfigApiKeySid createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
+            Objects.requireNonNull(parseNode);
+            final TwilioConfigApiKeySid result = new TwilioConfigApiKeySid();
+            if (parseNode.getStringValue() != null) {
+                result.setString(parseNode.getStringValue());
+            } else {
+                result.setTwilioConfigApiKeySidMember1(new TwilioConfigApiKeySidMember1());
+            }
+            return result;
+        }
+        /**
+         * Gets the backingStore property value. Stores model information.
+         * @return a {@link BackingStore}
+         */
+        @jakarta.annotation.Nonnull
+        public BackingStore getBackingStore() {
+            return this.backingStore;
+        }
+        /**
+         * The deserialization information for the current model
+         * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
+         */
+        @jakarta.annotation.Nonnull
+        public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
+            if (this.getTwilioConfigApiKeySidMember1() != null) {
+                return ParseNodeHelper.mergeDeserializersForIntersectionWrapper(this.getTwilioConfigApiKeySidMember1());
+            }
+            return new HashMap<String, java.util.function.Consumer<ParseNode>>();
+        }
+        /**
+         * Gets the string property value. Composed type representation for type {@link String}
+         * @return a {@link String}
+         */
+        @jakarta.annotation.Nullable
+        public String getString() {
+            return this.backingStore.get("string");
+        }
+        /**
+         * Gets the TwilioConfig_apiKeySidMember1 property value. Composed type representation for type {@link TwilioConfigApiKeySidMember1}
+         * @return a {@link TwilioConfigApiKeySidMember1}
+         */
+        @jakarta.annotation.Nullable
+        public TwilioConfigApiKeySidMember1 getTwilioConfigApiKeySidMember1() {
+            return this.backingStore.get("twilioConfigApiKeySidMember1");
+        }
+        /**
+         * Serializes information the current object
+         * @param writer Serialization writer to use to serialize this model
+         */
+        public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
+            Objects.requireNonNull(writer);
+            if (this.getString() != null) {
+                writer.writeStringValue(null, this.getString());
+            } else {
+                writer.writeObjectValue(null, this.getTwilioConfigApiKeySidMember1());
+            }
+        }
+        /**
+         * Sets the backingStore property value. Stores model information.
+         * @param value Value to set for the backingStore property.
+         */
+        public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
+            Objects.requireNonNull(value);
+            this.backingStore = value;
+        }
+        /**
+         * Sets the string property value. Composed type representation for type {@link String}
+         * @param value Value to set for the string property.
+         */
+        public void setString(@jakarta.annotation.Nullable final String value) {
+            this.backingStore.set("string", value);
+        }
+        /**
+         * Sets the TwilioConfig_apiKeySidMember1 property value. Composed type representation for type {@link TwilioConfigApiKeySidMember1}
+         * @param value Value to set for the TwilioConfig_apiKeySidMember1 property.
+         */
+        public void setTwilioConfigApiKeySidMember1(@jakarta.annotation.Nullable final TwilioConfigApiKeySidMember1 value) {
+            this.backingStore.set("twilioConfigApiKeySidMember1", value);
+        }
     }
 }

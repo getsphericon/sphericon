@@ -10,6 +10,7 @@ if TYPE_CHECKING:
     from .engagement_tracking_decision import EngagementTrackingDecision
     from .engagement_tracking_provenance import EngagementTrackingProvenance
     from .engagement_tracking_reading import EngagementTrackingReading
+    from .timestamp import Timestamp
 
 @dataclass
 class EngagementTrackingConsent(AdditionalDataHolder, BackedModel, Parsable):
@@ -32,7 +33,7 @@ class EngagementTrackingConsent(AdditionalDataHolder, BackedModel, Parsable):
     # The consent recorded, or `default` where none is
     state: Optional[EngagementTrackingReading] = None
     # When the consent last changed; null while none is recorded
-    updated_at: Optional[str] = None
+    updated_at: Optional[Timestamp] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> EngagementTrackingConsent:
@@ -54,11 +55,13 @@ class EngagementTrackingConsent(AdditionalDataHolder, BackedModel, Parsable):
         from .engagement_tracking_decision import EngagementTrackingDecision
         from .engagement_tracking_provenance import EngagementTrackingProvenance
         from .engagement_tracking_reading import EngagementTrackingReading
+        from .timestamp import Timestamp
 
         from .engagement_tracking_channel import EngagementTrackingChannel
         from .engagement_tracking_decision import EngagementTrackingDecision
         from .engagement_tracking_provenance import EngagementTrackingProvenance
         from .engagement_tracking_reading import EngagementTrackingReading
+        from .timestamp import Timestamp
 
         fields: dict[str, Callable[[Any], None]] = {
             "channel": lambda n : setattr(self, 'channel', n.get_enum_value(EngagementTrackingChannel)),
@@ -66,7 +69,7 @@ class EngagementTrackingConsent(AdditionalDataHolder, BackedModel, Parsable):
             "effective": lambda n : setattr(self, 'effective', n.get_enum_value(EngagementTrackingDecision)),
             "provenance": lambda n : setattr(self, 'provenance', n.get_enum_value(EngagementTrackingProvenance)),
             "state": lambda n : setattr(self, 'state', n.get_enum_value(EngagementTrackingReading)),
-            "updatedAt": lambda n : setattr(self, 'updated_at', n.get_str_value()),
+            "updatedAt": lambda n : setattr(self, 'updated_at', n.get_object_value(Timestamp)),
         }
         return fields
     
@@ -83,7 +86,7 @@ class EngagementTrackingConsent(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_enum_value("effective", self.effective)
         writer.write_enum_value("provenance", self.provenance)
         writer.write_enum_value("state", self.state)
-        writer.write_str_value("updatedAt", self.updated_at)
+        writer.write_object_value("updatedAt", self.updated_at)
         writer.write_additional_data_value(self.additional_data)
     
 

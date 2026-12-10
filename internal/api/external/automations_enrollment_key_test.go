@@ -22,9 +22,9 @@ func TestExternalEnrollmentKeyAndKeyValueRoundTrip(t *testing.T) {
 		Kind: externalapi.EventTriggerInputKindEvent, Action: "order.completed", EnrollmentKey: externalapi.NewOptString("order_id"),
 	})}
 
-	created, err := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{Name: "Post-purchase", Trigger: trigger})
+	created, err := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{Name: "Post-purchase", Trigger: trigger}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
-	read, err := c.AutomationsGet(ctx, externalapi.AutomationsGetParams{ID: created.ID})
+	read, err := c.AutomationsGet(ctx, externalapi.AutomationsGetParams{ID: created.Response.ID})
 	require.NoError(t, err)
 	b, err := c.EnrollmentsGet(ctx, externalapi.EnrollmentsGetParams{
 		AutomationId: entityIDString(fixtures.AutomationOrderSeriesID),
@@ -32,7 +32,7 @@ func TestExternalEnrollmentKeyAndKeyValueRoundTrip(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	readTrigger := testhelper.JSONOf(t, &read.Draft.Value.Trigger)
+	readTrigger := testhelper.JSONOf(t, &read.Response.Draft.Value.Trigger)
 	assert.JSONEq(t, `{"kind":"event","action":"order.completed","entryPolicy":"once","cooldownHours":1,"enrollmentKey":"order_id"}`, readTrigger)
-	assert.Equal(t, externalapi.NewOptString("B"), b.KeyValue)
+	assert.Equal(t, externalapi.NewOptString("B"), b.Response.KeyValue)
 }

@@ -51,7 +51,7 @@ func TestSiteSchedulingAnEmailBroadcastNeedsAPostalAddress(t *testing.T) {
 	scheduled, err := c.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(fixtures.BroadcastDraftID))), ScheduledAt: at}, params)
 
 	refused := testhelper.SiteRefusal(t, refusedErr, http.StatusConflict)
-	assert.Equal(t, siteapi.ProblemCodePostalAddressRequired, refused.Code.Value)
+	assert.Equal(t, siteapi.ProblemCodePostalAddressRequired, refused.Code)
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.BroadcastStatusScheduled, scheduled.Status)
 	stored, err := c.SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceId: fixtures.AcmeID})
@@ -61,7 +61,7 @@ func TestSiteSchedulingAnEmailBroadcastNeedsAPostalAddress(t *testing.T) {
 	assert.JSONEq(t, `{"country":"DE","line1":"Markt 1","line2":"","line3":"","sublocality":"","locality":"Berlin","region":"","postalCode":"10115"}`, storedJSON)
 	external, err := env.ExternalScoped(t, apitokens.ScopeContactsRead).WorkspaceGet(t.Context())
 	require.NoError(t, err)
-	externalJSON := testhelper.JSONOf(t, &external.PostalAddress)
+	externalJSON := testhelper.JSONOf(t, &external.Response.PostalAddress)
 	assert.JSONEq(t, `{"country":"DE","line1":"Markt 1","locality":"Berlin","postalCode":"10115"}`, externalJSON)
 }
 
@@ -74,7 +74,7 @@ func TestSitePublishingAnEmailAutomationNeedsAPostalAddress(t *testing.T) {
 		siteapi.SiteAutomationsPublishParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.AutomationWinBackID)})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Equal(t, siteapi.ProblemCodePostalAddressRequired, refused.Code.Value)
+	assert.Equal(t, siteapi.ProblemCodePostalAddressRequired, refused.Code)
 }
 
 // Acme's BroadcastScheduled is an email Broadcast still to send: clearing the address would send it
@@ -151,16 +151,16 @@ func TestSitePostalAddressRefusalsNameTheField(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	for _, tt := range []struct{ name, address, refused string }{
-		{"DE requires first line", `{"country":"DE","locality":"Berlin","postalCode":"10115"}`, "postalAddress.line1"},
-		{"US requires a listed region", `{"country":"US","line1":"PO Box 123","locality":"Austin","region":"XX","postalCode":"78701"}`, "postalAddress.region"},
-		{"IS requires first line", `{"country":"IS","locality":"Reykjavik"}`, "postalAddress.line1"},
-		{"HK has no postal code", `{"country":"HK","line1":"1 Main","postalCode":"12345"}`, "postalAddress.postalCode"},
-		{"unknown country", `{"country":"ZZ","line1":"1 Main"}`, "postalAddress.country"},
+		{"DE requires first line", `{"country":"DE","locality":"Berlin","postalCode":"10115"}`, "/postalAddress/line1"},
+		{"US requires a listed region", `{"country":"US","line1":"PO Box 123","locality":"Austin","region":"XX","postalCode":"78701"}`, "/postalAddress/region"},
+		{"IS requires first line", `{"country":"IS","locality":"Reykjavik"}`, "/postalAddress/line1"},
+		{"HK has no postal code", `{"country":"HK","line1":"1 Main","postalCode":"12345"}`, "/postalAddress/postalCode"},
+		{"unknown country", `{"country":"ZZ","line1":"1 Main"}`, "/postalAddress/country"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			_, err := savePostalAddressJSON(t, c, tt.address)
-			refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-			assert.Contains(t, refused.Errors.Value, tt.refused)
+			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			assert.Contains(t, testhelper.FieldDetails(refused.Errors), tt.refused)
 		})
 	}
 }

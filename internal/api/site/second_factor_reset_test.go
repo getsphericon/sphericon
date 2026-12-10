@@ -70,8 +70,8 @@ func TestSecondFactorResetOfAMemberOfAnotherWorkspaceIsRefused(t *testing.T) {
 
 	err := resetSecondFactor(t, env, fixtures.OwnerJaneEmail, fixtures.GlobexID, fixtures.GlobexSamMembershipID)
 
-	problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	detail := problem.Errors.Value["member"]
+	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	detail := testhelper.FieldDetails(problem.Errors)["/member"]
 	require.Equal(t, []string{"this member also belongs to other workspaces where you may not reset their second factor: " +
 		"ask an owner there or the administrator of this Sphericon instance"}, detail)
 	assert.NotContains(t, detail[0], fixtures.UmbrellaName)
@@ -109,7 +109,7 @@ func TestAdminCannotResetAnOwnersSecondFactor(t *testing.T) {
 	err := resetSecondFactor(t, env, fixtures.MemberMaryEmail, fixtures.GlobexID, fixtures.GlobexOwnerMembershipID)
 
 	problem := testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	assert.Equal(t, siteapi.ProblemCodePermissionRequired, problem.Code.Value)
+	assert.Equal(t, siteapi.ProblemCodePermissionRequired, problem.Code)
 }
 
 func TestSecondFactorResetRefusesOneselfAndAMemberWithoutAFactor(t *testing.T) {
@@ -118,7 +118,7 @@ func TestSecondFactorResetRefusesOneselfAndAMemberWithoutAFactor(t *testing.T) {
 	self := resetSecondFactor(t, env, fixtures.OwnerJaneEmail, fixtures.GlobexID, fixtures.GlobexOwnerMembershipID)
 	none := resetSecondFactor(t, env, fixtures.ResetOwnerOlgaEmail, fixtures.OllivandersID, fixtures.OllivandersAbeMembershipID)
 
-	testhelper.SiteRefusal(t, self, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, self, http.StatusBadRequest)
 	testhelper.SiteRefusal(t, none, http.StatusConflict)
 }
 

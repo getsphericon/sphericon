@@ -109,11 +109,11 @@ func clicksStepRevenue(t *testing.T, env *testhelper.TestEnv) (version, step int
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.EmporiumID, apitokens.ScopeAutomationsRead))
 	report, err := c.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{ID: externalapi.EntityId(fixtures.AutomationEmporiumClicksID)})
 	require.NoError(t, err)
-	inVersion, found := lo.Find(report.VersionSteps, func(f externalapi.AutomationVersionStepFigures) bool {
+	inVersion, found := lo.Find(report.Response.VersionSteps, func(f externalapi.AutomationVersionStepFigures) bool {
 		return f.Version == 1 && f.StepId == emporiumClicksStep
 	})
 	require.True(t, found, "the report shows version 1's Step")
-	byID, found := lo.Find(report.Steps, func(f externalapi.AutomationStepFigures) bool { return f.StepId == emporiumClicksStep })
+	byID, found := lo.Find(report.Response.Steps, func(f externalapi.AutomationStepFigures) bool { return f.StepId == emporiumClicksStep })
 	require.True(t, found, "the report shows the Step")
 	return inVersion.RevenuePerRecipient.Amount, byID.RevenuePerRecipient.Amount
 }

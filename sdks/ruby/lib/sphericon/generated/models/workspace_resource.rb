@@ -147,10 +147,10 @@ module Sphericon
             "linkIdentityEnabled" => ->(n) { @backing_store.set("linkIdentityEnabled", n.get_boolean_value) },
             "linkIdentityHosts" => ->(n) { @backing_store.set("linkIdentityHosts", n.get_collection_of_primitive_values(String)) },
             "name" => ->(n) { @backing_store.set("name", n.get_string_value) },
-            "postalAddress" => ->(n) { @backing_store.set("postalAddress", n.get_object_value(->(pn) { Sphericon::Generated::Models::WorkspaceResourcePostalAddress.create_from_discriminator_value(pn) })) },
+            "postalAddress" => ->(n) { @backing_store.set("postalAddress", n.get_object_value(->(pn) { Sphericon::Generated::Models::PostalAddress.create_from_discriminator_value(pn) })) },
             "requireConfirmedOptIn" => ->(n) { @backing_store.set("requireConfirmedOptIn", n.get_boolean_value) },
             "revision" => ->(n) { @backing_store.set("revision", n.get_number_value) },
-            "sendCap" => ->(n) { @backing_store.set("sendCap", n.get_object_value(->(pn) { Sphericon::Generated::Models::WorkspaceResourceSendCap.create_from_discriminator_value(pn) })) },
+            "sendCap" => ->(n) { @backing_store.set("sendCap", n.get_object_value(->(pn) { Sphericon::Generated::Models::SendCap.create_from_discriminator_value(pn) })) },
             "sendingRules" => ->(n) { @backing_store.set("sendingRules", n.get_object_value(->(pn) { Sphericon::Generated::Models::SendingRules.create_from_discriminator_value(pn) })) },
             "timezone" => ->(n) { @backing_store.set("timezone", n.get_string_value) }
           }

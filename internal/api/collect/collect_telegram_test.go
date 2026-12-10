@@ -86,7 +86,7 @@ func TestAVisitorStartLinkIsRefusedWithoutAnEnabledDefaultBot(t *testing.T) {
 
 	_, err := env.CollectAcme(t).CollectTelegramStartLinksCreate(t.Context(), &collectapi.CollectTelegramStartLinkInput{VisitorId: "dev-nobot"})
 
-	testhelper.CollectRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.CollectRefusal(t, err, http.StatusBadRequest)
 	issued := env.DB.StartToken.Query().Where(starttoken.IDNotIn(before...)).IDsX(t.Context())
 	assert.Empty(t, issued, "no token is issued")
 }

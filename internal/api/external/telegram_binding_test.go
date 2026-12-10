@@ -30,9 +30,9 @@ func issue(t *testing.T, c *externalapi.Client, contactID int64, integrationID *
 	}
 	link, err := c.TelegramStartLinksIssue(t.Context(), in, externalapi.TelegramStartLinksIssueParams{ContactId: entityIDString(contactID)})
 	require.NoError(t, err)
-	u, err := url.Parse(link.URL)
+	u, err := url.Parse(link.Response.URL)
 	require.NoError(t, err)
-	return u.Query().Get("start"), link
+	return u.Query().Get("start"), &link.Response
 }
 
 // onBot names the bot a link is issued for.
@@ -80,8 +80,8 @@ func TestAStartLinkUsesTheDefaultBotWhenNoneIsNamed(t *testing.T) {
 	env := testhelper.Setup(t)
 	bot := env.AcmeTelegram(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeIntegrationsWrite)
-	_, err := c.IntegrationsUpdate(t.Context(), &externalapi.UpdateIntegrationInput{Revision: externalapi.Revision(env.IntegrationRevision(t.Context(), t, int64(externalapi.EntityId(bot.Integration.ID)))), IsDefault: externalapi.NewOptBool(true)},
-		externalapi.IntegrationsUpdateParams{ID: externalapi.EntityId(bot.Integration.ID)})
+	_, err := c.IntegrationsUpdate(t.Context(), &externalapi.UpdateIntegrationInput{IsDefault: externalapi.NewOptBool(true)},
+		externalapi.IntegrationsUpdateParams{ID: externalapi.EntityId(bot.Integration.ID), IfMatch: testhelper.ETag(env.IntegrationRevision(t.Context(), t, int64(externalapi.EntityId(bot.Integration.ID))))})
 	require.NoError(t, err)
 
 	_, link := issue(t, c, fixtures.ContactBobID, nil)
@@ -204,7 +204,7 @@ func TestStartLinkRefusals(t *testing.T) {
 	notABot := issueOn(fixtures.ContactBobID, &email)
 	noContact := issueOn(999999, nil)
 
-	testhelper.ExternalRefusal(t, noBot, http.StatusUnprocessableEntity, "no default Telegram integration")
-	testhelper.ExternalRefusal(t, notABot, http.StatusUnprocessableEntity, "an email integration is no bot")
+	testhelper.ExternalRefusal(t, noBot, http.StatusBadRequest, "no default Telegram integration")
+	testhelper.ExternalRefusal(t, notABot, http.StatusBadRequest, "an email integration is no bot")
 	testhelper.ExternalRefusal(t, noContact, http.StatusNotFound)
 }

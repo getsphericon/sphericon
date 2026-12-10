@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * Where an email Integration&apos;s envelope domain (MAIL FROM, Return-Path) is set for a Sendingdomain, and so where SPF is checked for its mail (ADR 0184).
+ * Where the envelope is set
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum SendingDomainEnvelopeState implements ValuedEnum {

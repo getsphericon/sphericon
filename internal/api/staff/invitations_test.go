@@ -186,7 +186,7 @@ func TestStaffReissuingAnInvitationChecksFreshTOTPAfterWaitingForDelivery(t *tes
 		return errOf(inviter.StaffInvitationsReissue(t.Context(), staffapi.StaffInvitationsReissueParams{ID: issued.Invitation.ID}))
 	}})
 	refusal := requireProblem(t, errs["reissue"], http.StatusForbidden)
-	assert.Equal(t, staffapi.ProblemCodeStaffTotpReconfirmationRequired, refusal.Code.Value)
+	assert.Equal(t, staffapi.ProblemCodeStaffTotpReconfirmationRequired, refusal.Code)
 	list, err := inviter.StaffInvitationsList(t.Context())
 	require.NoError(t, err)
 	assert.Contains(t, list.Items, issued.Invitation)
@@ -266,7 +266,7 @@ func TestStaffInvitationActionsAndInitialGrantsAreIndependentlyAuthorized(t *tes
 
 	h.clock.Advance(5 * time.Minute)
 	problem := requireProblem(t, errOf(inviter.StaffInvitationsCreate(t.Context(), outsideGrants)), http.StatusForbidden)
-	assert.Equal(t, staffapi.ProblemCodeStaffTotpReconfirmationRequired, problem.Code.Value)
+	assert.Equal(t, staffapi.ProblemCodeStaffTotpReconfirmationRequired, problem.Code)
 	newCode := h.code(t, fixtures.StaffEnrolledTotpSecret)
 	confirmed, err := inviter.StaffAuthReconfirmTOTP(t.Context(), &staffapi.StaffReconfirmTOTPInput{Code: newCode})
 	require.NoError(t, err)

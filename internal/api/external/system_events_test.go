@@ -31,7 +31,7 @@ func TestTagChangesRecordSystemEvents(t *testing.T) {
 	}
 	remove := func() {
 		t.Helper()
-		err := c.TagsRemove(ctx, externalapi.TagsRemoveParams{ContactId: bob, Name: "vip"})
+		_, err := c.TagsRemove(ctx, externalapi.TagsRemoveParams{ContactId: bob, TagId: tagIDNamed(ctx, t, c, "vip")})
 		require.NoError(t, err)
 	}
 
@@ -62,9 +62,9 @@ func TestContactUpdateRecordsFieldChanges(t *testing.T) {
 	bob := entityIDString(fixtures.ContactBobID)
 	update := func(fields externalapi.JsonObject) {
 		t.Helper()
-		_, err := c.ContactsUpdate(ctx, &externalapi.UpdateContactInput{Revision: externalapi.Revision(env.ContactRevision(ctx, t, int64(bob))),
+		_, err := c.ContactsUpdate(ctx, &externalapi.UpdateContactInput{
 			CustomFields: externalapi.NewOptNilJsonObject(fields),
-		}, externalapi.ContactsUpdateParams{ID: bob})
+		}, externalapi.ContactsUpdateParams{ID: bob, IfMatch: testhelper.ETag(env.ContactRevision(ctx, t, int64(bob)))})
 		require.NoError(t, err)
 	}
 
@@ -96,7 +96,7 @@ func TestBatchImportRecordsNoFieldChanges(t *testing.T) {
 			Email:        externalapi.NewOptNilEmailAddress(fixtures.ContactBobEmail),
 			CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{"plan": jx.Raw(`"team"`)}),
 		},
-	}})
+	}}, externalapi.ContactsBatchUpsertParams{})
 	require.NoError(t, err)
 
 	changes := env.FieldChanges(t)

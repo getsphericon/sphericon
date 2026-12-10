@@ -127,6 +127,8 @@ const (
 	EdgeDownloadLinks = "download_links"
 	// EdgeAPITokens holds the string denoting the api_tokens edge name in mutations.
 	EdgeAPITokens = "api_tokens"
+	// EdgeIdempotencyKeys holds the string denoting the idempotency_keys edge name in mutations.
+	EdgeIdempotencyKeys = "idempotency_keys"
 	// EdgeOauthCodes holds the string denoting the oauth_codes edge name in mutations.
 	EdgeOauthCodes = "oauth_codes"
 	// EdgeIntegrations holds the string denoting the integrations edge name in mutations.
@@ -387,6 +389,13 @@ const (
 	APITokensInverseTable = "api_tokens"
 	// APITokensColumn is the table column denoting the api_tokens relation/edge.
 	APITokensColumn = "workspace_id"
+	// IdempotencyKeysTable is the table that holds the idempotency_keys relation/edge.
+	IdempotencyKeysTable = "idempotency_keys"
+	// IdempotencyKeysInverseTable is the table name for the IdempotencyKey entity.
+	// It exists in this package in order to avoid circular dependency with the "idempotencykey" package.
+	IdempotencyKeysInverseTable = "idempotency_keys"
+	// IdempotencyKeysColumn is the table column denoting the idempotency_keys relation/edge.
+	IdempotencyKeysColumn = "workspace_id"
 	// OauthCodesTable is the table that holds the oauth_codes relation/edge.
 	OauthCodesTable = "oauth_codes"
 	// OauthCodesInverseTable is the table name for the OAuthCode entity.
@@ -1427,6 +1436,20 @@ func ByAPITokens(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByIdempotencyKeysCount orders the results by idempotency_keys count.
+func ByIdempotencyKeysCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newIdempotencyKeysStep(), opts...)
+	}
+}
+
+// ByIdempotencyKeys orders the results by idempotency_keys terms.
+func ByIdempotencyKeys(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newIdempotencyKeysStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByOauthCodesCount orders the results by oauth_codes count.
 func ByOauthCodesCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -2385,6 +2408,13 @@ func newAPITokensStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, APITokensTable, APITokensColumn),
 	)
 }
+func newIdempotencyKeysStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(IdempotencyKeysInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, IdempotencyKeysTable, IdempotencyKeysColumn),
+	)
+}
 func newOauthCodesStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -2882,6 +2912,10 @@ const (
 	ReadsOf_HasAPITokensWith                      = "ApiToken"
 	ReadsOf_ByAPITokensCount                      = "ApiToken"
 	ReadsOf_ByAPITokens                           = "ApiToken"
+	ReadsOf_HasIdempotencyKeys                    = "IdempotencyKey"
+	ReadsOf_HasIdempotencyKeysWith                = "IdempotencyKey"
+	ReadsOf_ByIdempotencyKeysCount                = "IdempotencyKey"
+	ReadsOf_ByIdempotencyKeys                     = "IdempotencyKey"
 	ReadsOf_HasOauthCodes                         = "OAuthCode"
 	ReadsOf_HasOauthCodesWith                     = "OAuthCode"
 	ReadsOf_ByOauthCodesCount                     = "OAuthCode"

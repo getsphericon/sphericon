@@ -243,7 +243,7 @@ test('deletes an endpoint after confirmation', async () => {
 test('reports a create failure', async () => {
   worker.use(
     list([]),
-    handleSiteWebhooksCreate(() => problem(422, { detail: 'url must be https' })),
+    handleSiteWebhooksCreate(() => problem(400, { detail: 'url must be https' })),
   )
   const { screen } = await renderWithRouter(<WebhooksPage />, mount)
 

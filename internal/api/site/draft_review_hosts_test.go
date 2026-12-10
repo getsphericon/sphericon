@@ -277,8 +277,7 @@ func TestPublishByATokenOrAnAgentConnectionMakesNoHostKnown(t *testing.T) {
 			welcomeDraftReaching(t, env)
 
 			_, err := env.ExternalWithToken(t, tc.bearer(env)).AutomationsPublish(ctx,
-				&externalapi.RevisionInput{Revision: externalapi.Revision(env.AutomationRevision(ctx, t, id))},
-				externalapi.AutomationsPublishParams{ID: externalapi.EntityId(id)})
+				externalapi.AutomationsPublishParams{ID: externalapi.EntityId(id), IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, id))})
 			require.NoError(t, err)
 
 			known := knownToABroadcast(t, env, "news.shopfront.io", "api.shopfront.io")

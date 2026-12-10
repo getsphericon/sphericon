@@ -70,7 +70,7 @@ func confirmSMS(t *testing.T, env *testhelper.TestEnv, number string) {
 	_, err := env.ExternalScoped(t, apitokens.ScopeContactsWrite).ConfirmationsCreate(t.Context(), &externalapi.CreateConfirmationInput{
 		Channel: externalapi.ConsentChannelSMS, Destination: number,
 		Wording: "Yes, text me offers from Acme. Reply STOP to opt out.", Source: "checkout form", Brand: "Acme",
-	})
+	}, externalapi.ConfirmationsCreateParams{})
 	require.NoError(t, err)
 }
 

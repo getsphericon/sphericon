@@ -32,12 +32,6 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("name", value); }
         }
 #endif
-        /// <summary>The custom field&apos;s `revision` the edit was made on (ADR 0119): the one it was read with</summary>
-        public int? Revision
-        {
-            get { return BackingStore?.Get<int?>("revision"); }
-            set { BackingStore?.Set("revision", value); }
-        }
         /// <summary>Value type. Stored values are not rewritten: the leaves of the new type read them as they are</summary>
         public global::Sphericon.Generated.Models.CustomFieldType? Type
         {
@@ -70,7 +64,6 @@ namespace Sphericon.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "name", n => { Name = n.GetStringValue(); } },
-                { "revision", n => { Revision = n.GetIntValue(); } },
                 { "type", n => { Type = n.GetEnumValue<global::Sphericon.Generated.Models.CustomFieldType>(); } },
             };
         }
@@ -82,7 +75,6 @@ namespace Sphericon.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteStringValue("name", Name);
-            writer.WriteIntValue("revision", Revision);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.CustomFieldType>("type", Type);
         }
     }

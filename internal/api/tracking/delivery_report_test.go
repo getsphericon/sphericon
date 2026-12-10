@@ -45,9 +45,9 @@ func TestExternalBroadcastReportCountsTheDeliveryResult(t *testing.T) {
 	res, err := c.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{ID: fixtures.BroadcastSentID})
 	require.NoError(t, err)
 	r := res
-	assert.EqualValues(t, 3, r.DeliveredCount.Value)
-	assert.EqualValues(t, 1, r.BouncedCount.Value)
-	assert.EqualValues(t, 1, r.ComplainedCount.Value)
+	assert.EqualValues(t, 3, r.Response.DeliveredCount.Value)
+	assert.EqualValues(t, 1, r.Response.BouncedCount.Value)
+	assert.EqualValues(t, 1, r.Response.ComplainedCount.Value)
 }
 
 func TestAutomationReportCountsTheDeliveryResult(t *testing.T) {

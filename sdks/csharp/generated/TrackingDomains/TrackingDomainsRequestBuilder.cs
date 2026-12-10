@@ -19,7 +19,7 @@ namespace Sphericon.Generated.TrackingDomains
     public partial class TrackingDomainsRequestBuilder : BaseRequestBuilder
     {
         /// <summary>Gets an item from the Sphericon.Generated.trackingDomains.item collection</summary>
-        /// <param name="position">Unique identifier of the item</param>
+        /// <param name="position">The id of the Tracking domain</param>
         /// <returns>A <see cref="global::Sphericon.Generated.TrackingDomains.Item.TrackingDomainsItemRequestBuilder"/></returns>
         public global::Sphericon.Generated.TrackingDomains.Item.TrackingDomainsItemRequestBuilder this[string position]
         {
@@ -47,19 +47,19 @@ namespace Sphericon.Generated.TrackingDomains
         {
         }
         /// <summary>
-        /// List the Workspace&apos;s Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none.
+        /// List the Workspace&apos;s Tracking domains: the current one, the replacement, then the retired ones, every one in one response (ADR 0222). Empty while the Instance offers none.
         /// </summary>
-        /// <returns>A List&lt;global::Sphericon.Generated.Models.TrackingDomainResource&gt;</returns>
+        /// <returns>A <see cref="global::Sphericon.Generated.Models.TrackingDomainList"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<List<global::Sphericon.Generated.Models.TrackingDomainResource>?> GetAsync(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.TrackingDomainList?> GetAsync(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<List<global::Sphericon.Generated.Models.TrackingDomainResource>> GetAsync(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.TrackingDomainList> GetAsync(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
@@ -67,11 +67,10 @@ namespace Sphericon.Generated.TrackingDomains
             {
                 { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
             };
-            var collectionResult = await RequestAdapter.SendCollectionAsync<global::Sphericon.Generated.Models.TrackingDomainResource>(requestInfo, global::Sphericon.Generated.Models.TrackingDomainResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
-            return collectionResult?.AsList();
+            return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.TrackingDomainList>(requestInfo, global::Sphericon.Generated.Models.TrackingDomainList.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Set the Workspace&apos;s Tracking domain. With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance&apos;s own is 422; 404 when the Instance offers no Tracking domains.
+        /// Create a Tracking domain of the Workspace. With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance&apos;s own is refused; 404 when the Instance offers no Tracking domains.
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.TrackingDomainResource"/></returns>
         /// <param name="body">Set the Workspace&apos;s Tracking domain</param>
@@ -96,7 +95,7 @@ namespace Sphericon.Generated.TrackingDomains
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.TrackingDomainResource>(requestInfo, global::Sphericon.Generated.Models.TrackingDomainResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// List the Workspace&apos;s Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none.
+        /// List the Workspace&apos;s Tracking domains: the current one, the replacement, then the retired ones, every one in one response (ADR 0222). Empty while the Instance offers none.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -115,7 +114,7 @@ namespace Sphericon.Generated.TrackingDomains
             return requestInfo;
         }
         /// <summary>
-        /// Set the Workspace&apos;s Tracking domain. With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance&apos;s own is 422; 404 when the Instance offers no Tracking domains.
+        /// Create a Tracking domain of the Workspace. With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance&apos;s own is refused; 404 when the Instance offers no Tracking domains.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">Set the Workspace&apos;s Tracking domain</param>

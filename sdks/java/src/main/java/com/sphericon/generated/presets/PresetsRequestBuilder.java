@@ -8,6 +8,7 @@ import com.microsoft.kiota.RequestInformation;
 import com.microsoft.kiota.RequestOption;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
+import com.sphericon.generated.models.PresetList;
 import com.sphericon.generated.models.ProblemDetails;
 import java.util.Collection;
 import java.util.HashMap;
@@ -36,25 +37,25 @@ public class PresetsRequestBuilder extends BaseRequestBuilder {
     }
     /**
      * List the Presets the Instance offers, with the params schema of each
-     * @return a {@link PresetsGetResponse}
+     * @return a {@link PresetList}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public PresetsGetResponse get() {
+    public PresetList get() {
         return get(null);
     }
     /**
      * List the Presets the Instance offers, with the params schema of each
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return a {@link PresetsGetResponse}
+     * @return a {@link PresetList}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public PresetsGetResponse get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
+    public PresetList get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toGetRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
-        return this.requestAdapter.send(requestInfo, errorMapping, PresetsGetResponse::createFromDiscriminatorValue);
+        return this.requestAdapter.send(requestInfo, errorMapping, PresetList::createFromDiscriminatorValue);
     }
     /**
      * List the Presets the Instance offers, with the params schema of each

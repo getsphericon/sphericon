@@ -33,7 +33,7 @@ func TestExternalEnrollmentsReadAFailedEnrollment(t *testing.T) {
 		Status:       externalapi.NewOptEnrollmentStatus(externalapi.EnrollmentStatusFailed),
 	})
 	require.NoError(t, err)
-	failed, found := lo.Find(listed.Items, func(e externalapi.EnrollmentResource) bool {
+	failed, found := lo.Find(listed.Response.Items, func(e externalapi.EnrollmentResource) bool {
 		return e.ID == entityIDString(fixtures.AutomationRunHTTPFailedID)
 	})
 	require.True(t, found, "the failed Enrollment is listed")
@@ -49,7 +49,7 @@ func TestExternalEnrollmentsReadAFailedEnrollment(t *testing.T) {
 		EnrollmentId: entityIDString(fixtures.AutomationRunHTTPFailedID),
 	})
 	require.NoError(t, err)
-	assert.Equal(t, failed.Failure, one.Failure)
+	assert.Equal(t, failed.Failure, one.Response.Failure)
 }
 
 func TestExternalEnrollmentsAreFilteredByStatusAndScoped(t *testing.T) {
@@ -62,7 +62,7 @@ func TestExternalEnrollmentsAreFilteredByStatusAndScoped(t *testing.T) {
 		Status:       externalapi.NewOptEnrollmentStatus(externalapi.EnrollmentStatusCompleted),
 	})
 	require.NoError(t, err)
-	items := completed.Items
+	items := completed.Response.Items
 	require.NotEmpty(t, items)
 	for _, e := range items {
 		assert.Equal(t, externalapi.EnrollmentStatusCompleted, e.Status)
@@ -111,11 +111,11 @@ func TestExternalEnrollmentsShowTheAnniversaryYearOfADateTrigger(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	occurrence, ok := dated.Occurrence.Get()
+	occurrence, ok := dated.Response.Occurrence.Get()
 	require.True(t, ok)
 	occurrenceJSON := testhelper.JSONOf(t, &occurrence)
 	assert.JSONEq(t, `{"recurrence":"yearly","year":2026}`, occurrenceJSON)
-	assert.False(t, evented.Occurrence.IsSet())
+	assert.False(t, evented.Response.Occurrence.IsSet())
 }
 
 // An Enrollment of a once date Trigger carries the once date's one occurrence, and no year
@@ -127,9 +127,9 @@ func TestExternalEnrollmentsShowTheOnceOccurrence(t *testing.T) {
 	listed, err := c.EnrollmentsList(t.Context(), externalapi.EnrollmentsListParams{AutomationId: entityIDString(fixtures.AutomationRenewalNoticeID)})
 	require.NoError(t, err)
 
-	listedIDs := lo.Map(listed.Items, func(e externalapi.EnrollmentResource, _ int) externalapi.EntityId { return e.ID })
+	listedIDs := lo.Map(listed.Response.Items, func(e externalapi.EnrollmentResource, _ int) externalapi.EntityId { return e.ID })
 	require.Equal(t, []externalapi.EntityId{entityIDString(fixtures.AutomationRunRenewalNoticeAliceID)}, listedIDs)
-	occurrence, ok := listed.Items[0].Occurrence.Get()
+	occurrence, ok := listed.Response.Items[0].Occurrence.Get()
 	require.True(t, ok)
 	occurrenceJSON := testhelper.JSONOf(t, &occurrence)
 	assert.JSONEq(t, `{"recurrence":"once"}`, occurrenceJSON)
@@ -161,19 +161,19 @@ func TestExternalEnrollmentsReadTheWaitOfADeferredSend(t *testing.T) {
 	retry := env.JobSchedules(t, automations.RunStepArgs{}.Kind())[0]
 	waiting, err := c.EnrollmentsGet(ctx, params)
 	require.NoError(t, err)
-	since, ok := waiting.DeferredSince.Get()
+	since, ok := waiting.Response.DeferredSince.Get()
 	require.True(t, ok, "since when it waits")
 	assert.WithinDuration(t, deferredAt, time.Time(since), time.Second)
-	assert.Equal(t, externalapi.NewOptDeferralCause(externalapi.DeferralCauseProvider), waiting.DeferralCause, "why")
-	until, ok := waiting.ResumeAt.Get()
+	assert.Equal(t, externalapi.NewOptDeferralCause(externalapi.DeferralCauseProvider), waiting.Response.DeferralCause, "why")
+	until, ok := waiting.Response.ResumeAt.Get()
 	require.True(t, ok, "until when")
 	assert.WithinDuration(t, retry, time.Time(until), time.Second)
 
 	env.RunQueuedSteps(t, step)
 	moved, err := c.EnrollmentsGet(ctx, params)
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.EnrollmentStatusCompleted, moved.Status)
-	assert.False(t, moved.DeferredSince.Set)
-	assert.False(t, moved.DeferralCause.Set)
-	assert.False(t, moved.ResumeAt.Set)
+	assert.Equal(t, externalapi.EnrollmentStatusCompleted, moved.Response.Status)
+	assert.False(t, moved.Response.DeferredSince.Set)
+	assert.False(t, moved.Response.DeferralCause.Set)
+	assert.False(t, moved.Response.ResumeAt.Set)
 }

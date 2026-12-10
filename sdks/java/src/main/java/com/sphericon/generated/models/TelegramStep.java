@@ -77,7 +77,7 @@ public class TelegramStep implements AdditionalDataHolder, BackedModel, Parsable
         deserializerMap.put("buttons", (n) -> { this.setButtons(n.getCollectionOfObjectValues(TelegramButton::createFromDiscriminatorValue)); });
         deserializerMap.put("id", (n) -> { this.setId(n.getUUIDValue()); });
         deserializerMap.put("imageUrl", (n) -> { this.setImageUrl(n.getStringValue()); });
-        deserializerMap.put("integrationId", (n) -> { this.setIntegrationId(n.getStringValue()); });
+        deserializerMap.put("integrationId", (n) -> { this.setIntegrationId(n.getObjectValue(EntityId::createFromDiscriminatorValue)); });
         deserializerMap.put("linkPreview", (n) -> { this.setLinkPreview(n.getBooleanValue()); });
         deserializerMap.put("text", (n) -> { this.setText(n.getStringValue()); });
         deserializerMap.put("type", (n) -> { this.setType(n.getEnumValue(TelegramStepType::forValue)); });
@@ -102,10 +102,10 @@ public class TelegramStep implements AdditionalDataHolder, BackedModel, Parsable
     }
     /**
      * Gets the integrationId property value. The Integration the Step sends through, of the Telegram Channel; null is the Channel&apos;s default
-     * @return a {@link String}
+     * @return a {@link EntityId}
      */
     @jakarta.annotation.Nullable
-    public String getIntegrationId() {
+    public EntityId getIntegrationId() {
         return this.backingStore.get("integrationId");
     }
     /**
@@ -149,7 +149,7 @@ public class TelegramStep implements AdditionalDataHolder, BackedModel, Parsable
         writer.writeCollectionOfObjectValues("buttons", this.getButtons());
         writer.writeUUIDValue("id", this.getId());
         writer.writeStringValue("imageUrl", this.getImageUrl());
-        writer.writeStringValue("integrationId", this.getIntegrationId());
+        writer.writeObjectValue("integrationId", this.getIntegrationId());
         writer.writeBooleanValue("linkPreview", this.getLinkPreview());
         writer.writeStringValue("text", this.getText());
         writer.writeEnumValue("type", this.getType());
@@ -196,7 +196,7 @@ public class TelegramStep implements AdditionalDataHolder, BackedModel, Parsable
      * Sets the integrationId property value. The Integration the Step sends through, of the Telegram Channel; null is the Channel&apos;s default
      * @param value Value to set for the integrationId property.
      */
-    public void setIntegrationId(@jakarta.annotation.Nullable final String value) {
+    public void setIntegrationId(@jakarta.annotation.Nullable final EntityId value) {
         this.backingStore.set("integrationId", value);
     }
     /**

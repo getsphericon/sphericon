@@ -80,9 +80,9 @@ func decodeStaffInstanceListActivityWorkspacesParams(args [0]string, argsEscaped
 
 // StaffInstanceListAuditEntriesParams is parameters of StaffInstance_listAuditEntries operation.
 type StaffInstanceListAuditEntriesParams struct {
-	// Cursor from a previous page.
+	// The `nextCursor` of the page before, opaque; absent for the first page.
 	Cursor OptString `json:",omitempty,omitzero"`
-	// Page size.
+	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
 	Limit OptInt32 `json:",omitempty,omitzero"`
 	// Only entries recording this action.
 	Action OptString `json:",omitempty,omitzero"`
@@ -639,9 +639,9 @@ func decodeStaffJobsGetParams(args [1]string, argsEscaped bool, r *http.Request)
 
 // StaffJobsListParams is parameters of StaffJobs_list operation.
 type StaffJobsListParams struct {
-	// Cursor from a previous page.
+	// The `nextCursor` of the page before, opaque; absent for the first page.
 	Cursor OptString `json:",omitempty,omitzero"`
-	// Page size.
+	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
 	Limit OptInt32  `json:",omitempty,omitzero"`
 	State OptString `json:",omitempty,omitzero"`
 }

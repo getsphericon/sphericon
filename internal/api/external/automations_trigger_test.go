@@ -28,12 +28,12 @@ func TestExternalTriggerIsReadBackAsAnEventMatcher(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
 
 	created, err := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{Name: "Paid orders",
-		Trigger: testhelper.ExternalTrigger("order.completed", testhelper.ConditionInput[externalapi.EventFilterInput](t, paidOrderFilter))})
+		Trigger: testhelper.ExternalTrigger("order.completed", testhelper.ConditionInput[externalapi.EventFilterInput](t, paidOrderFilter))}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
-	read, err := c.AutomationsGet(ctx, externalapi.AutomationsGetParams{ID: created.ID})
+	read, err := c.AutomationsGet(ctx, externalapi.AutomationsGetParams{ID: created.Response.ID})
 	require.NoError(t, err)
 
-	readTrigger := testhelper.JSONOf(t, &read.Draft.Value.Trigger)
+	readTrigger := testhelper.JSONOf(t, &read.Response.Draft.Value.Trigger)
 	assert.JSONEq(t, `{"kind":"event","action":"order.completed","filter":`+paidOrderFilter+`,"entryPolicy":"once","cooldownHours":1,"enrollmentKey":""}`, readTrigger)
 }
 
@@ -51,8 +51,8 @@ func TestExternalTriggerRefusesWhatItDoesNotHoldByItsPath(t *testing.T) {
 				{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"x"}}
 			]}`), &filter))
 			trigger["filter"] = filter
-		}, "trigger.filter.entries[0]"},
-		{"an unknown field of the Trigger", func(trigger map[string]any) { trigger["event"] = "order.completed" }, "trigger.event"},
+		}, "/trigger/filter/entries/0"},
+		{"an unknown field of the Trigger", func(trigger map[string]any) { trigger["event"] = "order.completed" }, "/trigger/event"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
@@ -60,10 +60,10 @@ func TestExternalTriggerRefusesWhatItDoesNotHoldByItsPath(t *testing.T) {
 				tc.edit(body["trigger"].(map[string]any))
 			}))
 
-			_, err := edited.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{Name: "Misplaced", Trigger: testhelper.ExternalTrigger("order.completed")})
+			_, err := edited.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{Name: "Misplaced", Trigger: testhelper.ExternalTrigger("order.completed")}, externalapi.AutomationsCreateParams{})
 
 			refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-			assert.Equal(t, []string{tc.path}, slices.Collect(maps.Keys(refused.Errors.Or(nil))))
+			assert.Equal(t, []string{tc.path}, slices.Collect(maps.Keys(testhelper.FieldDetails(refused.Errors))))
 		})
 	}
 }

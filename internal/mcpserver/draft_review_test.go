@@ -24,7 +24,7 @@ func TestAnAgentConnectionReadsTheAutomationDraftReviewAsOverSiteAndAPI(t *testi
 	read := call(t, s, "automations_get", map[string]any{"id": id})
 	require.False(t, read.IsError, read.Text)
 	edited := call(t, s, "automations_update", map[string]any{
-		"id": id, "revision": decode(t, read.Text)["revision"], "trigger": map[string]any{"kind": "event", "action": "signup_by_agent"},
+		"id": id, "ifMatch": testhelper.ETag(int64(decode(t, read.Text)["revision"].(float64))), "trigger": map[string]any{"kind": "event", "action": "signup_by_agent"},
 	})
 	require.False(t, edited.IsError, edited.Text)
 
@@ -41,10 +41,10 @@ func TestAnAgentConnectionReadsTheAutomationDraftReviewAsOverSiteAndAPI(t *testi
 	site, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsReview(t.Context(),
 		siteapi.SiteAutomationsReviewParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.AutomationWelcomeSeriesID)})
 	require.NoError(t, err)
-	assert.InDelta(t, float64(api.Revision), review["revision"], 0)
-	assert.Equal(t, int64(api.Revision), int64(site.Revision))
-	assert.Equal(t, api.Authors[0].Client.Value.Host.Value, site.Authors[0].Client.Value.Host.Value)
-	assert.Equal(t, api.Authors[0].User.Value.ID.Value, externalapi.EntityId(site.Authors[0].User.Value.ID.Value))
+	assert.InDelta(t, float64(api.Response.Revision), review["revision"], 0)
+	assert.Equal(t, int64(api.Response.Revision), int64(site.Revision))
+	assert.Equal(t, api.Response.Authors[0].Client.Value.Host.Value, site.Authors[0].Client.Value.Host.Value)
+	assert.Equal(t, api.Response.Authors[0].User.Value.ID.Value, externalapi.EntityId(site.Authors[0].User.Value.ID.Value))
 }
 
 // The review of a Rule's draft reads the same over MCP, /site and /api. Fixture: Acme's "Tag a
@@ -57,7 +57,7 @@ func TestAnAgentConnectionReadsTheRuleDraftReviewAsOverSiteAndAPI(t *testing.T) 
 	read := call(t, s, "rules_get", map[string]any{"id": id})
 	require.False(t, read.IsError, read.Text)
 	edited := call(t, s, "rules_update", map[string]any{
-		"id": id, "revision": decode(t, read.Text)["revision"], "triggerEvents": []any{"rule_click", "rule_by_agent"},
+		"id": id, "ifMatch": testhelper.ETag(int64(decode(t, read.Text)["revision"].(float64))), "triggerEvents": []any{"rule_click", "rule_by_agent"},
 	})
 	require.False(t, edited.IsError, edited.Text)
 
@@ -74,10 +74,10 @@ func TestAnAgentConnectionReadsTheRuleDraftReviewAsOverSiteAndAPI(t *testing.T) 
 	site, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteRulesReview(t.Context(),
 		siteapi.SiteRulesReviewParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.RuleTagClickedID)})
 	require.NoError(t, err)
-	assert.InDelta(t, float64(api.Revision), review["revision"], 0)
-	assert.Equal(t, int64(api.Revision), int64(site.Revision))
-	assert.Equal(t, api.Authors[0].Client.Value.Name, site.Authors[0].Client.Value.Name)
-	assert.Equal(t, api.Authors[0].User.Value.ID.Value, externalapi.EntityId(site.Authors[0].User.Value.ID.Value))
+	assert.InDelta(t, float64(api.Response.Revision), review["revision"], 0)
+	assert.Equal(t, int64(api.Response.Revision), int64(site.Revision))
+	assert.Equal(t, api.Response.Authors[0].Client.Value.Name, site.Authors[0].Client.Value.Name)
+	assert.Equal(t, api.Response.Authors[0].User.Value.ID.Value, externalapi.EntityId(site.Authors[0].User.Value.ID.Value))
 }
 
 // The host of an http Action a Rule's draft adds reaches an agent wrapped as data, used by HTTP,

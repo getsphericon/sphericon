@@ -64,20 +64,6 @@ import (
 
 type InputsImpl struct{}
 
-func (c *InputsImpl) AnalyticsRevenueWindow(source site.SiteAnalyticsRevenueRange) analyticsreport.Window {
-	var analyticsreportWindow analyticsreport.Window
-	switch source {
-	case site.SiteAnalyticsRevenueRange30d:
-		analyticsreportWindow = analyticsreport.Window30Days
-	case site.SiteAnalyticsRevenueRange7d:
-		analyticsreportWindow = analyticsreport.Window7Days
-	case site.SiteAnalyticsRevenueRange90d:
-		analyticsreportWindow = analyticsreport.Window90Days
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return analyticsreportWindow
-}
 func (c *InputsImpl) AnalyticsWindow(source site.SiteAnalyticsRange) analyticsreport.Window {
 	var analyticsreportWindow analyticsreport.Window
 	switch source {
@@ -135,16 +121,16 @@ func (c *InputsImpl) AutomationPath(source site.AutomationPathInput) (automation
 	automationstepPath.Steps = automationstepStepList
 	return automationstepPath, nil
 }
-func (c *InputsImpl) AutomationReportPeriod(source site.SiteAutomationReportsGetPeriod) automations.ReportPeriod {
+func (c *InputsImpl) AutomationReportPeriod(source site.AutomationReportPeriod) automations.ReportPeriod {
 	var automationsReportPeriod automations.ReportPeriod
 	switch source {
-	case site.SiteAutomationReportsGetPeriod14d:
+	case site.AutomationReportPeriod14d:
 		automationsReportPeriod = automations.ReportPeriod14Days
-	case site.SiteAutomationReportsGetPeriod30d:
+	case site.AutomationReportPeriod30d:
 		automationsReportPeriod = automations.ReportPeriod30Days
-	case site.SiteAutomationReportsGetPeriod7d:
+	case site.AutomationReportPeriod7d:
 		automationsReportPeriod = automations.ReportPeriod7Days
-	case site.SiteAutomationReportsGetPeriod90d:
+	case site.AutomationReportPeriod90d:
 		automationsReportPeriod = automations.ReportPeriod90Days
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -416,8 +402,8 @@ func (c *InputsImpl) ContactAttributes(source site.SiteCreateContactInput) conta
 	contactsAttributes.Phone = emptyNil(source.Phone)
 	contactsAttributes.FirstName = emptyNil(source.FirstName)
 	contactsAttributes.LastName = emptyNil(source.LastName)
-	contactsAttributes.TimeZone = nilStringPtrIn(source.TimeZone)
-	contactsAttributes.Country = nilStringPtrIn(source.Country)
+	contactsAttributes.TimeZone = nilTimeZonePtrIn(source.TimeZone)
+	contactsAttributes.Country = nilCountryPtrIn(source.Country)
 	contactsAttributes.Locale = emptyNil(source.Locale)
 	contactsAttributes.City = emptyNil(source.City)
 	contactsAttributes.Avatar = emptyNil(source.Avatar)
@@ -841,12 +827,12 @@ func (c *InputsImpl) EnrollmentsFilter(source site.SiteEnrollmentsListParams) au
 	automationsEnrollmentsFilter.Search = stringIn(source.Search)
 	return automationsEnrollmentsFilter
 }
-func (c *InputsImpl) EntryPolicy(source site.EventTriggerInputEntryPolicy) automationversion.EntryPolicy {
+func (c *InputsImpl) EntryPolicy(source site.EntryPolicy) automationversion.EntryPolicy {
 	var automationversionEntryPolicy automationversion.EntryPolicy
 	switch source {
-	case site.EventTriggerInputEntryPolicyAgain:
+	case site.EntryPolicyAgain:
 		automationversionEntryPolicy = automationversion.EntryPolicyAgain
-	case site.EventTriggerInputEntryPolicyOnce:
+	case site.EntryPolicyOnce:
 		automationversionEntryPolicy = automationversion.EntryPolicyOnce
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -1151,6 +1137,8 @@ func (c *InputsImpl) PersonalScope(source site.PersonalScope) tokenscope.Persona
 		tokenscopePersonalScope = tokenscope.PersonalScopeIntegrationsWrite
 	case site.PersonalScopeMcpSend:
 		tokenscopePersonalScope = tokenscope.PersonalScopeMcpSend
+	case site.PersonalScopeMessagesRead:
+		tokenscopePersonalScope = tokenscope.PersonalScopeMessagesRead
 	case site.PersonalScopeSegmentsRead:
 		tokenscopePersonalScope = tokenscope.PersonalScopeSegmentsRead
 	case site.PersonalScopeSegmentsWrite:
@@ -1260,7 +1248,7 @@ func (c *InputsImpl) RuleActions(source []site.SiteRuleActionInput) []ruleaction
 func (c *InputsImpl) RuleCreate(source *site.SiteCreateRuleInput) (rules.CreateInput, error) {
 	var rulesCreateInput rules.CreateInput
 	if source != nil {
-		rulesCreateInput.Name = stringIn((*source).Name)
+		rulesCreateInput.Name = optNameIn((*source).Name)
 		if (*source).TriggerEvents != nil {
 			rulesCreateInput.TriggerEvents = make([]string, len((*source).TriggerEvents))
 			for i := 0; i < len((*source).TriggerEvents); i++ {

@@ -1,14 +1,14 @@
 import { expect, test } from 'vitest'
 
-import type { UpdateAutomationInput } from '../../generated/site/types.gen.ts'
+import type { SiteUpdateAutomationInput } from '../../generated/site/types.gen.ts'
 import { stepId } from '../../test/payloads.ts'
+import { fieldProblems } from '../../test/problem.ts'
 import { TRIGGER_NODE_ID } from './flowLayout.ts'
 import { refusedNodes } from './refusedNodes.ts'
 
 // A Save's body: a date Trigger, then a Wait, an email, a Wait until on a date and a Branch whose
 // path holds a Tag, each Step sent with its id.
-const SENT: UpdateAutomationInput = {
-  revision: 1,
+const SENT: SiteUpdateAutomationInput = {
   name: 'Trial flow',
   trigger: {
     kind: 'date',
@@ -62,9 +62,15 @@ const SENT: UpdateAutomationInput = {
   },
 }
 
-// A 422 that lists these messages by location in the body sent.
+// A 400 that lists these messages by location in the body sent.
 function refusal(errors: Record<string, string[]>) {
-  return { status: 422, title: 'Unprocessable Entity', detail: 'Refused', errors }
+  return {
+    code: 'invalid_request',
+    status: 400,
+    title: 'Bad Request',
+    detail: 'Refused',
+    errors: fieldProblems(errors),
+  }
 }
 
 // Each node a refusal is placed on, with the message it shows.
@@ -113,7 +119,7 @@ test('a refusal of two nodes places each its own first message, in the order lis
 
 // The page then shows it as it shows any refusal.
 test('a refusal that lists no field, or one no node holds, is placed on none', () => {
-  expect(placed({ status: 422, detail: 'Refused' })).toBeNull()
+  expect(placed({ status: 400, detail: 'Refused' })).toBeNull()
   expect(placed(refusal({}))).toBeNull()
   expect(placed(refusal({ name: ['too long'] }))).toBeNull()
   expect(placed(refusal({ 'steps.steps[1]': ['refused'], name: ['too long'] }))).toBeNull()

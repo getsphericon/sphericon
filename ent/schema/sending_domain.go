@@ -95,6 +95,8 @@ func (SendingDomain) Edges() []ent.Edge {
 
 func (SendingDomain) Indexes() []ent.Index {
 	return []ent.Index{
+		// Backs the external Sending domain list (ADR 0222): the keyset page newest first over (created_at, id) inside one Workspace, which costs the same on every page.
+		index.Fields("workspace_id", "created_at", "id"),
 		// One kept row per (workspace, domain): an archived row does not hold the name
 		// (ADR 0049). A migration that adds it builds it CONCURRENTLY (ADR 0033).
 		index.Fields("workspace_id", "domain").

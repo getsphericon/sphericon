@@ -15,9 +15,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// A template that cannot render is a 422 naming the cause; the key is then spent,
-// so retrying it replays the failure as a 409 instead of sending.
-func TestExternalEmailsSendFailedRenderSpendsTheIdempotencyKey(t *testing.T) {
+// A template that cannot render is a 400 naming the cause; the key keeps that answer, so retrying
+// it replays the same 400 instead of sending (ADR 0222).
+func TestExternalEmailsSendFailedRenderKeepsItsAnswerUnderTheIdempotencyKey(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.ExternalScoped(t, apitokens.ScopeEmailsSend)
@@ -29,7 +29,7 @@ func TestExternalEmailsSendFailedRenderSpendsTheIdempotencyKey(t *testing.T) {
 		return err
 	}
 
-	first := testhelper.ExternalRefusal(t, send(), http.StatusUnprocessableEntity)
+	first := testhelper.ExternalRefusal(t, send(), http.StatusBadRequest)
 	assert.Contains(t, first.Detail.Value, "message content cannot be rendered")
 
 	rec, err := env.DB.OutboundMessage.Query().
@@ -37,11 +37,12 @@ func TestExternalEmailsSendFailedRenderSpendsTheIdempotencyKey(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessage.StatusFailed, rec.Status)
 
-	testhelper.ExternalRefusal(t, send(), http.StatusConflict, "a failed key is spent")
+	replayed := testhelper.ExternalRefusal(t, send(), http.StatusBadRequest, "the key replays the first answer")
+	assert.Equal(t, first.Detail, replayed.Detail)
 	assert.Empty(t, env.CustomerMail.Messages())
 }
 
-// A suspended workspace sends nothing: the hold is a 422 with the hold's wording
+// A suspended workspace sends nothing: the hold is a 400 with the hold's wording
 // and records no message, so the request can succeed once the freeze is lifted.
 func TestExternalEmailsSendIsHeldWhileTheWorkspaceIsSuspended(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -53,7 +54,7 @@ func TestExternalEmailsSendIsHeldWhileTheWorkspaceIsSuspended(t *testing.T) {
 	_, err := c.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
 		TemplateId: templateID(tmpl), Destination: "held@example.com",
 	}, externalapi.EmailsSendParams{})
-	held := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	held := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, "the message was not sent: sending is suspended for this workspace", held.Detail.Value)
 	assert.Empty(t, env.CustomerMail.Messages())
 	recorded, err := env.DB.OutboundMessage.Query().Where(outboundmessage.Destination("held@example.com")).IDs(ctx)

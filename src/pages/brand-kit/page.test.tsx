@@ -170,7 +170,7 @@ test('a refused value shows the reason the server gave', async () => {
   worker.use(
     handleSiteBrandKitGet({ body: KIT }),
     handleSiteBrandKitSave(() =>
-      problem(422, { detail: 'accentColor must be a color like #1a2b3c' }),
+      problem(400, { detail: 'accentColor must be a color like #1a2b3c' }),
     ),
   )
   const { screen } = await renderPage(['brand_kit:manage'])

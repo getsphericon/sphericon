@@ -61,11 +61,11 @@ class ContactExportConfirmation implements AdditionalDataHolder, BackedModel, Pa
 
     /**
      * Gets the brand property value. The brand the person agreed to hear from, on a confirmation recorded with its evidence
-     * @return string|null
+     * @return ContactExportConfirmation_brand|null
     */
-    public function getBrand(): ?string {
+    public function getBrand(): ?ContactExportConfirmation_brand {
         $val = $this->getBackingStore()->get('brand');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof ContactExportConfirmation_brand) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'brand'");
@@ -114,14 +114,14 @@ class ContactExportConfirmation implements AdditionalDataHolder, BackedModel, Pa
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'brand' => fn(ParseNode $n) => $o->setBrand($n->getStringValue()),
+            'brand' => fn(ParseNode $n) => $o->setBrand($n->getObjectValue([ContactExportConfirmation_brand::class, 'createFromDiscriminatorValue'])),
             'channel' => fn(ParseNode $n) => $o->setChannel($n->getStringValue()),
             'createdAt' => fn(ParseNode $n) => $o->setCreatedAt($n->getDateTimeValue()),
             'destination' => fn(ParseNode $n) => $o->setDestination($n->getStringValue()),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
             'provenance' => fn(ParseNode $n) => $o->setProvenance($n->getStringValue()),
-            'source' => fn(ParseNode $n) => $o->setSource($n->getStringValue()),
-            'wording' => fn(ParseNode $n) => $o->setWording($n->getStringValue()),
+            'source' => fn(ParseNode $n) => $o->setSource($n->getObjectValue([ContactExportConfirmation_source::class, 'createFromDiscriminatorValue'])),
+            'wording' => fn(ParseNode $n) => $o->setWording($n->getObjectValue([ContactExportConfirmation_wording::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -151,11 +151,11 @@ class ContactExportConfirmation implements AdditionalDataHolder, BackedModel, Pa
 
     /**
      * Gets the source property value. Where the consent was collected, on a confirmation recorded with its evidence
-     * @return string|null
+     * @return ContactExportConfirmation_source|null
     */
-    public function getSource(): ?string {
+    public function getSource(): ?ContactExportConfirmation_source {
         $val = $this->getBackingStore()->get('source');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof ContactExportConfirmation_source) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'source'");
@@ -163,11 +163,11 @@ class ContactExportConfirmation implements AdditionalDataHolder, BackedModel, Pa
 
     /**
      * Gets the wording property value. The consent wording the person was shown, on a confirmation recorded with its evidence
-     * @return string|null
+     * @return ContactExportConfirmation_wording|null
     */
-    public function getWording(): ?string {
+    public function getWording(): ?ContactExportConfirmation_wording {
         $val = $this->getBackingStore()->get('wording');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof ContactExportConfirmation_wording) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'wording'");
@@ -178,14 +178,14 @@ class ContactExportConfirmation implements AdditionalDataHolder, BackedModel, Pa
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeStringValue('brand', $this->getBrand());
+        $writer->writeObjectValue('brand', $this->getBrand());
         $writer->writeStringValue('channel', $this->getChannel());
         $writer->writeDateTimeValue('createdAt', $this->getCreatedAt());
         $writer->writeStringValue('destination', $this->getDestination());
         $writer->writeStringValue('id', $this->getId());
         $writer->writeStringValue('provenance', $this->getProvenance());
-        $writer->writeStringValue('source', $this->getSource());
-        $writer->writeStringValue('wording', $this->getWording());
+        $writer->writeObjectValue('source', $this->getSource());
+        $writer->writeObjectValue('wording', $this->getWording());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -207,9 +207,9 @@ class ContactExportConfirmation implements AdditionalDataHolder, BackedModel, Pa
 
     /**
      * Sets the brand property value. The brand the person agreed to hear from, on a confirmation recorded with its evidence
-     * @param string|null $value Value to set for the brand property.
+     * @param ContactExportConfirmation_brand|null $value Value to set for the brand property.
     */
-    public function setBrand(?string $value): void {
+    public function setBrand(?ContactExportConfirmation_brand $value): void {
         $this->getBackingStore()->set('brand', $value);
     }
 
@@ -255,17 +255,17 @@ class ContactExportConfirmation implements AdditionalDataHolder, BackedModel, Pa
 
     /**
      * Sets the source property value. Where the consent was collected, on a confirmation recorded with its evidence
-     * @param string|null $value Value to set for the source property.
+     * @param ContactExportConfirmation_source|null $value Value to set for the source property.
     */
-    public function setSource(?string $value): void {
+    public function setSource(?ContactExportConfirmation_source $value): void {
         $this->getBackingStore()->set('source', $value);
     }
 
     /**
      * Sets the wording property value. The consent wording the person was shown, on a confirmation recorded with its evidence
-     * @param string|null $value Value to set for the wording property.
+     * @param ContactExportConfirmation_wording|null $value Value to set for the wording property.
     */
-    public function setWording(?string $value): void {
+    public function setWording(?ContactExportConfirmation_wording $value): void {
         $this->getBackingStore()->set('wording', $value);
     }
 

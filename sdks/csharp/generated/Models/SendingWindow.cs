@@ -31,16 +31,16 @@ namespace Sphericon.Generated.Models
         /// <summary>The country of the numbers it is for; null for every number on the Channel</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? Country
+        public global::Sphericon.Generated.Models.CountryCode? Country
         {
-            get { return BackingStore?.Get<string?>("country"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CountryCode?>("country"); }
             set { BackingStore?.Set("country", value); }
         }
 #nullable restore
 #else
-        public string Country
+        public global::Sphericon.Generated.Models.CountryCode Country
         {
-            get { return BackingStore?.Get<string>("country"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CountryCode>("country"); }
             set { BackingStore?.Set("country", value); }
         }
 #endif
@@ -87,7 +87,7 @@ namespace Sphericon.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "channel", n => { Channel = n.GetEnumValue<global::Sphericon.Generated.Models.SendingWindowChannel>(); } },
-                { "country", n => { Country = n.GetStringValue(); } },
+                { "country", n => { Country = n.GetObjectValue<global::Sphericon.Generated.Models.CountryCode>(global::Sphericon.Generated.Models.CountryCode.CreateFromDiscriminatorValue); } },
                 { "hours", n => { Hours = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.SendingWindowHours>(global::Sphericon.Generated.Models.SendingWindowHours.CreateFromDiscriminatorValue)?.AsList(); } },
             };
         }
@@ -99,7 +99,7 @@ namespace Sphericon.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteEnumValue<global::Sphericon.Generated.Models.SendingWindowChannel>("channel", Channel);
-            writer.WriteStringValue("country", Country);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.CountryCode>("country", Country);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.SendingWindowHours>("hours", Hours);
             writer.WriteAdditionalData(AdditionalData);
         }

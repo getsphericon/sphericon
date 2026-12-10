@@ -79,7 +79,7 @@ class RateTriple implements AdditionalDataHolder, BackedModel, Parsable
         return  [
             'denominator' => fn(ParseNode $n) => $o->setDenominator($n->getIntegerValue()),
             'numerator' => fn(ParseNode $n) => $o->setNumerator($n->getIntegerValue()),
-            'rate' => fn(ParseNode $n) => $o->setRate($n->getFloatValue()),
+            'rate' => fn(ParseNode $n) => $o->setRate($n->getObjectValue([RateTriple_rate::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -97,11 +97,11 @@ class RateTriple implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the rate property value. numerator / denominator, null when the rate is undefined, never reported as 0
-     * @return float|null
+     * @return RateTriple_rate|null
     */
-    public function getRate(): ?float {
+    public function getRate(): ?RateTriple_rate {
         $val = $this->getBackingStore()->get('rate');
-        if (is_null($val) || is_float($val)) {
+        if (is_null($val) || $val instanceof RateTriple_rate) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'rate'");
@@ -114,7 +114,7 @@ class RateTriple implements AdditionalDataHolder, BackedModel, Parsable
     public function serialize(SerializationWriter $writer): void {
         $writer->writeIntegerValue('denominator', $this->getDenominator());
         $writer->writeIntegerValue('numerator', $this->getNumerator());
-        $writer->writeFloatValue('rate', $this->getRate());
+        $writer->writeObjectValue('rate', $this->getRate());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -152,9 +152,9 @@ class RateTriple implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the rate property value. numerator / denominator, null when the rate is undefined, never reported as 0
-     * @param float|null $value Value to set for the rate property.
+     * @param RateTriple_rate|null $value Value to set for the rate property.
     */
-    public function setRate(?float $value): void {
+    public function setRate(?RateTriple_rate $value): void {
         $this->getBackingStore()->set('rate', $value);
     }
 

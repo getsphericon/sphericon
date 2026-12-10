@@ -228,7 +228,7 @@ test('a setup started again while the earlier confirmation is pending can be con
 
 test('reports a wrong confirmation code and keeps the setup open', async () => {
   serveSecurity([], off, {
-    overrides: { confirm: () => problem(422, { detail: 'the code is not valid' }) },
+    overrides: { confirm: () => problem(400, { detail: 'the code is not valid' }) },
   })
   const { screen } = await renderPage()
 

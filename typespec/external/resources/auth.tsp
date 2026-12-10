@@ -3,6 +3,18 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
+const ExampleApiToken: ApiTokenInfo = #{
+  id: "3101",
+  name: "CI deploy",
+  scopes: #[ApiTokenScope.contactsRead, ApiTokenScope.contactsWrite],
+  expiresAt: null,
+  revokedAt: null,
+  lastUsedAt: "2026-03-14T09:30:00Z",
+  createdAt: "2026-02-01T08:00:00Z",
+  updatedAt: "2026-02-01T08:00:00Z",
+};
+
+@example(ExampleApiToken)
 model ApiTokenInfo {
   id: EntityId;
   name: string;
@@ -14,16 +26,22 @@ model ApiTokenInfo {
   updatedAt: Timestamp;
 }
 
-model ApiTokenListResponse {
-  items: ApiTokenInfo[];
-}
+/** A page of the Workspace's API tokens, newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
+@example(#{ items: #[ExampleApiToken], nextCursor: null })
+model ApiTokenList is CursorPage<ApiTokenInfo>;
 
+@example(#{
+  name: "CI deploy",
+  scopes: #[ApiTokenScope.contactsRead, ApiTokenScope.contactsWrite],
+  expiresAt: null,
+})
 model CreateApiTokenInput {
   name: Name;
   scopes: ApiTokenScope[];
   expiresAt?: Timestamp | null;
 }
 
+@example(#{ token: "sph_live_xxxxxxxxxxxxxxxx", tokenInfo: ExampleApiToken })
 model CreateApiTokenResponse {
   token: string;
   tokenInfo: ApiTokenInfo;
@@ -32,45 +50,59 @@ model CreateApiTokenResponse {
 @route("/auth")
 @tag("Auth")
 namespace Auth {
+  /** Create an API token for the Workspace; its secret is shown once, in this answer */
   @post
   @route("/tokens")
   @requiresScopes(#[ApiTokenScope.tokensWrite])
   @effect(Effect.create)
-  op tokensCreate(@body body: CreateApiTokenInput):
-    | {
-        @statusCode statusCode: 201;
-        @body body: CreateApiTokenResponse;
-      }
+  op tokensCreate(...IdempotencyKeyHeader, @body body: CreateApiTokenInput):
+    | Created<CreateApiTokenResponse>
     | Problem;
 
+  /** List the Workspace's API tokens, newest first, a page at a time */
+  @list
   @get
   @route("/tokens")
   @requiresScopes(#[ApiTokenScope.tokensRead])
-  op tokensList(): ApiTokenListResponse | Problem;
+  op tokensList(...CursorQuery): RateLimited<ApiTokenList> | Problem;
 
+  /** Read an API token of the Workspace by id: what it is named, may do and when it was last used, never its secret */
+  @get
+  @route("/tokens/{id}")
+  @requiresScopes(#[ApiTokenScope.tokensRead])
+  op tokensGet(
+    /** The id of the API token */
+    @path id: EntityId,
+  ): RateLimited<ApiTokenInfo> | Problem;
+
+  /** Revoke and delete an API token of the Workspace by id */
   @delete
   @route("/tokens/{id}")
   @requiresScopes(#[ApiTokenScope.tokensWrite])
   @effect(Effect.remove)
-  op tokensDelete(@path id: EntityId): NoContentResponse | Problem;
+  op tokensDelete(
+    /** The id of the API token */
+    @path id: EntityId,
+  ): NoContentRateLimited | Problem;
 
+  /** Read the API token the call is made with: its name, scopes and when it was last used */
   @get
   @route("/me")
   @requiresScopes(#[])
-  op meGet(): ApiTokenInfo | Problem;
+  op meGet(): RateLimited<ApiTokenInfo> | Problem;
 
+  // It takes no Idempotency-Key, on purpose: a key is kept per API token and this call has none yet,
+  // since it is the call that makes the Workspace's first one (ADR 0222).
+  /** Create the first API token of a Workspace from its one-time bootstrap token, without any other credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with none */
   @post
   @route("/tokens/bootstrap")
   @useAuth([])
   @requiresScopes(#[])
   @effect(Effect.create)
   op tokensBootstrap(
+    /** The one-time bootstrap token that authorizes creating the first API token */
     @header("X-Bootstrap-Token") bootstrapToken: string,
+
     @body body: CreateApiTokenInput,
-  ):
-    | {
-        @statusCode statusCode: 201;
-        @body body: CreateApiTokenResponse;
-      }
-    | Problem;
+  ): Created<CreateApiTokenResponse> | Problem;
 }

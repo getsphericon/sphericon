@@ -13,6 +13,15 @@ module Sphericon
         # Stores model information.
         attr_accessor :backing_store
 
+        # The Channel of the broadcast: email
+        def channel
+          @backing_store.get("channel")
+        end
+
+        def channel=(value)
+          @backing_store.set("channel", value)
+        end
+
         # Address to send the rendered preview to
         def email
           @backing_store.get("email")
@@ -41,6 +50,7 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
+            "channel" => ->(n) { @backing_store.set("channel", n.get_enum_value(Sphericon::Generated::Models::TestSendEmailBroadcastInputChannel)) },
             "email" => ->(n) { @backing_store.set("email", n.get_string_value) }
           }
         end
@@ -51,6 +61,7 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
+          writer.write_enum_value("channel", @backing_store.get("channel"))
           writer.write_string_value("email", @backing_store.get("email"))
         end
       end

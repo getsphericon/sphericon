@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * Kind of Rule action
+ * Action kind
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum RuleActionType implements ValuedEnum {

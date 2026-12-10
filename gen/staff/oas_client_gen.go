@@ -274,7 +274,7 @@ type Invoker interface {
 	//
 	// Delete the Sign-up item: it leaves the sign-up form, its public page and this list at once, and is
 	// never restored; its published versions and Users' answers stay. Deleting a deleted item changes
-	// nothing. The item that stands for consent to the operator's mailings is refused (422) until it is
+	// nothing. The item that stands for consent to the operator's mailings is refused (400) until it is
 	// unmarked.
 	//
 	// DELETE /signup-items/{id}
@@ -302,14 +302,14 @@ type Invoker interface {
 	//
 	// Publish the draft as a new version under a label: sign-up asks for it at once, Users who signed up
 	// before are asked nothing, and it is never changed or removed afterwards. An item whose draft is
-	// blank is refused (422), a label the item already has (409); a deleted item is not found.
+	// blank is refused (400), a label the item already has (409); a deleted item is not found.
 	//
 	// POST /signup-items/{id}/versions
 	StaffSignupItemsPublish(ctx context.Context, request *StaffLegalDocumentPublishInput, params StaffSignupItemsPublishParams) (*StaffSignupItemResource, error)
 	// StaffSignupItemsReorder invokes StaffSignupItems_reorder operation.
 	//
 	// Put the Sign-up items in a new order, the order the sign-up form asks them in. A list that is not
-	// the id of every item that is not deleted, exactly once, is refused (422).
+	// the id of every item that is not deleted, exactly once, is refused (400).
 	//
 	// PUT /signup-items/order
 	StaffSignupItemsReorder(ctx context.Context, request *StaffSignupItemOrder) (*StaffSignupItemList, error)
@@ -323,7 +323,7 @@ type Invoker interface {
 	// StaffSignupItemsUpdate invokes StaffSignupItems_update operation.
 	//
 	// Change a Sign-up item. A blank title and a mailings consent on an item that is not an optional
-	// consent are refused (422), a second mailings consent (409); a deleted item is not found.
+	// consent are refused (400), a second mailings consent (409); a deleted item is not found.
 	//
 	// PATCH /signup-items/{id}
 	StaffSignupItemsUpdate(ctx context.Context, request *StaffSignupItemUpdate, params StaffSignupItemsUpdateParams) (*StaffSignupItemResource, error)
@@ -5169,7 +5169,7 @@ func (c *Client) sendStaffSignupItemsCreate(ctx context.Context, request *StaffS
 //
 // Delete the Sign-up item: it leaves the sign-up form, its public page and this list at once, and is
 // never restored; its published versions and Users' answers stay. Deleting a deleted item changes
-// nothing. The item that stands for consent to the operator's mailings is refused (422) until it is
+// nothing. The item that stands for consent to the operator's mailings is refused (400) until it is
 // unmarked.
 //
 // DELETE /signup-items/{id}
@@ -5689,7 +5689,7 @@ func (c *Client) sendStaffSignupItemsListVersions(ctx context.Context, params St
 //
 // Publish the draft as a new version under a label: sign-up asks for it at once, Users who signed up
 // before are asked nothing, and it is never changed or removed afterwards. An item whose draft is
-// blank is refused (422), a label the item already has (409); a deleted item is not found.
+// blank is refused (400), a label the item already has (409); a deleted item is not found.
 //
 // POST /signup-items/{id}/versions
 func (c *Client) StaffSignupItemsPublish(ctx context.Context, request *StaffLegalDocumentPublishInput, params StaffSignupItemsPublishParams) (*StaffSignupItemResource, error) {
@@ -5828,7 +5828,7 @@ func (c *Client) sendStaffSignupItemsPublish(ctx context.Context, request *Staff
 // StaffSignupItemsReorder invokes StaffSignupItems_reorder operation.
 //
 // Put the Sign-up items in a new order, the order the sign-up form asks them in. A list that is not
-// the id of every item that is not deleted, exactly once, is refused (422).
+// the id of every item that is not deleted, exactly once, is refused (400).
 //
 // PUT /signup-items/order
 func (c *Client) StaffSignupItemsReorder(ctx context.Context, request *StaffSignupItemOrder) (*StaffSignupItemList, error) {
@@ -6084,7 +6084,7 @@ func (c *Client) sendStaffSignupItemsSaveDraft(ctx context.Context, request *Sta
 // StaffSignupItemsUpdate invokes StaffSignupItems_update operation.
 //
 // Change a Sign-up item. A blank title and a mailings consent on an item that is not an optional
-// consent are refused (422), a second mailings consent (409); a deleted item is not found.
+// consent are refused (400), a second mailings consent (409); a deleted item is not found.
 //
 // PATCH /signup-items/{id}
 func (c *Client) StaffSignupItemsUpdate(ctx context.Context, request *StaffSignupItemUpdate, params StaffSignupItemsUpdateParams) (*StaffSignupItemResource, error) {

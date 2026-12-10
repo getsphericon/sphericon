@@ -93,7 +93,7 @@ func TestAnExportsConsentIsProposedWithoutTheEvidenceItLacks(t *testing.T) {
 	assert.Empty(t, consent.Evidence.Wording, "no wording is made up")
 	assert.Empty(t, consent.Evidence.Brand, "no brand is made up")
 	assert.Equal(t, siteapi.NewNilInt32(narrow.Int32(at)), consent.Evidence.SourceColumn, "the provenance is the source")
-	testhelper.SiteRefusal(t, unsaved, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, unsaved, http.StatusBadRequest)
 }
 
 // globexStates are the Channel states of Globex's Contacts, by the Contact's email, else phone.

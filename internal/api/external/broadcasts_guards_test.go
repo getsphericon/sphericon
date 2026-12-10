@@ -16,7 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// A blank name, empty or whitespace only, is refused with the same 422 on create and update, and
+// A blank name, empty or whitespace only, is refused with the same 400 on create and update, and
 // nothing is stored or changed.
 func TestExternalBroadcastsRefuseABlankName(t *testing.T) {
 	for _, name := range []string{"", "   "} {
@@ -24,8 +24,8 @@ func TestExternalBroadcastsRefuseABlankName(t *testing.T) {
 			env := testhelper.Setup(t)
 			ctx := t.Context()
 			c := env.ExternalScoped(t, authorScopes...)
-			_, err := c.BroadcastsEmailCreate(ctx, &externalapi.CreateEmailBroadcastInput{Name: externalapi.Name(name), Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{}), SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID)})
-			refused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+			_, err := testhelper.CreateEmailBroadcast(ctx, c, &externalapi.CreateEmailBroadcastInput{Name: externalapi.Name(name), Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{}), SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID)})
+			refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 			assert.Equal(t, "name must not be empty", refused.Detail.Value)
 
 			stored, err := env.DB.Broadcast.Query().Where(broadcast.WorkspaceID(fixtures.AcmeID), broadcast.NameIn(name, strings.TrimSpace(name))).IDs(ctx)
@@ -37,9 +37,9 @@ func TestExternalBroadcastsRefuseABlankName(t *testing.T) {
 			ctx := t.Context()
 			c := env.ExternalScoped(t, authorScopes...)
 
-			_, err := c.BroadcastsEmailUpdate(ctx, &externalapi.UpdateEmailBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(draftBroadcast))), Name: externalapi.NewOptName(externalapi.Name(name))},
-				externalapi.BroadcastsEmailUpdateParams{ID: draftBroadcast})
-			refused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+			_, err := testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Name: externalapi.NewOptName(externalapi.Name(name))},
+				externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, int64(draftBroadcast))))), ID: draftBroadcast})
+			refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 			assert.Equal(t, "name must not be empty", refused.Detail.Value)
 			assert.Equal(t, fixtures.BroadcastDraftName, env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).Name)
 		})
@@ -54,8 +54,8 @@ func TestExternalBroadcastTestSendReportsAFailedSend(t *testing.T) {
 	c := env.ExternalScoped(t, authorScopes...)
 	env.CustomerMail.SetErr(errors.New("smtp unavailable"))
 
-	_, err := c.BroadcastsEmailTestSend(ctx, &externalapi.TestSendEmailBroadcastInput{Email: "qa@test.dev"},
-		externalapi.BroadcastsEmailTestSendParams{ID: draftBroadcast})
+	_, err := testhelper.TestSendEmailBroadcast(ctx, c, &externalapi.TestSendEmailBroadcastInput{Email: "qa@test.dev"},
+		externalapi.BroadcastsTestSendParams{ID: draftBroadcast})
 	failed := testhelper.ExternalRefusal(t, err, http.StatusInternalServerError)
 	assert.False(t, failed.Detail.IsSet(), "the 500 names no cause")
 	assert.Empty(t, env.CustomerMail.Messages())
@@ -71,5 +71,5 @@ func TestExternalBroadcastReportCarriesTheHoldReason(t *testing.T) {
 
 	report, err := c.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: draftBroadcast})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.HoldReasonWorkspaceSuspended, report.HoldReason.Value)
+	assert.Equal(t, externalapi.HoldReasonWorkspaceSuspended, report.Response.HoldReason.Value)
 }

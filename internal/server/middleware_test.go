@@ -125,7 +125,7 @@ func TestReadyzIsUnavailableWhenTheDatabaseCannotBePinged(t *testing.T) {
 func TestAnUndecodableBodyIsA400ProblemThatExplainsItself(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	rec := postJSON(t, env, "/api/contacts", `{`, map[string]string{"Authorization": "Bearer " + env.ScopedBearer(t, apitokens.ScopeContactsWrite)})
+	rec := postJSON(t, env, "/api/v1/contacts", `{`, map[string]string{"Authorization": "Bearer " + env.ScopedBearer(t, apitokens.ScopeContactsWrite)})
 
 	assert.Equal(t, http.StatusBadRequest, rec.Code)
 	assert.Equal(t, "application/problem+json", rec.Header().Get("Content-Type"))
@@ -141,7 +141,7 @@ func TestAServerFaultIsA500ThatNeverLeaksTheCause(t *testing.T) {
 	rec := postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey})
 
 	assert.Equal(t, http.StatusInternalServerError, rec.Code)
-	assert.JSONEq(t, `{"status":500,"title":"Internal Server Error"}`, rec.Body.String())
+	assert.JSONEq(t, `{"code":"internal_error","status":500,"title":"Internal Server Error"}`, rec.Body.String())
 }
 
 func TestRequestIDIsEchoedOrGenerated(t *testing.T) {
@@ -177,7 +177,7 @@ func TestCollectAndBearerSurfacesEchoAnyOriginWithoutCredentials(t *testing.T) {
 	for _, origins := range [][]string{nil, {"https://app.example"}} {
 		env := testhelper.Setup(t, withCORSOrigins(origins...))
 
-		for _, path := range []string{"/collect/events", "/api/contacts", "/mcp", "/oauth/token"} {
+		for _, path := range []string{"/collect/events", "/api/v1/contacts", "/mcp", "/oauth/token"} {
 			got := preflight(t, env.Server, path, "https://customer.example")
 
 			assert.Equal(t, "https://customer.example", got.Get("Access-Control-Allow-Origin"), path)
@@ -245,7 +245,7 @@ func TestTheCrossOriginGuardPassesEverythingElse(t *testing.T) {
 		{"non-browser write", http.MethodPost, "/site/workspaces", ""},
 		{"collect", http.MethodPost, "/collect/events", "cross-site"},
 		{"one-click unsubscribe", http.MethodPost, "/e/u/token", "cross-site"},
-		{"external API", http.MethodPost, "/api/contacts", "cross-site"},
+		{"external API", http.MethodPost, "/api/v1/contacts", "cross-site"},
 		{"OAuth token", http.MethodPost, "/oauth/token", "cross-site"},
 	} {
 		rec := serveRequest(t, env.Server, c.method, c.path, map[string]string{"Sec-Fetch-Site": c.site})

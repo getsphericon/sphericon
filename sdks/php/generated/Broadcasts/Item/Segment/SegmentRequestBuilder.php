@@ -32,14 +32,14 @@ class SegmentRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Set the Segment of a draft broadcast, which chooses its audience. Does not send. An archived broadcast is a 409.
-     * @param SetBroadcastSegmentInput $body Request body for setting a broadcast's Segment
-     * @param SegmentRequestBuilderPutRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires `If-Match`. An archived broadcast is a 409.
+     * @param SetBroadcastSegmentInput $body Request body for setting a broadcast's Segment. The broadcast's Revision is the request's `If-Match`.
+     * @param SegmentRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<BroadcastSummary|null>
      * @throws Exception
     */
-    public function put(SetBroadcastSegmentInput $body, ?SegmentRequestBuilderPutRequestConfiguration $requestConfiguration = null): Promise {
-        $requestInfo = $this->toPutRequestInformation($body, $requestConfiguration);
+    public function post(SetBroadcastSegmentInput $body, ?SegmentRequestBuilderPostRequestConfiguration $requestConfiguration = null): Promise {
+        $requestInfo = $this->toPostRequestInformation($body, $requestConfiguration);
         $errorMappings = [
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
@@ -47,16 +47,16 @@ class SegmentRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Set the Segment of a draft broadcast, which chooses its audience. Does not send. An archived broadcast is a 409.
-     * @param SetBroadcastSegmentInput $body Request body for setting a broadcast's Segment
-     * @param SegmentRequestBuilderPutRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires `If-Match`. An archived broadcast is a 409.
+     * @param SetBroadcastSegmentInput $body Request body for setting a broadcast's Segment. The broadcast's Revision is the request's `If-Match`.
+     * @param SegmentRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */
-    public function toPutRequestInformation(SetBroadcastSegmentInput $body, ?SegmentRequestBuilderPutRequestConfiguration $requestConfiguration = null): RequestInformation {
+    public function toPostRequestInformation(SetBroadcastSegmentInput $body, ?SegmentRequestBuilderPostRequestConfiguration $requestConfiguration = null): RequestInformation {
         $requestInfo = new RequestInformation();
         $requestInfo->urlTemplate = $this->urlTemplate;
         $requestInfo->pathParameters = $this->pathParameters;
-        $requestInfo->httpMethod = HttpMethod::PUT;
+        $requestInfo->httpMethod = HttpMethod::POST;
         if ($requestConfiguration !== null) {
             $requestInfo->addHeaders($requestConfiguration->headers);
             $requestInfo->addRequestOptions(...$requestConfiguration->options);

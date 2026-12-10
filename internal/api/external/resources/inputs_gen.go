@@ -96,16 +96,16 @@ func (c *InputsImpl) AutomationPath(source external.AutomationPathInput) (automa
 	automationstepPath.Steps = automationstepStepList
 	return automationstepPath, nil
 }
-func (c *InputsImpl) AutomationReportPeriod(source external.AutomationsReportPeriod) automations.ReportPeriod {
+func (c *InputsImpl) AutomationReportPeriod(source external.AutomationReportPeriod) automations.ReportPeriod {
 	var automationsReportPeriod automations.ReportPeriod
 	switch source {
-	case external.AutomationsReportPeriod14d:
+	case external.AutomationReportPeriod14d:
 		automationsReportPeriod = automations.ReportPeriod14Days
-	case external.AutomationsReportPeriod30d:
+	case external.AutomationReportPeriod30d:
 		automationsReportPeriod = automations.ReportPeriod30Days
-	case external.AutomationsReportPeriod7d:
+	case external.AutomationReportPeriod7d:
 		automationsReportPeriod = automations.ReportPeriod7Days
-	case external.AutomationsReportPeriod90d:
+	case external.AutomationReportPeriod90d:
 		automationsReportPeriod = automations.ReportPeriod90Days
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -115,7 +115,7 @@ func (c *InputsImpl) AutomationReportPeriod(source external.AutomationsReportPer
 func (c *InputsImpl) AutomationUpdate(source *external.UpdateAutomationInput) (automations.UpdateInput, error) {
 	var automationsUpdateInput automations.UpdateInput
 	if source != nil {
-		automationsUpdateInput.Revision = revisionPtrIn((*source).Revision)
+		// automationsUpdateInput.Revision: ignore
 		automationsUpdateInput.Name = namePtrIn((*source).Name)
 		automationsTrigger, err := automationTriggerPtrIn(c, (*source).Trigger)
 		if err != nil {
@@ -158,7 +158,7 @@ func (c *InputsImpl) BroadcastChannel(source external.BroadcastChannel) channels
 func (c *InputsImpl) BroadcastSchedule(source *external.ScheduleBroadcastInput) broadcasts.ScheduleInput {
 	var broadcastsScheduleInput broadcasts.ScheduleInput
 	if source != nil {
-		broadcastsScheduleInput.Revision = revisionIn((*source).Revision)
+		// broadcastsScheduleInput.Revision: ignore
 		broadcastsScheduleInput.ScheduledAt = timeIn((*source).ScheduledAt)
 	}
 	return broadcastsScheduleInput
@@ -166,7 +166,7 @@ func (c *InputsImpl) BroadcastSchedule(source *external.ScheduleBroadcastInput) 
 func (c *InputsImpl) BroadcastSetSegment(source *external.SetBroadcastSegmentInput) broadcasts.SetSegmentInput {
 	var broadcastsSetSegmentInput broadcasts.SetSegmentInput
 	if source != nil {
-		broadcastsSetSegmentInput.Revision = revisionIn((*source).Revision)
+		// broadcastsSetSegmentInput.Revision: ignore
 		broadcastsSetSegmentInput.SegmentID = int64((*source).SegmentId)
 	}
 	return broadcastsSetSegmentInput
@@ -221,7 +221,7 @@ func (c *InputsImpl) ContactAttributes(source external.CreateContactInput) conta
 	contactsAttributes.TimeZone = nilTimeZonePtrIn(source.TimeZone)
 	contactsAttributes.Country = nilCountryPtrIn(source.Country)
 	contactsAttributes.Locale = nilLocalePtrIn(source.Locale)
-	contactsAttributes.City = nilStringPtrIn(source.City)
+	contactsAttributes.City = nilContactCityPtrIn(source.City)
 	contactsAttributes.Avatar = nilImageURLPtrIn(source.Avatar)
 	contactsAttributes.Birthday = nilDatePtrIn(source.Birthday)
 	contactsAttributes.CustomFields = nilObjectIn(source.CustomFields)
@@ -241,10 +241,12 @@ func (c *InputsImpl) ContactEngagementTracking(source external.ContactEngagement
 	engagementtrackingContactObservations.SMS = engagementTrackingObservationIn(c, source.SMS)
 	return engagementtrackingContactObservations
 }
-func (c *InputsImpl) ContactExport(source external.ContactsExportParams) dataexport.OpenInput {
+func (c *InputsImpl) ContactExport(source *external.ContactExportInput) dataexport.OpenInput {
 	var dataexportOpenInput dataexport.OpenInput
-	dataexportOpenInput.ID = entityIDPtrIn(source.ID)
-	dataexportOpenInput.Email = emailPtrIn(source.Email)
+	if source != nil {
+		dataexportOpenInput.ID = entityIDPtrIn((*source).ID)
+		dataexportOpenInput.Email = emailPtrIn((*source).Email)
+	}
 	return dataexportOpenInput
 }
 func (c *InputsImpl) ContactIntake(source external.UpsertContactInput) contacts.IntakeInput {
@@ -275,7 +277,7 @@ func (c *InputsImpl) ContactUpdate(source *external.UpdateContactInput) contacts
 	var contactsUpdateInput contacts.UpdateInput
 	if source != nil {
 		contactsUpdateInput.Core = c.externalapiUpdateContactInputToContactsCore((*source))
-		contactsUpdateInput.Revision = revisionPtrIn((*source).Revision)
+		// contactsUpdateInput.Revision: ignore
 		contactsUpdateInput.SubjectID = nilStringPatch((*source).SubjectId)
 		contactsUpdateInput.Email = nilEmailPatch((*source).Email)
 		contactsUpdateInput.Phone = nilStringPatch((*source).Phone)
@@ -296,10 +298,16 @@ func (c *InputsImpl) ContactUpsert(source external.UpsertContactInput) contacts.
 	// contactsUpsertInput.Claimed: ignore
 	return contactsUpsertInput
 }
+func (c *InputsImpl) ContactsPage(source external.ContactsListParams) contacts.PageInput {
+	var contactsPageInput contacts.PageInput
+	contactsPageInput.Cursor = stringIn(source.Cursor)
+	contactsPageInput.Limit = limitIn(source.Limit)
+	return contactsPageInput
+}
 func (c *InputsImpl) CustomFieldUpdate(source *external.UpdateCustomFieldInput) contacts.CustomFieldUpdateInput {
 	var contactsCustomFieldUpdateInput contacts.CustomFieldUpdateInput
 	if source != nil {
-		contactsCustomFieldUpdateInput.Revision = revisionPtrIn((*source).Revision)
+		// contactsCustomFieldUpdateInput.Revision: ignore
 		contactsCustomFieldUpdateInput.Name = namePatch((*source).Name)
 		contactsCustomFieldUpdateInput.Type = customFieldTypePatch((*source).Type)
 	}
@@ -345,26 +353,22 @@ func (c *InputsImpl) EmailBroadcastContentPatch(source external.EmailBroadcastCo
 	broadcastsEmailContentPatch.Doc = blocksPatch(source.Doc)
 	return broadcastsEmailContentPatch
 }
-func (c *InputsImpl) EmailBroadcastCreate(source *external.CreateEmailBroadcastInput) broadcasts.CreateInput {
+func (c *InputsImpl) EmailBroadcastCreate(source external.CreateEmailBroadcastInput) broadcasts.CreateInput {
 	var broadcastsCreateInput broadcasts.CreateInput
-	if source != nil {
-		pString := nameIn((*source).Name)
-		broadcastsCreateInput.Name = &pString
-		broadcastsCreateInput.Content = emailCreateContent(c, (*source).Content)
-		broadcastsCreateInput.SegmentID = entityIDPtrIn((*source).SegmentId)
-		broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn((*source).IntegrationId)
-	}
+	pString := nameIn(source.Name)
+	broadcastsCreateInput.Name = &pString
+	broadcastsCreateInput.Content = emailCreateContent(c, source.Content)
+	broadcastsCreateInput.SegmentID = entityIDPtrIn(source.SegmentId)
+	broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn(source.IntegrationId)
 	return broadcastsCreateInput
 }
-func (c *InputsImpl) EmailBroadcastUpdate(source *external.UpdateEmailBroadcastInput) broadcasts.UpdateInput {
+func (c *InputsImpl) EmailBroadcastUpdate(source external.UpdateEmailBroadcastInput) broadcasts.UpdateInput {
 	var broadcastsUpdateInput broadcasts.UpdateInput
-	if source != nil {
-		broadcastsUpdateInput.Revision = revisionPtrIn((*source).Revision)
-		broadcastsUpdateInput.Name = namePatch((*source).Name)
-		broadcastsUpdateInput.Content = emailContentPatch(c, (*source).Content)
-		broadcastsUpdateInput.SegmentID = entityIDPatch((*source).SegmentId)
-		broadcastsUpdateInput.IntegrationID = nilEntityIDPatch((*source).IntegrationId)
-	}
+	// broadcastsUpdateInput.Revision: ignore
+	broadcastsUpdateInput.Name = namePatch(source.Name)
+	broadcastsUpdateInput.Content = emailContentPatch(c, source.Content)
+	broadcastsUpdateInput.SegmentID = entityIDPatch(source.SegmentId)
+	broadcastsUpdateInput.IntegrationID = nilEntityIDPatch(source.IntegrationId)
 	return broadcastsUpdateInput
 }
 func (c *InputsImpl) EmailLint(source *external.LintEmailInput) emailtemplates.LintInput {
@@ -447,12 +451,12 @@ func (c *InputsImpl) EnrollmentsFilter(source external.EnrollmentsListParams) au
 	// automationsEnrollmentsFilter.Search: ignore
 	return automationsEnrollmentsFilter
 }
-func (c *InputsImpl) EntryPolicy(source external.EventTriggerInputEntryPolicy) automationversion.EntryPolicy {
+func (c *InputsImpl) EntryPolicy(source external.EntryPolicy) automationversion.EntryPolicy {
 	var automationversionEntryPolicy automationversion.EntryPolicy
 	switch source {
-	case external.EventTriggerInputEntryPolicyAgain:
+	case external.EntryPolicyAgain:
 		automationversionEntryPolicy = automationversion.EntryPolicyAgain
-	case external.EventTriggerInputEntryPolicyOnce:
+	case external.EntryPolicyOnce:
 		automationversionEntryPolicy = automationversion.EntryPolicyOnce
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -467,7 +471,7 @@ func (c *InputsImpl) Event(source external.EventInput, context bool) (eventrecor
 	eventrecordingInput.Action = source.Action
 	eventrecordingInput.OccurredAt = timestampIn(source.OccurredAt)
 	eventrecordingInput.Properties = eventPropertiesIn(source.Properties)
-	eventrecordingInput.ClientEventID = nilStringIn(source.ClientEventId)
+	eventrecordingInput.ClientEventID = nilClientEventIDIn(source.ClientEventId)
 	eventrecordingInput.Backfill = backfillIn(context)
 	return eventrecordingInput, nil
 }
@@ -519,7 +523,7 @@ func (c *InputsImpl) IntegrationCreate(source *external.CreateIntegrationInput) 
 func (c *InputsImpl) IntegrationUpdate(source *external.UpdateIntegrationInput) (integrations.UpdateInput, error) {
 	var integrationsUpdateInput integrations.UpdateInput
 	if source != nil {
-		integrationsUpdateInput.Revision = revisionPtrIn((*source).Revision)
+		// integrationsUpdateInput.Revision: ignore
 		integrationsUpdateInput.Name = namePatch((*source).Name)
 		integrationsUpdateInput.Enabled = boolPatch((*source).Enabled)
 		integrationsUpdateInput.IsDefault = boolPatch((*source).IsDefault)
@@ -683,7 +687,7 @@ func (c *InputsImpl) RuleCreate(source *external.CreateRuleInput) (rules.CreateI
 func (c *InputsImpl) RuleUpdate(source *external.UpdateRuleInput) (rules.UpdateInput, error) {
 	var rulesUpdateInput rules.UpdateInput
 	if source != nil {
-		rulesUpdateInput.Revision = revisionPtrIn((*source).Revision)
+		// rulesUpdateInput.Revision: ignore
 		rulesUpdateInput.Name = namePtrIn((*source).Name)
 		rulesUpdateInput.TriggerEvents = listPtrIn((*source).TriggerEvents)
 		pConditiontreeRule, err := ruleConditionIn((*source).Condition)
@@ -731,7 +735,7 @@ func (c *InputsImpl) SegmentPreview(source *external.PreviewSegmentInput) (segme
 func (c *InputsImpl) SegmentUpdate(source *external.UpdateSegmentInput) (segments.UpdateInput, error) {
 	var segmentsUpdateInput segments.UpdateInput
 	if source != nil {
-		segmentsUpdateInput.Revision = revisionPtrIn((*source).Revision)
+		// segmentsUpdateInput.Revision: ignore
 		segmentsUpdateInput.Name = namePatch((*source).Name)
 		patchField, err := segmentConditionPatch((*source).Condition)
 		if err != nil {
@@ -788,26 +792,22 @@ func (c *InputsImpl) SmsBroadcastContentPatch(source external.SmsBroadcastConten
 	broadcastsSMSContentPatch.LinkTracking = boolPatch(source.LinkTracking)
 	return broadcastsSMSContentPatch
 }
-func (c *InputsImpl) SmsBroadcastCreate(source *external.CreateSmsBroadcastInput) broadcasts.CreateInput {
+func (c *InputsImpl) SmsBroadcastCreate(source external.CreateSmsBroadcastInput) broadcasts.CreateInput {
 	var broadcastsCreateInput broadcasts.CreateInput
-	if source != nil {
-		pString := nameIn((*source).Name)
-		broadcastsCreateInput.Name = &pString
-		broadcastsCreateInput.Content = smsCreateContent(c, (*source).Content)
-		broadcastsCreateInput.SegmentID = entityIDPtrIn((*source).SegmentId)
-		broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn((*source).IntegrationId)
-	}
+	pString := nameIn(source.Name)
+	broadcastsCreateInput.Name = &pString
+	broadcastsCreateInput.Content = smsCreateContent(c, source.Content)
+	broadcastsCreateInput.SegmentID = entityIDPtrIn(source.SegmentId)
+	broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn(source.IntegrationId)
 	return broadcastsCreateInput
 }
-func (c *InputsImpl) SmsBroadcastUpdate(source *external.UpdateSmsBroadcastInput) broadcasts.UpdateInput {
+func (c *InputsImpl) SmsBroadcastUpdate(source external.UpdateSmsBroadcastInput) broadcasts.UpdateInput {
 	var broadcastsUpdateInput broadcasts.UpdateInput
-	if source != nil {
-		broadcastsUpdateInput.Revision = revisionPtrIn((*source).Revision)
-		broadcastsUpdateInput.Name = namePatch((*source).Name)
-		broadcastsUpdateInput.Content = smsContentPatch(c, (*source).Content)
-		broadcastsUpdateInput.SegmentID = entityIDPatch((*source).SegmentId)
-		broadcastsUpdateInput.IntegrationID = nilEntityIDPatch((*source).IntegrationId)
-	}
+	// broadcastsUpdateInput.Revision: ignore
+	broadcastsUpdateInput.Name = namePatch(source.Name)
+	broadcastsUpdateInput.Content = smsContentPatch(c, source.Content)
+	broadcastsUpdateInput.SegmentID = entityIDPatch(source.SegmentId)
+	broadcastsUpdateInput.IntegrationID = nilEntityIDPatch(source.IntegrationId)
 	return broadcastsUpdateInput
 }
 func (c *InputsImpl) SmsStepIn(source external.SmsStepInput) automationstep.SMS {
@@ -898,26 +898,22 @@ func (c *InputsImpl) TelegramBroadcastContentPatch(source external.TelegramBroad
 	broadcastsTelegramContentPatch.UnsubscribeButton = stringPatch(source.UnsubscribeButton)
 	return broadcastsTelegramContentPatch
 }
-func (c *InputsImpl) TelegramBroadcastCreate(source *external.CreateTelegramBroadcastInput) broadcasts.CreateInput {
+func (c *InputsImpl) TelegramBroadcastCreate(source external.CreateTelegramBroadcastInput) broadcasts.CreateInput {
 	var broadcastsCreateInput broadcasts.CreateInput
-	if source != nil {
-		pString := nameIn((*source).Name)
-		broadcastsCreateInput.Name = &pString
-		broadcastsCreateInput.Content = telegramCreateContent(c, (*source).Content)
-		broadcastsCreateInput.SegmentID = entityIDPtrIn((*source).SegmentId)
-		broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn((*source).IntegrationId)
-	}
+	pString := nameIn(source.Name)
+	broadcastsCreateInput.Name = &pString
+	broadcastsCreateInput.Content = telegramCreateContent(c, source.Content)
+	broadcastsCreateInput.SegmentID = entityIDPtrIn(source.SegmentId)
+	broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn(source.IntegrationId)
 	return broadcastsCreateInput
 }
-func (c *InputsImpl) TelegramBroadcastUpdate(source *external.UpdateTelegramBroadcastInput) broadcasts.UpdateInput {
+func (c *InputsImpl) TelegramBroadcastUpdate(source external.UpdateTelegramBroadcastInput) broadcasts.UpdateInput {
 	var broadcastsUpdateInput broadcasts.UpdateInput
-	if source != nil {
-		broadcastsUpdateInput.Revision = revisionPtrIn((*source).Revision)
-		broadcastsUpdateInput.Name = namePatch((*source).Name)
-		broadcastsUpdateInput.Content = telegramContentPatch(c, (*source).Content)
-		broadcastsUpdateInput.SegmentID = entityIDPatch((*source).SegmentId)
-		broadcastsUpdateInput.IntegrationID = nilEntityIDPatch((*source).IntegrationId)
-	}
+	// broadcastsUpdateInput.Revision: ignore
+	broadcastsUpdateInput.Name = namePatch(source.Name)
+	broadcastsUpdateInput.Content = telegramContentPatch(c, source.Content)
+	broadcastsUpdateInput.SegmentID = entityIDPatch(source.SegmentId)
+	broadcastsUpdateInput.IntegrationID = nilEntityIDPatch(source.IntegrationId)
 	return broadcastsUpdateInput
 }
 func (c *InputsImpl) TelegramButton(source external.TelegramButtonInput) telegramrender.Button {
@@ -955,7 +951,7 @@ func (c *InputsImpl) TemplateCreate(source *external.CreateTemplateInput) emailt
 func (c *InputsImpl) TemplateUpdate(source *external.UpdateTemplateInput) emailtemplates.UpdateInput {
 	var emailtemplatesUpdateInput emailtemplates.UpdateInput
 	if source != nil {
-		emailtemplatesUpdateInput.Revision = revisionPtrIn((*source).Revision)
+		// emailtemplatesUpdateInput.Revision: ignore
 		emailtemplatesUpdateInput.Name = namePatch((*source).Name)
 		emailtemplatesUpdateInput.Subject = stringPatch((*source).Subject)
 		emailtemplatesUpdateInput.PreviewText = previewTextPatch((*source).PreviewText)
@@ -1014,7 +1010,7 @@ func (c *InputsImpl) WebhookCreate(source *external.CreateWebhookInput) webhooke
 func (c *InputsImpl) WebhookUpdate(source *external.UpdateWebhookInput) webhookendpoints.UpdateInput {
 	var webhookendpointsUpdateInput webhookendpoints.UpdateInput
 	if source != nil {
-		webhookendpointsUpdateInput.Revision = revisionPtrIn((*source).Revision)
+		// webhookendpointsUpdateInput.Revision: ignore
 		webhookendpointsUpdateInput.URL = stringPatch((*source).URL)
 		webhookendpointsUpdateInput.EventTypes = listPatch((*source).EventTypes)
 		webhookendpointsUpdateInput.Enabled = boolPatch((*source).Enabled)
@@ -1098,7 +1094,7 @@ func (c *InputsImpl) externalapiUpdateContactInputToContactsCore(source external
 	contactsCore.TimeZone = nilTimeZonePatch(source.TimeZone)
 	contactsCore.Country = nilCountryPatch(source.Country)
 	contactsCore.Locale = nilLocalePatch(source.Locale)
-	contactsCore.City = nilStringPatch(source.City)
+	contactsCore.City = nilContactCityPatch(source.City)
 	contactsCore.Avatar = nilImageURLPatch(source.Avatar)
 	contactsCore.Birthday = nilDatePatch(source.Birthday)
 	return contactsCore
@@ -1110,7 +1106,7 @@ func (c *InputsImpl) externalapiUpsertContactInputToContactsCore(source external
 	contactsCore.TimeZone = nilTimeZonePatch(source.TimeZone)
 	contactsCore.Country = nilCountryPatch(source.Country)
 	contactsCore.Locale = nilLocalePatch(source.Locale)
-	contactsCore.City = nilStringPatch(source.City)
+	contactsCore.City = nilContactCityPatch(source.City)
 	contactsCore.Avatar = nilImageURLPatch(source.Avatar)
 	contactsCore.Birthday = nilDatePatch(source.Birthday)
 	return contactsCore

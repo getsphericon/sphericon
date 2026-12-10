@@ -57,11 +57,11 @@ class SesConfigInput implements BackedModel, Parsable
 
     /**
      * Gets the configurationSet property value. The SES configuration set every send through the Integration names, to route it to a dedicated IP pool. Omit or null to send through the account's default pool; an update that omits it clears it. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused
-     * @return string|null
+     * @return SesConfigurationSetName|null
     */
-    public function getConfigurationSet(): ?string {
+    public function getConfigurationSet(): ?SesConfigurationSetName {
         $val = $this->getBackingStore()->get('configurationSet');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof SesConfigurationSetName) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'configurationSet'");
@@ -69,11 +69,11 @@ class SesConfigInput implements BackedModel, Parsable
 
     /**
      * Gets the endpoint property value. Custom SES-compatible API endpoint (e.g. Yandex Cloud Postbox); empty for AWS
-     * @return string|null
+     * @return SesConfigInput_endpoint|null
     */
-    public function getEndpoint(): ?string {
+    public function getEndpoint(): ?SesConfigInput_endpoint {
         $val = $this->getBackingStore()->get('endpoint');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof SesConfigInput_endpoint) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'endpoint'");
@@ -87,10 +87,10 @@ class SesConfigInput implements BackedModel, Parsable
         $o = $this;
         return  [
             'accessKeyId' => fn(ParseNode $n) => $o->setAccessKeyId($n->getStringValue()),
-            'configurationSet' => fn(ParseNode $n) => $o->setConfigurationSet($n->getStringValue()),
-            'endpoint' => fn(ParseNode $n) => $o->setEndpoint($n->getStringValue()),
+            'configurationSet' => fn(ParseNode $n) => $o->setConfigurationSet($n->getObjectValue([SesConfigurationSetName::class, 'createFromDiscriminatorValue'])),
+            'endpoint' => fn(ParseNode $n) => $o->setEndpoint($n->getObjectValue([SesConfigInput_endpoint::class, 'createFromDiscriminatorValue'])),
             'from' => fn(ParseNode $n) => $o->setFrom($n->getStringValue()),
-            'fromName' => fn(ParseNode $n) => $o->setFromName($n->getStringValue()),
+            'fromName' => fn(ParseNode $n) => $o->setFromName($n->getObjectValue([SesConfigInput_fromName::class, 'createFromDiscriminatorValue'])),
             'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(SesConfigInput_kind::class)),
             'region' => fn(ParseNode $n) => $o->setRegion($n->getStringValue()),
             'secretAccessKey' => fn(ParseNode $n) => $o->setSecretAccessKey($n->getStringValue()),
@@ -111,11 +111,11 @@ class SesConfigInput implements BackedModel, Parsable
 
     /**
      * Gets the fromName property value. The fromName property
-     * @return string|null
+     * @return SesConfigInput_fromName|null
     */
-    public function getFromName(): ?string {
+    public function getFromName(): ?SesConfigInput_fromName {
         $val = $this->getBackingStore()->get('fromName');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof SesConfigInput_fromName) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'fromName'");
@@ -163,10 +163,10 @@ class SesConfigInput implements BackedModel, Parsable
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeStringValue('accessKeyId', $this->getAccessKeyId());
-        $writer->writeStringValue('configurationSet', $this->getConfigurationSet());
-        $writer->writeStringValue('endpoint', $this->getEndpoint());
+        $writer->writeObjectValue('configurationSet', $this->getConfigurationSet());
+        $writer->writeObjectValue('endpoint', $this->getEndpoint());
         $writer->writeStringValue('from', $this->getFrom());
-        $writer->writeStringValue('fromName', $this->getFromName());
+        $writer->writeObjectValue('fromName', $this->getFromName());
         $writer->writeEnumValue('kind', $this->getKind());
         $writer->writeStringValue('region', $this->getRegion());
         $writer->writeStringValue('secretAccessKey', $this->getSecretAccessKey());
@@ -190,17 +190,17 @@ class SesConfigInput implements BackedModel, Parsable
 
     /**
      * Sets the configurationSet property value. The SES configuration set every send through the Integration names, to route it to a dedicated IP pool. Omit or null to send through the account's default pool; an update that omits it clears it. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused
-     * @param string|null $value Value to set for the configurationSet property.
+     * @param SesConfigurationSetName|null $value Value to set for the configurationSet property.
     */
-    public function setConfigurationSet(?string $value): void {
+    public function setConfigurationSet(?SesConfigurationSetName $value): void {
         $this->getBackingStore()->set('configurationSet', $value);
     }
 
     /**
      * Sets the endpoint property value. Custom SES-compatible API endpoint (e.g. Yandex Cloud Postbox); empty for AWS
-     * @param string|null $value Value to set for the endpoint property.
+     * @param SesConfigInput_endpoint|null $value Value to set for the endpoint property.
     */
-    public function setEndpoint(?string $value): void {
+    public function setEndpoint(?SesConfigInput_endpoint $value): void {
         $this->getBackingStore()->set('endpoint', $value);
     }
 
@@ -214,9 +214,9 @@ class SesConfigInput implements BackedModel, Parsable
 
     /**
      * Sets the fromName property value. The fromName property
-     * @param string|null $value Value to set for the fromName property.
+     * @param SesConfigInput_fromName|null $value Value to set for the fromName property.
     */
-    public function setFromName(?string $value): void {
+    public function setFromName(?SesConfigInput_fromName $value): void {
         $this->getBackingStore()->set('fromName', $value);
     }
 

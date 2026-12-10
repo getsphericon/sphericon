@@ -151,7 +151,7 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "averageDurationSeconds" => ->(n) { @backing_store.set("averageDurationSeconds", n.get_number_value) },
+            "averageDurationSeconds" => ->(n) { @backing_store.set("averageDurationSeconds", n.get_object_value(->(pn) { Sphericon::Generated::Models::AutomationPeriodResultsAverageDurationSeconds.create_from_discriminator_value(pn) })) },
             "completed" => ->(n) { @backing_store.set("completed", n.get_number_value) },
             "contacts" => ->(n) { @backing_store.set("contacts", n.get_number_value) },
             "entered" => ->(n) { @backing_store.set("entered", n.get_number_value) },
@@ -172,7 +172,7 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          writer.write_number_value("averageDurationSeconds", @backing_store.get("averageDurationSeconds"))
+          writer.write_object_value("averageDurationSeconds", @backing_store.get("averageDurationSeconds"))
           writer.write_number_value("completed", @backing_store.get("completed"))
           writer.write_number_value("contacts", @backing_store.get("contacts"))
           writer.write_number_value("entered", @backing_store.get("entered"))

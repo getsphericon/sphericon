@@ -28,12 +28,12 @@ func TestExternalAutomationExitAndGoalEvents(t *testing.T) {
 		Name: "Upsell", Trigger: testhelper.ExternalTrigger(systemevent.ContactTagged),
 		ExitEvents: []externalapi.EventMatcherInput{testhelper.ExternalMatcher("account_closed")},
 		GoalEvent:  externalapi.NewOptNilEventMatcherInput(testhelper.ExternalMatcher(systemevent.ContactTagged, vip)),
-	})
+	}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
 
-	exits := testhelper.JSONOfEach(t, created.Draft.Value.ExitEvents)
+	exits := testhelper.JSONOfEach(t, created.Response.Draft.Value.ExitEvents)
 	assert.JSONEq(t, `[{"action":"account_closed"}]`, exits)
-	goal := testhelper.JSONOf(t, &created.Draft.Value.GoalEvent)
+	goal := testhelper.JSONOf(t, &created.Response.Draft.Value.GoalEvent)
 	assert.JSONEq(t, `{"action":"`+systemevent.ContactTagged+`","filter":`+tagIsVip+`}`, goal)
 }
 
@@ -44,13 +44,12 @@ func TestExternalAutomationEndingsEditOfAPublishedAutomationWritesTheDraft(t *te
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
 	ctx := t.Context()
 
-	res, err := c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Revision: externalapi.Revision(env.AutomationRevision(ctx, t, int64(entityIDString(fixtures.AutomationPaymentRecoveryID)))),
-		ExitEvents: []externalapi.EventMatcherInput{testhelper.ExternalMatcher("card_removed")},
-		GoalEvent:  externalapi.NewOptNilEventMatcherInput(testhelper.ExternalMatcher("invoice_paid")),
-	}, externalapi.AutomationsUpdateParams{ID: entityIDString(fixtures.AutomationPaymentRecoveryID)})
+	res, err := c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{ExitEvents: []externalapi.EventMatcherInput{testhelper.ExternalMatcher("card_removed")},
+		GoalEvent: externalapi.NewOptNilEventMatcherInput(testhelper.ExternalMatcher("invoice_paid")),
+	}, externalapi.AutomationsUpdateParams{ID: entityIDString(fixtures.AutomationPaymentRecoveryID), IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, int64(entityIDString(fixtures.AutomationPaymentRecoveryID))))})
 	require.NoError(t, err)
 
-	live, draft := res.Live.Value, res.Draft.Value
+	live, draft := res.Response.Live.Value, res.Response.Draft.Value
 	liveExits := testhelper.JSONOfEach(t, live.ExitEvents)
 	assert.JSONEq(t, `[{"action":"account_closed"},{"action":"plan_downgraded"},{"action":"`+systemevent.EmailClicked+`"}]`, liveExits)
 	liveGoal := testhelper.JSONOf(t, &live.GoalEvent)

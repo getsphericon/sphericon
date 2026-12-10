@@ -33,8 +33,8 @@ func TestIdentifyWritesCoreAttributesFromTraitsAndFillsFromTheBrowser(t *testing
 			fieldname.TimeZone:  jx.Raw(`"Mars/Olympus"`),
 		}),
 		Context: collectapi.NewOptNilCollectIdentifyContext(collectapi.CollectIdentifyContext{
-			TimeZone: collectapi.NewOptNilString("Europe/London"),
-			Locale:   collectapi.NewOptNilString("en-GB"),
+			TimeZone: collectapi.NewOptNilBrowserTimeZone(collectapi.BrowserTimeZone("Europe/London")),
+			Locale:   collectapi.NewOptNilBrowserLocale(collectapi.BrowserLocale("en-GB")),
 		}),
 	})
 	require.NoError(t, err)
@@ -57,7 +57,7 @@ func TestIdentifyWritesCoreAttributesFromTraitsAndFillsFromTheBrowser(t *testing
 		Email:     collectapi.NewOptNilEmailAddress("core.traits@example.com"),
 		Traits:    collectapi.NewOptNilJsonObject(collectapi.JsonObject{"firstName": jx.Raw(`"Augusta"`), "country": jx.Raw(`null`)}),
 		Context: collectapi.NewOptNilCollectIdentifyContext(collectapi.CollectIdentifyContext{
-			TimeZone: collectapi.NewOptNilString("Asia/Tokyo"),
+			TimeZone: collectapi.NewOptNilBrowserTimeZone(collectapi.BrowserTimeZone("Asia/Tokyo")),
 		}),
 	})
 	require.NoError(t, err)

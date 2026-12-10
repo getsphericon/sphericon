@@ -58,9 +58,11 @@ func TestHumanEndpointsAnswer429OverTheLimit(t *testing.T) {
 			assert.Equal(t, "application/problem+json", rec.Header().Get("Content-Type"))
 			assert.Contains(t, rec.Body.String(), `"status":429`)
 			assert.Equal(t, "60", rec.Header().Get("Retry-After"))
-			assert.Equal(t, strconv.Itoa(humanLimit), rec.Header().Get("X-Ratelimit-Limit"))
-			assert.Equal(t, "0", rec.Header().Get("X-Ratelimit-Remaining"))
-			assert.NotEmpty(t, rec.Header().Get("X-Ratelimit-Reset"))
+			policies := testhelper.RateLimitItems(t, rec.Header(), "RateLimit-Policy")
+			assert.Equal(t, map[string]map[string]int{"human": {"q": humanLimit, "w": 60}}, policies)
+			limits := testhelper.RateLimitItems(t, rec.Header(), "RateLimit")
+			assert.Equal(t, 0, limits["human"]["a"])
+			testhelper.AssertNoLegacyRateLimitHeaders(t, rec.Header())
 		})
 	}
 }

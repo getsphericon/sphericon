@@ -292,7 +292,7 @@ test('a refused save shows the reason the server gave', async () => {
     workspaces,
     handleSiteEmailBroadcastsGet(() => HttpResponse.json(broadcast('draft', { doc: DOC }))),
     handleSiteEmailBroadcastsUpdate(() =>
-      problem(422, { detail: 'heading level 9 is not allowed' }),
+      problem(400, { detail: 'heading level 9 is not allowed' }),
     ),
   )
 
@@ -683,7 +683,7 @@ test('a rejected test send shows the error toast', async () => {
   serveDraft()
   worker.use(
     handleSiteEmailBroadcastsTestSend(() =>
-      problem(422, { title: 'Bad', detail: 'No integration' }),
+      problem(400, { title: 'Bad', detail: 'No integration' }),
     ),
   )
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
@@ -935,7 +935,7 @@ test("a draft with no audience is refused at Send now, in the closed To row's pl
   serveDraft()
   worker.use(
     handleSiteBroadcastsReview(() =>
-      problem(422, { errors: { segmentId: ['Choose who it goes to'] } }),
+      problem(400, { errors: { segmentId: ['Choose who it goes to'] } }),
     ),
   )
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)

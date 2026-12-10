@@ -31,7 +31,7 @@ func TestSiteAutomationsErrorBranches(t *testing.T) {
 
 		bad := &siteapi.CreateAutomationInput{Name: "x", Trigger: testhelper.SiteTrigger(systemevent.ContactCreated), Steps: testhelper.SitePathEdit(siteapi.ApplyTagStepInput{Tag: "  "})}
 		_, err = c.SiteAutomationsCreate(ctx, bad, siteapi.SiteAutomationsCreateParams{WorkspaceId: acme})
-		testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity, "a tag step without a tag is invalid")
+		testhelper.SiteRefusal(t, err, http.StatusBadRequest, "a tag step without a tag is invalid")
 		stored, err := env.DB.Automation.Query().Where(automation.WorkspaceID(fixtures.AcmeID), automation.Name("x")).IDs(ctx)
 		require.NoError(t, err)
 		assert.Empty(t, stored, "a refused create stores nothing")
@@ -59,7 +59,7 @@ func TestSiteAutomationsErrorBranches(t *testing.T) {
 		_, err = c.SiteAutomationsUpdate(ctx, rename, siteapi.SiteAutomationsUpdateParams{WorkspaceId: acme, ID: missing})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
 		_, err = c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{Steps: testhelper.SitePathEdit(siteapi.RemoveTagStepInput{Tag: "  "})}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: acme, ID: known})
-		testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+		testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
 		// Valid step edit round-trips.
 		r5, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
@@ -107,7 +107,7 @@ func TestSiteSegmentsErrorBranches(t *testing.T) {
 	_, err := c.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{Name: "x", Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`)}, siteapi.SiteSegmentsCreateParams{WorkspaceId: foreign})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	_, err = c.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{Name: "x", Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"nope","test":{"kind":"text","operator":"eq","value":"x"}}]}`)}, siteapi.SiteSegmentsCreateParams{WorkspaceId: acme})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
 	_, err = c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: foreign, ID: known})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
@@ -124,7 +124,7 @@ func TestSiteSegmentsErrorBranches(t *testing.T) {
 	_, err = c.SiteSegmentsUpdate(ctx, rename, siteapi.SiteSegmentsUpdateParams{WorkspaceId: acme, ID: missing})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	_, err = c.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"nope","test":{"kind":"text","operator":"eq","value":"x"}}]}`))}, siteapi.SiteSegmentsUpdateParams{WorkspaceId: acme, ID: known})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	_, err = c.SiteSegmentsUpdate(ctx, rename, siteapi.SiteSegmentsUpdateParams{WorkspaceId: acme, ID: known})
 	require.NoError(t, err)
 
@@ -212,7 +212,7 @@ func TestSiteWebhooksErrorBranches(t *testing.T) {
 	_, err := c.SiteWebhooksCreate(ctx, &siteapi.CreateWebhookInput{URL: "https://x.test/h", EventTypes: events}, siteapi.SiteWebhooksCreateParams{WorkspaceId: foreign})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	_, err = c.SiteWebhooksCreate(ctx, &siteapi.CreateWebhookInput{URL: "not a url", EventTypes: events}, siteapi.SiteWebhooksCreateParams{WorkspaceId: acme})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	r3, err := c.SiteWebhooksCreate(ctx, &siteapi.CreateWebhookInput{URL: "https://x.test/h", EventTypes: events, Enabled: siteapi.NewOptBool(false)}, siteapi.SiteWebhooksCreateParams{WorkspaceId: acme})
 	require.NoError(t, err)
 	created := r3
@@ -236,7 +236,7 @@ func TestSiteWebhooksErrorBranches(t *testing.T) {
 	_, err = c.SiteWebhooksUpdate(ctx, off, siteapi.SiteWebhooksUpdateParams{WorkspaceId: acme, ID: missing})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	_, err = c.SiteWebhooksUpdate(ctx, &siteapi.SiteUpdateWebhookInput{URL: siteapi.NewOptString("nope")}, siteapi.SiteWebhooksUpdateParams{WorkspaceId: acme, ID: known})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	_, err = c.SiteWebhooksUpdate(ctx, &siteapi.SiteUpdateWebhookInput{
 		URL: siteapi.NewOptString("https://new.test/h"), Enabled: siteapi.NewOptBool(false), EventTypes: events,
 	}, siteapi.SiteWebhooksUpdateParams{WorkspaceId: acme, ID: known})

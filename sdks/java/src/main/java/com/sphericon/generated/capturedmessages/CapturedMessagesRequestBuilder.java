@@ -9,8 +9,8 @@ import com.microsoft.kiota.RequestInformation;
 import com.microsoft.kiota.RequestOption;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
-import com.sphericon.generated.capturedmessages.all.AllRequestBuilder;
 import com.sphericon.generated.capturedmessages.item.CapturedMessagesItemRequestBuilder;
+import com.sphericon.generated.models.CapturedMessageList;
 import com.sphericon.generated.models.ProblemDetails;
 import java.util.Collection;
 import java.util.HashMap;
@@ -21,14 +21,6 @@ import java.util.Objects;
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class CapturedMessagesRequestBuilder extends BaseRequestBuilder {
-    /**
-     * The all property
-     * @return a {@link AllRequestBuilder}
-     */
-    @jakarta.annotation.Nonnull
-    public AllRequestBuilder all() {
-        return new AllRequestBuilder(pathParameters, requestAdapter);
-    }
     /**
      * Gets an item from the com.sphericon.generated.capturedMessages.item collection
      * @param id Unique identifier
@@ -47,7 +39,7 @@ public class CapturedMessagesRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public CapturedMessagesRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/captured-messages{?page,pageSize}", pathParameters);
+        super(requestAdapter, "{+baseurl}/captured-messages{?cursor,limit}", pathParameters);
     }
     /**
      * Instantiates a new {@link CapturedMessagesRequestBuilder} and sets the default values.
@@ -55,29 +47,67 @@ public class CapturedMessagesRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public CapturedMessagesRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/captured-messages{?page,pageSize}", rawUrl);
+        super(requestAdapter, "{+baseurl}/captured-messages{?cursor,limit}", rawUrl);
+    }
+    /**
+     * Delete every Captured message of the Workspace. Needs a person: hidden from MCP.
+     * @throws ProblemDetails When receiving a 4XX or 5XX status code
+     */
+    public void delete() {
+        delete(null);
+    }
+    /**
+     * Delete every Captured message of the Workspace. Needs a person: hidden from MCP.
+     * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @throws ProblemDetails When receiving a 4XX or 5XX status code
+     */
+    public void delete(@jakarta.annotation.Nullable final java.util.function.Consumer<DeleteRequestConfiguration> requestConfiguration) {
+        final RequestInformation requestInfo = toDeleteRequestInformation(requestConfiguration);
+        final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
+        this.requestAdapter.sendPrimitive(requestInfo, errorMapping, Void.class);
     }
     /**
      * List the Captured messages, newest first, without their content (read one for it)
-     * @return a {@link CapturedMessagesGetResponse}
+     * @return a {@link CapturedMessageList}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public CapturedMessagesGetResponse get() {
+    public CapturedMessageList get() {
         return get(null);
     }
     /**
      * List the Captured messages, newest first, without their content (read one for it)
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return a {@link CapturedMessagesGetResponse}
+     * @return a {@link CapturedMessageList}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public CapturedMessagesGetResponse get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
+    public CapturedMessageList get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toGetRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
-        return this.requestAdapter.send(requestInfo, errorMapping, CapturedMessagesGetResponse::createFromDiscriminatorValue);
+        return this.requestAdapter.send(requestInfo, errorMapping, CapturedMessageList::createFromDiscriminatorValue);
+    }
+    /**
+     * Delete every Captured message of the Workspace. Needs a person: hidden from MCP.
+     * @return a {@link RequestInformation}
+     */
+    @jakarta.annotation.Nonnull
+    public RequestInformation toDeleteRequestInformation() {
+        return toDeleteRequestInformation(null);
+    }
+    /**
+     * Delete every Captured message of the Workspace. Needs a person: hidden from MCP.
+     * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @return a {@link RequestInformation}
+     */
+    @jakarta.annotation.Nonnull
+    public RequestInformation toDeleteRequestInformation(@jakarta.annotation.Nullable final java.util.function.Consumer<DeleteRequestConfiguration> requestConfiguration) {
+        final RequestInformation requestInfo = new RequestInformation(HttpMethod.DELETE, urlTemplate, pathParameters);
+        requestInfo.configure(requestConfiguration, DeleteRequestConfiguration::new);
+        requestInfo.headers.tryAdd("Accept", "application/problem+json");
+        return requestInfo;
     }
     /**
      * List the Captured messages, newest first, without their content (read one for it)
@@ -110,20 +140,26 @@ public class CapturedMessagesRequestBuilder extends BaseRequestBuilder {
         return new CapturedMessagesRequestBuilder(rawUrl, requestAdapter);
     }
     /**
+     * Configuration for the request such as headers, query parameters, and middleware options.
+     */
+    @jakarta.annotation.Generated("com.microsoft.kiota")
+    public class DeleteRequestConfiguration extends BaseRequestConfiguration {
+    }
+    /**
      * List the Captured messages, newest first, without their content (read one for it)
      */
     @jakarta.annotation.Generated("com.microsoft.kiota")
     public class GetQueryParameters implements QueryParameters {
         /**
-         * Page number (1-based)
+         * The `nextCursor` of the page before, opaque; absent for the first page
          */
         @jakarta.annotation.Nullable
-        public Integer page;
+        public String cursor;
         /**
-         * Page size
+         * Most items on the page: 25 when absent, at most 100; a larger limit is refused
          */
         @jakarta.annotation.Nullable
-        public Integer pageSize;
+        public Integer limit;
         /**
          * Extracts the query parameters into a map for the URI template parsing.
          * @return a {@link Map<String, Object>}
@@ -131,8 +167,8 @@ public class CapturedMessagesRequestBuilder extends BaseRequestBuilder {
         @jakarta.annotation.Nonnull
         public Map<String, Object> toQueryParameters() {
             final Map<String, Object> allQueryParams = new HashMap();
-            allQueryParams.put("page", page);
-            allQueryParams.put("pageSize", pageSize);
+            allQueryParams.put("cursor", cursor);
+            allQueryParams.put("limit", limit);
             return allQueryParams;
         }
     }

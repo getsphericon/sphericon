@@ -15,25 +15,28 @@ import (
 // EmailsSend is the transactional send surface (ADR 0005). The whole operation is the Outbound send
 // module's (SendTransactional); this handler only unpacks the request, calls it and renders its
 // result as the HTTP contract; a request the module refuses is its error. The optional
-// Idempotency-Key becomes the send's claim key: a repeated key replays the recorded outcome
-// instead of sending again, and a key whose first request is still in flight is refused (409).
-func (h *Handlers) EmailsSend(ctx context.Context, req *externalapi.SendTransactionalEmailInput, params externalapi.EmailsSendParams) (*externalapi.SendTransactionalEmailResponse, error) {
+// Idempotency-Key is kept before the handler runs (Idempotency, ADR 0222): a repeat never reaches it.
+func (h *Handlers) EmailsSend(ctx context.Context, req *externalapi.SendTransactionalEmailInput, _ externalapi.EmailsSendParams) (*externalapi.MessageResourceHeaders, error) {
 	res, err := h.outbound.SendTransactional(ctx, auth.TokenScoped(ctx), outboundmessages.TransactionalRequest{
-		TemplateID:     int64(req.TemplateId),
-		Destination:    string(req.Destination),
-		Variables:      lo.MapValues(req.Variables.Or(nil), func(v jx.Raw, _ string) json.RawMessage { return json.RawMessage(v) }),
-		IdempotencyKey: params.IdempotencyKey.Or(""),
-		Track:          req.Track.Or(false),
+		TemplateID:  int64(req.TemplateId),
+		Destination: string(req.Destination),
+		Variables:   lo.MapValues(req.Variables.Or(nil), func(v jx.Raw, _ string) json.RawMessage { return json.RawMessage(v) }),
+		Track:       req.Track.Or(false),
 	})
 	if err != nil {
 		return nil, err
 	}
-	return &externalapi.SendTransactionalEmailResponse{
-		ID: entityID(res.MessageID), Status: mapper.TransactionalSendStatusToResource(res.Status), Destination: res.Destination,
-	}, nil
+	resource := mapper.MessageToResource(res.Message)
+	return &externalapi.MessageResourceHeaders{Response: resource}, nil
 }
 
-// entityID renders an int64 primary key as the API's string EntityId.
-func entityID(id int64) externalapi.EntityId {
-	return externalapi.EntityId(id)
+// MessagesGet reads a Message with the status its delivery has reached; a Message of another
+// Workspace is not found.
+func (h *Handlers) MessagesGet(ctx context.Context, params externalapi.MessagesGetParams) (*externalapi.MessageResourceHeaders, error) {
+	msg, err := h.outbound.Message(ctx, auth.TokenScoped(ctx), int64(params.ID))
+	if err != nil {
+		return nil, err
+	}
+	resource := mapper.MessageToResource(msg)
+	return &externalapi.MessageResourceHeaders{Response: resource}, nil
 }

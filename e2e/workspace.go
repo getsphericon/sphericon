@@ -27,7 +27,7 @@ var tokenScopes = scopeStrings(
 	externalapi.ApiTokenScopeContactsRead, externalapi.ApiTokenScopeContactsWrite, externalapi.ApiTokenScopeContactsExport,
 	externalapi.ApiTokenScopeBroadcastsRead, externalapi.ApiTokenScopeBroadcastsWrite, externalapi.ApiTokenScopeBroadcastsSend,
 	externalapi.ApiTokenScopeAutomationsRead, externalapi.ApiTokenScopeAutomationsWrite, externalapi.ApiTokenScopeAutomationsPublish,
-	externalapi.ApiTokenScopeEnrollmentsRead,
+	externalapi.ApiTokenScopeEnrollmentsRead, externalapi.ApiTokenScopeMessagesRead,
 	externalapi.ApiTokenScopeEventsWrite, externalapi.ApiTokenScopeWebhooksWrite,
 	externalapi.ApiTokenScopeConfirmationsSend,
 )
@@ -104,7 +104,7 @@ func (e *Env) NewWorkspace(tb testing.TB) *Workspace {
 	minted, err := e.tokens.Mint(ctx, member.Scope, apitokens.Input{Name: "e2e", Scopes: tokenScopes})
 	require.NoError(tb, err)
 
-	api, err := externalapi.NewClient(e.BaseURL+"/api", bearer(minted.Value))
+	api, err := externalapi.NewClient(e.BaseURL+"/api/v1", bearer(minted.Value))
 	require.NoError(tb, err)
 
 	collect, err := collectapi.NewClient(e.BaseURL+"/collect", collectKey(ws.CollectKey))

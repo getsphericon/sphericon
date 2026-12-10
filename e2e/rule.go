@@ -40,7 +40,7 @@ func (w *Workspace) PublishRule(r Rule) PublishedRule {
 	w.t.Helper()
 	ctx := w.t.Context()
 	res, err := w.site.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
-		Name:          siteapi.NewOptString("e2e rule " + uniq()),
+		Name:          siteapi.NewOptName(siteapi.Name("e2e rule " + uniq())),
 		TriggerEvents: []string{r.TriggerEvent},
 		Condition:     w.ruleCondition(r.Condition),
 		Actions:       ruleActions(r),
@@ -87,7 +87,7 @@ func ruleActions(r Rule) []siteapi.SiteRuleActionInput {
 	if r.EnrollIn != 0 {
 		actions = append(actions, siteapi.SiteRuleActionInput{
 			Type:         siteapi.RuleActionTypeEnrollAutomation,
-			AutomationId: siteapi.NewOptNilStringInt64(int64(r.EnrollIn)),
+			AutomationId: siteapi.NewOptNilEntityId(siteapi.EntityId(r.EnrollIn)),
 		})
 	}
 	return actions

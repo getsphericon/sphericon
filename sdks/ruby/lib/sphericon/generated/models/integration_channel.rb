@@ -3,7 +3,7 @@
 module Sphericon
   module Generated
     module Models
-      # Delivery channel an integration belongs to
+      # Delivery channel
       IntegrationChannel = {
         Email: "email",
         Sms: "sms",

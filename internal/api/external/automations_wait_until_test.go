@@ -25,13 +25,13 @@ const nextWorkdayAtNine = `{"id":"` + waitUntilID + `","type":"wait_until",` +
 // an email, through the client c.
 func saveWaitUntil(t *testing.T, c *externalapi.Client, doc string) (*externalapi.AutomationResource, error) {
 	t.Helper()
-	return c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
+	return resourceOf[externalapi.AutomationResource](c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
 		Name: "Mornings", Trigger: testhelper.ExternalTrigger("signup"),
 		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(
 			testhelper.ExternalWaitUntil(t, doc),
 			externalapi.EmailStepInput{Subject: "Good morning", Doc: testhelper.ExternalBlocks(t, testhelper.ParagraphBlocks("Good morning"))},
 		)),
-	})
+	}, externalapi.AutomationsCreateParams{}))
 }
 
 // A Wait until round-trips through /api as {type: "wait_until", until: {form, localTime,
@@ -48,13 +48,13 @@ func TestExternalAutomationKeepsAWaitUntil(t *testing.T) {
 			testhelper.ExternalWaitUntil(t, nextWorkdayAtNine),
 			testhelper.ExternalSplit(t, everyDay),
 		)),
-	})
+	}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
 
-	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{ID: created.ID})
+	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{ID: created.Response.ID})
 
 	require.NoError(t, err)
-	steps := got.Draft.Value.Steps.Steps
+	steps := got.Response.Draft.Value.Steps.Steps
 	types := stepTypes(steps)
 	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.WaitUntilStepAutomationStepSum, externalapi.SplitStepAutomationStepSum}, types)
 	waitUntil := testhelper.JSONOf(t, &steps[0].OneOf.WaitUntilStep)
@@ -66,7 +66,7 @@ func TestExternalAutomationKeepsAWaitUntil(t *testing.T) {
 	assert.JSONEq(t, `{"form":"time_of_day","localTime":"18:30","weekdays":[]}`, nestedUntil)
 }
 
-// A repeated weekday is refused by the save (422), naming the Step.
+// A repeated weekday is refused by the save (400), naming the Step.
 func TestExternalAutomationRefusesAWaitUntilWithARepeatedWeekday(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, stepAuthorScopes...)
@@ -87,9 +87,9 @@ func TestExternalAutomationRefusesAWaitUntilOutsideTheContract(t *testing.T) {
 		edit func(until map[string]any)
 		path string
 	}{
-		{"an unknown field", func(until map[string]any) { until["offsetDays"] = 3 }, "steps.steps[0].until.offsetDays"},
-		{"a local time not written HH:MM", func(until map[string]any) { until["localTime"] = "9:00" }, "steps.steps[0].until.localTime"},
-		{"a day that is no weekday", func(until map[string]any) { until["weekdays"] = []any{"funday"} }, "steps.steps[0].until.weekdays[0]"},
+		{"an unknown field", func(until map[string]any) { until["offsetDays"] = 3 }, "/steps/steps/0/until/offsetDays"},
+		{"a local time not written HH:MM", func(until map[string]any) { until["localTime"] = "9:00" }, "/steps/steps/0/until/localTime"},
+		{"a day that is no weekday", func(until map[string]any) { until["weekdays"] = []any{"funday"} }, "/steps/steps/0/until/weekdays/0"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
@@ -101,7 +101,7 @@ func TestExternalAutomationRefusesAWaitUntilOutsideTheContract(t *testing.T) {
 			_, err := saveWaitUntil(t, edited, nextWorkdayAtNine)
 
 			refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-			assert.Equal(t, []string{tc.path}, slices.Collect(maps.Keys(refused.Errors.Or(nil))))
+			assert.Equal(t, []string{tc.path}, slices.Collect(maps.Keys(testhelper.FieldDetails(refused.Errors))))
 		})
 	}
 }

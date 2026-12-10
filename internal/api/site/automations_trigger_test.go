@@ -60,9 +60,9 @@ func TestSiteTriggerFilterRefusesWhatAFilterDoesNotHoldByItsPath(t *testing.T) {
 	for _, tc := range []struct {
 		name, leaf, path string
 	}{
-		{"a test of a Contact field", `{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"x"}}`, "trigger.filter.entries[1].entries[0]"},
-		{"a test of the Contact's Tag", `{"kind":"tag","name":"vip","operator":"has"}`, "trigger.filter.entries[1].entries[0]"},
-		{"a property test with a subject", `{"kind":"property","of":{"kind":"trigger"},"key":"url","test":{"kind":"text","operator":"eq","value":"x"}}`, "trigger.filter.entries[1].entries[0].of"},
+		{"a test of a Contact field", `{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"x"}}`, "/trigger/filter/entries/1/entries/0"},
+		{"a test of the Contact's Tag", `{"kind":"tag","name":"vip","operator":"has"}`, "/trigger/filter/entries/1/entries/0"},
+		{"a property test with a subject", `{"kind":"property","of":{"kind":"trigger"},"key":"url","test":{"kind":"text","operator":"eq","value":"x"}}`, "/trigger/filter/entries/1/entries/0/of"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
@@ -74,7 +74,7 @@ func TestSiteTriggerFilterRefusesWhatAFilterDoesNotHoldByItsPath(t *testing.T) {
 				siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
 
 			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			assert.Equal(t, []string{tc.path}, slices.Collect(maps.Keys(refused.Errors.Or(nil))))
+			assert.Equal(t, []string{tc.path}, slices.Collect(maps.Keys(testhelper.FieldDetails(refused.Errors))))
 		})
 	}
 
@@ -88,7 +88,7 @@ func TestSiteTriggerFilterRefusesWhatAFilterDoesNotHoldByItsPath(t *testing.T) {
 			siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
 
 		refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-		assert.Equal(t, []string{unknownProperty}, refused.Errors.Or(nil)["trigger.event"])
+		assert.Equal(t, []string{unknownProperty}, testhelper.FieldDetails(refused.Errors)["/trigger/event"])
 	})
 }
 
@@ -113,9 +113,9 @@ func TestSiteTriggerFilterRefusesAnUnknownTagOrCustomField(t *testing.T) {
 	knownTag := create(on(systemevent.ContactUntagged, "tag", "vip"))
 	knownField := create(on(systemevent.ContactFieldChanged, "key", "plan"))
 
-	tagRefusal := testhelper.SiteRefusal(t, unknownTag, http.StatusUnprocessableEntity)
+	tagRefusal := testhelper.SiteRefusal(t, unknownTag, http.StatusBadRequest)
 	assert.Contains(t, tagRefusal.Detail.Or(""), `"no-such-tag"`)
-	fieldRefusal := testhelper.SiteRefusal(t, unknownField, http.StatusUnprocessableEntity)
+	fieldRefusal := testhelper.SiteRefusal(t, unknownField, http.StatusBadRequest)
 	assert.Contains(t, fieldRefusal.Detail.Or(""), `"no_such_field"`)
 	assert.NoError(t, knownTag)
 	assert.NoError(t, knownField)

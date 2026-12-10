@@ -118,7 +118,7 @@ public class AutomationItemRequestBuilder extends BaseRequestBuilder {
         super(requestAdapter, "{+baseurl}/automations/{automation%2Did}", rawUrl);
     }
     /**
-     * Get a resource by ID
+     * Get a resource by ID. The answer&apos;s `ETag` is its Revision
      * @return a {@link AutomationResource}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
@@ -127,7 +127,7 @@ public class AutomationItemRequestBuilder extends BaseRequestBuilder {
         return get(null);
     }
     /**
-     * Get a resource by ID
+     * Get a resource by ID. The answer&apos;s `ETag` is its Revision
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link AutomationResource}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -146,8 +146,8 @@ public class AutomationItemRequestBuilder extends BaseRequestBuilder {
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public AutomationResource put(@jakarta.annotation.Nonnull final UpdateAutomationInput body) {
-        return put(body, null);
+    public AutomationResource patch(@jakarta.annotation.Nonnull final UpdateAutomationInput body) {
+        return patch(body, null);
     }
     /**
      * Update an automation: its name, and its definition written to the draft. 409 when the automation is archived. Needs the automations:write scope.
@@ -157,15 +157,15 @@ public class AutomationItemRequestBuilder extends BaseRequestBuilder {
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public AutomationResource put(@jakarta.annotation.Nonnull final UpdateAutomationInput body, @jakarta.annotation.Nullable final java.util.function.Consumer<PutRequestConfiguration> requestConfiguration) {
+    public AutomationResource patch(@jakarta.annotation.Nonnull final UpdateAutomationInput body, @jakarta.annotation.Nullable final java.util.function.Consumer<PatchRequestConfiguration> requestConfiguration) {
         Objects.requireNonNull(body);
-        final RequestInformation requestInfo = toPutRequestInformation(body, requestConfiguration);
+        final RequestInformation requestInfo = toPatchRequestInformation(body, requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, AutomationResource::createFromDiscriminatorValue);
     }
     /**
-     * Get a resource by ID
+     * Get a resource by ID. The answer&apos;s `ETag` is its Revision
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -173,7 +173,7 @@ public class AutomationItemRequestBuilder extends BaseRequestBuilder {
         return toGetRequestInformation(null);
     }
     /**
-     * Get a resource by ID
+     * Get a resource by ID. The answer&apos;s `ETag` is its Revision
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */
@@ -190,8 +190,8 @@ public class AutomationItemRequestBuilder extends BaseRequestBuilder {
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
-    public RequestInformation toPutRequestInformation(@jakarta.annotation.Nonnull final UpdateAutomationInput body) {
-        return toPutRequestInformation(body, null);
+    public RequestInformation toPatchRequestInformation(@jakarta.annotation.Nonnull final UpdateAutomationInput body) {
+        return toPatchRequestInformation(body, null);
     }
     /**
      * Update an automation: its name, and its definition written to the draft. 409 when the automation is archived. Needs the automations:write scope.
@@ -200,12 +200,12 @@ public class AutomationItemRequestBuilder extends BaseRequestBuilder {
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
-    public RequestInformation toPutRequestInformation(@jakarta.annotation.Nonnull final UpdateAutomationInput body, @jakarta.annotation.Nullable final java.util.function.Consumer<PutRequestConfiguration> requestConfiguration) {
+    public RequestInformation toPatchRequestInformation(@jakarta.annotation.Nonnull final UpdateAutomationInput body, @jakarta.annotation.Nullable final java.util.function.Consumer<PatchRequestConfiguration> requestConfiguration) {
         Objects.requireNonNull(body);
-        final RequestInformation requestInfo = new RequestInformation(HttpMethod.PUT, urlTemplate, pathParameters);
-        requestInfo.configure(requestConfiguration, PutRequestConfiguration::new);
+        final RequestInformation requestInfo = new RequestInformation(HttpMethod.PATCH, urlTemplate, pathParameters);
+        requestInfo.configure(requestConfiguration, PatchRequestConfiguration::new);
         requestInfo.headers.tryAdd("Accept", "application/json");
-        requestInfo.setContentFromParsable(requestAdapter, "application/json", body);
+        requestInfo.setContentFromParsable(requestAdapter, "application/merge-patch+json", body);
         return requestInfo;
     }
     /**
@@ -228,6 +228,6 @@ public class AutomationItemRequestBuilder extends BaseRequestBuilder {
      * Configuration for the request such as headers, query parameters, and middleware options.
      */
     @jakarta.annotation.Generated("com.microsoft.kiota")
-    public class PutRequestConfiguration extends BaseRequestConfiguration {
+    public class PatchRequestConfiguration extends BaseRequestConfiguration {
     }
 }

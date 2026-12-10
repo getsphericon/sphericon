@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -35,6 +36,8 @@ var (
 	// ErrDestinationInvalid: the destination is not what the Channel's Destinations are.
 	ErrDestinationInvalid = validation.RefuseField(fieldname.Destination, "consent: destination is not valid for the channel",
 		i18n.ErrorsDestinationInvalid)
+	// ErrNotFound: no such Unsubscribe in this Workspace.
+	ErrNotFound = validation.NotFound("unsubscribe: not found", i18n.ErrorsUnsubscribeNotFound)
 )
 
 // Module records, lifts and reads the opt-outs of a Workspace.
@@ -195,6 +198,18 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, k Key) (*ent.Unsubscrib
 		unsubscribe.DestinationEQ(k.Destination),
 		FromSource(k.Source),
 	).Only(ctx)
+}
+
+// Page returns one page of the Workspace's Unsubscribes read by cursor (ADR 0222), newest first with
+// the id as the tiebreaker. A cursor no page handed out is pagination.ErrBadCursor.
+func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams) (pagination.NewestPage[*ent.Unsubscribe], error) {
+	return pagination.ReadNewest(ctx, s.Unsubscribe().Query(), p, func(r *ent.Unsubscribe) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
+}
+
+// Read returns the Unsubscribe of the Workspace with the given id; ErrNotFound when it has none.
+func (m *Module) Read(ctx context.Context, s *ent.Scoped, id int64) (*ent.Unsubscribe, error) {
+	row, err := s.Unsubscribe().Get(ctx, id)
+	return row, db.NotFoundAs(err, ErrNotFound)
 }
 
 // FromSource matches the opt-outs of the Sending source src: its kind, and the Automation of an

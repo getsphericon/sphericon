@@ -3,7 +3,7 @@
 module Sphericon
   module Generated
     module Models
-      # What a Destination's Engagement tracking consent reads as: `granted` or `denied` as recorded, or `default` where nothing is recorded and the Workspace's default decides
+      # The consent recorded, or `default` where none is
       EngagementTrackingReading = {
         Granted: "granted",
         Denied: "denied",

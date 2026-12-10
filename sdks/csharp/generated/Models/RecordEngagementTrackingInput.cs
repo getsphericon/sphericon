@@ -41,16 +41,16 @@ namespace Sphericon.Generated.Models
         /// <summary>When the person gave or refused the consent; now when omitted. A grant may not be in the future; a refusal dated in the future is taken as now</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? OccurredAt
+        public global::Sphericon.Generated.Models.Timestamp? OccurredAt
         {
-            get { return BackingStore?.Get<string?>("occurredAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("occurredAt"); }
             set { BackingStore?.Set("occurredAt", value); }
         }
 #nullable restore
 #else
-        public string OccurredAt
+        public global::Sphericon.Generated.Models.Timestamp OccurredAt
         {
-            get { return BackingStore?.Get<string>("occurredAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("occurredAt"); }
             set { BackingStore?.Set("occurredAt", value); }
         }
 #endif
@@ -87,7 +87,7 @@ namespace Sphericon.Generated.Models
             {
                 { "channel", n => { Channel = n.GetEnumValue<global::Sphericon.Generated.Models.EngagementTrackingChannel>(); } },
                 { "destination", n => { Destination = n.GetStringValue(); } },
-                { "occurredAt", n => { OccurredAt = n.GetStringValue(); } },
+                { "occurredAt", n => { OccurredAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "state", n => { State = n.GetEnumValue<global::Sphericon.Generated.Models.EngagementTrackingState>(); } },
             };
         }
@@ -100,7 +100,7 @@ namespace Sphericon.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteEnumValue<global::Sphericon.Generated.Models.EngagementTrackingChannel>("channel", Channel);
             writer.WriteStringValue("destination", Destination);
-            writer.WriteStringValue("occurredAt", OccurredAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("occurredAt", OccurredAt);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.EngagementTrackingState>("state", State);
         }
     }

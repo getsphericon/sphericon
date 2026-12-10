@@ -124,7 +124,7 @@ func TestANewContactFallsOnItsSideAtOnce(t *testing.T) {
 	_, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.HoldoutID, apitokens.ScopeContactsWrite)).
 		ContactsBatchUpsert(t.Context(), &externalapi.UpsertContactsInput{
 			Contacts: []externalapi.UpsertContactInput{{Email: externalapi.NewOptNilEmailAddress("newcomer@holdout.test")}},
-		})
+		}, externalapi.ContactsBatchUpsertParams{})
 	require.NoError(t, err)
 
 	after := report(t, env)[0]

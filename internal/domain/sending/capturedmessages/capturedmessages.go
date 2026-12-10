@@ -178,10 +178,21 @@ func (m *Module) DeleteAll(ctx context.Context, s *ent.Scoped) error {
 
 // List returns one page of the Workspace's Captured messages, newest first.
 func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, search string) (pagination.Page[*ent.CapturedMessage], error) {
+	return pagination.List(ctx, p, listQuery(s, search).
+		Order(ent.Desc(capturedmessage.FieldCreatedAt), ent.Desc(capturedmessage.FieldID)))
+}
+
+// Page returns one page of the Workspace's Captured messages read by cursor (ADR 0222), newest first
+// with the id as the tiebreaker. A cursor no page handed out is pagination.ErrBadCursor.
+func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams, search string) (pagination.NewestPage[*ent.CapturedMessage], error) {
+	return pagination.ReadNewest(ctx, listQuery(s, search), p, func(r *ent.CapturedMessage) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
+}
+
+// listQuery is the Captured messages a search lets through.
+func listQuery(s *ent.Scoped, search string) *ent.CapturedMessageQuery {
 	q := s.CapturedMessage().Query()
 	if search != "" {
 		q.Where(capturedmessage.Or(capturedmessage.RecipientContainsFold(search), capturedmessage.SubjectContainsFold(search)))
 	}
-	return pagination.List(ctx, p, q.
-		Order(ent.Desc(capturedmessage.FieldCreatedAt), ent.Desc(capturedmessage.FieldID)))
+	return q
 }

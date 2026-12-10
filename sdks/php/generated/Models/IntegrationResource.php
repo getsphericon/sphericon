@@ -98,11 +98,11 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the discardedAt property value. When the integration was deleted (discarded); null while it is kept. A deleted integration is no longer listed, is read-only and cannot be restored, but stays readable by id for the history that names it; it is never the default, takes no new work, and its hook still reads the provider's callbacks.
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getDiscardedAt(): ?string {
+    public function getDiscardedAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('discardedAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'discardedAt'");
@@ -130,16 +130,16 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
             'channel' => fn(ParseNode $n) => $o->setChannel($n->getEnumValue(IntegrationChannel::class)),
             'config' => fn(ParseNode $n) => $o->setConfig($n->getObjectValue([IntegrationConfig::class, 'createFromDiscriminatorValue'])),
             'createdAt' => fn(ParseNode $n) => $o->setCreatedAt($n->getDateTimeValue()),
-            'discardedAt' => fn(ParseNode $n) => $o->setDiscardedAt($n->getStringValue()),
+            'discardedAt' => fn(ParseNode $n) => $o->setDiscardedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'enabled' => fn(ParseNode $n) => $o->setEnabled($n->getBooleanValue()),
             'hookUrl' => fn(ParseNode $n) => $o->setHookUrl($n->getStringValue()),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
             'isDefault' => fn(ParseNode $n) => $o->setIsDefault($n->getBooleanValue()),
-            'maxPerDay' => fn(ParseNode $n) => $o->setMaxPerDay($n->getIntegerValue()),
-            'maxPerSecond' => fn(ParseNode $n) => $o->setMaxPerSecond($n->getIntegerValue()),
+            'maxPerDay' => fn(ParseNode $n) => $o->setMaxPerDay($n->getObjectValue([IntegrationResource_maxPerDay::class, 'createFromDiscriminatorValue'])),
+            'maxPerSecond' => fn(ParseNode $n) => $o->setMaxPerSecond($n->getObjectValue([IntegrationResource_maxPerSecond::class, 'createFromDiscriminatorValue'])),
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
             'params' => fn(ParseNode $n) => $o->setParams($n->getObjectValue([JsonObject::class, 'createFromDiscriminatorValue'])),
-            'preset' => fn(ParseNode $n) => $o->setPreset($n->getStringValue()),
+            'preset' => fn(ParseNode $n) => $o->setPreset($n->getObjectValue([IntegrationResource_preset::class, 'createFromDiscriminatorValue'])),
             'provider' => fn(ParseNode $n) => $o->setProvider($n->getEnumValue(IntegrationProvider::class)),
             'providerLimit' => fn(ParseNode $n) => $o->setProviderLimit($n->getObjectValue([ProviderLimitStatus::class, 'createFromDiscriminatorValue'])),
             'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
@@ -193,11 +193,11 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the maxPerDay property value. Provider limit set on the Integration: most messages per rolling 24 hours; null means none
-     * @return int|null
+     * @return IntegrationResource_maxPerDay|null
     */
-    public function getMaxPerDay(): ?int {
+    public function getMaxPerDay(): ?IntegrationResource_maxPerDay {
         $val = $this->getBackingStore()->get('maxPerDay');
-        if (is_null($val) || is_int($val)) {
+        if (is_null($val) || $val instanceof IntegrationResource_maxPerDay) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'maxPerDay'");
@@ -205,11 +205,11 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the maxPerSecond property value. Provider limit set on the Integration: most messages per second; null means none
-     * @return int|null
+     * @return IntegrationResource_maxPerSecond|null
     */
-    public function getMaxPerSecond(): ?int {
+    public function getMaxPerSecond(): ?IntegrationResource_maxPerSecond {
         $val = $this->getBackingStore()->get('maxPerSecond');
-        if (is_null($val) || is_int($val)) {
+        if (is_null($val) || $val instanceof IntegrationResource_maxPerSecond) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'maxPerSecond'");
@@ -241,11 +241,11 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the preset property value. The Preset this Integration's provider callbacks are read with; null when it receives none
-     * @return string|null
+     * @return IntegrationResource_preset|null
     */
-    public function getPreset(): ?string {
+    public function getPreset(): ?IntegrationResource_preset {
         $val = $this->getBackingStore()->get('preset');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof IntegrationResource_preset) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'preset'");
@@ -276,7 +276,7 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the revision property value. The revision of the state this answer shows (ADR 0119): an update names it. A provider's reading of the integration (its quota, standing and refusal) does not move it
+     * Gets the revision property value. The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`. A provider's reading of the integration (its quota, standing and refusal) does not move it
      * @return int|null
     */
     public function getRevision(): ?int {
@@ -321,16 +321,16 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeEnumValue('channel', $this->getChannel());
         $writer->writeObjectValue('config', $this->getConfig());
         $writer->writeDateTimeValue('createdAt', $this->getCreatedAt());
-        $writer->writeStringValue('discardedAt', $this->getDiscardedAt());
+        $writer->writeObjectValue('discardedAt', $this->getDiscardedAt());
         $writer->writeBooleanValue('enabled', $this->getEnabled());
         $writer->writeStringValue('hookUrl', $this->getHookUrl());
         $writer->writeStringValue('id', $this->getId());
         $writer->writeBooleanValue('isDefault', $this->getIsDefault());
-        $writer->writeIntegerValue('maxPerDay', $this->getMaxPerDay());
-        $writer->writeIntegerValue('maxPerSecond', $this->getMaxPerSecond());
+        $writer->writeObjectValue('maxPerDay', $this->getMaxPerDay());
+        $writer->writeObjectValue('maxPerSecond', $this->getMaxPerSecond());
         $writer->writeStringValue('name', $this->getName());
         $writer->writeObjectValue('params', $this->getParams());
-        $writer->writeStringValue('preset', $this->getPreset());
+        $writer->writeObjectValue('preset', $this->getPreset());
         $writer->writeEnumValue('provider', $this->getProvider());
         $writer->writeObjectValue('providerLimit', $this->getProviderLimit());
         $writer->writeIntegerValue('revision', $this->getRevision());
@@ -381,9 +381,9 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the discardedAt property value. When the integration was deleted (discarded); null while it is kept. A deleted integration is no longer listed, is read-only and cannot be restored, but stays readable by id for the history that names it; it is never the default, takes no new work, and its hook still reads the provider's callbacks.
-     * @param string|null $value Value to set for the discardedAt property.
+     * @param Timestamp|null $value Value to set for the discardedAt property.
     */
-    public function setDiscardedAt(?string $value): void {
+    public function setDiscardedAt(?Timestamp $value): void {
         $this->getBackingStore()->set('discardedAt', $value);
     }
 
@@ -421,17 +421,17 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the maxPerDay property value. Provider limit set on the Integration: most messages per rolling 24 hours; null means none
-     * @param int|null $value Value to set for the maxPerDay property.
+     * @param IntegrationResource_maxPerDay|null $value Value to set for the maxPerDay property.
     */
-    public function setMaxPerDay(?int $value): void {
+    public function setMaxPerDay(?IntegrationResource_maxPerDay $value): void {
         $this->getBackingStore()->set('maxPerDay', $value);
     }
 
     /**
      * Sets the maxPerSecond property value. Provider limit set on the Integration: most messages per second; null means none
-     * @param int|null $value Value to set for the maxPerSecond property.
+     * @param IntegrationResource_maxPerSecond|null $value Value to set for the maxPerSecond property.
     */
-    public function setMaxPerSecond(?int $value): void {
+    public function setMaxPerSecond(?IntegrationResource_maxPerSecond $value): void {
         $this->getBackingStore()->set('maxPerSecond', $value);
     }
 
@@ -453,9 +453,9 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the preset property value. The Preset this Integration's provider callbacks are read with; null when it receives none
-     * @param string|null $value Value to set for the preset property.
+     * @param IntegrationResource_preset|null $value Value to set for the preset property.
     */
-    public function setPreset(?string $value): void {
+    public function setPreset(?IntegrationResource_preset $value): void {
         $this->getBackingStore()->set('preset', $value);
     }
 
@@ -476,7 +476,7 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the revision property value. The revision of the state this answer shows (ADR 0119): an update names it. A provider's reading of the integration (its quota, standing and refusal) does not move it
+     * Sets the revision property value. The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`. A provider's reading of the integration (its quota, standing and refusal) does not move it
      * @param int|null $value Value to set for the revision property.
     */
     public function setRevision(?int $value): void {

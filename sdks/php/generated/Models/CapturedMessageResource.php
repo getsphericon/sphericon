@@ -81,7 +81,7 @@ class CapturedMessageResource implements AdditionalDataHolder, BackedModel, Pars
         return  [
             'createdAt' => fn(ParseNode $n) => $o->setCreatedAt($n->getDateTimeValue()),
             'from' => fn(ParseNode $n) => $o->setFrom($n->getStringValue()),
-            'fromName' => fn(ParseNode $n) => $o->setFromName($n->getStringValue()),
+            'fromName' => fn(ParseNode $n) => $o->setFromName($n->getObjectValue([CapturedMessageResource_fromName::class, 'createFromDiscriminatorValue'])),
             'fromUnverified' => fn(ParseNode $n) => $o->setFromUnverified($n->getBooleanValue()),
             'headers' => fn(ParseNode $n) => $o->setHeaders($n->getCollectionOfObjectValues([CapturedMessageHeader::class, 'createFromDiscriminatorValue'])),
             'html' => fn(ParseNode $n) => $o->setHtml($n->getStringValue()),
@@ -95,9 +95,9 @@ class CapturedMessageResource implements AdditionalDataHolder, BackedModel, Pars
                 /** @var array<string>|null $val */
                 $this->setLinks($val);
             },
-            'outboundMessageId' => fn(ParseNode $n) => $o->setOutboundMessageId($n->getStringValue()),
+            'outboundMessageId' => fn(ParseNode $n) => $o->setOutboundMessageId($n->getObjectValue([EntityId::class, 'createFromDiscriminatorValue'])),
             'recipient' => fn(ParseNode $n) => $o->setRecipient($n->getStringValue()),
-            'sendingSource' => fn(ParseNode $n) => $o->setSendingSource($n->getObjectValue([CapturedMessageResource_sendingSource::class, 'createFromDiscriminatorValue'])),
+            'sendingSource' => fn(ParseNode $n) => $o->setSendingSource($n->getObjectValue([SendingSource::class, 'createFromDiscriminatorValue'])),
             'subject' => fn(ParseNode $n) => $o->setSubject($n->getStringValue()),
             'surface' => fn(ParseNode $n) => $o->setSurface($n->getEnumValue(CapturedMessageSurface::class)),
             'text' => fn(ParseNode $n) => $o->setText($n->getStringValue()),
@@ -118,11 +118,11 @@ class CapturedMessageResource implements AdditionalDataHolder, BackedModel, Pars
 
     /**
      * Gets the fromName property value. The From name; null when the message has none
-     * @return string|null
+     * @return CapturedMessageResource_fromName|null
     */
-    public function getFromName(): ?string {
+    public function getFromName(): ?CapturedMessageResource_fromName {
         $val = $this->getBackingStore()->get('fromName');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof CapturedMessageResource_fromName) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'fromName'");
@@ -206,11 +206,11 @@ class CapturedMessageResource implements AdditionalDataHolder, BackedModel, Pars
 
     /**
      * Gets the outboundMessageId property value. The Outbound message of the send; null for a Test send, which records none
-     * @return string|null
+     * @return EntityId|null
     */
-    public function getOutboundMessageId(): ?string {
+    public function getOutboundMessageId(): ?EntityId {
         $val = $this->getBackingStore()->get('outboundMessageId');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof EntityId) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'outboundMessageId'");
@@ -230,11 +230,11 @@ class CapturedMessageResource implements AdditionalDataHolder, BackedModel, Pars
 
     /**
      * Gets the sendingSource property value. The Sending source of a Broadcast or Automation send; null for a Transactional or Test send
-     * @return CapturedMessageResource_sendingSource|null
+     * @return SendingSource|null
     */
-    public function getSendingSource(): ?CapturedMessageResource_sendingSource {
+    public function getSendingSource(): ?SendingSource {
         $val = $this->getBackingStore()->get('sendingSource');
-        if (is_null($val) || $val instanceof CapturedMessageResource_sendingSource) {
+        if (is_null($val) || $val instanceof SendingSource) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'sendingSource'");
@@ -283,14 +283,14 @@ class CapturedMessageResource implements AdditionalDataHolder, BackedModel, Pars
     public function serialize(SerializationWriter $writer): void {
         $writer->writeDateTimeValue('createdAt', $this->getCreatedAt());
         $writer->writeStringValue('from', $this->getFrom());
-        $writer->writeStringValue('fromName', $this->getFromName());
+        $writer->writeObjectValue('fromName', $this->getFromName());
         $writer->writeBooleanValue('fromUnverified', $this->getFromUnverified());
         $writer->writeCollectionOfObjectValues('headers', $this->getHeaders());
         $writer->writeStringValue('html', $this->getHtml());
         $writer->writeStringValue('id', $this->getId());
         $writer->writeStringValue('integrationId', $this->getIntegrationId());
         $writer->writeCollectionOfPrimitiveValues('links', $this->getLinks());
-        $writer->writeStringValue('outboundMessageId', $this->getOutboundMessageId());
+        $writer->writeObjectValue('outboundMessageId', $this->getOutboundMessageId());
         $writer->writeStringValue('recipient', $this->getRecipient());
         $writer->writeObjectValue('sendingSource', $this->getSendingSource());
         $writer->writeStringValue('subject', $this->getSubject());
@@ -333,9 +333,9 @@ class CapturedMessageResource implements AdditionalDataHolder, BackedModel, Pars
 
     /**
      * Sets the fromName property value. The From name; null when the message has none
-     * @param string|null $value Value to set for the fromName property.
+     * @param CapturedMessageResource_fromName|null $value Value to set for the fromName property.
     */
-    public function setFromName(?string $value): void {
+    public function setFromName(?CapturedMessageResource_fromName $value): void {
         $this->getBackingStore()->set('fromName', $value);
     }
 
@@ -389,9 +389,9 @@ class CapturedMessageResource implements AdditionalDataHolder, BackedModel, Pars
 
     /**
      * Sets the outboundMessageId property value. The Outbound message of the send; null for a Test send, which records none
-     * @param string|null $value Value to set for the outboundMessageId property.
+     * @param EntityId|null $value Value to set for the outboundMessageId property.
     */
-    public function setOutboundMessageId(?string $value): void {
+    public function setOutboundMessageId(?EntityId $value): void {
         $this->getBackingStore()->set('outboundMessageId', $value);
     }
 
@@ -405,9 +405,9 @@ class CapturedMessageResource implements AdditionalDataHolder, BackedModel, Pars
 
     /**
      * Sets the sendingSource property value. The Sending source of a Broadcast or Automation send; null for a Transactional or Test send
-     * @param CapturedMessageResource_sendingSource|null $value Value to set for the sendingSource property.
+     * @param SendingSource|null $value Value to set for the sendingSource property.
     */
-    public function setSendingSource(?CapturedMessageResource_sendingSource $value): void {
+    public function setSendingSource(?SendingSource $value): void {
         $this->getBackingStore()->set('sendingSource', $value);
     }
 

@@ -4,7 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
-	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -19,7 +19,7 @@ import (
 )
 
 const (
-	apiMe       = "/api/auth/me"
+	apiMe       = "/api/v1/auth/me"
 	badBearer   = "omtk_deadbeef_invalidsecret"
 	guesserAddr = "203.0.113.50"
 )
@@ -40,11 +40,12 @@ func anchorBearer() string {
 	return credentials.APIToken.Value(fixtures.AnchorTokenPrefix, fixtures.AnchorTokenSecret)
 }
 
+// remaining is the quota of the Workspace's steady window still available after rec, as its
+// RateLimit header says.
 func remaining(t *testing.T, rec *httptest.ResponseRecorder) int {
 	t.Helper()
-	n, err := strconv.Atoi(rec.Header().Get("X-Ratelimit-Remaining"))
-	require.NoError(t, err, "X-RateLimit-Remaining")
-	return n
+	limits := testhelper.RateLimitItems(t, rec.Header(), "RateLimit")
+	return limits["api"]["a"]
 }
 
 func TestAPIAnswers429OverTheSteadyWindow(t *testing.T) {
@@ -59,8 +60,11 @@ func TestAPIAnswers429OverTheSteadyWindow(t *testing.T) {
 	assert.Equal(t, "application/problem+json", rec.Header().Get("Content-Type"))
 	assert.Contains(t, rec.Body.String(), `"status":429`)
 	assert.Equal(t, "60", rec.Header().Get("Retry-After"))
-	assert.Equal(t, strconv.Itoa(limit), rec.Header().Get("X-Ratelimit-Limit"))
-	assert.Equal(t, "0", rec.Header().Get("X-Ratelimit-Remaining"))
+	policies := testhelper.RateLimitItems(t, rec.Header(), "RateLimit-Policy")
+	assert.Equal(t, map[string]map[string]int{"api": {"q": limit, "w": 60}}, policies)
+	limits := testhelper.RateLimitItems(t, rec.Header(), "RateLimit")
+	assert.Equal(t, 0, limits["api"]["a"])
+	testhelper.AssertNoLegacyRateLimitHeaders(t, rec.Header())
 }
 
 func TestAPIAnswers429OverTheBurstWindow(t *testing.T) {
@@ -73,16 +77,54 @@ func TestAPIAnswers429OverTheBurstWindow(t *testing.T) {
 	rec := getAPI(t, env, anchorBearer(), nil)
 	require.Equal(t, http.StatusTooManyRequests, rec.Code)
 	assert.Equal(t, "1", rec.Header().Get("Retry-After"))
+	limits := testhelper.RateLimitItems(t, rec.Header(), "RateLimit")
+	assert.Equal(t, 0, limits["api-burst"]["a"])
 }
 
 func TestSuccessfulResponsesCarryTheRateLimitHeaders(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{APIBurst: 20, APIPerMinute: 600}))
 	rec := getAPI(t, env, anchorBearer(), nil)
 	require.Equal(t, http.StatusOK, rec.Code)
-	assert.Equal(t, "600", rec.Header().Get("X-Ratelimit-Limit"))
-	assert.Equal(t, "599", rec.Header().Get("X-Ratelimit-Remaining"))
-	assert.NotEmpty(t, rec.Header().Get("X-Ratelimit-Reset"))
+	policies := testhelper.RateLimitItems(t, rec.Header(), "RateLimit-Policy")
+	assert.Equal(t, map[string]map[string]int{"api-burst": {"q": 20, "w": 1}, "api": {"q": 600, "w": 60}}, policies)
+	limits := testhelper.RateLimitItems(t, rec.Header(), "RateLimit")
+	assert.Equal(t, 19, limits["api-burst"]["a"])
+	assert.Equal(t, 599, limits["api"]["a"])
+	assert.LessOrEqual(t, limits["api"]["w"], 60, "the steady window resets within its length")
 	assert.Empty(t, rec.Header().Get("Retry-After"))
+	testhelper.AssertNoLegacyRateLimitHeaders(t, rec.Header())
+}
+
+// The contract declares RateLimit and RateLimit-Policy on every success response, which makes ogen
+// wrap the handlers' answers; a handler leaves both headers unset, so the rate-limit middleware's
+// values reach the client whatever the shape of the answer (ADR 0222).
+func TestEverySuccessShapeKeepsTheRateLimitHeadersOfTheMiddleware(t *testing.T) {
+	for _, tc := range []struct {
+		name, method, path, body string
+		scope                    apitokens.Scope
+		status                   int
+	}{
+		{"a bare body", http.MethodGet, "/api/v1/attention", "", apitokens.ScopeAttentionRead, http.StatusOK},
+		{"a list", http.MethodGet, "/api/v1/contacts", "", apitokens.ScopeContactsRead, http.StatusOK},
+		{"a create with its ETag and Location", http.MethodPost, "/api/v1/contacts", `{"email":"ratelimit-headers@example.test"}`, apitokens.ScopeContactsWrite, http.StatusCreated},
+		{"an empty answer", http.MethodDelete, "/api/v1/captured-messages", "", apitokens.ScopeCapturedMessagesWrite, http.StatusNoContent},
+		{"a stream", http.MethodGet, "/api/v1/export/events", "", apitokens.ScopeExportRead, http.StatusOK},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{APIBurst: 50, APIPerMinute: 600}))
+			req := httptest.NewRequestWithContext(t.Context(), tc.method, tc.path, strings.NewReader(tc.body))
+			req.Header.Set("Authorization", "Bearer "+env.ScopedBearer(t, tc.scope))
+			req.Header.Set("Content-Type", "application/json")
+			rec := env.Serve(req)
+			require.Equal(t, tc.status, rec.Code, rec.Body.String())
+			policies := testhelper.RateLimitItems(t, rec.Header(), "RateLimit-Policy")
+			assert.Equal(t, map[string]map[string]int{"api-burst": {"q": 50, "w": 1}, "api": {"q": 600, "w": 60}}, policies)
+			limits := testhelper.RateLimitItems(t, rec.Header(), "RateLimit")
+			assert.Equal(t, 49, limits["api-burst"]["a"])
+			assert.Equal(t, 599, limits["api"]["a"])
+			testhelper.AssertNoLegacyRateLimitHeaders(t, rec.Header())
+		})
+	}
 }
 
 func TestTokensOfOneWorkspaceShareTheBudgetAndAnotherWorkspaceIsUnaffected(t *testing.T) {
@@ -164,9 +206,11 @@ func TestFailedBearerAuthenticationsArePerIPLimitedAndSuccessesAreNotCounted(t *
 	rec := getAPI(t, env, badBearer, from(guesserAddr))
 	require.Equal(t, http.StatusTooManyRequests, rec.Code)
 	assert.NotEmpty(t, rec.Header().Get("Retry-After"))
-	assert.NotEmpty(t, rec.Header().Get("X-Ratelimit-Limit"), "the contract requires the whole header set on a 429")
-	assert.NotEmpty(t, rec.Header().Get("X-Ratelimit-Remaining"))
-	assert.NotEmpty(t, rec.Header().Get("X-Ratelimit-Reset"))
+	policies := testhelper.RateLimitItems(t, rec.Header(), "RateLimit-Policy")
+	assert.Equal(t, map[string]map[string]int{"failed-auth": {"q": limit, "w": 60}}, policies)
+	limits := testhelper.RateLimitItems(t, rec.Header(), "RateLimit")
+	assert.Equal(t, 0, limits["failed-auth"]["a"])
+	testhelper.AssertNoLegacyRateLimitHeaders(t, rec.Header())
 
 	// The guesser is cut off even with a good token; another address is not.
 	guesser := getAPI(t, env, anchorBearer(), from(guesserAddr))
@@ -200,7 +244,8 @@ func TestAZeroAPILimitNeverThrottles(t *testing.T) {
 		require.Equal(t, http.StatusOK, served.Code)
 	}
 	rec := getAPI(t, env, anchorBearer(), nil)
-	assert.Empty(t, rec.Header().Get("X-Ratelimit-Limit"))
+	assert.Empty(t, rec.Header().Get("Ratelimit"))
+	assert.Empty(t, rec.Header().Get("Ratelimit-Policy"))
 }
 
 // The generated external client types the 429, so a caller needs no string matching: the problem

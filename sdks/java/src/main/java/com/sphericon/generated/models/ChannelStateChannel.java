@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * A Channel a Contact has a Channel state on
+ * The Channel whose state is tested
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum ChannelStateChannel implements ValuedEnum {

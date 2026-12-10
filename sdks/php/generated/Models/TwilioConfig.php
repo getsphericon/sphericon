@@ -64,11 +64,11 @@ class TwilioConfig implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the apiKeySid property value. The API key messages are sent with; null when they are sent with the Auth Token
-     * @return string|null
+     * @return TwilioConfig_apiKeySid|null
     */
-    public function getApiKeySid(): ?string {
+    public function getApiKeySid(): ?TwilioConfig_apiKeySid {
         $val = $this->getBackingStore()->get('apiKeySid');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof TwilioConfig_apiKeySid) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'apiKeySid'");
@@ -102,7 +102,7 @@ class TwilioConfig implements AdditionalDataHolder, BackedModel, Parsable
         $o = $this;
         return  [
             'accountSid' => fn(ParseNode $n) => $o->setAccountSid($n->getStringValue()),
-            'apiKeySid' => fn(ParseNode $n) => $o->setApiKeySid($n->getStringValue()),
+            'apiKeySid' => fn(ParseNode $n) => $o->setApiKeySid($n->getObjectValue([TwilioConfig_apiKeySid::class, 'createFromDiscriminatorValue'])),
             'callbacksSet' => fn(ParseNode $n) => $o->setCallbacksSet($n->getBooleanValue()),
             'from' => fn(ParseNode $n) => $o->setFrom($n->getStringValue()),
             'fromKind' => fn(ParseNode $n) => $o->setFromKind($n->getEnumValue(SmsFromKind::class)),
@@ -152,7 +152,7 @@ class TwilioConfig implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeStringValue('accountSid', $this->getAccountSid());
-        $writer->writeStringValue('apiKeySid', $this->getApiKeySid());
+        $writer->writeObjectValue('apiKeySid', $this->getApiKeySid());
         $writer->writeBooleanValue('callbacksSet', $this->getCallbacksSet());
         $writer->writeStringValue('from', $this->getFrom());
         $writer->writeEnumValue('fromKind', $this->getFromKind());
@@ -178,9 +178,9 @@ class TwilioConfig implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the apiKeySid property value. The API key messages are sent with; null when they are sent with the Auth Token
-     * @param string|null $value Value to set for the apiKeySid property.
+     * @param TwilioConfig_apiKeySid|null $value Value to set for the apiKeySid property.
     */
-    public function setApiKeySid(?string $value): void {
+    public function setApiKeySid(?TwilioConfig_apiKeySid $value): void {
         $this->getBackingStore()->set('apiKeySid', $value);
     }
 

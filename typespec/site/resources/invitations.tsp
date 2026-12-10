@@ -40,7 +40,7 @@ model SiteInvitationResource {
 model SiteCreateInvitationInput {
   /**
    * The address to invite, as typed. The schema checks no format: the server trims and lowercases
-   * it, and refuses it (422) unless it is a single plain address.
+   * it, and refuses it (400) unless it is a single plain address.
    */
   @maxLength(320)
   email: string;
@@ -106,7 +106,7 @@ model SiteInvitationLookupResult {
 }
 
 /** Accept an invite. For an address with no User or an Unverified User, name + password
- * are required (422 otherwise), and the Sign-up items are answered as on the sign-up form. For a
+ * are required (400 otherwise), and the Sign-up items are answered as on the sign-up form. For a
  * Verified User the body is not read: the session of that same User is the proof, and consent
  * follows the User, so nothing is asked again (ADR 0062). */
 model SiteAcceptInvitationInput {

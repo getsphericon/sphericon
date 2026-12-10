@@ -21,12 +21,12 @@ import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as indexRoute } from '../../routes/index.tsx'
 import { Route as signUpRoute } from '../../routes/sign-up.tsx'
 import { Route as signinPendingRoute } from '../../routes/signin-pending.tsx'
-import { hasErrorStatus } from '../../utils/apiErrors.ts'
+import { isInvalidReferenceError } from '../../utils/apiErrors.ts'
 import { blankAnswers } from '../../utils/signupItems.ts'
 
-// A pending sign-up answers 400 once it expired, was completed or declined.
+// A pending sign-up answers invalid_reference once it expired, was completed or declined.
 function isGone(error: unknown) {
-  return hasErrorStatus(error, [400])
+  return isInvalidReferenceError(error)
 }
 
 // What the page shows once the pending sign-up is gone: the way to start again.

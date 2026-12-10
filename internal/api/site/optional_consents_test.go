@@ -118,7 +118,7 @@ func TestARequiredAcceptanceOrANoticeCannotBeChangedInAccountSettings(t *testing
 		t.Run(name, func(t *testing.T) {
 			_, err := setOptionalConsent(t, mary, item[0], item[1], false)
 
-			testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			answers := currentAnswers(t, env, fixtures.MemberMaryID)
 			assert.Equal(t, before, answers)
 		})
@@ -132,8 +132,8 @@ func TestAChangeOnAStaleVersionIsRefusedAndRecordsNothing(t *testing.T) {
 
 	_, err := setOptionalConsent(t, mary, fixtures.OperatorNewsKey, "an-older-version", true)
 
-	problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Equal(t, []string{"version"}, lo.Keys(problem.Errors.Value))
+	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, []string{"/version"}, lo.Keys(testhelper.FieldDetails(problem.Errors)))
 	consents := optionalConsents(t, mary)
 	assert.Equal(t, []string{fixtures.OperatorNewsKey + ": declined"}, consents)
 }

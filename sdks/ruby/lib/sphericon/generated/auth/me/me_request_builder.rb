@@ -17,6 +17,7 @@ module Sphericon
             super(path_parameters, request_adapter, "{+baseurl}/auth/me")
           end
 
+          # Read the API token the call is made with: its name, scopes and when it was last used
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a Fiber of api_token_info
           def get(request_configuration = nil)
@@ -26,6 +27,7 @@ module Sphericon
             @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::ApiTokenInfo.create_from_discriminator_value(pn) }, error_mapping)
           end
 
+          # Read the API token the call is made with: its name, scopes and when it was last used
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a request_information
           def to_get_request_information(request_configuration = nil)

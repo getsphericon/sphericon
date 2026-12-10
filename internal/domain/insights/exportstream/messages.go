@@ -26,38 +26,38 @@ type MessageRow struct {
 	Channel           string              `json:"channel"`
 	Destination       *string             `json:"destination"`
 	Status            string              `json:"status"`
-	SkippedReason     *skipreason.Reason  `json:"skipped_reason"`
+	SkippedReason     *skipreason.Reason  `json:"skippedReason"`
 	Failure           *string             `json:"failure"`
-	ContactID         *int64              `json:"contact_id,string"`
-	BroadcastID       *int64              `json:"broadcast_id,string"`
-	AutomationID      *int64              `json:"automation_id,string"`
-	AutomationRunID   *int64              `json:"automation_run_id,string"`
-	AutomationVersion *int                `json:"automation_version"`
-	AutomationStepID  *automationstep.ID  `json:"automation_step_id"`
-	IntegrationID     *int64              `json:"integration_id,string"`
-	TemplateID        *int64              `json:"template_id,string"`
-	SendingSource     *sendingsource.Kind `json:"sending_source"`
-	SendingDomain     *string             `json:"sending_domain"`
-	ProviderMessageID *string             `json:"provider_message_id"`
-	ClaimedAt         time.Time           `json:"claimed_at"`
-	SentAt            *time.Time          `json:"sent_at"`
-	DeliveredAt       *time.Time          `json:"delivered_at"`
-	BouncedAt         *time.Time          `json:"bounced_at"`
-	UndeliveredAt     *time.Time          `json:"undelivered_at"`
-	UndeliveredCode   *string             `json:"undelivered_code"`
-	ComplainedAt      *time.Time          `json:"complained_at"`
-	OpenedAt          *time.Time          `json:"opened_at"`
-	ClickedAt         *time.Time          `json:"clicked_at"`
+	ContactID         *int64              `json:"contactId,string"`
+	BroadcastID       *int64              `json:"broadcastId,string"`
+	AutomationID      *int64              `json:"automationId,string"`
+	AutomationRunID   *int64              `json:"automationRunId,string"`
+	AutomationVersion *int                `json:"automationVersion"`
+	AutomationStepID  *automationstep.ID  `json:"automationStepId"`
+	IntegrationID     *int64              `json:"integrationId,string"`
+	TemplateID        *int64              `json:"templateId,string"`
+	SendingSource     *sendingsource.Kind `json:"sendingSource"`
+	SendingDomain     *string             `json:"sendingDomain"`
+	ProviderMessageID *string             `json:"providerMessageId"`
+	ClaimedAt         time.Time           `json:"claimedAt"`
+	SentAt            *time.Time          `json:"sentAt"`
+	DeliveredAt       *time.Time          `json:"deliveredAt"`
+	BouncedAt         *time.Time          `json:"bouncedAt"`
+	UndeliveredAt     *time.Time          `json:"undeliveredAt"`
+	UndeliveredCode   *string             `json:"undeliveredCode"`
+	ComplainedAt      *time.Time          `json:"complainedAt"`
+	OpenedAt          *time.Time          `json:"openedAt"`
+	ClickedAt         *time.Time          `json:"clickedAt"`
 	Captured          bool                `json:"captured"`
 	// Tracked and TrackingWithdrawnAt are the two facts of the message's tracking (ADR 0120): it
 	// is tracked while the first holds and the second is absent. TrackingDecidedAt is when a render
 	// decided the first: absent for a message no render decided (Tracked false) and for one sent
 	// before the moment was recorded (Tracked true).
 	Tracked             bool       `json:"tracked"`
-	TrackingDecidedAt   *time.Time `json:"tracking_decided_at"`
-	TrackingWithdrawnAt *time.Time `json:"tracking_withdrawn_at"`
-	CreatedAt           time.Time  `json:"created_at"`
-	UpdatedAt           time.Time  `json:"updated_at"`
+	TrackingDecidedAt   *time.Time `json:"trackingDecidedAt"`
+	TrackingWithdrawnAt *time.Time `json:"trackingWithdrawnAt"`
+	CreatedAt           time.Time  `json:"createdAt"`
+	UpdatedAt           time.Time  `json:"updatedAt"`
 }
 
 // Position is the row's (updated_at, id).

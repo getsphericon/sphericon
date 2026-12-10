@@ -33,13 +33,13 @@ const vipCondition = `{"kind":"group","combinator":"and","entries":[{"kind":"tag
 // saveBranch creates an Automation whose root path holds the Branch written as doc, then a wait.
 func saveBranch(t *testing.T, c *externalapi.Client, doc string) (*externalapi.AutomationResource, error) {
 	t.Helper()
-	return c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
+	return resourceOf[externalapi.AutomationResource](c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
 		Name: "Branches", Trigger: testhelper.ExternalTrigger("signup"),
 		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(
 			testhelper.ExternalBranch(t, doc),
 			externalapi.WaitStepInput{Seconds: 60},
 		)),
-	})
+	}, externalapi.AutomationsCreateParams{}))
 }
 
 // A Branch is kept as written (ADR 0124): its paths in order with their ids, Conditions and Steps,
@@ -58,7 +58,7 @@ func TestExternalAutomationKeepsABranchesTree(t *testing.T) {
 	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{ID: created.ID})
 	require.NoError(t, err)
 
-	steps := got.Draft.Value.Steps.Steps
+	steps := got.Response.Draft.Value.Steps.Steps
 	types := stepTypes(steps)
 	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.BranchStepAutomationStepSum, externalapi.WaitStepAutomationStepSum}, types)
 	b := steps[0].OneOf.BranchStep
@@ -83,7 +83,7 @@ func TestExternalAutomationKeepsABranchesTree(t *testing.T) {
 // refusedNaming asserts err is the refusal of a save that names the Step by its id and kind.
 func refusedNaming(t *testing.T, err error, id, kind string) string {
 	t.Helper()
-	refused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	detail := refused.Detail.Or("")
 	assert.Contains(t, detail, id)
 	assert.Contains(t, detail, "("+kind+")")
@@ -99,7 +99,7 @@ func TestExternalAutomationRefusesABranchWithOnlyOtherwise(t *testing.T) {
 	_, err := saveBranch(t, c, `{"id":"`+branchID+`","type":"branch","paths":[],"otherwise":{"steps":[]}}`)
 
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, refused.Errors.Or(nil), "steps.steps[0].paths")
+	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/steps/steps/0/paths")
 }
 
 // Each path of a Branch has a Condition that tests something: an empty one is refused, naming the
@@ -142,7 +142,7 @@ func branchOnSender(action string, id int64) string {
 // A Branch path's event test takes a filter as a Segment's does (ADR 0153): one naming a Broadcast
 // of the Workspace, archived or not, is saved; one naming a Broadcast it does not have is refused
 // (400) naming the Branch, the path and the test; a sent-by test of an action no message sends is
-// refused (422).
+// refused (400).
 func TestExternalAutomationBranchConditionNamesWhatSentAMessage(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, stepAuthorScopes...)
@@ -172,7 +172,7 @@ func TestExternalAutomationRefusesTheHundredAndFirstStepOverAllPaths(t *testing.
 			Name: "Long", Trigger: testhelper.ExternalTrigger("signup"),
 			Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(testhelper.ExternalBranch(t,
 				`{"type":"branch","paths":[{"condition":`+vipCondition+`,"steps":[`+strings.Join(steps, ",")+`]}],"otherwise":{"steps":[]}}`))),
-		})
+		}, externalapi.AutomationsCreateParams{})
 		return err
 	}
 
@@ -198,7 +198,7 @@ func TestExternalAutomationRefusesABranchOfElevenPaths(t *testing.T) {
 
 	require.NoError(t, fits)
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, refused.Errors.Or(nil), "steps.steps[0].paths")
+	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/steps/steps/0/paths")
 }
 
 // openedOnce is a Branch path's Condition that counts an open, unknown for a Contact whose address
@@ -211,8 +211,7 @@ func publishBranch(t *testing.T, env *testhelper.TestEnv, doc string) error {
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite, apitokens.ScopeAutomationsPublish)
 	a, err := saveBranch(t, c, doc)
 	require.NoError(t, err)
-	_, err = c.AutomationsPublish(t.Context(), &externalapi.RevisionInput{Revision: externalapi.Revision(env.AutomationRevision(t.Context(), t, int64(a.ID)))},
-		externalapi.AutomationsPublishParams{ID: a.ID})
+	_, err = c.AutomationsPublish(t.Context(), externalapi.AutomationsPublishParams{ID: a.ID, IfMatch: testhelper.ETag(env.AutomationRevision(t.Context(), t, int64(a.ID)))})
 	return err
 }
 

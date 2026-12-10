@@ -105,7 +105,7 @@ namespace SiteSegmentContacts {
   /**
    * List the contacts a segment matches right now, evaluated live, ascending by id, read by a
    * cursor on the contact id: a contact that joins while the pages are read neither shifts a page
-   * nor comes twice. A stored condition that no longer fits the contact schema is a 422; a cursor
+   * nor comes twice. A stored condition that no longer fits the contact schema is a 400; a cursor
    * no page handed out is a 400.
    */
   @get

@@ -3,7 +3,7 @@
 module Sphericon
   module Generated
     module Models
-      # How an event count is bounded: at least `times`, or at most `times`
+      # How the count is bounded
       EventCountOperator = {
         AtLeast: "atLeast",
         AtMost: "atMost"

@@ -171,6 +171,7 @@ var (
 	ErrorsConfirmationChannel                             = ID{key: "errors.confirmation_channel"}
 	ErrorsConfirmationEmailRequired                       = ID{key: "errors.confirmation_email_required"}
 	ErrorsConfirmationFromNotVerified                     = ID{key: "errors.confirmation_from_not_verified"}
+	ErrorsConfirmationNotFound                            = ID{key: "errors.confirmation_not_found"}
 	ErrorsConfirmationRequestSuppressed                   = ID{key: "errors.confirmation_request_suppressed"}
 	ErrorsConfirmationRequestUnsubscribedEverything       = ID{key: "errors.confirmation_request_unsubscribed_everything"}
 	ErrorsConsentBrandEmpty                               = ID{key: "errors.consent_brand_empty"}
@@ -233,6 +234,7 @@ var (
 	ErrorsEmailRequired                                   = ID{key: "errors.email_required"}
 	ErrorsEmailVerificationRequired                       = ID{key: "errors.email_verification_required"}
 	ErrorsEngagementTrackingChannel                       = ID{key: "errors.engagement_tracking_channel"}
+	ErrorsEngagementTrackingConsentNotFound               = ID{key: "errors.engagement_tracking_consent_not_found"}
 	ErrorsEngagementTrackingDefaultUnknown                = ID{key: "errors.engagement_tracking_default_unknown"}
 	ErrorsEngagementTrackingInFuture                      = ID{key: "errors.engagement_tracking_in_future"}
 	ErrorsEngagementTrackingNotTheContacts                = ID{key: "errors.engagement_tracking_not_the_contacts"}
@@ -250,6 +252,8 @@ var (
 	ErrorsHoldActionUrlInvalid                            = ID{key: "errors.hold_action_url_invalid"}
 	ErrorsHoldExpiryInPast                                = ID{key: "errors.hold_expiry_in_past"}
 	ErrorsHoldTooLong                                     = ID{key: "errors.hold_too_long"}
+	ErrorsIdempotencyKeyInUse                             = ID{key: "errors.idempotency_key_in_use"}
+	ErrorsIdempotencyKeyReused                            = ID{key: "errors.idempotency_key_reused"}
 	ErrorsIdentityInUse                                   = ID{key: "errors.identity_in_use"}
 	ErrorsIdentityProofRequired                           = ID{key: "errors.identity_proof_required"}
 	ErrorsIdentityTokenInvalid                            = ID{key: "errors.identity_token_invalid"}
@@ -310,8 +314,10 @@ var (
 	ErrorsLinkIdentityHostRequired                        = ID{key: "errors.link_identity_host_required"}
 	ErrorsLinkedIdentityLastSignIn                        = ID{key: "errors.linked_identity_last_sign_in"}
 	ErrorsLinkedIdentityNotFound                          = ID{key: "errors.linked_identity_not_found"}
+	ErrorsListCursorInvalid                               = ID{key: "errors.list_cursor_invalid"}
 	ErrorsLoginChallengeInvalid                           = ID{key: "errors.login_challenge_invalid"}
 	ErrorsMemberNotFound                                  = ID{key: "errors.member_not_found"}
+	ErrorsMessageNotFound                                 = ID{key: "errors.message_not_found"}
 	ErrorsNameEmpty                                       = ID{key: "errors.name_empty"}
 	ErrorsNameInvalid                                     = ID{key: "errors.name_invalid"}
 	ErrorsNameRequired                                    = ID{key: "errors.name_required"}
@@ -408,9 +414,6 @@ var (
 	ErrorsSegmentRevisionChanged                          = ID{key: "errors.segment_revision_changed"}
 	ErrorsSegmentSenderUnknown                            = ID{key: "errors.segment_sender_unknown"}
 	ErrorsSendCapsAbsent                                  = ID{key: "errors.send_caps_absent"}
-	ErrorsSendInProgress                                  = ID{key: "errors.send_in_progress"}
-	ErrorsSendKeyFailed                                   = ID{key: "errors.send_key_failed"}
-	ErrorsSendKeyReused                                   = ID{key: "errors.send_key_reused"}
 	ErrorsSendRouteHeld                                   = ID{key: "errors.send_route_held"}
 	ErrorsSendingDomainExists                             = ID{key: "errors.sending_domain_exists"}
 	ErrorsSendingDomainInvalid                            = ID{key: "errors.sending_domain_invalid"}
@@ -490,6 +493,7 @@ var (
 	ErrorsTrackingDomainOwnHost                           = ID{key: "errors.tracking_domain_own_host"}
 	ErrorsTrackingDomainsOff                              = ID{key: "errors.tracking_domains_off"}
 	ErrorsTrackingLinkInvalid                             = ID{key: "errors.tracking_link_invalid"}
+	ErrorsUnsubscribeNotFound                             = ID{key: "errors.unsubscribe_not_found"}
 	ErrorsVariablesInvalid                                = ID{key: "errors.variables_invalid"}
 	ErrorsVerifyLinkBad                                   = ID{key: "errors.verify_link_bad"}
 	ErrorsVerifyLinkInvalid                               = ID{key: "errors.verify_link_invalid"}

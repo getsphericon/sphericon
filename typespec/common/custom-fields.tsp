@@ -11,10 +11,8 @@ enum CustomFieldType {
 }
 
 /** Request body for updating a custom field: its key never changes */
+@example(#{ name: "Subscription plan" })
 model UpdateCustomFieldInput {
-  /** The custom field's `revision` the edit was made on (ADR 0119): the one it was read with */
-  revision: Revision;
-
   /** Display name */
   name?: Name;
 

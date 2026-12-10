@@ -15,8 +15,8 @@ from warnings import warn
 
 if TYPE_CHECKING:
     from ..models.problem_details import ProblemDetails
+    from ..models.tag_list import TagList
     from .item.tags_item_request_builder import TagsItemRequestBuilder
-    from .tags_get_response import TagsGetResponse
 
 class TagsRequestBuilder(BaseRequestBuilder):
     """
@@ -29,12 +29,12 @@ class TagsRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/tags{?page,pageSize}", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/tags{?cursor,limit}", path_parameters)
     
     def by_id(self,id: str) -> TagsItemRequestBuilder:
         """
         Gets an item from the sphericon.generated.tags.item collection
-        param id: Unique identifier of the item
+        param id: The id of the tag
         Returns: TagsItemRequestBuilder
         """
         if id is None:
@@ -45,11 +45,11 @@ class TagsRequestBuilder(BaseRequestBuilder):
         url_tpl_params["id"] = id
         return TagsItemRequestBuilder(self.request_adapter, url_tpl_params)
     
-    async def get(self,request_configuration: Optional[RequestConfiguration[TagsRequestBuilderGetQueryParameters]] = None) -> Optional[TagsGetResponse]:
+    async def get(self,request_configuration: Optional[RequestConfiguration[TagsRequestBuilderGetQueryParameters]] = None) -> Optional[TagList]:
         """
         List the workspace's tags
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: Optional[TagsGetResponse]
+        Returns: Optional[TagList]
         """
         request_info = self.to_get_request_information(
             request_configuration
@@ -61,9 +61,9 @@ class TagsRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        from .tags_get_response import TagsGetResponse
+        from ..models.tag_list import TagList
 
-        return await self.request_adapter.send_async(request_info, TagsGetResponse, error_mapping)
+        return await self.request_adapter.send_async(request_info, TagList, error_mapping)
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[TagsRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
@@ -91,25 +91,11 @@ class TagsRequestBuilder(BaseRequestBuilder):
         """
         List the workspace's tags
         """
-        def get_query_parameter(self,original_name: str) -> str:
-            """
-            Maps the query parameters names to their encoded names for the URI template parsing.
-            param original_name: The original query parameter name in the class.
-            Returns: str
-            """
-            if original_name is None:
-                raise TypeError("original_name cannot be null.")
-            if original_name == "page_size":
-                return "pageSize"
-            if original_name == "page":
-                return "page"
-            return original_name
-        
-        # Page number (1-based)
-        page: Optional[int] = None
+        # The `nextCursor` of the page before, opaque; absent for the first page
+        cursor: Optional[str] = None
 
-        # Page size
-        page_size: Optional[int] = None
+        # Most items on the page: 25 when absent, at most 100; a larger limit is refused
+        limit: Optional[int] = None
 
     
     @dataclass

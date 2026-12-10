@@ -107,7 +107,7 @@ func TestTheServiceEndpointsHaveNoRouteOnThePublicPort(t *testing.T) {
 func TestTheInternalListenerServesNothingButTheServiceEndpoints(t *testing.T) {
 	h := newHarness(t)
 
-	for _, path := range []string{"/", "/site/workspaces", "/staff/me", "/api/contacts", "/metrics", "/healthz"} {
+	for _, path := range []string{"/", "/site/workspaces", "/staff/me", "/api/v1/contacts", "/metrics", "/healthz"} {
 		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, path, nil)
 		rec := httptest.NewRecorder()
 		h.env.Internal.ServeHTTP(rec, req)

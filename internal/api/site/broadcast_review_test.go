@@ -31,9 +31,9 @@ func reviewOf(t *testing.T, env *testhelper.TestEnv, id int64) *siteapi.Broadcas
 // renameOverAPI renames the Acme email Broadcast id through /api with the bearer.
 func renameOverAPI(t *testing.T, env *testhelper.TestEnv, bearer string, id int64, name string) {
 	t.Helper()
-	_, err := env.ExternalWithToken(t, bearer).BroadcastsEmailUpdate(t.Context(),
-		&externalapi.UpdateEmailBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(t.Context(), t, id)), Name: externalapi.NewOptName(externalapi.Name(name))},
-		externalapi.BroadcastsEmailUpdateParams{ID: externalapi.EntityId(id)})
+	_, err := testhelper.UpdateEmailBroadcast(t.Context(), env.ExternalWithToken(t, bearer),
+		&externalapi.UpdateEmailBroadcastInput{Name: externalapi.NewOptName(externalapi.Name(name))},
+		externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(env.BroadcastRevision(t.Context(), t, id)), ID: externalapi.EntityId(id)})
 	require.NoError(t, err)
 }
 
@@ -71,13 +71,13 @@ func shownAuthors(r *siteapi.BroadcastReview) []shown {
 func TestTheReviewListsTheAgentConnectionThatDraftedAndTheUserWhoEdited(t *testing.T) {
 	env := testhelper.Setup(t)
 	agent := env.MetadataClientBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeBroadcastsRead, apitokens.ScopeBroadcastsWrite)
-	created, err := env.ExternalWithToken(t, agent).BroadcastsEmailCreate(t.Context(), &externalapi.CreateEmailBroadcastInput{
+	created, err := testhelper.CreateEmailBroadcast(t.Context(), env.ExternalWithToken(t, agent), &externalapi.CreateEmailBroadcastInput{
 		Name:      "Agent's draft",
 		SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 		Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Big news"), Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, testhelper.ParagraphBlocks("Hi"))}),
 	})
 	require.NoError(t, err)
-	id := int64(created.ID)
+	id := int64(created.Response.ID)
 
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	_, err = john.SiteEmailBroadcastsUpdate(t.Context(), testhelper.SiteEmailEdit(t.Context(), t, john, fixtures.AcmeID, id, func(in *siteapi.SiteUpdateEmailBroadcastInput) {

@@ -27,8 +27,8 @@ var (
 	refused  = outcome{http.StatusForbidden, string(siteapi.ProblemCodePermissionRequired)}
 	ok       = outcome{http.StatusOK, ""}
 	created  = outcome{http.StatusCreated, ""}
-	noRecord = outcome{http.StatusNotFound, ""}
-	rejected = outcome{http.StatusUnprocessableEntity, ""}
+	noRecord = outcome{http.StatusNotFound, string(siteapi.ProblemCodeNotFound)}
+	rejected = outcome{http.StatusBadRequest, string(siteapi.ProblemCodeInvalidRequest)}
 )
 
 // guarded is one operation of /site that declares a Permission, sent as each Role of Acme.

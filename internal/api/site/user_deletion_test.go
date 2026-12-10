@@ -100,8 +100,8 @@ func TestATypedEmailThatIsNotTheirsIsRefused(t *testing.T) {
 
 	err := deleteUser(t, mary, &siteapi.SiteDeleteUserInput{Email: fixtures.OwnerJohnEmail, CurrentPassword: siteapi.NewOptString(fixtures.MemberMaryPassword)})
 
-	refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Contains(t, refused.Errors.Value["email"][0], "own email")
+	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, testhelper.FieldDetails(refused.Errors)["/email"][0], "own email")
 	assert.Empty(t, refused.Workspaces)
 	exists := userExists(t, env, fixtures.MemberMaryEmail)
 	assert.True(t, exists)
@@ -179,7 +179,7 @@ func TestTheOnlyOwnerOfLiveWorkspacesIsRefusedWithTheirList(t *testing.T) {
 
 	err := deleteUser(t, dora, &siteapi.SiteDeleteUserInput{Email: fixtures.SoleOwnerDoraEmail, CurrentPassword: siteapi.NewOptString(fixtures.SoleOwnerDoraPassword)})
 
-	refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	listed := lo.Map(refused.Workspaces, func(w siteapi.SoleOwnedWorkspace, _ int) string { return w.Name })
 	assert.Equal(t, []string{fixtures.PiedPiperName, fixtures.AviatoName}, listed)
 	assert.EqualValues(t, fixtures.PiedPiperID, refused.Workspaces[0].ID)

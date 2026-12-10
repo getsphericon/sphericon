@@ -9,8 +9,8 @@ namespace Sphericon;
  * schema is named by each operation. The next cursor is the `X-Next-Cursor` header;
  * pass it as `cursor` for the next page. The cursor is the position after the last row of
  * the page and the next page includes everything at or after it, so rows that share an
- * `updated_at` across a page edge are not lost. A page with no rows returns the cursor it
- * was given. A row that changes is delivered again with a newer `updated_at`: keep the
+ * `updatedAt` across a page edge are not lost. A page with no rows returns the cursor it
+ * was given. A row that changes is delivered again with a newer `updatedAt`: keep the
  * newest version per `id`.
  */
 model ExportPage {
@@ -19,6 +19,7 @@ model ExportPage {
   /** Opaque cursor for the next page */
   @header("X-Next-Cursor") nextCursor: string;
 
+  ...RateLimitHeaders;
   @body body: bytes;
 }
 
@@ -46,13 +47,13 @@ model ExportEventRow {
   properties: JsonObject;
 
   /** The Contact the Event is about; absent for an anonymous Event */
-  contact_id: EntityId | null;
+  contactId: EntityId | null;
 
   /** The anonymous device the Event came from */
-  visitor_id: string | null;
+  visitorId: string | null;
 
   /** Canonical subject identifier snapshot; empty for an anonymous Event */
-  subject_id: string;
+  subjectId: string;
 
   /** Email address snapshot; absent once anonymized */
   email: string | null;
@@ -61,13 +62,13 @@ model ExportEventRow {
   phone: string | null;
 
   /** When the Event happened: the time the sender gave, or when it was published if it gave none */
-  occurred_at: Timestamp;
+  occurredAt: Timestamp;
 
   /** Creation timestamp */
-  created_at: Timestamp;
+  createdAt: Timestamp;
 
   /** Last change timestamp: the cursor column and the version of the row */
-  updated_at: Timestamp;
+  updatedAt: Timestamp;
 }
 
 @route("/export")

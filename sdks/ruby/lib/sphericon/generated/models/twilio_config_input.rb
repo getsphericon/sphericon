@@ -5,7 +5,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # A Workspace's own Twilio account on the `sms` channel. Saving it reads the sender with the credentials (a wrong or revoked key is a 422) and points the sender's inbound messages, and a Messaging Service's delivery reports, at the integration's hook. The Auth Token that signs Twilio's callbacks is the `twilio` Preset's `auth_token` param, kept and rotated apart from these credentials
+      # A Workspace's own Twilio account on the `sms` channel. Saving it reads the sender with the credentials (a wrong or revoked key is a 400) and points the sender's inbound messages, and a Messaging Service's delivery reports, at the integration's hook. The Auth Token that signs Twilio's callbacks is the `twilio` Preset's `auth_token` param, kept and rotated apart from these credentials
       class TwilioConfigInput
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
@@ -78,7 +78,7 @@ module Sphericon
         def get_field_deserializers
           {
             "accountSid" => ->(n) { @backing_store.set("accountSid", n.get_string_value) },
-            "apiKeySid" => ->(n) { @backing_store.set("apiKeySid", n.get_string_value) },
+            "apiKeySid" => ->(n) { @backing_store.set("apiKeySid", n.get_object_value(->(pn) { Sphericon::Generated::Models::TwilioConfigInputApiKeySid.create_from_discriminator_value(pn) })) },
             "from" => ->(n) { @backing_store.set("from", n.get_string_value) },
             "kind" => ->(n) { @backing_store.set("kind", n.get_enum_value(Sphericon::Generated::Models::TwilioConfigInputKind)) },
             "secret" => ->(n) { @backing_store.set("secret", n.get_string_value) }
@@ -92,7 +92,7 @@ module Sphericon
           raise StandardError, "writer cannot be null" if writer.nil?
 
           writer.write_string_value("accountSid", @backing_store.get("accountSid"))
-          writer.write_string_value("apiKeySid", @backing_store.get("apiKeySid"))
+          writer.write_object_value("apiKeySid", @backing_store.get("apiKeySid"))
           writer.write_string_value("from", @backing_store.get("from"))
           writer.write_enum_value("kind", @backing_store.get("kind"))
           writer.write_string_value("secret", @backing_store.get("secret"))

@@ -3,6 +3,7 @@
 namespace Sphericon;
 
 /** Set the Workspace's Tracking domain */
+@example(#{ host: "t.example.com" })
 model SetTrackingDomainInput {
   /** A host below a domain of your own, e.g. "t.example.com": never the apex (a CNAME cannot sit
    * there) nor one of the Instance's own hosts. Stored lower case, IDN as punycode. */
@@ -43,7 +44,30 @@ model CnameRecord {
   target: string;
 }
 
+const ExampleTrackingDomain: TrackingDomainResource = #{
+  id: "5301",
+  host: "t.example.com",
+  role: TrackingDomainRole.current,
+  state: TrackingState.serving,
+  record: #{
+    type: "CNAME",
+    host: "t.example.com",
+    target: "edge.sphericon.example",
+  },
+  ownershipRecord: #{
+    type: "TXT",
+    host: "_sphericon.t.example.com",
+    value: "sphericon-verify=8d3f1a",
+  },
+  servedAt: "2026-03-02T12:00:00Z",
+  lastCheckedAt: "2026-03-14T09:30:00Z",
+  stateChangedAt: "2026-03-02T12:00:00Z",
+  createdAt: "2026-03-01T10:00:00Z",
+  updatedAt: "2026-03-14T09:30:00Z",
+};
+
 /** A Tracking domain of the Workspace (ADR 0071): a host of its own on which the links of its mail and the first-party tracker are served */
+@example(ExampleTrackingDomain)
 model TrackingDomainResource {
   /** Unique identifier */
   id: EntityId;

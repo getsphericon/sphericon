@@ -9,6 +9,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 if TYPE_CHECKING:
     from .dns_record import DnsRecord
     from .sending_domain_envelope import SendingDomainEnvelope
+    from .timestamp import Timestamp
 
 @dataclass
 class SendingDomainResource(AdditionalDataHolder, BackedModel, Parsable):
@@ -23,15 +24,15 @@ class SendingDomainResource(AdditionalDataHolder, BackedModel, Parsable):
     # Creation timestamp
     created_at: Optional[datetime.datetime] = None
     # When the domain was deleted (discarded); null while it is kept. A deleted domain is no longer listed, is read-only, is never checked again and cannot be restored, but stays readable by id.
-    discarded_at: Optional[str] = None
+    discarded_at: Optional[Timestamp] = None
     # The required DKIM TXT record
     dkim_record: Optional[DnsRecord] = None
     # DKIM selector; the record host is "<selector>._domainkey.<domain>"
     dkim_selector: Optional[str] = None
     # When a DMARC lookup of the domain most recently answered, the record found or not (null = none has)
-    dmarc_checked_at: Optional[str] = None
+    dmarc_checked_at: Optional[Timestamp] = None
     # When a lookup first found a DMARC record published for the domain, at the domain or a parentof it (the DNS tree walk of RFC 9989) (null = the last lookup found none, or none has answered).The domain is bulk-ready while it is set (ADR 0012); it never gates sending.
-    dmarc_found_at: Optional[str] = None
+    dmarc_found_at: Optional[Timestamp] = None
     # The suggested DMARC TXT record (advisory bulk-readiness signal)
     dmarc_record: Optional[DnsRecord] = None
     # The authenticated domain, e.g. "mail.acme.com"
@@ -41,15 +42,15 @@ class SendingDomainResource(AdditionalDataHolder, BackedModel, Parsable):
     # Unique identifier
     id: Optional[str] = None
     # When the DKIM DNS was most recently checked (null = never)
-    last_checked_at: Optional[str] = None
+    last_checked_at: Optional[Timestamp] = None
     # Last update timestamp
     updated_at: Optional[datetime.datetime] = None
     # When a re-check most recently found the verified DKIM DNS gone (null = not lost: never verified, or verified again since)
-    verification_lost_at: Optional[str] = None
+    verification_lost_at: Optional[Timestamp] = None
     # Whether the domain is verified now: it has a `verifiedAt` and no `verificationLostAt` since
     verified: Optional[bool] = None
     # When the domain most recently became verified (null = never); kept after a loss
-    verified_at: Optional[str] = None
+    verified_at: Optional[Timestamp] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> SendingDomainResource:
@@ -69,26 +70,28 @@ class SendingDomainResource(AdditionalDataHolder, BackedModel, Parsable):
         """
         from .dns_record import DnsRecord
         from .sending_domain_envelope import SendingDomainEnvelope
+        from .timestamp import Timestamp
 
         from .dns_record import DnsRecord
         from .sending_domain_envelope import SendingDomainEnvelope
+        from .timestamp import Timestamp
 
         fields: dict[str, Callable[[Any], None]] = {
             "createdAt": lambda n : setattr(self, 'created_at', n.get_datetime_value()),
-            "discardedAt": lambda n : setattr(self, 'discarded_at', n.get_str_value()),
+            "discardedAt": lambda n : setattr(self, 'discarded_at', n.get_object_value(Timestamp)),
             "dkimRecord": lambda n : setattr(self, 'dkim_record', n.get_object_value(DnsRecord)),
             "dkimSelector": lambda n : setattr(self, 'dkim_selector', n.get_str_value()),
-            "dmarcCheckedAt": lambda n : setattr(self, 'dmarc_checked_at', n.get_str_value()),
-            "dmarcFoundAt": lambda n : setattr(self, 'dmarc_found_at', n.get_str_value()),
+            "dmarcCheckedAt": lambda n : setattr(self, 'dmarc_checked_at', n.get_object_value(Timestamp)),
+            "dmarcFoundAt": lambda n : setattr(self, 'dmarc_found_at', n.get_object_value(Timestamp)),
             "dmarcRecord": lambda n : setattr(self, 'dmarc_record', n.get_object_value(DnsRecord)),
             "domain": lambda n : setattr(self, 'domain', n.get_str_value()),
             "envelopes": lambda n : setattr(self, 'envelopes', n.get_collection_of_object_values(SendingDomainEnvelope)),
             "id": lambda n : setattr(self, 'id', n.get_str_value()),
-            "lastCheckedAt": lambda n : setattr(self, 'last_checked_at', n.get_str_value()),
+            "lastCheckedAt": lambda n : setattr(self, 'last_checked_at', n.get_object_value(Timestamp)),
             "updatedAt": lambda n : setattr(self, 'updated_at', n.get_datetime_value()),
-            "verificationLostAt": lambda n : setattr(self, 'verification_lost_at', n.get_str_value()),
+            "verificationLostAt": lambda n : setattr(self, 'verification_lost_at', n.get_object_value(Timestamp)),
             "verified": lambda n : setattr(self, 'verified', n.get_bool_value()),
-            "verifiedAt": lambda n : setattr(self, 'verified_at', n.get_str_value()),
+            "verifiedAt": lambda n : setattr(self, 'verified_at', n.get_object_value(Timestamp)),
         }
         return fields
     
@@ -101,20 +104,20 @@ class SendingDomainResource(AdditionalDataHolder, BackedModel, Parsable):
         if writer is None:
             raise TypeError("writer cannot be null.")
         writer.write_datetime_value("createdAt", self.created_at)
-        writer.write_str_value("discardedAt", self.discarded_at)
+        writer.write_object_value("discardedAt", self.discarded_at)
         writer.write_object_value("dkimRecord", self.dkim_record)
         writer.write_str_value("dkimSelector", self.dkim_selector)
-        writer.write_str_value("dmarcCheckedAt", self.dmarc_checked_at)
-        writer.write_str_value("dmarcFoundAt", self.dmarc_found_at)
+        writer.write_object_value("dmarcCheckedAt", self.dmarc_checked_at)
+        writer.write_object_value("dmarcFoundAt", self.dmarc_found_at)
         writer.write_object_value("dmarcRecord", self.dmarc_record)
         writer.write_str_value("domain", self.domain)
         writer.write_collection_of_object_values("envelopes", self.envelopes)
         writer.write_str_value("id", self.id)
-        writer.write_str_value("lastCheckedAt", self.last_checked_at)
+        writer.write_object_value("lastCheckedAt", self.last_checked_at)
         writer.write_datetime_value("updatedAt", self.updated_at)
-        writer.write_str_value("verificationLostAt", self.verification_lost_at)
+        writer.write_object_value("verificationLostAt", self.verification_lost_at)
         writer.write_bool_value("verified", self.verified)
-        writer.write_str_value("verifiedAt", self.verified_at)
+        writer.write_object_value("verifiedAt", self.verified_at)
         writer.write_additional_data_value(self.additional_data)
     
 

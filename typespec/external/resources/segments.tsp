@@ -8,6 +8,7 @@ namespace Sphericon;
 /** Segment resource */
 @resource("segments")
 @segment("segments")
+@example(segmentExample)
 model SegmentResource {
   /** Unique identifier */
   @key
@@ -25,7 +26,7 @@ model SegmentResource {
   /** Every author of a change to the segment's name or condition since it was made, earliest first (ADR 0132): a segment is never approved */
   authors: Author[];
 
-  /** The revision of the state this answer shows (ADR 0119): an update names it */
+  /** The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match` */
   revision: Revision;
 
   /** Creation timestamp */
@@ -36,6 +37,14 @@ model SegmentResource {
 }
 
 /** Request body for previewing a condition's segment */
+@example(#{
+  condition: #{
+    kind: "group",
+    combinator: ConditionCombinator.and,
+    entries: #[#{ kind: "tag", name: "vip", operator: HasOperator.has }],
+  },
+  channel: BroadcastChannel.email,
+})
 model PreviewSegmentInput {
   /** Condition; absent means all contacts */
   condition?: SegmentConditionInput;
@@ -51,6 +60,7 @@ model PreviewSegmentInput {
 }
 
 /** Result of a segment preview */
+@example(#{ count: 1280, unknownEngagement: 0, recipients: 1204 })
 model PreviewSegmentResult {
   /** Number of contacts matching the condition, before Suppression and Unsubscribe */
   count: int32;
@@ -70,14 +80,20 @@ model PreviewSegmentResult {
   recipients?: int32;
 }
 
+/** A page of the Workspace's Segments. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
+@example(#{ items: #[segmentExample], nextCursor: null })
+model SegmentList is CursorPage<SegmentResource>;
+
 @tag("Segments")
 interface Segments
-  extends ExternalCrudArchivable<
+  extends ExternalCrudArchivableConditional<
       SegmentResource,
       CreateSegmentInput,
       UpdateSegmentInput,
       ApiTokenScope.segmentsRead,
-      ApiTokenScope.segmentsWrite
+      ApiTokenScope.segmentsWrite,
+      ArchivedFilter,
+      SegmentList
     > {
   /** Count the contacts matching an unsaved Condition, or all contacts without one. With a `channel` it also counts the recipients a Broadcast there would take now: read it back before a Broadcast is handed over for scheduling (ADR 0149). */
   @collectionAction(SegmentResource, "preview")
@@ -87,5 +103,21 @@ interface Segments
   preview(
     ...ResourceCollectionParameters<SegmentResource>,
     @body body: PreviewSegmentInput,
-  ): PreviewSegmentResult | Problem;
+  ): RateLimited<PreviewSegmentResult> | Problem;
 }
+
+/** A Segment as the API shows it */
+const segmentExample: SegmentResource = #{
+  id: "seg_01HZX8P1Q2R3S4T5V6W7X8Y9Z0",
+  name: "VIP customers",
+  condition: #{
+    kind: "group",
+    combinator: ConditionCombinator.and,
+    entries: #[#{ kind: "tag", name: "vip", operator: HasOperator.has }],
+  },
+  archivedAt: null,
+  authors: #[reviewAuthorExample],
+  revision: 1,
+  createdAt: "2026-03-14T09:30:00Z",
+  updatedAt: "2026-03-14T09:30:00Z",
+};

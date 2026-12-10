@@ -3,6 +3,7 @@ import { expect, test } from 'vitest'
 import { cdp, userEvent } from 'vitest/browser'
 
 import { zConsentEvidence, zSiteUpdateContactInput } from '../generated/site/zod.gen.ts'
+import { fieldProblems } from '../test/problem.ts'
 import { renderWithProviders } from '../test/renderWithProviders.tsx'
 import { showFieldErrors } from './showFieldErrors.ts'
 import { submitForm } from './submitForm.ts'
@@ -46,7 +47,13 @@ function Probe({
       <Button type="submit">{SAVE}</Button>
       <Button
         onClick={() => {
-          unplaced.push(showFieldErrors(form, { status: 422, errors: refusal }))
+          unplaced.push(
+            showFieldErrors(form, {
+              code: 'invalid_request',
+              status: 400,
+              errors: fieldProblems(refusal),
+            }),
+          )
         }}
       >
         {REFUSE}
@@ -135,7 +142,11 @@ test('a refused list is saved again once one of its rows changed', async () => {
         <Button type="submit">{SAVE}</Button>
         <Button
           onClick={() => {
-            showFieldErrors(form, { status: 422, errors: { entries: ['Too few'] } })
+            showFieldErrors(form, {
+              code: 'invalid_request',
+              status: 400,
+              errors: fieldProblems({ entries: ['Too few'] }),
+            })
           }}
         >
           {REFUSE}
@@ -170,8 +181,9 @@ test('a refusal of a part of a list no field renders shows under the list', asyn
               onClick={() => {
                 unplaced.push(
                   showFieldErrors(form, {
-                    status: 422,
-                    errors: { 'entries[0].email': ['Enter a valid email address.'] },
+                    code: 'invalid_request',
+                    status: 400,
+                    errors: fieldProblems({ 'entries[0].email': ['Enter a valid email address.'] }),
                   }),
                 )
               }}

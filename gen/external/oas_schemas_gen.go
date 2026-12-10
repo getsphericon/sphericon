@@ -12,7 +12,7 @@ import (
 	"github.com/go-faster/jx"
 )
 
-func (s *ProblemDetailsStatusCode) Error() string {
+func (s *ProblemDetailsStatusCodeWithHeaders) Error() string {
 	return fmt.Sprintf("code %d: %+v", s.StatusCode, s.Response)
 }
 
@@ -108,19 +108,129 @@ func (s *ApiTokenInfo) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
 }
 
-// Ref: #/components/schemas/ApiTokenListResponse
-type ApiTokenListResponse struct {
+// ApiTokenInfoHeaders wraps ApiTokenInfo with response headers.
+type ApiTokenInfoHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           ApiTokenInfo
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *ApiTokenInfoHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ApiTokenInfoHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ApiTokenInfoHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *ApiTokenInfoHeaders) GetResponse() ApiTokenInfo {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *ApiTokenInfoHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ApiTokenInfoHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ApiTokenInfoHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ApiTokenInfoHeaders) SetResponse(val ApiTokenInfo) {
+	s.Response = val
+}
+
+// A page of the Workspace's API tokens, newest first with the id as the tiebreaker (ADR 0222); it
+// counts no total: follow `nextCursor` until it is null.
+// Ref: #/components/schemas/ApiTokenList
+type ApiTokenList struct {
 	Items []ApiTokenInfo `json:"items"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
 }
 
 // GetItems returns the value of Items.
-func (s *ApiTokenListResponse) GetItems() []ApiTokenInfo {
+func (s *ApiTokenList) GetItems() []ApiTokenInfo {
 	return s.Items
 }
 
+// GetNextCursor returns the value of NextCursor.
+func (s *ApiTokenList) GetNextCursor() NilString {
+	return s.NextCursor
+}
+
 // SetItems sets the value of Items.
-func (s *ApiTokenListResponse) SetItems(val []ApiTokenInfo) {
+func (s *ApiTokenList) SetItems(val []ApiTokenInfo) {
 	s.Items = val
+}
+
+// SetNextCursor sets the value of NextCursor.
+func (s *ApiTokenList) SetNextCursor(val NilString) {
+	s.NextCursor = val
+}
+
+// ApiTokenListHeaders wraps ApiTokenList with response headers.
+type ApiTokenListHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           ApiTokenList
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *ApiTokenListHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ApiTokenListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ApiTokenListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *ApiTokenListHeaders) GetResponse() ApiTokenList {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *ApiTokenListHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ApiTokenListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ApiTokenListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ApiTokenListHeaders) SetResponse(val ApiTokenList) {
+	s.Response = val
 }
 
 // Every API token scope: the one vocabulary of the external API.
@@ -142,6 +252,7 @@ const (
 	ApiTokenScopeAutomationsRead       ApiTokenScope = "automations:read"
 	ApiTokenScopeAutomationsWrite      ApiTokenScope = "automations:write"
 	ApiTokenScopeEnrollmentsRead       ApiTokenScope = "enrollments:read"
+	ApiTokenScopeMessagesRead          ApiTokenScope = "messages:read"
 	ApiTokenScopeTemplatesRead         ApiTokenScope = "templates:read"
 	ApiTokenScopeTemplatesWrite        ApiTokenScope = "templates:write"
 	ApiTokenScopeWebhooksRead          ApiTokenScope = "webhooks:read"
@@ -187,6 +298,7 @@ func (ApiTokenScope) AllValues() []ApiTokenScope {
 		ApiTokenScopeAutomationsRead,
 		ApiTokenScopeAutomationsWrite,
 		ApiTokenScopeEnrollmentsRead,
+		ApiTokenScopeMessagesRead,
 		ApiTokenScopeTemplatesRead,
 		ApiTokenScopeTemplatesWrite,
 		ApiTokenScopeWebhooksRead,
@@ -246,6 +358,8 @@ func (s ApiTokenScope) MarshalText() ([]byte, error) {
 	case ApiTokenScopeAutomationsWrite:
 		return []byte(s), nil
 	case ApiTokenScopeEnrollmentsRead:
+		return []byte(s), nil
+	case ApiTokenScopeMessagesRead:
 		return []byte(s), nil
 	case ApiTokenScopeTemplatesRead:
 		return []byte(s), nil
@@ -348,6 +462,9 @@ func (s *ApiTokenScope) UnmarshalText(data []byte) error {
 		return nil
 	case ApiTokenScopeEnrollmentsRead:
 		*s = ApiTokenScopeEnrollmentsRead
+		return nil
+	case ApiTokenScopeMessagesRead:
+		*s = ApiTokenScopeMessagesRead
 		return nil
 	case ApiTokenScopeTemplatesRead:
 		*s = ApiTokenScopeTemplatesRead
@@ -1004,6 +1121,54 @@ func (s *AttentionList) GetItems() []AttentionItem {
 // SetItems sets the value of Items.
 func (s *AttentionList) SetItems(val []AttentionItem) {
 	s.Items = val
+}
+
+// AttentionListHeaders wraps AttentionList with response headers.
+type AttentionListHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           AttentionList
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *AttentionListHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *AttentionListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *AttentionListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *AttentionListHeaders) GetResponse() AttentionList {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *AttentionListHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *AttentionListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *AttentionListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *AttentionListHeaders) SetResponse(val AttentionList) {
+	s.Response = val
 }
 
 // The object that needs attention, by `type`.
@@ -2676,6 +2841,54 @@ func (s *AuditEntryList) SetNextCursor(val NilString) {
 	s.NextCursor = val
 }
 
+// AuditEntryListHeaders wraps AuditEntryList with response headers.
+type AuditEntryListHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           AuditEntryList
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *AuditEntryListHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *AuditEntryListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *AuditEntryListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *AuditEntryListHeaders) GetResponse() AuditEntryList {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *AuditEntryListHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *AuditEntryListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *AuditEntryListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *AuditEntryListHeaders) SetResponse(val AuditEntryList) {
+	s.Response = val
+}
+
 // One immutable Audit entry (Enterprise).
 // Ref: #/components/schemas/AuditEntryResource
 type AuditEntryResource struct {
@@ -2843,7 +3056,41 @@ func (s *AuditTarget) SetName(val NilString) {
 }
 
 // AuthTokensDeleteNoContent is response for AuthTokensDelete operation.
-type AuthTokensDeleteNoContent struct{}
+type AuthTokensDeleteNoContent struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *AuthTokensDeleteNoContent) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *AuthTokensDeleteNoContent) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *AuthTokensDeleteNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *AuthTokensDeleteNoContent) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *AuthTokensDeleteNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *AuthTokensDeleteNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
 
 // Who wrote a change to an authored object (ADR 0132).
 // Ref: #/components/schemas/Author
@@ -3110,6 +3357,54 @@ func (s *AutomationDraftReview) SetHosts(val []ReviewHost) {
 	s.Hosts = val
 }
 
+// AutomationDraftReviewHeaders wraps AutomationDraftReview with response headers.
+type AutomationDraftReviewHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           AutomationDraftReview
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *AutomationDraftReviewHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *AutomationDraftReviewHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *AutomationDraftReviewHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *AutomationDraftReviewHeaders) GetResponse() AutomationDraftReview {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *AutomationDraftReviewHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *AutomationDraftReviewHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *AutomationDraftReviewHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *AutomationDraftReviewHeaders) SetResponse(val AutomationDraftReview) {
+	s.Response = val
+}
+
 // Closed error kind of an HTTP step's body.
 // Ref: #/components/schemas/AutomationHttpErrorKind
 type AutomationHttpErrorKind string
@@ -3202,6 +3497,83 @@ func (s *AutomationHttpHeaderInput) SetName(val string) {
 // SetValue sets the value of Value.
 func (s *AutomationHttpHeaderInput) SetValue(val OptString) {
 	s.Value = val
+}
+
+// A page of the Workspace's Automations. Newest first with the id as the tiebreaker (ADR 0222); it
+// counts no total: follow `nextCursor` until it is null.
+// Ref: #/components/schemas/AutomationList
+type AutomationList struct {
+	Items []AutomationResource `json:"items"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
+}
+
+// GetItems returns the value of Items.
+func (s *AutomationList) GetItems() []AutomationResource {
+	return s.Items
+}
+
+// GetNextCursor returns the value of NextCursor.
+func (s *AutomationList) GetNextCursor() NilString {
+	return s.NextCursor
+}
+
+// SetItems sets the value of Items.
+func (s *AutomationList) SetItems(val []AutomationResource) {
+	s.Items = val
+}
+
+// SetNextCursor sets the value of NextCursor.
+func (s *AutomationList) SetNextCursor(val NilString) {
+	s.NextCursor = val
+}
+
+// AutomationListHeaders wraps AutomationList with response headers.
+type AutomationListHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           AutomationList
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *AutomationListHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *AutomationListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *AutomationListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *AutomationListHeaders) GetResponse() AutomationList {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *AutomationListHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *AutomationListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *AutomationListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *AutomationListHeaders) SetResponse(val AutomationList) {
+	s.Response = val
 }
 
 // A path of Steps, in the order an Enrollment walks them. A version's Steps are its root path.
@@ -3684,6 +4056,54 @@ func (s *AutomationReport) SetWaitUntilSteps(val []AutomationWaitUntilFigures) {
 	s.WaitUntilSteps = val
 }
 
+// AutomationReportHeaders wraps AutomationReport with response headers.
+type AutomationReportHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           AutomationReport
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *AutomationReportHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *AutomationReportHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *AutomationReportHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *AutomationReportHeaders) GetResponse() AutomationReport {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *AutomationReportHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *AutomationReportHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *AutomationReportHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *AutomationReportHeaders) SetResponse(val AutomationReport) {
+	s.Response = val
+}
+
 // The length of the period an automation's results are read over, in Report days (ADR 0057), today
 // included.
 // Ref: #/components/schemas/AutomationReportPeriod
@@ -3759,7 +4179,8 @@ type AutomationResource struct {
 	Draft NilAutomationVersion `json:"draft"`
 	// When the automation was archived; null while it is kept.
 	ArchivedAt NilTimestamp `json:"archivedAt"`
-	// The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it.
+	// The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it in
+	// `If-Match`; it is the answer's `ETag`.
 	Revision Revision `json:"revision"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
@@ -3855,6 +4276,76 @@ func (s *AutomationResource) SetCreatedAt(val Timestamp) {
 // SetUpdatedAt sets the value of UpdatedAt.
 func (s *AutomationResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
+}
+
+// AutomationResourceHeaders wraps AutomationResource with response headers.
+type AutomationResourceHeaders struct {
+	ETag               string
+	IdempotentReplayed OptBool
+	Location           string
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           AutomationResource
+}
+
+// GetETag returns the value of ETag.
+func (s *AutomationResourceHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *AutomationResourceHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetLocation returns the value of Location.
+func (s *AutomationResourceHeaders) GetLocation() string {
+	return s.Location
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *AutomationResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *AutomationResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *AutomationResourceHeaders) GetResponse() AutomationResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *AutomationResourceHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *AutomationResourceHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetLocation sets the value of Location.
+func (s *AutomationResourceHeaders) SetLocation(val string) {
+	s.Location = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *AutomationResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *AutomationResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *AutomationResourceHeaders) SetResponse(val AutomationResource) {
+	s.Response = val
 }
 
 // An automation's results over a period of Report days, read from its enrollments, with the period
@@ -5373,124 +5864,63 @@ func (s *AutomationWaitUntilFigures) SetBeyondBound(val int32) {
 	s.BeyondBound = val
 }
 
-// Paginated response.
-type AutomationsListOK struct {
-	// List of items.
-	Items []AutomationResource `json:"items"`
-	// Page number (1-based).
-	Page int32 `json:"page"`
-	// Page size.
-	PageSize int32 `json:"pageSize"`
-	// Total number of elements.
-	TotalItems int32 `json:"totalItems"`
-	// Total number of pages.
-	TotalPages int32 `json:"totalPages"`
+// AutomationsGetOKHeaders wraps AutomationResource with response headers.
+type AutomationsGetOKHeaders struct {
+	ETag               string
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           AutomationResource
 }
 
-// GetItems returns the value of Items.
-func (s *AutomationsListOK) GetItems() []AutomationResource {
-	return s.Items
+// GetETag returns the value of ETag.
+func (s *AutomationsGetOKHeaders) GetETag() string {
+	return s.ETag
 }
 
-// GetPage returns the value of Page.
-func (s *AutomationsListOK) GetPage() int32 {
-	return s.Page
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *AutomationsGetOKHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
 }
 
-// GetPageSize returns the value of PageSize.
-func (s *AutomationsListOK) GetPageSize() int32 {
-	return s.PageSize
+// GetRateLimit returns the value of RateLimit.
+func (s *AutomationsGetOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
 }
 
-// GetTotalItems returns the value of TotalItems.
-func (s *AutomationsListOK) GetTotalItems() int32 {
-	return s.TotalItems
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *AutomationsGetOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
-// GetTotalPages returns the value of TotalPages.
-func (s *AutomationsListOK) GetTotalPages() int32 {
-	return s.TotalPages
+// GetResponse returns the value of Response.
+func (s *AutomationsGetOKHeaders) GetResponse() AutomationResource {
+	return s.Response
 }
 
-// SetItems sets the value of Items.
-func (s *AutomationsListOK) SetItems(val []AutomationResource) {
-	s.Items = val
+// SetETag sets the value of ETag.
+func (s *AutomationsGetOKHeaders) SetETag(val string) {
+	s.ETag = val
 }
 
-// SetPage sets the value of Page.
-func (s *AutomationsListOK) SetPage(val int32) {
-	s.Page = val
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *AutomationsGetOKHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
 }
 
-// SetPageSize sets the value of PageSize.
-func (s *AutomationsListOK) SetPageSize(val int32) {
-	s.PageSize = val
+// SetRateLimit sets the value of RateLimit.
+func (s *AutomationsGetOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
 }
 
-// SetTotalItems sets the value of TotalItems.
-func (s *AutomationsListOK) SetTotalItems(val int32) {
-	s.TotalItems = val
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *AutomationsGetOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
 }
 
-// SetTotalPages sets the value of TotalPages.
-func (s *AutomationsListOK) SetTotalPages(val int32) {
-	s.TotalPages = val
-}
-
-// Merged schema.
-type AutomationsReportPeriod string
-
-const (
-	AutomationsReportPeriod7d  AutomationsReportPeriod = "7d"
-	AutomationsReportPeriod14d AutomationsReportPeriod = "14d"
-	AutomationsReportPeriod30d AutomationsReportPeriod = "30d"
-	AutomationsReportPeriod90d AutomationsReportPeriod = "90d"
-)
-
-// AllValues returns all AutomationsReportPeriod values.
-func (AutomationsReportPeriod) AllValues() []AutomationsReportPeriod {
-	return []AutomationsReportPeriod{
-		AutomationsReportPeriod7d,
-		AutomationsReportPeriod14d,
-		AutomationsReportPeriod30d,
-		AutomationsReportPeriod90d,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s AutomationsReportPeriod) MarshalText() ([]byte, error) {
-	switch s {
-	case AutomationsReportPeriod7d:
-		return []byte(s), nil
-	case AutomationsReportPeriod14d:
-		return []byte(s), nil
-	case AutomationsReportPeriod30d:
-		return []byte(s), nil
-	case AutomationsReportPeriod90d:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *AutomationsReportPeriod) UnmarshalText(data []byte) error {
-	switch AutomationsReportPeriod(data) {
-	case AutomationsReportPeriod7d:
-		*s = AutomationsReportPeriod7d
-		return nil
-	case AutomationsReportPeriod14d:
-		*s = AutomationsReportPeriod14d
-		return nil
-	case AutomationsReportPeriod30d:
-		*s = AutomationsReportPeriod30d
-		return nil
-	case AutomationsReportPeriod90d:
-		*s = AutomationsReportPeriod90d
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
+// SetResponse sets the value of Response.
+func (s *AutomationsGetOKHeaders) SetResponse(val AutomationResource) {
+	s.Response = val
 }
 
 // A Wait for event waits for an Event one of its Event matchers matches, on the Contact its Condition,
@@ -8002,6 +8432,65 @@ func (s *BrandKitResource) SetRevision(val Revision) {
 	s.Revision = val
 }
 
+// BrandKitResourceHeaders wraps BrandKitResource with response headers.
+type BrandKitResourceHeaders struct {
+	ETag               string
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           BrandKitResource
+}
+
+// GetETag returns the value of ETag.
+func (s *BrandKitResourceHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *BrandKitResourceHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *BrandKitResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *BrandKitResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *BrandKitResourceHeaders) GetResponse() BrandKitResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *BrandKitResourceHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *BrandKitResourceHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *BrandKitResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *BrandKitResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *BrandKitResourceHeaders) SetResponse(val BrandKitResource) {
+	s.Response = val
+}
+
 // The Channel a Broadcast sends on, fixed when it is created (ADR 0080).
 // Ref: #/components/schemas/BroadcastChannel
 type BroadcastChannel string
@@ -8231,6 +8720,83 @@ func (s *BroadcastFigures) SetUnsubscribeRate(val float32) {
 // SetFailureRate sets the value of FailureRate.
 func (s *BroadcastFigures) SetFailureRate(val float32) {
 	s.FailureRate = val
+}
+
+// A page of the Workspace's Broadcasts of every Channel, each as its summary. Newest first with the id
+// as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+// Ref: #/components/schemas/BroadcastList
+type BroadcastList struct {
+	Items []BroadcastSummary `json:"items"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
+}
+
+// GetItems returns the value of Items.
+func (s *BroadcastList) GetItems() []BroadcastSummary {
+	return s.Items
+}
+
+// GetNextCursor returns the value of NextCursor.
+func (s *BroadcastList) GetNextCursor() NilString {
+	return s.NextCursor
+}
+
+// SetItems sets the value of Items.
+func (s *BroadcastList) SetItems(val []BroadcastSummary) {
+	s.Items = val
+}
+
+// SetNextCursor sets the value of NextCursor.
+func (s *BroadcastList) SetNextCursor(val NilString) {
+	s.NextCursor = val
+}
+
+// BroadcastListHeaders wraps BroadcastList with response headers.
+type BroadcastListHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           BroadcastList
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *BroadcastListHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *BroadcastListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *BroadcastListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *BroadcastListHeaders) GetResponse() BroadcastList {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *BroadcastListHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *BroadcastListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *BroadcastListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *BroadcastListHeaders) SetResponse(val BroadcastList) {
+	s.Response = val
 }
 
 // Delivery report of a broadcast, per Channel (ADR 0080). A figure the broadcast's Channel does not
@@ -8571,6 +9137,238 @@ func (s *BroadcastReport) SetMailboxProviders(val []MailboxProviderFigures) {
 	s.MailboxProviders = val
 }
 
+// BroadcastReportHeaders wraps BroadcastReport with response headers.
+type BroadcastReportHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           BroadcastReport
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *BroadcastReportHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *BroadcastReportHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *BroadcastReportHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *BroadcastReportHeaders) GetResponse() BroadcastReport {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *BroadcastReportHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *BroadcastReportHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *BroadcastReportHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *BroadcastReportHeaders) SetResponse(val BroadcastReport) {
+	s.Response = val
+}
+
+// A broadcast of any Channel, by its `channel` (ADR 0222): it has one address, `/broadcasts/{id}`, and
+// its `content` is its Channel's.
+// Ref: #/components/schemas/BroadcastResource
+type BroadcastResource struct {
+	OneOf BroadcastResourceSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *BroadcastResource) GetOneOf() BroadcastResourceSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *BroadcastResource) SetOneOf(val BroadcastResourceSum) {
+	s.OneOf = val
+}
+
+// BroadcastResourceHeaders wraps BroadcastResource with response headers.
+type BroadcastResourceHeaders struct {
+	ETag               string
+	IdempotentReplayed OptBool
+	Location           string
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           BroadcastResource
+}
+
+// GetETag returns the value of ETag.
+func (s *BroadcastResourceHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *BroadcastResourceHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetLocation returns the value of Location.
+func (s *BroadcastResourceHeaders) GetLocation() string {
+	return s.Location
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *BroadcastResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *BroadcastResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *BroadcastResourceHeaders) GetResponse() BroadcastResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *BroadcastResourceHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *BroadcastResourceHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetLocation sets the value of Location.
+func (s *BroadcastResourceHeaders) SetLocation(val string) {
+	s.Location = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *BroadcastResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *BroadcastResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *BroadcastResourceHeaders) SetResponse(val BroadcastResource) {
+	s.Response = val
+}
+
+// BroadcastResourceSum represents sum type.
+type BroadcastResourceSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                      BroadcastResourceSumType
+	EmailBroadcastResource    EmailBroadcastResource
+	SmsBroadcastResource      SmsBroadcastResource
+	TelegramBroadcastResource TelegramBroadcastResource
+}
+
+// BroadcastResourceSumType is oneOf type of BroadcastResourceSum.
+type BroadcastResourceSumType string
+
+// Possible values for BroadcastResourceSumType.
+const (
+	EmailBroadcastResourceBroadcastResourceSum    BroadcastResourceSumType = "email"
+	SmsBroadcastResourceBroadcastResourceSum      BroadcastResourceSumType = "sms"
+	TelegramBroadcastResourceBroadcastResourceSum BroadcastResourceSumType = "telegram"
+)
+
+// IsEmailBroadcastResource reports whether BroadcastResourceSum is EmailBroadcastResource.
+func (s BroadcastResourceSum) IsEmailBroadcastResource() bool {
+	return s.Type == EmailBroadcastResourceBroadcastResourceSum
+}
+
+// IsSmsBroadcastResource reports whether BroadcastResourceSum is SmsBroadcastResource.
+func (s BroadcastResourceSum) IsSmsBroadcastResource() bool {
+	return s.Type == SmsBroadcastResourceBroadcastResourceSum
+}
+
+// IsTelegramBroadcastResource reports whether BroadcastResourceSum is TelegramBroadcastResource.
+func (s BroadcastResourceSum) IsTelegramBroadcastResource() bool {
+	return s.Type == TelegramBroadcastResourceBroadcastResourceSum
+}
+
+// SetEmailBroadcastResource sets BroadcastResourceSum to EmailBroadcastResource.
+func (s *BroadcastResourceSum) SetEmailBroadcastResource(v EmailBroadcastResource) {
+	s.Type = EmailBroadcastResourceBroadcastResourceSum
+	s.EmailBroadcastResource = v
+}
+
+// GetEmailBroadcastResource returns EmailBroadcastResource and true boolean if BroadcastResourceSum is EmailBroadcastResource.
+func (s BroadcastResourceSum) GetEmailBroadcastResource() (v EmailBroadcastResource, ok bool) {
+	if !s.IsEmailBroadcastResource() {
+		return v, false
+	}
+	return s.EmailBroadcastResource, true
+}
+
+// NewEmailBroadcastResourceBroadcastResourceSum returns new BroadcastResourceSum from EmailBroadcastResource.
+func NewEmailBroadcastResourceBroadcastResourceSum(v EmailBroadcastResource) BroadcastResourceSum {
+	var s BroadcastResourceSum
+	s.SetEmailBroadcastResource(v)
+	return s
+}
+
+// SetSmsBroadcastResource sets BroadcastResourceSum to SmsBroadcastResource.
+func (s *BroadcastResourceSum) SetSmsBroadcastResource(v SmsBroadcastResource) {
+	s.Type = SmsBroadcastResourceBroadcastResourceSum
+	s.SmsBroadcastResource = v
+}
+
+// GetSmsBroadcastResource returns SmsBroadcastResource and true boolean if BroadcastResourceSum is SmsBroadcastResource.
+func (s BroadcastResourceSum) GetSmsBroadcastResource() (v SmsBroadcastResource, ok bool) {
+	if !s.IsSmsBroadcastResource() {
+		return v, false
+	}
+	return s.SmsBroadcastResource, true
+}
+
+// NewSmsBroadcastResourceBroadcastResourceSum returns new BroadcastResourceSum from SmsBroadcastResource.
+func NewSmsBroadcastResourceBroadcastResourceSum(v SmsBroadcastResource) BroadcastResourceSum {
+	var s BroadcastResourceSum
+	s.SetSmsBroadcastResource(v)
+	return s
+}
+
+// SetTelegramBroadcastResource sets BroadcastResourceSum to TelegramBroadcastResource.
+func (s *BroadcastResourceSum) SetTelegramBroadcastResource(v TelegramBroadcastResource) {
+	s.Type = TelegramBroadcastResourceBroadcastResourceSum
+	s.TelegramBroadcastResource = v
+}
+
+// GetTelegramBroadcastResource returns TelegramBroadcastResource and true boolean if BroadcastResourceSum is TelegramBroadcastResource.
+func (s BroadcastResourceSum) GetTelegramBroadcastResource() (v TelegramBroadcastResource, ok bool) {
+	if !s.IsTelegramBroadcastResource() {
+		return v, false
+	}
+	return s.TelegramBroadcastResource, true
+}
+
+// NewTelegramBroadcastResourceBroadcastResourceSum returns new BroadcastResourceSum from TelegramBroadcastResource.
+func NewTelegramBroadcastResourceBroadcastResourceSum(v TelegramBroadcastResource) BroadcastResourceSum {
+	var s BroadcastResourceSum
+	s.SetTelegramBroadcastResource(v)
+	return s
+}
+
 // What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was
 // last scheduled or sent, and who last changed its segment. It warns and never blocks; a draft whose
 // audience is not chosen has none.
@@ -8627,6 +9425,54 @@ func (s *BroadcastReview) SetSegmentAuthor(val OptAuthor) {
 // SetHosts sets the value of Hosts.
 func (s *BroadcastReview) SetHosts(val []ReviewHost) {
 	s.Hosts = val
+}
+
+// BroadcastReviewHeaders wraps BroadcastReview with response headers.
+type BroadcastReviewHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           BroadcastReview
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *BroadcastReviewHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *BroadcastReviewHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *BroadcastReviewHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *BroadcastReviewHeaders) GetResponse() BroadcastReview {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *BroadcastReviewHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *BroadcastReviewHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *BroadcastReviewHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *BroadcastReviewHeaders) SetResponse(val BroadcastReview) {
+	s.Response = val
 }
 
 // Broadcast lifecycle status.
@@ -8702,14 +9548,14 @@ func (s *BroadcastStatus) UnmarshalText(data []byte) error {
 
 // A broadcast of any Channel, as the list, its shared read and every operation every Channel shares
 // answer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, without its
-// content, which its Channel's own read (`/broadcasts/<channel>/{id}`) answers.
+// content, which `GET /broadcasts/{id}` answers.
 // Ref: #/components/schemas/BroadcastSummary
 type BroadcastSummary struct {
 	// Unique identifier.
 	ID EntityId `json:"id"`
 	// Internal broadcast name.
 	Name string `json:"name"`
-	// The Channel the broadcast sends on, fixed when it was created: its own endpoints are this Channel's.
+	// The Channel the broadcast sends on, fixed when it was created.
 	Channel BroadcastChannel `json:"channel"`
 	// Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR
 	// 0202). Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and
@@ -8907,72 +9753,162 @@ func (s *BroadcastSummary) SetStats(val BroadcastFigures) {
 	s.Stats = val
 }
 
-// Paginated response.
-type BroadcastsListOK struct {
-	// List of items.
-	Items []BroadcastSummary `json:"items"`
-	// Page number (1-based).
-	Page int32 `json:"page"`
-	// Page size.
-	PageSize int32 `json:"pageSize"`
-	// Total number of elements.
-	TotalItems int32 `json:"totalItems"`
-	// Total number of pages.
-	TotalPages int32 `json:"totalPages"`
+// BroadcastSummaryHeaders wraps BroadcastSummary with response headers.
+type BroadcastSummaryHeaders struct {
+	ETag               string
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           BroadcastSummary
 }
 
-// GetItems returns the value of Items.
-func (s *BroadcastsListOK) GetItems() []BroadcastSummary {
-	return s.Items
+// GetETag returns the value of ETag.
+func (s *BroadcastSummaryHeaders) GetETag() string {
+	return s.ETag
 }
 
-// GetPage returns the value of Page.
-func (s *BroadcastsListOK) GetPage() int32 {
-	return s.Page
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *BroadcastSummaryHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
 }
 
-// GetPageSize returns the value of PageSize.
-func (s *BroadcastsListOK) GetPageSize() int32 {
-	return s.PageSize
+// GetRateLimit returns the value of RateLimit.
+func (s *BroadcastSummaryHeaders) GetRateLimit() OptString {
+	return s.RateLimit
 }
 
-// GetTotalItems returns the value of TotalItems.
-func (s *BroadcastsListOK) GetTotalItems() int32 {
-	return s.TotalItems
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *BroadcastSummaryHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
-// GetTotalPages returns the value of TotalPages.
-func (s *BroadcastsListOK) GetTotalPages() int32 {
-	return s.TotalPages
+// GetResponse returns the value of Response.
+func (s *BroadcastSummaryHeaders) GetResponse() BroadcastSummary {
+	return s.Response
 }
 
-// SetItems sets the value of Items.
-func (s *BroadcastsListOK) SetItems(val []BroadcastSummary) {
-	s.Items = val
+// SetETag sets the value of ETag.
+func (s *BroadcastSummaryHeaders) SetETag(val string) {
+	s.ETag = val
 }
 
-// SetPage sets the value of Page.
-func (s *BroadcastsListOK) SetPage(val int32) {
-	s.Page = val
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *BroadcastSummaryHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
 }
 
-// SetPageSize sets the value of PageSize.
-func (s *BroadcastsListOK) SetPageSize(val int32) {
-	s.PageSize = val
+// SetRateLimit sets the value of RateLimit.
+func (s *BroadcastSummaryHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
 }
 
-// SetTotalItems sets the value of TotalItems.
-func (s *BroadcastsListOK) SetTotalItems(val int32) {
-	s.TotalItems = val
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *BroadcastSummaryHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
 }
 
-// SetTotalPages sets the value of TotalPages.
-func (s *BroadcastsListOK) SetTotalPages(val int32) {
-	s.TotalPages = val
+// SetResponse sets the value of Response.
+func (s *BroadcastSummaryHeaders) SetResponse(val BroadcastSummary) {
+	s.Response = val
 }
 
-// BroadcastsSmsTestSendNoContent is response for BroadcastsSmsTestSend operation.
-type BroadcastsSmsTestSendNoContent struct{}
+// BroadcastsGetOKHeaders wraps BroadcastResource with response headers.
+type BroadcastsGetOKHeaders struct {
+	ETag               string
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           BroadcastResource
+}
+
+// GetETag returns the value of ETag.
+func (s *BroadcastsGetOKHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *BroadcastsGetOKHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *BroadcastsGetOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *BroadcastsGetOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *BroadcastsGetOKHeaders) GetResponse() BroadcastResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *BroadcastsGetOKHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *BroadcastsGetOKHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *BroadcastsGetOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *BroadcastsGetOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *BroadcastsGetOKHeaders) SetResponse(val BroadcastResource) {
+	s.Response = val
+}
+
+// BroadcastsTestSendNoContent is response for BroadcastsTestSend operation.
+type BroadcastsTestSendNoContent struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *BroadcastsTestSendNoContent) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *BroadcastsTestSendNoContent) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *BroadcastsTestSendNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *BroadcastsTestSendNoContent) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *BroadcastsTestSendNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *BroadcastsTestSendNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+func (*BroadcastsTestSendNoContent) broadcastsTestSendRes() {}
 
 // One header line of a Captured message.
 // Ref: #/components/schemas/CapturedMessageHeader
@@ -8999,6 +9935,83 @@ func (s *CapturedMessageHeader) SetName(val string) {
 // SetValue sets the value of Value.
 func (s *CapturedMessageHeader) SetValue(val string) {
 	s.Value = val
+}
+
+// A page of the Captured messages, without their content. Newest first with the id as the tiebreaker
+// (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+// Ref: #/components/schemas/CapturedMessageList
+type CapturedMessageList struct {
+	Items []CapturedMessageSummary `json:"items"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
+}
+
+// GetItems returns the value of Items.
+func (s *CapturedMessageList) GetItems() []CapturedMessageSummary {
+	return s.Items
+}
+
+// GetNextCursor returns the value of NextCursor.
+func (s *CapturedMessageList) GetNextCursor() NilString {
+	return s.NextCursor
+}
+
+// SetItems sets the value of Items.
+func (s *CapturedMessageList) SetItems(val []CapturedMessageSummary) {
+	s.Items = val
+}
+
+// SetNextCursor sets the value of NextCursor.
+func (s *CapturedMessageList) SetNextCursor(val NilString) {
+	s.NextCursor = val
+}
+
+// CapturedMessageListHeaders wraps CapturedMessageList with response headers.
+type CapturedMessageListHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           CapturedMessageList
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *CapturedMessageListHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *CapturedMessageListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *CapturedMessageListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *CapturedMessageListHeaders) GetResponse() CapturedMessageList {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *CapturedMessageListHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *CapturedMessageListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *CapturedMessageListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *CapturedMessageListHeaders) SetResponse(val CapturedMessageList) {
+	s.Response = val
 }
 
 // A message a Test inbox kept instead of sending it out: what the recipient would have received.
@@ -9185,6 +10198,54 @@ func (s *CapturedMessageResource) SetHeaders(val []CapturedMessageHeader) {
 // SetLinks sets the value of Links.
 func (s *CapturedMessageResource) SetLinks(val []string) {
 	s.Links = val
+}
+
+// CapturedMessageResourceHeaders wraps CapturedMessageResource with response headers.
+type CapturedMessageResourceHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           CapturedMessageResource
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *CapturedMessageResourceHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *CapturedMessageResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *CapturedMessageResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *CapturedMessageResourceHeaders) GetResponse() CapturedMessageResource {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *CapturedMessageResourceHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *CapturedMessageResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *CapturedMessageResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *CapturedMessageResourceHeaders) SetResponse(val CapturedMessageResource) {
+	s.Response = val
 }
 
 // A Captured message as the list shows it: without the content.
@@ -9390,73 +10451,77 @@ func (s *CapturedMessageSurface) UnmarshalText(data []byte) error {
 }
 
 // CapturedMessagesDeleteAllNoContent is response for CapturedMessagesDeleteAll operation.
-type CapturedMessagesDeleteAllNoContent struct{}
+type CapturedMessagesDeleteAllNoContent struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *CapturedMessagesDeleteAllNoContent) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *CapturedMessagesDeleteAllNoContent) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *CapturedMessagesDeleteAllNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *CapturedMessagesDeleteAllNoContent) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *CapturedMessagesDeleteAllNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *CapturedMessagesDeleteAllNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
 
 // CapturedMessagesDeleteNoContent is response for CapturedMessagesDelete operation.
-type CapturedMessagesDeleteNoContent struct{}
-
-// Paginated response.
-type CapturedMessagesListOK struct {
-	// List of items.
-	Items []CapturedMessageSummary `json:"items"`
-	// Page number (1-based).
-	Page int32 `json:"page"`
-	// Page size.
-	PageSize int32 `json:"pageSize"`
-	// Total number of elements.
-	TotalItems int32 `json:"totalItems"`
-	// Total number of pages.
-	TotalPages int32 `json:"totalPages"`
+type CapturedMessagesDeleteNoContent struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
 }
 
-// GetItems returns the value of Items.
-func (s *CapturedMessagesListOK) GetItems() []CapturedMessageSummary {
-	return s.Items
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *CapturedMessagesDeleteNoContent) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
 }
 
-// GetPage returns the value of Page.
-func (s *CapturedMessagesListOK) GetPage() int32 {
-	return s.Page
+// GetRateLimit returns the value of RateLimit.
+func (s *CapturedMessagesDeleteNoContent) GetRateLimit() OptString {
+	return s.RateLimit
 }
 
-// GetPageSize returns the value of PageSize.
-func (s *CapturedMessagesListOK) GetPageSize() int32 {
-	return s.PageSize
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *CapturedMessagesDeleteNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
-// GetTotalItems returns the value of TotalItems.
-func (s *CapturedMessagesListOK) GetTotalItems() int32 {
-	return s.TotalItems
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *CapturedMessagesDeleteNoContent) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
 }
 
-// GetTotalPages returns the value of TotalPages.
-func (s *CapturedMessagesListOK) GetTotalPages() int32 {
-	return s.TotalPages
+// SetRateLimit sets the value of RateLimit.
+func (s *CapturedMessagesDeleteNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
 }
 
-// SetItems sets the value of Items.
-func (s *CapturedMessagesListOK) SetItems(val []CapturedMessageSummary) {
-	s.Items = val
-}
-
-// SetPage sets the value of Page.
-func (s *CapturedMessagesListOK) SetPage(val int32) {
-	s.Page = val
-}
-
-// SetPageSize sets the value of PageSize.
-func (s *CapturedMessagesListOK) SetPageSize(val int32) {
-	s.PageSize = val
-}
-
-// SetTotalItems sets the value of TotalItems.
-func (s *CapturedMessagesListOK) SetTotalItems(val int32) {
-	s.TotalItems = val
-}
-
-// SetTotalPages sets the value of TotalPages.
-func (s *CapturedMessagesListOK) SetTotalPages(val int32) {
-	s.TotalPages = val
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *CapturedMessagesDeleteNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
 }
 
 // A Contact's consent on one Channel it has, or had, a Destination on.
@@ -9919,6 +10984,8 @@ func (s *ChannelStateOperator) UnmarshalText(data []byte) error {
 	}
 }
 
+type ClientEventId string
+
 // The CNAME record to publish: `host` must point at `target`.
 // Ref: #/components/schemas/CnameRecord
 type CnameRecord struct {
@@ -10038,6 +11105,83 @@ func (s *ConditionCombinator) UnmarshalText(data []byte) error {
 	}
 }
 
+// A page of Confirmations. Newest first with the id as the tiebreaker (ADR 0222); it counts no total:
+// follow `nextCursor` until it is null.
+// Ref: #/components/schemas/ConfirmationList
+type ConfirmationList struct {
+	Items []ConfirmationResource `json:"items"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
+}
+
+// GetItems returns the value of Items.
+func (s *ConfirmationList) GetItems() []ConfirmationResource {
+	return s.Items
+}
+
+// GetNextCursor returns the value of NextCursor.
+func (s *ConfirmationList) GetNextCursor() NilString {
+	return s.NextCursor
+}
+
+// SetItems sets the value of Items.
+func (s *ConfirmationList) SetItems(val []ConfirmationResource) {
+	s.Items = val
+}
+
+// SetNextCursor sets the value of NextCursor.
+func (s *ConfirmationList) SetNextCursor(val NilString) {
+	s.NextCursor = val
+}
+
+// ConfirmationListHeaders wraps ConfirmationList with response headers.
+type ConfirmationListHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           ConfirmationList
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *ConfirmationListHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ConfirmationListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ConfirmationListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *ConfirmationListHeaders) GetResponse() ConfirmationList {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *ConfirmationListHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ConfirmationListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ConfirmationListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ConfirmationListHeaders) SetResponse(val ConfirmationList) {
+	s.Response = val
+}
+
 // How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a
 // keyword (the person texted START), imported (consent an API client or an import collected itself,
 // with its evidence), grandfathered (a prior basis asserted when confirmed opt-in was turned on). A
@@ -10115,6 +11259,54 @@ func (s *ConfirmationRequestResult) SetStatus(val ConfirmationRequestStatus) {
 	s.Status = val
 }
 
+// ConfirmationRequestResultHeaders wraps ConfirmationRequestResult with response headers.
+type ConfirmationRequestResultHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           ConfirmationRequestResult
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *ConfirmationRequestResultHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ConfirmationRequestResultHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ConfirmationRequestResultHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *ConfirmationRequestResultHeaders) GetResponse() ConfirmationRequestResult {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *ConfirmationRequestResultHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ConfirmationRequestResultHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ConfirmationRequestResultHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ConfirmationRequestResultHeaders) SetResponse(val ConfirmationRequestResult) {
+	s.Response = val
+}
+
 // What became of a Confirmation request (ADR 0013): its email is on its way (`accepted`), or the
 // address already holds a Confirmation and gets none (`confirmed`).
 // Ref: #/components/schemas/ConfirmationRequestStatus
@@ -10159,11 +11351,11 @@ func (s *ConfirmationRequestStatus) UnmarshalText(data []byte) error {
 	}
 }
 
-type ConfirmationRequestsCreateAccepted ConfirmationRequestResult
+type ConfirmationRequestsCreateAccepted ConfirmationRequestResultHeaders
 
 func (*ConfirmationRequestsCreateAccepted) confirmationRequestsCreateRes() {}
 
-type ConfirmationRequestsCreateOK ConfirmationRequestResult
+type ConfirmationRequestsCreateOK ConfirmationRequestResultHeaders
 
 func (*ConfirmationRequestsCreateOK) confirmationRequestsCreateRes() {}
 
@@ -10267,6 +11459,113 @@ func (s *ConfirmationResource) SetBrand(val NilString) {
 // SetCreatedAt sets the value of CreatedAt.
 func (s *ConfirmationResource) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
+}
+
+// ConfirmationResourceHeaders wraps ConfirmationResource with response headers.
+type ConfirmationResourceHeaders struct {
+	IdempotentReplayed OptBool
+	Location           string
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           ConfirmationResource
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *ConfirmationResourceHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetLocation returns the value of Location.
+func (s *ConfirmationResourceHeaders) GetLocation() string {
+	return s.Location
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ConfirmationResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ConfirmationResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *ConfirmationResourceHeaders) GetResponse() ConfirmationResource {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *ConfirmationResourceHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetLocation sets the value of Location.
+func (s *ConfirmationResourceHeaders) SetLocation(val string) {
+	s.Location = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ConfirmationResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ConfirmationResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ConfirmationResourceHeaders) SetResponse(val ConfirmationResource) {
+	s.Response = val
+}
+
+// ConfirmationsGetOKHeaders wraps ConfirmationResource with response headers.
+type ConfirmationsGetOKHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           ConfirmationResource
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *ConfirmationsGetOKHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ConfirmationsGetOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ConfirmationsGetOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *ConfirmationsGetOKHeaders) GetResponse() ConfirmationResource {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *ConfirmationsGetOKHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ConfirmationsGetOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ConfirmationsGetOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ConfirmationsGetOKHeaders) SetResponse(val ConfirmationResource) {
+	s.Response = val
 }
 
 // An Automation the consent read names, archived or not.
@@ -10723,8 +12022,10 @@ type ContactBatchItemResult struct {
 	Status ContactBatchStatus `json:"status"`
 	// The contact the item resolved to; absent when failed.
 	ContactId OptEntityId `json:"contactId"`
-	// Why the item failed; absent on success.
-	Error OptString `json:"error"`
+	// Why a `failed` item was refused, shaped like the problem the item alone would have been answered
+	// with: its `code`, `status`, `detail` and `errors`, whose pointers are into the request
+	// (`/contacts/1/email`). Null when the item succeeded.
+	Error NilProblemDetails `json:"error"`
 	// Traits of the item worth a look; absent when there are none or the item failed.
 	Warnings []ContactBatchWarning `json:"warnings"`
 }
@@ -10745,7 +12046,7 @@ func (s *ContactBatchItemResult) GetContactId() OptEntityId {
 }
 
 // GetError returns the value of Error.
-func (s *ContactBatchItemResult) GetError() OptString {
+func (s *ContactBatchItemResult) GetError() NilProblemDetails {
 	return s.Error
 }
 
@@ -10770,7 +12071,7 @@ func (s *ContactBatchItemResult) SetContactId(val OptEntityId) {
 }
 
 // SetError sets the value of Error.
-func (s *ContactBatchItemResult) SetError(val OptString) {
+func (s *ContactBatchItemResult) SetError(val NilProblemDetails) {
 	s.Error = val
 }
 
@@ -10881,6 +12182,8 @@ func (s *ContactBatchWarning) UnmarshalText(data []byte) error {
 	}
 }
 
+type ContactCity string
+
 // A Contact's consent on every Channel it has, or had, a Destination on.
 // Ref: #/components/schemas/ContactConsent
 type ContactConsent struct {
@@ -10925,6 +12228,54 @@ func (s *ContactConsent) SetBroadcasts(val []ConsentBroadcast) {
 	s.Broadcasts = val
 }
 
+// ContactConsentHeaders wraps ContactConsent with response headers.
+type ContactConsentHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           ContactConsent
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *ContactConsentHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ContactConsentHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ContactConsentHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *ContactConsentHeaders) GetResponse() ContactConsent {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *ContactConsentHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ContactConsentHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ContactConsentHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ContactConsentHeaders) SetResponse(val ContactConsent) {
+	s.Response = val
+}
+
 // The Engagement tracking consent a contact upsert item carries, per Destination of the contact.
 // Ref: #/components/schemas/ContactEngagementTrackingInput
 type ContactEngagementTrackingInput struct {
@@ -10952,6 +12303,84 @@ func (s *ContactEngagementTrackingInput) SetEmail(val OptEngagementTrackingObser
 // SetSMS sets the value of SMS.
 func (s *ContactEngagementTrackingInput) SetSMS(val OptEngagementTrackingObservationInput) {
 	s.SMS = val
+}
+
+// The Contact an Erasure names: exactly one of `id`, `email` or `visitorId`.
+// Ref: #/components/schemas/ContactErasureInput
+type ContactErasureInput struct {
+	// The contact's id.
+	ID OptEntityId `json:"id"`
+	// The email address to erase (also anonymizes delivery records to an address that never had a contact).
+	Email OptEmailAddress `json:"email"`
+	// The anonymous visitor id to erase: an anonymous visitor and its events.
+	VisitorId OptString `json:"visitorId"`
+}
+
+// GetID returns the value of ID.
+func (s *ContactErasureInput) GetID() OptEntityId {
+	return s.ID
+}
+
+// GetEmail returns the value of Email.
+func (s *ContactErasureInput) GetEmail() OptEmailAddress {
+	return s.Email
+}
+
+// GetVisitorId returns the value of VisitorId.
+func (s *ContactErasureInput) GetVisitorId() OptString {
+	return s.VisitorId
+}
+
+// SetID sets the value of ID.
+func (s *ContactErasureInput) SetID(val OptEntityId) {
+	s.ID = val
+}
+
+// SetEmail sets the value of Email.
+func (s *ContactErasureInput) SetEmail(val OptEmailAddress) {
+	s.Email = val
+}
+
+// SetVisitorId sets the value of VisitorId.
+func (s *ContactErasureInput) SetVisitorId(val OptString) {
+	s.VisitorId = val
+}
+
+// ContactErasuresCreateNoContent is response for ContactErasuresCreate operation.
+type ContactErasuresCreateNoContent struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *ContactErasuresCreateNoContent) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ContactErasuresCreateNoContent) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ContactErasuresCreateNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *ContactErasuresCreateNoContent) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ContactErasuresCreateNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ContactErasuresCreateNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
 }
 
 // The contact's place in one broadcast's audience (how its send ended, and whether it was opened or
@@ -11423,12 +12852,24 @@ func (s *ContactExportDocument) SetBroadcastRecipients(val []ContactExportBroadc
 // ContactExportDocumentHeaders wraps ContactExportDocument with response headers.
 type ContactExportDocumentHeaders struct {
 	ContentDisposition string
+	RateLimit          OptString
+	RateLimitPolicy    OptString
 	Response           ContactExportDocument
 }
 
 // GetContentDisposition returns the value of ContentDisposition.
 func (s *ContactExportDocumentHeaders) GetContentDisposition() string {
 	return s.ContentDisposition
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ContactExportDocumentHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ContactExportDocumentHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
 // GetResponse returns the value of Response.
@@ -11441,12 +12882,22 @@ func (s *ContactExportDocumentHeaders) SetContentDisposition(val string) {
 	s.ContentDisposition = val
 }
 
+// SetRateLimit sets the value of RateLimit.
+func (s *ContactExportDocumentHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ContactExportDocumentHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
 // SetResponse sets the value of Response.
 func (s *ContactExportDocumentHeaders) SetResponse(val ContactExportDocument) {
 	s.Response = val
 }
 
-func (*ContactExportDocumentHeaders) contactsExportRes() {}
+func (*ContactExportDocumentHeaders) contactExportsCreateRes() {}
 
 // An event tracked for the contact or its visitors.
 // Ref: #/components/schemas/ContactExportEvent
@@ -11583,6 +13034,35 @@ func (s *ContactExportEvent) SetBackfill(val bool) {
 // SetCreatedAt sets the value of CreatedAt.
 func (s *ContactExportEvent) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
+}
+
+// The Contact a Data export names: exactly one of `id` or `email`.
+// Ref: #/components/schemas/ContactExportInput
+type ContactExportInput struct {
+	// The contact's id.
+	ID OptEntityId `json:"id"`
+	// The contact's email address.
+	Email OptEmailAddress `json:"email"`
+}
+
+// GetID returns the value of ID.
+func (s *ContactExportInput) GetID() OptEntityId {
+	return s.ID
+}
+
+// GetEmail returns the value of Email.
+func (s *ContactExportInput) GetEmail() OptEmailAddress {
+	return s.Email
+}
+
+// SetID sets the value of ID.
+func (s *ContactExportInput) SetID(val OptEntityId) {
+	s.ID = val
+}
+
+// SetEmail sets the value of Email.
+func (s *ContactExportInput) SetEmail(val OptEmailAddress) {
+	s.Email = val
 }
 
 // Delivery metadata of one outbound message; the rendered message is not included.
@@ -12249,6 +13729,147 @@ func (s *ContactExportVisitor) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
 }
 
+type ContactExportsCreateOKApplicationOctetStream struct {
+	Data io.Reader
+}
+
+// Read reads data from the Data reader.
+//
+// Kept to satisfy the io.Reader interface.
+func (s ContactExportsCreateOKApplicationOctetStream) Read(p []byte) (n int, err error) {
+	if s.Data == nil {
+		return 0, io.EOF
+	}
+	return s.Data.Read(p)
+}
+
+// ContactExportsCreateOKApplicationOctetStreamHeaders wraps ContactExportsCreateOKApplicationOctetStream with response headers.
+type ContactExportsCreateOKApplicationOctetStreamHeaders struct {
+	ContentDisposition string
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           ContactExportsCreateOKApplicationOctetStream
+}
+
+// GetContentDisposition returns the value of ContentDisposition.
+func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) GetContentDisposition() string {
+	return s.ContentDisposition
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) GetResponse() ContactExportsCreateOKApplicationOctetStream {
+	return s.Response
+}
+
+// SetContentDisposition sets the value of ContentDisposition.
+func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) SetContentDisposition(val string) {
+	s.ContentDisposition = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) SetResponse(val ContactExportsCreateOKApplicationOctetStream) {
+	s.Response = val
+}
+
+func (*ContactExportsCreateOKApplicationOctetStreamHeaders) contactExportsCreateRes() {}
+
+// A page of the Workspace's Contacts, newest first with the id as the tiebreaker (ADR 0222). It counts
+// no total: follow `nextCursor` until it is null.
+// Ref: #/components/schemas/ContactList
+type ContactList struct {
+	Items []ContactResource `json:"items"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
+}
+
+// GetItems returns the value of Items.
+func (s *ContactList) GetItems() []ContactResource {
+	return s.Items
+}
+
+// GetNextCursor returns the value of NextCursor.
+func (s *ContactList) GetNextCursor() NilString {
+	return s.NextCursor
+}
+
+// SetItems sets the value of Items.
+func (s *ContactList) SetItems(val []ContactResource) {
+	s.Items = val
+}
+
+// SetNextCursor sets the value of NextCursor.
+func (s *ContactList) SetNextCursor(val NilString) {
+	s.NextCursor = val
+}
+
+// ContactListHeaders wraps ContactList with response headers.
+type ContactListHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           ContactList
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *ContactListHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ContactListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ContactListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *ContactListHeaders) GetResponse() ContactList {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *ContactListHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ContactListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ContactListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ContactListHeaders) SetResponse(val ContactList) {
+	s.Response = val
+}
+
 // Contact resource.
 // Ref: #/components/schemas/ContactResource
 type ContactResource struct {
@@ -12273,13 +13894,14 @@ type ContactResource struct {
 	// Date of birth.
 	Birthday NilDate `json:"birthday"`
 	// City.
-	City NilString `json:"city"`
+	City NilContactCity `json:"city"`
 	// Https URL of the contact's photo.
 	Avatar NilImageUrl `json:"avatar"`
 	// Typed custom field values keyed by the field's machine key.
 	CustomFields NilJsonObject `json:"customFields"`
-	// The revision of the state this answer shows (ADR 0119): an update names it. Every write of the
-	// contact moves it: an update, an Identify or import that changes it, a tag applied or removed.
+	// The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an
+	// update names it in `If-Match`. Every write of the contact moves it: an update, an Identify or import
+	// that changes it, a tag applied or removed.
 	Revision Revision `json:"revision"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
@@ -12338,7 +13960,7 @@ func (s *ContactResource) GetBirthday() NilDate {
 }
 
 // GetCity returns the value of City.
-func (s *ContactResource) GetCity() NilString {
+func (s *ContactResource) GetCity() NilContactCity {
 	return s.City
 }
 
@@ -12418,7 +14040,7 @@ func (s *ContactResource) SetBirthday(val NilDate) {
 }
 
 // SetCity sets the value of City.
-func (s *ContactResource) SetCity(val NilString) {
+func (s *ContactResource) SetCity(val NilContactCity) {
 	s.City = val
 }
 
@@ -12447,116 +14069,170 @@ func (s *ContactResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
 }
 
-// ContactsDeleteNoContent is response for ContactsDelete operation.
-type ContactsDeleteNoContent struct{}
-
-// ContactsEraseByNoContent is response for ContactsEraseBy operation.
-type ContactsEraseByNoContent struct{}
-
-type ContactsExportOKApplicationOctetStream struct {
-	Data io.Reader
+// ContactResourceHeaders wraps ContactResource with response headers.
+type ContactResourceHeaders struct {
+	ETag               string
+	IdempotentReplayed OptBool
+	Location           string
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           ContactResource
 }
 
-// Read reads data from the Data reader.
-//
-// Kept to satisfy the io.Reader interface.
-func (s ContactsExportOKApplicationOctetStream) Read(p []byte) (n int, err error) {
-	if s.Data == nil {
-		return 0, io.EOF
-	}
-	return s.Data.Read(p)
+// GetETag returns the value of ETag.
+func (s *ContactResourceHeaders) GetETag() string {
+	return s.ETag
 }
 
-// ContactsExportOKApplicationOctetStreamHeaders wraps ContactsExportOKApplicationOctetStream with response headers.
-type ContactsExportOKApplicationOctetStreamHeaders struct {
-	ContentDisposition string
-	Response           ContactsExportOKApplicationOctetStream
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *ContactResourceHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
 }
 
-// GetContentDisposition returns the value of ContentDisposition.
-func (s *ContactsExportOKApplicationOctetStreamHeaders) GetContentDisposition() string {
-	return s.ContentDisposition
+// GetLocation returns the value of Location.
+func (s *ContactResourceHeaders) GetLocation() string {
+	return s.Location
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ContactResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ContactResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
 // GetResponse returns the value of Response.
-func (s *ContactsExportOKApplicationOctetStreamHeaders) GetResponse() ContactsExportOKApplicationOctetStream {
+func (s *ContactResourceHeaders) GetResponse() ContactResource {
 	return s.Response
 }
 
-// SetContentDisposition sets the value of ContentDisposition.
-func (s *ContactsExportOKApplicationOctetStreamHeaders) SetContentDisposition(val string) {
-	s.ContentDisposition = val
+// SetETag sets the value of ETag.
+func (s *ContactResourceHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *ContactResourceHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetLocation sets the value of Location.
+func (s *ContactResourceHeaders) SetLocation(val string) {
+	s.Location = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ContactResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ContactResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
 }
 
 // SetResponse sets the value of Response.
-func (s *ContactsExportOKApplicationOctetStreamHeaders) SetResponse(val ContactsExportOKApplicationOctetStream) {
+func (s *ContactResourceHeaders) SetResponse(val ContactResource) {
 	s.Response = val
 }
 
-func (*ContactsExportOKApplicationOctetStreamHeaders) contactsExportRes() {}
-
-// Paginated response.
-type ContactsListOK struct {
-	// List of items.
-	Items []ContactResource `json:"items"`
-	// Page number (1-based).
-	Page int32 `json:"page"`
-	// Page size.
-	PageSize int32 `json:"pageSize"`
-	// Total number of elements.
-	TotalItems int32 `json:"totalItems"`
-	// Total number of pages.
-	TotalPages int32 `json:"totalPages"`
+// ContactsDeleteNoContent is response for ContactsDelete operation.
+type ContactsDeleteNoContent struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
 }
 
-// GetItems returns the value of Items.
-func (s *ContactsListOK) GetItems() []ContactResource {
-	return s.Items
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *ContactsDeleteNoContent) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
 }
 
-// GetPage returns the value of Page.
-func (s *ContactsListOK) GetPage() int32 {
-	return s.Page
+// GetRateLimit returns the value of RateLimit.
+func (s *ContactsDeleteNoContent) GetRateLimit() OptString {
+	return s.RateLimit
 }
 
-// GetPageSize returns the value of PageSize.
-func (s *ContactsListOK) GetPageSize() int32 {
-	return s.PageSize
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ContactsDeleteNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
-// GetTotalItems returns the value of TotalItems.
-func (s *ContactsListOK) GetTotalItems() int32 {
-	return s.TotalItems
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *ContactsDeleteNoContent) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
 }
 
-// GetTotalPages returns the value of TotalPages.
-func (s *ContactsListOK) GetTotalPages() int32 {
-	return s.TotalPages
+// SetRateLimit sets the value of RateLimit.
+func (s *ContactsDeleteNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
 }
 
-// SetItems sets the value of Items.
-func (s *ContactsListOK) SetItems(val []ContactResource) {
-	s.Items = val
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ContactsDeleteNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
 }
 
-// SetPage sets the value of Page.
-func (s *ContactsListOK) SetPage(val int32) {
-	s.Page = val
+// ContactsGetOKHeaders wraps ContactResource with response headers.
+type ContactsGetOKHeaders struct {
+	ETag               string
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           ContactResource
 }
 
-// SetPageSize sets the value of PageSize.
-func (s *ContactsListOK) SetPageSize(val int32) {
-	s.PageSize = val
+// GetETag returns the value of ETag.
+func (s *ContactsGetOKHeaders) GetETag() string {
+	return s.ETag
 }
 
-// SetTotalItems sets the value of TotalItems.
-func (s *ContactsListOK) SetTotalItems(val int32) {
-	s.TotalItems = val
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *ContactsGetOKHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
 }
 
-// SetTotalPages sets the value of TotalPages.
-func (s *ContactsListOK) SetTotalPages(val int32) {
-	s.TotalPages = val
+// GetRateLimit returns the value of RateLimit.
+func (s *ContactsGetOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ContactsGetOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *ContactsGetOKHeaders) GetResponse() ContactResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *ContactsGetOKHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *ContactsGetOKHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ContactsGetOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ContactsGetOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ContactsGetOKHeaders) SetResponse(val ContactResource) {
+	s.Response = val
 }
 
 // One figure of a Control group period, for the Control group and for the rest of the Contacts: the
@@ -12765,6 +14441,54 @@ func (s *ControlGroupReport) SetPeriods(val []ControlGroupPeriodReport) {
 	s.Periods = val
 }
 
+// ControlGroupReportHeaders wraps ControlGroupReport with response headers.
+type ControlGroupReportHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           ControlGroupReport
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *ControlGroupReportHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ControlGroupReportHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ControlGroupReportHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *ControlGroupReportHeaders) GetResponse() ControlGroupReport {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *ControlGroupReportHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ControlGroupReportHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ControlGroupReportHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ControlGroupReportHeaders) SetResponse(val ControlGroupReport) {
+	s.Response = val
+}
+
 type ControlGroupShare int32
 
 type CountryCode string
@@ -12832,6 +14556,65 @@ func (s *CreateApiTokenResponse) SetTokenInfo(val ApiTokenInfo) {
 	s.TokenInfo = val
 }
 
+// CreateApiTokenResponseHeaders wraps CreateApiTokenResponse with response headers.
+type CreateApiTokenResponseHeaders struct {
+	IdempotentReplayed OptBool
+	Location           string
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           CreateApiTokenResponse
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *CreateApiTokenResponseHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetLocation returns the value of Location.
+func (s *CreateApiTokenResponseHeaders) GetLocation() string {
+	return s.Location
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *CreateApiTokenResponseHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *CreateApiTokenResponseHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *CreateApiTokenResponseHeaders) GetResponse() CreateApiTokenResponse {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *CreateApiTokenResponseHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetLocation sets the value of Location.
+func (s *CreateApiTokenResponseHeaders) SetLocation(val string) {
+	s.Location = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *CreateApiTokenResponseHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *CreateApiTokenResponseHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *CreateApiTokenResponseHeaders) SetResponse(val CreateApiTokenResponse) {
+	s.Response = val
+}
+
 // Request body for creating an automation (always created inactive).
 // Ref: #/components/schemas/CreateAutomationInput
 type CreateAutomationInput struct {
@@ -12896,6 +14679,120 @@ func (s *CreateAutomationInput) SetGoalEvent(val OptNilEventMatcherInput) {
 // SetSteps sets the value of Steps.
 func (s *CreateAutomationInput) SetSteps(val OptAutomationPathInput) {
 	s.Steps = val
+}
+
+// Request body for creating a broadcast, by its `channel` (ADR 0222). A field that is not its
+// Channel's is refused with 400 and a pointer to it.
+// Ref: #/components/schemas/CreateBroadcastInput
+type CreateBroadcastInput struct {
+	OneOf CreateBroadcastInputSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *CreateBroadcastInput) GetOneOf() CreateBroadcastInputSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *CreateBroadcastInput) SetOneOf(val CreateBroadcastInputSum) {
+	s.OneOf = val
+}
+
+// CreateBroadcastInputSum represents sum type.
+type CreateBroadcastInputSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                         CreateBroadcastInputSumType
+	CreateEmailBroadcastInput    CreateEmailBroadcastInput
+	CreateSmsBroadcastInput      CreateSmsBroadcastInput
+	CreateTelegramBroadcastInput CreateTelegramBroadcastInput
+}
+
+// CreateBroadcastInputSumType is oneOf type of CreateBroadcastInputSum.
+type CreateBroadcastInputSumType string
+
+// Possible values for CreateBroadcastInputSumType.
+const (
+	CreateEmailBroadcastInputCreateBroadcastInputSum    CreateBroadcastInputSumType = "email"
+	CreateSmsBroadcastInputCreateBroadcastInputSum      CreateBroadcastInputSumType = "sms"
+	CreateTelegramBroadcastInputCreateBroadcastInputSum CreateBroadcastInputSumType = "telegram"
+)
+
+// IsCreateEmailBroadcastInput reports whether CreateBroadcastInputSum is CreateEmailBroadcastInput.
+func (s CreateBroadcastInputSum) IsCreateEmailBroadcastInput() bool {
+	return s.Type == CreateEmailBroadcastInputCreateBroadcastInputSum
+}
+
+// IsCreateSmsBroadcastInput reports whether CreateBroadcastInputSum is CreateSmsBroadcastInput.
+func (s CreateBroadcastInputSum) IsCreateSmsBroadcastInput() bool {
+	return s.Type == CreateSmsBroadcastInputCreateBroadcastInputSum
+}
+
+// IsCreateTelegramBroadcastInput reports whether CreateBroadcastInputSum is CreateTelegramBroadcastInput.
+func (s CreateBroadcastInputSum) IsCreateTelegramBroadcastInput() bool {
+	return s.Type == CreateTelegramBroadcastInputCreateBroadcastInputSum
+}
+
+// SetCreateEmailBroadcastInput sets CreateBroadcastInputSum to CreateEmailBroadcastInput.
+func (s *CreateBroadcastInputSum) SetCreateEmailBroadcastInput(v CreateEmailBroadcastInput) {
+	s.Type = CreateEmailBroadcastInputCreateBroadcastInputSum
+	s.CreateEmailBroadcastInput = v
+}
+
+// GetCreateEmailBroadcastInput returns CreateEmailBroadcastInput and true boolean if CreateBroadcastInputSum is CreateEmailBroadcastInput.
+func (s CreateBroadcastInputSum) GetCreateEmailBroadcastInput() (v CreateEmailBroadcastInput, ok bool) {
+	if !s.IsCreateEmailBroadcastInput() {
+		return v, false
+	}
+	return s.CreateEmailBroadcastInput, true
+}
+
+// NewCreateEmailBroadcastInputCreateBroadcastInputSum returns new CreateBroadcastInputSum from CreateEmailBroadcastInput.
+func NewCreateEmailBroadcastInputCreateBroadcastInputSum(v CreateEmailBroadcastInput) CreateBroadcastInputSum {
+	var s CreateBroadcastInputSum
+	s.SetCreateEmailBroadcastInput(v)
+	return s
+}
+
+// SetCreateSmsBroadcastInput sets CreateBroadcastInputSum to CreateSmsBroadcastInput.
+func (s *CreateBroadcastInputSum) SetCreateSmsBroadcastInput(v CreateSmsBroadcastInput) {
+	s.Type = CreateSmsBroadcastInputCreateBroadcastInputSum
+	s.CreateSmsBroadcastInput = v
+}
+
+// GetCreateSmsBroadcastInput returns CreateSmsBroadcastInput and true boolean if CreateBroadcastInputSum is CreateSmsBroadcastInput.
+func (s CreateBroadcastInputSum) GetCreateSmsBroadcastInput() (v CreateSmsBroadcastInput, ok bool) {
+	if !s.IsCreateSmsBroadcastInput() {
+		return v, false
+	}
+	return s.CreateSmsBroadcastInput, true
+}
+
+// NewCreateSmsBroadcastInputCreateBroadcastInputSum returns new CreateBroadcastInputSum from CreateSmsBroadcastInput.
+func NewCreateSmsBroadcastInputCreateBroadcastInputSum(v CreateSmsBroadcastInput) CreateBroadcastInputSum {
+	var s CreateBroadcastInputSum
+	s.SetCreateSmsBroadcastInput(v)
+	return s
+}
+
+// SetCreateTelegramBroadcastInput sets CreateBroadcastInputSum to CreateTelegramBroadcastInput.
+func (s *CreateBroadcastInputSum) SetCreateTelegramBroadcastInput(v CreateTelegramBroadcastInput) {
+	s.Type = CreateTelegramBroadcastInputCreateBroadcastInputSum
+	s.CreateTelegramBroadcastInput = v
+}
+
+// GetCreateTelegramBroadcastInput returns CreateTelegramBroadcastInput and true boolean if CreateBroadcastInputSum is CreateTelegramBroadcastInput.
+func (s CreateBroadcastInputSum) GetCreateTelegramBroadcastInput() (v CreateTelegramBroadcastInput, ok bool) {
+	if !s.IsCreateTelegramBroadcastInput() {
+		return v, false
+	}
+	return s.CreateTelegramBroadcastInput, true
+}
+
+// NewCreateTelegramBroadcastInputCreateBroadcastInputSum returns new CreateBroadcastInputSum from CreateTelegramBroadcastInput.
+func NewCreateTelegramBroadcastInputCreateBroadcastInputSum(v CreateTelegramBroadcastInput) CreateBroadcastInputSum {
+	var s CreateBroadcastInputSum
+	s.SetCreateTelegramBroadcastInput(v)
+	return s
 }
 
 // Request body for recording consent collected outside sphericon.
@@ -13000,7 +14897,7 @@ type CreateContactInput struct {
 	// Date of birth.
 	Birthday OptNilDate `json:"birthday"`
 	// City.
-	City OptNilString `json:"city"`
+	City OptNilContactCity `json:"city"`
 	// Https URL of the contact's photo.
 	Avatar OptNilImageUrl `json:"avatar"`
 	// Typed custom field values keyed by the field's machine key. A new key's first value sets the field's
@@ -13057,7 +14954,7 @@ func (s *CreateContactInput) GetBirthday() OptNilDate {
 }
 
 // GetCity returns the value of City.
-func (s *CreateContactInput) GetCity() OptNilString {
+func (s *CreateContactInput) GetCity() OptNilContactCity {
 	return s.City
 }
 
@@ -13117,7 +15014,7 @@ func (s *CreateContactInput) SetBirthday(val OptNilDate) {
 }
 
 // SetCity sets the value of City.
-func (s *CreateContactInput) SetCity(val OptNilString) {
+func (s *CreateContactInput) SetCity(val OptNilContactCity) {
 	s.City = val
 }
 
@@ -13134,17 +15031,24 @@ func (s *CreateContactInput) SetCustomFields(val OptNilJsonObject) {
 // Request body for creating an email broadcast: an omitted field takes its default.
 // Ref: #/components/schemas/CreateEmailBroadcastInput
 type CreateEmailBroadcastInput struct {
+	// The Channel the broadcast sends on: `content` is email's.
+	Channel CreateEmailBroadcastInputChannel `json:"channel"`
 	// Internal broadcast name.
 	Name Name `json:"name"`
 	// The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted
-	// leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until
-	// an update or a change of its segment names one. An archived segment is refused with 422.
+	// leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until
+	// an update or a change of its segment names one. An archived segment is refused with 400.
 	SegmentId OptEntityId `json:"segmentId"`
 	// Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An
-	// archived integration, or one of another Channel, is refused with 422.
+	// archived integration, or one of another Channel, is refused with 400.
 	IntegrationId OptNilEntityId `json:"integrationId"`
 	// What the broadcast says; omitted is an empty subject and body from the integration's default sender.
 	Content OptEmailBroadcastContentInput `json:"content"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *CreateEmailBroadcastInput) GetChannel() CreateEmailBroadcastInputChannel {
+	return s.Channel
 }
 
 // GetName returns the value of Name.
@@ -13167,6 +15071,11 @@ func (s *CreateEmailBroadcastInput) GetContent() OptEmailBroadcastContentInput {
 	return s.Content
 }
 
+// SetChannel sets the value of Channel.
+func (s *CreateEmailBroadcastInput) SetChannel(val CreateEmailBroadcastInputChannel) {
+	s.Channel = val
+}
+
 // SetName sets the value of Name.
 func (s *CreateEmailBroadcastInput) SetName(val Name) {
 	s.Name = val
@@ -13187,11 +15096,46 @@ func (s *CreateEmailBroadcastInput) SetContent(val OptEmailBroadcastContentInput
 	s.Content = val
 }
 
+// The Channel the broadcast sends on: `content` is email's.
+type CreateEmailBroadcastInputChannel string
+
+const (
+	CreateEmailBroadcastInputChannelEmail CreateEmailBroadcastInputChannel = "email"
+)
+
+// AllValues returns all CreateEmailBroadcastInputChannel values.
+func (CreateEmailBroadcastInputChannel) AllValues() []CreateEmailBroadcastInputChannel {
+	return []CreateEmailBroadcastInputChannel{
+		CreateEmailBroadcastInputChannelEmail,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s CreateEmailBroadcastInputChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case CreateEmailBroadcastInputChannelEmail:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *CreateEmailBroadcastInputChannel) UnmarshalText(data []byte) error {
+	switch CreateEmailBroadcastInputChannel(data) {
+	case CreateEmailBroadcastInputChannelEmail:
+		*s = CreateEmailBroadcastInputChannelEmail
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox
 // (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused
 // with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save;
-// a refusal is a 422. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks
-// set before the save; a refusal is a 422.
+// a refusal is a 400. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks
+// set before the save; a refusal is a 400.
 // Ref: #/components/schemas/CreateIntegrationInput
 type CreateIntegrationInput struct {
 	// Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender.
@@ -13409,20 +15353,27 @@ func (s *CreateSendingDomainInput) SetDkimSelector(val OptString) {
 }
 
 // Request body for creating an SMS broadcast: an omitted field takes its default. A Workspace with no
-// SMS integration is refused with 422.
+// SMS integration is refused with 400.
 // Ref: #/components/schemas/CreateSmsBroadcastInput
 type CreateSmsBroadcastInput struct {
+	// The Channel the broadcast sends on: `content` is SMS's.
+	Channel CreateSmsBroadcastInputChannel `json:"channel"`
 	// Internal broadcast name.
 	Name Name `json:"name"`
 	// The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted
-	// leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until
-	// an update or a change of its segment names one. An archived segment is refused with 422.
+	// leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until
+	// an update or a change of its segment names one. An archived segment is refused with 400.
 	SegmentId OptEntityId `json:"segmentId"`
 	// Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An
-	// archived integration, or one of another Channel, is refused with 422.
+	// archived integration, or one of another Channel, is refused with 400.
 	IntegrationId OptNilEntityId `json:"integrationId"`
 	// What the broadcast says; omitted is an empty text with link tracking on.
 	Content OptSmsBroadcastContentInput `json:"content"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *CreateSmsBroadcastInput) GetChannel() CreateSmsBroadcastInputChannel {
+	return s.Channel
 }
 
 // GetName returns the value of Name.
@@ -13445,6 +15396,11 @@ func (s *CreateSmsBroadcastInput) GetContent() OptSmsBroadcastContentInput {
 	return s.Content
 }
 
+// SetChannel sets the value of Channel.
+func (s *CreateSmsBroadcastInput) SetChannel(val CreateSmsBroadcastInputChannel) {
+	s.Channel = val
+}
+
 // SetName sets the value of Name.
 func (s *CreateSmsBroadcastInput) SetName(val Name) {
 	s.Name = val
@@ -13463,6 +15419,41 @@ func (s *CreateSmsBroadcastInput) SetIntegrationId(val OptNilEntityId) {
 // SetContent sets the value of Content.
 func (s *CreateSmsBroadcastInput) SetContent(val OptSmsBroadcastContentInput) {
 	s.Content = val
+}
+
+// The Channel the broadcast sends on: `content` is SMS's.
+type CreateSmsBroadcastInputChannel string
+
+const (
+	CreateSmsBroadcastInputChannelSMS CreateSmsBroadcastInputChannel = "sms"
+)
+
+// AllValues returns all CreateSmsBroadcastInputChannel values.
+func (CreateSmsBroadcastInputChannel) AllValues() []CreateSmsBroadcastInputChannel {
+	return []CreateSmsBroadcastInputChannel{
+		CreateSmsBroadcastInputChannelSMS,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s CreateSmsBroadcastInputChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case CreateSmsBroadcastInputChannelSMS:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *CreateSmsBroadcastInputChannel) UnmarshalText(data []byte) error {
+	switch CreateSmsBroadcastInputChannel(data) {
+	case CreateSmsBroadcastInputChannelSMS:
+		*s = CreateSmsBroadcastInputChannelSMS
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // Request body for suppressing a destination.
@@ -13498,18 +15489,25 @@ func (s *CreateSuppressionInput) SetDestination(val string) {
 // Request body for creating a Telegram broadcast: an omitted field takes its default.
 // Ref: #/components/schemas/CreateTelegramBroadcastInput
 type CreateTelegramBroadcastInput struct {
+	// The Channel the broadcast sends on: `content` is Telegram's.
+	Channel CreateTelegramBroadcastInputChannel `json:"channel"`
 	// Internal broadcast name.
 	Name Name `json:"name"`
 	// The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted
-	// leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until
-	// an update or a change of its segment names one. An archived segment is refused with 422.
+	// leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until
+	// an update or a change of its segment names one. An archived segment is refused with 400.
 	SegmentId OptEntityId `json:"segmentId"`
 	// Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An
-	// archived integration, or one of another Channel, is refused with 422.
+	// archived integration, or one of another Channel, is refused with 400.
 	IntegrationId OptNilEntityId `json:"integrationId"`
 	// What the broadcast says; omitted is an empty text with no image, no buttons, the link preview on and
 	// no unsubscribe button.
 	Content OptTelegramBroadcastContentInput `json:"content"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *CreateTelegramBroadcastInput) GetChannel() CreateTelegramBroadcastInputChannel {
+	return s.Channel
 }
 
 // GetName returns the value of Name.
@@ -13532,6 +15530,11 @@ func (s *CreateTelegramBroadcastInput) GetContent() OptTelegramBroadcastContentI
 	return s.Content
 }
 
+// SetChannel sets the value of Channel.
+func (s *CreateTelegramBroadcastInput) SetChannel(val CreateTelegramBroadcastInputChannel) {
+	s.Channel = val
+}
+
 // SetName sets the value of Name.
 func (s *CreateTelegramBroadcastInput) SetName(val Name) {
 	s.Name = val
@@ -13552,6 +15555,41 @@ func (s *CreateTelegramBroadcastInput) SetContent(val OptTelegramBroadcastConten
 	s.Content = val
 }
 
+// The Channel the broadcast sends on: `content` is Telegram's.
+type CreateTelegramBroadcastInputChannel string
+
+const (
+	CreateTelegramBroadcastInputChannelTelegram CreateTelegramBroadcastInputChannel = "telegram"
+)
+
+// AllValues returns all CreateTelegramBroadcastInputChannel values.
+func (CreateTelegramBroadcastInputChannel) AllValues() []CreateTelegramBroadcastInputChannel {
+	return []CreateTelegramBroadcastInputChannel{
+		CreateTelegramBroadcastInputChannelTelegram,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s CreateTelegramBroadcastInputChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case CreateTelegramBroadcastInputChannelTelegram:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *CreateTelegramBroadcastInputChannel) UnmarshalText(data []byte) error {
+	switch CreateTelegramBroadcastInputChannel(data) {
+	case CreateTelegramBroadcastInputChannelTelegram:
+		*s = CreateTelegramBroadcastInputChannelTelegram
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Request body for creating a template.
 // Ref: #/components/schemas/CreateTemplateInput
 type CreateTemplateInput struct {
@@ -13565,7 +15603,7 @@ type CreateTemplateInput struct {
 	Style OptMessageStyleInput `json:"style"`
 	// The message's document of Email blocks (ADR 0218). The server checks it and the style and renders
 	// the body from them, the subject and the preview text in the same save; an invalid document or style
-	// is a 422 with every reason and nothing is stored.
+	// is a 400 with every reason and nothing is stored.
 	Doc []EmailBlock `json:"doc"`
 }
 
@@ -14050,6 +16088,83 @@ func (s *CustomFieldLeafKind) UnmarshalText(data []byte) error {
 	}
 }
 
+// A page of Custom fields. Newest first with the id as the tiebreaker (ADR 0222); it counts no total:
+// follow `nextCursor` until it is null.
+// Ref: #/components/schemas/CustomFieldList
+type CustomFieldList struct {
+	Items []CustomFieldResource `json:"items"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
+}
+
+// GetItems returns the value of Items.
+func (s *CustomFieldList) GetItems() []CustomFieldResource {
+	return s.Items
+}
+
+// GetNextCursor returns the value of NextCursor.
+func (s *CustomFieldList) GetNextCursor() NilString {
+	return s.NextCursor
+}
+
+// SetItems sets the value of Items.
+func (s *CustomFieldList) SetItems(val []CustomFieldResource) {
+	s.Items = val
+}
+
+// SetNextCursor sets the value of NextCursor.
+func (s *CustomFieldList) SetNextCursor(val NilString) {
+	s.NextCursor = val
+}
+
+// CustomFieldListHeaders wraps CustomFieldList with response headers.
+type CustomFieldListHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           CustomFieldList
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *CustomFieldListHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *CustomFieldListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *CustomFieldListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *CustomFieldListHeaders) GetResponse() CustomFieldList {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *CustomFieldListHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *CustomFieldListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *CustomFieldListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *CustomFieldListHeaders) SetResponse(val CustomFieldList) {
+	s.Response = val
+}
+
 // Custom field definition: a typed, named Contact attribute (ADR 0006).
 // Ref: #/components/schemas/CustomFieldResource
 type CustomFieldResource struct {
@@ -14063,7 +16178,8 @@ type CustomFieldResource struct {
 	Type CustomFieldType `json:"type"`
 	// The tests a Condition takes on this field, by its type, each with its operators.
 	ConditionTests CustomFieldConditionTests `json:"conditionTests"`
-	// The revision of the state this answer shows (ADR 0119): an update names it.
+	// The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an
+	// update names it in `If-Match`.
 	Revision Revision `json:"revision"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
@@ -14149,6 +16265,65 @@ func (s *CustomFieldResource) SetCreatedAt(val Timestamp) {
 // SetUpdatedAt sets the value of UpdatedAt.
 func (s *CustomFieldResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
+}
+
+// CustomFieldResourceHeaders wraps CustomFieldResource with response headers.
+type CustomFieldResourceHeaders struct {
+	ETag               string
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           CustomFieldResource
+}
+
+// GetETag returns the value of ETag.
+func (s *CustomFieldResourceHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *CustomFieldResourceHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *CustomFieldResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *CustomFieldResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *CustomFieldResourceHeaders) GetResponse() CustomFieldResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *CustomFieldResourceHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *CustomFieldResourceHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *CustomFieldResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *CustomFieldResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *CustomFieldResourceHeaders) SetResponse(val CustomFieldResource) {
+	s.Response = val
 }
 
 // What a Custom field test asks of the field's value, by `kind`. Which tests and operators a field
@@ -14540,70 +16715,6 @@ func (s *CustomFieldType) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
-}
-
-// Paginated response.
-type CustomFieldsListOK struct {
-	// List of items.
-	Items []CustomFieldResource `json:"items"`
-	// Page number (1-based).
-	Page int32 `json:"page"`
-	// Page size.
-	PageSize int32 `json:"pageSize"`
-	// Total number of elements.
-	TotalItems int32 `json:"totalItems"`
-	// Total number of pages.
-	TotalPages int32 `json:"totalPages"`
-}
-
-// GetItems returns the value of Items.
-func (s *CustomFieldsListOK) GetItems() []CustomFieldResource {
-	return s.Items
-}
-
-// GetPage returns the value of Page.
-func (s *CustomFieldsListOK) GetPage() int32 {
-	return s.Page
-}
-
-// GetPageSize returns the value of PageSize.
-func (s *CustomFieldsListOK) GetPageSize() int32 {
-	return s.PageSize
-}
-
-// GetTotalItems returns the value of TotalItems.
-func (s *CustomFieldsListOK) GetTotalItems() int32 {
-	return s.TotalItems
-}
-
-// GetTotalPages returns the value of TotalPages.
-func (s *CustomFieldsListOK) GetTotalPages() int32 {
-	return s.TotalPages
-}
-
-// SetItems sets the value of Items.
-func (s *CustomFieldsListOK) SetItems(val []CustomFieldResource) {
-	s.Items = val
-}
-
-// SetPage sets the value of Page.
-func (s *CustomFieldsListOK) SetPage(val int32) {
-	s.Page = val
-}
-
-// SetPageSize sets the value of PageSize.
-func (s *CustomFieldsListOK) SetPageSize(val int32) {
-	s.PageSize = val
-}
-
-// SetTotalItems sets the value of TotalItems.
-func (s *CustomFieldsListOK) SetTotalItems(val int32) {
-	s.TotalItems = val
-}
-
-// SetTotalPages sets the value of TotalPages.
-func (s *CustomFieldsListOK) SetTotalPages(val int32) {
-	s.TotalPages = val
 }
 
 // A date a Contact holds, by `kind`: its `birthday`, or a datetime Custom field.
@@ -15231,6 +17342,134 @@ func (s *DestinationConsentHistory) SetEntries(val []ConsentHistoryEntry) {
 	s.Entries = val
 }
 
+// Everything the app holds about one Destination, whether or not a Contact holds it: the state the
+// send path acts on.
+// Ref: #/components/schemas/DestinationState
+type DestinationState struct {
+	// The Channel of the Destination.
+	Channel ConsentChannel `json:"channel"`
+	// The Destination as it is stored: the lower-cased email address, the Telegram user id, or the phone
+	// number in E.164.
+	Destination string `json:"destination"`
+	// The Suppression that stands; null when none does. A suppressed Destination receives nothing from any
+	// surface.
+	Suppression NilSuppressionResource `json:"suppression"`
+	// The Confirmation the Destination holds; null when it has none.
+	Confirmation NilConfirmationResource `json:"confirmation"`
+	// Every opt-out that stands, by Sending source; empty when there is none.
+	Unsubscribes []UnsubscribeResource `json:"unsubscribes"`
+	// The Engagement tracking consent, `default` where none is recorded.
+	EngagementTracking EngagementTrackingConsent `json:"engagementTracking"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *DestinationState) GetChannel() ConsentChannel {
+	return s.Channel
+}
+
+// GetDestination returns the value of Destination.
+func (s *DestinationState) GetDestination() string {
+	return s.Destination
+}
+
+// GetSuppression returns the value of Suppression.
+func (s *DestinationState) GetSuppression() NilSuppressionResource {
+	return s.Suppression
+}
+
+// GetConfirmation returns the value of Confirmation.
+func (s *DestinationState) GetConfirmation() NilConfirmationResource {
+	return s.Confirmation
+}
+
+// GetUnsubscribes returns the value of Unsubscribes.
+func (s *DestinationState) GetUnsubscribes() []UnsubscribeResource {
+	return s.Unsubscribes
+}
+
+// GetEngagementTracking returns the value of EngagementTracking.
+func (s *DestinationState) GetEngagementTracking() EngagementTrackingConsent {
+	return s.EngagementTracking
+}
+
+// SetChannel sets the value of Channel.
+func (s *DestinationState) SetChannel(val ConsentChannel) {
+	s.Channel = val
+}
+
+// SetDestination sets the value of Destination.
+func (s *DestinationState) SetDestination(val string) {
+	s.Destination = val
+}
+
+// SetSuppression sets the value of Suppression.
+func (s *DestinationState) SetSuppression(val NilSuppressionResource) {
+	s.Suppression = val
+}
+
+// SetConfirmation sets the value of Confirmation.
+func (s *DestinationState) SetConfirmation(val NilConfirmationResource) {
+	s.Confirmation = val
+}
+
+// SetUnsubscribes sets the value of Unsubscribes.
+func (s *DestinationState) SetUnsubscribes(val []UnsubscribeResource) {
+	s.Unsubscribes = val
+}
+
+// SetEngagementTracking sets the value of EngagementTracking.
+func (s *DestinationState) SetEngagementTracking(val EngagementTrackingConsent) {
+	s.EngagementTracking = val
+}
+
+// DestinationStateHeaders wraps DestinationState with response headers.
+type DestinationStateHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           DestinationState
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *DestinationStateHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *DestinationStateHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *DestinationStateHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *DestinationStateHeaders) GetResponse() DestinationState {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *DestinationStateHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *DestinationStateHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *DestinationStateHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *DestinationStateHeaders) SetResponse(val DestinationState) {
+	s.Response = val
+}
+
 // The Suppression standing on a Destination: why, and since when.
 // Ref: #/components/schemas/DestinationSuppression
 type DestinationSuppression struct {
@@ -15406,6 +17645,54 @@ func (s *DryRunHttpStepResult) SetDetail(val OptString) {
 	s.Detail = val
 }
 
+// DryRunHttpStepResultHeaders wraps DryRunHttpStepResult with response headers.
+type DryRunHttpStepResultHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           DryRunHttpStepResult
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *DryRunHttpStepResultHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *DryRunHttpStepResultHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *DryRunHttpStepResultHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *DryRunHttpStepResultHeaders) GetResponse() DryRunHttpStepResult {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *DryRunHttpStepResultHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *DryRunHttpStepResultHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *DryRunHttpStepResultHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *DryRunHttpStepResultHeaders) SetResponse(val DryRunHttpStepResult) {
+	s.Response = val
+}
+
 // Request body for dry-running a Rule on a stored Event.
 // Ref: #/components/schemas/DryRunRuleInput
 type DryRunRuleInput struct {
@@ -15427,7 +17714,7 @@ type EmailAddress string
 
 // One Email block of a message's document (ADR 0218): an object as the editor (BlockNote) stores it,
 // `{ id, type, props, content, children }`, which the server checks against the schema of the Email
-// blocks: an invalid block is a 422 with every reason, never repaired. A document is its Email blocks
+// blocks: an invalid block is a 400 with every reason, never repaired. A document is its Email blocks
 // in order, BlockNote's `Block[]` stored as the editor gives it.
 // Ref: #/components/schemas/EmailBlock
 type EmailBlock map[string]jx.Raw
@@ -15597,12 +17884,12 @@ type EmailBroadcastContentInput struct {
 	// back to it.
 	FromName OptNilString `json:"fromName"`
 	// Sender email address: a new value must be on a verified Sending domain of the workspace, or the
-	// write is a 422. An unchanged one is not re-checked, so a draft whose domain lost verification stays
+	// write is a 400. An unchanged one is not re-checked, so a draft whose domain lost verification stays
 	// editable. Null or omitted on create means the integration's default, null on update goes back to it.
 	FromEmail OptNilEmailAddress `json:"fromEmail"`
 	// The message's document of Email blocks (ADR 0218). The server checks it and the style and renders
 	// the body from them, the subject and the preview text in the same save; an invalid document or style
-	// is a 422 with every reason and nothing is stored. Omitted on update keeps the stored one.
+	// is a 400 with every reason and nothing is stored. Omitted on update keeps the stored one.
 	Doc []EmailBlock `json:"doc"`
 }
 
@@ -15714,6 +18001,8 @@ func (s *EmailBroadcastContentInputChannel) UnmarshalText(data []byte) error {
 // An email broadcast.
 // Ref: #/components/schemas/EmailBroadcastResource
 type EmailBroadcastResource struct {
+	// The Channel the broadcast sends on, fixed when it was created.
+	Channel EmailBroadcastResourceChannel `json:"channel"`
 	// Unique identifier.
 	ID EntityId `json:"id"`
 	// Internal broadcast name.
@@ -15743,6 +18032,11 @@ type EmailBroadcastResource struct {
 	CreatedAt Timestamp `json:"createdAt"`
 	// Last update timestamp.
 	UpdatedAt Timestamp `json:"updatedAt"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *EmailBroadcastResource) GetChannel() EmailBroadcastResourceChannel {
+	return s.Channel
 }
 
 // GetID returns the value of ID.
@@ -15805,6 +18099,11 @@ func (s *EmailBroadcastResource) GetUpdatedAt() Timestamp {
 	return s.UpdatedAt
 }
 
+// SetChannel sets the value of Channel.
+func (s *EmailBroadcastResource) SetChannel(val EmailBroadcastResourceChannel) {
+	s.Channel = val
+}
+
 // SetID sets the value of ID.
 func (s *EmailBroadcastResource) SetID(val EntityId) {
 	s.ID = val
@@ -15865,6 +18164,41 @@ func (s *EmailBroadcastResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
 }
 
+// The Channel the broadcast sends on, fixed when it was created.
+type EmailBroadcastResourceChannel string
+
+const (
+	EmailBroadcastResourceChannelEmail EmailBroadcastResourceChannel = "email"
+)
+
+// AllValues returns all EmailBroadcastResourceChannel values.
+func (EmailBroadcastResourceChannel) AllValues() []EmailBroadcastResourceChannel {
+	return []EmailBroadcastResourceChannel{
+		EmailBroadcastResourceChannelEmail,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EmailBroadcastResourceChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case EmailBroadcastResourceChannelEmail:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EmailBroadcastResourceChannel) UnmarshalText(data []byte) error {
+	switch EmailBroadcastResourceChannel(data) {
+	case EmailBroadcastResourceChannelEmail:
+		*s = EmailBroadcastResourceChannelEmail
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // The email's document and style described to an agent (ADR 0218): what it writes as `doc` and `style`.
 // Ref: #/components/schemas/EmailSchemaResult
 type EmailSchemaResult struct {
@@ -15918,6 +18252,54 @@ func (s *EmailSchemaResult) SetRules(val []string) {
 // SetExample sets the value of Example.
 func (s *EmailSchemaResult) SetExample(val []EmailBlock) {
 	s.Example = val
+}
+
+// EmailSchemaResultHeaders wraps EmailSchemaResult with response headers.
+type EmailSchemaResultHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           EmailSchemaResult
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *EmailSchemaResultHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *EmailSchemaResultHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *EmailSchemaResultHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *EmailSchemaResultHeaders) GetResponse() EmailSchemaResult {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *EmailSchemaResultHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *EmailSchemaResultHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *EmailSchemaResultHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *EmailSchemaResultHeaders) SetResponse(val EmailSchemaResult) {
+	s.Response = val
 }
 
 // A Step that sends an email through the Integration it names.
@@ -16442,6 +18824,222 @@ func (s *EngagementTrackingConsent) SetUpdatedAt(val NilTimestamp) {
 	s.UpdatedAt = val
 }
 
+// A page of Engagement tracking consents. Newest first with the id as the tiebreaker (ADR 0222); it
+// counts no total: follow `nextCursor` until it is null.
+// Ref: #/components/schemas/EngagementTrackingConsentList
+type EngagementTrackingConsentList struct {
+	Items []EngagementTrackingConsentResource `json:"items"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
+}
+
+// GetItems returns the value of Items.
+func (s *EngagementTrackingConsentList) GetItems() []EngagementTrackingConsentResource {
+	return s.Items
+}
+
+// GetNextCursor returns the value of NextCursor.
+func (s *EngagementTrackingConsentList) GetNextCursor() NilString {
+	return s.NextCursor
+}
+
+// SetItems sets the value of Items.
+func (s *EngagementTrackingConsentList) SetItems(val []EngagementTrackingConsentResource) {
+	s.Items = val
+}
+
+// SetNextCursor sets the value of NextCursor.
+func (s *EngagementTrackingConsentList) SetNextCursor(val NilString) {
+	s.NextCursor = val
+}
+
+// EngagementTrackingConsentListHeaders wraps EngagementTrackingConsentList with response headers.
+type EngagementTrackingConsentListHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           EngagementTrackingConsentList
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *EngagementTrackingConsentListHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *EngagementTrackingConsentListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *EngagementTrackingConsentListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *EngagementTrackingConsentListHeaders) GetResponse() EngagementTrackingConsentList {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *EngagementTrackingConsentListHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *EngagementTrackingConsentListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *EngagementTrackingConsentListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *EngagementTrackingConsentListHeaders) SetResponse(val EngagementTrackingConsentList) {
+	s.Response = val
+}
+
+// An Engagement tracking consent as it is recorded (ADR 0120): the row the lookup and the Workspace's
+// default read.
+// Ref: #/components/schemas/EngagementTrackingConsentResource
+type EngagementTrackingConsentResource struct {
+	// Unique identifier.
+	ID EntityId `json:"id"`
+	// The Channel the consent is on.
+	Channel EngagementTrackingChannel `json:"channel"`
+	// Normalized destination: the lower-cased email address on `email`, the number in E.164 on `sms`, the
+	// Telegram user id on `telegram`.
+	Destination string `json:"destination"`
+	// Whether the Destination agreed to be tracked.
+	State EngagementTrackingState `json:"state"`
+	// Who recorded the consent.
+	Provenance EngagementTrackingProvenance `json:"provenance"`
+	// When the consent was first recorded.
+	CreatedAt Timestamp `json:"createdAt"`
+	// When the consent last changed.
+	UpdatedAt Timestamp `json:"updatedAt"`
+}
+
+// GetID returns the value of ID.
+func (s *EngagementTrackingConsentResource) GetID() EntityId {
+	return s.ID
+}
+
+// GetChannel returns the value of Channel.
+func (s *EngagementTrackingConsentResource) GetChannel() EngagementTrackingChannel {
+	return s.Channel
+}
+
+// GetDestination returns the value of Destination.
+func (s *EngagementTrackingConsentResource) GetDestination() string {
+	return s.Destination
+}
+
+// GetState returns the value of State.
+func (s *EngagementTrackingConsentResource) GetState() EngagementTrackingState {
+	return s.State
+}
+
+// GetProvenance returns the value of Provenance.
+func (s *EngagementTrackingConsentResource) GetProvenance() EngagementTrackingProvenance {
+	return s.Provenance
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *EngagementTrackingConsentResource) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *EngagementTrackingConsentResource) GetUpdatedAt() Timestamp {
+	return s.UpdatedAt
+}
+
+// SetID sets the value of ID.
+func (s *EngagementTrackingConsentResource) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *EngagementTrackingConsentResource) SetChannel(val EngagementTrackingChannel) {
+	s.Channel = val
+}
+
+// SetDestination sets the value of Destination.
+func (s *EngagementTrackingConsentResource) SetDestination(val string) {
+	s.Destination = val
+}
+
+// SetState sets the value of State.
+func (s *EngagementTrackingConsentResource) SetState(val EngagementTrackingState) {
+	s.State = val
+}
+
+// SetProvenance sets the value of Provenance.
+func (s *EngagementTrackingConsentResource) SetProvenance(val EngagementTrackingProvenance) {
+	s.Provenance = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *EngagementTrackingConsentResource) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *EngagementTrackingConsentResource) SetUpdatedAt(val Timestamp) {
+	s.UpdatedAt = val
+}
+
+// EngagementTrackingConsentResourceHeaders wraps EngagementTrackingConsentResource with response headers.
+type EngagementTrackingConsentResourceHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           EngagementTrackingConsentResource
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *EngagementTrackingConsentResourceHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *EngagementTrackingConsentResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *EngagementTrackingConsentResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *EngagementTrackingConsentResourceHeaders) GetResponse() EngagementTrackingConsentResource {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *EngagementTrackingConsentResourceHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *EngagementTrackingConsentResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *EngagementTrackingConsentResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *EngagementTrackingConsentResourceHeaders) SetResponse(val EngagementTrackingConsentResource) {
+	s.Response = val
+}
+
 // Whether a Destination's opens and clicks are tracked.
 // Ref: #/components/schemas/EngagementTrackingDecision
 type EngagementTrackingDecision string
@@ -16669,36 +19267,6 @@ func (s *EngagementTrackingObservationInput) SetState(val EngagementTrackingStat
 // SetOccurredAt sets the value of OccurredAt.
 func (s *EngagementTrackingObservationInput) SetOccurredAt(val OptNilTimestamp) {
 	s.OccurredAt = val
-}
-
-// The answer to an Engagement tracking observation: what became of it, and the consent that stands
-// after it.
-// Ref: #/components/schemas/EngagementTrackingObservationResult
-type EngagementTrackingObservationResult struct {
-	// Whether the observation set the consent.
-	Outcome EngagementTrackingOutcome `json:"outcome"`
-	// The Destination's consent after the observation.
-	Consent EngagementTrackingConsent `json:"consent"`
-}
-
-// GetOutcome returns the value of Outcome.
-func (s *EngagementTrackingObservationResult) GetOutcome() EngagementTrackingOutcome {
-	return s.Outcome
-}
-
-// GetConsent returns the value of Consent.
-func (s *EngagementTrackingObservationResult) GetConsent() EngagementTrackingConsent {
-	return s.Consent
-}
-
-// SetOutcome sets the value of Outcome.
-func (s *EngagementTrackingObservationResult) SetOutcome(val EngagementTrackingOutcome) {
-	s.Outcome = val
-}
-
-// SetConsent sets the value of Consent.
-func (s *EngagementTrackingObservationResult) SetConsent(val EngagementTrackingConsent) {
-	s.Consent = val
 }
 
 // What became of an Engagement tracking observation: it set the consent (`applied`), or it occurred
@@ -17333,6 +19901,83 @@ func (s *EnrollmentFailureKind) UnmarshalText(data []byte) error {
 	}
 }
 
+// A page of an Automation's Enrollments. Newest first with the id as the tiebreaker (ADR 0222); it
+// counts no total: follow `nextCursor` until it is null.
+// Ref: #/components/schemas/EnrollmentList
+type EnrollmentList struct {
+	Items []EnrollmentResource `json:"items"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
+}
+
+// GetItems returns the value of Items.
+func (s *EnrollmentList) GetItems() []EnrollmentResource {
+	return s.Items
+}
+
+// GetNextCursor returns the value of NextCursor.
+func (s *EnrollmentList) GetNextCursor() NilString {
+	return s.NextCursor
+}
+
+// SetItems sets the value of Items.
+func (s *EnrollmentList) SetItems(val []EnrollmentResource) {
+	s.Items = val
+}
+
+// SetNextCursor sets the value of NextCursor.
+func (s *EnrollmentList) SetNextCursor(val NilString) {
+	s.NextCursor = val
+}
+
+// EnrollmentListHeaders wraps EnrollmentList with response headers.
+type EnrollmentListHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           EnrollmentList
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *EnrollmentListHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *EnrollmentListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *EnrollmentListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *EnrollmentListHeaders) GetResponse() EnrollmentList {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *EnrollmentListHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *EnrollmentListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *EnrollmentListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *EnrollmentListHeaders) SetResponse(val EnrollmentList) {
+	s.Response = val
+}
+
 // The occurrence of a date Trigger an Enrollment was made for (ADR 0126), by `recurrence`: a contact
 // is enrolled at most once per occurrence.
 // Ref: #/components/schemas/EnrollmentOccurrence
@@ -17626,6 +20271,54 @@ func (s *EnrollmentResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
 }
 
+// EnrollmentResourceHeaders wraps EnrollmentResource with response headers.
+type EnrollmentResourceHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           EnrollmentResource
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *EnrollmentResourceHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *EnrollmentResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *EnrollmentResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *EnrollmentResourceHeaders) GetResponse() EnrollmentResource {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *EnrollmentResourceHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *EnrollmentResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *EnrollmentResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *EnrollmentResourceHeaders) SetResponse(val EnrollmentResource) {
+	s.Response = val
+}
+
 // Where a Contact is in an Automation.
 // Ref: #/components/schemas/EnrollmentStatus
 type EnrollmentStatus string
@@ -17690,70 +20383,6 @@ func (s *EnrollmentStatus) UnmarshalText(data []byte) error {
 	}
 }
 
-// Paginated response.
-type EnrollmentsListOK struct {
-	// List of items.
-	Items []EnrollmentResource `json:"items"`
-	// Page number (1-based).
-	Page int32 `json:"page"`
-	// Page size.
-	PageSize int32 `json:"pageSize"`
-	// Total number of elements.
-	TotalItems int32 `json:"totalItems"`
-	// Total number of pages.
-	TotalPages int32 `json:"totalPages"`
-}
-
-// GetItems returns the value of Items.
-func (s *EnrollmentsListOK) GetItems() []EnrollmentResource {
-	return s.Items
-}
-
-// GetPage returns the value of Page.
-func (s *EnrollmentsListOK) GetPage() int32 {
-	return s.Page
-}
-
-// GetPageSize returns the value of PageSize.
-func (s *EnrollmentsListOK) GetPageSize() int32 {
-	return s.PageSize
-}
-
-// GetTotalItems returns the value of TotalItems.
-func (s *EnrollmentsListOK) GetTotalItems() int32 {
-	return s.TotalItems
-}
-
-// GetTotalPages returns the value of TotalPages.
-func (s *EnrollmentsListOK) GetTotalPages() int32 {
-	return s.TotalPages
-}
-
-// SetItems sets the value of Items.
-func (s *EnrollmentsListOK) SetItems(val []EnrollmentResource) {
-	s.Items = val
-}
-
-// SetPage sets the value of Page.
-func (s *EnrollmentsListOK) SetPage(val int32) {
-	s.Page = val
-}
-
-// SetPageSize sets the value of PageSize.
-func (s *EnrollmentsListOK) SetPageSize(val int32) {
-	s.PageSize = val
-}
-
-// SetTotalItems sets the value of TotalItems.
-func (s *EnrollmentsListOK) SetTotalItems(val int32) {
-	s.TotalItems = val
-}
-
-// SetTotalPages sets the value of TotalPages.
-func (s *EnrollmentsListOK) SetTotalPages(val int32) {
-	s.TotalPages = val
-}
-
 type EntityId int64
 
 type EntryCooldownHours int32
@@ -17805,6 +20434,83 @@ func (s *EntryPolicy) UnmarshalText(data []byte) error {
 	}
 }
 
+// A page of the Workspace's unique event actions, in alphabetical order, not newest first: an action
+// is a name, not a row. It counts no total: follow `nextCursor` until it is null.
+// Ref: #/components/schemas/EventActionList
+type EventActionList struct {
+	Items []EventActionResource `json:"items"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
+}
+
+// GetItems returns the value of Items.
+func (s *EventActionList) GetItems() []EventActionResource {
+	return s.Items
+}
+
+// GetNextCursor returns the value of NextCursor.
+func (s *EventActionList) GetNextCursor() NilString {
+	return s.NextCursor
+}
+
+// SetItems sets the value of Items.
+func (s *EventActionList) SetItems(val []EventActionResource) {
+	s.Items = val
+}
+
+// SetNextCursor sets the value of NextCursor.
+func (s *EventActionList) SetNextCursor(val NilString) {
+	s.NextCursor = val
+}
+
+// EventActionListHeaders wraps EventActionList with response headers.
+type EventActionListHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           EventActionList
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *EventActionListHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *EventActionListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *EventActionListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *EventActionListHeaders) GetResponse() EventActionList {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *EventActionListHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *EventActionListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *EventActionListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *EventActionListHeaders) SetResponse(val EventActionList) {
+	s.Response = val
+}
+
 // Distinct event action.
 // Ref: #/components/schemas/EventActionResource
 type EventActionResource struct {
@@ -17821,154 +20527,6 @@ func (s *EventActionResource) GetAction() string {
 // SetAction sets the value of Action.
 func (s *EventActionResource) SetAction(val string) {
 	s.Action = val
-}
-
-// Paginated response.
-type EventActionsListOK struct {
-	// List of items.
-	Items []EventActionResource `json:"items"`
-	// Page number (1-based).
-	Page int32 `json:"page"`
-	// Page size.
-	PageSize int32 `json:"pageSize"`
-	// Total number of elements.
-	TotalItems int32 `json:"totalItems"`
-	// Total number of pages.
-	TotalPages int32 `json:"totalPages"`
-}
-
-// GetItems returns the value of Items.
-func (s *EventActionsListOK) GetItems() []EventActionResource {
-	return s.Items
-}
-
-// GetPage returns the value of Page.
-func (s *EventActionsListOK) GetPage() int32 {
-	return s.Page
-}
-
-// GetPageSize returns the value of PageSize.
-func (s *EventActionsListOK) GetPageSize() int32 {
-	return s.PageSize
-}
-
-// GetTotalItems returns the value of TotalItems.
-func (s *EventActionsListOK) GetTotalItems() int32 {
-	return s.TotalItems
-}
-
-// GetTotalPages returns the value of TotalPages.
-func (s *EventActionsListOK) GetTotalPages() int32 {
-	return s.TotalPages
-}
-
-// SetItems sets the value of Items.
-func (s *EventActionsListOK) SetItems(val []EventActionResource) {
-	s.Items = val
-}
-
-// SetPage sets the value of Page.
-func (s *EventActionsListOK) SetPage(val int32) {
-	s.Page = val
-}
-
-// SetPageSize sets the value of PageSize.
-func (s *EventActionsListOK) SetPageSize(val int32) {
-	s.PageSize = val
-}
-
-// SetTotalItems sets the value of TotalItems.
-func (s *EventActionsListOK) SetTotalItems(val int32) {
-	s.TotalItems = val
-}
-
-// SetTotalPages sets the value of TotalPages.
-func (s *EventActionsListOK) SetTotalPages(val int32) {
-	s.TotalPages = val
-}
-
-// Per-item result of an events batch, in request order.
-// Ref: #/components/schemas/EventBatchItemResult
-type EventBatchItemResult struct {
-	// Zero-based position of the item in the request.
-	Index int32 `json:"index"`
-	// Accepted when published; failed when the item was rejected.
-	Status EventBatchStatus `json:"status"`
-	// Why the item failed; absent when accepted.
-	Error OptString `json:"error"`
-}
-
-// GetIndex returns the value of Index.
-func (s *EventBatchItemResult) GetIndex() int32 {
-	return s.Index
-}
-
-// GetStatus returns the value of Status.
-func (s *EventBatchItemResult) GetStatus() EventBatchStatus {
-	return s.Status
-}
-
-// GetError returns the value of Error.
-func (s *EventBatchItemResult) GetError() OptString {
-	return s.Error
-}
-
-// SetIndex sets the value of Index.
-func (s *EventBatchItemResult) SetIndex(val int32) {
-	s.Index = val
-}
-
-// SetStatus sets the value of Status.
-func (s *EventBatchItemResult) SetStatus(val EventBatchStatus) {
-	s.Status = val
-}
-
-// SetError sets the value of Error.
-func (s *EventBatchItemResult) SetError(val OptString) {
-	s.Error = val
-}
-
-// Outcome of one item of an events batch.
-// Ref: #/components/schemas/EventBatchStatus
-type EventBatchStatus string
-
-const (
-	EventBatchStatusAccepted EventBatchStatus = "accepted"
-	EventBatchStatusFailed   EventBatchStatus = "failed"
-)
-
-// AllValues returns all EventBatchStatus values.
-func (EventBatchStatus) AllValues() []EventBatchStatus {
-	return []EventBatchStatus{
-		EventBatchStatusAccepted,
-		EventBatchStatusFailed,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s EventBatchStatus) MarshalText() ([]byte, error) {
-	switch s {
-	case EventBatchStatusAccepted:
-		return []byte(s), nil
-	case EventBatchStatusFailed:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *EventBatchStatus) UnmarshalText(data []byte) error {
-	switch EventBatchStatus(data) {
-	case EventBatchStatusAccepted:
-		*s = EventBatchStatusAccepted
-		return nil
-	case EventBatchStatusFailed:
-		*s = EventBatchStatusFailed
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 // How an event count is bounded: at least `times`, or at most `times`.
@@ -18435,7 +20993,7 @@ type EventInput struct {
 	// the Order, action, amount, currency and any refund_id. An explicit occurredAt must match the
 	// accepted time. Omitting it on a retry reuses that time. Conflicting financial input is refused.
 	// Other Events without an ID are recorded individually.
-	ClientEventId OptNilString `json:"clientEventId"`
+	ClientEventId OptNilClientEventId `json:"clientEventId"`
 }
 
 // GetSubjectId returns the value of SubjectId.
@@ -18469,7 +21027,7 @@ func (s *EventInput) GetOccurredAt() OptNilTimestamp {
 }
 
 // GetClientEventId returns the value of ClientEventId.
-func (s *EventInput) GetClientEventId() OptNilString {
+func (s *EventInput) GetClientEventId() OptNilClientEventId {
 	return s.ClientEventId
 }
 
@@ -18504,7 +21062,7 @@ func (s *EventInput) SetOccurredAt(val OptNilTimestamp) {
 }
 
 // SetClientEventId sets the value of ClientEventId.
-func (s *EventInput) SetClientEventId(val OptNilString) {
+func (s *EventInput) SetClientEventId(val OptNilClientEventId) {
 	s.ClientEventId = val
 }
 
@@ -18812,6 +21370,92 @@ func (s *EventMatcherInput) SetFilter(val OptEventFilterInput) {
 	s.Filter = val
 }
 
+// What became of one Event of the request, in request order.
+// Ref: #/components/schemas/EventResult
+type EventResult struct {
+	// Zero-based position of the Event in the request.
+	Index int32 `json:"index"`
+	// `accepted` when the Event was published; `failed` when it was refused.
+	Status EventResultStatus `json:"status"`
+	// Why a `failed` Event was refused, shaped like the problem the Event alone would have been answered
+	// with: its `code`, `status`, `detail` and `errors`, whose pointers are into the request
+	// (`/events/1/action`). Null when accepted.
+	Error NilProblemDetails `json:"error"`
+}
+
+// GetIndex returns the value of Index.
+func (s *EventResult) GetIndex() int32 {
+	return s.Index
+}
+
+// GetStatus returns the value of Status.
+func (s *EventResult) GetStatus() EventResultStatus {
+	return s.Status
+}
+
+// GetError returns the value of Error.
+func (s *EventResult) GetError() NilProblemDetails {
+	return s.Error
+}
+
+// SetIndex sets the value of Index.
+func (s *EventResult) SetIndex(val int32) {
+	s.Index = val
+}
+
+// SetStatus sets the value of Status.
+func (s *EventResult) SetStatus(val EventResultStatus) {
+	s.Status = val
+}
+
+// SetError sets the value of Error.
+func (s *EventResult) SetError(val NilProblemDetails) {
+	s.Error = val
+}
+
+// Outcome of one Event of a request.
+// Ref: #/components/schemas/EventResultStatus
+type EventResultStatus string
+
+const (
+	EventResultStatusAccepted EventResultStatus = "accepted"
+	EventResultStatusFailed   EventResultStatus = "failed"
+)
+
+// AllValues returns all EventResultStatus values.
+func (EventResultStatus) AllValues() []EventResultStatus {
+	return []EventResultStatus{
+		EventResultStatusAccepted,
+		EventResultStatusFailed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EventResultStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case EventResultStatusAccepted:
+		return []byte(s), nil
+	case EventResultStatusFailed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EventResultStatus) UnmarshalText(data []byte) error {
+	switch EventResultStatus(data) {
+	case EventResultStatusAccepted:
+		*s = EventResultStatusAccepted
+		return nil
+	case EventResultStatusFailed:
+		*s = EventResultStatusFailed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // A Trigger that enrolls a Contact on an Event (ADR 0133): its action, and an optional filter on that
 // Event's own properties, so `order.completed` where `status` is `paid` starts on paid orders only. An
 // Event that fails the filter is no entry: it enrolls no one and is not a skipped entry.
@@ -18915,10 +21559,10 @@ type EventTriggerInput struct {
 	Filter OptEventFilterInput `json:"filter"`
 	// Whether a contact enrolls again, after its previous enrollment ended, on a later Event or a rule's
 	// enroll action; omitted is `once`.
-	EntryPolicy OptEventTriggerInputEntryPolicy `json:"entryPolicy"`
+	EntryPolicy OptEntryPolicy `json:"entryPolicy"`
 	// Under `again`, the least time in hours from the beginning of a contact's previous enrollment to the
 	// next, at least one; omitted is one.
-	CooldownHours OptInt32 `json:"cooldownHours"`
+	CooldownHours OptEntryCooldownHours `json:"cooldownHours"`
 	// The Enrollment key (ADR 0165): the name of a property of the triggering Event, such as `order_id`,
 	// by whose value a contact may have several active enrollments at once, one per value; a property
 	// name, checked for form only, and trimmed. Omitted or blank, a contact has one active enrollment.
@@ -18941,12 +21585,12 @@ func (s *EventTriggerInput) GetFilter() OptEventFilterInput {
 }
 
 // GetEntryPolicy returns the value of EntryPolicy.
-func (s *EventTriggerInput) GetEntryPolicy() OptEventTriggerInputEntryPolicy {
+func (s *EventTriggerInput) GetEntryPolicy() OptEntryPolicy {
 	return s.EntryPolicy
 }
 
 // GetCooldownHours returns the value of CooldownHours.
-func (s *EventTriggerInput) GetCooldownHours() OptInt32 {
+func (s *EventTriggerInput) GetCooldownHours() OptEntryCooldownHours {
 	return s.CooldownHours
 }
 
@@ -18971,60 +21615,18 @@ func (s *EventTriggerInput) SetFilter(val OptEventFilterInput) {
 }
 
 // SetEntryPolicy sets the value of EntryPolicy.
-func (s *EventTriggerInput) SetEntryPolicy(val OptEventTriggerInputEntryPolicy) {
+func (s *EventTriggerInput) SetEntryPolicy(val OptEntryPolicy) {
 	s.EntryPolicy = val
 }
 
 // SetCooldownHours sets the value of CooldownHours.
-func (s *EventTriggerInput) SetCooldownHours(val OptInt32) {
+func (s *EventTriggerInput) SetCooldownHours(val OptEntryCooldownHours) {
 	s.CooldownHours = val
 }
 
 // SetEnrollmentKey sets the value of EnrollmentKey.
 func (s *EventTriggerInput) SetEnrollmentKey(val OptString) {
 	s.EnrollmentKey = val
-}
-
-// Merged schema.
-type EventTriggerInputEntryPolicy string
-
-const (
-	EventTriggerInputEntryPolicyOnce  EventTriggerInputEntryPolicy = "once"
-	EventTriggerInputEntryPolicyAgain EventTriggerInputEntryPolicy = "again"
-)
-
-// AllValues returns all EventTriggerInputEntryPolicy values.
-func (EventTriggerInputEntryPolicy) AllValues() []EventTriggerInputEntryPolicy {
-	return []EventTriggerInputEntryPolicy{
-		EventTriggerInputEntryPolicyOnce,
-		EventTriggerInputEntryPolicyAgain,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s EventTriggerInputEntryPolicy) MarshalText() ([]byte, error) {
-	switch s {
-	case EventTriggerInputEntryPolicyOnce:
-		return []byte(s), nil
-	case EventTriggerInputEntryPolicyAgain:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *EventTriggerInputEntryPolicy) UnmarshalText(data []byte) error {
-	switch EventTriggerInputEntryPolicy(data) {
-	case EventTriggerInputEntryPolicyOnce:
-		*s = EventTriggerInputEntryPolicyOnce
-		return nil
-	case EventTriggerInputEntryPolicyAgain:
-		*s = EventTriggerInputEntryPolicyAgain
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 type EventTriggerInputKind string
@@ -19095,9 +21697,6 @@ func (s *EventTriggerKind) UnmarshalText(data []byte) error {
 	}
 }
 
-// EventsCreateNoContent is response for EventsCreate operation.
-type EventsCreateNoContent struct{}
-
 type ExportAuditOK struct {
 	Data io.Reader
 }
@@ -19114,8 +21713,20 @@ func (s ExportAuditOK) Read(p []byte) (n int, err error) {
 
 // ExportAuditOKHeaders wraps ExportAuditOK with response headers.
 type ExportAuditOKHeaders struct {
-	XNextCursor string
-	Response    ExportAuditOK
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	XNextCursor     string
+	Response        ExportAuditOK
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ExportAuditOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ExportAuditOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
 // GetXNextCursor returns the value of XNextCursor.
@@ -19126,6 +21737,16 @@ func (s *ExportAuditOKHeaders) GetXNextCursor() string {
 // GetResponse returns the value of Response.
 func (s *ExportAuditOKHeaders) GetResponse() ExportAuditOK {
 	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ExportAuditOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ExportAuditOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
 }
 
 // SetXNextCursor sets the value of XNextCursor.
@@ -19154,8 +21775,20 @@ func (s ExportContactsOK) Read(p []byte) (n int, err error) {
 
 // ExportContactsOKHeaders wraps ExportContactsOK with response headers.
 type ExportContactsOKHeaders struct {
-	XNextCursor string
-	Response    ExportContactsOK
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	XNextCursor     string
+	Response        ExportContactsOK
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ExportContactsOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ExportContactsOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
 // GetXNextCursor returns the value of XNextCursor.
@@ -19166,6 +21799,16 @@ func (s *ExportContactsOKHeaders) GetXNextCursor() string {
 // GetResponse returns the value of Response.
 func (s *ExportContactsOKHeaders) GetResponse() ExportContactsOK {
 	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ExportContactsOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ExportContactsOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
 }
 
 // SetXNextCursor sets the value of XNextCursor.
@@ -19194,8 +21837,20 @@ func (s ExportErasuresOK) Read(p []byte) (n int, err error) {
 
 // ExportErasuresOKHeaders wraps ExportErasuresOK with response headers.
 type ExportErasuresOKHeaders struct {
-	XNextCursor string
-	Response    ExportErasuresOK
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	XNextCursor     string
+	Response        ExportErasuresOK
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ExportErasuresOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ExportErasuresOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
 // GetXNextCursor returns the value of XNextCursor.
@@ -19206,6 +21861,16 @@ func (s *ExportErasuresOKHeaders) GetXNextCursor() string {
 // GetResponse returns the value of Response.
 func (s *ExportErasuresOKHeaders) GetResponse() ExportErasuresOK {
 	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ExportErasuresOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ExportErasuresOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
 }
 
 // SetXNextCursor sets the value of XNextCursor.
@@ -19234,8 +21899,20 @@ func (s ExportEventsOK) Read(p []byte) (n int, err error) {
 
 // ExportEventsOKHeaders wraps ExportEventsOK with response headers.
 type ExportEventsOKHeaders struct {
-	XNextCursor string
-	Response    ExportEventsOK
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	XNextCursor     string
+	Response        ExportEventsOK
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ExportEventsOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ExportEventsOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
 // GetXNextCursor returns the value of XNextCursor.
@@ -19246,6 +21923,16 @@ func (s *ExportEventsOKHeaders) GetXNextCursor() string {
 // GetResponse returns the value of Response.
 func (s *ExportEventsOKHeaders) GetResponse() ExportEventsOK {
 	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ExportEventsOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ExportEventsOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
 }
 
 // SetXNextCursor sets the value of XNextCursor.
@@ -19274,8 +21961,20 @@ func (s ExportMessagesOK) Read(p []byte) (n int, err error) {
 
 // ExportMessagesOKHeaders wraps ExportMessagesOK with response headers.
 type ExportMessagesOKHeaders struct {
-	XNextCursor string
-	Response    ExportMessagesOK
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	XNextCursor     string
+	Response        ExportMessagesOK
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ExportMessagesOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ExportMessagesOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
 // GetXNextCursor returns the value of XNextCursor.
@@ -19288,6 +21987,16 @@ func (s *ExportMessagesOKHeaders) GetResponse() ExportMessagesOK {
 	return s.Response
 }
 
+// SetRateLimit sets the value of RateLimit.
+func (s *ExportMessagesOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ExportMessagesOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
 // SetXNextCursor sets the value of XNextCursor.
 func (s *ExportMessagesOKHeaders) SetXNextCursor(val string) {
 	s.XNextCursor = val
@@ -19296,6 +22005,48 @@ func (s *ExportMessagesOKHeaders) SetXNextCursor(val string) {
 // SetResponse sets the value of Response.
 func (s *ExportMessagesOKHeaders) SetResponse(val ExportMessagesOK) {
 	s.Response = val
+}
+
+// One field of the request a problem is about (ADR 0222).
+// Ref: #/components/schemas/FieldProblem
+type FieldProblem struct {
+	// A JSON Pointer (RFC 6901) to the field in the request body: `/name`, `/content/subject`,
+	// `/entries/1/name`; an empty string is the body itself.
+	Pointer string `json:"pointer"`
+	// Why the field is refused: one value of the error catalog.
+	Code ProblemCode `json:"code"`
+	// A human-readable explanation of this field's refusal.
+	Detail string `json:"detail"`
+}
+
+// GetPointer returns the value of Pointer.
+func (s *FieldProblem) GetPointer() string {
+	return s.Pointer
+}
+
+// GetCode returns the value of Code.
+func (s *FieldProblem) GetCode() ProblemCode {
+	return s.Code
+}
+
+// GetDetail returns the value of Detail.
+func (s *FieldProblem) GetDetail() string {
+	return s.Detail
+}
+
+// SetPointer sets the value of Pointer.
+func (s *FieldProblem) SetPointer(val string) {
+	s.Pointer = val
+}
+
+// SetCode sets the value of Code.
+func (s *FieldProblem) SetCode(val ProblemCode) {
+	s.Code = val
+}
+
+// SetDetail sets the value of Detail.
+func (s *FieldProblem) SetDetail(val string) {
+	s.Detail = val
 }
 
 // How reliably a reported figure describes a recipient's engagement.
@@ -20769,6 +23520,83 @@ func NewTwilioConfigIntegrationConfigSum(v TwilioConfig) IntegrationConfigSum {
 	return s
 }
 
+// A page of the Workspace's Integrations. Newest first with the id as the tiebreaker (ADR 0222); it
+// counts no total: follow `nextCursor` until it is null.
+// Ref: #/components/schemas/IntegrationList
+type IntegrationList struct {
+	Items []IntegrationResource `json:"items"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
+}
+
+// GetItems returns the value of Items.
+func (s *IntegrationList) GetItems() []IntegrationResource {
+	return s.Items
+}
+
+// GetNextCursor returns the value of NextCursor.
+func (s *IntegrationList) GetNextCursor() NilString {
+	return s.NextCursor
+}
+
+// SetItems sets the value of Items.
+func (s *IntegrationList) SetItems(val []IntegrationResource) {
+	s.Items = val
+}
+
+// SetNextCursor sets the value of NextCursor.
+func (s *IntegrationList) SetNextCursor(val NilString) {
+	s.NextCursor = val
+}
+
+// IntegrationListHeaders wraps IntegrationList with response headers.
+type IntegrationListHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           IntegrationList
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *IntegrationListHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *IntegrationListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *IntegrationListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *IntegrationListHeaders) GetResponse() IntegrationList {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *IntegrationListHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *IntegrationListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *IntegrationListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *IntegrationListHeaders) SetResponse(val IntegrationList) {
+	s.Response = val
+}
+
 // Concrete sending provider.
 // Ref: #/components/schemas/IntegrationProvider
 type IntegrationProvider string
@@ -20873,8 +23701,9 @@ type IntegrationResource struct {
 	// names it; it is never the default, takes no new work, and its hook still reads the provider's
 	// callbacks.
 	DiscardedAt NilTimestamp `json:"discardedAt"`
-	// The revision of the state this answer shows (ADR 0119): an update names it. A provider's reading of
-	// the integration (its quota, standing and refusal) does not move it.
+	// The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an
+	// update names it in `If-Match`. A provider's reading of the integration (its quota, standing and
+	// refusal) does not move it.
 	Revision Revision `json:"revision"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
@@ -21062,78 +23891,177 @@ func (s *IntegrationResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
 }
 
+// IntegrationResourceHeaders wraps IntegrationResource with response headers.
+type IntegrationResourceHeaders struct {
+	ETag               string
+	IdempotentReplayed OptBool
+	Location           string
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           IntegrationResource
+}
+
+// GetETag returns the value of ETag.
+func (s *IntegrationResourceHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *IntegrationResourceHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetLocation returns the value of Location.
+func (s *IntegrationResourceHeaders) GetLocation() string {
+	return s.Location
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *IntegrationResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *IntegrationResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *IntegrationResourceHeaders) GetResponse() IntegrationResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *IntegrationResourceHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *IntegrationResourceHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetLocation sets the value of Location.
+func (s *IntegrationResourceHeaders) SetLocation(val string) {
+	s.Location = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *IntegrationResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *IntegrationResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *IntegrationResourceHeaders) SetResponse(val IntegrationResource) {
+	s.Response = val
+}
+
 // IntegrationsDeleteNoContent is response for IntegrationsDelete operation.
-type IntegrationsDeleteNoContent struct{}
-
-// Paginated response.
-type IntegrationsListOK struct {
-	// List of items.
-	Items []IntegrationResource `json:"items"`
-	// Page number (1-based).
-	Page int32 `json:"page"`
-	// Page size.
-	PageSize int32 `json:"pageSize"`
-	// Total number of elements.
-	TotalItems int32 `json:"totalItems"`
-	// Total number of pages.
-	TotalPages int32 `json:"totalPages"`
+type IntegrationsDeleteNoContent struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
 }
 
-// GetItems returns the value of Items.
-func (s *IntegrationsListOK) GetItems() []IntegrationResource {
-	return s.Items
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *IntegrationsDeleteNoContent) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
 }
 
-// GetPage returns the value of Page.
-func (s *IntegrationsListOK) GetPage() int32 {
-	return s.Page
+// GetRateLimit returns the value of RateLimit.
+func (s *IntegrationsDeleteNoContent) GetRateLimit() OptString {
+	return s.RateLimit
 }
 
-// GetPageSize returns the value of PageSize.
-func (s *IntegrationsListOK) GetPageSize() int32 {
-	return s.PageSize
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *IntegrationsDeleteNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
-// GetTotalItems returns the value of TotalItems.
-func (s *IntegrationsListOK) GetTotalItems() int32 {
-	return s.TotalItems
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *IntegrationsDeleteNoContent) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
 }
 
-// GetTotalPages returns the value of TotalPages.
-func (s *IntegrationsListOK) GetTotalPages() int32 {
-	return s.TotalPages
+// SetRateLimit sets the value of RateLimit.
+func (s *IntegrationsDeleteNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
 }
 
-// SetItems sets the value of Items.
-func (s *IntegrationsListOK) SetItems(val []IntegrationResource) {
-	s.Items = val
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *IntegrationsDeleteNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
 }
 
-// SetPage sets the value of Page.
-func (s *IntegrationsListOK) SetPage(val int32) {
-	s.Page = val
+// IntegrationsGetOKHeaders wraps IntegrationResource with response headers.
+type IntegrationsGetOKHeaders struct {
+	ETag               string
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           IntegrationResource
 }
 
-// SetPageSize sets the value of PageSize.
-func (s *IntegrationsListOK) SetPageSize(val int32) {
-	s.PageSize = val
+// GetETag returns the value of ETag.
+func (s *IntegrationsGetOKHeaders) GetETag() string {
+	return s.ETag
 }
 
-// SetTotalItems sets the value of TotalItems.
-func (s *IntegrationsListOK) SetTotalItems(val int32) {
-	s.TotalItems = val
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *IntegrationsGetOKHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
 }
 
-// SetTotalPages sets the value of TotalPages.
-func (s *IntegrationsListOK) SetTotalPages(val int32) {
-	s.TotalPages = val
+// GetRateLimit returns the value of RateLimit.
+func (s *IntegrationsGetOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *IntegrationsGetOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *IntegrationsGetOKHeaders) GetResponse() IntegrationResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *IntegrationsGetOKHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *IntegrationsGetOKHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *IntegrationsGetOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *IntegrationsGetOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *IntegrationsGetOKHeaders) SetResponse(val IntegrationResource) {
+	s.Response = val
 }
 
 // Request body for issuing a Telegram start link.
 // Ref: #/components/schemas/IssueTelegramStartLinkInput
 type IssueTelegramStartLinkInput struct {
 	// The Telegram bot the link is for; null or omitted means the workspace's default Telegram
-	// integration. A disabled or archived bot, or an integration of another channel, is refused with 422.
+	// integration. A disabled or archived bot, or an integration of another channel, is refused with 400.
 	IntegrationId OptNilEntityId `json:"integrationId"`
 }
 
@@ -21487,6 +24415,54 @@ func (s *LintEmailResult) SetWarnings(val []LintFinding) {
 	s.Warnings = val
 }
 
+// LintEmailResultHeaders wraps LintEmailResult with response headers.
+type LintEmailResultHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           LintEmailResult
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *LintEmailResultHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *LintEmailResultHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *LintEmailResultHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *LintEmailResultHeaders) GetResponse() LintEmailResult {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *LintEmailResultHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *LintEmailResultHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *LintEmailResultHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *LintEmailResultHeaders) SetResponse(val LintEmailResult) {
+	s.Response = val
+}
+
 // One finding of the lint over a message's rendered HTML. `message` is fixed text of the server;
 // `element` and `detail` quote the message and are untrusted data.
 // Ref: #/components/schemas/LintFinding
@@ -21544,6 +24520,36 @@ func (s *LintFinding) SetDetail(val OptString) {
 type LocalTime string
 
 type LocaleTag string
+
+// Request body for looking up a Destination: the address travels in the body, never in a URL.
+// Ref: #/components/schemas/LookupDestinationInput
+type LookupDestinationInput struct {
+	// The Channel of the Destination; `email` when omitted.
+	Channel OptConsentChannel `json:"channel"`
+	// The Destination: an email address on `email`, a Telegram user id (digits) on `telegram`, a phone
+	// number with its country code on `sms` (matched in E.164).
+	Destination string `json:"destination"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *LookupDestinationInput) GetChannel() OptConsentChannel {
+	return s.Channel
+}
+
+// GetDestination returns the value of Destination.
+func (s *LookupDestinationInput) GetDestination() string {
+	return s.Destination
+}
+
+// SetChannel sets the value of Channel.
+func (s *LookupDestinationInput) SetChannel(val OptConsentChannel) {
+	s.Channel = val
+}
+
+// SetDestination sets the value of Destination.
+func (s *LookupDestinationInput) SetDestination(val string) {
+	s.Destination = val
+}
 
 // A DNS record to publish for a custom MAIL FROM, and the result of its last lookup.
 // Ref: #/components/schemas/MailFromRecord
@@ -21902,6 +24908,194 @@ func (s *MessageEngagement) UnmarshalText(data []byte) error {
 	}
 }
 
+// One email the Workspace sent or tried to send: the record of a transactional send, which
+// `POST /emails` answers and `GET /messages/{id}` reads again. Its `status` moves as the delivery
+// does: `pending`, then `sent`, then `delivered` or `bounced`.
+// Ref: #/components/schemas/MessageResource
+type MessageResource struct {
+	// Unique identifier.
+	ID EntityId `json:"id"`
+	// The delivery channel.
+	Channel string `json:"channel"`
+	// Where the message is in its delivery.
+	Status MessageStatus `json:"status"`
+	// The normalized destination address; null once an Erasure anonymized the message.
+	Destination NilString `json:"destination"`
+	// The Template the send referenced.
+	TemplateId NilEntityId `json:"templateId"`
+	// Why a `skipped` message was skipped; null on every other status.
+	SkippedReason NilSkippedReason `json:"skippedReason"`
+	// What a `failed` message failed with, in the provider's or the renderer's words; null on every other
+	// status.
+	Failure NilString `json:"failure"`
+	// When the send was claimed, before the provider was called.
+	CreatedAt Timestamp `json:"createdAt"`
+	// When the provider accepted the message.
+	SentAt NilTimestamp `json:"sentAt"`
+	// When the provider first reported the message delivered.
+	DeliveredAt NilTimestamp `json:"deliveredAt"`
+	// When the provider first reported the message bounced.
+	BouncedAt NilTimestamp `json:"bouncedAt"`
+}
+
+// GetID returns the value of ID.
+func (s *MessageResource) GetID() EntityId {
+	return s.ID
+}
+
+// GetChannel returns the value of Channel.
+func (s *MessageResource) GetChannel() string {
+	return s.Channel
+}
+
+// GetStatus returns the value of Status.
+func (s *MessageResource) GetStatus() MessageStatus {
+	return s.Status
+}
+
+// GetDestination returns the value of Destination.
+func (s *MessageResource) GetDestination() NilString {
+	return s.Destination
+}
+
+// GetTemplateId returns the value of TemplateId.
+func (s *MessageResource) GetTemplateId() NilEntityId {
+	return s.TemplateId
+}
+
+// GetSkippedReason returns the value of SkippedReason.
+func (s *MessageResource) GetSkippedReason() NilSkippedReason {
+	return s.SkippedReason
+}
+
+// GetFailure returns the value of Failure.
+func (s *MessageResource) GetFailure() NilString {
+	return s.Failure
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *MessageResource) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// GetSentAt returns the value of SentAt.
+func (s *MessageResource) GetSentAt() NilTimestamp {
+	return s.SentAt
+}
+
+// GetDeliveredAt returns the value of DeliveredAt.
+func (s *MessageResource) GetDeliveredAt() NilTimestamp {
+	return s.DeliveredAt
+}
+
+// GetBouncedAt returns the value of BouncedAt.
+func (s *MessageResource) GetBouncedAt() NilTimestamp {
+	return s.BouncedAt
+}
+
+// SetID sets the value of ID.
+func (s *MessageResource) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *MessageResource) SetChannel(val string) {
+	s.Channel = val
+}
+
+// SetStatus sets the value of Status.
+func (s *MessageResource) SetStatus(val MessageStatus) {
+	s.Status = val
+}
+
+// SetDestination sets the value of Destination.
+func (s *MessageResource) SetDestination(val NilString) {
+	s.Destination = val
+}
+
+// SetTemplateId sets the value of TemplateId.
+func (s *MessageResource) SetTemplateId(val NilEntityId) {
+	s.TemplateId = val
+}
+
+// SetSkippedReason sets the value of SkippedReason.
+func (s *MessageResource) SetSkippedReason(val NilSkippedReason) {
+	s.SkippedReason = val
+}
+
+// SetFailure sets the value of Failure.
+func (s *MessageResource) SetFailure(val NilString) {
+	s.Failure = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *MessageResource) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SetSentAt sets the value of SentAt.
+func (s *MessageResource) SetSentAt(val NilTimestamp) {
+	s.SentAt = val
+}
+
+// SetDeliveredAt sets the value of DeliveredAt.
+func (s *MessageResource) SetDeliveredAt(val NilTimestamp) {
+	s.DeliveredAt = val
+}
+
+// SetBouncedAt sets the value of BouncedAt.
+func (s *MessageResource) SetBouncedAt(val NilTimestamp) {
+	s.BouncedAt = val
+}
+
+// MessageResourceHeaders wraps MessageResource with response headers.
+type MessageResourceHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           MessageResource
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *MessageResourceHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *MessageResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *MessageResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *MessageResourceHeaders) GetResponse() MessageResource {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *MessageResourceHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *MessageResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *MessageResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *MessageResourceHeaders) SetResponse(val MessageResource) {
+	s.Response = val
+}
+
 // The Orders credited to one Broadcast or Automation and the net revenue of their Movements (ADR
 // 0064), in the Reporting currency, read from the Movements and never stored: a refund lowers `amount`
 // on its own day. Orders in another currency are counted in neither field.
@@ -21983,6 +25177,77 @@ func (s *MessageSender) UnmarshalText(data []byte) error {
 		return nil
 	case MessageSenderAutomation:
 		*s = MessageSenderAutomation
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Where a Message is in its delivery. Open: a client accepts a value it does not know.
+// Ref: #/components/schemas/MessageStatus
+type MessageStatus string
+
+const (
+	MessageStatusPending   MessageStatus = "pending"
+	MessageStatusSent      MessageStatus = "sent"
+	MessageStatusDelivered MessageStatus = "delivered"
+	MessageStatusBounced   MessageStatus = "bounced"
+	MessageStatusSkipped   MessageStatus = "skipped"
+	MessageStatusFailed    MessageStatus = "failed"
+)
+
+// AllValues returns all MessageStatus values.
+func (MessageStatus) AllValues() []MessageStatus {
+	return []MessageStatus{
+		MessageStatusPending,
+		MessageStatusSent,
+		MessageStatusDelivered,
+		MessageStatusBounced,
+		MessageStatusSkipped,
+		MessageStatusFailed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s MessageStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case MessageStatusPending:
+		return []byte(s), nil
+	case MessageStatusSent:
+		return []byte(s), nil
+	case MessageStatusDelivered:
+		return []byte(s), nil
+	case MessageStatusBounced:
+		return []byte(s), nil
+	case MessageStatusSkipped:
+		return []byte(s), nil
+	case MessageStatusFailed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *MessageStatus) UnmarshalText(data []byte) error {
+	switch MessageStatus(data) {
+	case MessageStatusPending:
+		*s = MessageStatusPending
+		return nil
+	case MessageStatusSent:
+		*s = MessageStatusSent
+		return nil
+	case MessageStatusDelivered:
+		*s = MessageStatusDelivered
+		return nil
+	case MessageStatusBounced:
+		*s = MessageStatusBounced
+		return nil
+	case MessageStatusSkipped:
+		*s = MessageStatusSkipped
+		return nil
+	case MessageStatusFailed:
+		*s = MessageStatusFailed
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -22736,6 +26001,138 @@ func NewNilConfirmationProvenanceFromPtr(v *ConfirmationProvenance) NilConfirmat
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilConfirmationProvenance) Ptr() *ConfirmationProvenance {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilConfirmationResource returns new NilConfirmationResource with value set to v.
+func NewNilConfirmationResource(v ConfirmationResource) NilConfirmationResource {
+	return NilConfirmationResource{
+		Value: v,
+	}
+}
+
+// NilConfirmationResource is nullable ConfirmationResource.
+type NilConfirmationResource struct {
+	Value ConfirmationResource
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilConfirmationResource) SetTo(v ConfirmationResource) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilConfirmationResource) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilConfirmationResource) SetToNull() {
+	o.Null = true
+	var v ConfirmationResource
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilConfirmationResource) Get() (v ConfirmationResource, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilConfirmationResource) Or(d ConfirmationResource) ConfirmationResource {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilConfirmationResourceFromPtr returns new NilConfirmationResource with value set to *v.
+//
+// A nil v is null.
+func NewNilConfirmationResourceFromPtr(v *ConfirmationResource) NilConfirmationResource {
+	if v == nil {
+		return NilConfirmationResource{
+			Null: true,
+		}
+	}
+	return NewNilConfirmationResource(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilConfirmationResource) Ptr() *ConfirmationResource {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilContactCity returns new NilContactCity with value set to v.
+func NewNilContactCity(v ContactCity) NilContactCity {
+	return NilContactCity{
+		Value: v,
+	}
+}
+
+// NilContactCity is nullable ContactCity.
+type NilContactCity struct {
+	Value ContactCity
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilContactCity) SetTo(v ContactCity) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilContactCity) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilContactCity) SetToNull() {
+	o.Null = true
+	var v ContactCity
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilContactCity) Get() (v ContactCity, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilContactCity) Or(d ContactCity) ContactCity {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilContactCityFromPtr returns new NilContactCity with value set to *v.
+//
+// A nil v is null.
+func NewNilContactCityFromPtr(v *ContactCity) NilContactCity {
+	if v == nil {
+		return NilContactCity{
+			Null: true,
+		}
+	}
+	return NewNilContactCity(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilContactCity) Ptr() *ContactCity {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -24327,6 +27724,72 @@ func (o NilPostalAddress) Ptr() *PostalAddress {
 	return &v
 }
 
+// NewNilProblemDetails returns new NilProblemDetails with value set to v.
+func NewNilProblemDetails(v ProblemDetails) NilProblemDetails {
+	return NilProblemDetails{
+		Value: v,
+	}
+}
+
+// NilProblemDetails is nullable ProblemDetails.
+type NilProblemDetails struct {
+	Value ProblemDetails
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilProblemDetails) SetTo(v ProblemDetails) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilProblemDetails) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilProblemDetails) SetToNull() {
+	o.Null = true
+	var v ProblemDetails
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilProblemDetails) Get() (v ProblemDetails, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilProblemDetails) Or(d ProblemDetails) ProblemDetails {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilProblemDetailsFromPtr returns new NilProblemDetails with value set to *v.
+//
+// A nil v is null.
+func NewNilProblemDetailsFromPtr(v *ProblemDetails) NilProblemDetails {
+	if v == nil {
+		return NilProblemDetails{
+			Null: true,
+		}
+	}
+	return NewNilProblemDetails(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilProblemDetails) Ptr() *ProblemDetails {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilProviderLimitSource returns new NilProviderLimitSource with value set to v.
 func NewNilProviderLimitSource(v ProviderLimitSource) NilProviderLimitSource {
 	return NilProviderLimitSource{
@@ -25112,6 +28575,72 @@ func NewNilSuppressionReasonFromPtr(v *SuppressionReason) NilSuppressionReason {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilSuppressionReason) Ptr() *SuppressionReason {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilSuppressionResource returns new NilSuppressionResource with value set to v.
+func NewNilSuppressionResource(v SuppressionResource) NilSuppressionResource {
+	return NilSuppressionResource{
+		Value: v,
+	}
+}
+
+// NilSuppressionResource is nullable SuppressionResource.
+type NilSuppressionResource struct {
+	Value SuppressionResource
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSuppressionResource) SetTo(v SuppressionResource) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSuppressionResource) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSuppressionResource) SetToNull() {
+	o.Null = true
+	var v SuppressionResource
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSuppressionResource) Get() (v SuppressionResource, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSuppressionResource) Or(d SuppressionResource) SuppressionResource {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSuppressionResourceFromPtr returns new NilSuppressionResource with value set to *v.
+//
+// A nil v is null.
+func NewNilSuppressionResourceFromPtr(v *SuppressionResource) NilSuppressionResource {
+	if v == nil {
+		return NilSuppressionResource{
+			Null: true,
+		}
+	}
+	return NewNilSuppressionResource(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSuppressionResource) Ptr() *SuppressionResource {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -26148,6 +29677,71 @@ func (o OptAutomationPathInput) Ptr() *AutomationPathInput {
 	return &v
 }
 
+// NewOptAutomationReportPeriod returns new OptAutomationReportPeriod with value set to v.
+func NewOptAutomationReportPeriod(v AutomationReportPeriod) OptAutomationReportPeriod {
+	return OptAutomationReportPeriod{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAutomationReportPeriod is optional AutomationReportPeriod.
+type OptAutomationReportPeriod struct {
+	Value AutomationReportPeriod
+	Set   bool
+}
+
+// IsSet returns true if OptAutomationReportPeriod was set.
+func (o OptAutomationReportPeriod) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAutomationReportPeriod) Reset() {
+	var v AutomationReportPeriod
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAutomationReportPeriod) SetTo(v AutomationReportPeriod) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAutomationReportPeriod) Get() (v AutomationReportPeriod, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAutomationReportPeriod) Or(d AutomationReportPeriod) AutomationReportPeriod {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptAutomationReportPeriodFromPtr returns new OptAutomationReportPeriod with value set to *v.
+//
+// A nil v is not set.
+func NewOptAutomationReportPeriodFromPtr(v *AutomationReportPeriod) OptAutomationReportPeriod {
+	if v == nil {
+		return OptAutomationReportPeriod{}
+	}
+	return NewOptAutomationReportPeriod(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptAutomationReportPeriod) Ptr() *AutomationReportPeriod {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptAutomationTriggerInput returns new OptAutomationTriggerInput with value set to v.
 func NewOptAutomationTriggerInput(v AutomationTriggerInput) OptAutomationTriggerInput {
 	return OptAutomationTriggerInput{
@@ -26206,71 +29800,6 @@ func NewOptAutomationTriggerInputFromPtr(v *AutomationTriggerInput) OptAutomatio
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptAutomationTriggerInput) Ptr() *AutomationTriggerInput {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
-// NewOptAutomationsReportPeriod returns new OptAutomationsReportPeriod with value set to v.
-func NewOptAutomationsReportPeriod(v AutomationsReportPeriod) OptAutomationsReportPeriod {
-	return OptAutomationsReportPeriod{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptAutomationsReportPeriod is optional AutomationsReportPeriod.
-type OptAutomationsReportPeriod struct {
-	Value AutomationsReportPeriod
-	Set   bool
-}
-
-// IsSet returns true if OptAutomationsReportPeriod was set.
-func (o OptAutomationsReportPeriod) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptAutomationsReportPeriod) Reset() {
-	var v AutomationsReportPeriod
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptAutomationsReportPeriod) SetTo(v AutomationsReportPeriod) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptAutomationsReportPeriod) Get() (v AutomationsReportPeriod, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptAutomationsReportPeriod) Or(d AutomationsReportPeriod) AutomationsReportPeriod {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptAutomationsReportPeriodFromPtr returns new OptAutomationsReportPeriod with value set to *v.
-//
-// A nil v is not set.
-func NewOptAutomationsReportPeriodFromPtr(v *AutomationsReportPeriod) OptAutomationsReportPeriod {
-	if v == nil {
-		return OptAutomationsReportPeriod{}
-	}
-	return NewOptAutomationsReportPeriod(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptAutomationsReportPeriod) Ptr() *AutomationsReportPeriod {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -27123,6 +30652,136 @@ func (o OptEntityId) Ptr() *EntityId {
 	return &v
 }
 
+// NewOptEntryCooldownHours returns new OptEntryCooldownHours with value set to v.
+func NewOptEntryCooldownHours(v EntryCooldownHours) OptEntryCooldownHours {
+	return OptEntryCooldownHours{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptEntryCooldownHours is optional EntryCooldownHours.
+type OptEntryCooldownHours struct {
+	Value EntryCooldownHours
+	Set   bool
+}
+
+// IsSet returns true if OptEntryCooldownHours was set.
+func (o OptEntryCooldownHours) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptEntryCooldownHours) Reset() {
+	var v EntryCooldownHours
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptEntryCooldownHours) SetTo(v EntryCooldownHours) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptEntryCooldownHours) Get() (v EntryCooldownHours, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptEntryCooldownHours) Or(d EntryCooldownHours) EntryCooldownHours {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptEntryCooldownHoursFromPtr returns new OptEntryCooldownHours with value set to *v.
+//
+// A nil v is not set.
+func NewOptEntryCooldownHoursFromPtr(v *EntryCooldownHours) OptEntryCooldownHours {
+	if v == nil {
+		return OptEntryCooldownHours{}
+	}
+	return NewOptEntryCooldownHours(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptEntryCooldownHours) Ptr() *EntryCooldownHours {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptEntryPolicy returns new OptEntryPolicy with value set to v.
+func NewOptEntryPolicy(v EntryPolicy) OptEntryPolicy {
+	return OptEntryPolicy{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptEntryPolicy is optional EntryPolicy.
+type OptEntryPolicy struct {
+	Value EntryPolicy
+	Set   bool
+}
+
+// IsSet returns true if OptEntryPolicy was set.
+func (o OptEntryPolicy) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptEntryPolicy) Reset() {
+	var v EntryPolicy
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptEntryPolicy) SetTo(v EntryPolicy) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptEntryPolicy) Get() (v EntryPolicy, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptEntryPolicy) Or(d EntryPolicy) EntryPolicy {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptEntryPolicyFromPtr returns new OptEntryPolicy with value set to *v.
+//
+// A nil v is not set.
+func NewOptEntryPolicyFromPtr(v *EntryPolicy) OptEntryPolicy {
+	if v == nil {
+		return OptEntryPolicy{}
+	}
+	return NewOptEntryPolicy(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptEntryPolicy) Ptr() *EntryPolicy {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptEventFilter returns new OptEventFilter with value set to v.
 func NewOptEventFilter(v EventFilter) OptEventFilter {
 	return OptEventFilter{
@@ -27246,71 +30905,6 @@ func NewOptEventFilterInputFromPtr(v *EventFilterInput) OptEventFilterInput {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptEventFilterInput) Ptr() *EventFilterInput {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
-// NewOptEventTriggerInputEntryPolicy returns new OptEventTriggerInputEntryPolicy with value set to v.
-func NewOptEventTriggerInputEntryPolicy(v EventTriggerInputEntryPolicy) OptEventTriggerInputEntryPolicy {
-	return OptEventTriggerInputEntryPolicy{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptEventTriggerInputEntryPolicy is optional EventTriggerInputEntryPolicy.
-type OptEventTriggerInputEntryPolicy struct {
-	Value EventTriggerInputEntryPolicy
-	Set   bool
-}
-
-// IsSet returns true if OptEventTriggerInputEntryPolicy was set.
-func (o OptEventTriggerInputEntryPolicy) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptEventTriggerInputEntryPolicy) Reset() {
-	var v EventTriggerInputEntryPolicy
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptEventTriggerInputEntryPolicy) SetTo(v EventTriggerInputEntryPolicy) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptEventTriggerInputEntryPolicy) Get() (v EventTriggerInputEntryPolicy, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptEventTriggerInputEntryPolicy) Or(d EventTriggerInputEntryPolicy) EventTriggerInputEntryPolicy {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptEventTriggerInputEntryPolicyFromPtr returns new OptEventTriggerInputEntryPolicy with value set to *v.
-//
-// A nil v is not set.
-func NewOptEventTriggerInputEntryPolicyFromPtr(v *EventTriggerInputEntryPolicy) OptEventTriggerInputEntryPolicy {
-	if v == nil {
-		return OptEventTriggerInputEntryPolicy{}
-	}
-	return NewOptEventTriggerInputEntryPolicy(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptEventTriggerInputEntryPolicy) Ptr() *EventTriggerInputEntryPolicy {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -27766,6 +31360,188 @@ func NewOptNameFromPtr(v *Name) OptName {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptName) Ptr() *Name {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptNilClientEventId returns new OptNilClientEventId with value set to v.
+func NewOptNilClientEventId(v ClientEventId) OptNilClientEventId {
+	return OptNilClientEventId{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilClientEventId is optional nullable ClientEventId.
+type OptNilClientEventId struct {
+	Value ClientEventId
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilClientEventId was set.
+func (o OptNilClientEventId) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilClientEventId) Reset() {
+	var v ClientEventId
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilClientEventId) SetTo(v ClientEventId) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilClientEventId) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilClientEventId) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v ClientEventId
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilClientEventId) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilClientEventId) Get() (v ClientEventId, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilClientEventId) Or(d ClientEventId) ClientEventId {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilClientEventIdFromPtr returns new OptNilClientEventId with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilClientEventId for a value omitted from the payload.
+func NewOptNilClientEventIdFromPtr(v *ClientEventId) OptNilClientEventId {
+	if v == nil {
+		return OptNilClientEventId{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilClientEventId(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilClientEventId) Ptr() *ClientEventId {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptNilContactCity returns new OptNilContactCity with value set to v.
+func NewOptNilContactCity(v ContactCity) OptNilContactCity {
+	return OptNilContactCity{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilContactCity is optional nullable ContactCity.
+type OptNilContactCity struct {
+	Value ContactCity
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilContactCity was set.
+func (o OptNilContactCity) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilContactCity) Reset() {
+	var v ContactCity
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilContactCity) SetTo(v ContactCity) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilContactCity) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilContactCity) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v ContactCity
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilContactCity) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilContactCity) Get() (v ContactCity, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilContactCity) Or(d ContactCity) ContactCity {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilContactCityFromPtr returns new OptNilContactCity with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilContactCity for a value omitted from the payload.
+func NewOptNilContactCityFromPtr(v *ContactCity) OptNilContactCity {
+	if v == nil {
+		return OptNilContactCity{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilContactCity(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilContactCity) Ptr() *ContactCity {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -29322,71 +33098,6 @@ func (o OptPreviewText) Ptr() *PreviewText {
 	return &v
 }
 
-// NewOptProblemCode returns new OptProblemCode with value set to v.
-func NewOptProblemCode(v ProblemCode) OptProblemCode {
-	return OptProblemCode{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptProblemCode is optional ProblemCode.
-type OptProblemCode struct {
-	Value ProblemCode
-	Set   bool
-}
-
-// IsSet returns true if OptProblemCode was set.
-func (o OptProblemCode) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptProblemCode) Reset() {
-	var v ProblemCode
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptProblemCode) SetTo(v ProblemCode) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptProblemCode) Get() (v ProblemCode, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptProblemCode) Or(d ProblemCode) ProblemCode {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptProblemCodeFromPtr returns new OptProblemCode with value set to *v.
-//
-// A nil v is not set.
-func NewOptProblemCodeFromPtr(v *ProblemCode) OptProblemCode {
-	if v == nil {
-		return OptProblemCode{}
-	}
-	return NewOptProblemCode(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptProblemCode) Ptr() *ProblemCode {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // NewOptProblemDebug returns new OptProblemDebug with value set to v.
 func NewOptProblemDebug(v ProblemDebug) OptProblemDebug {
 	return OptProblemDebug{
@@ -29445,136 +33156,6 @@ func NewOptProblemDebugFromPtr(v *ProblemDebug) OptProblemDebug {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptProblemDebug) Ptr() *ProblemDebug {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
-// NewOptProblemDetailsErrors returns new OptProblemDetailsErrors with value set to v.
-func NewOptProblemDetailsErrors(v ProblemDetailsErrors) OptProblemDetailsErrors {
-	return OptProblemDetailsErrors{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptProblemDetailsErrors is optional ProblemDetailsErrors.
-type OptProblemDetailsErrors struct {
-	Value ProblemDetailsErrors
-	Set   bool
-}
-
-// IsSet returns true if OptProblemDetailsErrors was set.
-func (o OptProblemDetailsErrors) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptProblemDetailsErrors) Reset() {
-	var v ProblemDetailsErrors
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptProblemDetailsErrors) SetTo(v ProblemDetailsErrors) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptProblemDetailsErrors) Get() (v ProblemDetailsErrors, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptProblemDetailsErrors) Or(d ProblemDetailsErrors) ProblemDetailsErrors {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptProblemDetailsErrorsFromPtr returns new OptProblemDetailsErrors with value set to *v.
-//
-// A nil v is not set.
-func NewOptProblemDetailsErrorsFromPtr(v *ProblemDetailsErrors) OptProblemDetailsErrors {
-	if v == nil {
-		return OptProblemDetailsErrors{}
-	}
-	return NewOptProblemDetailsErrors(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptProblemDetailsErrors) Ptr() *ProblemDetailsErrors {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
-// NewOptProblemDetailsFields returns new OptProblemDetailsFields with value set to v.
-func NewOptProblemDetailsFields(v ProblemDetailsFields) OptProblemDetailsFields {
-	return OptProblemDetailsFields{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptProblemDetailsFields is optional ProblemDetailsFields.
-type OptProblemDetailsFields struct {
-	Value ProblemDetailsFields
-	Set   bool
-}
-
-// IsSet returns true if OptProblemDetailsFields was set.
-func (o OptProblemDetailsFields) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptProblemDetailsFields) Reset() {
-	var v ProblemDetailsFields
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptProblemDetailsFields) SetTo(v ProblemDetailsFields) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptProblemDetailsFields) Get() (v ProblemDetailsFields, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptProblemDetailsFields) Or(d ProblemDetailsFields) ProblemDetailsFields {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptProblemDetailsFieldsFromPtr returns new OptProblemDetailsFields with value set to *v.
-//
-// A nil v is not set.
-func NewOptProblemDetailsFieldsFromPtr(v *ProblemDetailsFields) OptProblemDetailsFields {
-	if v == nil {
-		return OptProblemDetailsFields{}
-	}
-	return NewOptProblemDetailsFields(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptProblemDetailsFields) Ptr() *ProblemDetailsFields {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -31583,6 +35164,71 @@ func (s *PresenceTestKind) UnmarshalText(data []byte) error {
 	}
 }
 
+// The Instance's Presets: a fixed catalog, every Preset in one response (ADR 0222).
+// Ref: #/components/schemas/PresetList
+type PresetList struct {
+	// Every item of the set.
+	Items []PresetResource `json:"items"`
+}
+
+// GetItems returns the value of Items.
+func (s *PresetList) GetItems() []PresetResource {
+	return s.Items
+}
+
+// SetItems sets the value of Items.
+func (s *PresetList) SetItems(val []PresetResource) {
+	s.Items = val
+}
+
+// PresetListHeaders wraps PresetList with response headers.
+type PresetListHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           PresetList
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *PresetListHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *PresetListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *PresetListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *PresetListHeaders) GetResponse() PresetList {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *PresetListHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *PresetListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *PresetListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *PresetListHeaders) SetResponse(val PresetList) {
+	s.Response = val
+}
+
 // A Preset: how an Instance verifies and reads one provider's bounce and complaint callbacks.
 // Ref: #/components/schemas/PresetResource
 type PresetResource struct {
@@ -31623,70 +35269,6 @@ func (s *PresetResource) SetDescription(val string) {
 // SetParamsSchema sets the value of ParamsSchema.
 func (s *PresetResource) SetParamsSchema(val JsonObject) {
 	s.ParamsSchema = val
-}
-
-// Paginated response.
-type PresetsListOK struct {
-	// List of items.
-	Items []PresetResource `json:"items"`
-	// Page number (1-based).
-	Page int32 `json:"page"`
-	// Page size.
-	PageSize int32 `json:"pageSize"`
-	// Total number of elements.
-	TotalItems int32 `json:"totalItems"`
-	// Total number of pages.
-	TotalPages int32 `json:"totalPages"`
-}
-
-// GetItems returns the value of Items.
-func (s *PresetsListOK) GetItems() []PresetResource {
-	return s.Items
-}
-
-// GetPage returns the value of Page.
-func (s *PresetsListOK) GetPage() int32 {
-	return s.Page
-}
-
-// GetPageSize returns the value of PageSize.
-func (s *PresetsListOK) GetPageSize() int32 {
-	return s.PageSize
-}
-
-// GetTotalItems returns the value of TotalItems.
-func (s *PresetsListOK) GetTotalItems() int32 {
-	return s.TotalItems
-}
-
-// GetTotalPages returns the value of TotalPages.
-func (s *PresetsListOK) GetTotalPages() int32 {
-	return s.TotalPages
-}
-
-// SetItems sets the value of Items.
-func (s *PresetsListOK) SetItems(val []PresetResource) {
-	s.Items = val
-}
-
-// SetPage sets the value of Page.
-func (s *PresetsListOK) SetPage(val int32) {
-	s.Page = val
-}
-
-// SetPageSize sets the value of PageSize.
-func (s *PresetsListOK) SetPageSize(val int32) {
-	s.PageSize = val
-}
-
-// SetTotalItems sets the value of TotalItems.
-func (s *PresetsListOK) SetTotalItems(val int32) {
-	s.TotalItems = val
-}
-
-// SetTotalPages sets the value of TotalPages.
-func (s *PresetsListOK) SetTotalPages(val int32) {
-	s.TotalPages = val
 }
 
 // Request body for previewing a condition's segment.
@@ -31777,19 +35359,93 @@ func (s *PreviewSegmentResult) SetRecipients(val OptInt32) {
 	s.Recipients = val
 }
 
+// PreviewSegmentResultHeaders wraps PreviewSegmentResult with response headers.
+type PreviewSegmentResultHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           PreviewSegmentResult
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *PreviewSegmentResultHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *PreviewSegmentResultHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *PreviewSegmentResultHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *PreviewSegmentResultHeaders) GetResponse() PreviewSegmentResult {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *PreviewSegmentResultHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *PreviewSegmentResultHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *PreviewSegmentResultHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *PreviewSegmentResultHeaders) SetResponse(val PreviewSegmentResult) {
+	s.Response = val
+}
+
 type PreviewText string
 
-// A machine-readable reason a client branches on, beyond the HTTP status.
+// The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the HTTP
+// status. Every problem carries one `code`, and so does each of its field errors. Within `v1` the
+// catalog only grows: a client treats a value it does not know as the generic code of the problem's
+// status.
 // Ref: #/components/schemas/ProblemCode
 type ProblemCode string
 
 const (
+	ProblemCodeInvalidRequest                  ProblemCode = "invalid_request"
+	ProblemCodeInvalidReference                ProblemCode = "invalid_reference"
+	ProblemCodeUnauthorized                    ProblemCode = "unauthorized"
+	ProblemCodeLicenseRequired                 ProblemCode = "license_required"
+	ProblemCodeForbidden                       ProblemCode = "forbidden"
+	ProblemCodeNotFound                        ProblemCode = "not_found"
+	ProblemCodeInvalidState                    ProblemCode = "invalid_state"
+	ProblemCodeAlreadyExists                   ProblemCode = "already_exists"
+	ProblemCodeArchived                        ProblemCode = "archived"
+	ProblemCodeInUse                           ProblemCode = "in_use"
+	ProblemCodeGone                            ProblemCode = "gone"
+	ProblemCodePayloadTooLarge                 ProblemCode = "payload_too_large"
+	ProblemCodeInputRequired                   ProblemCode = "input_required"
+	ProblemCodeRateLimited                     ProblemCode = "rate_limited"
+	ProblemCodeInternalError                   ProblemCode = "internal_error"
+	ProblemCodeUnavailable                     ProblemCode = "unavailable"
+	ProblemCodeRequired                        ProblemCode = "required"
+	ProblemCodeInvalidType                     ProblemCode = "invalid_type"
+	ProblemCodeInvalidValue                    ProblemCode = "invalid_value"
+	ProblemCodeUnknownProperty                 ProblemCode = "unknown_property"
 	ProblemCodeSecondFactorRequired            ProblemCode = "second_factor_required"
 	ProblemCodeEmailVerificationRequired       ProblemCode = "email_verification_required"
 	ProblemCodeStaffTotpReconfirmationRequired ProblemCode = "staff_totp_reconfirmation_required"
 	ProblemCodePermissionRequired              ProblemCode = "permission_required"
 	ProblemCodeMigrationsPending               ProblemCode = "migrations_pending"
 	ProblemCodeRevisionChanged                 ProblemCode = "revision_changed"
+	ProblemCodePreconditionRequired            ProblemCode = "precondition_required"
+	ProblemCodeIdempotencyKeyReused            ProblemCode = "idempotency_key_reused"
+	ProblemCodeIdempotencyKeyInUse             ProblemCode = "idempotency_key_in_use"
 	ProblemCodePostalAddressRequired           ProblemCode = "postal_address_required"
 	ProblemCodeConfirmationEmailRequired       ProblemCode = "confirmation_email_required"
 	ProblemCodeImageStorageNotConfigured       ProblemCode = "image_storage_not_configured"
@@ -31798,12 +35454,35 @@ const (
 // AllValues returns all ProblemCode values.
 func (ProblemCode) AllValues() []ProblemCode {
 	return []ProblemCode{
+		ProblemCodeInvalidRequest,
+		ProblemCodeInvalidReference,
+		ProblemCodeUnauthorized,
+		ProblemCodeLicenseRequired,
+		ProblemCodeForbidden,
+		ProblemCodeNotFound,
+		ProblemCodeInvalidState,
+		ProblemCodeAlreadyExists,
+		ProblemCodeArchived,
+		ProblemCodeInUse,
+		ProblemCodeGone,
+		ProblemCodePayloadTooLarge,
+		ProblemCodeInputRequired,
+		ProblemCodeRateLimited,
+		ProblemCodeInternalError,
+		ProblemCodeUnavailable,
+		ProblemCodeRequired,
+		ProblemCodeInvalidType,
+		ProblemCodeInvalidValue,
+		ProblemCodeUnknownProperty,
 		ProblemCodeSecondFactorRequired,
 		ProblemCodeEmailVerificationRequired,
 		ProblemCodeStaffTotpReconfirmationRequired,
 		ProblemCodePermissionRequired,
 		ProblemCodeMigrationsPending,
 		ProblemCodeRevisionChanged,
+		ProblemCodePreconditionRequired,
+		ProblemCodeIdempotencyKeyReused,
+		ProblemCodeIdempotencyKeyInUse,
 		ProblemCodePostalAddressRequired,
 		ProblemCodeConfirmationEmailRequired,
 		ProblemCodeImageStorageNotConfigured,
@@ -31813,6 +35492,46 @@ func (ProblemCode) AllValues() []ProblemCode {
 // MarshalText implements encoding.TextMarshaler.
 func (s ProblemCode) MarshalText() ([]byte, error) {
 	switch s {
+	case ProblemCodeInvalidRequest:
+		return []byte(s), nil
+	case ProblemCodeInvalidReference:
+		return []byte(s), nil
+	case ProblemCodeUnauthorized:
+		return []byte(s), nil
+	case ProblemCodeLicenseRequired:
+		return []byte(s), nil
+	case ProblemCodeForbidden:
+		return []byte(s), nil
+	case ProblemCodeNotFound:
+		return []byte(s), nil
+	case ProblemCodeInvalidState:
+		return []byte(s), nil
+	case ProblemCodeAlreadyExists:
+		return []byte(s), nil
+	case ProblemCodeArchived:
+		return []byte(s), nil
+	case ProblemCodeInUse:
+		return []byte(s), nil
+	case ProblemCodeGone:
+		return []byte(s), nil
+	case ProblemCodePayloadTooLarge:
+		return []byte(s), nil
+	case ProblemCodeInputRequired:
+		return []byte(s), nil
+	case ProblemCodeRateLimited:
+		return []byte(s), nil
+	case ProblemCodeInternalError:
+		return []byte(s), nil
+	case ProblemCodeUnavailable:
+		return []byte(s), nil
+	case ProblemCodeRequired:
+		return []byte(s), nil
+	case ProblemCodeInvalidType:
+		return []byte(s), nil
+	case ProblemCodeInvalidValue:
+		return []byte(s), nil
+	case ProblemCodeUnknownProperty:
+		return []byte(s), nil
 	case ProblemCodeSecondFactorRequired:
 		return []byte(s), nil
 	case ProblemCodeEmailVerificationRequired:
@@ -31824,6 +35543,12 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodeMigrationsPending:
 		return []byte(s), nil
 	case ProblemCodeRevisionChanged:
+		return []byte(s), nil
+	case ProblemCodePreconditionRequired:
+		return []byte(s), nil
+	case ProblemCodeIdempotencyKeyReused:
+		return []byte(s), nil
+	case ProblemCodeIdempotencyKeyInUse:
 		return []byte(s), nil
 	case ProblemCodePostalAddressRequired:
 		return []byte(s), nil
@@ -31839,6 +35564,66 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *ProblemCode) UnmarshalText(data []byte) error {
 	switch ProblemCode(data) {
+	case ProblemCodeInvalidRequest:
+		*s = ProblemCodeInvalidRequest
+		return nil
+	case ProblemCodeInvalidReference:
+		*s = ProblemCodeInvalidReference
+		return nil
+	case ProblemCodeUnauthorized:
+		*s = ProblemCodeUnauthorized
+		return nil
+	case ProblemCodeLicenseRequired:
+		*s = ProblemCodeLicenseRequired
+		return nil
+	case ProblemCodeForbidden:
+		*s = ProblemCodeForbidden
+		return nil
+	case ProblemCodeNotFound:
+		*s = ProblemCodeNotFound
+		return nil
+	case ProblemCodeInvalidState:
+		*s = ProblemCodeInvalidState
+		return nil
+	case ProblemCodeAlreadyExists:
+		*s = ProblemCodeAlreadyExists
+		return nil
+	case ProblemCodeArchived:
+		*s = ProblemCodeArchived
+		return nil
+	case ProblemCodeInUse:
+		*s = ProblemCodeInUse
+		return nil
+	case ProblemCodeGone:
+		*s = ProblemCodeGone
+		return nil
+	case ProblemCodePayloadTooLarge:
+		*s = ProblemCodePayloadTooLarge
+		return nil
+	case ProblemCodeInputRequired:
+		*s = ProblemCodeInputRequired
+		return nil
+	case ProblemCodeRateLimited:
+		*s = ProblemCodeRateLimited
+		return nil
+	case ProblemCodeInternalError:
+		*s = ProblemCodeInternalError
+		return nil
+	case ProblemCodeUnavailable:
+		*s = ProblemCodeUnavailable
+		return nil
+	case ProblemCodeRequired:
+		*s = ProblemCodeRequired
+		return nil
+	case ProblemCodeInvalidType:
+		*s = ProblemCodeInvalidType
+		return nil
+	case ProblemCodeInvalidValue:
+		*s = ProblemCodeInvalidValue
+		return nil
+	case ProblemCodeUnknownProperty:
+		*s = ProblemCodeUnknownProperty
+		return nil
 	case ProblemCodeSecondFactorRequired:
 		*s = ProblemCodeSecondFactorRequired
 		return nil
@@ -31856,6 +35641,15 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodeRevisionChanged:
 		*s = ProblemCodeRevisionChanged
+		return nil
+	case ProblemCodePreconditionRequired:
+		*s = ProblemCodePreconditionRequired
+		return nil
+	case ProblemCodeIdempotencyKeyReused:
+		*s = ProblemCodeIdempotencyKeyReused
+		return nil
+	case ProblemCodeIdempotencyKeyInUse:
+		*s = ProblemCodeIdempotencyKeyInUse
 		return nil
 	case ProblemCodePostalAddressRequired:
 		*s = ProblemCodePostalAddressRequired
@@ -31937,11 +35731,11 @@ func (s *ProblemDebug) SetPath(val string) {
 	s.Path = val
 }
 
-// RFC 7807 Problem Details.
+// RFC 9457 Problem Details.
 // Ref: #/components/schemas/ProblemDetails
 type ProblemDetails struct {
-	// Why the request was refused, when the client should act on it.
-	Code OptProblemCode `json:"code"`
+	// Why the request was refused: one value of the error catalog, on every problem.
+	Code ProblemCode `json:"code"`
 	// A URI reference that identifies the problem type.
 	Type OptString `json:"type"`
 	// A short, human-readable summary of the problem type.
@@ -31952,13 +35746,9 @@ type ProblemDetails struct {
 	Detail OptString `json:"detail"`
 	// A URI reference that identifies the specific occurrence.
 	Instance OptString `json:"instance"`
-	// Validation errors grouped by field, each keyed by the field's path in the request: its keys joined
-	// by dots and an array item's index in brackets (`entries[1].name`).
-	Errors OptProblemDetailsErrors `json:"errors"`
-	// Form-level validation error.
-	Form OptString `json:"form"`
-	// Field validation errors.
-	Fields OptProblemDetailsFields `json:"fields"`
+	// Each field of the request body the problem is about, with why; empty or absent when the problem is
+	// about no field.
+	Errors []FieldProblem `json:"errors"`
 	// Seconds to wait before retrying; set on a 429 so a client that only sees the body can show the wait.
 	RetryAfter OptInt32 `json:"retryAfter"`
 	// Why a 500 happened, sent only by a development server (`SPHERICON_ENV=development`).
@@ -31972,7 +35762,7 @@ type ProblemDetails struct {
 }
 
 // GetCode returns the value of Code.
-func (s *ProblemDetails) GetCode() OptProblemCode {
+func (s *ProblemDetails) GetCode() ProblemCode {
 	return s.Code
 }
 
@@ -32002,18 +35792,8 @@ func (s *ProblemDetails) GetInstance() OptString {
 }
 
 // GetErrors returns the value of Errors.
-func (s *ProblemDetails) GetErrors() OptProblemDetailsErrors {
+func (s *ProblemDetails) GetErrors() []FieldProblem {
 	return s.Errors
-}
-
-// GetForm returns the value of Form.
-func (s *ProblemDetails) GetForm() OptString {
-	return s.Form
-}
-
-// GetFields returns the value of Fields.
-func (s *ProblemDetails) GetFields() OptProblemDetailsFields {
-	return s.Fields
 }
 
 // GetRetryAfter returns the value of RetryAfter.
@@ -32037,7 +35817,7 @@ func (s *ProblemDetails) GetWorkspaces() []SoleOwnedWorkspace {
 }
 
 // SetCode sets the value of Code.
-func (s *ProblemDetails) SetCode(val OptProblemCode) {
+func (s *ProblemDetails) SetCode(val ProblemCode) {
 	s.Code = val
 }
 
@@ -32067,18 +35847,8 @@ func (s *ProblemDetails) SetInstance(val OptString) {
 }
 
 // SetErrors sets the value of Errors.
-func (s *ProblemDetails) SetErrors(val OptProblemDetailsErrors) {
+func (s *ProblemDetails) SetErrors(val []FieldProblem) {
 	s.Errors = val
-}
-
-// SetForm sets the value of Form.
-func (s *ProblemDetails) SetForm(val OptString) {
-	s.Form = val
-}
-
-// SetFields sets the value of Fields.
-func (s *ProblemDetails) SetFields(val OptProblemDetailsFields) {
-	s.Fields = val
 }
 
 // SetRetryAfter sets the value of RetryAfter.
@@ -32101,54 +35871,62 @@ func (s *ProblemDetails) SetWorkspaces(val []SoleOwnedWorkspace) {
 	s.Workspaces = val
 }
 
-// Validation errors grouped by field, each keyed by the field's path in the request: its keys joined
-// by dots and an array item's index in brackets (`entries[1].name`).
-type ProblemDetailsErrors map[string][]string
-
-func (s *ProblemDetailsErrors) init() ProblemDetailsErrors {
-	m := *s
-	if m == nil {
-		m = map[string][]string{}
-		*s = m
-	}
-	return m
-}
-
-// Field validation errors.
-type ProblemDetailsFields map[string]string
-
-func (s *ProblemDetailsFields) init() ProblemDetailsFields {
-	m := *s
-	if m == nil {
-		m = map[string]string{}
-		*s = m
-	}
-	return m
-}
-
-// ProblemDetailsStatusCode wraps ProblemDetails with StatusCode.
-type ProblemDetailsStatusCode struct {
-	StatusCode int
-	Response   ProblemDetails
+// ProblemDetailsStatusCodeWithHeaders wraps ProblemDetails with status code and response headers.
+type ProblemDetailsStatusCodeWithHeaders struct {
+	StatusCode      int
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	RetryAfter      OptInt32
+	Response        ProblemDetails
 }
 
 // GetStatusCode returns the value of StatusCode.
-func (s *ProblemDetailsStatusCode) GetStatusCode() int {
+func (s *ProblemDetailsStatusCodeWithHeaders) GetStatusCode() int {
 	return s.StatusCode
 }
 
+// GetRateLimit returns the value of RateLimit.
+func (s *ProblemDetailsStatusCodeWithHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ProblemDetailsStatusCodeWithHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetRetryAfter returns the value of RetryAfter.
+func (s *ProblemDetailsStatusCodeWithHeaders) GetRetryAfter() OptInt32 {
+	return s.RetryAfter
+}
+
 // GetResponse returns the value of Response.
-func (s *ProblemDetailsStatusCode) GetResponse() ProblemDetails {
+func (s *ProblemDetailsStatusCodeWithHeaders) GetResponse() ProblemDetails {
 	return s.Response
 }
 
 // SetStatusCode sets the value of StatusCode.
-func (s *ProblemDetailsStatusCode) SetStatusCode(val int) {
+func (s *ProblemDetailsStatusCodeWithHeaders) SetStatusCode(val int) {
 	s.StatusCode = val
 }
 
+// SetRateLimit sets the value of RateLimit.
+func (s *ProblemDetailsStatusCodeWithHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ProblemDetailsStatusCodeWithHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetRetryAfter sets the value of RetryAfter.
+func (s *ProblemDetailsStatusCodeWithHeaders) SetRetryAfter(val OptInt32) {
+	s.RetryAfter = val
+}
+
 // SetResponse sets the value of Response.
-func (s *ProblemDetailsStatusCode) SetResponse(val ProblemDetails) {
+func (s *ProblemDetailsStatusCodeWithHeaders) SetResponse(val ProblemDetails) {
 	s.Response = val
 }
 
@@ -32664,9 +36442,9 @@ func (s *RecordEngagementTrackingInput) SetOccurredAt(val OptNilTimestamp) {
 	s.OccurredAt = val
 }
 
-// Request body for recording events one by one with per-item results.
-// Ref: #/components/schemas/RecordEventsBatchInput
-type RecordEventsBatchInput struct {
+// Request body for recording events.
+// Ref: #/components/schemas/RecordEventsInput
+type RecordEventsInput struct {
 	// Load history: the events are only recorded, so segments see them but no Automation enrolls on them
 	// and no webhook endpoint receives them. Use it to bring the events of an earlier system into a new
 	// setup. Defaults to false.
@@ -32676,47 +36454,8 @@ type RecordEventsBatchInput struct {
 }
 
 // GetBackfill returns the value of Backfill.
-func (s *RecordEventsBatchInput) GetBackfill() OptBool {
+func (s *RecordEventsInput) GetBackfill() OptBool {
 	return s.Backfill
-}
-
-// GetEvents returns the value of Events.
-func (s *RecordEventsBatchInput) GetEvents() []EventInput {
-	return s.Events
-}
-
-// SetBackfill sets the value of Backfill.
-func (s *RecordEventsBatchInput) SetBackfill(val OptBool) {
-	s.Backfill = val
-}
-
-// SetEvents sets the value of Events.
-func (s *RecordEventsBatchInput) SetEvents(val []EventInput) {
-	s.Events = val
-}
-
-// Per-item results of an events batch.
-// Ref: #/components/schemas/RecordEventsBatchResult
-type RecordEventsBatchResult struct {
-	// One result per request item, in request order.
-	Results []EventBatchItemResult `json:"results"`
-}
-
-// GetResults returns the value of Results.
-func (s *RecordEventsBatchResult) GetResults() []EventBatchItemResult {
-	return s.Results
-}
-
-// SetResults sets the value of Results.
-func (s *RecordEventsBatchResult) SetResults(val []EventBatchItemResult) {
-	s.Results = val
-}
-
-// Request body for recording events.
-// Ref: #/components/schemas/RecordEventsInput
-type RecordEventsInput struct {
-	// Events to record.
-	Events []EventInput `json:"events"`
 }
 
 // GetEvents returns the value of Events.
@@ -32724,9 +36463,180 @@ func (s *RecordEventsInput) GetEvents() []EventInput {
 	return s.Events
 }
 
+// SetBackfill sets the value of Backfill.
+func (s *RecordEventsInput) SetBackfill(val OptBool) {
+	s.Backfill = val
+}
+
 // SetEvents sets the value of Events.
 func (s *RecordEventsInput) SetEvents(val []EventInput) {
 	s.Events = val
+}
+
+// What became of every Event of the request.
+// Ref: #/components/schemas/RecordEventsResult
+type RecordEventsResult struct {
+	// One result per Event, in request order.
+	Results []EventResult `json:"results"`
+}
+
+// GetResults returns the value of Results.
+func (s *RecordEventsResult) GetResults() []EventResult {
+	return s.Results
+}
+
+// SetResults sets the value of Results.
+func (s *RecordEventsResult) SetResults(val []EventResult) {
+	s.Results = val
+}
+
+// RecordEventsResultHeaders wraps RecordEventsResult with response headers.
+type RecordEventsResultHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           RecordEventsResult
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *RecordEventsResultHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *RecordEventsResultHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *RecordEventsResultHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *RecordEventsResultHeaders) GetResponse() RecordEventsResult {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *RecordEventsResultHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *RecordEventsResultHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *RecordEventsResultHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *RecordEventsResultHeaders) SetResponse(val RecordEventsResult) {
+	s.Response = val
+}
+
+// The answer to recording an Engagement tracking consent: what became of the observation and the
+// consent that stands after it, with the id the consent is read by.
+// Ref: #/components/schemas/RecordedEngagementTrackingConsent
+type RecordedEngagementTrackingConsent struct {
+	// The id of the consent that stands, read at the `Location` of the answer.
+	ID EntityId `json:"id"`
+	// Whether the observation set the consent.
+	Outcome EngagementTrackingOutcome `json:"outcome"`
+	// The Destination's consent after the observation.
+	Consent EngagementTrackingConsent `json:"consent"`
+}
+
+// GetID returns the value of ID.
+func (s *RecordedEngagementTrackingConsent) GetID() EntityId {
+	return s.ID
+}
+
+// GetOutcome returns the value of Outcome.
+func (s *RecordedEngagementTrackingConsent) GetOutcome() EngagementTrackingOutcome {
+	return s.Outcome
+}
+
+// GetConsent returns the value of Consent.
+func (s *RecordedEngagementTrackingConsent) GetConsent() EngagementTrackingConsent {
+	return s.Consent
+}
+
+// SetID sets the value of ID.
+func (s *RecordedEngagementTrackingConsent) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetOutcome sets the value of Outcome.
+func (s *RecordedEngagementTrackingConsent) SetOutcome(val EngagementTrackingOutcome) {
+	s.Outcome = val
+}
+
+// SetConsent sets the value of Consent.
+func (s *RecordedEngagementTrackingConsent) SetConsent(val EngagementTrackingConsent) {
+	s.Consent = val
+}
+
+// RecordedEngagementTrackingConsentHeaders wraps RecordedEngagementTrackingConsent with response headers.
+type RecordedEngagementTrackingConsentHeaders struct {
+	IdempotentReplayed OptBool
+	Location           string
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           RecordedEngagementTrackingConsent
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *RecordedEngagementTrackingConsentHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetLocation returns the value of Location.
+func (s *RecordedEngagementTrackingConsentHeaders) GetLocation() string {
+	return s.Location
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *RecordedEngagementTrackingConsentHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *RecordedEngagementTrackingConsentHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *RecordedEngagementTrackingConsentHeaders) GetResponse() RecordedEngagementTrackingConsent {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *RecordedEngagementTrackingConsentHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetLocation sets the value of Location.
+func (s *RecordedEngagementTrackingConsentHeaders) SetLocation(val string) {
+	s.Location = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *RecordedEngagementTrackingConsentHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *RecordedEngagementTrackingConsentHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *RecordedEngagementTrackingConsentHeaders) SetResponse(val RecordedEngagementTrackingConsent) {
+	s.Response = val
 }
 
 // A Step that removes a Tag from the enrolled Contact.
@@ -33009,24 +36919,6 @@ func (s *ReviewHost) SetURL(val OptString) {
 }
 
 type Revision int
-
-// The body of an editor's operation on stored content (Publish, Revert): the revision of what the
-// editor shows (ADR 0119).
-// Ref: #/components/schemas/RevisionInput
-type RevisionInput struct {
-	// The resource's `revision` the operation was made on: the one it was read with.
-	Revision Revision `json:"revision"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *RevisionInput) GetRevision() Revision {
-	return s.Revision
-}
-
-// SetRevision sets the value of Revision.
-func (s *RevisionInput) SetRevision(val Revision) {
-	s.Revision = val
-}
 
 // One Action of a Rule, run in order when the Rule fires. A flat shape: tag actions carry the tag
 // name, http actions the call.
@@ -34217,6 +38109,54 @@ func (s *RuleDraftReview) SetHosts(val []ReviewHost) {
 	s.Hosts = val
 }
 
+// RuleDraftReviewHeaders wraps RuleDraftReview with response headers.
+type RuleDraftReviewHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           RuleDraftReview
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *RuleDraftReviewHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *RuleDraftReviewHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *RuleDraftReviewHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *RuleDraftReviewHeaders) GetResponse() RuleDraftReview {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *RuleDraftReviewHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *RuleDraftReviewHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *RuleDraftReviewHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *RuleDraftReviewHeaders) SetResponse(val RuleDraftReview) {
+	s.Response = val
+}
+
 // One Action a Rule would run, described without running it.
 // Ref: #/components/schemas/RuleDryRunAction
 type RuleDryRunAction struct {
@@ -34346,6 +38286,131 @@ func (s *RuleDryRunResource) SetActions(val []RuleDryRunAction) {
 	s.Actions = val
 }
 
+// RuleDryRunResourceHeaders wraps RuleDryRunResource with response headers.
+type RuleDryRunResourceHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           RuleDryRunResource
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *RuleDryRunResourceHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *RuleDryRunResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *RuleDryRunResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *RuleDryRunResourceHeaders) GetResponse() RuleDryRunResource {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *RuleDryRunResourceHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *RuleDryRunResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *RuleDryRunResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *RuleDryRunResourceHeaders) SetResponse(val RuleDryRunResource) {
+	s.Response = val
+}
+
+// A page of a Rule's Firings. Newest first with the id as the tiebreaker (ADR 0222); it counts no
+// total: follow `nextCursor` until it is null.
+// Ref: #/components/schemas/RuleFiringList
+type RuleFiringList struct {
+	Items []RuleFiringResource `json:"items"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
+}
+
+// GetItems returns the value of Items.
+func (s *RuleFiringList) GetItems() []RuleFiringResource {
+	return s.Items
+}
+
+// GetNextCursor returns the value of NextCursor.
+func (s *RuleFiringList) GetNextCursor() NilString {
+	return s.NextCursor
+}
+
+// SetItems sets the value of Items.
+func (s *RuleFiringList) SetItems(val []RuleFiringResource) {
+	s.Items = val
+}
+
+// SetNextCursor sets the value of NextCursor.
+func (s *RuleFiringList) SetNextCursor(val NilString) {
+	s.NextCursor = val
+}
+
+// RuleFiringListHeaders wraps RuleFiringList with response headers.
+type RuleFiringListHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           RuleFiringList
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *RuleFiringListHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *RuleFiringListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *RuleFiringListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *RuleFiringListHeaders) GetResponse() RuleFiringList {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *RuleFiringListHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *RuleFiringListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *RuleFiringListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *RuleFiringListHeaders) SetResponse(val RuleFiringList) {
+	s.Response = val
+}
+
 // One execution of a Rule for one Event, with what each Action did. Erased with the Contact.
 // Ref: #/components/schemas/RuleFiringResource
 type RuleFiringResource struct {
@@ -34447,68 +38512,81 @@ func (s *RuleFiringResource) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
 }
 
-// Paginated response.
-type RuleFiringsListOK struct {
-	// List of items.
-	Items []RuleFiringResource `json:"items"`
-	// Page number (1-based).
-	Page int32 `json:"page"`
-	// Page size.
-	PageSize int32 `json:"pageSize"`
-	// Total number of elements.
-	TotalItems int32 `json:"totalItems"`
-	// Total number of pages.
-	TotalPages int32 `json:"totalPages"`
+// A page of the Workspace's Rules. Newest first with the id as the tiebreaker (ADR 0222); it counts no
+// total: follow `nextCursor` until it is null.
+// Ref: #/components/schemas/RuleList
+type RuleList struct {
+	Items []RuleResource `json:"items"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
 }
 
 // GetItems returns the value of Items.
-func (s *RuleFiringsListOK) GetItems() []RuleFiringResource {
+func (s *RuleList) GetItems() []RuleResource {
 	return s.Items
 }
 
-// GetPage returns the value of Page.
-func (s *RuleFiringsListOK) GetPage() int32 {
-	return s.Page
-}
-
-// GetPageSize returns the value of PageSize.
-func (s *RuleFiringsListOK) GetPageSize() int32 {
-	return s.PageSize
-}
-
-// GetTotalItems returns the value of TotalItems.
-func (s *RuleFiringsListOK) GetTotalItems() int32 {
-	return s.TotalItems
-}
-
-// GetTotalPages returns the value of TotalPages.
-func (s *RuleFiringsListOK) GetTotalPages() int32 {
-	return s.TotalPages
+// GetNextCursor returns the value of NextCursor.
+func (s *RuleList) GetNextCursor() NilString {
+	return s.NextCursor
 }
 
 // SetItems sets the value of Items.
-func (s *RuleFiringsListOK) SetItems(val []RuleFiringResource) {
+func (s *RuleList) SetItems(val []RuleResource) {
 	s.Items = val
 }
 
-// SetPage sets the value of Page.
-func (s *RuleFiringsListOK) SetPage(val int32) {
-	s.Page = val
+// SetNextCursor sets the value of NextCursor.
+func (s *RuleList) SetNextCursor(val NilString) {
+	s.NextCursor = val
 }
 
-// SetPageSize sets the value of PageSize.
-func (s *RuleFiringsListOK) SetPageSize(val int32) {
-	s.PageSize = val
+// RuleListHeaders wraps RuleList with response headers.
+type RuleListHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           RuleList
 }
 
-// SetTotalItems sets the value of TotalItems.
-func (s *RuleFiringsListOK) SetTotalItems(val int32) {
-	s.TotalItems = val
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *RuleListHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
 }
 
-// SetTotalPages sets the value of TotalPages.
-func (s *RuleFiringsListOK) SetTotalPages(val int32) {
-	s.TotalPages = val
+// GetRateLimit returns the value of RateLimit.
+func (s *RuleListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *RuleListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *RuleListHeaders) GetResponse() RuleList {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *RuleListHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *RuleListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *RuleListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *RuleListHeaders) SetResponse(val RuleList) {
+	s.Response = val
 }
 
 // A test of one property of an Event: whose it is in `of`, its key in a field of its own, so a key
@@ -34820,7 +38898,8 @@ type RuleResource struct {
 	// When the Rule was deleted (discarded): it is kept with its Firings, read by id only, never fires and
 	// changes no more. Null while it is kept.
 	DiscardedAt NilTimestamp `json:"discardedAt"`
-	// The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it.
+	// The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it in
+	// `If-Match`; it is the answer's `ETag`.
 	Revision Revision `json:"revision"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
@@ -34928,6 +39007,76 @@ func (s *RuleResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
 }
 
+// RuleResourceHeaders wraps RuleResource with response headers.
+type RuleResourceHeaders struct {
+	ETag               string
+	IdempotentReplayed OptBool
+	Location           string
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           RuleResource
+}
+
+// GetETag returns the value of ETag.
+func (s *RuleResourceHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *RuleResourceHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetLocation returns the value of Location.
+func (s *RuleResourceHeaders) GetLocation() string {
+	return s.Location
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *RuleResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *RuleResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *RuleResourceHeaders) GetResponse() RuleResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *RuleResourceHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *RuleResourceHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetLocation sets the value of Location.
+func (s *RuleResourceHeaders) SetLocation(val string) {
+	s.Location = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *RuleResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *RuleResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *RuleResourceHeaders) SetResponse(val RuleResource) {
+	s.Response = val
+}
+
 // Rule lifecycle status: active reacts to Events, inactive acts on nothing.
 // Ref: #/components/schemas/RuleStatus
 type RuleStatus string
@@ -35025,95 +39174,113 @@ func (s *RuleVersion) SetActions(val []RuleAction) {
 }
 
 // RulesDeleteNoContent is response for RulesDelete operation.
-type RulesDeleteNoContent struct{}
-
-// Paginated response.
-type RulesListOK struct {
-	// List of items.
-	Items []RuleResource `json:"items"`
-	// Page number (1-based).
-	Page int32 `json:"page"`
-	// Page size.
-	PageSize int32 `json:"pageSize"`
-	// Total number of elements.
-	TotalItems int32 `json:"totalItems"`
-	// Total number of pages.
-	TotalPages int32 `json:"totalPages"`
+type RulesDeleteNoContent struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
 }
 
-// GetItems returns the value of Items.
-func (s *RulesListOK) GetItems() []RuleResource {
-	return s.Items
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *RulesDeleteNoContent) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
 }
 
-// GetPage returns the value of Page.
-func (s *RulesListOK) GetPage() int32 {
-	return s.Page
+// GetRateLimit returns the value of RateLimit.
+func (s *RulesDeleteNoContent) GetRateLimit() OptString {
+	return s.RateLimit
 }
 
-// GetPageSize returns the value of PageSize.
-func (s *RulesListOK) GetPageSize() int32 {
-	return s.PageSize
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *RulesDeleteNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
-// GetTotalItems returns the value of TotalItems.
-func (s *RulesListOK) GetTotalItems() int32 {
-	return s.TotalItems
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *RulesDeleteNoContent) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
 }
 
-// GetTotalPages returns the value of TotalPages.
-func (s *RulesListOK) GetTotalPages() int32 {
-	return s.TotalPages
+// SetRateLimit sets the value of RateLimit.
+func (s *RulesDeleteNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
 }
 
-// SetItems sets the value of Items.
-func (s *RulesListOK) SetItems(val []RuleResource) {
-	s.Items = val
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *RulesDeleteNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
 }
 
-// SetPage sets the value of Page.
-func (s *RulesListOK) SetPage(val int32) {
-	s.Page = val
+// RulesGetOKHeaders wraps RuleResource with response headers.
+type RulesGetOKHeaders struct {
+	ETag               string
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           RuleResource
 }
 
-// SetPageSize sets the value of PageSize.
-func (s *RulesListOK) SetPageSize(val int32) {
-	s.PageSize = val
+// GetETag returns the value of ETag.
+func (s *RulesGetOKHeaders) GetETag() string {
+	return s.ETag
 }
 
-// SetTotalItems sets the value of TotalItems.
-func (s *RulesListOK) SetTotalItems(val int32) {
-	s.TotalItems = val
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *RulesGetOKHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
 }
 
-// SetTotalPages sets the value of TotalPages.
-func (s *RulesListOK) SetTotalPages(val int32) {
-	s.TotalPages = val
+// GetRateLimit returns the value of RateLimit.
+func (s *RulesGetOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
 }
 
-// Request body for scheduling a broadcast.
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *RulesGetOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *RulesGetOKHeaders) GetResponse() RuleResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *RulesGetOKHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *RulesGetOKHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *RulesGetOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *RulesGetOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *RulesGetOKHeaders) SetResponse(val RuleResource) {
+	s.Response = val
+}
+
+// Request body for scheduling a broadcast. The broadcast's Revision is the request's `If-Match`: the
+// one of what the person scheduling was shown, so a broadcast changed since is refused with 412 and is
+// not scheduled.
 // Ref: #/components/schemas/ScheduleBroadcastInput
 type ScheduleBroadcastInput struct {
-	// The broadcast's `revision` the schedule was made on (ADR 0119): the one of what the person
-	// scheduling was shown, so a broadcast changed since is a 409 revision_changed and is not scheduled.
-	Revision Revision `json:"revision"`
 	// When the broadcast should be sent.
 	ScheduledAt Timestamp `json:"scheduledAt"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *ScheduleBroadcastInput) GetRevision() Revision {
-	return s.Revision
 }
 
 // GetScheduledAt returns the value of ScheduledAt.
 func (s *ScheduleBroadcastInput) GetScheduledAt() Timestamp {
 	return s.ScheduledAt
-}
-
-// SetRevision sets the value of Revision.
-func (s *ScheduleBroadcastInput) SetRevision(val Revision) {
-	s.Revision = val
 }
 
 // SetScheduledAt sets the value of ScheduledAt.
@@ -35799,6 +39966,83 @@ func NewEventLeafSegmentConditionNodeSum(v EventLeaf) SegmentConditionNodeSum {
 	return s
 }
 
+// A page of the Workspace's Segments. Newest first with the id as the tiebreaker (ADR 0222); it counts
+// no total: follow `nextCursor` until it is null.
+// Ref: #/components/schemas/SegmentList
+type SegmentList struct {
+	Items []SegmentResource `json:"items"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
+}
+
+// GetItems returns the value of Items.
+func (s *SegmentList) GetItems() []SegmentResource {
+	return s.Items
+}
+
+// GetNextCursor returns the value of NextCursor.
+func (s *SegmentList) GetNextCursor() NilString {
+	return s.NextCursor
+}
+
+// SetItems sets the value of Items.
+func (s *SegmentList) SetItems(val []SegmentResource) {
+	s.Items = val
+}
+
+// SetNextCursor sets the value of NextCursor.
+func (s *SegmentList) SetNextCursor(val NilString) {
+	s.NextCursor = val
+}
+
+// SegmentListHeaders wraps SegmentList with response headers.
+type SegmentListHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           SegmentList
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *SegmentListHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *SegmentListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *SegmentListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *SegmentListHeaders) GetResponse() SegmentList {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *SegmentListHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *SegmentListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *SegmentListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *SegmentListHeaders) SetResponse(val SegmentList) {
+	s.Response = val
+}
+
 // Segment resource.
 // Ref: #/components/schemas/SegmentResource
 type SegmentResource struct {
@@ -35813,7 +40057,8 @@ type SegmentResource struct {
 	// Every author of a change to the segment's name or condition since it was made, earliest first (ADR
 	// 0132): a segment is never approved.
 	Authors []Author `json:"authors"`
-	// The revision of the state this answer shows (ADR 0119): an update names it.
+	// The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an
+	// update names it in `If-Match`.
 	Revision Revision `json:"revision"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
@@ -35901,68 +40146,133 @@ func (s *SegmentResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
 }
 
-// Paginated response.
-type SegmentsListOK struct {
-	// List of items.
-	Items []SegmentResource `json:"items"`
-	// Page number (1-based).
-	Page int32 `json:"page"`
-	// Page size.
-	PageSize int32 `json:"pageSize"`
-	// Total number of elements.
-	TotalItems int32 `json:"totalItems"`
-	// Total number of pages.
-	TotalPages int32 `json:"totalPages"`
+// SegmentResourceHeaders wraps SegmentResource with response headers.
+type SegmentResourceHeaders struct {
+	ETag               string
+	IdempotentReplayed OptBool
+	Location           string
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           SegmentResource
 }
 
-// GetItems returns the value of Items.
-func (s *SegmentsListOK) GetItems() []SegmentResource {
-	return s.Items
+// GetETag returns the value of ETag.
+func (s *SegmentResourceHeaders) GetETag() string {
+	return s.ETag
 }
 
-// GetPage returns the value of Page.
-func (s *SegmentsListOK) GetPage() int32 {
-	return s.Page
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *SegmentResourceHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
 }
 
-// GetPageSize returns the value of PageSize.
-func (s *SegmentsListOK) GetPageSize() int32 {
-	return s.PageSize
+// GetLocation returns the value of Location.
+func (s *SegmentResourceHeaders) GetLocation() string {
+	return s.Location
 }
 
-// GetTotalItems returns the value of TotalItems.
-func (s *SegmentsListOK) GetTotalItems() int32 {
-	return s.TotalItems
+// GetRateLimit returns the value of RateLimit.
+func (s *SegmentResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
 }
 
-// GetTotalPages returns the value of TotalPages.
-func (s *SegmentsListOK) GetTotalPages() int32 {
-	return s.TotalPages
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *SegmentResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
-// SetItems sets the value of Items.
-func (s *SegmentsListOK) SetItems(val []SegmentResource) {
-	s.Items = val
+// GetResponse returns the value of Response.
+func (s *SegmentResourceHeaders) GetResponse() SegmentResource {
+	return s.Response
 }
 
-// SetPage sets the value of Page.
-func (s *SegmentsListOK) SetPage(val int32) {
-	s.Page = val
+// SetETag sets the value of ETag.
+func (s *SegmentResourceHeaders) SetETag(val string) {
+	s.ETag = val
 }
 
-// SetPageSize sets the value of PageSize.
-func (s *SegmentsListOK) SetPageSize(val int32) {
-	s.PageSize = val
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *SegmentResourceHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
 }
 
-// SetTotalItems sets the value of TotalItems.
-func (s *SegmentsListOK) SetTotalItems(val int32) {
-	s.TotalItems = val
+// SetLocation sets the value of Location.
+func (s *SegmentResourceHeaders) SetLocation(val string) {
+	s.Location = val
 }
 
-// SetTotalPages sets the value of TotalPages.
-func (s *SegmentsListOK) SetTotalPages(val int32) {
-	s.TotalPages = val
+// SetRateLimit sets the value of RateLimit.
+func (s *SegmentResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *SegmentResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *SegmentResourceHeaders) SetResponse(val SegmentResource) {
+	s.Response = val
+}
+
+// SegmentsGetOKHeaders wraps SegmentResource with response headers.
+type SegmentsGetOKHeaders struct {
+	ETag               string
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           SegmentResource
+}
+
+// GetETag returns the value of ETag.
+func (s *SegmentsGetOKHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *SegmentsGetOKHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *SegmentsGetOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *SegmentsGetOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *SegmentsGetOKHeaders) GetResponse() SegmentResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *SegmentsGetOKHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *SegmentsGetOKHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *SegmentsGetOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *SegmentsGetOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *SegmentsGetOKHeaders) SetResponse(val SegmentResource) {
+	s.Response = val
 }
 
 // The Workspace's Send cap (ADR 0067): the most messages it may send per rolling 24 hours across all
@@ -36050,47 +40360,6 @@ func (s *SendTransactionalEmailInput) SetVariables(val OptJsonObject) {
 // SetTrack sets the value of Track.
 func (s *SendTransactionalEmailInput) SetTrack(val OptBool) {
 	s.Track = val
-}
-
-// Result of a transactional send.
-// Ref: #/components/schemas/SendTransactionalEmailResponse
-type SendTransactionalEmailResponse struct {
-	// The id of the durable send record (the send-history trace).
-	ID EntityId `json:"id"`
-	// Whether the message was sent or skipped as suppressed.
-	Status TransactionalSendStatus `json:"status"`
-	// The normalized destination the result applies to.
-	Destination string `json:"destination"`
-}
-
-// GetID returns the value of ID.
-func (s *SendTransactionalEmailResponse) GetID() EntityId {
-	return s.ID
-}
-
-// GetStatus returns the value of Status.
-func (s *SendTransactionalEmailResponse) GetStatus() TransactionalSendStatus {
-	return s.Status
-}
-
-// GetDestination returns the value of Destination.
-func (s *SendTransactionalEmailResponse) GetDestination() string {
-	return s.Destination
-}
-
-// SetID sets the value of ID.
-func (s *SendTransactionalEmailResponse) SetID(val EntityId) {
-	s.ID = val
-}
-
-// SetStatus sets the value of Status.
-func (s *SendTransactionalEmailResponse) SetStatus(val TransactionalSendStatus) {
-	s.Status = val
-}
-
-// SetDestination sets the value of Destination.
-func (s *SendTransactionalEmailResponse) SetDestination(val string) {
-	s.Destination = val
 }
 
 // The envelope one email Integration of the Workspace sends the Sending domain's mail with (ADR 0184),
@@ -36256,6 +40525,83 @@ func (s *SendingDomainEnvelopeState) UnmarshalText(data []byte) error {
 	}
 }
 
+// A page of the Workspace's Sending domains. Newest first with the id as the tiebreaker (ADR 0222); it
+// counts no total: follow `nextCursor` until it is null.
+// Ref: #/components/schemas/SendingDomainList
+type SendingDomainList struct {
+	Items []SendingDomainResource `json:"items"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
+}
+
+// GetItems returns the value of Items.
+func (s *SendingDomainList) GetItems() []SendingDomainResource {
+	return s.Items
+}
+
+// GetNextCursor returns the value of NextCursor.
+func (s *SendingDomainList) GetNextCursor() NilString {
+	return s.NextCursor
+}
+
+// SetItems sets the value of Items.
+func (s *SendingDomainList) SetItems(val []SendingDomainResource) {
+	s.Items = val
+}
+
+// SetNextCursor sets the value of NextCursor.
+func (s *SendingDomainList) SetNextCursor(val NilString) {
+	s.NextCursor = val
+}
+
+// SendingDomainListHeaders wraps SendingDomainList with response headers.
+type SendingDomainListHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           SendingDomainList
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *SendingDomainListHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *SendingDomainListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *SendingDomainListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *SendingDomainListHeaders) GetResponse() SendingDomainList {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *SendingDomainListHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *SendingDomainListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *SendingDomainListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *SendingDomainListHeaders) SetResponse(val SendingDomainList) {
+	s.Response = val
+}
+
 // The custom MAIL FROM domain set at SES on the Sending domain's identity.
 // Ref: #/components/schemas/SendingDomainMailFrom
 type SendingDomainMailFrom struct {
@@ -36297,68 +40643,69 @@ func (s *SendingDomainMailFrom) SetOnMxFailure(val MxFailureBehavior) {
 	s.OnMxFailure = val
 }
 
-// Paginated response.
-type SendingDomainRatesListOK struct {
-	// List of items.
+// The Sending domains' rates: one row per Sending domain, every row in one response (ADR 0222).
+// Ref: #/components/schemas/SendingDomainRatesList
+type SendingDomainRatesList struct {
+	// Every item of the set.
 	Items []SendingDomainRatesResource `json:"items"`
-	// Page number (1-based).
-	Page int32 `json:"page"`
-	// Page size.
-	PageSize int32 `json:"pageSize"`
-	// Total number of elements.
-	TotalItems int32 `json:"totalItems"`
-	// Total number of pages.
-	TotalPages int32 `json:"totalPages"`
 }
 
 // GetItems returns the value of Items.
-func (s *SendingDomainRatesListOK) GetItems() []SendingDomainRatesResource {
+func (s *SendingDomainRatesList) GetItems() []SendingDomainRatesResource {
 	return s.Items
 }
 
-// GetPage returns the value of Page.
-func (s *SendingDomainRatesListOK) GetPage() int32 {
-	return s.Page
-}
-
-// GetPageSize returns the value of PageSize.
-func (s *SendingDomainRatesListOK) GetPageSize() int32 {
-	return s.PageSize
-}
-
-// GetTotalItems returns the value of TotalItems.
-func (s *SendingDomainRatesListOK) GetTotalItems() int32 {
-	return s.TotalItems
-}
-
-// GetTotalPages returns the value of TotalPages.
-func (s *SendingDomainRatesListOK) GetTotalPages() int32 {
-	return s.TotalPages
-}
-
 // SetItems sets the value of Items.
-func (s *SendingDomainRatesListOK) SetItems(val []SendingDomainRatesResource) {
+func (s *SendingDomainRatesList) SetItems(val []SendingDomainRatesResource) {
 	s.Items = val
 }
 
-// SetPage sets the value of Page.
-func (s *SendingDomainRatesListOK) SetPage(val int32) {
-	s.Page = val
+// SendingDomainRatesListHeaders wraps SendingDomainRatesList with response headers.
+type SendingDomainRatesListHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           SendingDomainRatesList
 }
 
-// SetPageSize sets the value of PageSize.
-func (s *SendingDomainRatesListOK) SetPageSize(val int32) {
-	s.PageSize = val
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *SendingDomainRatesListHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
 }
 
-// SetTotalItems sets the value of TotalItems.
-func (s *SendingDomainRatesListOK) SetTotalItems(val int32) {
-	s.TotalItems = val
+// GetRateLimit returns the value of RateLimit.
+func (s *SendingDomainRatesListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
 }
 
-// SetTotalPages sets the value of TotalPages.
-func (s *SendingDomainRatesListOK) SetTotalPages(val int32) {
-	s.TotalPages = val
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *SendingDomainRatesListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *SendingDomainRatesListHeaders) GetResponse() SendingDomainRatesList {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *SendingDomainRatesListHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *SendingDomainRatesListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *SendingDomainRatesListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *SendingDomainRatesListHeaders) SetResponse(val SendingDomainRatesList) {
+	s.Response = val
 }
 
 // Complaint and bounce rates of one Sending domain over a trailing window (ADR 0011). Complaint rate
@@ -36636,71 +40983,148 @@ func (s *SendingDomainResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
 }
 
+// SendingDomainResourceHeaders wraps SendingDomainResource with response headers.
+type SendingDomainResourceHeaders struct {
+	IdempotentReplayed OptBool
+	Location           string
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           SendingDomainResource
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *SendingDomainResourceHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetLocation returns the value of Location.
+func (s *SendingDomainResourceHeaders) GetLocation() string {
+	return s.Location
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *SendingDomainResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *SendingDomainResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *SendingDomainResourceHeaders) GetResponse() SendingDomainResource {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *SendingDomainResourceHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetLocation sets the value of Location.
+func (s *SendingDomainResourceHeaders) SetLocation(val string) {
+	s.Location = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *SendingDomainResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *SendingDomainResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *SendingDomainResourceHeaders) SetResponse(val SendingDomainResource) {
+	s.Response = val
+}
+
 // SendingDomainsDeleteNoContent is response for SendingDomainsDelete operation.
-type SendingDomainsDeleteNoContent struct{}
-
-// Paginated response.
-type SendingDomainsListOK struct {
-	// List of items.
-	Items []SendingDomainResource `json:"items"`
-	// Page number (1-based).
-	Page int32 `json:"page"`
-	// Page size.
-	PageSize int32 `json:"pageSize"`
-	// Total number of elements.
-	TotalItems int32 `json:"totalItems"`
-	// Total number of pages.
-	TotalPages int32 `json:"totalPages"`
+type SendingDomainsDeleteNoContent struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
 }
 
-// GetItems returns the value of Items.
-func (s *SendingDomainsListOK) GetItems() []SendingDomainResource {
-	return s.Items
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *SendingDomainsDeleteNoContent) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
 }
 
-// GetPage returns the value of Page.
-func (s *SendingDomainsListOK) GetPage() int32 {
-	return s.Page
+// GetRateLimit returns the value of RateLimit.
+func (s *SendingDomainsDeleteNoContent) GetRateLimit() OptString {
+	return s.RateLimit
 }
 
-// GetPageSize returns the value of PageSize.
-func (s *SendingDomainsListOK) GetPageSize() int32 {
-	return s.PageSize
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *SendingDomainsDeleteNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
-// GetTotalItems returns the value of TotalItems.
-func (s *SendingDomainsListOK) GetTotalItems() int32 {
-	return s.TotalItems
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *SendingDomainsDeleteNoContent) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
 }
 
-// GetTotalPages returns the value of TotalPages.
-func (s *SendingDomainsListOK) GetTotalPages() int32 {
-	return s.TotalPages
+// SetRateLimit sets the value of RateLimit.
+func (s *SendingDomainsDeleteNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
 }
 
-// SetItems sets the value of Items.
-func (s *SendingDomainsListOK) SetItems(val []SendingDomainResource) {
-	s.Items = val
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *SendingDomainsDeleteNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
 }
 
-// SetPage sets the value of Page.
-func (s *SendingDomainsListOK) SetPage(val int32) {
-	s.Page = val
+// SendingDomainsGetOKHeaders wraps SendingDomainResource with response headers.
+type SendingDomainsGetOKHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           SendingDomainResource
 }
 
-// SetPageSize sets the value of PageSize.
-func (s *SendingDomainsListOK) SetPageSize(val int32) {
-	s.PageSize = val
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *SendingDomainsGetOKHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
 }
 
-// SetTotalItems sets the value of TotalItems.
-func (s *SendingDomainsListOK) SetTotalItems(val int32) {
-	s.TotalItems = val
+// GetRateLimit returns the value of RateLimit.
+func (s *SendingDomainsGetOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
 }
 
-// SetTotalPages sets the value of TotalPages.
-func (s *SendingDomainsListOK) SetTotalPages(val int32) {
-	s.TotalPages = val
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *SendingDomainsGetOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *SendingDomainsGetOKHeaders) GetResponse() SendingDomainResource {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *SendingDomainsGetOKHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *SendingDomainsGetOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *SendingDomainsGetOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *SendingDomainsGetOKHeaders) SetResponse(val SendingDomainResource) {
+	s.Response = val
 }
 
 // The Workspace's sending rules: its Frequency caps and its Sending windows. A new Workspace has three
@@ -37382,28 +41806,17 @@ func (s *SesConfigKind) UnmarshalText(data []byte) error {
 
 type SesConfigurationSetName string
 
-// Request body for setting a broadcast's Segment.
+// Request body for setting a broadcast's Segment. The broadcast's Revision is the request's
+// `If-Match`.
 // Ref: #/components/schemas/SetBroadcastSegmentInput
 type SetBroadcastSegmentInput struct {
-	// The broadcast's `revision` the change was made on (ADR 0119): the one it was read with.
-	Revision Revision `json:"revision"`
 	// The Segment to send to.
 	SegmentId EntityId `json:"segmentId"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *SetBroadcastSegmentInput) GetRevision() Revision {
-	return s.Revision
 }
 
 // GetSegmentId returns the value of SegmentId.
 func (s *SetBroadcastSegmentInput) GetSegmentId() EntityId {
 	return s.SegmentId
-}
-
-// SetRevision sets the value of Revision.
-func (s *SetBroadcastSegmentInput) SetRevision(val Revision) {
-	s.Revision = val
 }
 
 // SetSegmentId sets the value of SegmentId.
@@ -37431,68 +41844,81 @@ func (s *SetTrackingDomainInput) SetHost(val string) {
 
 type SigningSecret string
 
-// Paginated response.
-type SkippedEntriesListOK struct {
-	// List of items.
+// A page of an Automation's skipped entries. Newest first with the id as the tiebreaker (ADR 0222); it
+// counts no total: follow `nextCursor` until it is null.
+// Ref: #/components/schemas/SkippedEntryList
+type SkippedEntryList struct {
 	Items []SkippedEntryResource `json:"items"`
-	// Page number (1-based).
-	Page int32 `json:"page"`
-	// Page size.
-	PageSize int32 `json:"pageSize"`
-	// Total number of elements.
-	TotalItems int32 `json:"totalItems"`
-	// Total number of pages.
-	TotalPages int32 `json:"totalPages"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
 }
 
 // GetItems returns the value of Items.
-func (s *SkippedEntriesListOK) GetItems() []SkippedEntryResource {
+func (s *SkippedEntryList) GetItems() []SkippedEntryResource {
 	return s.Items
 }
 
-// GetPage returns the value of Page.
-func (s *SkippedEntriesListOK) GetPage() int32 {
-	return s.Page
-}
-
-// GetPageSize returns the value of PageSize.
-func (s *SkippedEntriesListOK) GetPageSize() int32 {
-	return s.PageSize
-}
-
-// GetTotalItems returns the value of TotalItems.
-func (s *SkippedEntriesListOK) GetTotalItems() int32 {
-	return s.TotalItems
-}
-
-// GetTotalPages returns the value of TotalPages.
-func (s *SkippedEntriesListOK) GetTotalPages() int32 {
-	return s.TotalPages
+// GetNextCursor returns the value of NextCursor.
+func (s *SkippedEntryList) GetNextCursor() NilString {
+	return s.NextCursor
 }
 
 // SetItems sets the value of Items.
-func (s *SkippedEntriesListOK) SetItems(val []SkippedEntryResource) {
+func (s *SkippedEntryList) SetItems(val []SkippedEntryResource) {
 	s.Items = val
 }
 
-// SetPage sets the value of Page.
-func (s *SkippedEntriesListOK) SetPage(val int32) {
-	s.Page = val
+// SetNextCursor sets the value of NextCursor.
+func (s *SkippedEntryList) SetNextCursor(val NilString) {
+	s.NextCursor = val
 }
 
-// SetPageSize sets the value of PageSize.
-func (s *SkippedEntriesListOK) SetPageSize(val int32) {
-	s.PageSize = val
+// SkippedEntryListHeaders wraps SkippedEntryList with response headers.
+type SkippedEntryListHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           SkippedEntryList
 }
 
-// SetTotalItems sets the value of TotalItems.
-func (s *SkippedEntriesListOK) SetTotalItems(val int32) {
-	s.TotalItems = val
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *SkippedEntryListHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
 }
 
-// SetTotalPages sets the value of TotalPages.
-func (s *SkippedEntriesListOK) SetTotalPages(val int32) {
-	s.TotalPages = val
+// GetRateLimit returns the value of RateLimit.
+func (s *SkippedEntryListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *SkippedEntryListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *SkippedEntryListHeaders) GetResponse() SkippedEntryList {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *SkippedEntryListHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *SkippedEntryListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *SkippedEntryListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *SkippedEntryListHeaders) SetResponse(val SkippedEntryList) {
+	s.Response = val
 }
 
 // Why an entry into an automation was skipped, by the first entry check that refused it (ADR 0127, ADR
@@ -37977,6 +42403,8 @@ func (s *SmsBroadcastContentInputChannel) UnmarshalText(data []byte) error {
 // An SMS broadcast.
 // Ref: #/components/schemas/SmsBroadcastResource
 type SmsBroadcastResource struct {
+	// The Channel the broadcast sends on, fixed when it was created.
+	Channel SmsBroadcastResourceChannel `json:"channel"`
 	// Unique identifier.
 	ID EntityId `json:"id"`
 	// Internal broadcast name.
@@ -38006,6 +42434,11 @@ type SmsBroadcastResource struct {
 	CreatedAt Timestamp `json:"createdAt"`
 	// Last update timestamp.
 	UpdatedAt Timestamp `json:"updatedAt"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *SmsBroadcastResource) GetChannel() SmsBroadcastResourceChannel {
+	return s.Channel
 }
 
 // GetID returns the value of ID.
@@ -38068,6 +42501,11 @@ func (s *SmsBroadcastResource) GetUpdatedAt() Timestamp {
 	return s.UpdatedAt
 }
 
+// SetChannel sets the value of Channel.
+func (s *SmsBroadcastResource) SetChannel(val SmsBroadcastResourceChannel) {
+	s.Channel = val
+}
+
 // SetID sets the value of ID.
 func (s *SmsBroadcastResource) SetID(val EntityId) {
 	s.ID = val
@@ -38126,6 +42564,41 @@ func (s *SmsBroadcastResource) SetCreatedAt(val Timestamp) {
 // SetUpdatedAt sets the value of UpdatedAt.
 func (s *SmsBroadcastResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
+}
+
+// The Channel the broadcast sends on, fixed when it was created.
+type SmsBroadcastResourceChannel string
+
+const (
+	SmsBroadcastResourceChannelSMS SmsBroadcastResourceChannel = "sms"
+)
+
+// AllValues returns all SmsBroadcastResourceChannel values.
+func (SmsBroadcastResourceChannel) AllValues() []SmsBroadcastResourceChannel {
+	return []SmsBroadcastResourceChannel{
+		SmsBroadcastResourceChannelSMS,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SmsBroadcastResourceChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case SmsBroadcastResourceChannelSMS:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SmsBroadcastResourceChannel) UnmarshalText(data []byte) error {
+	switch SmsBroadcastResourceChannel(data) {
+	case SmsBroadcastResourceChannelSMS:
+		*s = SmsBroadcastResourceChannelSMS
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // What an SMS integration's messages go out from.
@@ -39887,6 +44360,83 @@ func (s *SuppressionChannel) UnmarshalText(data []byte) error {
 	}
 }
 
+// A page of Suppressions, the ones that stand. Newest first with the id as the tiebreaker (ADR 0222);
+// it counts no total: follow `nextCursor` until it is null.
+// Ref: #/components/schemas/SuppressionList
+type SuppressionList struct {
+	Items []SuppressionResource `json:"items"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
+}
+
+// GetItems returns the value of Items.
+func (s *SuppressionList) GetItems() []SuppressionResource {
+	return s.Items
+}
+
+// GetNextCursor returns the value of NextCursor.
+func (s *SuppressionList) GetNextCursor() NilString {
+	return s.NextCursor
+}
+
+// SetItems sets the value of Items.
+func (s *SuppressionList) SetItems(val []SuppressionResource) {
+	s.Items = val
+}
+
+// SetNextCursor sets the value of NextCursor.
+func (s *SuppressionList) SetNextCursor(val NilString) {
+	s.NextCursor = val
+}
+
+// SuppressionListHeaders wraps SuppressionList with response headers.
+type SuppressionListHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           SuppressionList
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *SuppressionListHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *SuppressionListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *SuppressionListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *SuppressionListHeaders) GetResponse() SuppressionList {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *SuppressionListHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *SuppressionListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *SuppressionListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *SuppressionListHeaders) SetResponse(val SuppressionList) {
+	s.Response = val
+}
+
 // Why a destination is on the suppression (do-not-send) list. An Unsubscribe is not a suppression: it
 // is a separate, per-source opt-out.
 // Ref: #/components/schemas/SuppressionReason
@@ -40009,6 +44559,113 @@ func (s *SuppressionResource) SetReason(val SuppressionReason) {
 // SetCreatedAt sets the value of CreatedAt.
 func (s *SuppressionResource) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
+}
+
+// SuppressionResourceHeaders wraps SuppressionResource with response headers.
+type SuppressionResourceHeaders struct {
+	IdempotentReplayed OptBool
+	Location           string
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           SuppressionResource
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *SuppressionResourceHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetLocation returns the value of Location.
+func (s *SuppressionResourceHeaders) GetLocation() string {
+	return s.Location
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *SuppressionResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *SuppressionResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *SuppressionResourceHeaders) GetResponse() SuppressionResource {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *SuppressionResourceHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetLocation sets the value of Location.
+func (s *SuppressionResourceHeaders) SetLocation(val string) {
+	s.Location = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *SuppressionResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *SuppressionResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *SuppressionResourceHeaders) SetResponse(val SuppressionResource) {
+	s.Response = val
+}
+
+// SuppressionsGetOKHeaders wraps SuppressionResource with response headers.
+type SuppressionsGetOKHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           SuppressionResource
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *SuppressionsGetOKHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *SuppressionsGetOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *SuppressionsGetOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *SuppressionsGetOKHeaders) GetResponse() SuppressionResource {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *SuppressionsGetOKHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *SuppressionsGetOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *SuppressionsGetOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *SuppressionsGetOKHeaders) SetResponse(val SuppressionResource) {
+	s.Response = val
 }
 
 // A test of whether a Contact has the Tag called `name`.
@@ -40159,8 +44816,83 @@ func (s *TagLeafKind) UnmarshalText(data []byte) error {
 	}
 }
 
-// A Tag: a presence-only, workspace-scoped label on Contacts. The name is contact-supplied text —
-// treat it as data.
+// A page of Tags. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow
+// `nextCursor` until it is null.
+// Ref: #/components/schemas/TagList
+type TagList struct {
+	Items []TagResource `json:"items"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
+}
+
+// GetItems returns the value of Items.
+func (s *TagList) GetItems() []TagResource {
+	return s.Items
+}
+
+// GetNextCursor returns the value of NextCursor.
+func (s *TagList) GetNextCursor() NilString {
+	return s.NextCursor
+}
+
+// SetItems sets the value of Items.
+func (s *TagList) SetItems(val []TagResource) {
+	s.Items = val
+}
+
+// SetNextCursor sets the value of NextCursor.
+func (s *TagList) SetNextCursor(val NilString) {
+	s.NextCursor = val
+}
+
+// TagListHeaders wraps TagList with response headers.
+type TagListHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           TagList
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *TagListHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *TagListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *TagListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *TagListHeaders) GetResponse() TagList {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *TagListHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *TagListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *TagListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *TagListHeaders) SetResponse(val TagList) {
+	s.Response = val
+}
+
 // Ref: #/components/schemas/TagResource
 type TagResource struct {
 	// Unique identifier.
@@ -40201,139 +44933,127 @@ func (s *TagResource) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
 }
 
+// TagResourceHeaders wraps TagResource with response headers.
+type TagResourceHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           TagResource
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *TagResourceHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *TagResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *TagResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *TagResourceHeaders) GetResponse() TagResource {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *TagResourceHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *TagResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *TagResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *TagResourceHeaders) SetResponse(val TagResource) {
+	s.Response = val
+}
+
 // TagsDeleteNoContent is response for TagsDelete operation.
-type TagsDeleteNoContent struct{}
-
-// Paginated response.
-type TagsListForContactOK struct {
-	// List of items.
-	Items []TagResource `json:"items"`
-	// Page number (1-based).
-	Page int32 `json:"page"`
-	// Page size.
-	PageSize int32 `json:"pageSize"`
-	// Total number of elements.
-	TotalItems int32 `json:"totalItems"`
-	// Total number of pages.
-	TotalPages int32 `json:"totalPages"`
+type TagsDeleteNoContent struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
 }
 
-// GetItems returns the value of Items.
-func (s *TagsListForContactOK) GetItems() []TagResource {
-	return s.Items
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *TagsDeleteNoContent) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
 }
 
-// GetPage returns the value of Page.
-func (s *TagsListForContactOK) GetPage() int32 {
-	return s.Page
+// GetRateLimit returns the value of RateLimit.
+func (s *TagsDeleteNoContent) GetRateLimit() OptString {
+	return s.RateLimit
 }
 
-// GetPageSize returns the value of PageSize.
-func (s *TagsListForContactOK) GetPageSize() int32 {
-	return s.PageSize
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *TagsDeleteNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
-// GetTotalItems returns the value of TotalItems.
-func (s *TagsListForContactOK) GetTotalItems() int32 {
-	return s.TotalItems
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *TagsDeleteNoContent) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
 }
 
-// GetTotalPages returns the value of TotalPages.
-func (s *TagsListForContactOK) GetTotalPages() int32 {
-	return s.TotalPages
+// SetRateLimit sets the value of RateLimit.
+func (s *TagsDeleteNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
 }
 
-// SetItems sets the value of Items.
-func (s *TagsListForContactOK) SetItems(val []TagResource) {
-	s.Items = val
-}
-
-// SetPage sets the value of Page.
-func (s *TagsListForContactOK) SetPage(val int32) {
-	s.Page = val
-}
-
-// SetPageSize sets the value of PageSize.
-func (s *TagsListForContactOK) SetPageSize(val int32) {
-	s.PageSize = val
-}
-
-// SetTotalItems sets the value of TotalItems.
-func (s *TagsListForContactOK) SetTotalItems(val int32) {
-	s.TotalItems = val
-}
-
-// SetTotalPages sets the value of TotalPages.
-func (s *TagsListForContactOK) SetTotalPages(val int32) {
-	s.TotalPages = val
-}
-
-// Paginated response.
-type TagsListOK struct {
-	// List of items.
-	Items []TagResource `json:"items"`
-	// Page number (1-based).
-	Page int32 `json:"page"`
-	// Page size.
-	PageSize int32 `json:"pageSize"`
-	// Total number of elements.
-	TotalItems int32 `json:"totalItems"`
-	// Total number of pages.
-	TotalPages int32 `json:"totalPages"`
-}
-
-// GetItems returns the value of Items.
-func (s *TagsListOK) GetItems() []TagResource {
-	return s.Items
-}
-
-// GetPage returns the value of Page.
-func (s *TagsListOK) GetPage() int32 {
-	return s.Page
-}
-
-// GetPageSize returns the value of PageSize.
-func (s *TagsListOK) GetPageSize() int32 {
-	return s.PageSize
-}
-
-// GetTotalItems returns the value of TotalItems.
-func (s *TagsListOK) GetTotalItems() int32 {
-	return s.TotalItems
-}
-
-// GetTotalPages returns the value of TotalPages.
-func (s *TagsListOK) GetTotalPages() int32 {
-	return s.TotalPages
-}
-
-// SetItems sets the value of Items.
-func (s *TagsListOK) SetItems(val []TagResource) {
-	s.Items = val
-}
-
-// SetPage sets the value of Page.
-func (s *TagsListOK) SetPage(val int32) {
-	s.Page = val
-}
-
-// SetPageSize sets the value of PageSize.
-func (s *TagsListOK) SetPageSize(val int32) {
-	s.PageSize = val
-}
-
-// SetTotalItems sets the value of TotalItems.
-func (s *TagsListOK) SetTotalItems(val int32) {
-	s.TotalItems = val
-}
-
-// SetTotalPages sets the value of TotalPages.
-func (s *TagsListOK) SetTotalPages(val int32) {
-	s.TotalPages = val
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *TagsDeleteNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
 }
 
 // TagsRemoveNoContent is response for TagsRemove operation.
-type TagsRemoveNoContent struct{}
+type TagsRemoveNoContent struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *TagsRemoveNoContent) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *TagsRemoveNoContent) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *TagsRemoveNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *TagsRemoveNoContent) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *TagsRemoveNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *TagsRemoveNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
 
 // Telegram's content of a Broadcast as stored.
 // Ref: #/components/schemas/TelegramBroadcastContent
@@ -40568,6 +45288,8 @@ func (s *TelegramBroadcastContentInputChannel) UnmarshalText(data []byte) error 
 // A Telegram broadcast.
 // Ref: #/components/schemas/TelegramBroadcastResource
 type TelegramBroadcastResource struct {
+	// The Channel the broadcast sends on, fixed when it was created.
+	Channel TelegramBroadcastResourceChannel `json:"channel"`
 	// Unique identifier.
 	ID EntityId `json:"id"`
 	// Internal broadcast name.
@@ -40597,6 +45319,11 @@ type TelegramBroadcastResource struct {
 	CreatedAt Timestamp `json:"createdAt"`
 	// Last update timestamp.
 	UpdatedAt Timestamp `json:"updatedAt"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *TelegramBroadcastResource) GetChannel() TelegramBroadcastResourceChannel {
+	return s.Channel
 }
 
 // GetID returns the value of ID.
@@ -40659,6 +45386,11 @@ func (s *TelegramBroadcastResource) GetUpdatedAt() Timestamp {
 	return s.UpdatedAt
 }
 
+// SetChannel sets the value of Channel.
+func (s *TelegramBroadcastResource) SetChannel(val TelegramBroadcastResourceChannel) {
+	s.Channel = val
+}
+
 // SetID sets the value of ID.
 func (s *TelegramBroadcastResource) SetID(val EntityId) {
 	s.ID = val
@@ -40717,6 +45449,41 @@ func (s *TelegramBroadcastResource) SetCreatedAt(val Timestamp) {
 // SetUpdatedAt sets the value of UpdatedAt.
 func (s *TelegramBroadcastResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
+}
+
+// The Channel the broadcast sends on, fixed when it was created.
+type TelegramBroadcastResourceChannel string
+
+const (
+	TelegramBroadcastResourceChannelTelegram TelegramBroadcastResourceChannel = "telegram"
+)
+
+// AllValues returns all TelegramBroadcastResourceChannel values.
+func (TelegramBroadcastResourceChannel) AllValues() []TelegramBroadcastResourceChannel {
+	return []TelegramBroadcastResourceChannel{
+		TelegramBroadcastResourceChannelTelegram,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TelegramBroadcastResourceChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case TelegramBroadcastResourceChannelTelegram:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TelegramBroadcastResourceChannel) UnmarshalText(data []byte) error {
+	switch TelegramBroadcastResourceChannel(data) {
+	case TelegramBroadcastResourceChannelTelegram:
+		*s = TelegramBroadcastResourceChannelTelegram
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // A link button under a Telegram message: an inline URL button on a row of its own.
@@ -40944,6 +45711,54 @@ func (s *TelegramStartLinkResource) SetURL(val string) {
 // SetExpiresAt sets the value of ExpiresAt.
 func (s *TelegramStartLinkResource) SetExpiresAt(val Timestamp) {
 	s.ExpiresAt = val
+}
+
+// TelegramStartLinkResourceHeaders wraps TelegramStartLinkResource with response headers.
+type TelegramStartLinkResourceHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           TelegramStartLinkResource
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *TelegramStartLinkResourceHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *TelegramStartLinkResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *TelegramStartLinkResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *TelegramStartLinkResourceHeaders) GetResponse() TelegramStartLinkResource {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *TelegramStartLinkResourceHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *TelegramStartLinkResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *TelegramStartLinkResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *TelegramStartLinkResourceHeaders) SetResponse(val TelegramStartLinkResource) {
+	s.Response = val
 }
 
 // A Step that sends a Telegram message through the Integration it names.
@@ -41220,6 +46035,83 @@ func (s *TelegramStepType) UnmarshalText(data []byte) error {
 	}
 }
 
+// A page of the Workspace's Templates. Newest first with the id as the tiebreaker (ADR 0222); it
+// counts no total: follow `nextCursor` until it is null.
+// Ref: #/components/schemas/TemplateList
+type TemplateList struct {
+	Items []TemplateResource `json:"items"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
+}
+
+// GetItems returns the value of Items.
+func (s *TemplateList) GetItems() []TemplateResource {
+	return s.Items
+}
+
+// GetNextCursor returns the value of NextCursor.
+func (s *TemplateList) GetNextCursor() NilString {
+	return s.NextCursor
+}
+
+// SetItems sets the value of Items.
+func (s *TemplateList) SetItems(val []TemplateResource) {
+	s.Items = val
+}
+
+// SetNextCursor sets the value of NextCursor.
+func (s *TemplateList) SetNextCursor(val NilString) {
+	s.NextCursor = val
+}
+
+// TemplateListHeaders wraps TemplateList with response headers.
+type TemplateListHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           TemplateList
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *TemplateListHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *TemplateListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *TemplateListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *TemplateListHeaders) GetResponse() TemplateList {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *TemplateListHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *TemplateListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *TemplateListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *TemplateListHeaders) SetResponse(val TemplateList) {
+	s.Response = val
+}
+
 // Reusable email template.
 // Ref: #/components/schemas/TemplateResource
 type TemplateResource struct {
@@ -41243,7 +46135,8 @@ type TemplateResource struct {
 	// 0132): a template is never approved, so its authors outlast the Schedules of the broadcasts that
 	// copy it.
 	Authors []Author `json:"authors"`
-	// The revision of the state this answer shows (ADR 0119): an update names it.
+	// The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an
+	// update names it in `If-Match`.
 	Revision Revision `json:"revision"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
@@ -41361,78 +46254,270 @@ func (s *TemplateResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
 }
 
+// TemplateResourceHeaders wraps TemplateResource with response headers.
+type TemplateResourceHeaders struct {
+	ETag               string
+	IdempotentReplayed OptBool
+	Location           string
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           TemplateResource
+}
+
+// GetETag returns the value of ETag.
+func (s *TemplateResourceHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *TemplateResourceHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetLocation returns the value of Location.
+func (s *TemplateResourceHeaders) GetLocation() string {
+	return s.Location
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *TemplateResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *TemplateResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *TemplateResourceHeaders) GetResponse() TemplateResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *TemplateResourceHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *TemplateResourceHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetLocation sets the value of Location.
+func (s *TemplateResourceHeaders) SetLocation(val string) {
+	s.Location = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *TemplateResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *TemplateResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *TemplateResourceHeaders) SetResponse(val TemplateResource) {
+	s.Response = val
+}
+
 // TemplatesDeleteNoContent is response for TemplatesDelete operation.
-type TemplatesDeleteNoContent struct{}
-
-// Paginated response.
-type TemplatesListOK struct {
-	// List of items.
-	Items []TemplateResource `json:"items"`
-	// Page number (1-based).
-	Page int32 `json:"page"`
-	// Page size.
-	PageSize int32 `json:"pageSize"`
-	// Total number of elements.
-	TotalItems int32 `json:"totalItems"`
-	// Total number of pages.
-	TotalPages int32 `json:"totalPages"`
+type TemplatesDeleteNoContent struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
 }
 
-// GetItems returns the value of Items.
-func (s *TemplatesListOK) GetItems() []TemplateResource {
-	return s.Items
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *TemplatesDeleteNoContent) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
 }
 
-// GetPage returns the value of Page.
-func (s *TemplatesListOK) GetPage() int32 {
-	return s.Page
+// GetRateLimit returns the value of RateLimit.
+func (s *TemplatesDeleteNoContent) GetRateLimit() OptString {
+	return s.RateLimit
 }
 
-// GetPageSize returns the value of PageSize.
-func (s *TemplatesListOK) GetPageSize() int32 {
-	return s.PageSize
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *TemplatesDeleteNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
-// GetTotalItems returns the value of TotalItems.
-func (s *TemplatesListOK) GetTotalItems() int32 {
-	return s.TotalItems
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *TemplatesDeleteNoContent) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
 }
 
-// GetTotalPages returns the value of TotalPages.
-func (s *TemplatesListOK) GetTotalPages() int32 {
-	return s.TotalPages
+// SetRateLimit sets the value of RateLimit.
+func (s *TemplatesDeleteNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
 }
 
-// SetItems sets the value of Items.
-func (s *TemplatesListOK) SetItems(val []TemplateResource) {
-	s.Items = val
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *TemplatesDeleteNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
 }
 
-// SetPage sets the value of Page.
-func (s *TemplatesListOK) SetPage(val int32) {
-	s.Page = val
+// TemplatesGetOKHeaders wraps TemplateResource with response headers.
+type TemplatesGetOKHeaders struct {
+	ETag               string
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           TemplateResource
 }
 
-// SetPageSize sets the value of PageSize.
-func (s *TemplatesListOK) SetPageSize(val int32) {
-	s.PageSize = val
+// GetETag returns the value of ETag.
+func (s *TemplatesGetOKHeaders) GetETag() string {
+	return s.ETag
 }
 
-// SetTotalItems sets the value of TotalItems.
-func (s *TemplatesListOK) SetTotalItems(val int32) {
-	s.TotalItems = val
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *TemplatesGetOKHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
 }
 
-// SetTotalPages sets the value of TotalPages.
-func (s *TemplatesListOK) SetTotalPages(val int32) {
-	s.TotalPages = val
+// GetRateLimit returns the value of RateLimit.
+func (s *TemplatesGetOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *TemplatesGetOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *TemplatesGetOKHeaders) GetResponse() TemplateResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *TemplatesGetOKHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *TemplatesGetOKHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *TemplatesGetOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *TemplatesGetOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *TemplatesGetOKHeaders) SetResponse(val TemplateResource) {
+	s.Response = val
+}
+
+// Request body for a Test send, by the broadcast's `channel`. Telegram has no Test send: the author
+// would need a Binding of their own (ADR 0080).
+// Ref: #/components/schemas/TestSendBroadcastInput
+type TestSendBroadcastInput struct {
+	OneOf TestSendBroadcastInputSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *TestSendBroadcastInput) GetOneOf() TestSendBroadcastInputSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *TestSendBroadcastInput) SetOneOf(val TestSendBroadcastInputSum) {
+	s.OneOf = val
+}
+
+// TestSendBroadcastInputSum represents sum type.
+type TestSendBroadcastInputSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                        TestSendBroadcastInputSumType
+	TestSendEmailBroadcastInput TestSendEmailBroadcastInput
+	TestSendSmsBroadcastInput   TestSendSmsBroadcastInput
+}
+
+// TestSendBroadcastInputSumType is oneOf type of TestSendBroadcastInputSum.
+type TestSendBroadcastInputSumType string
+
+// Possible values for TestSendBroadcastInputSumType.
+const (
+	TestSendEmailBroadcastInputTestSendBroadcastInputSum TestSendBroadcastInputSumType = "email"
+	TestSendSmsBroadcastInputTestSendBroadcastInputSum   TestSendBroadcastInputSumType = "sms"
+)
+
+// IsTestSendEmailBroadcastInput reports whether TestSendBroadcastInputSum is TestSendEmailBroadcastInput.
+func (s TestSendBroadcastInputSum) IsTestSendEmailBroadcastInput() bool {
+	return s.Type == TestSendEmailBroadcastInputTestSendBroadcastInputSum
+}
+
+// IsTestSendSmsBroadcastInput reports whether TestSendBroadcastInputSum is TestSendSmsBroadcastInput.
+func (s TestSendBroadcastInputSum) IsTestSendSmsBroadcastInput() bool {
+	return s.Type == TestSendSmsBroadcastInputTestSendBroadcastInputSum
+}
+
+// SetTestSendEmailBroadcastInput sets TestSendBroadcastInputSum to TestSendEmailBroadcastInput.
+func (s *TestSendBroadcastInputSum) SetTestSendEmailBroadcastInput(v TestSendEmailBroadcastInput) {
+	s.Type = TestSendEmailBroadcastInputTestSendBroadcastInputSum
+	s.TestSendEmailBroadcastInput = v
+}
+
+// GetTestSendEmailBroadcastInput returns TestSendEmailBroadcastInput and true boolean if TestSendBroadcastInputSum is TestSendEmailBroadcastInput.
+func (s TestSendBroadcastInputSum) GetTestSendEmailBroadcastInput() (v TestSendEmailBroadcastInput, ok bool) {
+	if !s.IsTestSendEmailBroadcastInput() {
+		return v, false
+	}
+	return s.TestSendEmailBroadcastInput, true
+}
+
+// NewTestSendEmailBroadcastInputTestSendBroadcastInputSum returns new TestSendBroadcastInputSum from TestSendEmailBroadcastInput.
+func NewTestSendEmailBroadcastInputTestSendBroadcastInputSum(v TestSendEmailBroadcastInput) TestSendBroadcastInputSum {
+	var s TestSendBroadcastInputSum
+	s.SetTestSendEmailBroadcastInput(v)
+	return s
+}
+
+// SetTestSendSmsBroadcastInput sets TestSendBroadcastInputSum to TestSendSmsBroadcastInput.
+func (s *TestSendBroadcastInputSum) SetTestSendSmsBroadcastInput(v TestSendSmsBroadcastInput) {
+	s.Type = TestSendSmsBroadcastInputTestSendBroadcastInputSum
+	s.TestSendSmsBroadcastInput = v
+}
+
+// GetTestSendSmsBroadcastInput returns TestSendSmsBroadcastInput and true boolean if TestSendBroadcastInputSum is TestSendSmsBroadcastInput.
+func (s TestSendBroadcastInputSum) GetTestSendSmsBroadcastInput() (v TestSendSmsBroadcastInput, ok bool) {
+	if !s.IsTestSendSmsBroadcastInput() {
+		return v, false
+	}
+	return s.TestSendSmsBroadcastInput, true
+}
+
+// NewTestSendSmsBroadcastInputTestSendBroadcastInputSum returns new TestSendBroadcastInputSum from TestSendSmsBroadcastInput.
+func NewTestSendSmsBroadcastInputTestSendBroadcastInputSum(v TestSendSmsBroadcastInput) TestSendBroadcastInputSum {
+	var s TestSendBroadcastInputSum
+	s.SetTestSendSmsBroadcastInput(v)
+	return s
 }
 
 // Request body for the Test send of an email broadcast.
 // Ref: #/components/schemas/TestSendEmailBroadcastInput
 type TestSendEmailBroadcastInput struct {
+	// The Channel of the broadcast: email.
+	Channel TestSendEmailBroadcastInputChannel `json:"channel"`
 	// Address to send the rendered preview to.
 	Email EmailAddress `json:"email"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *TestSendEmailBroadcastInput) GetChannel() TestSendEmailBroadcastInputChannel {
+	return s.Channel
 }
 
 // GetEmail returns the value of Email.
@@ -41440,9 +46525,49 @@ func (s *TestSendEmailBroadcastInput) GetEmail() EmailAddress {
 	return s.Email
 }
 
+// SetChannel sets the value of Channel.
+func (s *TestSendEmailBroadcastInput) SetChannel(val TestSendEmailBroadcastInputChannel) {
+	s.Channel = val
+}
+
 // SetEmail sets the value of Email.
 func (s *TestSendEmailBroadcastInput) SetEmail(val EmailAddress) {
 	s.Email = val
+}
+
+// The Channel of the broadcast: email.
+type TestSendEmailBroadcastInputChannel string
+
+const (
+	TestSendEmailBroadcastInputChannelEmail TestSendEmailBroadcastInputChannel = "email"
+)
+
+// AllValues returns all TestSendEmailBroadcastInputChannel values.
+func (TestSendEmailBroadcastInputChannel) AllValues() []TestSendEmailBroadcastInputChannel {
+	return []TestSendEmailBroadcastInputChannel{
+		TestSendEmailBroadcastInputChannelEmail,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TestSendEmailBroadcastInputChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case TestSendEmailBroadcastInputChannelEmail:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TestSendEmailBroadcastInputChannel) UnmarshalText(data []byte) error {
+	switch TestSendEmailBroadcastInputChannel(data) {
+	case TestSendEmailBroadcastInputChannelEmail:
+		*s = TestSendEmailBroadcastInputChannelEmail
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // What the Test send of an email broadcast did.
@@ -41476,12 +46601,69 @@ func (s *TestSendEmailBroadcastResult) SetCaptured(val bool) {
 	s.Captured = val
 }
 
+// TestSendEmailBroadcastResultHeaders wraps TestSendEmailBroadcastResult with response headers.
+type TestSendEmailBroadcastResultHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           TestSendEmailBroadcastResult
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *TestSendEmailBroadcastResultHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *TestSendEmailBroadcastResultHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *TestSendEmailBroadcastResultHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *TestSendEmailBroadcastResultHeaders) GetResponse() TestSendEmailBroadcastResult {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *TestSendEmailBroadcastResultHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *TestSendEmailBroadcastResultHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *TestSendEmailBroadcastResultHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *TestSendEmailBroadcastResultHeaders) SetResponse(val TestSendEmailBroadcastResult) {
+	s.Response = val
+}
+
+func (*TestSendEmailBroadcastResultHeaders) broadcastsTestSendRes() {}
+
 // Request body for the Test send of an SMS broadcast.
 // Ref: #/components/schemas/TestSendSmsBroadcastInput
 type TestSendSmsBroadcastInput struct {
+	// The Channel of the broadcast: SMS.
+	Channel TestSendSmsBroadcastInputChannel `json:"channel"`
 	// Phone number to send the rendered text to, in international format with its country code
-	// (+14155550100); a value that is no such number is a 422.
+	// (+14155550100); a value that is no such number is a 400.
 	Phone string `json:"phone"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *TestSendSmsBroadcastInput) GetChannel() TestSendSmsBroadcastInputChannel {
+	return s.Channel
 }
 
 // GetPhone returns the value of Phone.
@@ -41489,9 +46671,49 @@ func (s *TestSendSmsBroadcastInput) GetPhone() string {
 	return s.Phone
 }
 
+// SetChannel sets the value of Channel.
+func (s *TestSendSmsBroadcastInput) SetChannel(val TestSendSmsBroadcastInputChannel) {
+	s.Channel = val
+}
+
 // SetPhone sets the value of Phone.
 func (s *TestSendSmsBroadcastInput) SetPhone(val string) {
 	s.Phone = val
+}
+
+// The Channel of the broadcast: SMS.
+type TestSendSmsBroadcastInputChannel string
+
+const (
+	TestSendSmsBroadcastInputChannelSMS TestSendSmsBroadcastInputChannel = "sms"
+)
+
+// AllValues returns all TestSendSmsBroadcastInputChannel values.
+func (TestSendSmsBroadcastInputChannel) AllValues() []TestSendSmsBroadcastInputChannel {
+	return []TestSendSmsBroadcastInputChannel{
+		TestSendSmsBroadcastInputChannelSMS,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TestSendSmsBroadcastInputChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case TestSendSmsBroadcastInputChannelSMS:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TestSendSmsBroadcastInputChannel) UnmarshalText(data []byte) error {
+	switch TestSendSmsBroadcastInputChannel(data) {
+	case TestSendSmsBroadcastInputChannelSMS:
+		*s = TestSendSmsBroadcastInputChannelSMS
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // Request body for sending a sample event to a webhook endpoint.
@@ -41724,6 +46946,72 @@ type TimeZoneName string
 
 type Timestamp time.Time
 
+// The Workspace's Tracking domains by role: a bounded set (a current one, a replacement and the few it
+// retired), so every one is in one response, with no cursor and no total.
+// Ref: #/components/schemas/TrackingDomainList
+type TrackingDomainList struct {
+	// Every item of the set.
+	Items []TrackingDomainResource `json:"items"`
+}
+
+// GetItems returns the value of Items.
+func (s *TrackingDomainList) GetItems() []TrackingDomainResource {
+	return s.Items
+}
+
+// SetItems sets the value of Items.
+func (s *TrackingDomainList) SetItems(val []TrackingDomainResource) {
+	s.Items = val
+}
+
+// TrackingDomainListHeaders wraps TrackingDomainList with response headers.
+type TrackingDomainListHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           TrackingDomainList
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *TrackingDomainListHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *TrackingDomainListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *TrackingDomainListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *TrackingDomainListHeaders) GetResponse() TrackingDomainList {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *TrackingDomainListHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *TrackingDomainListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *TrackingDomainListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *TrackingDomainListHeaders) SetResponse(val TrackingDomainList) {
+	s.Response = val
+}
+
 // A Tracking domain of the Workspace (ADR 0071): a host of its own on which the links of its mail and
 // the first-party tracker are served.
 // Ref: #/components/schemas/TrackingDomainResource
@@ -41875,6 +47163,65 @@ func (s *TrackingDomainResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
 }
 
+// TrackingDomainResourceHeaders wraps TrackingDomainResource with response headers.
+type TrackingDomainResourceHeaders struct {
+	IdempotentReplayed OptBool
+	Location           string
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           TrackingDomainResource
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *TrackingDomainResourceHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetLocation returns the value of Location.
+func (s *TrackingDomainResourceHeaders) GetLocation() string {
+	return s.Location
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *TrackingDomainResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *TrackingDomainResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *TrackingDomainResourceHeaders) GetResponse() TrackingDomainResource {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *TrackingDomainResourceHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetLocation sets the value of Location.
+func (s *TrackingDomainResourceHeaders) SetLocation(val string) {
+	s.Location = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *TrackingDomainResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *TrackingDomainResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *TrackingDomainResourceHeaders) SetResponse(val TrackingDomainResource) {
+	s.Response = val
+}
+
 // What a Tracking domain does for the Workspace (ADR 0071): `current` is used for new mail and the
 // snippet while it is `serving`; `replacement` takes over once it is `serving`; `retired` serves only
 // the links already sent and the snippet already installed on it, until its CNAME leaves the edge.
@@ -41927,8 +47274,90 @@ func (s *TrackingDomainRole) UnmarshalText(data []byte) error {
 	}
 }
 
+// TrackingDomainsGetOKHeaders wraps TrackingDomainResource with response headers.
+type TrackingDomainsGetOKHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           TrackingDomainResource
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *TrackingDomainsGetOKHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *TrackingDomainsGetOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *TrackingDomainsGetOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *TrackingDomainsGetOKHeaders) GetResponse() TrackingDomainResource {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *TrackingDomainsGetOKHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *TrackingDomainsGetOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *TrackingDomainsGetOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *TrackingDomainsGetOKHeaders) SetResponse(val TrackingDomainResource) {
+	s.Response = val
+}
+
 // TrackingDomainsRemoveNoContent is response for TrackingDomainsRemove operation.
-type TrackingDomainsRemoveNoContent struct{}
+type TrackingDomainsRemoveNoContent struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *TrackingDomainsRemoveNoContent) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *TrackingDomainsRemoveNoContent) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *TrackingDomainsRemoveNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *TrackingDomainsRemoveNoContent) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *TrackingDomainsRemoveNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *TrackingDomainsRemoveNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
 
 // Why a Tracking domain is held back although its records may be right: `host_taken` means another
 // Workspace already has this host verified (ADR 0038).
@@ -42013,49 +47442,6 @@ func (s *TrackingState) UnmarshalText(data []byte) error {
 		return nil
 	case TrackingStateServing:
 		*s = TrackingStateServing
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Outcome of a transactional send.
-// Ref: #/components/schemas/TransactionalSendStatus
-type TransactionalSendStatus string
-
-const (
-	TransactionalSendStatusSent       TransactionalSendStatus = "sent"
-	TransactionalSendStatusSuppressed TransactionalSendStatus = "suppressed"
-)
-
-// AllValues returns all TransactionalSendStatus values.
-func (TransactionalSendStatus) AllValues() []TransactionalSendStatus {
-	return []TransactionalSendStatus{
-		TransactionalSendStatusSent,
-		TransactionalSendStatusSuppressed,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s TransactionalSendStatus) MarshalText() ([]byte, error) {
-	switch s {
-	case TransactionalSendStatusSent:
-		return []byte(s), nil
-	case TransactionalSendStatusSuppressed:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *TransactionalSendStatus) UnmarshalText(data []byte) error {
-	switch TransactionalSendStatus(data) {
-	case TransactionalSendStatusSent:
-		*s = TransactionalSendStatusSent
-		return nil
-	case TransactionalSendStatusSuppressed:
-		*s = TransactionalSendStatusSuppressed
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -42241,7 +47627,7 @@ func (s *TwilioConfig) SetCallbacksSet(val bool) {
 }
 
 // A Workspace's own Twilio account on the `sms` channel. Saving it reads the sender with the
-// credentials (a wrong or revoked key is a 422) and points the sender's inbound messages, and a
+// credentials (a wrong or revoked key is a 400) and points the sender's inbound messages, and a
 // Messaging Service's delivery reports, at the integration's hook. The Auth Token that signs Twilio's
 // callbacks is the `twilio` Preset's `auth_token` param, kept and rotated apart from these credentials.
 // Ref: #/components/schemas/TwilioConfigInput
@@ -42378,6 +47764,83 @@ func (s *TwilioConfigKind) UnmarshalText(data []byte) error {
 	}
 }
 
+// A page of Unsubscribes. Newest first with the id as the tiebreaker (ADR 0222); it counts no total:
+// follow `nextCursor` until it is null.
+// Ref: #/components/schemas/UnsubscribeList
+type UnsubscribeList struct {
+	Items []UnsubscribeResource `json:"items"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
+}
+
+// GetItems returns the value of Items.
+func (s *UnsubscribeList) GetItems() []UnsubscribeResource {
+	return s.Items
+}
+
+// GetNextCursor returns the value of NextCursor.
+func (s *UnsubscribeList) GetNextCursor() NilString {
+	return s.NextCursor
+}
+
+// SetItems sets the value of Items.
+func (s *UnsubscribeList) SetItems(val []UnsubscribeResource) {
+	s.Items = val
+}
+
+// SetNextCursor sets the value of NextCursor.
+func (s *UnsubscribeList) SetNextCursor(val NilString) {
+	s.NextCursor = val
+}
+
+// UnsubscribeListHeaders wraps UnsubscribeList with response headers.
+type UnsubscribeListHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           UnsubscribeList
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *UnsubscribeListHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *UnsubscribeListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *UnsubscribeListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *UnsubscribeListHeaders) GetResponse() UnsubscribeList {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *UnsubscribeListHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *UnsubscribeListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *UnsubscribeListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *UnsubscribeListHeaders) SetResponse(val UnsubscribeList) {
+	s.Response = val
+}
+
 // A per-sending-source opt-out of marketing.
 // Ref: #/components/schemas/UnsubscribeResource
 type UnsubscribeResource struct {
@@ -42444,14 +47907,119 @@ func (s *UnsubscribeResource) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
 }
 
+// UnsubscribeResourceHeaders wraps UnsubscribeResource with response headers.
+type UnsubscribeResourceHeaders struct {
+	IdempotentReplayed OptBool
+	Location           string
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           UnsubscribeResource
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *UnsubscribeResourceHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetLocation returns the value of Location.
+func (s *UnsubscribeResourceHeaders) GetLocation() string {
+	return s.Location
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *UnsubscribeResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *UnsubscribeResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *UnsubscribeResourceHeaders) GetResponse() UnsubscribeResource {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *UnsubscribeResourceHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetLocation sets the value of Location.
+func (s *UnsubscribeResourceHeaders) SetLocation(val string) {
+	s.Location = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *UnsubscribeResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *UnsubscribeResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *UnsubscribeResourceHeaders) SetResponse(val UnsubscribeResource) {
+	s.Response = val
+}
+
+// UnsubscribesGetOKHeaders wraps UnsubscribeResource with response headers.
+type UnsubscribesGetOKHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           UnsubscribeResource
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *UnsubscribesGetOKHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *UnsubscribesGetOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *UnsubscribesGetOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *UnsubscribesGetOKHeaders) GetResponse() UnsubscribeResource {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *UnsubscribesGetOKHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *UnsubscribesGetOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *UnsubscribesGetOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *UnsubscribesGetOKHeaders) SetResponse(val UnsubscribeResource) {
+	s.Response = val
+}
+
 // Request body for updating an automation. The name changes at once; the trigger, exit and goal events
 // and the steps write the draft (ADR 0065): omitted fields keep the draft's, else the live version's,
 // and only publishing makes the draft live.
 // Ref: #/components/schemas/UpdateAutomationInput
 type UpdateAutomationInput struct {
-	// The automation's `revision` the edit was made on (ADR 0119): the one it was read with.
-	Revision Revision `json:"revision"`
-	Name     OptName  `json:"name"`
+	Name OptName `json:"name"`
 	// What enrolls a contact; replaces the Trigger, its filter, entry policy, cooldown and Enrollment key
 	// with it, and omitted keeps it.
 	Trigger OptAutomationTriggerInput `json:"trigger"`
@@ -42461,11 +48029,6 @@ type UpdateAutomationInput struct {
 	GoalEvent OptNilEventMatcherInput `json:"goalEvent"`
 	// The version's Steps: its root path.
 	Steps OptAutomationPathInput `json:"steps"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *UpdateAutomationInput) GetRevision() Revision {
-	return s.Revision
 }
 
 // GetName returns the value of Name.
@@ -42493,11 +48056,6 @@ func (s *UpdateAutomationInput) GetSteps() OptAutomationPathInput {
 	return s.Steps
 }
 
-// SetRevision sets the value of Revision.
-func (s *UpdateAutomationInput) SetRevision(val Revision) {
-	s.Revision = val
-}
-
 // SetName sets the value of Name.
 func (s *UpdateAutomationInput) SetName(val OptName) {
 	s.Name = val
@@ -42523,11 +48081,124 @@ func (s *UpdateAutomationInput) SetSteps(val OptAutomationPathInput) {
 	s.Steps = val
 }
 
-// Request body for updating a contact.
+// Request body for updating a draft broadcast, a JSON Merge Patch (ADR 0222) by the broadcast's
+// `channel`: a field it leaves out keeps its value and `null` clears it.
+// Ref: #/components/schemas/UpdateBroadcastInput
+type UpdateBroadcastInput struct {
+	OneOf UpdateBroadcastInputSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *UpdateBroadcastInput) GetOneOf() UpdateBroadcastInputSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *UpdateBroadcastInput) SetOneOf(val UpdateBroadcastInputSum) {
+	s.OneOf = val
+}
+
+// UpdateBroadcastInputSum represents sum type.
+type UpdateBroadcastInputSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                         UpdateBroadcastInputSumType
+	UpdateEmailBroadcastInput    UpdateEmailBroadcastInput
+	UpdateSmsBroadcastInput      UpdateSmsBroadcastInput
+	UpdateTelegramBroadcastInput UpdateTelegramBroadcastInput
+}
+
+// UpdateBroadcastInputSumType is oneOf type of UpdateBroadcastInputSum.
+type UpdateBroadcastInputSumType string
+
+// Possible values for UpdateBroadcastInputSumType.
+const (
+	UpdateEmailBroadcastInputUpdateBroadcastInputSum    UpdateBroadcastInputSumType = "email"
+	UpdateSmsBroadcastInputUpdateBroadcastInputSum      UpdateBroadcastInputSumType = "sms"
+	UpdateTelegramBroadcastInputUpdateBroadcastInputSum UpdateBroadcastInputSumType = "telegram"
+)
+
+// IsUpdateEmailBroadcastInput reports whether UpdateBroadcastInputSum is UpdateEmailBroadcastInput.
+func (s UpdateBroadcastInputSum) IsUpdateEmailBroadcastInput() bool {
+	return s.Type == UpdateEmailBroadcastInputUpdateBroadcastInputSum
+}
+
+// IsUpdateSmsBroadcastInput reports whether UpdateBroadcastInputSum is UpdateSmsBroadcastInput.
+func (s UpdateBroadcastInputSum) IsUpdateSmsBroadcastInput() bool {
+	return s.Type == UpdateSmsBroadcastInputUpdateBroadcastInputSum
+}
+
+// IsUpdateTelegramBroadcastInput reports whether UpdateBroadcastInputSum is UpdateTelegramBroadcastInput.
+func (s UpdateBroadcastInputSum) IsUpdateTelegramBroadcastInput() bool {
+	return s.Type == UpdateTelegramBroadcastInputUpdateBroadcastInputSum
+}
+
+// SetUpdateEmailBroadcastInput sets UpdateBroadcastInputSum to UpdateEmailBroadcastInput.
+func (s *UpdateBroadcastInputSum) SetUpdateEmailBroadcastInput(v UpdateEmailBroadcastInput) {
+	s.Type = UpdateEmailBroadcastInputUpdateBroadcastInputSum
+	s.UpdateEmailBroadcastInput = v
+}
+
+// GetUpdateEmailBroadcastInput returns UpdateEmailBroadcastInput and true boolean if UpdateBroadcastInputSum is UpdateEmailBroadcastInput.
+func (s UpdateBroadcastInputSum) GetUpdateEmailBroadcastInput() (v UpdateEmailBroadcastInput, ok bool) {
+	if !s.IsUpdateEmailBroadcastInput() {
+		return v, false
+	}
+	return s.UpdateEmailBroadcastInput, true
+}
+
+// NewUpdateEmailBroadcastInputUpdateBroadcastInputSum returns new UpdateBroadcastInputSum from UpdateEmailBroadcastInput.
+func NewUpdateEmailBroadcastInputUpdateBroadcastInputSum(v UpdateEmailBroadcastInput) UpdateBroadcastInputSum {
+	var s UpdateBroadcastInputSum
+	s.SetUpdateEmailBroadcastInput(v)
+	return s
+}
+
+// SetUpdateSmsBroadcastInput sets UpdateBroadcastInputSum to UpdateSmsBroadcastInput.
+func (s *UpdateBroadcastInputSum) SetUpdateSmsBroadcastInput(v UpdateSmsBroadcastInput) {
+	s.Type = UpdateSmsBroadcastInputUpdateBroadcastInputSum
+	s.UpdateSmsBroadcastInput = v
+}
+
+// GetUpdateSmsBroadcastInput returns UpdateSmsBroadcastInput and true boolean if UpdateBroadcastInputSum is UpdateSmsBroadcastInput.
+func (s UpdateBroadcastInputSum) GetUpdateSmsBroadcastInput() (v UpdateSmsBroadcastInput, ok bool) {
+	if !s.IsUpdateSmsBroadcastInput() {
+		return v, false
+	}
+	return s.UpdateSmsBroadcastInput, true
+}
+
+// NewUpdateSmsBroadcastInputUpdateBroadcastInputSum returns new UpdateBroadcastInputSum from UpdateSmsBroadcastInput.
+func NewUpdateSmsBroadcastInputUpdateBroadcastInputSum(v UpdateSmsBroadcastInput) UpdateBroadcastInputSum {
+	var s UpdateBroadcastInputSum
+	s.SetUpdateSmsBroadcastInput(v)
+	return s
+}
+
+// SetUpdateTelegramBroadcastInput sets UpdateBroadcastInputSum to UpdateTelegramBroadcastInput.
+func (s *UpdateBroadcastInputSum) SetUpdateTelegramBroadcastInput(v UpdateTelegramBroadcastInput) {
+	s.Type = UpdateTelegramBroadcastInputUpdateBroadcastInputSum
+	s.UpdateTelegramBroadcastInput = v
+}
+
+// GetUpdateTelegramBroadcastInput returns UpdateTelegramBroadcastInput and true boolean if UpdateBroadcastInputSum is UpdateTelegramBroadcastInput.
+func (s UpdateBroadcastInputSum) GetUpdateTelegramBroadcastInput() (v UpdateTelegramBroadcastInput, ok bool) {
+	if !s.IsUpdateTelegramBroadcastInput() {
+		return v, false
+	}
+	return s.UpdateTelegramBroadcastInput, true
+}
+
+// NewUpdateTelegramBroadcastInputUpdateBroadcastInputSum returns new UpdateBroadcastInputSum from UpdateTelegramBroadcastInput.
+func NewUpdateTelegramBroadcastInputUpdateBroadcastInputSum(v UpdateTelegramBroadcastInput) UpdateBroadcastInputSum {
+	var s UpdateBroadcastInputSum
+	s.SetUpdateTelegramBroadcastInput(v)
+	return s
+}
+
+// Request body for updating a contact, a JSON Merge Patch (ADR 0222): a field it leaves out keeps its
+// value and `null` clears it. The Contact's Revision is the request's `If-Match`, not a field.
 // Ref: #/components/schemas/UpdateContactInput
 type UpdateContactInput struct {
-	// The contact's `revision` the edit was made on (ADR 0119): the one it was read with.
-	Revision Revision `json:"revision"`
 	// The customer's own user id — an alias key.
 	SubjectId OptNilString `json:"subjectId"`
 	// Email address — an alias key.
@@ -42548,7 +48219,7 @@ type UpdateContactInput struct {
 	// Date of birth.
 	Birthday OptNilDate `json:"birthday"`
 	// City.
-	City OptNilString `json:"city"`
+	City OptNilContactCity `json:"city"`
 	// Https URL of the contact's photo.
 	Avatar OptNilImageUrl `json:"avatar"`
 	// Typed custom field values keyed by the field's machine key. A new key's first value sets the field's
@@ -42557,11 +48228,6 @@ type UpdateContactInput struct {
 	// `YYYY-MM-DD` string, not a JavaScript `Date`: that serializes as UTC and lands on the previous day
 	// east of UTC.
 	CustomFields OptNilJsonObject `json:"customFields"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *UpdateContactInput) GetRevision() Revision {
-	return s.Revision
 }
 
 // GetSubjectId returns the value of SubjectId.
@@ -42610,7 +48276,7 @@ func (s *UpdateContactInput) GetBirthday() OptNilDate {
 }
 
 // GetCity returns the value of City.
-func (s *UpdateContactInput) GetCity() OptNilString {
+func (s *UpdateContactInput) GetCity() OptNilContactCity {
 	return s.City
 }
 
@@ -42622,11 +48288,6 @@ func (s *UpdateContactInput) GetAvatar() OptNilImageUrl {
 // GetCustomFields returns the value of CustomFields.
 func (s *UpdateContactInput) GetCustomFields() OptNilJsonObject {
 	return s.CustomFields
-}
-
-// SetRevision sets the value of Revision.
-func (s *UpdateContactInput) SetRevision(val Revision) {
-	s.Revision = val
 }
 
 // SetSubjectId sets the value of SubjectId.
@@ -42675,7 +48336,7 @@ func (s *UpdateContactInput) SetBirthday(val OptNilDate) {
 }
 
 // SetCity sets the value of City.
-func (s *UpdateContactInput) SetCity(val OptNilString) {
+func (s *UpdateContactInput) SetCity(val OptNilContactCity) {
 	s.City = val
 }
 
@@ -42692,17 +48353,10 @@ func (s *UpdateContactInput) SetCustomFields(val OptNilJsonObject) {
 // Request body for updating a custom field: its key never changes.
 // Ref: #/components/schemas/UpdateCustomFieldInput
 type UpdateCustomFieldInput struct {
-	// The custom field's `revision` the edit was made on (ADR 0119): the one it was read with.
-	Revision Revision `json:"revision"`
 	// Display name.
 	Name OptName `json:"name"`
 	// Value type. Stored values are not rewritten: the leaves of the new type read them as they are.
 	Type OptCustomFieldType `json:"type"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *UpdateCustomFieldInput) GetRevision() Revision {
-	return s.Revision
 }
 
 // GetName returns the value of Name.
@@ -42715,11 +48369,6 @@ func (s *UpdateCustomFieldInput) GetType() OptCustomFieldType {
 	return s.Type
 }
 
-// SetRevision sets the value of Revision.
-func (s *UpdateCustomFieldInput) SetRevision(val Revision) {
-	s.Revision = val
-}
-
 // SetName sets the value of Name.
 func (s *UpdateCustomFieldInput) SetName(val OptName) {
 	s.Name = val
@@ -42730,27 +48379,27 @@ func (s *UpdateCustomFieldInput) SetType(val OptCustomFieldType) {
 	s.Type = val
 }
 
-// Request body for updating a draft email broadcast: an omitted field keeps its value, null clears it.
+// Request body for updating a draft email broadcast.
 // Ref: #/components/schemas/UpdateEmailBroadcastInput
 type UpdateEmailBroadcastInput struct {
-	// The broadcast's `revision` the edit was made on (ADR 0119): the one it was read with.
-	Revision Revision `json:"revision"`
+	// The broadcast's Channel, which an update cannot change: another is refused with 400.
+	Channel UpdateEmailBroadcastInputChannel `json:"channel"`
 	// Internal broadcast name.
 	Name OptName `json:"name"`
-	// The segment the broadcast goes to. A change to an archived segment is refused with 422; the stored
+	// The segment the broadcast goes to. A change to an archived segment is refused with 400; the stored
 	// one written again is kept, archived or not.
 	SegmentId OptEntityId `json:"segmentId"`
 	// Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an
-	// archived integration, or to one of another Channel, is refused with 422; the stored one written
+	// archived integration, or to one of another Channel, is refused with 400; the stored one written
 	// again is kept.
 	IntegrationId OptNilEntityId `json:"integrationId"`
 	// What the broadcast says; an omitted field of it keeps its value. Omitted keeps the content.
 	Content OptEmailBroadcastContentInput `json:"content"`
 }
 
-// GetRevision returns the value of Revision.
-func (s *UpdateEmailBroadcastInput) GetRevision() Revision {
-	return s.Revision
+// GetChannel returns the value of Channel.
+func (s *UpdateEmailBroadcastInput) GetChannel() UpdateEmailBroadcastInputChannel {
+	return s.Channel
 }
 
 // GetName returns the value of Name.
@@ -42773,9 +48422,9 @@ func (s *UpdateEmailBroadcastInput) GetContent() OptEmailBroadcastContentInput {
 	return s.Content
 }
 
-// SetRevision sets the value of Revision.
-func (s *UpdateEmailBroadcastInput) SetRevision(val Revision) {
-	s.Revision = val
+// SetChannel sets the value of Channel.
+func (s *UpdateEmailBroadcastInput) SetChannel(val UpdateEmailBroadcastInputChannel) {
+	s.Channel = val
 }
 
 // SetName sets the value of Name.
@@ -42798,15 +48447,48 @@ func (s *UpdateEmailBroadcastInput) SetContent(val OptEmailBroadcastContentInput
 	s.Content = val
 }
 
+// The broadcast's Channel, which an update cannot change: another is refused with 400.
+type UpdateEmailBroadcastInputChannel string
+
+const (
+	UpdateEmailBroadcastInputChannelEmail UpdateEmailBroadcastInputChannel = "email"
+)
+
+// AllValues returns all UpdateEmailBroadcastInputChannel values.
+func (UpdateEmailBroadcastInputChannel) AllValues() []UpdateEmailBroadcastInputChannel {
+	return []UpdateEmailBroadcastInputChannel{
+		UpdateEmailBroadcastInputChannelEmail,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s UpdateEmailBroadcastInputChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case UpdateEmailBroadcastInputChannelEmail:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *UpdateEmailBroadcastInputChannel) UnmarshalText(data []byte) error {
+	switch UpdateEmailBroadcastInputChannel(data) {
+	case UpdateEmailBroadcastInputChannelEmail:
+		*s = UpdateEmailBroadcastInputChannelEmail
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Update an Integration. Omit `config` to keep stored credentials; blank secret fields inside it keep
 // the stored secret.
 // Ref: #/components/schemas/UpdateIntegrationInput
 type UpdateIntegrationInput struct {
-	// The integration's `revision` the edit was made on (ADR 0119): the one it was read with.
-	Revision  Revision `json:"revision"`
-	Name      OptName  `json:"name"`
-	Enabled   OptBool  `json:"enabled"`
-	IsDefault OptBool  `json:"isDefault"`
+	Name      OptName `json:"name"`
+	Enabled   OptBool `json:"enabled"`
+	IsDefault OptBool `json:"isDefault"`
 	// Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An SES
 	// Integration with an `endpoint` cannot be left without it.
 	MaxPerSecond OptNilMaxPerSecond `json:"maxPerSecond"`
@@ -42824,11 +48506,6 @@ type UpdateIntegrationInput struct {
 	Params OptJsonObject `json:"params"`
 	// Stop accepting the retiring value of every rotating secret.
 	RetireSecrets OptBool `json:"retireSecrets"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *UpdateIntegrationInput) GetRevision() Revision {
-	return s.Revision
 }
 
 // GetName returns the value of Name.
@@ -42874,11 +48551,6 @@ func (s *UpdateIntegrationInput) GetParams() OptJsonObject {
 // GetRetireSecrets returns the value of RetireSecrets.
 func (s *UpdateIntegrationInput) GetRetireSecrets() OptBool {
 	return s.RetireSecrets
-}
-
-// SetRevision sets the value of Revision.
-func (s *UpdateIntegrationInput) SetRevision(val Revision) {
-	s.Revision = val
 }
 
 // SetName sets the value of Name.
@@ -42930,19 +48602,12 @@ func (s *UpdateIntegrationInput) SetRetireSecrets(val OptBool) {
 // Actions write the draft, and the ones left out keep the draft's, else the live version's.
 // Ref: #/components/schemas/UpdateRuleInput
 type UpdateRuleInput struct {
-	// The rule's `revision` the edit was made on (ADR 0119): the one it was read with.
-	Revision Revision `json:"revision"`
-	Name     OptName  `json:"name"`
+	Name OptName `json:"name"`
 	// The Event actions that make the Rule fire; at least one.
 	TriggerEvents []string              `json:"triggerEvents"`
 	Condition     OptRuleConditionInput `json:"condition"`
 	// The Actions to run, in order.
 	Actions []RuleActionInput `json:"actions"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *UpdateRuleInput) GetRevision() Revision {
-	return s.Revision
 }
 
 // GetName returns the value of Name.
@@ -42963,11 +48628,6 @@ func (s *UpdateRuleInput) GetCondition() OptRuleConditionInput {
 // GetActions returns the value of Actions.
 func (s *UpdateRuleInput) GetActions() []RuleActionInput {
 	return s.Actions
-}
-
-// SetRevision sets the value of Revision.
-func (s *UpdateRuleInput) SetRevision(val Revision) {
-	s.Revision = val
 }
 
 // SetName sets the value of Name.
@@ -42993,17 +48653,10 @@ func (s *UpdateRuleInput) SetActions(val []RuleActionInput) {
 // Request body for updating a segment.
 // Ref: #/components/schemas/UpdateSegmentInput
 type UpdateSegmentInput struct {
-	// The segment's `revision` the edit was made on (ADR 0119): the one it was read with.
-	Revision Revision `json:"revision"`
 	// Segment name.
 	Name OptName `json:"name"`
 	// Segment condition: the tree of tests; an empty group matches all contacts.
 	Condition OptSegmentConditionInput `json:"condition"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *UpdateSegmentInput) GetRevision() Revision {
-	return s.Revision
 }
 
 // GetName returns the value of Name.
@@ -43014,11 +48667,6 @@ func (s *UpdateSegmentInput) GetName() OptName {
 // GetCondition returns the value of Condition.
 func (s *UpdateSegmentInput) GetCondition() OptSegmentConditionInput {
 	return s.Condition
-}
-
-// SetRevision sets the value of Revision.
-func (s *UpdateSegmentInput) SetRevision(val Revision) {
-	s.Revision = val
 }
 
 // SetName sets the value of Name.
@@ -43050,27 +48698,27 @@ func (s *UpdateSendingDomainInput) SetDkimSelector(val OptString) {
 	s.DkimSelector = val
 }
 
-// Request body for updating a draft SMS broadcast: an omitted field keeps its value, null clears it.
+// Request body for updating a draft SMS broadcast.
 // Ref: #/components/schemas/UpdateSmsBroadcastInput
 type UpdateSmsBroadcastInput struct {
-	// The broadcast's `revision` the edit was made on (ADR 0119): the one it was read with.
-	Revision Revision `json:"revision"`
+	// The broadcast's Channel, which an update cannot change: another is refused with 400.
+	Channel UpdateSmsBroadcastInputChannel `json:"channel"`
 	// Internal broadcast name.
 	Name OptName `json:"name"`
-	// The segment the broadcast goes to. A change to an archived segment is refused with 422; the stored
+	// The segment the broadcast goes to. A change to an archived segment is refused with 400; the stored
 	// one written again is kept, archived or not.
 	SegmentId OptEntityId `json:"segmentId"`
 	// Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an
-	// archived integration, or to one of another Channel, is refused with 422; the stored one written
+	// archived integration, or to one of another Channel, is refused with 400; the stored one written
 	// again is kept.
 	IntegrationId OptNilEntityId `json:"integrationId"`
 	// What the broadcast says; an omitted field of it keeps its value. Omitted keeps the content.
 	Content OptSmsBroadcastContentInput `json:"content"`
 }
 
-// GetRevision returns the value of Revision.
-func (s *UpdateSmsBroadcastInput) GetRevision() Revision {
-	return s.Revision
+// GetChannel returns the value of Channel.
+func (s *UpdateSmsBroadcastInput) GetChannel() UpdateSmsBroadcastInputChannel {
+	return s.Channel
 }
 
 // GetName returns the value of Name.
@@ -43093,9 +48741,9 @@ func (s *UpdateSmsBroadcastInput) GetContent() OptSmsBroadcastContentInput {
 	return s.Content
 }
 
-// SetRevision sets the value of Revision.
-func (s *UpdateSmsBroadcastInput) SetRevision(val Revision) {
-	s.Revision = val
+// SetChannel sets the value of Channel.
+func (s *UpdateSmsBroadcastInput) SetChannel(val UpdateSmsBroadcastInputChannel) {
+	s.Channel = val
 }
 
 // SetName sets the value of Name.
@@ -43118,28 +48766,62 @@ func (s *UpdateSmsBroadcastInput) SetContent(val OptSmsBroadcastContentInput) {
 	s.Content = val
 }
 
-// Request body for updating a draft Telegram broadcast: an omitted field keeps its value, null clears
-// it.
+// The broadcast's Channel, which an update cannot change: another is refused with 400.
+type UpdateSmsBroadcastInputChannel string
+
+const (
+	UpdateSmsBroadcastInputChannelSMS UpdateSmsBroadcastInputChannel = "sms"
+)
+
+// AllValues returns all UpdateSmsBroadcastInputChannel values.
+func (UpdateSmsBroadcastInputChannel) AllValues() []UpdateSmsBroadcastInputChannel {
+	return []UpdateSmsBroadcastInputChannel{
+		UpdateSmsBroadcastInputChannelSMS,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s UpdateSmsBroadcastInputChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case UpdateSmsBroadcastInputChannelSMS:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *UpdateSmsBroadcastInputChannel) UnmarshalText(data []byte) error {
+	switch UpdateSmsBroadcastInputChannel(data) {
+	case UpdateSmsBroadcastInputChannelSMS:
+		*s = UpdateSmsBroadcastInputChannelSMS
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Request body for updating a draft Telegram broadcast.
 // Ref: #/components/schemas/UpdateTelegramBroadcastInput
 type UpdateTelegramBroadcastInput struct {
-	// The broadcast's `revision` the edit was made on (ADR 0119): the one it was read with.
-	Revision Revision `json:"revision"`
+	// The broadcast's Channel, which an update cannot change: another is refused with 400.
+	Channel UpdateTelegramBroadcastInputChannel `json:"channel"`
 	// Internal broadcast name.
 	Name OptName `json:"name"`
-	// The segment the broadcast goes to. A change to an archived segment is refused with 422; the stored
+	// The segment the broadcast goes to. A change to an archived segment is refused with 400; the stored
 	// one written again is kept, archived or not.
 	SegmentId OptEntityId `json:"segmentId"`
 	// Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an
-	// archived integration, or to one of another Channel, is refused with 422; the stored one written
+	// archived integration, or to one of another Channel, is refused with 400; the stored one written
 	// again is kept.
 	IntegrationId OptNilEntityId `json:"integrationId"`
 	// What the broadcast says; an omitted field of it keeps its value. Omitted keeps the content.
 	Content OptTelegramBroadcastContentInput `json:"content"`
 }
 
-// GetRevision returns the value of Revision.
-func (s *UpdateTelegramBroadcastInput) GetRevision() Revision {
-	return s.Revision
+// GetChannel returns the value of Channel.
+func (s *UpdateTelegramBroadcastInput) GetChannel() UpdateTelegramBroadcastInputChannel {
+	return s.Channel
 }
 
 // GetName returns the value of Name.
@@ -43162,9 +48844,9 @@ func (s *UpdateTelegramBroadcastInput) GetContent() OptTelegramBroadcastContentI
 	return s.Content
 }
 
-// SetRevision sets the value of Revision.
-func (s *UpdateTelegramBroadcastInput) SetRevision(val Revision) {
-	s.Revision = val
+// SetChannel sets the value of Channel.
+func (s *UpdateTelegramBroadcastInput) SetChannel(val UpdateTelegramBroadcastInputChannel) {
+	s.Channel = val
 }
 
 // SetName sets the value of Name.
@@ -43187,11 +48869,44 @@ func (s *UpdateTelegramBroadcastInput) SetContent(val OptTelegramBroadcastConten
 	s.Content = val
 }
 
+// The broadcast's Channel, which an update cannot change: another is refused with 400.
+type UpdateTelegramBroadcastInputChannel string
+
+const (
+	UpdateTelegramBroadcastInputChannelTelegram UpdateTelegramBroadcastInputChannel = "telegram"
+)
+
+// AllValues returns all UpdateTelegramBroadcastInputChannel values.
+func (UpdateTelegramBroadcastInputChannel) AllValues() []UpdateTelegramBroadcastInputChannel {
+	return []UpdateTelegramBroadcastInputChannel{
+		UpdateTelegramBroadcastInputChannelTelegram,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s UpdateTelegramBroadcastInputChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case UpdateTelegramBroadcastInputChannelTelegram:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *UpdateTelegramBroadcastInputChannel) UnmarshalText(data []byte) error {
+	switch UpdateTelegramBroadcastInputChannel(data) {
+	case UpdateTelegramBroadcastInputChannelTelegram:
+		*s = UpdateTelegramBroadcastInputChannelTelegram
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Request body for updating a template.
 // Ref: #/components/schemas/UpdateTemplateInput
 type UpdateTemplateInput struct {
-	// The template's `revision` the edit was made on (ADR 0119): the one it was read with.
-	Revision Revision `json:"revision"`
 	// Template name.
 	Name OptName `json:"name"`
 	// Default subject line.
@@ -43202,13 +48917,8 @@ type UpdateTemplateInput struct {
 	Style OptMessageStyleInput `json:"style"`
 	// The message's document of Email blocks (ADR 0218). The server checks it and the style and renders
 	// the body from them, the subject and the preview text in the same save; an invalid document or style
-	// is a 422 with every reason and nothing is stored.
+	// is a 400 with every reason and nothing is stored.
 	Doc []EmailBlock `json:"doc"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *UpdateTemplateInput) GetRevision() Revision {
-	return s.Revision
 }
 
 // GetName returns the value of Name.
@@ -43234,11 +48944,6 @@ func (s *UpdateTemplateInput) GetStyle() OptMessageStyleInput {
 // GetDoc returns the value of Doc.
 func (s *UpdateTemplateInput) GetDoc() []EmailBlock {
 	return s.Doc
-}
-
-// SetRevision sets the value of Revision.
-func (s *UpdateTemplateInput) SetRevision(val Revision) {
-	s.Revision = val
 }
 
 // SetName sets the value of Name.
@@ -43269,8 +48974,6 @@ func (s *UpdateTemplateInput) SetDoc(val []EmailBlock) {
 // Request body for updating a webhook endpoint.
 // Ref: #/components/schemas/UpdateWebhookInput
 type UpdateWebhookInput struct {
-	// The webhook's `revision` the edit was made on (ADR 0119): the one it was read with.
-	Revision Revision `json:"revision"`
 	// Destination URL (absolute http or https).
 	URL OptString `json:"url"`
 	// Event names to receive. An empty filter receives all Workspace Events. `audit.entry`,
@@ -43278,11 +48981,6 @@ type UpdateWebhookInput struct {
 	EventTypes []string `json:"eventTypes"`
 	// Whether the endpoint receives deliveries.
 	Enabled OptBool `json:"enabled"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *UpdateWebhookInput) GetRevision() Revision {
-	return s.Revision
 }
 
 // GetURL returns the value of URL.
@@ -43298,11 +48996,6 @@ func (s *UpdateWebhookInput) GetEventTypes() []string {
 // GetEnabled returns the value of Enabled.
 func (s *UpdateWebhookInput) GetEnabled() OptBool {
 	return s.Enabled
-}
-
-// SetRevision sets the value of Revision.
-func (s *UpdateWebhookInput) SetRevision(val Revision) {
-	s.Revision = val
 }
 
 // SetURL sets the value of URL.
@@ -43344,7 +49037,7 @@ type UpsertContactInput struct {
 	// Date of birth.
 	Birthday OptNilDate `json:"birthday"`
 	// City.
-	City OptNilString `json:"city"`
+	City OptNilContactCity `json:"city"`
 	// Https URL of the contact's photo.
 	Avatar OptNilImageUrl `json:"avatar"`
 	// Typed custom field values keyed by the field's machine key, merged into the contact's. A new key's
@@ -43419,7 +49112,7 @@ func (s *UpsertContactInput) GetBirthday() OptNilDate {
 }
 
 // GetCity returns the value of City.
-func (s *UpsertContactInput) GetCity() OptNilString {
+func (s *UpsertContactInput) GetCity() OptNilContactCity {
 	return s.City
 }
 
@@ -43499,7 +49192,7 @@ func (s *UpsertContactInput) SetBirthday(val OptNilDate) {
 }
 
 // SetCity sets the value of City.
-func (s *UpsertContactInput) SetCity(val OptNilString) {
+func (s *UpsertContactInput) SetCity(val OptNilContactCity) {
 	s.City = val
 }
 
@@ -43565,6 +49258,54 @@ func (s *UpsertContactsResult) GetResults() []ContactBatchItemResult {
 // SetResults sets the value of Results.
 func (s *UpsertContactsResult) SetResults(val []ContactBatchItemResult) {
 	s.Results = val
+}
+
+// UpsertContactsResultHeaders wraps UpsertContactsResult with response headers.
+type UpsertContactsResultHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           UpsertContactsResult
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *UpsertContactsResultHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *UpsertContactsResultHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *UpsertContactsResultHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *UpsertContactsResultHeaders) GetResponse() UpsertContactsResult {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *UpsertContactsResultHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *UpsertContactsResultHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *UpsertContactsResultHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *UpsertContactsResultHeaders) SetResponse(val UpsertContactsResult) {
+	s.Response = val
 }
 
 // A row that uses the one a removal was refused for: what a client shows to say what to change first.
@@ -46223,6 +51964,83 @@ func (s *WebhookFailure) SetStatus(val OptInt32) {
 	s.Status = val
 }
 
+// A page of the Workspace's Webhook endpoints. Newest first with the id as the tiebreaker (ADR 0222);
+// it counts no total: follow `nextCursor` until it is null.
+// Ref: #/components/schemas/WebhookList
+type WebhookList struct {
+	Items []WebhookResource `json:"items"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
+}
+
+// GetItems returns the value of Items.
+func (s *WebhookList) GetItems() []WebhookResource {
+	return s.Items
+}
+
+// GetNextCursor returns the value of NextCursor.
+func (s *WebhookList) GetNextCursor() NilString {
+	return s.NextCursor
+}
+
+// SetItems sets the value of Items.
+func (s *WebhookList) SetItems(val []WebhookResource) {
+	s.Items = val
+}
+
+// SetNextCursor sets the value of NextCursor.
+func (s *WebhookList) SetNextCursor(val NilString) {
+	s.NextCursor = val
+}
+
+// WebhookListHeaders wraps WebhookList with response headers.
+type WebhookListHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           WebhookList
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *WebhookListHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *WebhookListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *WebhookListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *WebhookListHeaders) GetResponse() WebhookList {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *WebhookListHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *WebhookListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *WebhookListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *WebhookListHeaders) SetResponse(val WebhookList) {
+	s.Response = val
+}
+
 // Outbound webhook endpoint. The HMAC signing secret is deliberately absent: it is never returned
 // through the external API (view it in the app).
 // Ref: #/components/schemas/WebhookResource
@@ -46242,7 +52060,8 @@ type WebhookResource struct {
 	DisabledReason OptWebhookDisabledReason `json:"disabledReason"`
 	// Present while deliveries are failing; cleared by the next 2xx.
 	Failure OptWebhookFailure `json:"failure"`
-	// The revision of the state this answer shows (ADR 0119): an update names it.
+	// The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an
+	// update names it in `If-Match`.
 	Revision Revision `json:"revision"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
@@ -46350,6 +52169,76 @@ func (s *WebhookResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
 }
 
+// WebhookResourceHeaders wraps WebhookResource with response headers.
+type WebhookResourceHeaders struct {
+	ETag               string
+	IdempotentReplayed OptBool
+	Location           string
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           WebhookResource
+}
+
+// GetETag returns the value of ETag.
+func (s *WebhookResourceHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *WebhookResourceHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetLocation returns the value of Location.
+func (s *WebhookResourceHeaders) GetLocation() string {
+	return s.Location
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *WebhookResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *WebhookResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *WebhookResourceHeaders) GetResponse() WebhookResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *WebhookResourceHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *WebhookResourceHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetLocation sets the value of Location.
+func (s *WebhookResourceHeaders) SetLocation(val string) {
+	s.Location = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *WebhookResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *WebhookResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *WebhookResourceHeaders) SetResponse(val WebhookResource) {
+	s.Response = val
+}
+
 // What the receiver answered to a test delivery. The endpoint's failure state is not touched.
 // Ref: #/components/schemas/WebhookTestResult
 type WebhookTestResult struct {
@@ -46391,71 +52280,148 @@ func (s *WebhookTestResult) SetKind(val OptWebhookErrorKind) {
 	s.Kind = val
 }
 
+// WebhookTestResultHeaders wraps WebhookTestResult with response headers.
+type WebhookTestResultHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           WebhookTestResult
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *WebhookTestResultHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *WebhookTestResultHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *WebhookTestResultHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *WebhookTestResultHeaders) GetResponse() WebhookTestResult {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *WebhookTestResultHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *WebhookTestResultHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *WebhookTestResultHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *WebhookTestResultHeaders) SetResponse(val WebhookTestResult) {
+	s.Response = val
+}
+
 // WebhooksDeleteNoContent is response for WebhooksDelete operation.
-type WebhooksDeleteNoContent struct{}
-
-// Paginated response.
-type WebhooksListOK struct {
-	// List of items.
-	Items []WebhookResource `json:"items"`
-	// Page number (1-based).
-	Page int32 `json:"page"`
-	// Page size.
-	PageSize int32 `json:"pageSize"`
-	// Total number of elements.
-	TotalItems int32 `json:"totalItems"`
-	// Total number of pages.
-	TotalPages int32 `json:"totalPages"`
+type WebhooksDeleteNoContent struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
 }
 
-// GetItems returns the value of Items.
-func (s *WebhooksListOK) GetItems() []WebhookResource {
-	return s.Items
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *WebhooksDeleteNoContent) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
 }
 
-// GetPage returns the value of Page.
-func (s *WebhooksListOK) GetPage() int32 {
-	return s.Page
+// GetRateLimit returns the value of RateLimit.
+func (s *WebhooksDeleteNoContent) GetRateLimit() OptString {
+	return s.RateLimit
 }
 
-// GetPageSize returns the value of PageSize.
-func (s *WebhooksListOK) GetPageSize() int32 {
-	return s.PageSize
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *WebhooksDeleteNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
-// GetTotalItems returns the value of TotalItems.
-func (s *WebhooksListOK) GetTotalItems() int32 {
-	return s.TotalItems
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *WebhooksDeleteNoContent) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
 }
 
-// GetTotalPages returns the value of TotalPages.
-func (s *WebhooksListOK) GetTotalPages() int32 {
-	return s.TotalPages
+// SetRateLimit sets the value of RateLimit.
+func (s *WebhooksDeleteNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
 }
 
-// SetItems sets the value of Items.
-func (s *WebhooksListOK) SetItems(val []WebhookResource) {
-	s.Items = val
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *WebhooksDeleteNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
 }
 
-// SetPage sets the value of Page.
-func (s *WebhooksListOK) SetPage(val int32) {
-	s.Page = val
+// WebhooksGetOKHeaders wraps WebhookResource with response headers.
+type WebhooksGetOKHeaders struct {
+	ETag               string
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           WebhookResource
 }
 
-// SetPageSize sets the value of PageSize.
-func (s *WebhooksListOK) SetPageSize(val int32) {
-	s.PageSize = val
+// GetETag returns the value of ETag.
+func (s *WebhooksGetOKHeaders) GetETag() string {
+	return s.ETag
 }
 
-// SetTotalItems sets the value of TotalItems.
-func (s *WebhooksListOK) SetTotalItems(val int32) {
-	s.TotalItems = val
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *WebhooksGetOKHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
 }
 
-// SetTotalPages sets the value of TotalPages.
-func (s *WebhooksListOK) SetTotalPages(val int32) {
-	s.TotalPages = val
+// GetRateLimit returns the value of RateLimit.
+func (s *WebhooksGetOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *WebhooksGetOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *WebhooksGetOKHeaders) GetResponse() WebhookResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *WebhooksGetOKHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *WebhooksGetOKHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *WebhooksGetOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *WebhooksGetOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *WebhooksGetOKHeaders) SetResponse(val WebhookResource) {
+	s.Response = val
 }
 
 // A day of the week, by its ISO name in lower case.
@@ -46808,6 +52774,65 @@ func (s *WorkspaceResource) SetSendingRules(val SendingRules) {
 // SetRevision sets the value of Revision.
 func (s *WorkspaceResource) SetRevision(val Revision) {
 	s.Revision = val
+}
+
+// WorkspaceResourceHeaders wraps WorkspaceResource with response headers.
+type WorkspaceResourceHeaders struct {
+	ETag               string
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	Response           WorkspaceResource
+}
+
+// GetETag returns the value of ETag.
+func (s *WorkspaceResourceHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *WorkspaceResourceHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *WorkspaceResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *WorkspaceResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *WorkspaceResourceHeaders) GetResponse() WorkspaceResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *WorkspaceResourceHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *WorkspaceResourceHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *WorkspaceResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *WorkspaceResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *WorkspaceResourceHeaders) SetResponse(val WorkspaceResource) {
+	s.Response = val
 }
 
 // The occurrence of a yearly date Trigger an Enrollment was made for: its anniversary year.

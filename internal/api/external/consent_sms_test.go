@@ -47,9 +47,10 @@ func TestAnAPIAssertedSMSConfirmationRecordsItsEvidenceAndMakesTheNumberEligible
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
 	before := smsDecision(t, env, fixtures.ContactTexterPhone)
 
-	created, err := c.ConfirmationsCreate(t.Context(), smsConsent("+1 (415) 555-0810"))
+	createdAnswer, err := c.ConfirmationsCreate(t.Context(), smsConsent("+1 (415) 555-0810"), externalapi.ConfirmationsCreateParams{})
 
 	require.NoError(t, err)
+	created := createdAnswer.Response
 	assert.Equal(t, skipreason.Unconfirmed, before.Reason)
 	assert.Equal(t, fixtures.ContactTexterPhone, created.Destination)
 	assert.Equal(t, externalapi.ConfirmationProvenanceImported, created.Provenance)
@@ -70,9 +71,10 @@ func TestAnImportedSMSConfirmationLeavesAStrongerOneStanding(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
 
-	standing, err := c.ConfirmationsCreate(t.Context(), smsConsent(fixtures.ConfirmationSmsKeywordDestination))
+	standingAnswer, err := c.ConfirmationsCreate(t.Context(), smsConsent(fixtures.ConfirmationSmsKeywordDestination), externalapi.ConfirmationsCreateParams{})
 
 	require.NoError(t, err)
+	standing := standingAnswer.Response
 	assert.Equal(t, externalapi.ConfirmationProvenanceKeyword, standing.Provenance)
 	assert.True(t, standing.Wording.Null, "the START carries no wording")
 	smsConfirmed := env.QueuedMatching(t, systemevent.SmsConfirmed, nil)
@@ -84,9 +86,10 @@ func TestAnImportedSMSConfirmationReplacesAGrandfatheredOne(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
 
-	standing, err := c.ConfirmationsCreate(t.Context(), smsConsent(fixtures.ConfirmationSmsGrandfatheredDestination))
+	standingAnswer, err := c.ConfirmationsCreate(t.Context(), smsConsent(fixtures.ConfirmationSmsGrandfatheredDestination), externalapi.ConfirmationsCreateParams{})
 
 	require.NoError(t, err)
+	standing := standingAnswer.Response
 	assert.Equal(t, externalapi.ConfirmationProvenanceImported, standing.Provenance)
 	assert.Equal(t, "checkout form", standing.Source.Value)
 	smsConfirmed := env.QueuedOne(t, systemevent.SmsConfirmed, map[string]any{"phone": fixtures.ConfirmationSmsGrandfatheredDestination})
@@ -101,13 +104,13 @@ func TestAnSMSConfirmationIsRefusedOnTelegramWithoutACountryCodeOrWithoutEvidenc
 	blankBrand := smsConsent(fixtures.ContactTexterPhone)
 	blankBrand.Brand = "  "
 
-	_, telegram := c.ConfirmationsCreate(t.Context(), onTelegram)
-	_, local := c.ConfirmationsCreate(t.Context(), smsConsent("(415) 555-0810"))
-	_, brand := c.ConfirmationsCreate(t.Context(), blankBrand)
+	_, telegram := c.ConfirmationsCreate(t.Context(), onTelegram, externalapi.ConfirmationsCreateParams{})
+	_, local := c.ConfirmationsCreate(t.Context(), smsConsent("(415) 555-0810"), externalapi.ConfirmationsCreateParams{})
+	_, brand := c.ConfirmationsCreate(t.Context(), blankBrand, externalapi.ConfirmationsCreateParams{})
 
-	testhelper.ExternalRefusal(t, telegram, http.StatusUnprocessableEntity)
-	testhelper.ExternalRefusal(t, local, http.StatusUnprocessableEntity)
-	testhelper.ExternalRefusal(t, brand, http.StatusUnprocessableEntity)
+	testhelper.ExternalRefusal(t, telegram, http.StatusBadRequest)
+	testhelper.ExternalRefusal(t, local, http.StatusBadRequest)
+	testhelper.ExternalRefusal(t, brand, http.StatusBadRequest)
 	decision := smsDecision(t, env, fixtures.ContactTexterPhone)
 	assert.Equal(t, skipreason.Unconfirmed, decision.Reason)
 }
@@ -118,12 +121,13 @@ func TestAnOffChannelSMSOptOutBlocksTheNumber(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
 
-	res, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
+	resAnswer, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
 		Channel:     externalapi.NewOptConsentChannel(externalapi.ConsentChannelSMS),
 		Destination: "+1 415 555 0810",
-	})
+	}, externalapi.UnsubscribesCreateParams{})
 	require.NoError(t, err)
-	_, err = c.ConfirmationsCreate(t.Context(), smsConsent(fixtures.ContactTexterPhone))
+	res := resAnswer.Response
+	_, err = c.ConfirmationsCreate(t.Context(), smsConsent(fixtures.ContactTexterPhone), externalapi.ConfirmationsCreateParams{})
 	require.NoError(t, err)
 
 	created := res
@@ -147,10 +151,11 @@ func TestAnSMSOptOutDropsTheNumbersConfirmation(t *testing.T) {
 	_, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
 		Channel:     externalapi.NewOptConsentChannel(externalapi.ConsentChannelSMS),
 		Destination: fixtures.ConfirmationSmsKeywordDestination,
-	})
+	}, externalapi.UnsubscribesCreateParams{})
 	require.NoError(t, err)
-	res, err := c.ConfirmationsCreate(t.Context(), smsConsent(fixtures.ConfirmationSmsKeywordDestination))
+	resAnswer, err := c.ConfirmationsCreate(t.Context(), smsConsent(fixtures.ConfirmationSmsKeywordDestination), externalapi.ConfirmationsCreateParams{})
 	require.NoError(t, err)
+	res := resAnswer.Response
 
 	standing := res
 	assert.Equal(t, externalapi.ConfirmationProvenanceImported, standing.Provenance)
@@ -164,9 +169,9 @@ func TestAnSMSOptOutIsForEverything(t *testing.T) {
 		Channel:       externalapi.NewOptConsentChannel(externalapi.ConsentChannelSMS),
 		Destination:   fixtures.ContactTexterPhone,
 		SendingSource: testhelper.SendingSourceIn(sendingsource.Broadcasts()),
-	})
+	}, externalapi.UnsubscribesCreateParams{})
 
-	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }
 
 // The import (the batch upsert) records an imported Confirmation from an item's consent columns;
@@ -183,10 +188,10 @@ func TestABatchUpsertRecordsSMSConsentFromItsItems(t *testing.T) {
 		{Email: externalapi.NewOptNilEmailAddress("sms-yes@example.com"), Phone: externalapi.NewOptNilString("+14155550830"), SmsConsent: evidence},
 		{Email: externalapi.NewOptNilEmailAddress("sms-none@example.com"), Phone: externalapi.NewOptNilString("+14155550831")},
 		{Email: externalapi.NewOptNilEmailAddress("sms-nophone@example.com"), SmsConsent: evidence},
-	}})
+	}}, externalapi.ContactsBatchUpsertParams{})
 
 	require.NoError(t, err)
-	statuses := []externalapi.ContactBatchStatus{out.Results[0].Status, out.Results[1].Status, out.Results[2].Status}
+	statuses := []externalapi.ContactBatchStatus{out.Response.Results[0].Status, out.Response.Results[1].Status, out.Response.Results[2].Status}
 	assert.Equal(t, []externalapi.ContactBatchStatus{
 		externalapi.ContactBatchStatusCreated, externalapi.ContactBatchStatusCreated, externalapi.ContactBatchStatusFailed,
 	}, statuses)

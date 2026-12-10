@@ -378,7 +378,7 @@ func (UnimplementedHandler) StaffSignupItemsCreate(ctx context.Context, req *Sta
 //
 // Delete the Sign-up item: it leaves the sign-up form, its public page and this list at once, and is
 // never restored; its published versions and Users' answers stay. Deleting a deleted item changes
-// nothing. The item that stands for consent to the operator's mailings is refused (422) until it is
+// nothing. The item that stands for consent to the operator's mailings is refused (400) until it is
 // unmarked.
 //
 // DELETE /signup-items/{id}
@@ -418,7 +418,7 @@ func (UnimplementedHandler) StaffSignupItemsListVersions(ctx context.Context, pa
 //
 // Publish the draft as a new version under a label: sign-up asks for it at once, Users who signed up
 // before are asked nothing, and it is never changed or removed afterwards. An item whose draft is
-// blank is refused (422), a label the item already has (409); a deleted item is not found.
+// blank is refused (400), a label the item already has (409); a deleted item is not found.
 //
 // POST /signup-items/{id}/versions
 func (UnimplementedHandler) StaffSignupItemsPublish(ctx context.Context, req *StaffLegalDocumentPublishInput, params StaffSignupItemsPublishParams) (r *StaffSignupItemResource, _ error) {
@@ -428,7 +428,7 @@ func (UnimplementedHandler) StaffSignupItemsPublish(ctx context.Context, req *St
 // StaffSignupItemsReorder implements StaffSignupItems_reorder operation.
 //
 // Put the Sign-up items in a new order, the order the sign-up form asks them in. A list that is not
-// the id of every item that is not deleted, exactly once, is refused (422).
+// the id of every item that is not deleted, exactly once, is refused (400).
 //
 // PUT /signup-items/order
 func (UnimplementedHandler) StaffSignupItemsReorder(ctx context.Context, req *StaffSignupItemOrder) (r *StaffSignupItemList, _ error) {
@@ -448,17 +448,17 @@ func (UnimplementedHandler) StaffSignupItemsSaveDraft(ctx context.Context, req *
 // StaffSignupItemsUpdate implements StaffSignupItems_update operation.
 //
 // Change a Sign-up item. A blank title and a mailings consent on an item that is not an optional
-// consent are refused (422), a second mailings consent (409); a deleted item is not found.
+// consent are refused (400), a second mailings consent (409); a deleted item is not found.
 //
 // PATCH /signup-items/{id}
 func (UnimplementedHandler) StaffSignupItemsUpdate(ctx context.Context, req *StaffSignupItemUpdate, params StaffSignupItemsUpdateParams) (r *StaffSignupItemResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
-// NewError creates *ProblemDetailsStatusCode from error returned by handler.
+// NewError creates *ProblemDetailsStatusCodeWithHeaders from error returned by handler.
 //
 // Used for common default response.
-func (UnimplementedHandler) NewError(ctx context.Context, err error) (r *ProblemDetailsStatusCode) {
-	r = new(ProblemDetailsStatusCode)
+func (UnimplementedHandler) NewError(ctx context.Context, err error) (r *ProblemDetailsStatusCodeWithHeaders) {
+	r = new(ProblemDetailsStatusCodeWithHeaders)
 	return r
 }

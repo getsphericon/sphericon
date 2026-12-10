@@ -17,8 +17,8 @@ func TestMCPAttentionGetReturnsTheAPIReport(t *testing.T) {
 	bearer := env.ScopedBearer(t, apitokens.ScopeAttentionRead)
 	report, err := env.ExternalWithToken(t, bearer).AttentionGet(t.Context())
 	require.NoError(t, err)
-	require.NotEmpty(t, report.Items)
-	want, err := json.Marshal(report)
+	require.NotEmpty(t, report.Response.Items)
+	want, err := json.Marshal(&report.Response)
 	require.NoError(t, err)
 
 	res := call(t, env.MCPClient(t, bearer), "attention_get", nil)

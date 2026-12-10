@@ -7,6 +7,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 from uuid import UUID
 
 if TYPE_CHECKING:
+    from .entity_id import EntityId
     from .telegram_button import TelegramButton
     from .telegram_step_type import TelegramStep_type
 
@@ -27,7 +28,7 @@ class TelegramStep(AdditionalDataHolder, BackedModel, Parsable):
     # The https image sent with the message; empty for a text message
     image_url: Optional[str] = None
     # The Integration the Step sends through, of the Telegram Channel; null is the Channel's default
-    integration_id: Optional[str] = None
+    integration_id: Optional[EntityId] = None
     # Whether a link in the text unfolds a preview; no effect with an image
     link_preview: Optional[bool] = None
     # The message: Telegram's HTML subset (b, strong, i, em, u, ins, s, strike, del, a with an http(s) href, code, pre, tg-spoiler, blockquote) with Liquid merge tags, whose values are escaped. With an image, its caption.
@@ -53,9 +54,11 @@ class TelegramStep(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .entity_id import EntityId
         from .telegram_button import TelegramButton
         from .telegram_step_type import TelegramStep_type
 
+        from .entity_id import EntityId
         from .telegram_button import TelegramButton
         from .telegram_step_type import TelegramStep_type
 
@@ -63,7 +66,7 @@ class TelegramStep(AdditionalDataHolder, BackedModel, Parsable):
             "buttons": lambda n : setattr(self, 'buttons', n.get_collection_of_object_values(TelegramButton)),
             "id": lambda n : setattr(self, 'id', n.get_uuid_value()),
             "imageUrl": lambda n : setattr(self, 'image_url', n.get_str_value()),
-            "integrationId": lambda n : setattr(self, 'integration_id', n.get_str_value()),
+            "integrationId": lambda n : setattr(self, 'integration_id', n.get_object_value(EntityId)),
             "linkPreview": lambda n : setattr(self, 'link_preview', n.get_bool_value()),
             "text": lambda n : setattr(self, 'text', n.get_str_value()),
             "type": lambda n : setattr(self, 'type', n.get_enum_value(TelegramStep_type)),
@@ -82,7 +85,7 @@ class TelegramStep(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_collection_of_object_values("buttons", self.buttons)
         writer.write_uuid_value("id", self.id)
         writer.write_str_value("imageUrl", self.image_url)
-        writer.write_str_value("integrationId", self.integration_id)
+        writer.write_object_value("integrationId", self.integration_id)
         writer.write_bool_value("linkPreview", self.link_preview)
         writer.write_str_value("text", self.text)
         writer.write_enum_value("type", self.type)

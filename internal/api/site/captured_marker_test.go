@@ -26,7 +26,7 @@ func TestATransactionalSendThroughTheTestInboxIsMarkedCapturedAndAnotherIsNot(t 
 	require.NoError(t, err)
 	makeDefault(t, jane, fixtures.GlobexID, fixtures.IntegrationGlobexID)
 	_, err = sendGlobexTransactional(t, env, "held@example.com")
-	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
 	page, err := jane.SiteTransactionalEmailsList(t.Context(), siteapi.SiteTransactionalEmailsListParams{WorkspaceId: fixtures.GlobexID})
 	require.NoError(t, err)

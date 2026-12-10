@@ -25,16 +25,16 @@ namespace Sphericon.Generated.Models
         /// <summary>The message whose link or button the person used; null for an opt-out recorded by hand or imported, made another way, or whose message is no longer named</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.StandingOptOut_message? Message
+        public global::Sphericon.Generated.Models.OptOutMessage? Message
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.StandingOptOut_message?>("message"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.OptOutMessage?>("message"); }
             set { BackingStore?.Set("message", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.StandingOptOut_message Message
+        public global::Sphericon.Generated.Models.OptOutMessage Message
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.StandingOptOut_message>("message"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.OptOutMessage>("message"); }
             set { BackingStore?.Set("message", value); }
         }
 #endif
@@ -92,7 +92,7 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "message", n => { Message = n.GetObjectValue<global::Sphericon.Generated.Models.StandingOptOut_message>(global::Sphericon.Generated.Models.StandingOptOut_message.CreateFromDiscriminatorValue); } },
+                { "message", n => { Message = n.GetObjectValue<global::Sphericon.Generated.Models.OptOutMessage>(global::Sphericon.Generated.Models.OptOutMessage.CreateFromDiscriminatorValue); } },
                 { "optedOutAt", n => { OptedOutAt = n.GetDateTimeOffsetValue(); } },
                 { "sendingSource", n => { SendingSource = n.GetObjectValue<global::Sphericon.Generated.Models.SendingSource>(global::Sphericon.Generated.Models.SendingSource.CreateFromDiscriminatorValue); } },
                 { "via", n => { Via = n.GetEnumValue<global::Sphericon.Generated.Models.OptOutVia>(); } },
@@ -105,7 +105,7 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.StandingOptOut_message>("message", Message);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.OptOutMessage>("message", Message);
             writer.WriteDateTimeOffsetValue("optedOutAt", OptedOutAt);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.SendingSource>("sendingSource", SendingSource);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.OptOutVia>("via", Via);

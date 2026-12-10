@@ -9,9 +9,10 @@ use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Contacts\Batch\BatchRequestBuilder;
-use Sphericon\Generated\Contacts\Erase\EraseRequestBuilder;
-use Sphericon\Generated\Contacts\Export\ExportRequestBuilder;
+use Sphericon\Generated\Contacts\Erasures\ErasuresRequestBuilder;
+use Sphericon\Generated\Contacts\Exports\ExportsRequestBuilder;
 use Sphericon\Generated\Contacts\Item\ContactItemRequestBuilder;
+use Sphericon\Generated\Models\ContactList;
 use Sphericon\Generated\Models\ContactResource;
 use Sphericon\Generated\Models\CreateContactInput;
 use Sphericon\Generated\Models\ProblemDetails;
@@ -29,17 +30,17 @@ class ContactsRequestBuilder extends BaseRequestBuilder
     }
     
     /**
-     * The erase property
+     * The erasures property
     */
-    public function erase(): EraseRequestBuilder {
-        return new EraseRequestBuilder($this->pathParameters, $this->requestAdapter);
+    public function erasures(): ErasuresRequestBuilder {
+        return new ErasuresRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**
-     * The export property
+     * The exports property
     */
-    public function export(): ExportRequestBuilder {
-        return new ExportRequestBuilder($this->pathParameters, $this->requestAdapter);
+    public function exports(): ExportsRequestBuilder {
+        return new ExportsRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**
@@ -59,7 +60,7 @@ class ContactsRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/contacts{?page,pageSize}');
+        parent::__construct($requestAdapter, [], '{+baseurl}/contacts{?cursor,limit}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {
@@ -68,9 +69,9 @@ class ContactsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List resources with pagination
+     * List resources, newest first, a page at a time (ADR 0222)
      * @param ContactsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return Promise<ContactsGetResponse|null>
+     * @return Promise<ContactList|null>
      * @throws Exception
     */
     public function get(?ContactsRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
@@ -78,7 +79,7 @@ class ContactsRequestBuilder extends BaseRequestBuilder
         $errorMappings = [
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
-        return $this->requestAdapter->sendAsync($requestInfo, [ContactsGetResponse::class, 'createFromDiscriminatorValue'], $errorMappings);
+        return $this->requestAdapter->sendAsync($requestInfo, [ContactList::class, 'createFromDiscriminatorValue'], $errorMappings);
     }
 
     /**
@@ -97,7 +98,7 @@ class ContactsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List resources with pagination
+     * List resources, newest first, a page at a time (ADR 0222)
      * @param ContactsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */

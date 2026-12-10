@@ -159,7 +159,7 @@ module Sphericon
           @backing_store.set("providerLimit", value)
         end
 
-        # The revision of the state this answer shows (ADR 0119): an update names it. A provider's reading of the integration (its quota, standing and refusal) does not move it
+        # The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`. A provider's reading of the integration (its quota, standing and refusal) does not move it
         def revision
           @backing_store.get("revision")
         end
@@ -209,16 +209,16 @@ module Sphericon
             "channel" => ->(n) { @backing_store.set("channel", n.get_enum_value(Sphericon::Generated::Models::IntegrationChannel)) },
             "config" => ->(n) { @backing_store.set("config", n.get_object_value(->(pn) { Sphericon::Generated::Models::IntegrationConfig.create_from_discriminator_value(pn) })) },
             "createdAt" => ->(n) { @backing_store.set("createdAt", n.get_date_time_value) },
-            "discardedAt" => ->(n) { @backing_store.set("discardedAt", n.get_string_value) },
+            "discardedAt" => ->(n) { @backing_store.set("discardedAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "enabled" => ->(n) { @backing_store.set("enabled", n.get_boolean_value) },
             "hookUrl" => ->(n) { @backing_store.set("hookUrl", n.get_string_value) },
             "id" => ->(n) { @backing_store.set("id", n.get_string_value) },
             "isDefault" => ->(n) { @backing_store.set("isDefault", n.get_boolean_value) },
-            "maxPerDay" => ->(n) { @backing_store.set("maxPerDay", n.get_number_value) },
-            "maxPerSecond" => ->(n) { @backing_store.set("maxPerSecond", n.get_number_value) },
+            "maxPerDay" => ->(n) { @backing_store.set("maxPerDay", n.get_object_value(->(pn) { Sphericon::Generated::Models::IntegrationResourceMaxPerDay.create_from_discriminator_value(pn) })) },
+            "maxPerSecond" => ->(n) { @backing_store.set("maxPerSecond", n.get_object_value(->(pn) { Sphericon::Generated::Models::IntegrationResourceMaxPerSecond.create_from_discriminator_value(pn) })) },
             "name" => ->(n) { @backing_store.set("name", n.get_string_value) },
             "params" => ->(n) { @backing_store.set("params", n.get_object_value(->(pn) { Sphericon::Generated::Models::JsonObject.create_from_discriminator_value(pn) })) },
-            "preset" => ->(n) { @backing_store.set("preset", n.get_string_value) },
+            "preset" => ->(n) { @backing_store.set("preset", n.get_object_value(->(pn) { Sphericon::Generated::Models::IntegrationResourcePreset.create_from_discriminator_value(pn) })) },
             "provider" => ->(n) { @backing_store.set("provider", n.get_enum_value(Sphericon::Generated::Models::IntegrationProvider)) },
             "providerLimit" => ->(n) { @backing_store.set("providerLimit", n.get_object_value(->(pn) { Sphericon::Generated::Models::ProviderLimitStatus.create_from_discriminator_value(pn) })) },
             "revision" => ->(n) { @backing_store.set("revision", n.get_number_value) },
@@ -236,16 +236,16 @@ module Sphericon
           writer.write_enum_value("channel", @backing_store.get("channel"))
           writer.write_object_value("config", @backing_store.get("config"))
           writer.write_date_time_value("createdAt", @backing_store.get("createdAt"))
-          writer.write_string_value("discardedAt", @backing_store.get("discardedAt"))
+          writer.write_object_value("discardedAt", @backing_store.get("discardedAt"))
           writer.write_boolean_value("enabled", @backing_store.get("enabled"))
           writer.write_string_value("hookUrl", @backing_store.get("hookUrl"))
           writer.write_string_value("id", @backing_store.get("id"))
           writer.write_boolean_value("isDefault", @backing_store.get("isDefault"))
-          writer.write_number_value("maxPerDay", @backing_store.get("maxPerDay"))
-          writer.write_number_value("maxPerSecond", @backing_store.get("maxPerSecond"))
+          writer.write_object_value("maxPerDay", @backing_store.get("maxPerDay"))
+          writer.write_object_value("maxPerSecond", @backing_store.get("maxPerSecond"))
           writer.write_string_value("name", @backing_store.get("name"))
           writer.write_object_value("params", @backing_store.get("params"))
-          writer.write_string_value("preset", @backing_store.get("preset"))
+          writer.write_object_value("preset", @backing_store.get("preset"))
           writer.write_enum_value("provider", @backing_store.get("provider"))
           writer.write_object_value("providerLimit", @backing_store.get("providerLimit"))
           writer.write_number_value("revision", @backing_store.get("revision"))

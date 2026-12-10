@@ -166,16 +166,16 @@ func TestErasingAContactWhoTextedLeavesOnlyItsPhoneHash(t *testing.T) {
 	// The person is imported again with the same phone and a fresh Confirmation: no text goes.
 	again, err := env.ExternalScoped(t, apitokens.ScopeContactsWrite).ContactsCreate(ctx, &externalapi.CreateContactInput{
 		Phone: externalapi.NewOptNilString(number),
-	})
+	}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
 	confirmSMS(t, env, number)
 	dec, err := eligibility.New().Check(ctx, s, eligibility.CheckInput{Channel: channels.SMS, Destination: number, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 	require.NoError(t, err)
 	assert.Equal(t, skipreason.UnsubscribedEverything, dec.Reason)
-	reached := s.Contact().Query().Where(contact.ID(int64(again.ID)),
+	reached := s.Contact().Query().Where(contact.ID(int64(again.Response.ID)),
 		eligibility.Audience(eligibility.PhoneDestination(), eligibility.Marketing(sendingsource.Broadcasts()))).ExistX(ctx)
 	assert.False(t, reached, "a Broadcast skips it")
-	enrollVia(t, env, automationID, int64(again.ID))
+	enrollVia(t, env, automationID, int64(again.Response.ID))
 	runSteps(t, env)
 	inbox := textRecipients(env)
 	assert.Equal(t, []string{number}, inbox, "the number is still opted out")
@@ -250,7 +250,7 @@ func TestErasingAContactRemovesTheConsentItsNumberGaveBeforeItWasAContact(t *tes
 	textIn(t, env, account, "SM0401", number, "START")
 	created, err := env.ExternalScoped(t, apitokens.ScopeContactsWrite).ContactsCreate(ctx, &externalapi.CreateContactInput{
 		Phone: externalapi.NewOptNilString(number),
-	})
+	}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
 	consent := env.DB.Confirmation.Query().Where(confirmation.Destination(number)).OnlyX(ctx)
 	require.Nil(t, consent.ContactID, "recorded before the Contact")
@@ -259,7 +259,7 @@ func TestErasingAContactRemovesTheConsentItsNumberGaveBeforeItWasAContact(t *tes
 	// The START records the number's consent again (channelstop's StartSMSIn), as the Confirmation did.
 	require.Equal(t, []string{systemevent.SmsConfirmed, systemevent.SmsConfirmed}, contactless)
 
-	eraseContact(t, env, int64(created.ID))
+	eraseContact(t, env, int64(created.Response.ID))
 
 	assertNothingNames(t, env, number)
 }
@@ -270,10 +270,10 @@ func reimport(t *testing.T, env *testhelper.TestEnv, number string) int64 {
 	t.Helper()
 	created, err := env.ExternalScoped(t, apitokens.ScopeContactsWrite).ContactsCreate(t.Context(), &externalapi.CreateContactInput{
 		Phone: externalapi.NewOptNilString(number),
-	})
+	}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
 	confirmSMS(t, env, number)
-	return int64(created.ID)
+	return int64(created.Response.ID)
 }
 
 // A number suppressed again after its Contact's Erasure has two Suppressions: the one by its hash
@@ -311,16 +311,16 @@ func TestTheExportOfAContactWithAnErasedNumberListsTheRefusalsItsHashKeeps(t *te
 	number := fixtures.ContactTexterPhone
 	_, err := env.ExternalScoped(t, apitokens.ScopeContactsWrite).UnsubscribesCreate(ctx, &externalapi.CreateUnsubscribeInput{
 		Channel: externalapi.NewOptConsentChannel(externalapi.ConsentChannelSMS), Destination: number,
-	})
+	}, externalapi.UnsubscribesCreateParams{})
 	require.NoError(t, err)
 	env.SuppressNumber(ctx, number)
 	eraseContact(t, env, fixtures.ContactTexterID)
 	id := reimport(t, env, number)
 
-	res, err := env.ExternalScoped(t, apitokens.ScopeContactsExport).ContactsExport(ctx, externalapi.ContactsExportParams{ID: externalapi.NewOptEntityId(externalapi.EntityId(id))})
+	res, err := env.ExternalScoped(t, apitokens.ScopeContactsExport).ContactExportsCreate(ctx, &externalapi.ContactExportInput{ID: externalapi.NewOptEntityId(externalapi.EntityId(id))}, externalapi.ContactExportsCreateParams{})
 	require.NoError(t, err)
 
-	exported, ok := res.(*externalapi.ContactsExportOKApplicationOctetStreamHeaders)
+	exported, ok := res.(*externalapi.ContactExportsCreateOKApplicationOctetStreamHeaders)
 	require.Truef(t, ok, "got %T", res)
 	raw, err := io.ReadAll(exported.Response)
 	require.NoError(t, err)

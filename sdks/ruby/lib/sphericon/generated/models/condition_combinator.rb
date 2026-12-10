@@ -3,7 +3,7 @@
 module Sphericon
   module Generated
     module Models
-      # How a condition group combines its entries
+      # How the entries combine
       ConditionCombinator = {
         And_escaped: "and",
         Or_escaped: "or"

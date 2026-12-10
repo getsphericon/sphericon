@@ -18,6 +18,7 @@ module Sphericon
               super(path_parameters, request_adapter, "{+baseurl}/auth/tokens/bootstrap")
             end
 
+            # Create the first API token of a Workspace from its one-time bootstrap token, without any other credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with none
             # @param body The request body
             # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
             # @return a Fiber of create_api_token_response
@@ -30,6 +31,7 @@ module Sphericon
               @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::CreateApiTokenResponse.create_from_discriminator_value(pn) }, error_mapping)
             end
 
+            # Create the first API token of a Workspace from its one-time bootstrap token, without any other credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with none
             # @param body The request body
             # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
             # @return a request_information

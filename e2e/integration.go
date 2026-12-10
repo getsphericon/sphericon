@@ -24,7 +24,7 @@ func (w *Workspace) CreateMailpitIntegration() {
 		Name:      "mailpit",
 		IsDefault: externalapi.NewOptBool(true),
 		Config:    externalapi.IntegrationConfigInput{OneOf: externalapi.NewSmtpConfigInputIntegrationConfigInputSum(cfg)},
-	})
+	}, externalapi.IntegrationsCreateParams{})
 	ok[externalapi.IntegrationResource](w.t, "create integration", res, err)
 }
 
@@ -34,8 +34,8 @@ func (w *Workspace) CreateMailpitIntegration() {
 func (w *Workspace) AddVerifiedSendingDomain() {
 	w.t.Helper()
 	ctx := w.t.Context()
-	res, err := w.api.SendingDomainsCreate(ctx, &externalapi.CreateSendingDomainInput{Domain: w.Domain})
-	sd := ok[externalapi.SendingDomainResource](w.t, "create sending domain", res, err)
+	res, err := w.api.SendingDomainsCreate(ctx, &externalapi.CreateSendingDomainInput{Domain: w.Domain}, externalapi.SendingDomainsCreateParams{})
+	sd := ok[externalapi.SendingDomainResourceHeaders](w.t, "create sending domain", res, err).Response
 	for _, record := range []externalapi.DnsRecord{sd.DkimRecord, sd.DmarcRecord} {
 		require.NoError(w.t, w.env.dns.PublishTXT(record.Host, record.Value))
 	}
@@ -45,6 +45,6 @@ func (w *Workspace) AddVerifiedSendingDomain() {
 
 	eventually(w.t, func() (bool, error) {
 		got, err := w.api.SendingDomainsGet(ctx, externalapi.SendingDomainsGetParams{ID: sd.ID})
-		return err == nil && got.Verified, err
+		return err == nil && got.Response.Verified, err
 	}, "Sending domain %s never became verified", w.Domain)
 }

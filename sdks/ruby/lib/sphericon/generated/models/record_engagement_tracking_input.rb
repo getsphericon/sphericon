@@ -70,7 +70,7 @@ module Sphericon
           {
             "channel" => ->(n) { @backing_store.set("channel", n.get_enum_value(Sphericon::Generated::Models::EngagementTrackingChannel)) },
             "destination" => ->(n) { @backing_store.set("destination", n.get_string_value) },
-            "occurredAt" => ->(n) { @backing_store.set("occurredAt", n.get_string_value) },
+            "occurredAt" => ->(n) { @backing_store.set("occurredAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "state" => ->(n) { @backing_store.set("state", n.get_enum_value(Sphericon::Generated::Models::EngagementTrackingState)) }
           }
         end
@@ -83,7 +83,7 @@ module Sphericon
 
           writer.write_enum_value("channel", @backing_store.get("channel"))
           writer.write_string_value("destination", @backing_store.get("destination"))
-          writer.write_string_value("occurredAt", @backing_store.get("occurredAt"))
+          writer.write_object_value("occurredAt", @backing_store.get("occurredAt"))
           writer.write_enum_value("state", @backing_store.get("state"))
         end
       end

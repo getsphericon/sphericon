@@ -24,11 +24,13 @@ import com.sphericon.generated.capturedmessages.CapturedMessagesRequestBuilder;
 import com.sphericon.generated.confirmations.ConfirmationsRequestBuilder;
 import com.sphericon.generated.contacts.ContactsRequestBuilder;
 import com.sphericon.generated.customfields.CustomFieldsRequestBuilder;
+import com.sphericon.generated.destinations.DestinationsRequestBuilder;
 import com.sphericon.generated.emails.EmailsRequestBuilder;
 import com.sphericon.generated.engagementtrackingconsents.EngagementTrackingConsentsRequestBuilder;
 import com.sphericon.generated.events.EventsRequestBuilder;
 import com.sphericon.generated.export.ExportRequestBuilder;
 import com.sphericon.generated.integrations.IntegrationsRequestBuilder;
+import com.sphericon.generated.messages.MessagesRequestBuilder;
 import com.sphericon.generated.presets.PresetsRequestBuilder;
 import com.sphericon.generated.rules.RulesRequestBuilder;
 import com.sphericon.generated.segments.SegmentsRequestBuilder;
@@ -128,6 +130,14 @@ public class ApiClient extends BaseRequestBuilder {
         return new CustomFieldsRequestBuilder(pathParameters, requestAdapter);
     }
     /**
+     * The destinations property
+     * @return a {@link DestinationsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public DestinationsRequestBuilder destinations() {
+        return new DestinationsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
      * The emails property
      * @return a {@link EmailsRequestBuilder}
      */
@@ -166,6 +176,14 @@ public class ApiClient extends BaseRequestBuilder {
     @jakarta.annotation.Nonnull
     public IntegrationsRequestBuilder integrations() {
         return new IntegrationsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The messages property
+     * @return a {@link MessagesRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public MessagesRequestBuilder messages() {
+        return new MessagesRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * The presets property
@@ -271,7 +289,7 @@ public class ApiClient extends BaseRequestBuilder {
         ApiClientBuilder.registerDefaultDeserializer(() -> new FormParseNodeFactory());
         ApiClientBuilder.registerDefaultDeserializer(() -> new TextParseNodeFactory());
         if (requestAdapter.getBaseUrl() == null || requestAdapter.getBaseUrl().isEmpty()) {
-            requestAdapter.setBaseUrl("http://localhost:3000/api");
+            requestAdapter.setBaseUrl("http://localhost:3000/api/v1");
         }
         pathParameters.put("baseurl", requestAdapter.getBaseUrl());
         this.requestAdapter.enableBackingStore(backingStore);

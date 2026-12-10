@@ -70,9 +70,9 @@ func TestSiteContactChangesCarryNamesOnly(t *testing.T) {
 	require.NoError(t, err)
 	// The site API writes no custom fields (ADR 0203): the external API does.
 	_, err = env.ExternalAnchor(t).ContactsUpdate(ctx, &externalapi.UpdateContactInput{
-		Revision:     externalapi.Revision(env.ContactRevision(ctx, t, int64(id))),
+
 		CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{"plan": jx.Raw(`"` + secret + `"`)}),
-	}, externalapi.ContactsUpdateParams{ID: externalapi.EntityId(id)})
+	}, externalapi.ContactsUpdateParams{ID: externalapi.EntityId(id), IfMatch: testhelper.ETag(env.ContactRevision(ctx, t, int64(id)))})
 	require.NoError(t, err)
 	err = c.SiteContactsDelete(ctx, siteapi.SiteContactsDeleteParams{WorkspaceId: fixtures.AcmeID, ID: id})
 	require.NoError(t, err)

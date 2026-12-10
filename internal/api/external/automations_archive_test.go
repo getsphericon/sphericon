@@ -18,11 +18,11 @@ import (
 func listedAutomationIDs(t *testing.T, c *externalapi.Client, archived bool) []externalapi.EntityId {
 	t.Helper()
 	list, err := c.AutomationsList(t.Context(), externalapi.AutomationsListParams{
-		PageSize: externalapi.NewOptInt32(100),
+		Limit:    externalapi.NewOptInt32(100),
 		Archived: externalapi.NewOptBool(archived),
 	})
 	require.NoError(t, err)
-	return lo.Map(list.Items, func(a externalapi.AutomationResource, _ int) externalapi.EntityId { return a.ID })
+	return lo.Map(list.Response.Items, func(a externalapi.AutomationResource, _ int) externalapi.EntityId { return a.ID })
 }
 
 // /api archives, lists and unarchives an Automation; active Enrollments refuse the archive with 409
@@ -41,18 +41,18 @@ func TestExternalAutomationsArchiveAndUnarchive(t *testing.T) {
 	id := entityIDString(fixtures.AutomationNotifySlackID)
 	archived, err := c.AutomationsArchive(ctx, externalapi.AutomationsArchiveParams{ID: id})
 	require.NoError(t, err)
-	assert.False(t, archived.ArchivedAt.IsNull())
+	assert.False(t, archived.Response.ArchivedAt.IsNull())
 	live := listedAutomationIDs(t, c, false)
 	assert.NotContains(t, live, id)
 	archivedIDs := listedAutomationIDs(t, c, true)
 	assert.Contains(t, archivedIDs, id)
 
-	_, err = c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Revision: externalapi.Revision(env.AutomationRevision(ctx, t, int64(id))), Name: externalapi.NewOptName("Renamed")}, externalapi.AutomationsUpdateParams{ID: id})
+	_, err = c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Name: externalapi.NewOptName("Renamed")}, externalapi.AutomationsUpdateParams{ID: id, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, int64(id)))})
 	testhelper.ExternalRefusal(t, err, http.StatusConflict, "an archived automation is read-only")
 
 	restored, err := c.AutomationsUnarchive(ctx, externalapi.AutomationsUnarchiveParams{ID: id})
 	require.NoError(t, err)
-	assert.True(t, restored.ArchivedAt.IsNull())
+	assert.True(t, restored.Response.ArchivedAt.IsNull())
 	relisted := listedAutomationIDs(t, c, false)
 	assert.Contains(t, relisted, id)
 }

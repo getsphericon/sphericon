@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>How often a date comes: `yearly` on each anniversary, from the year after the date&apos;s own;`once` on the date itself. The birthday is always past, so it is only yearly.</summary>
+    /// <summary>Every year, or once</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum DateRecurrence
     {

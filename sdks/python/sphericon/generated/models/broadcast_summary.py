@@ -10,12 +10,14 @@ if TYPE_CHECKING:
     from .broadcast_channel import BroadcastChannel
     from .broadcast_figures import BroadcastFigures
     from .broadcast_status import BroadcastStatus
+    from .entity_id import EntityId
     from .hold_reason import HoldReason
+    from .timestamp import Timestamp
 
 @dataclass
 class BroadcastSummary(AdditionalDataHolder, BackedModel, Parsable):
     """
-    A broadcast of any Channel, as the list, its shared read and every operation every Channel sharesanswer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, withoutits content, which its Channel's own read (`/broadcasts/<channel>/{id}`) answers.
+    A broadcast of any Channel, as the list, its shared read and every operation every Channel sharesanswer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, withoutits content, which `GET /broadcasts/{id}` answers.
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -23,13 +25,13 @@ class BroadcastSummary(AdditionalDataHolder, BackedModel, Parsable):
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
     # When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived.
-    archived_at: Optional[str] = None
-    # The Channel the broadcast sends on, fixed when it was created: its own endpoints are this Channel's
+    archived_at: Optional[Timestamp] = None
+    # The Channel the broadcast sends on, fixed when it was created
     channel: Optional[BroadcastChannel] = None
     # Creation timestamp
     created_at: Optional[datetime.datetime] = None
     # When the broadcast failed
-    failed_at: Optional[str] = None
+    failed_at: Optional[Timestamp] = None
     # Why sending is currently held, when it is
     hold_reason: Optional[HoldReason] = None
     # Unique identifier
@@ -41,11 +43,11 @@ class BroadcastSummary(AdditionalDataHolder, BackedModel, Parsable):
     # The revision of the state this answer shows (ADR 0119): an update, a change of its segment and Schedule name it
     revision: Optional[int] = None
     # When the broadcast is scheduled to send
-    scheduled_at: Optional[str] = None
+    scheduled_at: Optional[Timestamp] = None
     # Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from.
-    segment_id: Optional[str] = None
+    segment_id: Optional[EntityId] = None
     # When the broadcast finished sending
-    sent_at: Optional[str] = None
+    sent_at: Optional[Timestamp] = None
     # The delivery figures every Channel reports; the report adds the rest
     stats: Optional[BroadcastFigures] = None
     # Lifecycle status. Broadcasts created here are always drafts.
@@ -74,26 +76,30 @@ class BroadcastSummary(AdditionalDataHolder, BackedModel, Parsable):
         from .broadcast_channel import BroadcastChannel
         from .broadcast_figures import BroadcastFigures
         from .broadcast_status import BroadcastStatus
+        from .entity_id import EntityId
         from .hold_reason import HoldReason
+        from .timestamp import Timestamp
 
         from .broadcast_channel import BroadcastChannel
         from .broadcast_figures import BroadcastFigures
         from .broadcast_status import BroadcastStatus
+        from .entity_id import EntityId
         from .hold_reason import HoldReason
+        from .timestamp import Timestamp
 
         fields: dict[str, Callable[[Any], None]] = {
-            "archivedAt": lambda n : setattr(self, 'archived_at', n.get_str_value()),
+            "archivedAt": lambda n : setattr(self, 'archived_at', n.get_object_value(Timestamp)),
             "channel": lambda n : setattr(self, 'channel', n.get_enum_value(BroadcastChannel)),
             "createdAt": lambda n : setattr(self, 'created_at', n.get_datetime_value()),
-            "failedAt": lambda n : setattr(self, 'failed_at', n.get_str_value()),
+            "failedAt": lambda n : setattr(self, 'failed_at', n.get_object_value(Timestamp)),
             "holdReason": lambda n : setattr(self, 'hold_reason', n.get_enum_value(HoldReason)),
             "id": lambda n : setattr(self, 'id', n.get_str_value()),
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
             "recipients": lambda n : setattr(self, 'recipients', n.get_int_value()),
             "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
-            "scheduledAt": lambda n : setattr(self, 'scheduled_at', n.get_str_value()),
-            "segmentId": lambda n : setattr(self, 'segment_id', n.get_str_value()),
-            "sentAt": lambda n : setattr(self, 'sent_at', n.get_str_value()),
+            "scheduledAt": lambda n : setattr(self, 'scheduled_at', n.get_object_value(Timestamp)),
+            "segmentId": lambda n : setattr(self, 'segment_id', n.get_object_value(EntityId)),
+            "sentAt": lambda n : setattr(self, 'sent_at', n.get_object_value(Timestamp)),
             "stats": lambda n : setattr(self, 'stats', n.get_object_value(BroadcastFigures)),
             "status": lambda n : setattr(self, 'status', n.get_enum_value(BroadcastStatus)),
             "unsent": lambda n : setattr(self, 'unsent', n.get_int_value()),
@@ -109,18 +115,18 @@ class BroadcastSummary(AdditionalDataHolder, BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        writer.write_str_value("archivedAt", self.archived_at)
+        writer.write_object_value("archivedAt", self.archived_at)
         writer.write_enum_value("channel", self.channel)
         writer.write_datetime_value("createdAt", self.created_at)
-        writer.write_str_value("failedAt", self.failed_at)
+        writer.write_object_value("failedAt", self.failed_at)
         writer.write_enum_value("holdReason", self.hold_reason)
         writer.write_str_value("id", self.id)
         writer.write_str_value("name", self.name)
         writer.write_int_value("recipients", self.recipients)
         writer.write_int_value("revision", self.revision)
-        writer.write_str_value("scheduledAt", self.scheduled_at)
-        writer.write_str_value("segmentId", self.segment_id)
-        writer.write_str_value("sentAt", self.sent_at)
+        writer.write_object_value("scheduledAt", self.scheduled_at)
+        writer.write_object_value("segmentId", self.segment_id)
+        writer.write_object_value("sentAt", self.sent_at)
         writer.write_object_value("stats", self.stats)
         writer.write_enum_value("status", self.status)
         writer.write_int_value("unsent", self.unsent)

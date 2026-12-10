@@ -239,7 +239,7 @@ export function PrivacyRequestsSection({ workspaceId }: { workspaceId: string })
       <Stack mt="md">
         {lookup.isError ? (
           <Alert color="red">
-            {hasErrorStatus(lookup.error, [422])
+            {hasErrorStatus(lookup.error, [400])
               ? t(($) => $.settings.privacy.invalidAddress)
               : t(($) => $.settings.privacy.lookupError)}
           </Alert>

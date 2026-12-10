@@ -69,10 +69,10 @@ public class ControlGroupPeriodReport implements AdditionalDataHolder, BackedMod
     }
     /**
      * Gets the endedAt property value. When it ended; null for the period that runs now
-     * @return a {@link String}
+     * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
-    public String getEndedAt() {
+    public Timestamp getEndedAt() {
         return this.backingStore.get("endedAt");
     }
     /**
@@ -83,10 +83,10 @@ public class ControlGroupPeriodReport implements AdditionalDataHolder, BackedMod
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(9);
         deserializerMap.put("controlGroupContacts", (n) -> { this.setControlGroupContacts(n.getIntegerValue()); });
-        deserializerMap.put("endedAt", (n) -> { this.setEndedAt(n.getStringValue()); });
+        deserializerMap.put("endedAt", (n) -> { this.setEndedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("orderingShare", (n) -> { this.setOrderingShare(n.getObjectValue(ControlGroupComparison::createFromDiscriminatorValue)); });
         deserializerMap.put("ordersPerContact", (n) -> { this.setOrdersPerContact(n.getObjectValue(ControlGroupComparison::createFromDiscriminatorValue)); });
-        deserializerMap.put("reportingCurrency", (n) -> { this.setReportingCurrency(n.getStringValue()); });
+        deserializerMap.put("reportingCurrency", (n) -> { this.setReportingCurrency(n.getObjectValue(CurrencyCode::createFromDiscriminatorValue)); });
         deserializerMap.put("restContacts", (n) -> { this.setRestContacts(n.getIntegerValue()); });
         deserializerMap.put("revenuePerContact", (n) -> { this.setRevenuePerContact(n.getObjectValue(ControlGroupComparison::createFromDiscriminatorValue)); });
         deserializerMap.put("share", (n) -> { this.setShare(n.getIntegerValue()); });
@@ -111,10 +111,10 @@ public class ControlGroupPeriodReport implements AdditionalDataHolder, BackedMod
     }
     /**
      * Gets the reportingCurrency property value. The Reporting currency the revenue is in; null until the first Order or an owner or adminsets it, and every revenue figure is zero until then
-     * @return a {@link String}
+     * @return a {@link CurrencyCode}
      */
     @jakarta.annotation.Nullable
-    public String getReportingCurrency() {
+    public CurrencyCode getReportingCurrency() {
         return this.backingStore.get("reportingCurrency");
     }
     /**
@@ -156,10 +156,10 @@ public class ControlGroupPeriodReport implements AdditionalDataHolder, BackedMod
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
         writer.writeIntegerValue("controlGroupContacts", this.getControlGroupContacts());
-        writer.writeStringValue("endedAt", this.getEndedAt());
+        writer.writeObjectValue("endedAt", this.getEndedAt());
         writer.writeObjectValue("orderingShare", this.getOrderingShare());
         writer.writeObjectValue("ordersPerContact", this.getOrdersPerContact());
-        writer.writeStringValue("reportingCurrency", this.getReportingCurrency());
+        writer.writeObjectValue("reportingCurrency", this.getReportingCurrency());
         writer.writeIntegerValue("restContacts", this.getRestContacts());
         writer.writeObjectValue("revenuePerContact", this.getRevenuePerContact());
         writer.writeIntegerValue("share", this.getShare());
@@ -192,7 +192,7 @@ public class ControlGroupPeriodReport implements AdditionalDataHolder, BackedMod
      * Sets the endedAt property value. When it ended; null for the period that runs now
      * @param value Value to set for the endedAt property.
      */
-    public void setEndedAt(@jakarta.annotation.Nullable final String value) {
+    public void setEndedAt(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("endedAt", value);
     }
     /**
@@ -213,7 +213,7 @@ public class ControlGroupPeriodReport implements AdditionalDataHolder, BackedMod
      * Sets the reportingCurrency property value. The Reporting currency the revenue is in; null until the first Order or an owner or adminsets it, and every revenue figure is zero until then
      * @param value Value to set for the reportingCurrency property.
      */
-    public void setReportingCurrency(@jakarta.annotation.Nullable final String value) {
+    public void setReportingCurrency(@jakarta.annotation.Nullable final CurrencyCode value) {
         this.backingStore.set("reportingCurrency", value);
     }
     /**

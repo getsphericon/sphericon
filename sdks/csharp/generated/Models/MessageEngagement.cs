@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>What a test of an Enrollment&apos;s own message asks of it: that it was opened (an email Step&apos;smessage only) or clicked</summary>
+    /// <summary>Whether the message was opened or clicked</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum MessageEngagement
     {

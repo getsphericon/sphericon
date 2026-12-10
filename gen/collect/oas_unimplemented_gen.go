@@ -42,7 +42,7 @@ func (UnimplementedHandler) CollectLinkIdentitiesCreate(ctx context.Context, req
 
 // CollectTelegramStartLinksCreate implements CollectTelegramStartLinks_create operation.
 //
-// Issues a start link on the workspace's default Telegram integration. It is refused with 422 when the
+// Issues a start link on the workspace's default Telegram integration. It is refused with 400 when the
 // workspace has no enabled default one.
 //
 // POST /telegram-start-links
@@ -50,10 +50,10 @@ func (UnimplementedHandler) CollectTelegramStartLinksCreate(ctx context.Context,
 	return r, ht.ErrNotImplemented
 }
 
-// NewError creates *ProblemDetailsStatusCode from error returned by handler.
+// NewError creates *ProblemDetailsStatusCodeWithHeaders from error returned by handler.
 //
 // Used for common default response.
-func (UnimplementedHandler) NewError(ctx context.Context, err error) (r *ProblemDetailsStatusCode) {
-	r = new(ProblemDetailsStatusCode)
+func (UnimplementedHandler) NewError(ctx context.Context, err error) (r *ProblemDetailsStatusCodeWithHeaders) {
+	r = new(ProblemDetailsStatusCodeWithHeaders)
 	return r
 }

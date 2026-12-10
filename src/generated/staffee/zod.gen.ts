@@ -165,6 +165,15 @@ export const zEmailAddress = z.email().max(320);
  */
 export const zEntityId = z.string().regex(/^[0-9]+$/);
 
+export const zHoldActionUrl = z.string().max(2048).regex(/^https:\/\//);
+
+/**
+ * The header of an answer that is a repeat (ADR 0222): a request that carried an `Idempotency-Key`
+ * the server has already answered gets the stored answer again, success or refusal, and this
+ * header says so. Only the operations that take the key can answer it; no other answer carries it.
+ */
+export const zIdempotentReplayHeader = z.record(z.string(), z.unknown());
+
 /**
  * The https URL of an image
  */
@@ -190,24 +199,64 @@ export const zMaxPerDay = z.int().gte(1).lte(100000000);
 /**
  * What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, a
  * Broadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surrounding
- * spaces are trimmed before the name is stored, and a name that is empty then is refused (422).
+ * spaces are trimmed before the name is stored, and a name that is empty then is refused (400).
  */
 export const zName = z.string().max(100);
 
 /**
- * A machine-readable reason a client branches on, beyond the HTTP status
+ * A `204` that declares the rate limit headers
+ */
+export const zNoContentRateLimited = z.record(z.string(), z.unknown());
+
+/**
+ * The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the
+ * HTTP status. Every problem carries one `code`, and so does each of its field errors. Within `v1`
+ * the catalog only grows: a client treats a value it does not know as the generic code of the
+ * problem's status.
  */
 export const zProblemCode = z.enum([
+  'invalid_request',
+  'invalid_reference',
+  'unauthorized',
+  'license_required',
+  'forbidden',
+  'not_found',
+  'invalid_state',
+  'already_exists',
+  'archived',
+  'in_use',
+  'gone',
+  'payload_too_large',
+  'input_required',
+  'rate_limited',
+  'internal_error',
+  'unavailable',
+  'required',
+  'invalid_type',
+  'invalid_value',
+  'unknown_property',
   'second_factor_required',
   'email_verification_required',
   'staff_totp_reconfirmation_required',
   'permission_required',
   'migrations_pending',
   'revision_changed',
+  'precondition_required',
+  'idempotency_key_reused',
+  'idempotency_key_in_use',
   'postal_address_required',
   'confirmation_email_required',
   'image_storage_not_configured'
 ]);
+
+/**
+ * One field of the request a problem is about (ADR 0222)
+ */
+export const zFieldProblem = z.object({
+  pointer: z.string(),
+  code: zProblemCode,
+  detail: z.string()
+});
 
 /**
  * What a development server adds to a 500 so the page can show the fault; a production
@@ -222,8 +271,16 @@ export const zProblemDebug = z.object({
 });
 
 /**
+ * The rate limit of the token a response answers, in the headers of the IETF draft (ADR 0222): every
+ * success response of /api spreads them. The rate-limit middleware writes them before the handler
+ * runs, so they are optional here and no handler sets them: the server is their one writer
+ * (ADR 0025).
+ */
+export const zRateLimitHeaders = z.record(z.string(), z.unknown());
+
+/**
  * A BCP 47 tag, with its region, that a User picks for how the app shows dates, times and
- * numbers (`en-GB`, `de-DE`). A malformed tag is refused by the handler (422).
+ * numbers (`en-GB`, `de-DE`). A malformed tag is refused by the handler (400).
  */
 export const zRegionalFormat = z.string().max(35);
 
@@ -474,7 +531,7 @@ export const zTimestamp = z.iso.datetime();
 export const zHoldInput = z.strictObject({
   reasonCode: z.string().min(1).max(64).regex(/^[a-z0-9_]+$/),
   message: z.string().min(1).max(1000),
-  actionUrl: z.string().max(2048).regex(/^https:\/\//).nullable().exactOptional(),
+  actionUrl: zHoldActionUrl.nullable().exactOptional(),
   expiresAt: zTimestamp
 });
 
@@ -610,18 +667,16 @@ export const zUsedBy = z.object({
 });
 
 /**
- * RFC 7807 Problem Details
+ * RFC 9457 Problem Details
  */
 export const zProblemDetails = z.object({
-  code: zProblemCode.exactOptional(),
+  code: zProblemCode,
   type: z.string().exactOptional(),
   title: z.string().exactOptional(),
   status: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
   detail: z.string().exactOptional(),
   instance: z.string().exactOptional(),
-  errors: z.record(z.string(), z.array(z.string())).exactOptional(),
-  form: z.string().exactOptional(),
-  fields: z.record(z.string(), z.string()).exactOptional(),
+  errors: z.array(zFieldProblem).exactOptional(),
   retryAfter: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
   debug: zProblemDebug.exactOptional(),
   usedBy: z.array(zUsedBy).exactOptional(),

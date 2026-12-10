@@ -42,7 +42,7 @@ func TestAnAutomationEmailToADestinationThatRefusedTrackingIsNotTracked(t *testi
 	env := testhelper.Setup(t)
 	_, err := env.ExternalScoped(t, apitokens.ScopeContactsWrite).EngagementTrackingCreate(t.Context(), &externalapi.RecordEngagementTrackingInput{
 		Channel: externalapi.EngagementTrackingChannelEmail, Destination: fixtures.ContactLiamEmail, State: externalapi.EngagementTrackingStateDenied,
-	})
+	}, externalapi.EngagementTrackingCreateParams{})
 	require.NoError(t, err)
 
 	fs := sendLiamsAutomationEmail(t, env)

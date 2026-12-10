@@ -10,7 +10,7 @@ use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Auth\Tokens\Bootstrap\BootstrapRequestBuilder;
 use Sphericon\Generated\Auth\Tokens\Item\TokensItemRequestBuilder;
-use Sphericon\Generated\Models\ApiTokenListResponse;
+use Sphericon\Generated\Models\ApiTokenList;
 use Sphericon\Generated\Models\CreateApiTokenInput;
 use Sphericon\Generated\Models\CreateApiTokenResponse;
 use Sphericon\Generated\Models\ProblemDetails;
@@ -29,7 +29,7 @@ class TokensRequestBuilder extends BaseRequestBuilder
     
     /**
      * Gets an item from the Sphericon/Generated.auth.tokens.item collection
-     * @param string $id Unique identifier of the item
+     * @param string $id The id of the API token
      * @return TokensItemRequestBuilder
     */
     public function byId(string $id): TokensItemRequestBuilder {
@@ -44,7 +44,7 @@ class TokensRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/auth/tokens');
+        parent::__construct($requestAdapter, [], '{+baseurl}/auth/tokens{?cursor,limit}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {
@@ -53,8 +53,9 @@ class TokensRequestBuilder extends BaseRequestBuilder
     }
 
     /**
+     * List the Workspace's API tokens, newest first, a page at a time
      * @param TokensRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return Promise<ApiTokenListResponse|null>
+     * @return Promise<ApiTokenList|null>
      * @throws Exception
     */
     public function get(?TokensRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
@@ -62,10 +63,11 @@ class TokensRequestBuilder extends BaseRequestBuilder
         $errorMappings = [
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
-        return $this->requestAdapter->sendAsync($requestInfo, [ApiTokenListResponse::class, 'createFromDiscriminatorValue'], $errorMappings);
+        return $this->requestAdapter->sendAsync($requestInfo, [ApiTokenList::class, 'createFromDiscriminatorValue'], $errorMappings);
     }
 
     /**
+     * Create an API token for the Workspace; its secret is shown once, in this answer
      * @param CreateApiTokenInput $body The request body
      * @param TokensRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<CreateApiTokenResponse|null>
@@ -80,6 +82,7 @@ class TokensRequestBuilder extends BaseRequestBuilder
     }
 
     /**
+     * List the Workspace's API tokens, newest first, a page at a time
      * @param TokensRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */
@@ -90,6 +93,9 @@ class TokensRequestBuilder extends BaseRequestBuilder
         $requestInfo->httpMethod = HttpMethod::GET;
         if ($requestConfiguration !== null) {
             $requestInfo->addHeaders($requestConfiguration->headers);
+            if ($requestConfiguration->queryParameters !== null) {
+                $requestInfo->setQueryParameters($requestConfiguration->queryParameters);
+            }
             $requestInfo->addRequestOptions(...$requestConfiguration->options);
         }
         $requestInfo->tryAddHeader('Accept', "application/json");
@@ -97,6 +103,7 @@ class TokensRequestBuilder extends BaseRequestBuilder
     }
 
     /**
+     * Create an API token for the Workspace; its secret is shown once, in this answer
      * @param CreateApiTokenInput $body The request body
      * @param TokensRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation

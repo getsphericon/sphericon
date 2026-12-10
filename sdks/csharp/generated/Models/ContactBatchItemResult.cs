@@ -38,19 +38,19 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("contactId", value); }
         }
 #endif
-        /// <summary>Why the item failed; absent on success</summary>
+        /// <summary>Why a `failed` item was refused, shaped like the problem the item alone would have beenanswered with: its `code`, `status`, `detail` and `errors`, whose pointers are into therequest (`/contacts/1/email`). Null when the item succeeded</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? Error
+        public global::Sphericon.Generated.Models.ProblemDetails? Error
         {
-            get { return BackingStore?.Get<string?>("error"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ProblemDetails?>("error"); }
             set { BackingStore?.Set("error", value); }
         }
 #nullable restore
 #else
-        public string Error
+        public global::Sphericon.Generated.Models.ProblemDetails Error
         {
-            get { return BackingStore?.Get<string>("error"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ProblemDetails>("error"); }
             set { BackingStore?.Set("error", value); }
         }
 #endif
@@ -109,7 +109,7 @@ namespace Sphericon.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "contactId", n => { ContactId = n.GetStringValue(); } },
-                { "error", n => { Error = n.GetStringValue(); } },
+                { "error", n => { Error = n.GetObjectValue<global::Sphericon.Generated.Models.ProblemDetails>(global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue); } },
                 { "index", n => { Index = n.GetIntValue(); } },
                 { "status", n => { Status = n.GetEnumValue<global::Sphericon.Generated.Models.ContactBatchStatus>(); } },
                 { "warnings", n => { Warnings = n.GetCollectionOfEnumValues<global::Sphericon.Generated.Models.ContactBatchWarning>()?.AsList(); } },
@@ -123,7 +123,7 @@ namespace Sphericon.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteStringValue("contactId", ContactId);
-            writer.WriteStringValue("error", Error);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.ProblemDetails>("error", Error);
             writer.WriteIntValue("index", Index);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.ContactBatchStatus>("status", Status);
             writer.WriteCollectionOfEnumValues<global::Sphericon.Generated.Models.ContactBatchWarning>("warnings", Warnings);

@@ -11,7 +11,7 @@ scalar EmailAddress extends string;
 
 /** What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, a
  * Broadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surrounding
- * spaces are trimmed before the name is stored, and a name that is empty then is refused (422). */
+ * spaces are trimmed before the name is stored, and a name that is empty then is refused (400). */
 @maxLength(100)
 scalar Name extends string;
 
@@ -38,7 +38,7 @@ model RevisionInput {
 scalar TimeZoneName extends string;
 
 /** A BCP 47 tag, with its region, that a User picks for how the app shows dates, times and
- * numbers (`en-GB`, `de-DE`). A malformed tag is refused by the handler (422). */
+ * numbers (`en-GB`, `de-DE`). A malformed tag is refused by the handler (400). */
 @maxLength(35)
 scalar RegionalFormat extends string;
 

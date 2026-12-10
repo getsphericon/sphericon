@@ -123,17 +123,11 @@ permissions:
 skills:
   dirs:
     - .agents/skills
-# The OpenAPI 3.0 parser of the client generator drops the `default` of a property it reads as an
-# `allOf` (a nullable reference: a Contact's `timeZone` and `country`), so the generated create
-# defaults lacked their `null` (ADR 0203). The patch keeps it, as the 3.1 parser does. Drop it once
-# the generator keeps the default upstream: https://github.com/hey-api/hey-api/issues/4515
-#
 # The data grid's ESM type entry (`lib/index.d.mts`) re-exports its modules without an extension,
 # which ESM resolution does not find, so `useDataGrid` and the rest of its `export *` modules are
 # missing from its types; Mantine's other packages write `.js`. The patch adds it. Drop it once the
 # package ships its entry with the extensions: https://github.com/mantinedev/mantine/issues/9590
 patchedDependencies:
-  '@hey-api/shared@0.0.0-next-20260930190945': patches/@hey-api__shared@0.0.0-next-20260930190945.patch
   '@mantine/data-grid@10.0.0-alpha.0': patches/@mantine__data-grid@10.0.0-alpha.0.patch
 
 packageExtensions:

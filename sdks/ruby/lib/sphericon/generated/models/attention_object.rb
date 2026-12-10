@@ -5,72 +5,56 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # Composed type wrapper for classes AttentionAutomationObject, AttentionBroadcastObject, AttentionIntegrationObject, AttentionSendingDomainEnvelopeObject, AttentionSendingDomainObject, AttentionWebhookEndpointObject
+      # The object that needs attention, by `type`.
       class AttentionObject
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
+        include MicrosoftKiotaAbstractions::AdditionalDataHolder
 
-        # Composed type representation for type AttentionAutomationObject
-        def attention_automation_object
-          @backing_store.get("AttentionAutomationObject")
+        # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
+        def additional_data
+          @backing_store.get("AdditionalData")
         end
 
-        def attention_automation_object=(value)
-          @backing_store.set("AttentionAutomationObject", value)
-        end
-
-        # Composed type representation for type AttentionBroadcastObject
-        def attention_broadcast_object
-          @backing_store.get("AttentionBroadcastObject")
-        end
-
-        def attention_broadcast_object=(value)
-          @backing_store.set("AttentionBroadcastObject", value)
-        end
-
-        # Composed type representation for type AttentionIntegrationObject
-        def attention_integration_object
-          @backing_store.get("AttentionIntegrationObject")
-        end
-
-        def attention_integration_object=(value)
-          @backing_store.set("AttentionIntegrationObject", value)
-        end
-
-        # Composed type representation for type AttentionSendingDomainEnvelopeObject
-        def attention_sending_domain_envelope_object
-          @backing_store.get("AttentionSendingDomainEnvelopeObject")
-        end
-
-        def attention_sending_domain_envelope_object=(value)
-          @backing_store.set("AttentionSendingDomainEnvelopeObject", value)
-        end
-
-        # Composed type representation for type AttentionSendingDomainObject
-        def attention_sending_domain_object
-          @backing_store.get("AttentionSendingDomainObject")
-        end
-
-        def attention_sending_domain_object=(value)
-          @backing_store.set("AttentionSendingDomainObject", value)
-        end
-
-        # Composed type representation for type AttentionWebhookEndpointObject
-        def attention_webhook_endpoint_object
-          @backing_store.get("AttentionWebhookEndpointObject")
-        end
-
-        def attention_webhook_endpoint_object=(value)
-          @backing_store.set("AttentionWebhookEndpointObject", value)
+        def additional_data=(value)
+          @backing_store.set("AdditionalData", value)
         end
 
         # Stores model information.
         attr_accessor :backing_store
 
+        # The Channel the Broadcast sends on.
+        def channel
+          @backing_store.get("channel")
+        end
+
+        def channel=(value)
+          @backing_store.set("channel", value)
+        end
+
+        # A primary key, written as a decimal string so JavaScript never rounds it. The formatmakes the Go servers parse it into an int64: a malformed id is refused as a 400 beforea handler runs. The pattern says the same in the contract, so a client (or a fuzzer) cantell a malformed id from a valid one without trying it: a key is positive and writtenwithout leading zeros, and eighteen digits is the most it reaches, so every id the schemaadmits fits an int64.
+        def id
+          @backing_store.get("id")
+        end
+
+        def id=(value)
+          @backing_store.set("id", value)
+        end
+
+        # The type property
+        def type
+          @backing_store.get("type")
+        end
+
+        def type=(value)
+          @backing_store.set("type", value)
+        end
+
         # Instantiates a new AttentionObject and sets the default values.
         # @return a void
         def initialize
           @backing_store = MicrosoftKiotaAbstractions::BackingStoreFactorySingleton.instance.create_backing_store
+          @backing_store.set("AdditionalData", {})
         end
 
         # Creates a new instance of the appropriate class based on discriminator value
@@ -79,37 +63,17 @@ module Sphericon
         def self.create_from_discriminator_value(parse_node)
           raise StandardError, "parse_node cannot be null" if parse_node.nil?
 
-          result = AttentionObject.new
-          mapping_value = parse_node.get_child_node("type")&.get_string_value
-          if mapping_value&.downcase == "automation".downcase
-            result.attention_automation_object = Sphericon::Generated::Models::AttentionAutomationObject.new
-          elsif mapping_value&.downcase == "broadcast".downcase
-            result.attention_broadcast_object = Sphericon::Generated::Models::AttentionBroadcastObject.new
-          elsif mapping_value&.downcase == "integration".downcase
-            result.attention_integration_object = Sphericon::Generated::Models::AttentionIntegrationObject.new
-          elsif mapping_value&.downcase == "sendingDomainEnvelope".downcase
-            result.attention_sending_domain_envelope_object = Sphericon::Generated::Models::AttentionSendingDomainEnvelopeObject.new
-          elsif mapping_value&.downcase == "sendingDomain".downcase
-            result.attention_sending_domain_object = Sphericon::Generated::Models::AttentionSendingDomainObject.new
-          elsif mapping_value&.downcase == "webhookEndpoint".downcase
-            result.attention_webhook_endpoint_object = Sphericon::Generated::Models::AttentionWebhookEndpointObject.new
-          else
-            result.attention_automation_object = Sphericon::Generated::Models::AttentionAutomationObject.new
-            result.attention_broadcast_object = Sphericon::Generated::Models::AttentionBroadcastObject.new
-            result.attention_integration_object = Sphericon::Generated::Models::AttentionIntegrationObject.new
-            result.attention_sending_domain_envelope_object = Sphericon::Generated::Models::AttentionSendingDomainEnvelopeObject.new
-            result.attention_sending_domain_object = Sphericon::Generated::Models::AttentionSendingDomainObject.new
-            result.attention_webhook_endpoint_object = Sphericon::Generated::Models::AttentionWebhookEndpointObject.new
-          end
-          result
+          AttentionObject.new
         end
 
         # The deserialization information for the current model
         # @return a i_dictionary
         def get_field_deserializers
-          return MicrosoftKiotaAbstractions::ParseNodeHelper.merge_deserializers_for_intersection_wrapper(@backing_store.get("AttentionAutomationObject"), @backing_store.get("AttentionBroadcastObject"), @backing_store.get("AttentionIntegrationObject"), @backing_store.get("AttentionSendingDomainEnvelopeObject"), @backing_store.get("AttentionSendingDomainObject"), @backing_store.get("AttentionWebhookEndpointObject")) if @backing_store.get("AttentionAutomationObject") || @backing_store.get("AttentionBroadcastObject") || @backing_store.get("AttentionIntegrationObject") || @backing_store.get("AttentionSendingDomainEnvelopeObject") || @backing_store.get("AttentionSendingDomainObject") || @backing_store.get("AttentionWebhookEndpointObject")
-
-          {}
+          {
+            "channel" => ->(n) { @backing_store.set("channel", n.get_enum_value(Sphericon::Generated::Models::BroadcastChannel)) },
+            "id" => ->(n) { @backing_store.set("id", n.get_string_value) },
+            "type" => ->(n) { @backing_store.set("type", n.get_enum_value(Sphericon::Generated::Models::AttentionObjectType)) }
+          }
         end
 
         # Serializes information the current object
@@ -118,8 +82,10 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          composed_values = [@backing_store.get("AttentionAutomationObject"), @backing_store.get("AttentionBroadcastObject"), @backing_store.get("AttentionIntegrationObject"), @backing_store.get("AttentionSendingDomainEnvelopeObject"), @backing_store.get("AttentionSendingDomainObject"), @backing_store.get("AttentionWebhookEndpointObject")].compact
-          writer.write_object_value(nil, *composed_values) unless composed_values.empty?
+          writer.write_enum_value("channel", @backing_store.get("channel"))
+          writer.write_string_value("id", @backing_store.get("id"))
+          writer.write_enum_value("type", @backing_store.get("type"))
+          writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end
     end

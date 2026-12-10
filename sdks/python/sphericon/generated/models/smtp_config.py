@@ -6,7 +6,9 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
+    from .smtp_config_from_name import SmtpConfig_fromName
     from .smtp_config_kind import SmtpConfig_kind
+    from .smtp_config_username import SmtpConfig_username
 
 @dataclass
 class SmtpConfig(AdditionalDataHolder, BackedModel, Parsable):
@@ -21,7 +23,7 @@ class SmtpConfig(AdditionalDataHolder, BackedModel, Parsable):
     # The from property
     from_: Optional[str] = None
     # The fromName property
-    from_name: Optional[str] = None
+    from_name: Optional[SmtpConfig_fromName] = None
     # The host property
     host: Optional[str] = None
     # The kind property
@@ -29,7 +31,7 @@ class SmtpConfig(AdditionalDataHolder, BackedModel, Parsable):
     # The port property
     port: Optional[int] = None
     # The username property
-    username: Optional[str] = None
+    username: Optional[SmtpConfig_username] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> SmtpConfig:
@@ -47,17 +49,21 @@ class SmtpConfig(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .smtp_config_from_name import SmtpConfig_fromName
         from .smtp_config_kind import SmtpConfig_kind
+        from .smtp_config_username import SmtpConfig_username
 
+        from .smtp_config_from_name import SmtpConfig_fromName
         from .smtp_config_kind import SmtpConfig_kind
+        from .smtp_config_username import SmtpConfig_username
 
         fields: dict[str, Callable[[Any], None]] = {
             "from": lambda n : setattr(self, 'from_', n.get_str_value()),
-            "fromName": lambda n : setattr(self, 'from_name', n.get_str_value()),
+            "fromName": lambda n : setattr(self, 'from_name', n.get_object_value(SmtpConfig_fromName)),
             "host": lambda n : setattr(self, 'host', n.get_str_value()),
             "kind": lambda n : setattr(self, 'kind', n.get_enum_value(SmtpConfig_kind)),
             "port": lambda n : setattr(self, 'port', n.get_int_value()),
-            "username": lambda n : setattr(self, 'username', n.get_str_value()),
+            "username": lambda n : setattr(self, 'username', n.get_object_value(SmtpConfig_username)),
         }
         return fields
     
@@ -70,11 +76,11 @@ class SmtpConfig(AdditionalDataHolder, BackedModel, Parsable):
         if writer is None:
             raise TypeError("writer cannot be null.")
         writer.write_str_value("from", self.from_)
-        writer.write_str_value("fromName", self.from_name)
+        writer.write_object_value("fromName", self.from_name)
         writer.write_str_value("host", self.host)
         writer.write_enum_value("kind", self.kind)
         writer.write_int_value("port", self.port)
-        writer.write_str_value("username", self.username)
+        writer.write_object_value("username", self.username)
         writer.write_additional_data_value(self.additional_data)
     
 

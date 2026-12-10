@@ -58,7 +58,7 @@ func TestSiteTagsListApplyRemove(t *testing.T) {
 	_, err = c.SiteTagsApply(ctx, &siteapi.ApplyTagInput{Name: "x"}, siteapi.SiteTagsApplyParams{WorkspaceId: fixtures.AcmeID, ContactId: 999999})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	_, err = c.SiteTagsApply(ctx, &siteapi.ApplyTagInput{Name: " "}, siteapi.SiteTagsApplyParams{WorkspaceId: fixtures.AcmeID, ContactId: idStr(fixtures.ContactBobID)})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	_, err = c.SiteTagsList(ctx, siteapi.SiteTagsListParams{WorkspaceId: 999999})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }

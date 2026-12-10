@@ -126,7 +126,7 @@ func TestSitePublicInvitationsRejectBadInput(t *testing.T) {
 
 	// A brand-new invitee must supply a name and password.
 	err = c.SitePublicInvitationsAccept(ctx, &siteapi.SiteAcceptInvitationInput{}, siteapi.SitePublicInvitationsAcceptParams{Token: "inv_fixture_token_acme"})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	pending, err := env.DB.Invitation.Query().Where(invitation.AcceptedAtIsNil(), invitation.Email("invited@acme.test")).Exist(ctx)
 	require.NoError(t, err)
 	assert.True(t, pending, "the invitation was not consumed")

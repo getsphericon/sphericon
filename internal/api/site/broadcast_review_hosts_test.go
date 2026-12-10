@@ -162,8 +162,8 @@ func TestAScheduleByATokenOrAnAgentConnectionMakesNoHostKnown(t *testing.T) {
 			writeBody(t, env, id, `<p><a href="https://news.shopfront.io/">read</a></p>`)
 
 			_, err := env.ExternalWithToken(t, tc.bearer(env)).BroadcastsSchedule(ctx,
-				&externalapi.ScheduleBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, id)), ScheduledAt: externalapi.Timestamp(time.Now().Add(time.Hour))},
-				externalapi.BroadcastsScheduleParams{ID: externalapi.EntityId(id)})
+				&externalapi.ScheduleBroadcastInput{ScheduledAt: externalapi.Timestamp(time.Now().Add(time.Hour))},
+				externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, id)))), ID: externalapi.EntityId(id)})
 			require.NoError(t, err)
 
 			review := reviewOf(t, env, id)

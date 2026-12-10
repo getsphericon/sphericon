@@ -52,6 +52,6 @@ func TestCollectRefusesAutomationActions(t *testing.T) {
 	err := env.CollectAcme(t).CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{
 		Events: []collectapi.CollectEventInput{{VisitorId: "v-1", Action: systemevent.AutomationCompleted}},
 	})
-	refused := testhelper.CollectRefusal(t, err, http.StatusUnprocessableEntity)
+	refused := testhelper.CollectRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Or(""), "reserved")
 }

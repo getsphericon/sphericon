@@ -37,7 +37,7 @@ func TestBroadcastRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 				return err
 			},
 			ext: func(c *externalapi.Client) error {
-				_, err := c.BroadcastsEmailGet(t.Context(), externalapi.BroadcastsEmailGetParams{ID: ext(missing)})
+				_, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.BroadcastsGetParams{ID: ext(missing)})
 				return err
 			},
 		},
@@ -51,8 +51,8 @@ func TestBroadcastRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 				return err
 			},
 			ext: func(c *externalapi.Client) error {
-				_, err := c.BroadcastsEmailUpdate(t.Context(), &externalapi.UpdateEmailBroadcastInput{Revision: 1, Name: externalapi.NewOptName("x")},
-					externalapi.BroadcastsEmailUpdateParams{ID: ext(fixtures.BroadcastSentID)})
+				_, err := testhelper.UpdateEmailBroadcast(t.Context(), c, &externalapi.UpdateEmailBroadcastInput{Name: externalapi.NewOptName("x")},
+					externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(1)), ID: ext(fixtures.BroadcastSentID)})
 				return err
 			},
 		},
@@ -64,8 +64,8 @@ func TestBroadcastRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 				return err
 			},
 			ext: func(c *externalapi.Client) error {
-				_, err := c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{Revision: 1, ScheduledAt: externalapi.Timestamp(at)},
-					externalapi.BroadcastsScheduleParams{ID: ext(fixtures.BroadcastSentID)})
+				_, err := c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{ScheduledAt: externalapi.Timestamp(at)},
+					externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(1)), ID: ext(fixtures.BroadcastSentID)})
 				return err
 			},
 		},
@@ -88,7 +88,7 @@ func TestBroadcastRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 				return err
 			},
 			ext: func(c *externalapi.Client) error {
-				_, err := c.BroadcastsEmailCreate(t.Context(), &externalapi.CreateEmailBroadcastInput{Name: " ", Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{}), SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID)})
+				_, err := testhelper.CreateEmailBroadcast(t.Context(), c, &externalapi.CreateEmailBroadcastInput{Name: " ", Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{}), SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID)})
 				return err
 			},
 		},
@@ -103,8 +103,8 @@ func TestBroadcastRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 				return err
 			},
 			ext: func(c *externalapi.Client) error {
-				_, err := c.BroadcastsSetSegment(t.Context(), &externalapi.SetBroadcastSegmentInput{Revision: 1, SegmentId: missing},
-					externalapi.BroadcastsSetSegmentParams{ID: ext(fixtures.BroadcastDraftID)})
+				_, err := c.BroadcastsSetSegment(t.Context(), &externalapi.SetBroadcastSegmentInput{SegmentId: missing},
+					externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(1)), ID: ext(fixtures.BroadcastDraftID)})
 				return err
 			},
 		},
@@ -187,7 +187,7 @@ func TestTemplateRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 				return err
 			},
 			ext: func(c *externalapi.Client) error {
-				_, err := c.TemplatesCreate(t.Context(), &externalapi.CreateTemplateInput{Name: ""})
+				_, err := c.TemplatesCreate(t.Context(), &externalapi.CreateTemplateInput{Name: ""}, externalapi.TemplatesCreateParams{})
 				return err
 			},
 		},
@@ -219,10 +219,10 @@ func TestInvalidContentReadsTheSameOnBothSurfaces(t *testing.T) {
 		}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
 		_, extErr := ext.TemplatesCreate(t.Context(), &externalapi.CreateTemplateInput{
 			Name: "x", Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, bad),
-		})
+		}, externalapi.TemplatesCreateParams{})
 
 		want, wantDetail := problemErrors(t, siteErr), problemDetail(t, siteErr)
-		assert.Contains(t, want, "doc[0].props.level")
+		assert.Contains(t, want, "/doc/0/props/level")
 		extErrors, extDetail := problemErrors(t, extErr), problemDetail(t, extErr)
 		assert.Equal(t, wantDetail, extDetail)
 		assert.Equal(t, want, extErrors)
@@ -242,14 +242,14 @@ func testInvalidBroadcastContentReadsTheSameOnBothSurfaces(t *testing.T) {
 		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Doc: testhelper.Blocks[[]siteapi.EmailBlock](t, bad)}),
 		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: ws})
-	_, err2 := ext.BroadcastsEmailCreate(t.Context(), &externalapi.CreateEmailBroadcastInput{
+	_, err2 := testhelper.CreateEmailBroadcast(t.Context(), ext, &externalapi.CreateEmailBroadcastInput{
 		Name:      "x",
 		Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, bad)}),
 		SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	})
 
 	want, wantDetail := problemErrors(t, err1), problemDetail(t, err1)
-	assert.Contains(t, want, "content.doc[0].props.level")
+	assert.Contains(t, want, "/content/doc/0/props/level")
 	extErrors, extDetail := problemErrors(t, err2), problemDetail(t, err2)
 	assert.Equal(t, wantDetail, extDetail)
 	assert.Equal(t, want, extErrors)

@@ -6,23 +6,27 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
+    from .create_sms_broadcast_input_channel import CreateSmsBroadcastInput_channel
+    from .entity_id import EntityId
     from .sms_broadcast_content_input import SmsBroadcastContentInput
 
 @dataclass
 class CreateSmsBroadcastInput(BackedModel, Parsable):
     """
-    Request body for creating an SMS broadcast: an omitted field takes its default. A Workspace with no SMS integration is refused with 422.
+    Request body for creating an SMS broadcast: an omitted field takes its default. A Workspace with no SMS integration is refused with 400.
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
+    # The Channel the broadcast sends on: `content` is SMS's
+    channel: Optional[CreateSmsBroadcastInput_channel] = None
     # What the broadcast says; omitted is an empty text with link tracking on
     content: Optional[SmsBroadcastContentInput] = None
-    # Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 422.
-    integration_id: Optional[str] = None
+    # Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400.
+    integration_id: Optional[EntityId] = None
     # Internal broadcast name
     name: Optional[str] = None
-    # The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until an update or a change of its segment names one. An archived segment is refused with 422.
+    # The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update or a change of its segment names one. An archived segment is refused with 400.
     segment_id: Optional[str] = None
     
     @staticmethod
@@ -41,13 +45,18 @@ class CreateSmsBroadcastInput(BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .create_sms_broadcast_input_channel import CreateSmsBroadcastInput_channel
+        from .entity_id import EntityId
         from .sms_broadcast_content_input import SmsBroadcastContentInput
 
+        from .create_sms_broadcast_input_channel import CreateSmsBroadcastInput_channel
+        from .entity_id import EntityId
         from .sms_broadcast_content_input import SmsBroadcastContentInput
 
         fields: dict[str, Callable[[Any], None]] = {
+            "channel": lambda n : setattr(self, 'channel', n.get_enum_value(CreateSmsBroadcastInput_channel)),
             "content": lambda n : setattr(self, 'content', n.get_object_value(SmsBroadcastContentInput)),
-            "integrationId": lambda n : setattr(self, 'integration_id', n.get_str_value()),
+            "integrationId": lambda n : setattr(self, 'integration_id', n.get_object_value(EntityId)),
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
             "segmentId": lambda n : setattr(self, 'segment_id', n.get_str_value()),
         }
@@ -61,8 +70,9 @@ class CreateSmsBroadcastInput(BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
+        writer.write_enum_value("channel", self.channel)
         writer.write_object_value("content", self.content)
-        writer.write_str_value("integrationId", self.integration_id)
+        writer.write_object_value("integrationId", self.integration_id)
         writer.write_str_value("name", self.name)
         writer.write_str_value("segmentId", self.segment_id)
     

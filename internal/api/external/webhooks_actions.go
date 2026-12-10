@@ -5,23 +5,24 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/kernel/etag"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 )
 
 // WebhooksRegenerateSecret replaces the endpoint's signing secret. The new secret is
 // not part of the response: the external API never returns it.
-func (h *Handlers) WebhooksRegenerateSecret(ctx context.Context, params externalapi.WebhooksRegenerateSecretParams) (*externalapi.WebhookResource, error) {
+func (h *Handlers) WebhooksRegenerateSecret(ctx context.Context, params externalapi.WebhooksRegenerateSecretParams) (*externalapi.WebhooksGetOKHeaders, error) {
 	e, err := h.webhooks.RegenerateSecret(ctx, auth.TokenScoped(ctx), int64(params.ID))
 	if err != nil {
 		return nil, err
 	}
 	res := webhookResource(e)
-	return &res, nil
+	return &externalapi.WebhooksGetOKHeaders{ETag: etag.Of(int64(res.Revision)), Response: res}, nil
 }
 
 // WebhooksTest sends a sample event to the endpoint and returns what the receiver
 // answered; the endpoint's failure state is not touched.
-func (h *Handlers) WebhooksTest(ctx context.Context, req *externalapi.TestWebhookInput, params externalapi.WebhooksTestParams) (*externalapi.WebhookTestResult, error) {
+func (h *Handlers) WebhooksTest(ctx context.Context, req *externalapi.TestWebhookInput, params externalapi.WebhooksTestParams) (*externalapi.WebhookTestResultHeaders, error) {
 	res, err := h.webhooks.TestSend(ctx, auth.TokenScoped(ctx), int64(params.ID), req.EventType)
 	if err != nil {
 		return nil, err
@@ -33,5 +34,5 @@ func (h *Handlers) WebhooksTest(ctx context.Context, req *externalapi.TestWebhoo
 	if res.Kind != "" {
 		out.Kind = externalapi.NewOptWebhookErrorKind(mapper.WebhookErrorKindToResource(res.Kind))
 	}
-	return &out, nil
+	return &externalapi.WebhookTestResultHeaders{Response: out}, nil
 }

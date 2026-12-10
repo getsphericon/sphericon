@@ -24,7 +24,7 @@ func TestExternalTagsRemoveForAnUnknownOrForeignContactIsNotFound(t *testing.T) 
 		"foreign": entityIDString(fixtures.ContactGlobexID),
 	} {
 		t.Run(name, func(t *testing.T) {
-			err := c.TagsRemove(ctx, externalapi.TagsRemoveParams{ContactId: id, Name: "vip"})
+			_, err := c.TagsRemove(ctx, externalapi.TagsRemoveParams{ContactId: id, TagId: tagIDNamed(ctx, t, c, "vip")})
 			testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 		})
 	}
@@ -40,10 +40,10 @@ func TestExternalContactsCreatePersistsCustomFields(t *testing.T) {
 		CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{
 			"plan": jx.Raw(`"pro"`),
 		}),
-	})
+	}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
 
-	stored, err := env.DB.Contact.Get(ctx, int64(created.ID))
+	stored, err := env.DB.Contact.Get(ctx, int64(created.Response.ID))
 	require.NoError(t, err)
 	assert.Equal(t, "pro", stored.CustomFields["plan"])
 }

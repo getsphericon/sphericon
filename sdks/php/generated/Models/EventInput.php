@@ -57,11 +57,11 @@ class EventInput implements BackedModel, Parsable
 
     /**
      * Gets the clientEventId property value. Generate one ID per Event and reuse it on retries to this intake in the same Workspace.A repeat of an Order Completed also matches by order_id, and an Order Refunded with arefund_id matches by order_id and refund_id, even without a clientEventId. A repeatedfinancial identity must agree on the Order, action, amount, currency and any refund_id.An explicit occurredAt must match the accepted time. Omitting it on a retry reuses that time.Conflicting financial input is refused. Other Events without an ID are recorded individually.
-     * @return string|null
+     * @return ClientEventId|null
     */
-    public function getClientEventId(): ?string {
+    public function getClientEventId(): ?ClientEventId {
         $val = $this->getBackingStore()->get('clientEventId');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof ClientEventId) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'clientEventId'");
@@ -69,11 +69,11 @@ class EventInput implements BackedModel, Parsable
 
     /**
      * Gets the email property value. Email address associated with the event
-     * @return string|null
+     * @return EmailAddress|null
     */
-    public function getEmail(): ?string {
+    public function getEmail(): ?EmailAddress {
         $val = $this->getBackingStore()->get('email');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof EmailAddress) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'email'");
@@ -87,22 +87,22 @@ class EventInput implements BackedModel, Parsable
         $o = $this;
         return  [
             'action' => fn(ParseNode $n) => $o->setAction($n->getStringValue()),
-            'clientEventId' => fn(ParseNode $n) => $o->setClientEventId($n->getStringValue()),
-            'email' => fn(ParseNode $n) => $o->setEmail($n->getStringValue()),
-            'occurredAt' => fn(ParseNode $n) => $o->setOccurredAt($n->getStringValue()),
-            'phone' => fn(ParseNode $n) => $o->setPhone($n->getStringValue()),
-            'properties' => fn(ParseNode $n) => $o->setProperties($n->getObjectValue([EventInput_properties::class, 'createFromDiscriminatorValue'])),
+            'clientEventId' => fn(ParseNode $n) => $o->setClientEventId($n->getObjectValue([ClientEventId::class, 'createFromDiscriminatorValue'])),
+            'email' => fn(ParseNode $n) => $o->setEmail($n->getObjectValue([EmailAddress::class, 'createFromDiscriminatorValue'])),
+            'occurredAt' => fn(ParseNode $n) => $o->setOccurredAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
+            'phone' => fn(ParseNode $n) => $o->setPhone($n->getObjectValue([EventInput_phone::class, 'createFromDiscriminatorValue'])),
+            'properties' => fn(ParseNode $n) => $o->setProperties($n->getObjectValue([JsonObject::class, 'createFromDiscriminatorValue'])),
             'subjectId' => fn(ParseNode $n) => $o->setSubjectId($n->getStringValue()),
         ];
     }
 
     /**
      * Gets the occurredAt property value. Event occurrence timestamp
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getOccurredAt(): ?string {
+    public function getOccurredAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('occurredAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'occurredAt'");
@@ -110,11 +110,11 @@ class EventInput implements BackedModel, Parsable
 
     /**
      * Gets the phone property value. Phone number associated with the event
-     * @return string|null
+     * @return EventInput_phone|null
     */
-    public function getPhone(): ?string {
+    public function getPhone(): ?EventInput_phone {
         $val = $this->getBackingStore()->get('phone');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof EventInput_phone) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'phone'");
@@ -122,11 +122,11 @@ class EventInput implements BackedModel, Parsable
 
     /**
      * Gets the properties property value. Event properties
-     * @return EventInput_properties|null
+     * @return JsonObject|null
     */
-    public function getProperties(): ?EventInput_properties {
+    public function getProperties(): ?JsonObject {
         $val = $this->getBackingStore()->get('properties');
-        if (is_null($val) || $val instanceof EventInput_properties) {
+        if (is_null($val) || $val instanceof JsonObject) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'properties'");
@@ -150,10 +150,10 @@ class EventInput implements BackedModel, Parsable
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeStringValue('action', $this->getAction());
-        $writer->writeStringValue('clientEventId', $this->getClientEventId());
-        $writer->writeStringValue('email', $this->getEmail());
-        $writer->writeStringValue('occurredAt', $this->getOccurredAt());
-        $writer->writeStringValue('phone', $this->getPhone());
+        $writer->writeObjectValue('clientEventId', $this->getClientEventId());
+        $writer->writeObjectValue('email', $this->getEmail());
+        $writer->writeObjectValue('occurredAt', $this->getOccurredAt());
+        $writer->writeObjectValue('phone', $this->getPhone());
         $writer->writeObjectValue('properties', $this->getProperties());
         $writer->writeStringValue('subjectId', $this->getSubjectId());
     }
@@ -176,41 +176,41 @@ class EventInput implements BackedModel, Parsable
 
     /**
      * Sets the clientEventId property value. Generate one ID per Event and reuse it on retries to this intake in the same Workspace.A repeat of an Order Completed also matches by order_id, and an Order Refunded with arefund_id matches by order_id and refund_id, even without a clientEventId. A repeatedfinancial identity must agree on the Order, action, amount, currency and any refund_id.An explicit occurredAt must match the accepted time. Omitting it on a retry reuses that time.Conflicting financial input is refused. Other Events without an ID are recorded individually.
-     * @param string|null $value Value to set for the clientEventId property.
+     * @param ClientEventId|null $value Value to set for the clientEventId property.
     */
-    public function setClientEventId(?string $value): void {
+    public function setClientEventId(?ClientEventId $value): void {
         $this->getBackingStore()->set('clientEventId', $value);
     }
 
     /**
      * Sets the email property value. Email address associated with the event
-     * @param string|null $value Value to set for the email property.
+     * @param EmailAddress|null $value Value to set for the email property.
     */
-    public function setEmail(?string $value): void {
+    public function setEmail(?EmailAddress $value): void {
         $this->getBackingStore()->set('email', $value);
     }
 
     /**
      * Sets the occurredAt property value. Event occurrence timestamp
-     * @param string|null $value Value to set for the occurredAt property.
+     * @param Timestamp|null $value Value to set for the occurredAt property.
     */
-    public function setOccurredAt(?string $value): void {
+    public function setOccurredAt(?Timestamp $value): void {
         $this->getBackingStore()->set('occurredAt', $value);
     }
 
     /**
      * Sets the phone property value. Phone number associated with the event
-     * @param string|null $value Value to set for the phone property.
+     * @param EventInput_phone|null $value Value to set for the phone property.
     */
-    public function setPhone(?string $value): void {
+    public function setPhone(?EventInput_phone $value): void {
         $this->getBackingStore()->set('phone', $value);
     }
 
     /**
      * Sets the properties property value. Event properties
-     * @param EventInput_properties|null $value Value to set for the properties property.
+     * @param JsonObject|null $value Value to set for the properties property.
     */
-    public function setProperties(?EventInput_properties $value): void {
+    public function setProperties(?JsonObject $value): void {
         $this->getBackingStore()->set('properties', $value);
     }
 

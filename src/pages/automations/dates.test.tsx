@@ -315,7 +315,7 @@ test('a refusal of two nodes shows each its own error, on its node and in its pr
   const { screen } = await editing(DATE_TRIGGER, [TAG, ...WAITS.slice(1)])
   worker.use(
     handleSiteAutomationsUpdate(() =>
-      problem(422, {
+      problem(400, {
         title: 'Unprocessable Entity',
         detail: 'The request is not valid.',
         errors: {

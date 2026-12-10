@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * How one Action of a Firing ended
+ * How it ended; a skipped Action is an expected outcome, not an error
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum RuleActionStatus implements ValuedEnum {

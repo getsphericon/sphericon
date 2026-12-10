@@ -1,8 +1,10 @@
 package com.sphericon.generated.models;
 
 import com.microsoft.kiota.serialization.AdditionalDataHolder;
+import com.microsoft.kiota.serialization.ComposedTypeWrapper;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParseNode;
+import com.microsoft.kiota.serialization.ParseNodeHelper;
 import com.microsoft.kiota.serialization.SerializationWriter;
 import com.microsoft.kiota.store.BackedModel;
 import com.microsoft.kiota.store.BackingStore;
@@ -66,7 +68,7 @@ public class AuditEntryList implements AdditionalDataHolder, BackedModel, Parsab
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(2);
         deserializerMap.put("items", (n) -> { this.setItems(n.getCollectionOfObjectValues(AuditEntryResource::createFromDiscriminatorValue)); });
-        deserializerMap.put("nextCursor", (n) -> { this.setNextCursor(n.getStringValue()); });
+        deserializerMap.put("nextCursor", (n) -> { this.setNextCursor(n.getObjectValue(AuditEntryListNextCursor::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
@@ -79,10 +81,10 @@ public class AuditEntryList implements AdditionalDataHolder, BackedModel, Parsab
     }
     /**
      * Gets the nextCursor property value. Pass as `cursor` for the next page; null on the last page
-     * @return a {@link String}
+     * @return a {@link AuditEntryListNextCursor}
      */
     @jakarta.annotation.Nullable
-    public String getNextCursor() {
+    public AuditEntryListNextCursor getNextCursor() {
         return this.backingStore.get("nextCursor");
     }
     /**
@@ -92,7 +94,7 @@ public class AuditEntryList implements AdditionalDataHolder, BackedModel, Parsab
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
         writer.writeCollectionOfObjectValues("items", this.getItems());
-        writer.writeStringValue("nextCursor", this.getNextCursor());
+        writer.writeObjectValue("nextCursor", this.getNextCursor());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -121,7 +123,109 @@ public class AuditEntryList implements AdditionalDataHolder, BackedModel, Parsab
      * Sets the nextCursor property value. Pass as `cursor` for the next page; null on the last page
      * @param value Value to set for the nextCursor property.
      */
-    public void setNextCursor(@jakarta.annotation.Nullable final String value) {
+    public void setNextCursor(@jakarta.annotation.Nullable final AuditEntryListNextCursor value) {
         this.backingStore.set("nextCursor", value);
+    }
+    /**
+     * Composed type wrapper for classes {@link AuditEntryListNextCursorMember1}, {@link String}
+     */
+    @jakarta.annotation.Generated("com.microsoft.kiota")
+    public static class AuditEntryListNextCursor implements BackedModel, ComposedTypeWrapper, Parsable {
+        /**
+         * Stores model information.
+         */
+        @jakarta.annotation.Nonnull
+        protected BackingStore backingStore;
+        /**
+         * Instantiates a new {@link AuditEntryListNextCursor} and sets the default values.
+         */
+        public AuditEntryListNextCursor() {
+            this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
+        }
+        /**
+         * Creates a new instance of the appropriate class based on discriminator value
+         * @param parseNode The parse node to use to read the discriminator value and create the object
+         * @return a {@link AuditEntryListNextCursor}
+         */
+        @jakarta.annotation.Nonnull
+        public static AuditEntryListNextCursor createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
+            Objects.requireNonNull(parseNode);
+            final AuditEntryListNextCursor result = new AuditEntryListNextCursor();
+            if (parseNode.getStringValue() != null) {
+                result.setString(parseNode.getStringValue());
+            } else {
+                result.setAuditEntryListNextCursorMember1(new AuditEntryListNextCursorMember1());
+            }
+            return result;
+        }
+        /**
+         * Gets the AuditEntryList_nextCursorMember1 property value. Composed type representation for type {@link AuditEntryListNextCursorMember1}
+         * @return a {@link AuditEntryListNextCursorMember1}
+         */
+        @jakarta.annotation.Nullable
+        public AuditEntryListNextCursorMember1 getAuditEntryListNextCursorMember1() {
+            return this.backingStore.get("auditEntryListNextCursorMember1");
+        }
+        /**
+         * Gets the backingStore property value. Stores model information.
+         * @return a {@link BackingStore}
+         */
+        @jakarta.annotation.Nonnull
+        public BackingStore getBackingStore() {
+            return this.backingStore;
+        }
+        /**
+         * The deserialization information for the current model
+         * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
+         */
+        @jakarta.annotation.Nonnull
+        public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
+            if (this.getAuditEntryListNextCursorMember1() != null) {
+                return ParseNodeHelper.mergeDeserializersForIntersectionWrapper(this.getAuditEntryListNextCursorMember1());
+            }
+            return new HashMap<String, java.util.function.Consumer<ParseNode>>();
+        }
+        /**
+         * Gets the string property value. Composed type representation for type {@link String}
+         * @return a {@link String}
+         */
+        @jakarta.annotation.Nullable
+        public String getString() {
+            return this.backingStore.get("string");
+        }
+        /**
+         * Serializes information the current object
+         * @param writer Serialization writer to use to serialize this model
+         */
+        public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
+            Objects.requireNonNull(writer);
+            if (this.getString() != null) {
+                writer.writeStringValue(null, this.getString());
+            } else {
+                writer.writeObjectValue(null, this.getAuditEntryListNextCursorMember1());
+            }
+        }
+        /**
+         * Sets the AuditEntryList_nextCursorMember1 property value. Composed type representation for type {@link AuditEntryListNextCursorMember1}
+         * @param value Value to set for the AuditEntryList_nextCursorMember1 property.
+         */
+        public void setAuditEntryListNextCursorMember1(@jakarta.annotation.Nullable final AuditEntryListNextCursorMember1 value) {
+            this.backingStore.set("auditEntryListNextCursorMember1", value);
+        }
+        /**
+         * Sets the backingStore property value. Stores model information.
+         * @param value Value to set for the backingStore property.
+         */
+        public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
+            Objects.requireNonNull(value);
+            this.backingStore = value;
+        }
+        /**
+         * Sets the string property value. Composed type representation for type {@link String}
+         * @param value Value to set for the string property.
+         */
+        public void setString(@jakarta.annotation.Nullable final String value) {
+            this.backingStore.set("string", value);
+        }
     }
 }

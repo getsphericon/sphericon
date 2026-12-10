@@ -36,6 +36,7 @@ public class MeRequestBuilder extends BaseRequestBuilder {
         super(requestAdapter, "{+baseurl}/auth/me", rawUrl);
     }
     /**
+     * Read the API token the call is made with: its name, scopes and when it was last used
      * @return a {@link ApiTokenInfo}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
@@ -44,6 +45,7 @@ public class MeRequestBuilder extends BaseRequestBuilder {
         return get(null);
     }
     /**
+     * Read the API token the call is made with: its name, scopes and when it was last used
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link ApiTokenInfo}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -56,6 +58,7 @@ public class MeRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, ApiTokenInfo::createFromDiscriminatorValue);
     }
     /**
+     * Read the API token the call is made with: its name, scopes and when it was last used
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -63,6 +66,7 @@ public class MeRequestBuilder extends BaseRequestBuilder {
         return toGetRequestInformation(null);
     }
     /**
+     * Read the API token the call is made with: its name, scopes and when it was last used
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */

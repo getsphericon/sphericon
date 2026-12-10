@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>Outcome of one item of a contacts batch</summary>
+    /// <summary>created or updated on success; failed when the item was rejected</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum ContactBatchStatus
     {

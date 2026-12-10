@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>Why an HTTP step kept no body of a 2xx response (ADR 0161): it was not JSON (or held a NULcharacter, which cannot be stored), it was JSON but not an object, or it weighed more than anEvent&apos;s properties may (32 KiB).</summary>
+    /// <summary>Why the body was dropped; absent when it was kept</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum HttpBodyDropped
     {

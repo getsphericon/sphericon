@@ -6,7 +6,30 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
+const ExampleCustomField: CustomFieldResource = #{
+  id: "7301",
+  key: "plan",
+  name: "Plan",
+  type: CustomFieldType.string,
+  conditionTests: #{
+    text: #[
+      TextOperator.eq,
+      TextOperator.neq,
+      TextOperator.contains,
+      TextOperator.beginsWith
+    ],
+    number: #[],
+    moment: #[],
+    withinLast: false,
+    presence: #[PresenceOperator.set, PresenceOperator.notSet],
+  },
+  revision: 1,
+  createdAt: "2026-03-01T10:00:00Z",
+  updatedAt: "2026-03-01T10:00:00Z",
+};
+
 /** Custom field definition: a typed, named Contact attribute (ADR 0006) */
+@example(ExampleCustomField)
 model CustomFieldResource {
   /** Unique identifier */
   id: EntityId;
@@ -25,7 +48,7 @@ model CustomFieldResource {
   /** The tests a Condition takes on this field, by its type, each with its operators */
   conditionTests: CustomFieldConditionTests;
 
-  /** The revision of the state this answer shows (ADR 0119): an update names it */
+  /** The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match` */
   revision: Revision;
 
   /** Creation timestamp */
@@ -63,22 +86,55 @@ model SendingDomainRatesResource {
   bounceRate: RateTriple;
 }
 
+/** A page of Custom fields. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
+@example(#{ items: #[ExampleCustomField], nextCursor: null })
+model CustomFieldList is CursorPage<CustomFieldResource>;
+
+/** The Sending domains' rates: one row per Sending domain, every row in one response (ADR 0222). */
+@example(#{
+  items: #[
+    #{
+      sendingDomainId: "6001",
+      domain: "mail.example.com",
+      windowDays: 7,
+      complaintRate: #{ numerator: 1, denominator: 2000, rate: 0.0005 },
+      complaintCoverage: #{ numerator: 2000, denominator: 5000, rate: 0.4 },
+      bounceRate: #{ numerator: 10, denominator: 5000, rate: 0.002 },
+    }
+  ],
+})
+model SendingDomainRatesList is BoundedList<SendingDomainRatesResource>;
+
 @route("/custom-fields")
 @tag("Custom fields")
 namespace CustomFields {
-  /** List the workspace's custom field definitions */
+  /** List the workspace's custom field definitions, newest first, a page at a time */
+  @list
   @get
   @requiresScopes(#[ApiTokenScope.customFieldsRead])
-  op list(): Page<CustomFieldResource> | Problem;
+  op list(...CursorQuery): RateLimited<CustomFieldList> | Problem;
 
-  /** Rename a custom field or change its type. Refused with 409 while a segment, a rule or a scheduled broadcast tests the field with an operator the new type does not take (`usedBy` names them). */
+  /** Get a custom field by ID. The answer's `ETag` is its Revision */
   @route("/{id}")
-  @put
+  @get
+  @requiresScopes(#[ApiTokenScope.customFieldsRead])
+  op get(
+    /** The id of the custom field */
+    @path id: EntityId,
+  ): ETagged<CustomFieldResource> | Problem;
+
+  /** Rename a custom field or change its type, by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision. Refused with 409 while a segment, a rule or a scheduled broadcast tests the field with an operator the new type does not take (`usedBy` names them). */
+  @route("/{id}")
+  @patch
   @requiresScopes(#[ApiTokenScope.customFieldsWrite])
   @effect(Effect.change)
-  op update(@path id: EntityId, @body body: UpdateCustomFieldInput):
-    | CustomFieldResource
-    | Problem;
+  op update(
+    /** The id of the custom field */
+    @path id: EntityId,
+
+    ...IfMatch,
+    ...MergePatchBody<UpdateCustomFieldInput>,
+  ): ETagged<CustomFieldResource> | Problem;
 }
 
 @route("/sending-domains/rates")
@@ -93,5 +149,5 @@ namespace SendingDomainRates {
     @minValue(1)
     @maxValue(90)
     windowDays?: int32 = 7,
-  ): Page<SendingDomainRatesResource> | Problem;
+  ): RateLimited<SendingDomainRatesList> | Problem;
 }

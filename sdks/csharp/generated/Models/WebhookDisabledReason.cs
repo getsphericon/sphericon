@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>Why an endpoint is off. A closed set: `owner` (a member turned it off), `gone` (thereceiver answered 410 Gone) and `persistent_failure` (deliveries failed for longerthan the window). Absent while the endpoint is enabled.</summary>
+    /// <summary>Why the endpoint is off; present exactly when `disabledAt` is</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum WebhookDisabledReason
     {

@@ -2,6 +2,7 @@ package external_test
 
 import (
 	"net/http"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -24,32 +25,32 @@ func TestExternalTelegramBroadcastIsCreatedEditedAndReportedWithoutOpenOrDeliver
 	bot := env.AcmeTelegram(t)
 	c := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead, apitokens.ScopeBroadcastsWrite)
 
-	made, err := c.BroadcastsTelegramCreate(ctx, &externalapi.CreateTelegramBroadcastInput{
+	made, err := testhelper.CreateTelegramBroadcast(ctx, c, &externalapi.CreateTelegramBroadcastInput{
 		Name:          "News",
 		Content:       testhelper.ExternalTelegramContent("Hello <b>{{ first_name }}</b>"),
 		IntegrationId: externalapi.NewOptNilEntityId(entityIDString(int64(bot.Integration.ID))),
 		SegmentId:     externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	})
 	require.NoError(t, err)
-	updated, err := c.BroadcastsTelegramUpdate(ctx, &externalapi.UpdateTelegramBroadcastInput{Revision: made.Revision, Content: testhelper.ExternalTelegramContent("Edited")},
-		externalapi.BroadcastsTelegramUpdateParams{ID: made.ID})
+	updated, err := testhelper.UpdateTelegramBroadcast(ctx, c, &externalapi.UpdateTelegramBroadcastInput{Content: testhelper.ExternalTelegramContent("Edited")},
+		externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(made.Response.Revision)), ID: made.Response.ID})
 	require.NoError(t, err)
-	read, err := c.BroadcastsTelegramGet(ctx, externalapi.BroadcastsTelegramGetParams{ID: made.ID})
+	read, err := testhelper.GetTelegramBroadcast(ctx, c, externalapi.BroadcastsGetParams{ID: made.Response.ID})
 	require.NoError(t, err)
 	content := jsonKeys(t, &read.Content)
-	report, err := c.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: made.ID})
+	report, err := c.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: made.Response.ID})
 	require.NoError(t, err)
 
-	assert.Equal(t, "Hello <b>{{ first_name }}</b>", made.Content.Text)
+	assert.Equal(t, "Hello <b>{{ first_name }}</b>", made.Response.Content.Text)
 	assert.Equal(t, "Edited", updated.Content.Text)
 	assert.Equal(t, "Edited", read.Content.Text)
 	assert.Equal(t, []string{"buttons", "channel", "imageUrl", "linkPreview", "text", "unsubscribeButton"}, content)
 	figures := report
-	assert.True(t, figures.OpenedCount.Null)
-	assert.True(t, figures.MachineOpenedCount.Null)
-	assert.True(t, figures.DeliveredCount.Null)
-	assert.True(t, figures.OpenRate.Null)
-	assert.Zero(t, figures.PendingCount)
+	assert.True(t, figures.Response.OpenedCount.Null)
+	assert.True(t, figures.Response.MachineOpenedCount.Null)
+	assert.True(t, figures.Response.DeliveredCount.Null)
+	assert.True(t, figures.Response.OpenRate.Null)
+	assert.Zero(t, figures.Response.PendingCount)
 }
 
 func TestExternalTelegramBroadcastScheduleIsRefusedForARouteThatCannotSendAndForAnOverLongText(t *testing.T) {
@@ -62,13 +63,13 @@ func TestExternalTelegramBroadcastScheduleIsRefusedForARouteThatCannotSendAndFor
 			Name: "News", Content: testhelper.ExternalTelegramContent(text), IntegrationId: externalapi.NewOptNilEntityId(entityIDString(integrationID)),
 			SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 		}
-		b, err := c.BroadcastsTelegramCreate(ctx, in)
+		b, err := testhelper.CreateTelegramBroadcast(ctx, c, in)
 		require.NoError(t, err)
-		return b.ID
+		return b.Response.ID
 	}
 	schedule := func(id externalapi.EntityId) error {
-		_, err := c.BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(id))), ScheduledAt: externalapi.Timestamp(time.Now().Add(time.Hour))},
-			externalapi.BroadcastsScheduleParams{ID: id})
+		_, err := c.BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{ScheduledAt: externalapi.Timestamp(time.Now().Add(time.Hour))},
+			externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, int64(id))))), ID: id})
 		return err
 	}
 	botID := int64(bot.Integration.ID)
@@ -78,44 +79,19 @@ func TestExternalTelegramBroadcastScheduleIsRefusedForARouteThatCannotSendAndFor
 	atTheLimit := schedule(create(strings.Repeat("a", 4096), botID))
 
 	testhelper.ExternalRefusal(t, noDefault, http.StatusConflict, "the Channel has no default Integration to send through")
-	testhelper.ExternalRefusal(t, tooLong, http.StatusUnprocessableEntity)
+	testhelper.ExternalRefusal(t, tooLong, http.StatusBadRequest)
 	assert.NoError(t, atTheLimit)
 }
 
-// Telegram has no Test send endpoint (ADR 0080): SMS's, sent on Telegram's path, finds no route.
+// Telegram has no Test send (ADR 0080): a Test send body that names Telegram is no body of the
+// operation, and nothing is texted or sent.
 func TestExternalTelegramBroadcastHasNoTestSend(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalVia(t, env.ScopedBearer(t, authorScopes...), testhelper.RewriteURL("/broadcasts/sms/", "/broadcasts/telegram/"))
+	bearer := env.ScopedBearer(t, authorScopes...)
 
-	err := c.BroadcastsSmsTestSend(t.Context(), &externalapi.TestSendSmsBroadcastInput{Phone: "+14155550199"},
-		externalapi.BroadcastsSmsTestSendParams{ID: entityIDString(fixtures.BroadcastTelegramDraftID)})
+	rec := broadcastAt(t, env, bearer, http.MethodPost, "/"+strconv.FormatInt(fixtures.BroadcastTelegramDraftID, 10)+"/test-send",
+		`{"channel":"telegram"}`, map[string]string{"Content-Type": jsonType})
 
-	// The router answers a path it has no route for in plain text, not as a problem.
-	require.ErrorContains(t, err, "code 404")
+	assert.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
 	assert.Empty(t, env.Twilio.Messages(), "nothing was texted")
-}
-
-// A Broadcast of another Channel is not found through Telegram's endpoints: Acme's email draft and
-// its SMS draft are read and renamed through them as one that does not exist, and stay as they were.
-func TestExternalTelegramEndpointsDoNotFindABroadcastOfAnotherChannel(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.ExternalScoped(t, authorScopes...)
-	rename := func(id int64) error {
-		_, err := c.BroadcastsTelegramUpdate(ctx, &externalapi.UpdateTelegramBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, id)), Name: externalapi.NewOptName("Renamed")},
-			externalapi.BroadcastsTelegramUpdateParams{ID: entityIDString(id)})
-		return err
-	}
-
-	_, readEmail := c.BroadcastsTelegramGet(ctx, externalapi.BroadcastsTelegramGetParams{ID: draftBroadcast})
-	_, readSMS := c.BroadcastsTelegramGet(ctx, externalapi.BroadcastsTelegramGetParams{ID: entityIDString(fixtures.BroadcastSmsDraftID)})
-	renamedEmail := rename(fixtures.BroadcastDraftID)
-	renamedSMS := rename(fixtures.BroadcastSmsDraftID)
-
-	testhelper.ExternalRefusal(t, readEmail, http.StatusNotFound)
-	testhelper.ExternalRefusal(t, readSMS, http.StatusNotFound)
-	testhelper.ExternalRefusal(t, renamedEmail, http.StatusNotFound)
-	testhelper.ExternalRefusal(t, renamedSMS, http.StatusNotFound)
-	assert.Equal(t, fixtures.BroadcastDraftName, env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).Name, "the email draft is left as it was")
-	assert.Equal(t, fixtures.BroadcastSmsDraftName, env.DB.Broadcast.GetX(ctx, fixtures.BroadcastSmsDraftID).Name, "the SMS draft is left as it was")
 }

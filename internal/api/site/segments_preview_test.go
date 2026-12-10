@@ -65,7 +65,7 @@ func TestSiteSegmentsPreviewEventCondition(t *testing.T) {
 }
 
 // A count or a window outside the contract's range is refused at the edge (400); atLeast 0 is in
-// range but the Condition refuses it (422): "not performed" is atMost 0.
+// range but the Condition refuses it (400): "not performed" is atMost 0.
 func TestSiteSegmentsPreviewRefusesAnEventCountOutOfRange(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
@@ -76,7 +76,7 @@ func TestSiteSegmentsPreviewRefusesAnEventCountOutOfRange(t *testing.T) {
 
 	testhelper.SiteRefusal(t, negative, http.StatusBadRequest)
 	testhelper.SiteRefusal(t, noWindow, http.StatusBadRequest)
-	testhelper.SiteRefusal(t, atLeastNone, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, atLeastNone, http.StatusBadRequest)
 }
 
 // A Segment stores an event count as it was sent and reads it back.
@@ -116,7 +116,7 @@ func TestSiteSegmentsPreviewComparesNumbersAndDates(t *testing.T) {
 }
 
 // Each test fits a field type: a number test on a string field, a withinLast test on a number
-// field, contains on a number field and eq on a datetime field are refused (422); a window of no
+// field, contains on a number field and eq on a datetime field are refused (400); a window of no
 // days is refused at the edge (400).
 func TestSiteSegmentsPreviewRefusesATestThatDoesNotFit(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -128,16 +128,16 @@ func TestSiteSegmentsPreviewRefusesATestThatDoesNotFit(t *testing.T) {
 	_, eqOnDatetime := tryPreviewOne(t, c, `{"kind":"customField","key":"renews_at","test":{"kind":"text","operator":"eq","value":"x"}}`)
 	_, noDays := tryPreviewOne(t, c, `{"kind":"customField","key":"renews_at","test":{"kind":"withinLast","days":0}}`)
 
-	testhelper.SiteRefusal(t, numberOnText, http.StatusUnprocessableEntity)
-	testhelper.SiteRefusal(t, dateOnNumber, http.StatusUnprocessableEntity)
-	testhelper.SiteRefusal(t, containsOnNumber, http.StatusUnprocessableEntity)
-	testhelper.SiteRefusal(t, eqOnDatetime, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, numberOnText, http.StatusBadRequest)
+	testhelper.SiteRefusal(t, dateOnNumber, http.StatusBadRequest)
+	testhelper.SiteRefusal(t, containsOnNumber, http.StatusBadRequest)
+	testhelper.SiteRefusal(t, eqOnDatetime, http.StatusBadRequest)
 	testhelper.SiteRefusal(t, noDays, http.StatusBadRequest)
 }
 
 // refusedWith reports whether err is a refusal of the site answered with status.
 func refusedWith(err error, status int) bool {
-	refused, ok := errors.AsType[*siteapi.ProblemDetailsStatusCode](err)
+	refused, ok := errors.AsType[*siteapi.ProblemDetailsStatusCodeWithHeaders](err)
 	return ok && refused.StatusCode == status
 }
 
@@ -161,7 +161,7 @@ func TestSiteCustomFieldsListTheTestsAConditionTakes(t *testing.T) {
 	for _, f := range listed.Items {
 		for _, test := range everyTest() {
 			_, err := tryPreviewOne(t, c, `{"kind":"customField","key":"`+f.Key+`","test":`+test.json+`}`)
-			assert.Equal(t, !test.listed(f.ConditionTests), refusedWith(err, http.StatusUnprocessableEntity), "%s on the %s field %s", test.json, f.Type, f.Key)
+			assert.Equal(t, !test.listed(f.ConditionTests), refusedWith(err, http.StatusBadRequest), "%s on the %s field %s", test.json, f.Type, f.Key)
 		}
 	}
 }
@@ -224,7 +224,7 @@ func TestSiteSegmentsPreviewRejectsInvalidDefinition(t *testing.T) {
 	_, err := c.SiteSegmentsPreview(ctx, &siteapi.SitePreviewSegmentInput{
 		Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"nope","test":{"kind":"text","operator":"eq","value":"x"}}]}`)),
 	}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: fixtures.AcmeID})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
 func TestSiteSegmentsCreateRejectsInvalidRuleDefinition(t *testing.T) {
@@ -236,7 +236,7 @@ func TestSiteSegmentsCreateRejectsInvalidRuleDefinition(t *testing.T) {
 		Name:      "Bad rule",
 		Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"nope","test":{"kind":"text","operator":"eq","value":"x"}}]}`),
 	}, siteapi.SiteSegmentsCreateParams{WorkspaceId: fixtures.AcmeID})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
 func TestSiteSegmentsCreateAndUpdateShareValidation(t *testing.T) {
@@ -249,11 +249,11 @@ func TestSiteSegmentsCreateAndUpdateShareValidation(t *testing.T) {
 	_, err := c.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{
 		Name: "Bad", Condition: bad,
 	}, siteapi.SiteSegmentsCreateParams{WorkspaceId: fixtures.AcmeID})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
 	_, err = c.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{Condition: siteapi.NewOptSegmentConditionInput(bad)},
 		siteapi.SiteSegmentsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.SegmentActiveID)})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
 // rawBody replaces the encoded request body with a literal JSON document, so a

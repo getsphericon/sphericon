@@ -65,19 +65,19 @@ class AuditTarget implements AdditionalDataHolder, BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
-            'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
+            'id' => fn(ParseNode $n) => $o->setId($n->getObjectValue([AuditTarget_id::class, 'createFromDiscriminatorValue'])),
+            'name' => fn(ParseNode $n) => $o->setName($n->getObjectValue([AuditTarget_name::class, 'createFromDiscriminatorValue'])),
             'type' => fn(ParseNode $n) => $o->setType($n->getStringValue()),
         ];
     }
 
     /**
      * Gets the id property value. The target's id
-     * @return string|null
+     * @return AuditTarget_id|null
     */
-    public function getId(): ?string {
+    public function getId(): ?AuditTarget_id {
         $val = $this->getBackingStore()->get('id');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof AuditTarget_id) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'id'");
@@ -85,11 +85,11 @@ class AuditTarget implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the name property value. Name snapshot taken when the entry was written; null for a Contact
-     * @return string|null
+     * @return AuditTarget_name|null
     */
-    public function getName(): ?string {
+    public function getName(): ?AuditTarget_name {
         $val = $this->getBackingStore()->get('name');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof AuditTarget_name) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'name'");
@@ -112,8 +112,8 @@ class AuditTarget implements AdditionalDataHolder, BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeStringValue('id', $this->getId());
-        $writer->writeStringValue('name', $this->getName());
+        $writer->writeObjectValue('id', $this->getId());
+        $writer->writeObjectValue('name', $this->getName());
         $writer->writeStringValue('type', $this->getType());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
@@ -136,17 +136,17 @@ class AuditTarget implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the id property value. The target's id
-     * @param string|null $value Value to set for the id property.
+     * @param AuditTarget_id|null $value Value to set for the id property.
     */
-    public function setId(?string $value): void {
+    public function setId(?AuditTarget_id $value): void {
         $this->getBackingStore()->set('id', $value);
     }
 
     /**
      * Sets the name property value. Name snapshot taken when the entry was written; null for a Contact
-     * @param string|null $value Value to set for the name property.
+     * @param AuditTarget_name|null $value Value to set for the name property.
     */
-    public function setName(?string $value): void {
+    public function setName(?AuditTarget_name $value): void {
         $this->getBackingStore()->set('name', $value);
     }
 

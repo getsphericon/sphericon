@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/localcalendar"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -168,8 +169,15 @@ func (m *Module) CustomField(ctx context.Context, s *ent.Scoped, id int64) (*ent
 	return field, db.NotFoundAs(err, ErrCustomFieldNotFound)
 }
 
-// CustomFields returns the Workspace's whole Custom field catalogue, ascending by key.
-// The catalogue is small and unpaginated.
+// CustomFieldsPage returns one page of the Workspace's Custom fields read by cursor (ADR 0222),
+// newest first with the id as the tiebreaker. A cursor no page handed out is
+// pagination.ErrBadCursor.
+func (m *Module) CustomFieldsPage(ctx context.Context, s *ent.Scoped, p pagination.NewestParams) (pagination.NewestPage[*ent.CustomField], error) {
+	return pagination.ReadNewest(ctx, s.CustomField().Query(), p, func(r *ent.CustomField) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
+}
+
+// CustomFields returns the Workspace's whole Custom field catalogue, ascending by key. The site's
+// Workspace settings read it whole; the external API reads CustomFieldsPage.
 func (m *Module) CustomFields(ctx context.Context, s *ent.Scoped) ([]*ent.CustomField, error) {
 	return s.CustomField().Query().Order(ent.Asc(customfield.FieldKey)).All(ctx)
 }

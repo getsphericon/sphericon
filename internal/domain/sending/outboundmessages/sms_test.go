@@ -52,7 +52,7 @@ func connectConfirmedTexter(t *testing.T, env *testhelper.TestEnv) testhelper.Tw
 	_, err := env.ExternalScoped(t, apitokens.ScopeContactsWrite).ConfirmationsCreate(t.Context(), &externalapi.CreateConfirmationInput{
 		Channel: externalapi.ConsentChannelSMS, Destination: fixtures.ContactTexterPhone,
 		Wording: "Text me offers from Acme. Reply STOP to opt out.", Source: "checkout form", Brand: "Acme",
-	})
+	}, externalapi.ConfirmationsCreateParams{})
 	require.NoError(t, err)
 	return account
 }

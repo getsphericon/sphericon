@@ -79,16 +79,16 @@ namespace Sphericon.Generated.Models
         /// <summary>When the suppression was lifted; null while it is active</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? LiftedAt
+        public global::Sphericon.Generated.Models.Timestamp? LiftedAt
         {
-            get { return BackingStore?.Get<string?>("liftedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("liftedAt"); }
             set { BackingStore?.Set("liftedAt", value); }
         }
 #nullable restore
 #else
-        public string LiftedAt
+        public global::Sphericon.Generated.Models.Timestamp LiftedAt
         {
-            get { return BackingStore?.Get<string>("liftedAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("liftedAt"); }
             set { BackingStore?.Set("liftedAt", value); }
         }
 #endif
@@ -138,7 +138,7 @@ namespace Sphericon.Generated.Models
                 { "createdAt", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
                 { "destination", n => { Destination = n.GetStringValue(); } },
                 { "id", n => { Id = n.GetStringValue(); } },
-                { "liftedAt", n => { LiftedAt = n.GetStringValue(); } },
+                { "liftedAt", n => { LiftedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "reason", n => { Reason = n.GetStringValue(); } },
             };
         }
@@ -153,7 +153,7 @@ namespace Sphericon.Generated.Models
             writer.WriteDateTimeOffsetValue("createdAt", CreatedAt);
             writer.WriteStringValue("destination", Destination);
             writer.WriteStringValue("id", Id);
-            writer.WriteStringValue("liftedAt", LiftedAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("liftedAt", LiftedAt);
             writer.WriteStringValue("reason", Reason);
             writer.WriteAdditionalData(AdditionalData);
         }

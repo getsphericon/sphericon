@@ -131,11 +131,22 @@ type UpdateInput struct {
 // List returns a page of the Workspace's Templates with their authors, ascending by id (a
 // catalogue).
 func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, search string) (pagination.Page[*ent.EmailTemplate], error) {
+	return pagination.List(ctx, p, listQuery(s, search).Order(ent.Asc(emailtemplate.FieldID)))
+}
+
+// Page returns one page of the Workspace's Templates with their authors, newest first with the id
+// as the tiebreaker (ADR 0222). A cursor no page handed out is pagination.ErrBadCursor.
+func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams, search string) (pagination.NewestPage[*ent.EmailTemplate], error) {
+	return pagination.ReadNewest(ctx, listQuery(s, search), p, func(r *ent.EmailTemplate) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
+}
+
+// listQuery is the Templates a search lets through, with their authors.
+func listQuery(s *ent.Scoped, search string) *ent.EmailTemplateQuery {
 	q := s.EmailTemplate().Query()
 	if search != "" {
 		q.Where(emailtemplate.Or(emailtemplate.NameContainsFold(search), emailtemplate.SubjectContainsFold(search)))
 	}
-	return pagination.List(ctx, p, q.WithAuthors(ent.EmailTemplateAuthorsEarliestFirst).Order(ent.Asc(emailtemplate.FieldID)))
+	return q.WithAuthors(ent.EmailTemplateAuthorsEarliestFirst)
 }
 
 // Get returns one Template of the Workspace with its authors (ADR 0132).

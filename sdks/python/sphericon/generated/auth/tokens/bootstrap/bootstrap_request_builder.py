@@ -33,6 +33,7 @@ class BootstrapRequestBuilder(BaseRequestBuilder):
     
     async def post(self,body: CreateApiTokenInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[CreateApiTokenResponse]:
         """
+        Create the first API token of a Workspace from its one-time bootstrap token, without any other credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with none
         param body: The request body
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[CreateApiTokenResponse]
@@ -55,6 +56,7 @@ class BootstrapRequestBuilder(BaseRequestBuilder):
     
     def to_post_request_information(self,body: CreateApiTokenInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
+        Create the first API token of a Workspace from its one-time bootstrap token, without any other credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with none
         param body: The request body
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation

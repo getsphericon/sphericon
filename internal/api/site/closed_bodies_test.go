@@ -23,10 +23,10 @@ func TestSiteBroadcastRefusesAPropertyTheContractDoesNotDeclare(t *testing.T) {
 		edit func(body map[string]any)
 		path string
 	}{
-		{"at the top", func(body map[string]any) { body["segment_id"] = "x" }, "segment_id"},
+		{"at the top", func(body map[string]any) { body["segment_id"] = "x" }, "/segment_id"},
 		{"in the content", func(body map[string]any) {
 			body["content"].(map[string]any)["subjct"] = "Hello"
-		}, "content.subjct"},
+		}, "/content/subjct"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -47,7 +47,7 @@ func TestSiteBroadcastRefusesAPropertyTheContractDoesNotDeclare(t *testing.T) {
 
 			require.NoError(t, listErr)
 			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			reasons := refused.Errors.Or(nil)[tc.path]
+			reasons := testhelper.FieldDetails(refused.Errors)[tc.path]
 			assert.Equal(t, []string{unknownProperty}, reasons)
 			assert.Equal(t, before.TotalItems, after.TotalItems, "a refused create stores nothing")
 		})
@@ -68,7 +68,7 @@ func TestSiteBroadcastRefusesAValueOfTheWrongTypeByItsPath(t *testing.T) {
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, refused.Errors.Or(nil), "content.subject")
+	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/content/subject")
 }
 
 // A property nested in a Condition's leaf, an item of its entries, is refused by its path, and no
@@ -93,7 +93,7 @@ func TestSiteSegmentRefusesAnUnknownPropertyOfAnEntryOfItsCondition(t *testing.T
 
 	require.NoError(t, listErr)
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	reasons := refused.Errors.Or(nil)["condition.entries[0].bogus"]
+	reasons := testhelper.FieldDetails(refused.Errors)["/condition/entries/0/bogus"]
 	assert.Equal(t, []string{unknownProperty}, reasons)
 	assert.Equal(t, before.TotalItems, after.TotalItems, "a refused create stores nothing")
 }

@@ -54,8 +54,8 @@ func TestCollectIdentifyAssertsPhoneAndSubjectID(t *testing.T) {
 
 	_, err := c.CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
 		VisitorId: "dev-phone",
-		Phone:     collectapi.NewOptNilString("+14155550117"),
-		SubjectId: collectapi.NewOptNilString("crm-77"),
+		Phone:     collectapi.NewOptNilIdentifyPhone(collectapi.IdentifyPhone("+14155550117")),
+		SubjectId: collectapi.NewOptNilIdentifySubjectId(collectapi.IdentifySubjectId("crm-77")),
 	})
 	require.NoError(t, err)
 

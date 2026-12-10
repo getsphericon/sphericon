@@ -13,6 +13,7 @@ import (
 	"testing"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -24,17 +25,20 @@ import (
 
 // specDoc is a small OpenAPI document exercising every argument shape the
 // projection supports: path, query (scalar and list), header, object body,
-// whole (array) body, untrusted response fields.
+// whole (array) body, untrusted response fields, values that may be null.
 const specDoc = `{
- "openapi":"3.0.0",
+ "openapi":"3.2.0",
  "components":{
   "parameters":{"Trace":{"name":"X-Trace","in":"header","schema":{"type":"string"}}},
   "schemas":{
-   "Thing":{"type":"object","properties":{"name":{"type":"string","x-untrusted":true},"n":{"type":"integer"}},"required":["name"]},
+   "Kind":{"type":"string","enum":["a","b"]},
+   "Thing":{"type":"object","properties":{"name":{"type":"string","x-untrusted":true},"n":{"type":"integer"},
+      "note":{"anyOf":[{"type":"string"},{"type":"null"}],"maxLength":5},
+      "kind":{"anyOf":[{"$ref":"#/components/schemas/Kind"},{"type":"null"}],"description":"The kind"}},"required":["name"]},
    "Bag":{"type":"object","properties":{
       "fields":{"type":"object","additionalProperties":{"type":"string","x-untrusted":true}},
       "items":{"type":"array","items":{"$ref":"#/components/schemas/Thing"}},
-      "maybe":{"type":"string","nullable":true}}}
+      "maybe":{"anyOf":[{"type":"string"},{"type":"null"}]}}}
   }
  },
  "paths":{
@@ -187,18 +191,18 @@ func TestSpecToolCallBuildsTheAPIRequestFromArguments(t *testing.T) {
 	api := &stubAPI{reply: okJSON(`{"fields":{"a":"x"},"items":[{"name":"n1","n":1}],"maybe":null}`)}
 	s := specSession(t, api)
 
-	res := call(t, s, "things_get", map[string]any{"id": "a b", "tag": []any{"x", "y"}, "limit": 2.5, "X-Trace": "t-1"})
+	res := call(t, s, "things_get", map[string]any{"id": "a b", "tag": []any{"x", "y"}, "limit": 2.5, "xTrace": "t-1"})
 	require.False(t, res.IsError, res.Text)
 	got := api.seen()
 	assert.Equal(t, http.MethodGet, got.method)
-	assert.Equal(t, "/api/things/a%20b?limit=2.5&tag=x&tag=y", got.uri)
+	assert.Equal(t, "/api/v1/things/a%20b?limit=2.5&tag=x&tag=y", got.uri)
 	assert.Equal(t, "t-1", got.header.Get("X-Trace"))
 	assert.Equal(t, "Bearer good", got.header.Get("Authorization"), "the caller's own token is forwarded")
 	assert.JSONEq(t, `{"fields":{"a":{"untrusted_data":"x"}},"items":[{"name":{"untrusted_data":"n1"},"n":1}],"maybe":null}`, res.Text,
 		"untrusted values are wrapped through additionalProperties, arrays and refs; null stays null")
 
 	call(t, s, "things_get", map[string]any{"id": "1", "tag": []any{}})
-	assert.Equal(t, "/api/things/1?tag=", api.seen().uri, "an empty list is one empty value")
+	assert.Equal(t, "/api/v1/things/1?tag=", api.seen().uri, "an empty list is one empty value")
 
 	res = call(t, s, "things_patch", map[string]any{"id": "7", "name": "renamed", "n": 3})
 	require.False(t, res.IsError, res.Text)
@@ -308,4 +312,23 @@ func TestGatewayAnswersAuthFailuresAndOutages(t *testing.T) {
 	rec = do("Bearer boom")
 	assert.Equal(t, http.StatusInternalServerError, rec.Code, "an outage is a 500, not a 401")
 	assert.NotContains(t, rec.Header().Get("WWW-Authenticate"), "invalid_token")
+}
+
+// A tool's input states a value that may be null as JSON Schema does: a scalar as a type with
+// null, a reference as an anyOf of it and null, each keeping the members of its own.
+func TestSpecProjectionStatesAValueThatMayBeNull(t *testing.T) {
+	s := specSession(t, &stubAPI{reply: okJSON(`{}`)})
+	list, err := s.ListTools(t.Context(), nil)
+	require.NoError(t, err)
+	patch, found := lo.Find(list.Tools, func(tool *mcp.Tool) bool { return tool.Name == "things_patch" })
+	require.True(t, found)
+	raw, err := json.Marshal(patch.InputSchema)
+	require.NoError(t, err)
+	var in struct {
+		Properties map[string]json.RawMessage `json:"properties"`
+	}
+	require.NoError(t, json.Unmarshal(raw, &in))
+
+	assert.JSONEq(t, `{"type":["string","null"],"maxLength":5}`, string(in.Properties["note"]))
+	assert.JSONEq(t, `{"anyOf":[{"$ref":"#/$defs/Kind"},{"type":"null"}],"description":"The kind"}`, string(in.Properties["kind"]))
 }

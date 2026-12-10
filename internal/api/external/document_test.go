@@ -35,37 +35,36 @@ func TestExternalTemplatesSaveADocumentWithItsBody(t *testing.T) {
 		Subject:     externalapi.NewOptString("Hi {{ first_name }}"),
 		PreviewText: externalapi.NewOptPreviewText("A line for the inbox"),
 		Doc:         testhelper.Blocks[[]externalapi.EmailBlock](t, doc),
-	})
+	}, externalapi.TemplatesCreateParams{})
 	require.NoError(t, err)
-	assert.Contains(t, res.Body, "Hello {{ first_name }}")
-	assert.Contains(t, res.Body, "A line for the inbox")
-	assert.Equal(t, "A line for the inbox", res.PreviewText)
+	assert.Contains(t, res.Response.Body, "Hello {{ first_name }}")
+	assert.Contains(t, res.Response.Body, "A line for the inbox")
+	assert.Equal(t, "A line for the inbox", res.Response.PreviewText)
 	kit, err := c.BrandKitGet(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.HexColor(kit.AccentColor), res.Style.AccentColor, "a write without a style takes the Brand kit's")
+	assert.Equal(t, externalapi.HexColor(kit.Response.AccentColor), res.Response.Style.AccentColor, "a write without a style takes the Brand kit's")
 
 	// A read returns the content: an agent copies a Template by reading it and writing a new one.
-	read, err := c.TemplatesGet(ctx, externalapi.TemplatesGetParams{ID: res.ID})
+	read, err := c.TemplatesGet(ctx, externalapi.TemplatesGetParams{ID: res.Response.ID})
 	require.NoError(t, err)
-	have, err := json.Marshal(read.Doc)
+	have, err := json.Marshal(read.Response.Doc)
 	require.NoError(t, err)
 	assert.JSONEq(t, doc, string(have))
 
 	same, err := c.TemplatesUpdate(ctx, &externalapi.UpdateTemplateInput{
-		Revision: read.Revision, PreviewText: externalapi.NewOptPreviewText(externalapi.PreviewText(read.PreviewText)),
-		Style: externalapi.NewOptMessageStyleInput(externalapi.MessageStyleInput(read.Style)), Doc: read.Doc,
-	}, externalapi.TemplatesUpdateParams{ID: res.ID})
+		PreviewText: externalapi.NewOptPreviewText(externalapi.PreviewText(read.Response.PreviewText)),
+		Style:       externalapi.NewOptMessageStyleInput(externalapi.MessageStyleInput(read.Response.Style)), Doc: read.Response.Doc,
+	}, externalapi.TemplatesUpdateParams{ID: res.Response.ID, IfMatch: testhelper.ETag(int64(read.Response.Revision))})
 	require.NoError(t, err)
-	assert.Equal(t, read.Revision, same.Revision, "the same content again is no change")
+	assert.Equal(t, read.Response.Revision, same.Response.Revision, "the same content again is no change")
 
 	// Saving another document renders the body again.
 	upd, err := c.TemplatesUpdate(ctx, &externalapi.UpdateTemplateInput{
-		Revision: same.Revision,
-		Doc:      testhelper.Blocks[[]externalapi.EmailBlock](t, testhelper.ParagraphBlocks("Second")),
-	}, externalapi.TemplatesUpdateParams{ID: res.ID})
+		Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, testhelper.ParagraphBlocks("Second")),
+	}, externalapi.TemplatesUpdateParams{ID: res.Response.ID, IfMatch: testhelper.ETag(int64(same.Response.Revision))})
 	require.NoError(t, err)
-	assert.Contains(t, upd.Body, "Second")
-	assert.NotContains(t, upd.Body, "Hello")
+	assert.Contains(t, upd.Response.Body, "Second")
+	assert.NotContains(t, upd.Response.Body, "Hello")
 }
 
 func TestExternalTemplatesRefuseAnInvalidDocumentWithTheReasonAndStoreNothing(t *testing.T) {
@@ -75,18 +74,18 @@ func TestExternalTemplatesRefuseAnInvalidDocumentWithTheReasonAndStoreNothing(t 
 
 	_, err := c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{
 		Name: "Bad", Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, `[{"type":"heading","props":{"level":9}}]`),
-	})
-	refused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Contains(t, refused.Errors.Value, "doc[0].props.level")
+	}, externalapi.TemplatesCreateParams{})
+	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/doc/0/props/level")
 
 	// A document written under an injection is refused as any other invalid one: it names
 	// what is wrong with the document, never repairs it.
 	hostile := `[{"type":"paragraph","content":[{"type":"link","href":"javascript:alert(1)","content":[{"type":"text","text":"x","styles":{}}]}]}]`
 	_, err = c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{
 		Name: "Hostile", Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, hostile),
-	})
-	hostileRefused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Contains(t, hostileRefused.Errors.Value, "doc[0].content[0].href")
+	}, externalapi.TemplatesCreateParams{})
+	hostileRefused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, testhelper.FieldDetails(hostileRefused.Errors), "/doc/0/content/0/href")
 
 	// A style is held to the Brand kit's rules, the contract's, with a document or without one yet.
 	badStyle := externalapi.NewOptMessageStyleInput(externalapi.MessageStyleInput{
@@ -94,10 +93,10 @@ func TestExternalTemplatesRefuseAnInvalidDocumentWithTheReasonAndStoreNothing(t 
 		HeadingFont: "Arial", BodyFont: "Arial", ButtonRadius: 99,
 	})
 	for _, doc := range [][]externalapi.EmailBlock{testhelper.Blocks[[]externalapi.EmailBlock](t, testhelper.ParagraphBlocks("Hi")), nil} {
-		_, err = c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{Name: "Bad style", Doc: doc, Style: badStyle})
+		_, err = c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{Name: "Bad style", Doc: doc, Style: badStyle}, externalapi.TemplatesCreateParams{})
 		styleRefused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-		assert.Contains(t, styleRefused.Errors.Value, "style.accentColor")
-		assert.Contains(t, styleRefused.Errors.Value, "style.buttonRadius")
+		assert.Contains(t, testhelper.FieldDetails(styleRefused.Errors), "/style/accentColor")
+		assert.Contains(t, testhelper.FieldDetails(styleRefused.Errors), "/style/buttonRadius")
 	}
 
 	stored := env.DB.EmailTemplate.Query().Where(emailtemplate.NameIn("Bad", "Hostile", "Bad style")).IDsX(ctx)
@@ -114,7 +113,7 @@ func TestExternalBroadcastsSaveADocumentAndRefuseAnInvalidOne(t *testing.T) {
 	ctx := t.Context()
 	doc := `[{"type":"paragraph","content":[{"type":"text","text":"Hello ","styles":{}},{"type":"variable","props":{"name":"first_name"}}]}]`
 
-	res, err := c.BroadcastsEmailCreate(ctx, &externalapi.CreateEmailBroadcastInput{
+	res, err := testhelper.CreateEmailBroadcast(ctx, c, &externalapi.CreateEmailBroadcastInput{
 		Name: "Authored",
 		Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{
 			Subject:     externalapi.NewOptString("Hi"),
@@ -124,36 +123,33 @@ func TestExternalBroadcastsSaveADocumentAndRefuseAnInvalidOne(t *testing.T) {
 		SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	})
 	require.NoError(t, err)
-	assert.Contains(t, res.Content.Body, "Hello {{ first_name }}")
-	assert.Contains(t, res.Content.Body, "A line for the inbox")
-	assert.Equal(t, "A line for the inbox", res.Content.PreviewText)
-	written, err := json.Marshal(res.Content.Doc)
+	assert.Contains(t, res.Response.Content.Body, "Hello {{ first_name }}")
+	assert.Contains(t, res.Response.Content.Body, "A line for the inbox")
+	assert.Equal(t, "A line for the inbox", res.Response.Content.PreviewText)
+	written, err := json.Marshal(res.Response.Content.Doc)
 	require.NoError(t, err)
 	assert.JSONEq(t, doc, string(written))
 	kit, err := env.ExternalScoped(t, apitokens.ScopeTemplatesRead).BrandKitGet(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.HexColor(kit.AccentColor), res.Content.Style.AccentColor, "a write without a style takes the Brand kit's")
+	assert.Equal(t, externalapi.HexColor(kit.Response.AccentColor), res.Response.Content.Style.AccentColor, "a write without a style takes the Brand kit's")
 
 	// An update of the subject alone renders the body again from the stored content.
-	params := externalapi.BroadcastsEmailUpdateParams{ID: res.ID}
-	renamed, err := c.BroadcastsEmailUpdate(ctx, &externalapi.UpdateEmailBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(res.ID))),
-		Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Hello")}),
-	}, params)
+	params := externalapi.BroadcastsUpdateParams{ID: res.Response.ID, IfMatch: res.ETag}
+	renamed, err := testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Hello")})}, params)
 	require.NoError(t, err)
-	assert.Equal(t, res.Content.Body, renamed.Content.Body)
-	assert.Equal(t, res.Content.Style, renamed.Content.Style)
+	assert.Equal(t, res.Response.Content.Body, renamed.Content.Body)
+	assert.Equal(t, res.Response.Content.Style, renamed.Content.Style)
 
 	// An invalid document of a draft written in the editor is refused with every reason.
-	authored := externalapi.BroadcastsEmailUpdateParams{ID: entityIDString(fixtures.BroadcastAuthoredID)}
+	authored := externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(env.BroadcastRevision(ctx, t, fixtures.BroadcastAuthoredID)), ID: entityIDString(fixtures.BroadcastAuthoredID)}
 	stored := *env.DB.Broadcast.GetX(ctx, fixtures.BroadcastAuthoredID).Body
-	_, err = c.BroadcastsEmailUpdate(ctx, &externalapi.UpdateEmailBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(authored.ID))),
-		Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{
-			Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, `[{"type":"heading","props":{"level":4}},{"type":"button","props":{"text":"Go","url":"javascript:alert(1)"}}]`),
-		}),
+	_, err = testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{
+		Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, `[{"type":"heading","props":{"level":4}},{"type":"button","props":{"text":"Go","url":"javascript:alert(1)"}}]`),
+	}),
 	}, authored)
-	r := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Contains(t, r.Errors.Value, "content.doc[0].props.level")
-	assert.Contains(t, r.Errors.Value, "content.doc[1].props.url")
+	r := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, testhelper.FieldDetails(r.Errors), "/content/doc/0/props/level")
+	assert.Contains(t, testhelper.FieldDetails(r.Errors), "/content/doc/1/props/url")
 	assert.Equal(t, stored, *env.DB.Broadcast.GetX(ctx, fixtures.BroadcastAuthoredID).Body, "nothing is stored")
 }
 
@@ -173,9 +169,9 @@ func TestExternalAutomationEmailStepsCarryTheDocument(t *testing.T) {
 			PreviewText: externalapi.NewOptPreviewText("A gift inside"),
 			Doc:         testhelper.ExternalBlocks(t, testhelper.ParagraphBlocks("Hello {{ first_name }}")),
 		}),
-	})
+	}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
-	step := res.Draft.Value.Steps.Steps[0].OneOf.EmailStep
+	step := res.Response.Draft.Value.Steps.Steps[0].OneOf.EmailStep
 	assert.Contains(t, step.Body, "Hello {{ first_name }}")
 	assert.Contains(t, step.Body, "A gift inside", "the preview text is the body's preheader")
 	assert.Equal(t, "A gift inside", step.PreviewText)
@@ -185,37 +181,36 @@ func TestExternalAutomationEmailStepsCarryTheDocument(t *testing.T) {
 	// Read, change the document, write it back: the body is read, never written.
 	written := resendEmailStep(step)
 	written.Doc = testhelper.ExternalBlocks(t, testhelper.ParagraphBlocks("Second"))
-	upd, err := c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Revision: externalapi.Revision(env.AutomationRevision(ctx, t, int64(res.ID))), Steps: testhelper.ExternalPathEdit(written)},
-		externalapi.AutomationsUpdateParams{ID: res.ID})
+	upd, err := c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Steps: testhelper.ExternalPathEdit(written)},
+		externalapi.AutomationsUpdateParams{ID: res.Response.ID, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, int64(res.Response.ID)))})
 	require.NoError(t, err)
-	second := upd.Draft.Value.Steps.Steps[0].OneOf.EmailStep
+	second := upd.Response.Draft.Value.Steps.Steps[0].OneOf.EmailStep
 	assert.Contains(t, second.Body, "Second")
 	assert.Equal(t, step.Style, second.Style)
 	assert.Equal(t, "A gift inside", second.PreviewText)
 
 	// Written again as read, under the path's id, the step is no change: the Automation's revision
 	// stays.
-	revision := env.AutomationRevision(ctx, t, int64(res.ID))
+	revision := env.AutomationRevision(ctx, t, int64(res.Response.ID))
 	again := testhelper.ExternalPath(resendEmailStep(second))
-	again.ID = externalapi.NewOptStepId(upd.Draft.Value.Steps.ID)
+	again.ID = externalapi.NewOptStepId(upd.Response.Draft.Value.Steps.ID)
 	_, err = c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{
-		Revision: externalapi.Revision(revision),
-		Steps:    externalapi.NewOptAutomationPathInput(again),
-	}, externalapi.AutomationsUpdateParams{ID: res.ID})
+		Steps: externalapi.NewOptAutomationPathInput(again),
+	}, externalapi.AutomationsUpdateParams{ID: res.Response.ID, IfMatch: testhelper.ETag(revision)})
 	require.NoError(t, err)
-	after := env.AutomationRevision(ctx, t, int64(res.ID))
+	after := env.AutomationRevision(ctx, t, int64(res.Response.ID))
 	assert.Equal(t, revision, after)
 
 	// An invalid document refuses the save, naming the step and the reason; the stored step is
 	// unchanged.
 	bad := resendEmailStep(second)
 	bad.Doc = testhelper.ExternalBlocks(t, `[{"type":"heading","props":{"level":4},"content":[]}]`)
-	_, err = c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Revision: externalapi.Revision(revision), Steps: testhelper.ExternalPathEdit(bad)},
-		externalapi.AutomationsUpdateParams{ID: res.ID})
-	refused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	_, err = c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Steps: testhelper.ExternalPathEdit(bad)},
+		externalapi.AutomationsUpdateParams{ID: res.Response.ID, IfMatch: testhelper.ETag(revision)})
+	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Or(""), fmt.Sprintf("step %s (email)", uuid.UUID(second.ID)))
-	assert.Contains(t, refused.Errors.Value, "steps.steps[0].doc[0].props.level")
-	stored := testhelper.LatestSteps(ctx, t, env.DB, int64(res.ID))
+	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/steps/steps/0/doc/0/props/level")
+	stored := testhelper.LatestSteps(ctx, t, env.DB, int64(res.Response.ID))
 	assert.Contains(t, stored.Steps[0].Payload.(automationstep.Email).Body, "Second")
 }
 
@@ -254,9 +249,9 @@ func TestExternalEmailLintTakesADocument(t *testing.T) {
 	got, err := c.EmailLintLint(ctx, &externalapi.LintEmailInput{Doc: heading})
 	require.NoError(t, err)
 
-	assert.Empty(t, res.Errors)
-	assert.Empty(t, res.Warnings)
-	codes := lo.Map(got.Errors, func(f externalapi.LintFinding, _ int) externalapi.LintCode { return f.Code })
+	assert.Empty(t, res.Response.Errors)
+	assert.Empty(t, res.Response.Warnings)
+	codes := lo.Map(got.Response.Errors, func(f externalapi.LintFinding, _ int) externalapi.LintCode { return f.Code })
 	require.Equal(t, []externalapi.LintCode{externalapi.LintCodeInvalidContent}, codes)
-	assert.Contains(t, got.Errors[0].Detail.Or(""), "doc[0].props.level")
+	assert.Contains(t, got.Response.Errors[0].Detail.Or(""), "doc[0].props.level")
 }

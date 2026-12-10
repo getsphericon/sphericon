@@ -112,7 +112,7 @@ public class AuditEntriesRequestBuilder extends BaseRequestBuilder {
         @jakarta.annotation.Nullable
         public AuditActorKind actorKind;
         /**
-         * Cursor from a previous page
+         * The `nextCursor` of the page before, opaque; absent for the first page
          */
         @jakarta.annotation.Nullable
         public String cursor;
@@ -127,7 +127,7 @@ public class AuditEntriesRequestBuilder extends BaseRequestBuilder {
         @jakarta.annotation.Nullable
         public String ip;
         /**
-         * Page size
+         * Most items on the page: 25 when absent, at most 100; a larger limit is refused
          */
         @jakarta.annotation.Nullable
         public Integer limit;

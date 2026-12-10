@@ -8,10 +8,8 @@ use Microsoft\Kiota\Abstractions\BaseRequestBuilder;
 use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
-use Sphericon\Generated\Broadcasts\Email\EmailRequestBuilder;
 use Sphericon\Generated\Broadcasts\Item\BroadcastsItemRequestBuilder;
-use Sphericon\Generated\Broadcasts\Sms\SmsRequestBuilder;
-use Sphericon\Generated\Broadcasts\Telegram\TelegramRequestBuilder;
+use Sphericon\Generated\Models\BroadcastList;
 use Sphericon\Generated\Models\ProblemDetails;
 
 /**
@@ -19,27 +17,6 @@ use Sphericon\Generated\Models\ProblemDetails;
 */
 class BroadcastsRequestBuilder extends BaseRequestBuilder 
 {
-    /**
-     * The email property
-    */
-    public function email(): EmailRequestBuilder {
-        return new EmailRequestBuilder($this->pathParameters, $this->requestAdapter);
-    }
-    
-    /**
-     * The sms property
-    */
-    public function sms(): SmsRequestBuilder {
-        return new SmsRequestBuilder($this->pathParameters, $this->requestAdapter);
-    }
-    
-    /**
-     * The telegram property
-    */
-    public function telegram(): TelegramRequestBuilder {
-        return new TelegramRequestBuilder($this->pathParameters, $this->requestAdapter);
-    }
-    
     /**
      * Gets an item from the Sphericon/Generated.broadcasts.item collection
      * @param string $id Unique identifier
@@ -57,7 +34,7 @@ class BroadcastsRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/broadcasts{?archived,channel,page,pageSize}');
+        parent::__construct($requestAdapter, [], '{+baseurl}/broadcasts{?archived,channel,cursor,limit}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {
@@ -68,7 +45,7 @@ class BroadcastsRequestBuilder extends BaseRequestBuilder
     /**
      * List the broadcasts of every Channel, each as its summary
      * @param BroadcastsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return Promise<BroadcastsGetResponse|null>
+     * @return Promise<BroadcastList|null>
      * @throws Exception
     */
     public function get(?BroadcastsRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
@@ -76,7 +53,22 @@ class BroadcastsRequestBuilder extends BaseRequestBuilder
         $errorMappings = [
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
-        return $this->requestAdapter->sendAsync($requestInfo, [BroadcastsGetResponse::class, 'createFromDiscriminatorValue'], $errorMappings);
+        return $this->requestAdapter->sendAsync($requestInfo, [BroadcastList::class, 'createFromDiscriminatorValue'], $errorMappings);
+    }
+
+    /**
+     * Create a draft broadcast. Its `channel` chooses what the body and the answer look like, and what it sends on from then on.
+     * @param CreateBroadcastInput $body Request body for creating a broadcast, by its `channel` (ADR 0222). A field that is not its Channel's is refused with 400 and a pointer to it.
+     * @param BroadcastsRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @return Promise<BroadcastResource|null>
+     * @throws Exception
+    */
+    public function post(CreateBroadcastInput $body, ?BroadcastsRequestBuilderPostRequestConfiguration $requestConfiguration = null): Promise {
+        $requestInfo = $this->toPostRequestInformation($body, $requestConfiguration);
+        $errorMappings = [
+                'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
+        ];
+        return $this->requestAdapter->sendAsync($requestInfo, [BroadcastResource::class, 'createFromDiscriminatorValue'], $errorMappings);
     }
 
     /**
@@ -97,6 +89,26 @@ class BroadcastsRequestBuilder extends BaseRequestBuilder
             $requestInfo->addRequestOptions(...$requestConfiguration->options);
         }
         $requestInfo->tryAddHeader('Accept', "application/json");
+        return $requestInfo;
+    }
+
+    /**
+     * Create a draft broadcast. Its `channel` chooses what the body and the answer look like, and what it sends on from then on.
+     * @param CreateBroadcastInput $body Request body for creating a broadcast, by its `channel` (ADR 0222). A field that is not its Channel's is refused with 400 and a pointer to it.
+     * @param BroadcastsRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @return RequestInformation
+    */
+    public function toPostRequestInformation(CreateBroadcastInput $body, ?BroadcastsRequestBuilderPostRequestConfiguration $requestConfiguration = null): RequestInformation {
+        $requestInfo = new RequestInformation();
+        $requestInfo->urlTemplate = $this->urlTemplate;
+        $requestInfo->pathParameters = $this->pathParameters;
+        $requestInfo->httpMethod = HttpMethod::POST;
+        if ($requestConfiguration !== null) {
+            $requestInfo->addHeaders($requestConfiguration->headers);
+            $requestInfo->addRequestOptions(...$requestConfiguration->options);
+        }
+        $requestInfo->tryAddHeader('Accept', "application/json");
+        $requestInfo->setContentFromParsable($this->requestAdapter, "application/json", $body);
         return $requestInfo;
     }
 

@@ -75,7 +75,7 @@ public class MessageRevenue implements AdditionalDataHolder, BackedModel, Parsab
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(3);
         deserializerMap.put("amount", (n) -> { this.setAmount(n.getLongValue()); });
         deserializerMap.put("orders", (n) -> { this.setOrders(n.getIntegerValue()); });
-        deserializerMap.put("reportingCurrency", (n) -> { this.setReportingCurrency(n.getStringValue()); });
+        deserializerMap.put("reportingCurrency", (n) -> { this.setReportingCurrency(n.getObjectValue(CurrencyCode::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
@@ -88,10 +88,10 @@ public class MessageRevenue implements AdditionalDataHolder, BackedModel, Parsab
     }
     /**
      * Gets the reportingCurrency property value. The Reporting currency, null until the first order or an owner or admin sets it; every figure is zero until then
-     * @return a {@link String}
+     * @return a {@link CurrencyCode}
      */
     @jakarta.annotation.Nullable
-    public String getReportingCurrency() {
+    public CurrencyCode getReportingCurrency() {
         return this.backingStore.get("reportingCurrency");
     }
     /**
@@ -102,7 +102,7 @@ public class MessageRevenue implements AdditionalDataHolder, BackedModel, Parsab
         Objects.requireNonNull(writer);
         writer.writeLongValue("amount", this.getAmount());
         writer.writeIntegerValue("orders", this.getOrders());
-        writer.writeStringValue("reportingCurrency", this.getReportingCurrency());
+        writer.writeObjectValue("reportingCurrency", this.getReportingCurrency());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -138,7 +138,7 @@ public class MessageRevenue implements AdditionalDataHolder, BackedModel, Parsab
      * Sets the reportingCurrency property value. The Reporting currency, null until the first order or an owner or admin sets it; every figure is zero until then
      * @param value Value to set for the reportingCurrency property.
      */
-    public void setReportingCurrency(@jakarta.annotation.Nullable final String value) {
+    public void setReportingCurrency(@jakarta.annotation.Nullable final CurrencyCode value) {
         this.backingStore.set("reportingCurrency", value);
     }
 }

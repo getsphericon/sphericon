@@ -31,6 +31,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -154,11 +155,29 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped) ([]*ent.ApiToken, erro
 	return s.ApiToken().Query().Where(isWorkspaceToken()).Order(ent.Asc(apitoken.FieldID)).All(ctx)
 }
 
+// Page returns one page of the Workspace's API tokens read by cursor (ADR 0222), newest first with
+// the id as the tiebreaker; Agent connections are not among them, a revoked token stays. A cursor
+// no page handed out is pagination.ErrBadCursor.
+func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams) (pagination.NewestPage[*ent.ApiToken], error) {
+	return pagination.ReadNewest(ctx, s.ApiToken().Query().Where(isWorkspaceToken()), p, func(r *ent.ApiToken) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
+}
+
 // Get returns the Workspace's token with the id, revoked or not and Agent connection or not (the
 // credential a request presents, read back by /api's "me"), or ErrNotFound when the Workspace
 // has none with that id.
 func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.ApiToken, error) {
 	token, err := s.ApiToken().Get(ctx, id)
+	if err != nil {
+		return nil, db.NotFoundAs(err, ErrNotFound)
+	}
+	return token, nil
+}
+
+// Read returns the Workspace's API token with the id as List shows it, revoked or not, or
+// ErrNotFound when the Workspace has none with that id or it is an Agent connection or a Personal
+// token.
+func (m *Module) Read(ctx context.Context, s *ent.Scoped, id int64) (*ent.ApiToken, error) {
+	token, err := s.ApiToken().Query().Where(apitoken.ID(id), isWorkspaceToken()).Only(ctx)
 	if err != nil {
 		return nil, db.NotFoundAs(err, ErrNotFound)
 	}

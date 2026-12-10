@@ -35,11 +35,21 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("numerator", value); }
         }
         /// <summary>numerator / denominator, null when the rate is undefined, never reported as 0</summary>
-        public double? Rate
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.RateTriple.RateTriple_rate? Rate
         {
-            get { return BackingStore?.Get<double?>("rate"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.RateTriple.RateTriple_rate?>("rate"); }
             set { BackingStore?.Set("rate", value); }
         }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.RateTriple.RateTriple_rate Rate
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.RateTriple.RateTriple_rate>("rate"); }
+            set { BackingStore?.Set("rate", value); }
+        }
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.RateTriple"/> and sets the default values.
         /// </summary>
@@ -68,7 +78,7 @@ namespace Sphericon.Generated.Models
             {
                 { "denominator", n => { Denominator = n.GetIntValue(); } },
                 { "numerator", n => { Numerator = n.GetIntValue(); } },
-                { "rate", n => { Rate = n.GetDoubleValue(); } },
+                { "rate", n => { Rate = n.GetObjectValue<global::Sphericon.Generated.Models.RateTriple.RateTriple_rate>(global::Sphericon.Generated.Models.RateTriple.RateTriple_rate.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -80,8 +90,91 @@ namespace Sphericon.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteIntValue("denominator", Denominator);
             writer.WriteIntValue("numerator", Numerator);
-            writer.WriteDoubleValue("rate", Rate);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.RateTriple.RateTriple_rate>("rate", Rate);
             writer.WriteAdditionalData(AdditionalData);
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="double"/>, <see cref="global::Sphericon.Generated.Models.RateTriple_rateMember1"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class RateTriple_rate : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="double"/></summary>
+            public double? Double
+            {
+                get { return BackingStore?.Get<double?>("double"); }
+                set { BackingStore?.Set("double", value); }
+            }
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.RateTriple_rateMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.RateTriple_rateMember1? RateTripleRateMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.RateTriple_rateMember1?>("RateTriple_rateMember1"); }
+                set { BackingStore?.Set("RateTriple_rateMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.RateTriple_rateMember1 RateTripleRateMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.RateTriple_rateMember1>("RateTriple_rateMember1"); }
+                set { BackingStore?.Set("RateTriple_rateMember1", value); }
+            }
+#endif
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.RateTriple.RateTriple_rate"/> and sets the default values.
+            /// </summary>
+            public RateTriple_rate()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.RateTriple.RateTriple_rate"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.RateTriple.RateTriple_rate CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.RateTriple.RateTriple_rate();
+                if(parseNode.GetDoubleValue() is double doubleValue)
+                {
+                    result.Double = doubleValue;
+                }
+                else {
+                    result.RateTripleRateMember1 = new global::Sphericon.Generated.Models.RateTriple_rateMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(RateTripleRateMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(RateTripleRateMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(Double != null)
+                {
+                    writer.WriteDoubleValue(null, Double);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.RateTriple_rateMember1>(null, RateTripleRateMember1);
+                }
+            }
         }
     }
 }

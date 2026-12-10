@@ -17,14 +17,12 @@ class UpdateTemplateInput(BackedModel, Parsable):
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
-    # The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored.
+    # The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored.
     doc: Optional[list[EmailBlock]] = None
     # Template name
     name: Optional[str] = None
     # The line an inbox shows after the subject; empty for none
     preview_text: Optional[str] = None
-    # The template's `revision` the edit was made on (ADR 0119): the one it was read with
-    revision: Optional[int] = None
     # The message's style; left out, the stored style stays
     style: Optional[MessageStyleInput] = None
     # Default subject line
@@ -56,7 +54,6 @@ class UpdateTemplateInput(BackedModel, Parsable):
             "doc": lambda n : setattr(self, 'doc', n.get_collection_of_object_values(EmailBlock)),
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
             "previewText": lambda n : setattr(self, 'preview_text', n.get_str_value()),
-            "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
             "style": lambda n : setattr(self, 'style', n.get_object_value(MessageStyleInput)),
             "subject": lambda n : setattr(self, 'subject', n.get_str_value()),
         }
@@ -73,7 +70,6 @@ class UpdateTemplateInput(BackedModel, Parsable):
         writer.write_collection_of_object_values("doc", self.doc)
         writer.write_str_value("name", self.name)
         writer.write_str_value("previewText", self.preview_text)
-        writer.write_int_value("revision", self.revision)
         writer.write_object_value("style", self.style)
         writer.write_str_value("subject", self.subject)
     

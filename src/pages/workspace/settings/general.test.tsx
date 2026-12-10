@@ -381,7 +381,7 @@ test('keeps the workspace and says why when the only owner tries to leave', asyn
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteWorkspacesGet({ body: workspace }),
     handleSiteWorkspacesLeave(() =>
-      problem(422, {
+      problem(400, {
         title: 'cannot leave as the only owner',
         detail:
           'you are the only owner: make another member an owner or delete the workspace first',
@@ -503,7 +503,7 @@ test('an address the server refuses shows each message under its field', async (
     handleSiteWorkspacesList({ body: [california] }),
     handleSiteWorkspacesGet({ body: california }),
     handleSiteWorkspacesUpdate(() =>
-      problem(422, {
+      problem(400, {
         title: 'Validation failed',
         errors: {
           'postalAddress.line1': ['This field is required'],
@@ -620,7 +620,7 @@ test('shows a nested postal address refusal on its field', async () => {
     handleSiteWorkspacesList({ body: [california] }),
     handleSiteWorkspacesGet({ body: california }),
     handleSiteWorkspacesUpdate(() =>
-      problem(422, {
+      problem(400, {
         title: 'Validation failed',
         errors: { 'postalAddress.line1': ['Enter a street address or PO box.'] },
       }),

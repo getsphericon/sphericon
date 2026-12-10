@@ -29,13 +29,13 @@ class EnrollmentsRequestBuilderGetRequestConfiguration extends BaseRequestConfig
 
     /**
      * Instantiates a new EnrollmentsRequestBuilderGetQueryParameters.
-     * @param int|null $page Page number (1-based)
-     * @param int|null $pageSize Page size
+     * @param string|null $cursor The `nextCursor` of the page before, opaque; absent for the first page
+     * @param int|null $limit Most items on the page: 25 when absent, at most 100; a larger limit is refused
      * @param EnrollmentStatus|null $status Only Enrollments in this status
      * @return EnrollmentsRequestBuilderGetQueryParameters
     */
-    public static function createQueryParameters(?int $page = null, ?int $pageSize = null, ?EnrollmentStatus $status = null): EnrollmentsRequestBuilderGetQueryParameters {
-        return new EnrollmentsRequestBuilderGetQueryParameters($page, $pageSize, $status);
+    public static function createQueryParameters(?string $cursor = null, ?int $limit = null, ?EnrollmentStatus $status = null): EnrollmentsRequestBuilderGetQueryParameters {
+        return new EnrollmentsRequestBuilderGetQueryParameters($cursor, $limit, $status);
     }
 
 }

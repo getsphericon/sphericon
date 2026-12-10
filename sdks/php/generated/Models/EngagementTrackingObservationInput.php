@@ -50,18 +50,18 @@ class EngagementTrackingObservationInput implements BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'occurredAt' => fn(ParseNode $n) => $o->setOccurredAt($n->getStringValue()),
+            'occurredAt' => fn(ParseNode $n) => $o->setOccurredAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'state' => fn(ParseNode $n) => $o->setState($n->getEnumValue(EngagementTrackingState::class)),
         ];
     }
 
     /**
      * Gets the occurredAt property value. When the person gave or refused the consent; now when omitted. A grant may not be in the future; a refusal dated in the future is taken as now
-     * @return string|null
+     * @return Timestamp|null
     */
-    public function getOccurredAt(): ?string {
+    public function getOccurredAt(): ?Timestamp {
         $val = $this->getBackingStore()->get('occurredAt');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof Timestamp) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'occurredAt'");
@@ -84,7 +84,7 @@ class EngagementTrackingObservationInput implements BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeStringValue('occurredAt', $this->getOccurredAt());
+        $writer->writeObjectValue('occurredAt', $this->getOccurredAt());
         $writer->writeEnumValue('state', $this->getState());
     }
 
@@ -98,9 +98,9 @@ class EngagementTrackingObservationInput implements BackedModel, Parsable
 
     /**
      * Sets the occurredAt property value. When the person gave or refused the consent; now when omitted. A grant may not be in the future; a refusal dated in the future is taken as now
-     * @param string|null $value Value to set for the occurredAt property.
+     * @param Timestamp|null $value Value to set for the occurredAt property.
     */
-    public function setOccurredAt(?string $value): void {
+    public function setOccurredAt(?Timestamp $value): void {
         $this->getBackingStore()->set('occurredAt', $value);
     }
 

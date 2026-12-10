@@ -1,38 +1,30 @@
 from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from kiota_abstractions.serialization import ComposedTypeWrapper, Parsable, ParseNode, SerializationWriter
+from kiota_abstractions.serialization import AdditionalDataHolder, Parsable, ParseNode, SerializationWriter
 from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFactorySingleton
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
-    from .attention_automation_object import AttentionAutomationObject
-    from .attention_broadcast_object import AttentionBroadcastObject
-    from .attention_integration_object import AttentionIntegrationObject
-    from .attention_sending_domain_envelope_object import AttentionSendingDomainEnvelopeObject
-    from .attention_sending_domain_object import AttentionSendingDomainObject
-    from .attention_webhook_endpoint_object import AttentionWebhookEndpointObject
+    from .attention_object_type import AttentionObject_type
+    from .broadcast_channel import BroadcastChannel
 
 @dataclass
-class AttentionObject(BackedModel, ComposedTypeWrapper, Parsable):
+class AttentionObject(AdditionalDataHolder, BackedModel, Parsable):
     """
-    Composed type wrapper for classes AttentionAutomationObject, AttentionBroadcastObject, AttentionIntegrationObject, AttentionSendingDomainEnvelopeObject, AttentionSendingDomainObject, AttentionWebhookEndpointObject
+    The object that needs attention, by `type`.
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
-    # Composed type representation for type AttentionAutomationObject
-    attention_automation_object: Optional[AttentionAutomationObject] = None
-    # Composed type representation for type AttentionBroadcastObject
-    attention_broadcast_object: Optional[AttentionBroadcastObject] = None
-    # Composed type representation for type AttentionIntegrationObject
-    attention_integration_object: Optional[AttentionIntegrationObject] = None
-    # Composed type representation for type AttentionSendingDomainEnvelopeObject
-    attention_sending_domain_envelope_object: Optional[AttentionSendingDomainEnvelopeObject] = None
-    # Composed type representation for type AttentionSendingDomainObject
-    attention_sending_domain_object: Optional[AttentionSendingDomainObject] = None
-    # Composed type representation for type AttentionWebhookEndpointObject
-    attention_webhook_endpoint_object: Optional[AttentionWebhookEndpointObject] = None
+    # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
+    additional_data: dict[str, Any] = field(default_factory=dict)
+    # The Channel the Broadcast sends on.
+    channel: Optional[BroadcastChannel] = None
+    # A primary key, written as a decimal string so JavaScript never rounds it. The formatmakes the Go servers parse it into an int64: a malformed id is refused as a 400 beforea handler runs. The pattern says the same in the contract, so a client (or a fuzzer) cantell a malformed id from a valid one without trying it: a key is positive and writtenwithout leading zeros, and eighteen digits is the most it reaches, so every id the schemaadmits fits an int64.
+    id: Optional[str] = None
+    # The type property
+    type: Optional[AttentionObject_type] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> AttentionObject:
@@ -43,63 +35,25 @@ class AttentionObject(BackedModel, ComposedTypeWrapper, Parsable):
         """
         if parse_node is None:
             raise TypeError("parse_node cannot be null.")
-        try:
-            child_node = parse_node.get_child_node("type")
-            mapping_value = child_node.get_str_value() if child_node else None
-        except AttributeError:
-            mapping_value = None
-        result = AttentionObject()
-        if mapping_value and mapping_value.casefold() == "automation".casefold():
-            from .attention_automation_object import AttentionAutomationObject
-
-            result.attention_automation_object = AttentionAutomationObject()
-        elif mapping_value and mapping_value.casefold() == "broadcast".casefold():
-            from .attention_broadcast_object import AttentionBroadcastObject
-
-            result.attention_broadcast_object = AttentionBroadcastObject()
-        elif mapping_value and mapping_value.casefold() == "integration".casefold():
-            from .attention_integration_object import AttentionIntegrationObject
-
-            result.attention_integration_object = AttentionIntegrationObject()
-        elif mapping_value and mapping_value.casefold() == "sendingDomainEnvelope".casefold():
-            from .attention_sending_domain_envelope_object import AttentionSendingDomainEnvelopeObject
-
-            result.attention_sending_domain_envelope_object = AttentionSendingDomainEnvelopeObject()
-        elif mapping_value and mapping_value.casefold() == "sendingDomain".casefold():
-            from .attention_sending_domain_object import AttentionSendingDomainObject
-
-            result.attention_sending_domain_object = AttentionSendingDomainObject()
-        elif mapping_value and mapping_value.casefold() == "webhookEndpoint".casefold():
-            from .attention_webhook_endpoint_object import AttentionWebhookEndpointObject
-
-            result.attention_webhook_endpoint_object = AttentionWebhookEndpointObject()
-        return result
+        return AttentionObject()
     
     def get_field_deserializers(self,) -> dict[str, Callable[[ParseNode], None]]:
         """
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
-        from .attention_automation_object import AttentionAutomationObject
-        from .attention_broadcast_object import AttentionBroadcastObject
-        from .attention_integration_object import AttentionIntegrationObject
-        from .attention_sending_domain_envelope_object import AttentionSendingDomainEnvelopeObject
-        from .attention_sending_domain_object import AttentionSendingDomainObject
-        from .attention_webhook_endpoint_object import AttentionWebhookEndpointObject
+        from .attention_object_type import AttentionObject_type
+        from .broadcast_channel import BroadcastChannel
 
-        if self.attention_automation_object:
-            return self.attention_automation_object.get_field_deserializers()
-        if self.attention_broadcast_object:
-            return self.attention_broadcast_object.get_field_deserializers()
-        if self.attention_integration_object:
-            return self.attention_integration_object.get_field_deserializers()
-        if self.attention_sending_domain_envelope_object:
-            return self.attention_sending_domain_envelope_object.get_field_deserializers()
-        if self.attention_sending_domain_object:
-            return self.attention_sending_domain_object.get_field_deserializers()
-        if self.attention_webhook_endpoint_object:
-            return self.attention_webhook_endpoint_object.get_field_deserializers()
-        return {}
+        from .attention_object_type import AttentionObject_type
+        from .broadcast_channel import BroadcastChannel
+
+        fields: dict[str, Callable[[Any], None]] = {
+            "channel": lambda n : setattr(self, 'channel', n.get_enum_value(BroadcastChannel)),
+            "id": lambda n : setattr(self, 'id', n.get_str_value()),
+            "type": lambda n : setattr(self, 'type', n.get_enum_value(AttentionObject_type)),
+        }
+        return fields
     
     def serialize(self,writer: SerializationWriter) -> None:
         """
@@ -109,17 +63,9 @@ class AttentionObject(BackedModel, ComposedTypeWrapper, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        if self.attention_automation_object is not None:
-            writer.write_object_value(None, self.attention_automation_object)
-        elif self.attention_broadcast_object is not None:
-            writer.write_object_value(None, self.attention_broadcast_object)
-        elif self.attention_integration_object is not None:
-            writer.write_object_value(None, self.attention_integration_object)
-        elif self.attention_sending_domain_envelope_object is not None:
-            writer.write_object_value(None, self.attention_sending_domain_envelope_object)
-        elif self.attention_sending_domain_object is not None:
-            writer.write_object_value(None, self.attention_sending_domain_object)
-        elif self.attention_webhook_endpoint_object is not None:
-            writer.write_object_value(None, self.attention_webhook_endpoint_object)
+        writer.write_enum_value("channel", self.channel)
+        writer.write_str_value("id", self.id)
+        writer.write_enum_value("type", self.type)
+        writer.write_additional_data_value(self.additional_data)
     
 

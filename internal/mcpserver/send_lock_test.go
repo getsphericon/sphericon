@@ -91,14 +91,6 @@ func TestAnEventRecordedThroughAnAgentConnectionStartsASendOnlyWithMCPSend(t *te
 			reactTo(t, env)
 			checkReactions(t, env, fixtures.ContactHalcyonIdaEmail, fixtures.AutomationHalcyonOnSignalID, c.allowed)
 		})
-		t.Run(name+", events_record_batch", func(t *testing.T) {
-			env := testhelper.Setup(t)
-			write := halcyonWriter(t, env, c.scopes)
-
-			write("events_record_batch", map[string]any{"events": []any{signal}})
-			reactTo(t, env)
-			checkReactions(t, env, fixtures.ContactHalcyonIdaEmail, fixtures.AutomationHalcyonOnSignalID, c.allowed)
-		})
 	}
 }
 
@@ -127,7 +119,7 @@ func TestACustomFieldChangedThroughAnAgentConnectionStartsASendOnlyWithMCPSend(t
 			write := halcyonWriter(t, env, c.scopes)
 
 			write("contacts_update", map[string]any{
-				"id": testhelper.ID(fixtures.ContactHalcyonIdaID), "revision": 1, "customFields": map[string]any{"mood": "sunny"},
+				"id": testhelper.ID(fixtures.ContactHalcyonIdaID), "ifMatch": testhelper.ETag(1), "customFields": map[string]any{"mood": "sunny"},
 			})
 			reactTo(t, env)
 			checkReactions(t, env, fixtures.ContactHalcyonIdaEmail, fixtures.AutomationHalcyonOnFieldChangedID, c.allowed)

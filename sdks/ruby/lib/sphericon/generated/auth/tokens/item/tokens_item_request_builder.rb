@@ -18,6 +18,7 @@ module Sphericon
               super(path_parameters, request_adapter, "{+baseurl}/auth/tokens/{id}")
             end
 
+            # Revoke and delete an API token of the Workspace by id
             # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
             # @return a Fiber of void
             def delete(request_configuration = nil)
@@ -27,6 +28,17 @@ module Sphericon
               @request_adapter.send_no_response_content_async(request_info, error_mapping)
             end
 
+            # Read an API token of the Workspace by id: what it is named, may do and when it was last used, never its secret
+            # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
+            # @return a Fiber of api_token_info
+            def get(request_configuration = nil)
+              request_info = to_get_request_information(request_configuration)
+              error_mapping = {}
+              error_mapping["XXX"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
+              @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::ApiTokenInfo.create_from_discriminator_value(pn) }, error_mapping)
+            end
+
+            # Revoke and delete an API token of the Workspace by id
             # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
             # @return a request_information
             def to_delete_request_information(request_configuration = nil)
@@ -39,6 +51,22 @@ module Sphericon
               request_info.path_parameters = @path_parameters
               request_info.http_method = :DELETE
               request_info.headers.try_add("Accept", "application/problem+json")
+              request_info
+            end
+
+            # Read an API token of the Workspace by id: what it is named, may do and when it was last used, never its secret
+            # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
+            # @return a request_information
+            def to_get_request_information(request_configuration = nil)
+              request_info = MicrosoftKiotaAbstractions::RequestInformation.new
+              unless request_configuration.nil?
+                request_info.add_headers_from_raw_object(request_configuration.headers)
+                request_info.add_request_options(request_configuration.options)
+              end
+              request_info.url_template = @url_template
+              request_info.path_parameters = @path_parameters
+              request_info.http_method = :GET
+              request_info.headers.try_add("Accept", "application/json")
               request_info
             end
 

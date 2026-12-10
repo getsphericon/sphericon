@@ -5,7 +5,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 422. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 422
+      # Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 400
       class CreateIntegrationInput
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
@@ -107,11 +107,11 @@ module Sphericon
             "config" => ->(n) { @backing_store.set("config", n.get_object_value(->(pn) { Sphericon::Generated::Models::IntegrationConfigInput.create_from_discriminator_value(pn) })) },
             "enabled" => ->(n) { @backing_store.set("enabled", n.get_boolean_value) },
             "isDefault" => ->(n) { @backing_store.set("isDefault", n.get_boolean_value) },
-            "maxPerDay" => ->(n) { @backing_store.set("maxPerDay", n.get_number_value) },
-            "maxPerSecond" => ->(n) { @backing_store.set("maxPerSecond", n.get_number_value) },
+            "maxPerDay" => ->(n) { @backing_store.set("maxPerDay", n.get_object_value(->(pn) { Sphericon::Generated::Models::MaxPerDay.create_from_discriminator_value(pn) })) },
+            "maxPerSecond" => ->(n) { @backing_store.set("maxPerSecond", n.get_object_value(->(pn) { Sphericon::Generated::Models::MaxPerSecond.create_from_discriminator_value(pn) })) },
             "name" => ->(n) { @backing_store.set("name", n.get_string_value) },
             "params" => ->(n) { @backing_store.set("params", n.get_object_value(->(pn) { Sphericon::Generated::Models::JsonObject.create_from_discriminator_value(pn) })) },
-            "preset" => ->(n) { @backing_store.set("preset", n.get_string_value) }
+            "preset" => ->(n) { @backing_store.set("preset", n.get_object_value(->(pn) { Sphericon::Generated::Models::CreateIntegrationInputPreset.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -124,11 +124,11 @@ module Sphericon
           writer.write_object_value("config", @backing_store.get("config"))
           writer.write_boolean_value("enabled", @backing_store.get("enabled"))
           writer.write_boolean_value("isDefault", @backing_store.get("isDefault"))
-          writer.write_number_value("maxPerDay", @backing_store.get("maxPerDay"))
-          writer.write_number_value("maxPerSecond", @backing_store.get("maxPerSecond"))
+          writer.write_object_value("maxPerDay", @backing_store.get("maxPerDay"))
+          writer.write_object_value("maxPerSecond", @backing_store.get("maxPerSecond"))
           writer.write_string_value("name", @backing_store.get("name"))
           writer.write_object_value("params", @backing_store.get("params"))
-          writer.write_string_value("preset", @backing_store.get("preset"))
+          writer.write_object_value("preset", @backing_store.get("preset"))
         end
       end
     end

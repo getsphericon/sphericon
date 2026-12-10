@@ -77,13 +77,12 @@ class UpdateIntegrationInput implements BackedModel, Parsable
             'config' => fn(ParseNode $n) => $o->setConfig($n->getObjectValue([IntegrationConfigInput::class, 'createFromDiscriminatorValue'])),
             'enabled' => fn(ParseNode $n) => $o->setEnabled($n->getBooleanValue()),
             'isDefault' => fn(ParseNode $n) => $o->setIsDefault($n->getBooleanValue()),
-            'maxPerDay' => fn(ParseNode $n) => $o->setMaxPerDay($n->getIntegerValue()),
-            'maxPerSecond' => fn(ParseNode $n) => $o->setMaxPerSecond($n->getIntegerValue()),
+            'maxPerDay' => fn(ParseNode $n) => $o->setMaxPerDay($n->getObjectValue([MaxPerDay::class, 'createFromDiscriminatorValue'])),
+            'maxPerSecond' => fn(ParseNode $n) => $o->setMaxPerSecond($n->getObjectValue([MaxPerSecond::class, 'createFromDiscriminatorValue'])),
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
             'params' => fn(ParseNode $n) => $o->setParams($n->getObjectValue([JsonObject::class, 'createFromDiscriminatorValue'])),
-            'preset' => fn(ParseNode $n) => $o->setPreset($n->getStringValue()),
+            'preset' => fn(ParseNode $n) => $o->setPreset($n->getObjectValue([UpdateIntegrationInput_preset::class, 'createFromDiscriminatorValue'])),
             'retireSecrets' => fn(ParseNode $n) => $o->setRetireSecrets($n->getBooleanValue()),
-            'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
         ];
     }
 
@@ -101,11 +100,11 @@ class UpdateIntegrationInput implements BackedModel, Parsable
 
     /**
      * Gets the maxPerDay property value. Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep. An SES Integration with an `endpoint` cannot be left without it
-     * @return int|null
+     * @return MaxPerDay|null
     */
-    public function getMaxPerDay(): ?int {
+    public function getMaxPerDay(): ?MaxPerDay {
         $val = $this->getBackingStore()->get('maxPerDay');
-        if (is_null($val) || is_int($val)) {
+        if (is_null($val) || $val instanceof MaxPerDay) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'maxPerDay'");
@@ -113,18 +112,18 @@ class UpdateIntegrationInput implements BackedModel, Parsable
 
     /**
      * Gets the maxPerSecond property value. Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An SES Integration with an `endpoint` cannot be left without it
-     * @return int|null
+     * @return MaxPerSecond|null
     */
-    public function getMaxPerSecond(): ?int {
+    public function getMaxPerSecond(): ?MaxPerSecond {
         $val = $this->getBackingStore()->get('maxPerSecond');
-        if (is_null($val) || is_int($val)) {
+        if (is_null($val) || $val instanceof MaxPerSecond) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'maxPerSecond'");
     }
 
     /**
-     * Gets the name property value. What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (422).
+     * Gets the name property value. What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (400).
      * @return string|null
     */
     public function getName(): ?string {
@@ -149,11 +148,11 @@ class UpdateIntegrationInput implements BackedModel, Parsable
 
     /**
      * Gets the preset property value. Name of a Preset from `presets_list`; null removes it. Changing it requires `params` in full: no secret carries over. A Telegram or Twilio integration's Preset is fixed, and no other integration takes the `telegram` or the `twilio` Preset
-     * @return string|null
+     * @return UpdateIntegrationInput_preset|null
     */
-    public function getPreset(): ?string {
+    public function getPreset(): ?UpdateIntegrationInput_preset {
         $val = $this->getBackingStore()->get('preset');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof UpdateIntegrationInput_preset) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'preset'");
@@ -172,18 +171,6 @@ class UpdateIntegrationInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the revision property value. The integration's `revision` the edit was made on (ADR 0119): the one it was read with
-     * @return int|null
-    */
-    public function getRevision(): ?int {
-        $val = $this->getBackingStore()->get('revision');
-        if (is_null($val) || is_int($val)) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'revision'");
-    }
-
-    /**
      * Serializes information the current object
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
@@ -191,13 +178,12 @@ class UpdateIntegrationInput implements BackedModel, Parsable
         $writer->writeObjectValue('config', $this->getConfig());
         $writer->writeBooleanValue('enabled', $this->getEnabled());
         $writer->writeBooleanValue('isDefault', $this->getIsDefault());
-        $writer->writeIntegerValue('maxPerDay', $this->getMaxPerDay());
-        $writer->writeIntegerValue('maxPerSecond', $this->getMaxPerSecond());
+        $writer->writeObjectValue('maxPerDay', $this->getMaxPerDay());
+        $writer->writeObjectValue('maxPerSecond', $this->getMaxPerSecond());
         $writer->writeStringValue('name', $this->getName());
         $writer->writeObjectValue('params', $this->getParams());
-        $writer->writeStringValue('preset', $this->getPreset());
+        $writer->writeObjectValue('preset', $this->getPreset());
         $writer->writeBooleanValue('retireSecrets', $this->getRetireSecrets());
-        $writer->writeIntegerValue('revision', $this->getRevision());
     }
 
     /**
@@ -234,22 +220,22 @@ class UpdateIntegrationInput implements BackedModel, Parsable
 
     /**
      * Sets the maxPerDay property value. Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep. An SES Integration with an `endpoint` cannot be left without it
-     * @param int|null $value Value to set for the maxPerDay property.
+     * @param MaxPerDay|null $value Value to set for the maxPerDay property.
     */
-    public function setMaxPerDay(?int $value): void {
+    public function setMaxPerDay(?MaxPerDay $value): void {
         $this->getBackingStore()->set('maxPerDay', $value);
     }
 
     /**
      * Sets the maxPerSecond property value. Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An SES Integration with an `endpoint` cannot be left without it
-     * @param int|null $value Value to set for the maxPerSecond property.
+     * @param MaxPerSecond|null $value Value to set for the maxPerSecond property.
     */
-    public function setMaxPerSecond(?int $value): void {
+    public function setMaxPerSecond(?MaxPerSecond $value): void {
         $this->getBackingStore()->set('maxPerSecond', $value);
     }
 
     /**
-     * Sets the name property value. What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (422).
+     * Sets the name property value. What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (400).
      * @param string|null $value Value to set for the name property.
     */
     public function setName(?string $value): void {
@@ -266,9 +252,9 @@ class UpdateIntegrationInput implements BackedModel, Parsable
 
     /**
      * Sets the preset property value. Name of a Preset from `presets_list`; null removes it. Changing it requires `params` in full: no secret carries over. A Telegram or Twilio integration's Preset is fixed, and no other integration takes the `telegram` or the `twilio` Preset
-     * @param string|null $value Value to set for the preset property.
+     * @param UpdateIntegrationInput_preset|null $value Value to set for the preset property.
     */
-    public function setPreset(?string $value): void {
+    public function setPreset(?UpdateIntegrationInput_preset $value): void {
         $this->getBackingStore()->set('preset', $value);
     }
 
@@ -278,14 +264,6 @@ class UpdateIntegrationInput implements BackedModel, Parsable
     */
     public function setRetireSecrets(?bool $value): void {
         $this->getBackingStore()->set('retireSecrets', $value);
-    }
-
-    /**
-     * Sets the revision property value. The integration's `revision` the edit was made on (ADR 0119): the one it was read with
-     * @param int|null $value Value to set for the revision property.
-    */
-    public function setRevision(?int $value): void {
-        $this->getBackingStore()->set('revision', $value);
     }
 
 }

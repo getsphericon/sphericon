@@ -5,7 +5,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # RFC 7807 Problem Details
+      # RFC 9457 Problem Details
       class ProblemDetails < MicrosoftKiotaAbstractions::ApiError
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
@@ -23,7 +23,7 @@ module Sphericon
         # Stores model information.
         attr_accessor :backing_store
 
-        # Why the request was refused, when the client should act on it
+        # Why the request was refused: one value of the error catalog, on every problem
         def code
           @backing_store.get("code")
         end
@@ -50,31 +50,13 @@ module Sphericon
           @backing_store.set("detail", value)
         end
 
-        # Validation errors grouped by field, each keyed by the field's path in the request: its keys joined by dots and an array item's index in brackets (`entries[1].name`)
+        # Each field of the request body the problem is about, with why; empty or absent when the problem is about no field
         def errors
           @backing_store.get("errors")
         end
 
         def errors=(value)
           @backing_store.set("errors", value)
-        end
-
-        # Field validation errors
-        def fields
-          @backing_store.get("fields")
-        end
-
-        def fields=(value)
-          @backing_store.set("fields", value)
-        end
-
-        # Form-level validation error
-        def form
-          @backing_store.get("form")
-        end
-
-        def form=(value)
-          @backing_store.set("form", value)
         end
 
         # A URI reference that identifies the specific occurrence
@@ -164,9 +146,7 @@ module Sphericon
             "code" => ->(n) { @backing_store.set("code", n.get_enum_value(Sphericon::Generated::Models::ProblemCode)) },
             "debug" => ->(n) { @backing_store.set("debug", n.get_object_value(->(pn) { Sphericon::Generated::Models::ProblemDebug.create_from_discriminator_value(pn) })) },
             "detail" => ->(n) { @backing_store.set("detail", n.get_string_value) },
-            "errors" => ->(n) { @backing_store.set("errors", n.get_object_value(->(pn) { Sphericon::Generated::Models::ProblemDetailsErrors.create_from_discriminator_value(pn) })) },
-            "fields" => ->(n) { @backing_store.set("fields", n.get_object_value(->(pn) { Sphericon::Generated::Models::ProblemDetailsFields.create_from_discriminator_value(pn) })) },
-            "form" => ->(n) { @backing_store.set("form", n.get_string_value) },
+            "errors" => ->(n) { @backing_store.set("errors", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::FieldProblem.create_from_discriminator_value(pn) })) },
             "instance" => ->(n) { @backing_store.set("instance", n.get_string_value) },
             "retryAfter" => ->(n) { @backing_store.set("retryAfter", n.get_number_value) },
             "status" => ->(n) { @backing_store.set("status", n.get_number_value) },
@@ -187,9 +167,7 @@ module Sphericon
           writer.write_enum_value("code", @backing_store.get("code"))
           writer.write_object_value("debug", @backing_store.get("debug"))
           writer.write_string_value("detail", @backing_store.get("detail"))
-          writer.write_object_value("errors", @backing_store.get("errors"))
-          writer.write_object_value("fields", @backing_store.get("fields"))
-          writer.write_string_value("form", @backing_store.get("form"))
+          writer.write_collection_of_object_values("errors", @backing_store.get("errors"))
           writer.write_string_value("instance", @backing_store.get("instance"))
           writer.write_number_value("retryAfter", @backing_store.get("retryAfter"))
           writer.write_number_value("status", @backing_store.get("status"))

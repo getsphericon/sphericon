@@ -69,7 +69,7 @@ module Sphericon
         def get_field_deserializers
           {
             "brand" => ->(n) { @backing_store.set("brand", n.get_string_value) },
-            "occurredAt" => ->(n) { @backing_store.set("occurredAt", n.get_string_value) },
+            "occurredAt" => ->(n) { @backing_store.set("occurredAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "source" => ->(n) { @backing_store.set("source", n.get_string_value) },
             "wording" => ->(n) { @backing_store.set("wording", n.get_string_value) }
           }
@@ -82,7 +82,7 @@ module Sphericon
           raise StandardError, "writer cannot be null" if writer.nil?
 
           writer.write_string_value("brand", @backing_store.get("brand"))
-          writer.write_string_value("occurredAt", @backing_store.get("occurredAt"))
+          writer.write_object_value("occurredAt", @backing_store.get("occurredAt"))
           writer.write_string_value("source", @backing_store.get("source"))
           writer.write_string_value("wording", @backing_store.get("wording"))
         end

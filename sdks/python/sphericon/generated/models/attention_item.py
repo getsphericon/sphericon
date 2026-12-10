@@ -9,6 +9,7 @@ if TYPE_CHECKING:
     from .attention_kind import AttentionKind
     from .attention_object import AttentionObject
     from .attention_severity import AttentionSeverity
+    from .timestamp import Timestamp
 
 @dataclass
 class AttentionItem(AdditionalDataHolder, BackedModel, Parsable):
@@ -27,7 +28,7 @@ class AttentionItem(AdditionalDataHolder, BackedModel, Parsable):
     # What happens to sending now; the list orders items by it, most urgent first. A closed set:`blocked` (some mail does not go out at all), `degraded` (mail goes out later, in part or atrisk) and `notice` (sending is not hurt now: something failed or switched itself off).
     severity: Optional[AttentionSeverity] = None
     # When the problem began, when known.
-    since: Optional[str] = None
+    since: Optional[Timestamp] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> AttentionItem:
@@ -48,16 +49,18 @@ class AttentionItem(AdditionalDataHolder, BackedModel, Parsable):
         from .attention_kind import AttentionKind
         from .attention_object import AttentionObject
         from .attention_severity import AttentionSeverity
+        from .timestamp import Timestamp
 
         from .attention_kind import AttentionKind
         from .attention_object import AttentionObject
         from .attention_severity import AttentionSeverity
+        from .timestamp import Timestamp
 
         fields: dict[str, Callable[[Any], None]] = {
             "kind": lambda n : setattr(self, 'kind', n.get_enum_value(AttentionKind)),
             "object": lambda n : setattr(self, 'object', n.get_object_value(AttentionObject)),
             "severity": lambda n : setattr(self, 'severity', n.get_enum_value(AttentionSeverity)),
-            "since": lambda n : setattr(self, 'since', n.get_str_value()),
+            "since": lambda n : setattr(self, 'since', n.get_object_value(Timestamp)),
         }
         return fields
     
@@ -72,7 +75,7 @@ class AttentionItem(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_enum_value("kind", self.kind)
         writer.write_object_value("object", self.object)
         writer.write_enum_value("severity", self.severity)
-        writer.write_str_value("since", self.since)
+        writer.write_object_value("since", self.since)
         writer.write_additional_data_value(self.additional_data)
     
 

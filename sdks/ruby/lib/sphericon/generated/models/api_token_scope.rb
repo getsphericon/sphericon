@@ -19,6 +19,7 @@ module Sphericon
         AutomationsRead: "automations:read",
         AutomationsWrite: "automations:write",
         EnrollmentsRead: "enrollments:read",
+        MessagesRead: "messages:read",
         TemplatesRead: "templates:read",
         TemplatesWrite: "templates:write",
         WebhooksRead: "webhooks:read",

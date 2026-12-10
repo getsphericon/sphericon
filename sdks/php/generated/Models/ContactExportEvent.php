@@ -97,11 +97,11 @@ class ContactExportEvent implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the email property value. Email address associated with the event
-     * @return string|null
+     * @return ContactExportEvent_email|null
     */
-    public function getEmail(): ?string {
+    public function getEmail(): ?ContactExportEvent_email {
         $val = $this->getBackingStore()->get('email');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof ContactExportEvent_email) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'email'");
@@ -117,14 +117,14 @@ class ContactExportEvent implements AdditionalDataHolder, BackedModel, Parsable
             'action' => fn(ParseNode $n) => $o->setAction($n->getStringValue()),
             'backfill' => fn(ParseNode $n) => $o->setBackfill($n->getBooleanValue()),
             'createdAt' => fn(ParseNode $n) => $o->setCreatedAt($n->getDateTimeValue()),
-            'email' => fn(ParseNode $n) => $o->setEmail($n->getStringValue()),
+            'email' => fn(ParseNode $n) => $o->setEmail($n->getObjectValue([ContactExportEvent_email::class, 'createFromDiscriminatorValue'])),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
             'occurredAt' => fn(ParseNode $n) => $o->setOccurredAt($n->getDateTimeValue()),
-            'phone' => fn(ParseNode $n) => $o->setPhone($n->getStringValue()),
-            'properties' => fn(ParseNode $n) => $o->setProperties($n->getObjectValue([ContactExportEvent_properties::class, 'createFromDiscriminatorValue'])),
-            'sourceId' => fn(ParseNode $n) => $o->setSourceId($n->getStringValue()),
+            'phone' => fn(ParseNode $n) => $o->setPhone($n->getObjectValue([ContactExportEvent_phone::class, 'createFromDiscriminatorValue'])),
+            'properties' => fn(ParseNode $n) => $o->setProperties($n->getObjectValue([JsonObject::class, 'createFromDiscriminatorValue'])),
+            'sourceId' => fn(ParseNode $n) => $o->setSourceId($n->getObjectValue([ContactExportEvent_sourceId::class, 'createFromDiscriminatorValue'])),
             'subjectId' => fn(ParseNode $n) => $o->setSubjectId($n->getStringValue()),
-            'visitorId' => fn(ParseNode $n) => $o->setVisitorId($n->getStringValue()),
+            'visitorId' => fn(ParseNode $n) => $o->setVisitorId($n->getObjectValue([ContactExportEvent_visitorId::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -154,11 +154,11 @@ class ContactExportEvent implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the phone property value. Phone number associated with the event
-     * @return string|null
+     * @return ContactExportEvent_phone|null
     */
-    public function getPhone(): ?string {
+    public function getPhone(): ?ContactExportEvent_phone {
         $val = $this->getBackingStore()->get('phone');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof ContactExportEvent_phone) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'phone'");
@@ -166,11 +166,11 @@ class ContactExportEvent implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the properties property value. Event properties
-     * @return ContactExportEvent_properties|null
+     * @return JsonObject|null
     */
-    public function getProperties(): ?ContactExportEvent_properties {
+    public function getProperties(): ?JsonObject {
         $val = $this->getBackingStore()->get('properties');
-        if (is_null($val) || $val instanceof ContactExportEvent_properties) {
+        if (is_null($val) || $val instanceof JsonObject) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'properties'");
@@ -178,11 +178,11 @@ class ContactExportEvent implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the sourceId property value. Source identifier
-     * @return string|null
+     * @return ContactExportEvent_sourceId|null
     */
-    public function getSourceId(): ?string {
+    public function getSourceId(): ?ContactExportEvent_sourceId {
         $val = $this->getBackingStore()->get('sourceId');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof ContactExportEvent_sourceId) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'sourceId'");
@@ -202,11 +202,11 @@ class ContactExportEvent implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the visitorId property value. Visitor id the event was tracked under
-     * @return string|null
+     * @return ContactExportEvent_visitorId|null
     */
-    public function getVisitorId(): ?string {
+    public function getVisitorId(): ?ContactExportEvent_visitorId {
         $val = $this->getBackingStore()->get('visitorId');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof ContactExportEvent_visitorId) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'visitorId'");
@@ -220,14 +220,14 @@ class ContactExportEvent implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeStringValue('action', $this->getAction());
         $writer->writeBooleanValue('backfill', $this->getBackfill());
         $writer->writeDateTimeValue('createdAt', $this->getCreatedAt());
-        $writer->writeStringValue('email', $this->getEmail());
+        $writer->writeObjectValue('email', $this->getEmail());
         $writer->writeStringValue('id', $this->getId());
         $writer->writeDateTimeValue('occurredAt', $this->getOccurredAt());
-        $writer->writeStringValue('phone', $this->getPhone());
+        $writer->writeObjectValue('phone', $this->getPhone());
         $writer->writeObjectValue('properties', $this->getProperties());
-        $writer->writeStringValue('sourceId', $this->getSourceId());
+        $writer->writeObjectValue('sourceId', $this->getSourceId());
         $writer->writeStringValue('subjectId', $this->getSubjectId());
-        $writer->writeStringValue('visitorId', $this->getVisitorId());
+        $writer->writeObjectValue('visitorId', $this->getVisitorId());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -273,9 +273,9 @@ class ContactExportEvent implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the email property value. Email address associated with the event
-     * @param string|null $value Value to set for the email property.
+     * @param ContactExportEvent_email|null $value Value to set for the email property.
     */
-    public function setEmail(?string $value): void {
+    public function setEmail(?ContactExportEvent_email $value): void {
         $this->getBackingStore()->set('email', $value);
     }
 
@@ -297,25 +297,25 @@ class ContactExportEvent implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the phone property value. Phone number associated with the event
-     * @param string|null $value Value to set for the phone property.
+     * @param ContactExportEvent_phone|null $value Value to set for the phone property.
     */
-    public function setPhone(?string $value): void {
+    public function setPhone(?ContactExportEvent_phone $value): void {
         $this->getBackingStore()->set('phone', $value);
     }
 
     /**
      * Sets the properties property value. Event properties
-     * @param ContactExportEvent_properties|null $value Value to set for the properties property.
+     * @param JsonObject|null $value Value to set for the properties property.
     */
-    public function setProperties(?ContactExportEvent_properties $value): void {
+    public function setProperties(?JsonObject $value): void {
         $this->getBackingStore()->set('properties', $value);
     }
 
     /**
      * Sets the sourceId property value. Source identifier
-     * @param string|null $value Value to set for the sourceId property.
+     * @param ContactExportEvent_sourceId|null $value Value to set for the sourceId property.
     */
-    public function setSourceId(?string $value): void {
+    public function setSourceId(?ContactExportEvent_sourceId $value): void {
         $this->getBackingStore()->set('sourceId', $value);
     }
 
@@ -329,9 +329,9 @@ class ContactExportEvent implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the visitorId property value. Visitor id the event was tracked under
-     * @param string|null $value Value to set for the visitorId property.
+     * @param ContactExportEvent_visitorId|null $value Value to set for the visitorId property.
     */
-    public function setVisitorId(?string $value): void {
+    public function setVisitorId(?ContactExportEvent_visitorId $value): void {
         $this->getBackingStore()->set('visitorId', $value);
     }
 

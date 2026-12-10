@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * What a fact of a Destination&apos;s Consent history is (ADR 0141): a Confirmation given, an opt-out of a Sending source, a return to one, a Suppression made or lifted, and an Engagement tracking consent granted or denied
+ * What the fact is
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum ConsentHistoryKind implements ValuedEnum {

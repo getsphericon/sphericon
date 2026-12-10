@@ -42,8 +42,9 @@ func TestExternalSuppressionsCreateNarrowsEligibility(t *testing.T) {
 	transactionalBefore := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Transactional())
 	require.True(t, transactionalBefore.Eligible)
 
-	created, err := c.SuppressionsCreate(t.Context(), &externalapi.CreateSuppressionInput{Destination: "Alice@Example.com"})
+	createdAnswer, err := c.SuppressionsCreate(t.Context(), &externalapi.CreateSuppressionInput{Destination: "Alice@Example.com"}, externalapi.SuppressionsCreateParams{})
 	require.NoError(t, err)
+	created := createdAnswer.Response
 	assert.Equal(t, fixtures.ContactAliceEmail, created.Destination)
 	assert.Equal(t, externalapi.SuppressionReasonManual, created.Reason)
 
@@ -58,10 +59,11 @@ func TestExternalSuppressionsCreateSuppressesANumberOnSMS(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeSuppressionsWrite)
 
-	created, err := c.SuppressionsCreate(t.Context(), &externalapi.CreateSuppressionInput{
+	createdAnswer, err := c.SuppressionsCreate(t.Context(), &externalapi.CreateSuppressionInput{
 		Channel: externalapi.NewOptSuppressionChannel(externalapi.SuppressionChannelSMS), Destination: "+1 415 555 0132",
-	})
+	}, externalapi.SuppressionsCreateParams{})
 	require.NoError(t, err)
+	created := createdAnswer.Response
 	assert.Equal(t, externalapi.SuppressionChannelSMS, created.Channel)
 	assert.Equal(t, "+14155550132", created.Destination)
 }
@@ -71,8 +73,9 @@ func TestExternalSuppressionsCreateSuppressesANumberOnSMS(t *testing.T) {
 func TestExternalSuppressionsCreateIsIdempotent(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeSuppressionsWrite)
-	got, err := c.SuppressionsCreate(t.Context(), &externalapi.CreateSuppressionInput{Destination: fixtures.SuppressionGhostBounceDestination})
+	gotAnswer, err := c.SuppressionsCreate(t.Context(), &externalapi.CreateSuppressionInput{Destination: fixtures.SuppressionGhostBounceDestination}, externalapi.SuppressionsCreateParams{})
 	require.NoError(t, err)
+	got := gotAnswer.Response
 	assert.Equal(t, externalapi.SuppressionReasonBounce, got.Reason, "existing reason kept")
 
 	kept, err := env.DB.Suppression.Query().Where(suppression.DestinationEQ(fixtures.SuppressionGhostBounceDestination)).IDs(t.Context())
@@ -88,8 +91,9 @@ func TestExternalUnsubscribesCreateDefaultsToBroadcasts(t *testing.T) {
 	broadcastsBefore := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(sendingsource.Broadcasts()))
 	require.True(t, broadcastsBefore.Eligible)
 
-	created, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{Destination: "Alice@Example.com"})
+	createdAnswer, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{Destination: "Alice@Example.com"}, externalapi.UnsubscribesCreateParams{})
 	require.NoError(t, err)
+	created := createdAnswer.Response
 	assert.Equal(t, fixtures.ContactAliceEmail, created.Destination)
 	assert.Equal(t, externalapi.SendingSource{Kind: externalapi.SendingSourceKindBroadcasts}, created.SendingSource)
 
@@ -109,7 +113,7 @@ func TestExternalUnsubscribesCreateEverythingAndIdempotent(t *testing.T) {
 		SendingSource: testhelper.SendingSourceIn(sendingsource.Everything()),
 	}
 	for range 2 {
-		_, err := c.UnsubscribesCreate(t.Context(), in)
+		_, err := c.UnsubscribesCreate(t.Context(), in, externalapi.UnsubscribesCreateParams{})
 		require.NoError(t, err)
 	}
 	sources, err := env.DB.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(fixtures.ContactAliceEmail)).Select(unsubscribe.FieldSendingSource).Strings(t.Context())
@@ -124,7 +128,7 @@ func TestExternalUnsubscribesCreateIsRecordedAsManual(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
 
-	_, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{Destination: fixtures.ContactAliceEmail})
+	_, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{Destination: fixtures.ContactAliceEmail}, externalapi.UnsubscribesCreateParams{})
 	require.NoError(t, err)
 
 	read := channelOf(t, consentOf(t, env.ExternalScoped(t, apitokens.ScopeContactsRead), fixtures.ContactAliceID), externalapi.ChannelStateChannelEmail)
@@ -142,8 +146,9 @@ func TestExternalUnsubscribesCreateAutomationSource(t *testing.T) {
 		Destination:   fixtures.ContactAliceEmail,
 		SendingSource: testhelper.SendingSourceIn(sendingsource.Automation(fixtures.AutomationWelcomeSeriesID)),
 	}
-	created, err := c.UnsubscribesCreate(t.Context(), in)
+	createdAnswer, err := c.UnsubscribesCreate(t.Context(), in, externalapi.UnsubscribesCreateParams{})
 	require.NoError(t, err)
+	created := createdAnswer.Response
 	assert.Equal(t, externalapi.SendingSource{
 		Kind: externalapi.SendingSourceKindAutomation, AutomationId: externalapi.NewOptEntityId(fixtures.AutomationWelcomeSeriesID),
 	}, created.SendingSource)
@@ -169,8 +174,8 @@ func TestExternalUnsubscribesCreateRejectsUnknownSource(t *testing.T) {
 	} {
 		_, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
 			Destination: fixtures.ContactAliceEmail, SendingSource: externalapi.NewOptSendingSourceInput(src),
-		})
-		testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity, name)
+		}, externalapi.UnsubscribesCreateParams{})
+		testhelper.ExternalRefusal(t, err, http.StatusBadRequest, name)
 	}
 	written, err := env.DB.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(fixtures.ContactAliceEmail)).IDs(t.Context())
 	require.NoError(t, err)
@@ -180,9 +185,9 @@ func TestExternalUnsubscribesCreateRejectsUnknownSource(t *testing.T) {
 func TestExternalConsentRequiresWriteScope(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsRead)
-	_, err := c.SuppressionsCreate(t.Context(), &externalapi.CreateSuppressionInput{Destination: fixtures.ContactAliceEmail})
+	_, err := c.SuppressionsCreate(t.Context(), &externalapi.CreateSuppressionInput{Destination: fixtures.ContactAliceEmail}, externalapi.SuppressionsCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	_, err = c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{Destination: fixtures.ContactAliceEmail})
+	_, err = c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{Destination: fixtures.ContactAliceEmail}, externalapi.UnsubscribesCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 	broadcasts := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(sendingsource.Broadcasts()))
 	assert.True(t, broadcasts.Eligible)
@@ -194,7 +199,7 @@ func TestExternalSuppressionsCreateNeedsTheSuppressionsWriteScope(t *testing.T) 
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite)
 
-	_, err := c.SuppressionsCreate(t.Context(), &externalapi.CreateSuppressionInput{Destination: fixtures.ContactAliceEmail})
+	_, err := c.SuppressionsCreate(t.Context(), &externalapi.CreateSuppressionInput{Destination: fixtures.ContactAliceEmail}, externalapi.SuppressionsCreateParams{})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 	assert.Equal(t, "the API token lacks a scope this operation needs: suppressions:write", refused.Detail.Value)
 	transactional := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Transactional())
@@ -224,16 +229,18 @@ func TestExternalContractHasNoWideningConsentOperation(t *testing.T) {
 	for _, r := range routes {
 		assert.NotContains(t, r.id, "resubscribe", "%s %s", r.method, r.path)
 	}
+	// A consent record is created and read back, never changed or removed: no PUT, PATCH or DELETE.
 	consent := lo.Filter(routes, func(r route, _ int) bool {
 		return strings.Contains(r.path, "suppression") || strings.Contains(r.path, "unsubscribe")
 	})
 	for _, r := range consent {
-		assert.Equalf(t, "post", r.method, "%s %s: consent routes only narrow (create)", r.method, r.path)
+		assert.Containsf(t, []string{"get", "post"}, r.method, "%s %s: consent routes only narrow (create) and read", r.method, r.path)
 	}
-	consentPaths := lo.Map(consent, func(r route, _ int) string { return r.path })
-	assert.ElementsMatch(t, []string{"/suppressions", "/unsubscribes"}, consentPaths, "exactly add-suppression and unsubscribe")
-	// Engagement tracking consent is recorded and never lifted: a refusal stands until the person
-	// lifts it (ADR 0121).
-	tracking := lo.Filter(routes, func(r route, _ int) bool { return strings.HasSuffix(r.path, "/engagement-tracking-consents") })
-	assert.Equal(t, []string{"post"}, lo.Map(tracking, func(r route, _ int) string { return r.method }))
+	consentPaths := lo.Uniq(lo.Map(consent, func(r route, _ int) string { return r.path }))
+	assert.ElementsMatch(t, []string{"/suppressions", "/suppressions/{id}", "/unsubscribes", "/unsubscribes/{id}"}, consentPaths, "exactly add-suppression and unsubscribe, with their reads")
+	// Engagement tracking consent is recorded and read, never lifted: a refusal stands until the
+	// person lifts it (ADR 0121).
+	tracking := lo.Filter(routes, func(r route, _ int) bool { return strings.Contains(r.path, "/engagement-tracking-consents") })
+	assert.ElementsMatch(t, []string{"post /engagement-tracking-consents", "get /engagement-tracking-consents", "get /engagement-tracking-consents/{id}"},
+		lo.Map(tracking, func(r route, _ int) string { return r.method + " " + r.path }))
 }

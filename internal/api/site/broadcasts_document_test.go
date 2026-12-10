@@ -121,9 +121,9 @@ func TestSiteBroadcastsRefuseAnInvalidDocumentWithEveryReason(t *testing.T) {
 		}),
 		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: workspaceID})
-	refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Contains(t, refused.Errors.Value, "content.doc[0].props.level")
-	assert.Contains(t, refused.Errors.Value, "content.doc[1].props.url")
+	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/content/doc/0/props/level")
+	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/content/doc/1/props/url")
 	assert.Empty(t, env.DB.Broadcast.Query().Where(broadcast.Name("Bad")).IDsX(ctx), "nothing is stored")
 
 	teal := springStyle
@@ -132,15 +132,15 @@ func TestSiteBroadcastsRefuseAnInvalidDocumentWithEveryReason(t *testing.T) {
 		in.Name = "Renamed"
 		in.Content.Doc = testhelper.SiteBlocks(t, `[{"type":"table"}]`)
 	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: workspaceID, ID: idStr(fixtures.BroadcastDraftID)})
-	refused = testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Contains(t, refused.Errors.Value, "content.doc[0].type")
+	refused = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/content/doc/0/type")
 	// A style is held to the contract's rules, as the Brand kit's.
 	_, err = c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Name = "Renamed"
 		in.Content.Style = siteapi.MessageStyleInput(teal)
 	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: workspaceID, ID: idStr(fixtures.BroadcastDraftID)})
 	refused = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, refused.Errors.Value, "content.style.accentColor")
+	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/content/style/accentColor")
 	after := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 	assert.Equal(t, draft.Name, after.Name, "nothing is stored")
 	assert.Equal(t, draft.Body, after.Body)

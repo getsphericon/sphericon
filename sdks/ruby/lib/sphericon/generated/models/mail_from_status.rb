@@ -3,7 +3,7 @@
 module Sphericon
   module Generated
     module Models
-      # SES's status of a custom MAIL FROM domain: whether it found the domain's MX record
+      # SES's status of it
       MailFromStatus = {
         Pending: "pending",
         Success: "success",

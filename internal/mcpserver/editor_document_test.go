@@ -137,19 +137,19 @@ func TestMCPInvalidAndHostileDocumentsAreRefusedAndStoreNothing(t *testing.T) {
 	}}
 	res := call(t, s, "templates_create", map[string]any{"name": "Hostile", "doc": hostile})
 	require.True(t, res.IsError)
-	assert.Contains(t, res.Text, "422")
-	assert.Contains(t, res.Text, "doc[0].content[0].href")
+	assert.Contains(t, res.Text, "400")
+	assert.Contains(t, res.Text, "/doc/0/content/0/href")
 
 	invalid := []any{map[string]any{"type": "heading", "props": map[string]any{"level": 4}}, map[string]any{"type": "table"}}
 	res = call(t, s, "templates_create", map[string]any{"name": "Hostile", "doc": invalid})
 	require.True(t, res.IsError)
-	assert.Contains(t, res.Text, "doc[0].props.level")
-	assert.Contains(t, res.Text, "doc[1].type")
+	assert.Contains(t, res.Text, "/doc/0/props/level")
+	assert.Contains(t, res.Text, "/doc/1/type")
 
-	res = call(t, s, "broadcasts_email_create", map[string]any{"name": "Hostile", "content": map[string]any{"channel": "email", "doc": hostile}})
+	res = call(t, s, "broadcasts_create", map[string]any{"body": map[string]any{"channel": "email", "name": "Hostile", "content": map[string]any{"channel": "email", "doc": hostile}}})
 	require.True(t, res.IsError)
-	assert.Contains(t, res.Text, "422")
-	assert.Contains(t, res.Text, "content.doc[0].content[0].href")
+	assert.Contains(t, res.Text, "400")
+	assert.Contains(t, res.Text, "/content/doc/0/content/0/href")
 
 	templates := workspace.EmailTemplate().Query().Where(emailtemplate.Name("Hostile")).IDsX(t.Context())
 	assert.Empty(t, templates)

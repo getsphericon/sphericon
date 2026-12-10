@@ -116,14 +116,14 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "brand" => ->(n) { @backing_store.set("brand", n.get_string_value) },
+            "brand" => ->(n) { @backing_store.set("brand", n.get_object_value(->(pn) { Sphericon::Generated::Models::ConfirmationResourceBrand.create_from_discriminator_value(pn) })) },
             "channel" => ->(n) { @backing_store.set("channel", n.get_enum_value(Sphericon::Generated::Models::ConsentChannel)) },
             "createdAt" => ->(n) { @backing_store.set("createdAt", n.get_date_time_value) },
             "destination" => ->(n) { @backing_store.set("destination", n.get_string_value) },
             "id" => ->(n) { @backing_store.set("id", n.get_string_value) },
             "provenance" => ->(n) { @backing_store.set("provenance", n.get_enum_value(Sphericon::Generated::Models::ConfirmationProvenance)) },
-            "source" => ->(n) { @backing_store.set("source", n.get_string_value) },
-            "wording" => ->(n) { @backing_store.set("wording", n.get_string_value) }
+            "source" => ->(n) { @backing_store.set("source", n.get_object_value(->(pn) { Sphericon::Generated::Models::ConfirmationResourceSource.create_from_discriminator_value(pn) })) },
+            "wording" => ->(n) { @backing_store.set("wording", n.get_object_value(->(pn) { Sphericon::Generated::Models::ConfirmationResourceWording.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -133,14 +133,14 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          writer.write_string_value("brand", @backing_store.get("brand"))
+          writer.write_object_value("brand", @backing_store.get("brand"))
           writer.write_enum_value("channel", @backing_store.get("channel"))
           writer.write_date_time_value("createdAt", @backing_store.get("createdAt"))
           writer.write_string_value("destination", @backing_store.get("destination"))
           writer.write_string_value("id", @backing_store.get("id"))
           writer.write_enum_value("provenance", @backing_store.get("provenance"))
-          writer.write_string_value("source", @backing_store.get("source"))
-          writer.write_string_value("wording", @backing_store.get("wording"))
+          writer.write_object_value("source", @backing_store.get("source"))
+          writer.write_object_value("wording", @backing_store.get("wording"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

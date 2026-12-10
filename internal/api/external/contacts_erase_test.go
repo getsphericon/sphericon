@@ -29,7 +29,7 @@ func initechClient(t *testing.T, env *testhelper.TestEnv, scopes ...apitokens.Sc
 
 func eraseErasable(t *testing.T, env *testhelper.TestEnv) {
 	t.Helper()
-	err := initechClient(t, env, "contacts:erase").ContactsDelete(t.Context(),
+	_, err := initechClient(t, env, "contacts:erase").ContactsDelete(t.Context(),
 		externalapi.ContactsDeleteParams{ID: entityIDString(fixtures.ContactErasableID)})
 	require.NoError(t, err)
 }
@@ -46,7 +46,7 @@ func TestExternalContactsEraseNeedsTheEraseScope(t *testing.T) {
 	ctx := t.Context()
 	id := entityIDString(fixtures.ContactErasableID)
 
-	err := initechClient(t, env, "contacts:read", "contacts:write").ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: id})
+	_, err := initechClient(t, env, "contacts:read", "contacts:write").ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: id})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden, "contacts:write does not erase")
 	still, err := env.DB.Contact.Query().Where(contact.ID(fixtures.ContactErasableID)).Exist(ctx)
 	require.NoError(t, err)
@@ -66,7 +66,7 @@ func TestExternalContactsEraseDoesNotMoveRatesOrMetering(t *testing.T) {
 	ratesOf := func() any {
 		ok, err := c.SendingDomainRatesList(ctx, externalapi.SendingDomainRatesListParams{})
 		require.NoError(t, err)
-		return ok.Items
+		return ok.Response.Items
 	}
 	// The billable/reported volume: system Event rows per action in the Workspace.
 	countsOf := func() map[string]int {
@@ -89,7 +89,7 @@ func TestExternalContactsEraseDoesNotMoveRatesOrMetering(t *testing.T) {
 	ratesBefore, countsBefore := ratesOf(), countsOf()
 	assert.Equal(t, 2, countsBefore[systemevent.EmailSent])
 
-	err := c.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: entityIDString(fixtures.ContactErasableID)})
+	_, err := c.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: entityIDString(fixtures.ContactErasableID)})
 	require.NoError(t, err)
 
 	assert.Equal(t, ratesBefore, ratesOf(), "complaint and bounce rates")
@@ -108,7 +108,7 @@ func TestExternalContactsEraseIsWorkspaceScoped(t *testing.T) {
 	ctx := t.Context()
 
 	// An Acme token cannot erase an Initech Contact: it does not exist for Acme.
-	err := env.ExternalScoped(t, apitokens.ScopeContactsErase).ContactsDelete(ctx,
+	_, err := env.ExternalScoped(t, apitokens.ScopeContactsErase).ContactsDelete(ctx,
 		externalapi.ContactsDeleteParams{ID: entityIDString(fixtures.ContactErasableID)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
@@ -128,9 +128,9 @@ func TestExternalContactsEraseDoesNotBlockReappearance(t *testing.T) {
 
 	created, err := initechClient(t, env, "contacts:write").ContactsCreate(ctx, &externalapi.CreateContactInput{
 		Email: externalapi.NewOptNilEmailAddress(fixtures.ContactErasableEmail),
-	})
+	}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
-	assert.NotEqual(t, entityIDString(fixtures.ContactErasableID), created.ID)
+	assert.NotEqual(t, entityIDString(fixtures.ContactErasableID), created.Response.ID)
 
 	optOuts, err := env.DB.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(fixtures.ContactErasableEmail), unsubscribe.WorkspaceID(fixtures.InitechID)).IDs(ctx)
 	require.NoError(t, err)
@@ -144,17 +144,17 @@ func TestExternalContactsEraseKeepsHowTheOptOutWasMade(t *testing.T) {
 	ctx := t.Context()
 	_, err := initechClient(t, env, "contacts:write").UnsubscribesCreate(ctx, &externalapi.CreateUnsubscribeInput{
 		Destination: fixtures.ContactErasableEmail, SendingSource: testhelper.SendingSourceIn(sendingsource.Everything()),
-	})
+	}, externalapi.UnsubscribesCreateParams{})
 	require.NoError(t, err)
 
 	eraseErasable(t, env)
 
 	created, err := initechClient(t, env, "contacts:write").ContactsCreate(ctx, &externalapi.CreateContactInput{
 		Email: externalapi.NewOptNilEmailAddress(fixtures.ContactErasableEmail),
-	})
+	}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
 
-	read := channelOf(t, consentOf(t, initechClient(t, env, "contacts:read"), int64(created.ID)), externalapi.ChannelStateChannelEmail)
+	read := channelOf(t, consentOf(t, initechClient(t, env, "contacts:read"), int64(created.Response.ID)), externalapi.ChannelStateChannelEmail)
 	vias := lo.SliceToMap(read.OptOuts, func(o externalapi.StandingOptOut) (externalapi.SendingSourceKind, externalapi.NilOptOutVia) {
 		return o.SendingSource.Kind, o.Via
 	})

@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * How a condition group combines its entries
+ * How the entries combine
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum ConditionCombinator implements ValuedEnum {

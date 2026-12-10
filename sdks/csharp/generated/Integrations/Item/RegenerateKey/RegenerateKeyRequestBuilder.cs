@@ -34,7 +34,7 @@ namespace Sphericon.Generated.Integrations.Item.RegenerateKey
         {
         }
         /// <summary>
-        /// Replace the Integration&apos;s hook key: the old hook URL stops working at once and the new one must be pasted into the provider; an enabled Telegram integration&apos;s webhook follows it (Telegram&apos;s refusal is a 422); a deleted integration answers 404. Needs a person: hidden from MCP.
+        /// Replace the Integration&apos;s hook key: the old hook URL stops working at once and the new one must be pasted into the provider; an enabled Telegram integration&apos;s webhook follows it (Telegram&apos;s refusal is a 400); a deleted integration answers 404. Needs a person: hidden from MCP.
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.IntegrationResource"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -57,7 +57,7 @@ namespace Sphericon.Generated.Integrations.Item.RegenerateKey
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.IntegrationResource>(requestInfo, global::Sphericon.Generated.Models.IntegrationResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Replace the Integration&apos;s hook key: the old hook URL stops working at once and the new one must be pasted into the provider; an enabled Telegram integration&apos;s webhook follows it (Telegram&apos;s refusal is a 422); a deleted integration answers 404. Needs a person: hidden from MCP.
+        /// Replace the Integration&apos;s hook key: the old hook URL stops working at once and the new one must be pasted into the provider; an enabled Telegram integration&apos;s webhook follows it (Telegram&apos;s refusal is a 400); a deleted integration answers 404. Needs a person: hidden from MCP.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>

@@ -171,7 +171,7 @@ module Sphericon
             "revision" => ->(n) { @backing_store.set("revision", n.get_number_value) },
             "saved" => ->(n) { @backing_store.set("saved", n.get_boolean_value) },
             "textColor" => ->(n) { @backing_store.set("textColor", n.get_string_value) },
-            "updatedAt" => ->(n) { @backing_store.set("updatedAt", n.get_string_value) },
+            "updatedAt" => ->(n) { @backing_store.set("updatedAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "websiteUrl" => ->(n) { @backing_store.set("websiteUrl", n.get_string_value) }
           }
         end
@@ -193,7 +193,7 @@ module Sphericon
           writer.write_number_value("revision", @backing_store.get("revision"))
           writer.write_boolean_value("saved", @backing_store.get("saved"))
           writer.write_string_value("textColor", @backing_store.get("textColor"))
-          writer.write_string_value("updatedAt", @backing_store.get("updatedAt"))
+          writer.write_object_value("updatedAt", @backing_store.get("updatedAt"))
           writer.write_string_value("websiteUrl", @backing_store.get("websiteUrl"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end

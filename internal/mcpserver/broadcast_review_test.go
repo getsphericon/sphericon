@@ -21,10 +21,11 @@ func TestAnAgentConnectionWithoutMCPSendReadsTheReviewWithItsClientWrapped(t *te
 	env := testhelper.Setup(t)
 	bearer := env.MetadataClientBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeBroadcastsRead, apitokens.ScopeBroadcastsWrite)
 	s := env.MCPClient(t, bearer)
-	read := call(t, s, "broadcasts_email_get", map[string]any{"id": testhelper.ID(fixtures.BroadcastDraftID)})
+	read := call(t, s, "broadcasts_get", map[string]any{"id": testhelper.ID(fixtures.BroadcastDraftID)})
 	require.False(t, read.IsError, read.Text)
-	renamed := call(t, s, "broadcasts_email_update", map[string]any{
-		"id": testhelper.ID(fixtures.BroadcastDraftID), "revision": decode(t, read.Text)["revision"], "name": "Renamed by an agent",
+	renamed := call(t, s, "broadcasts_update", map[string]any{
+		"id": testhelper.ID(fixtures.BroadcastDraftID), "ifMatch": testhelper.ETag(int64(decode(t, read.Text)["revision"].(float64))),
+		"body": map[string]any{"channel": "email", "name": "Renamed by an agent"},
 	})
 	require.False(t, renamed.IsError, renamed.Text)
 
@@ -44,8 +45,8 @@ func TestAnAgentConnectionWithoutMCPSendReadsTheReviewWithItsClientWrapped(t *te
 		siteapi.SiteBroadcastsReviewParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.BroadcastDraftID)})
 	require.NoError(t, err)
 	revision := decode(t, res.Text)["revision"]
-	assert.InDelta(t, float64(api.Revision), revision, 0)
-	assert.Equal(t, int64(api.Revision), int64(site.Revision))
-	assert.Equal(t, api.Authors[0].Client.Value.Host.Value, site.Authors[0].Client.Value.Host.Value)
-	assert.Equal(t, api.Authors[0].User.Value.ID.Value, externalapi.EntityId(site.Authors[0].User.Value.ID.Value))
+	assert.InDelta(t, float64(api.Response.Revision), revision, 0)
+	assert.Equal(t, int64(api.Response.Revision), int64(site.Revision))
+	assert.Equal(t, api.Response.Authors[0].Client.Value.Host.Value, site.Authors[0].Client.Value.Host.Value)
+	assert.Equal(t, api.Response.Authors[0].User.Value.ID.Value, externalapi.EntityId(site.Authors[0].User.Value.ID.Value))
 }

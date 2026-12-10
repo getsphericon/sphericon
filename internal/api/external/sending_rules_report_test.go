@@ -55,8 +55,8 @@ func TestExternalBroadcastReportCountsTheSkippedByReasonAndTheWaitingByCause(t *
 	report, err := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead).BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: entityIDString(fixtures.BroadcastSendingID)})
 	require.NoError(t, err)
 
-	assert.Equal(t, skippedBy(map[externalapi.SkippedReason]int32{externalapi.SkippedReasonSuppressed: 1}), report.SkippedByReason)
-	assert.Equal(t, waitingFor(map[externalapi.DeferralCause]int32{externalapi.DeferralCauseSendCap: 1}), report.WaitingByCause)
+	assert.Equal(t, skippedBy(map[externalapi.SkippedReason]int32{externalapi.SkippedReasonSuppressed: 1}), report.Response.SkippedByReason)
+	assert.Equal(t, waitingFor(map[externalapi.DeferralCause]int32{externalapi.DeferralCauseSendCap: 1}), report.Response.WaitingByCause)
 }
 
 // An Automation's send Step counts its messages Skipped by reason and the active Enrollments whose
@@ -120,6 +120,6 @@ func TestExternalBroadcastReportCountsTheSendsJudgedByASingleZone(t *testing.T) 
 	email, err := c.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: entityIDString(fixtures.BroadcastSendingID)})
 	require.NoError(t, err)
 
-	assert.Equal(t, externalapi.NewNilInt32(1), sms.SingleZoneCount)
-	assert.True(t, email.SingleZoneCount.Null)
+	assert.Equal(t, externalapi.NewNilInt32(1), sms.Response.SingleZoneCount)
+	assert.True(t, email.Response.SingleZoneCount.Null)
 }

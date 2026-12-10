@@ -29,6 +29,49 @@ func (s EmailAddress) Validate() error {
 	return nil
 }
 
+func (s *FieldProblem) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Code.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "code",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s HoldActionUrl) Validate() error {
+	alias := (string)(s)
+	if err := (validate.String{
+		MinLength:     0,
+		MinLengthSet:  false,
+		MaxLength:     2048,
+		MaxLengthSet:  true,
+		Email:         false,
+		Hostname:      false,
+		Regex:         regexMap["^https://"],
+		MinNumeric:    0,
+		MinNumericSet: false,
+		MaxNumeric:    0,
+		MaxNumericSet: false,
+	}).Validate(string(alias)); err != nil {
+		return errors.Wrap(err, "string")
+	}
+	return nil
+}
+
 func (s *HoldInput) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -84,20 +127,8 @@ func (s *HoldInput) Validate() error {
 	if err := func() error {
 		if value, ok := s.ActionUrl.Get(); ok {
 			if err := func() error {
-				if err := (validate.String{
-					MinLength:     0,
-					MinLengthSet:  false,
-					MaxLength:     2048,
-					MaxLengthSet:  true,
-					Email:         false,
-					Hostname:      false,
-					Regex:         regexMap["^https://"],
-					MinNumeric:    0,
-					MinNumericSet: false,
-					MaxNumeric:    0,
-					MaxNumericSet: false,
-				}).Validate(string(value)); err != nil {
-					return errors.Wrap(err, "string")
+				if err := value.Validate(); err != nil {
+					return err
 				}
 				return nil
 			}(); err != nil {
@@ -142,6 +173,46 @@ func (s *HoldList) Validate() error {
 
 func (s ProblemCode) Validate() error {
 	switch s {
+	case "invalid_request":
+		return nil
+	case "invalid_reference":
+		return nil
+	case "unauthorized":
+		return nil
+	case "license_required":
+		return nil
+	case "forbidden":
+		return nil
+	case "not_found":
+		return nil
+	case "invalid_state":
+		return nil
+	case "already_exists":
+		return nil
+	case "archived":
+		return nil
+	case "in_use":
+		return nil
+	case "gone":
+		return nil
+	case "payload_too_large":
+		return nil
+	case "input_required":
+		return nil
+	case "rate_limited":
+		return nil
+	case "internal_error":
+		return nil
+	case "unavailable":
+		return nil
+	case "required":
+		return nil
+	case "invalid_type":
+		return nil
+	case "invalid_value":
+		return nil
+	case "unknown_property":
+		return nil
 	case "second_factor_required":
 		return nil
 	case "email_verification_required":
@@ -153,6 +224,12 @@ func (s ProblemCode) Validate() error {
 	case "migrations_pending":
 		return nil
 	case "revision_changed":
+		return nil
+	case "precondition_required":
+		return nil
+	case "idempotency_key_reused":
+		return nil
+	case "idempotency_key_in_use":
 		return nil
 	case "postal_address_required":
 		return nil
@@ -172,15 +249,8 @@ func (s *ProblemDetails) Validate() error {
 
 	var failures []validate.FieldError
 	if err := func() error {
-		if value, ok := s.Code.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
+		if err := s.Code.Validate(); err != nil {
+			return err
 		}
 		return nil
 	}(); err != nil {
@@ -190,15 +260,22 @@ func (s *ProblemDetails) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.Errors.Get(); ok {
+		var failures []validate.FieldError
+		for i, elem := range s.Errors {
 			if err := func() error {
-				if err := value.Validate(); err != nil {
+				if err := elem.Validate(); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return err
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
 			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
 		}
 		return nil
 	}(); err != nil {
@@ -238,29 +315,7 @@ func (s *ProblemDetails) Validate() error {
 	return nil
 }
 
-func (s ProblemDetailsErrors) Validate() error {
-	var failures []validate.FieldError
-	for key, elem := range s {
-		if err := func() error {
-			if elem == nil {
-				return errors.New("nil is invalid value")
-			}
-			return nil
-		}(); err != nil {
-			failures = append(failures, validate.FieldError{
-				Name:  key,
-				Error: err,
-			})
-		}
-	}
-
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s *ProblemDetailsStatusCode) Validate() error {
+func (s *ProblemDetailsStatusCodeWithHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}

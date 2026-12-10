@@ -3,6 +3,7 @@
 require "microsoft_kiota_abstractions"
 require_relative "../../../models/models"
 require_relative "../../broadcasts"
+require_relative "../item"
 
 module Sphericon
   module Generated

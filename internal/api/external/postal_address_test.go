@@ -30,11 +30,11 @@ func TestExternalSchedulingAnEmailBroadcastWithoutAPostalAddressIsRefused(t *tes
 	c := env.ExternalScoped(t, apitokens.ScopeBroadcastsSend)
 
 	_, err := c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{
-		Revision: externalapi.Revision(env.BroadcastRevision(t.Context(), t, int64(fixtures.BroadcastDraftID))), ScheduledAt: externalapi.Timestamp(time.Now().Add(time.Hour)),
-	}, externalapi.BroadcastsScheduleParams{ID: draftBroadcast})
+		ScheduledAt: externalapi.Timestamp(time.Now().Add(time.Hour)),
+	}, externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(t.Context(), t, int64(fixtures.BroadcastDraftID))))), ID: draftBroadcast})
 
 	refused := testhelper.ExternalRefusal(t, err, http.StatusConflict)
-	assert.Equal(t, externalapi.ProblemCodePostalAddressRequired, refused.Code.Value)
+	assert.Equal(t, externalapi.ProblemCodePostalAddressRequired, refused.Code)
 	read := workspaceOf(t, env)
 	assert.True(t, read.PostalAddress.Null, "the agent sees the gap the refusal names")
 }

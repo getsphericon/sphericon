@@ -1,9 +1,6 @@
 package outboundmessages
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
-	"encoding/json"
 	"fmt"
 	"time"
 
@@ -147,11 +144,10 @@ func contactDestination(ch channels.Channel, c *ent.Contact) string {
 	return ""
 }
 
-// TransactionalMessage is what a Transactional send is made of. ClientKey is the
-// caller's own idempotency token: a repeated one replays the recorded send. Empty, the
-// send is its own every time.
+// TransactionalMessage is what a Transactional send is made of. Every send is its own: a client's
+// Idempotency-Key is kept by the external API before the send is made (ADR 0222), so a retry that
+// repeats it never reaches this module.
 type TransactionalMessage struct {
-	ClientKey   string
 	Destination string
 	ContactID   int64
 	TemplateID  int64
@@ -164,38 +160,13 @@ type TransactionalMessage struct {
 
 // Transactional is the Request for a Transactional message (no unsubscribe Sending source).
 func Transactional(m TransactionalMessage) Request {
-	key := "transactional:auto:" + ulid.Make().String()
-	digest := ""
-	if m.ClientKey != "" {
-		key = "transactional:" + m.ClientKey
-		digest = requestDigest(m)
-	}
 	return Request{
-		Key:         key,
+		Key:         "transactional:auto:" + ulid.Make().String(),
 		Destination: m.Destination,
 		ContactID:   m.ContactID,
 		Content:     m.Content,
 		Variables:   m.Variables,
 		Track:       m.Track,
 		Ref:         TransactionalRef{TemplateID: m.TemplateID},
-		digest:      digest,
 	}
-}
-
-// requestDigest is the SHA-256 of what a Transactional request asks for: its Template, destination,
-// variables and tracking. Variables are decoded values, so two requests that write the same JSON
-// differently (key order, spacing) have one digest.
-func requestDigest(m TransactionalMessage) string {
-	b, err := json.Marshal(struct {
-		TemplateID  int64          `json:"templateId"`
-		Destination string         `json:"destination"`
-		Variables   map[string]any `json:"variables"`
-		Track       bool           `json:"track"`
-	}{m.TemplateID, m.Destination, m.Variables, m.Track})
-	if err != nil {
-		// Variables were decoded from JSON, so they encode again.
-		panic(fmt.Sprintf("outbound: encode a transactional request: %v", err))
-	}
-	sum := sha256.Sum256(b)
-	return hex.EncodeToString(sum[:])
 }

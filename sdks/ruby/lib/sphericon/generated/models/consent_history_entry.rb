@@ -152,18 +152,18 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "brand" => ->(n) { @backing_store.set("brand", n.get_string_value) },
+            "brand" => ->(n) { @backing_store.set("brand", n.get_object_value(->(pn) { Sphericon::Generated::Models::ConsentHistoryEntryBrand.create_from_discriminator_value(pn) })) },
             "changedNothing" => ->(n) { @backing_store.set("changedNothing", n.get_boolean_value) },
             "kind" => ->(n) { @backing_store.set("kind", n.get_enum_value(Sphericon::Generated::Models::ConsentHistoryKind)) },
-            "message" => ->(n) { @backing_store.set("message", n.get_object_value(->(pn) { Sphericon::Generated::Models::ConsentHistoryEntryMessage.create_from_discriminator_value(pn) })) },
+            "message" => ->(n) { @backing_store.set("message", n.get_object_value(->(pn) { Sphericon::Generated::Models::OptOutMessage.create_from_discriminator_value(pn) })) },
             "occurredAt" => ->(n) { @backing_store.set("occurredAt", n.get_date_time_value) },
             "provenance" => ->(n) { @backing_store.set("provenance", n.get_enum_value(Sphericon::Generated::Models::ConfirmationProvenance)) },
-            "sendingSource" => ->(n) { @backing_store.set("sendingSource", n.get_object_value(->(pn) { Sphericon::Generated::Models::ConsentHistoryEntrySendingSource.create_from_discriminator_value(pn) })) },
-            "source" => ->(n) { @backing_store.set("source", n.get_string_value) },
+            "sendingSource" => ->(n) { @backing_store.set("sendingSource", n.get_object_value(->(pn) { Sphericon::Generated::Models::SendingSource.create_from_discriminator_value(pn) })) },
+            "source" => ->(n) { @backing_store.set("source", n.get_object_value(->(pn) { Sphericon::Generated::Models::ConsentHistoryEntrySource.create_from_discriminator_value(pn) })) },
             "suppressionReason" => ->(n) { @backing_store.set("suppressionReason", n.get_enum_value(Sphericon::Generated::Models::SuppressionReason)) },
             "trackingProvenance" => ->(n) { @backing_store.set("trackingProvenance", n.get_enum_value(Sphericon::Generated::Models::EngagementTrackingProvenance)) },
             "via" => ->(n) { @backing_store.set("via", n.get_enum_value(Sphericon::Generated::Models::OptOutVia)) },
-            "wording" => ->(n) { @backing_store.set("wording", n.get_string_value) }
+            "wording" => ->(n) { @backing_store.set("wording", n.get_object_value(->(pn) { Sphericon::Generated::Models::ConsentHistoryEntryWording.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -173,18 +173,18 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          writer.write_string_value("brand", @backing_store.get("brand"))
+          writer.write_object_value("brand", @backing_store.get("brand"))
           writer.write_boolean_value("changedNothing", @backing_store.get("changedNothing"))
           writer.write_enum_value("kind", @backing_store.get("kind"))
           writer.write_object_value("message", @backing_store.get("message"))
           writer.write_date_time_value("occurredAt", @backing_store.get("occurredAt"))
           writer.write_enum_value("provenance", @backing_store.get("provenance"))
           writer.write_object_value("sendingSource", @backing_store.get("sendingSource"))
-          writer.write_string_value("source", @backing_store.get("source"))
+          writer.write_object_value("source", @backing_store.get("source"))
           writer.write_enum_value("suppressionReason", @backing_store.get("suppressionReason"))
           writer.write_enum_value("trackingProvenance", @backing_store.get("trackingProvenance"))
           writer.write_enum_value("via", @backing_store.get("via"))
-          writer.write_string_value("wording", @backing_store.get("wording"))
+          writer.write_object_value("wording", @backing_store.get("wording"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

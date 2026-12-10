@@ -51,12 +51,12 @@ class SmtpConfigInput implements BackedModel, Parsable
         $o = $this;
         return  [
             'from' => fn(ParseNode $n) => $o->setFrom($n->getStringValue()),
-            'fromName' => fn(ParseNode $n) => $o->setFromName($n->getStringValue()),
+            'fromName' => fn(ParseNode $n) => $o->setFromName($n->getObjectValue([SmtpConfigInput_fromName::class, 'createFromDiscriminatorValue'])),
             'host' => fn(ParseNode $n) => $o->setHost($n->getStringValue()),
             'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(SmtpConfigInput_kind::class)),
-            'password' => fn(ParseNode $n) => $o->setPassword($n->getStringValue()),
+            'password' => fn(ParseNode $n) => $o->setPassword($n->getObjectValue([SmtpConfigInput_password::class, 'createFromDiscriminatorValue'])),
             'port' => fn(ParseNode $n) => $o->setPort($n->getIntegerValue()),
-            'username' => fn(ParseNode $n) => $o->setUsername($n->getStringValue()),
+            'username' => fn(ParseNode $n) => $o->setUsername($n->getObjectValue([SmtpConfigInput_username::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -74,11 +74,11 @@ class SmtpConfigInput implements BackedModel, Parsable
 
     /**
      * Gets the fromName property value. The fromName property
-     * @return string|null
+     * @return SmtpConfigInput_fromName|null
     */
-    public function getFromName(): ?string {
+    public function getFromName(): ?SmtpConfigInput_fromName {
         $val = $this->getBackingStore()->get('fromName');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof SmtpConfigInput_fromName) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'fromName'");
@@ -110,11 +110,11 @@ class SmtpConfigInput implements BackedModel, Parsable
 
     /**
      * Gets the password property value. The password property
-     * @return string|null
+     * @return SmtpConfigInput_password|null
     */
-    public function getPassword(): ?string {
+    public function getPassword(): ?SmtpConfigInput_password {
         $val = $this->getBackingStore()->get('password');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof SmtpConfigInput_password) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'password'");
@@ -134,11 +134,11 @@ class SmtpConfigInput implements BackedModel, Parsable
 
     /**
      * Gets the username property value. The username property
-     * @return string|null
+     * @return SmtpConfigInput_username|null
     */
-    public function getUsername(): ?string {
+    public function getUsername(): ?SmtpConfigInput_username {
         $val = $this->getBackingStore()->get('username');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof SmtpConfigInput_username) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'username'");
@@ -150,12 +150,12 @@ class SmtpConfigInput implements BackedModel, Parsable
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeStringValue('from', $this->getFrom());
-        $writer->writeStringValue('fromName', $this->getFromName());
+        $writer->writeObjectValue('fromName', $this->getFromName());
         $writer->writeStringValue('host', $this->getHost());
         $writer->writeEnumValue('kind', $this->getKind());
-        $writer->writeStringValue('password', $this->getPassword());
+        $writer->writeObjectValue('password', $this->getPassword());
         $writer->writeIntegerValue('port', $this->getPort());
-        $writer->writeStringValue('username', $this->getUsername());
+        $writer->writeObjectValue('username', $this->getUsername());
     }
 
     /**
@@ -176,9 +176,9 @@ class SmtpConfigInput implements BackedModel, Parsable
 
     /**
      * Sets the fromName property value. The fromName property
-     * @param string|null $value Value to set for the fromName property.
+     * @param SmtpConfigInput_fromName|null $value Value to set for the fromName property.
     */
-    public function setFromName(?string $value): void {
+    public function setFromName(?SmtpConfigInput_fromName $value): void {
         $this->getBackingStore()->set('fromName', $value);
     }
 
@@ -200,9 +200,9 @@ class SmtpConfigInput implements BackedModel, Parsable
 
     /**
      * Sets the password property value. The password property
-     * @param string|null $value Value to set for the password property.
+     * @param SmtpConfigInput_password|null $value Value to set for the password property.
     */
-    public function setPassword(?string $value): void {
+    public function setPassword(?SmtpConfigInput_password $value): void {
         $this->getBackingStore()->set('password', $value);
     }
 
@@ -216,9 +216,9 @@ class SmtpConfigInput implements BackedModel, Parsable
 
     /**
      * Sets the username property value. The username property
-     * @param string|null $value Value to set for the username property.
+     * @param SmtpConfigInput_username|null $value Value to set for the username property.
     */
-    public function setUsername(?string $value): void {
+    public function setUsername(?SmtpConfigInput_username $value): void {
         $this->getBackingStore()->set('username', $value);
     }
 

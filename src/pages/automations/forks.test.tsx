@@ -458,7 +458,7 @@ test("Publish's refusal of a Branch's unknown path shows in the editor", async (
   }
   const refusal = `step ${stepId(20)} (branch): a branch whose conditions count an open or a click, or test a message of the enrollment, needs an unknown path`
   const { screen } = await editing([branch])
-  worker.use(handleSiteAutomationsPublish(() => problem(422, { detail: refusal })))
+  worker.use(handleSiteAutomationsPublish(() => problem(400, { detail: refusal })))
 
   await screen.getByRole('button', { name: 'Publish' }).click()
   await confirmPublish(screen, 'Publish this automation?')

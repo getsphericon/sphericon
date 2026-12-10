@@ -9,19 +9,13 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// Request body for setting a broadcast&apos;s Segment
+    /// Request body for setting a broadcast&apos;s Segment. The broadcast&apos;s Revision is the request&apos;s `If-Match`.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class SetBroadcastSegmentInput : IBackedModel, IParsable
     {
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
-        /// <summary>The broadcast&apos;s `revision` the change was made on (ADR 0119): the one it was read with</summary>
-        public int? Revision
-        {
-            get { return BackingStore?.Get<int?>("revision"); }
-            set { BackingStore?.Set("revision", value); }
-        }
         /// <summary>The Segment to send to</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -63,7 +57,6 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "revision", n => { Revision = n.GetIntValue(); } },
                 { "segmentId", n => { SegmentId = n.GetStringValue(); } },
             };
         }
@@ -74,7 +67,6 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteIntValue("revision", Revision);
             writer.WriteStringValue("segmentId", SegmentId);
         }
     }

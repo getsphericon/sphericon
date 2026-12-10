@@ -20,27 +20,27 @@ class BroadcastsRequestBuilderGetQueryParameters
     public ?BroadcastChannel $channel = null;
     
     /**
-     * @var int|null $page Page number (1-based)
+     * @var string|null $cursor The `nextCursor` of the page before, opaque; absent for the first page
     */
-    public ?int $page = null;
+    public ?string $cursor = null;
     
     /**
-     * @var int|null $pageSize Page size
+     * @var int|null $limit Most items on the page: 25 when absent, at most 100; a larger limit is refused
     */
-    public ?int $pageSize = null;
+    public ?int $limit = null;
     
     /**
      * Instantiates a new BroadcastsRequestBuilderGetQueryParameters and sets the default values.
      * @param bool|null $archived true lists the archived broadcasts instead of the kept ones; the default hides them
      * @param BroadcastChannel|null $channel Only the broadcasts on this Channel; every Channel when absent
-     * @param int|null $page Page number (1-based)
-     * @param int|null $pageSize Page size
+     * @param string|null $cursor The `nextCursor` of the page before, opaque; absent for the first page
+     * @param int|null $limit Most items on the page: 25 when absent, at most 100; a larger limit is refused
     */
-    public function __construct(?bool $archived = null, ?BroadcastChannel $channel = null, ?int $page = null, ?int $pageSize = null) {
+    public function __construct(?bool $archived = null, ?BroadcastChannel $channel = null, ?string $cursor = null, ?int $limit = null) {
         $this->archived = $archived;
         $this->channel = $channel;
-        $this->page = $page;
-        $this->pageSize = $pageSize;
+        $this->cursor = $cursor;
+        $this->limit = $limit;
     }
 
 }

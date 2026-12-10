@@ -99,10 +99,10 @@ module Sphericon
           {
             "buttons" => ->(n) { @backing_store.set("buttons", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::TelegramButton.create_from_discriminator_value(pn) })) },
             "channel" => ->(n) { @backing_store.set("channel", n.get_enum_value(Sphericon::Generated::Models::TelegramBroadcastContentChannel)) },
-            "imageUrl" => ->(n) { @backing_store.set("imageUrl", n.get_string_value) },
+            "imageUrl" => ->(n) { @backing_store.set("imageUrl", n.get_object_value(->(pn) { Sphericon::Generated::Models::TelegramBroadcastContentImageUrl.create_from_discriminator_value(pn) })) },
             "linkPreview" => ->(n) { @backing_store.set("linkPreview", n.get_boolean_value) },
             "text" => ->(n) { @backing_store.set("text", n.get_string_value) },
-            "unsubscribeButton" => ->(n) { @backing_store.set("unsubscribeButton", n.get_string_value) }
+            "unsubscribeButton" => ->(n) { @backing_store.set("unsubscribeButton", n.get_object_value(->(pn) { Sphericon::Generated::Models::TelegramBroadcastContentUnsubscribeButton.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -114,10 +114,10 @@ module Sphericon
 
           writer.write_collection_of_object_values("buttons", @backing_store.get("buttons"))
           writer.write_enum_value("channel", @backing_store.get("channel"))
-          writer.write_string_value("imageUrl", @backing_store.get("imageUrl"))
+          writer.write_object_value("imageUrl", @backing_store.get("imageUrl"))
           writer.write_boolean_value("linkPreview", @backing_store.get("linkPreview"))
           writer.write_string_value("text", @backing_store.get("text"))
-          writer.write_string_value("unsubscribeButton", @backing_store.get("unsubscribeButton"))
+          writer.write_object_value("unsubscribeButton", @backing_store.get("unsubscribeButton"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -73,37 +74,36 @@ func TestMCPRequiresBearerToken(t *testing.T) {
 var (
 	readTools = []string{
 		"attention_get", "automations_get", "automations_list", "automations_report", "automations_review", "automations_skipped_entries_list",
-		"brand_get", "broadcasts_email_get", "broadcasts_get", "broadcasts_list", "broadcasts_report", "broadcasts_review", "broadcasts_sms_get", "broadcasts_telegram_get",
-		"captured_messages_get", "captured_messages_list", "contact_consents_get", "contacts_get", "contacts_list", "custom_fields_list",
-		"email_schema", "enrollments_get", "enrollments_list", "events_actions_list",
-		"integrations_get", "integrations_list", "presets_list", "rule_firings_list", "rules_get", "rules_list", "rules_review",
+		"brand_get", "broadcasts_get", "broadcasts_list", "broadcasts_report", "broadcasts_review",
+		"captured_messages_get", "captured_messages_list", "confirmations_get", "confirmations_list", "contact_consents_get", "contacts_get", "contacts_list", "custom_fields_get", "custom_fields_list",
+		"email_schema", "engagement_tracking_get", "engagement_tracking_list", "enrollments_get", "enrollments_list", "events_actions_list",
+		"integrations_get", "integrations_list", "messages_get", "presets_list", "rule_firings_list", "rules_get", "rules_list", "rules_review",
 		"segments_get", "segments_list", "sending_domains_get", "sending_domains_list", "sending_domains_rates",
-		"tags_list", "tags_list_for_contact", "templates_get", "templates_list", "tracking_domains_list",
-		"webhooks_get", "webhooks_list", "whoami", "workspace_control_group_report", "workspace_get",
-		"automations_dry_run_http_step", "contacts_export", "email_lint", "rules_dry_run", "segments_preview",
+		"suppressions_get", "suppressions_list", "tags_list", "tags_list_for_contact", "templates_get", "templates_list", "tracking_domains_get", "tracking_domains_list",
+		"unsubscribes_get", "unsubscribes_list", "webhooks_get", "webhooks_list", "whoami", "workspace_control_group_report", "workspace_get",
+		"automations_dry_run_http_step", "contact_exports_create", "destinations_lookup", "email_lint", "rules_dry_run", "segments_preview",
 	}
 	createTools = []string{
-		"automations_create", "broadcasts_email_create", "broadcasts_email_test_send", "broadcasts_sms_create",
-		"broadcasts_sms_test_send", "broadcasts_telegram_create", "confirmations_create", "contacts_create",
-		"events_record", "events_record_batch", "integrations_create", "rules_create", "segments_create", "sending_domains_create",
-		"suppressions_create", "tags_apply", "telegram_start_links_issue", "templates_create", "unsubscribes_create", "webhooks_create", "webhooks_test",
+		"automations_create", "broadcasts_create", "broadcasts_test_send", "confirmations_create", "contacts_create",
+		"events_record", "integrations_create", "rules_create", "segments_create", "sending_domains_create",
+		"suppressions_create", "tags_apply", "telegram_start_links_issue", "templates_create", "tracking_domains_create", "unsubscribes_create", "webhooks_create", "webhooks_test",
 	}
 	changeViaPost = []string{
 		"automations_archive", "automations_deactivate", "automations_revert", "automations_unarchive",
-		"broadcasts_archive", "broadcasts_cancel", "broadcasts_unarchive", "contacts_upsert_batch", "engagement_tracking_create",
+		"broadcasts_archive", "broadcasts_cancel", "broadcasts_set_segment", "broadcasts_unarchive", "contact_erasures_create", "contacts_upsert_batch", "engagement_tracking_create",
 		"rules_deactivate", "rules_revert", "segments_archive", "segments_unarchive", "sending_domains_verify",
-		"tracking_domains_set", "tracking_domains_verify", "webhooks_regenerate_secret",
+		"tracking_domains_verify", "webhooks_regenerate_secret",
 	}
-	changeViaPut = []string{
-		"automations_update", "broadcasts_email_update", "broadcasts_set_segment", "broadcasts_sms_update", "broadcasts_telegram_update",
-		"contacts_update", "custom_fields_update", "integrations_update",
+	// An update is a PATCH (ADR 0222): not idempotent as HTTP defines it.
+	changeViaPatch = []string{
+		"automations_update", "broadcasts_update", "contacts_update", "custom_fields_update", "integrations_update",
 		"rules_update", "segments_update", "sending_domains_update", "templates_update", "webhooks_update",
 	}
 	removeTools = []string{
-		"captured_messages_delete", "contacts_delete", "contacts_erase_by", "integrations_delete", "rules_delete",
+		"captured_messages_delete", "contacts_delete", "integrations_delete", "rules_delete",
 		"sending_domains_delete", "tags_delete", "tags_remove", "templates_delete", "webhooks_delete",
 	}
-	authoringTools = slices.Concat(readTools, createTools, changeViaPost, changeViaPut, removeTools)
+	authoringTools = slices.Concat(readTools, createTools, changeViaPost, changeViaPatch, removeTools)
 	sendTools      = []string{"emails_send", "contacts_confirmation_request", "broadcasts_schedule", "broadcasts_unschedule", "automations_publish", "rules_publish"}
 )
 
@@ -143,7 +143,7 @@ func TestMCPSendToolsAreListedOnlyWithMCPSend(t *testing.T) {
 func TestMCPScheduleWithoutAPostalAddressIsRefusedWithItsCode(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.ClearPostalAddress(t, fixtures.AcmeID)
-	args := map[string]any{"id": testhelper.ID(fixtures.BroadcastDraftID), "scheduledAt": "2099-01-01T00:00:00Z", "revision": env.BroadcastRevision(t.Context(), t, fixtures.BroadcastDraftID)}
+	args := map[string]any{"id": testhelper.ID(fixtures.BroadcastDraftID), "scheduledAt": "2099-01-01T00:00:00Z", "ifMatch": testhelper.ETag(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastDraftID))}
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeMcpSend, apitokens.ScopeBroadcastsSend))
 
 	res := call(t, s, "broadcasts_schedule", args)
@@ -158,8 +158,8 @@ func TestMCPScheduleWithoutAPostalAddressIsRefusedWithItsCode(t *testing.T) {
 
 func TestMCPSendToolCallIsRefusedWithoutMCPSend(t *testing.T) {
 	env := testhelper.Setup(t)
-	// Schedule names the revision the caller read (ADR 0119).
-	args := map[string]any{"id": testhelper.ID(fixtures.BroadcastDraftID), "scheduledAt": "2099-01-01T00:00:00Z", "revision": env.BroadcastRevision(t.Context(), t, fixtures.BroadcastDraftID)}
+	// Schedule names the revision the caller read, as `ifMatch` (ADR 0222).
+	args := map[string]any{"id": testhelper.ID(fixtures.BroadcastDraftID), "scheduledAt": "2099-01-01T00:00:00Z", "ifMatch": testhelper.ETag(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastDraftID))}
 
 	// Direct call, though the token has the /api scope: refused by the MCP lock.
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeBroadcastsSend))
@@ -199,8 +199,8 @@ func TestMCPPublishNeedsMCPSendAndDeactivateDoesNot(t *testing.T) {
 	automationID := map[string]any{"id": testhelper.ID(fixtures.AutomationWinBackID)}
 	ruleID := map[string]any{"id": testhelper.ID(fixtures.RuleInactiveID)}
 	// Publish names the revision the caller read (ADR 0119).
-	publishAutomation := map[string]any{"id": automationID["id"], "revision": env.AutomationRevision(t.Context(), t, fixtures.AutomationWinBackID)}
-	publishRule := map[string]any{"id": ruleID["id"], "revision": env.RuleRevision(t.Context(), t, fixtures.RuleInactiveID)}
+	publishAutomation := map[string]any{"id": automationID["id"], "ifMatch": testhelper.ETag(env.AutomationRevision(t.Context(), t, fixtures.AutomationWinBackID))}
+	publishRule := map[string]any{"id": ruleID["id"], "ifMatch": testhelper.ETag(env.RuleRevision(t.Context(), t, fixtures.RuleInactiveID))}
 
 	publishOnly := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsPublish))
 	refusedAutomation := call(t, publishOnly, "automations_publish", publishAutomation)
@@ -286,7 +286,7 @@ func TestMCPToolsAreTheContractMinusHiddenOperations(t *testing.T) {
 		{readTools, mcp.ToolAnnotations{ReadOnlyHint: true, OpenWorldHint: new(false)}},
 		{createTools, mcp.ToolAnnotations{DestructiveHint: new(false), OpenWorldHint: new(false)}},
 		{changeViaPost, mcp.ToolAnnotations{DestructiveHint: new(true), OpenWorldHint: new(false)}},
-		{changeViaPut, mcp.ToolAnnotations{DestructiveHint: new(true), IdempotentHint: true, OpenWorldHint: new(false)}},
+		{changeViaPatch, mcp.ToolAnnotations{DestructiveHint: new(true), OpenWorldHint: new(false)}},
 		{removeTools, mcp.ToolAnnotations{DestructiveHint: new(true), IdempotentHint: true, OpenWorldHint: new(false)}},
 		{sendTools, mcp.ToolAnnotations{DestructiveHint: new(true), OpenWorldHint: new(true)}},
 	} {
@@ -333,16 +333,14 @@ func TestMCPToolCallReturnsTheAPIResult(t *testing.T) {
 	assert.Equal(t, fixtures.ContactAliceEmail, contact["email"], "fixture contact 1")
 
 	// Query parameters.
-	res = call(t, s, "contacts_list", map[string]any{"pageSize": 2})
+	res = call(t, s, "contacts_list", map[string]any{"limit": 2})
 	require.False(t, res.IsError, res.Text)
 	var page struct {
-		Items    []map[string]any `json:"items"`
-		PageSize int              `json:"pageSize"`
+		Items []map[string]any `json:"items"`
 	}
 	require.NoError(t, json.Unmarshal([]byte(res.Text), &page))
-	assert.Equal(t, 2, page.PageSize)
 	ids := fieldValues(page.Items, "id")
-	assert.Equal(t, []any{testhelper.ID(fixtures.ContactAliceID), testhelper.ID(fixtures.ContactBobID)}, ids)
+	assert.Equal(t, []any{testhelper.ID(fixtures.ContactLiamID), testhelper.ID(fixtures.ContactEmmaID)}, ids)
 
 	// Body fields are top-level arguments.
 	res = call(t, s, "contacts_create", map[string]any{"email": "mcp-new@example.com", "firstName": "Mcp"})
@@ -352,11 +350,135 @@ func TestMCPToolCallReturnsTheAPIResult(t *testing.T) {
 	assert.Equal(t, "mcp-new@example.com", created["email"])
 
 	// Path parameter and body together; 204 carries no body.
-	// An update names the revision the caller read (ADR 0119).
-	res = call(t, s, "contacts_update", map[string]any{"id": created["id"], "revision": created["revision"], "firstName": "Renamed"})
+	// An update names the ETag the caller read in ifMatch (ADR 0222).
+	res = call(t, s, "contacts_update", map[string]any{"id": created["id"], "ifMatch": testhelper.ETag(int64(created["revision"].(float64))), "firstName": "Renamed"})
 	require.False(t, res.IsError, res.Text)
 	res = call(t, s, "contacts_delete", map[string]any{"id": created["id"]})
 	require.False(t, res.IsError, res.Text)
+}
+
+// The Contact update tool takes partial arguments and a required ifMatch: a call without it is
+// refused before it reaches the API, and one with a stale ETag is a 412 that changes nothing
+// (ADR 0222).
+func TestMCPContactsUpdateRequiresAnIfMatchThatIsNotStale(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite))
+	id := testhelper.ID(fixtures.ContactAliceID)
+	tool := listedTools(t, s)["contacts_update"]
+	require.NotNil(t, tool)
+	schema, err := json.Marshal(tool.InputSchema)
+	require.NoError(t, err)
+	var input struct {
+		Required []string `json:"required"`
+	}
+	require.NoError(t, json.Unmarshal(schema, &input))
+	assert.ElementsMatch(t, []string{"id", "ifMatch"}, input.Required, "a patch needs no field")
+
+	res, err := s.CallTool(t.Context(), &mcp.CallToolParams{Name: "contacts_update", Arguments: map[string]any{"id": id, "firstName": "Nope"}})
+	refusedWithoutIfMatch := err != nil || res.IsError
+	assert.True(t, refusedWithoutIfMatch, "a call without ifMatch is refused")
+
+	read := call(t, s, "contacts_get", map[string]any{"id": id})
+	var contact struct {
+		Revision int64 `json:"revision"`
+	}
+	require.NoError(t, json.Unmarshal([]byte(read.Text), &contact))
+	stale := testhelper.ETag(contact.Revision)
+	moved := call(t, s, "contacts_update", map[string]any{"id": id, "ifMatch": stale, "firstName": "Alicia"})
+	require.False(t, moved.IsError, moved.Text)
+	refused := call(t, s, "contacts_update", map[string]any{"id": id, "ifMatch": stale, "firstName": "Nope"})
+	assert.True(t, refused.IsError)
+	assert.Contains(t, refused.Text, "412")
+	assert.Contains(t, refused.Text, "revision_changed")
+
+	got := call(t, s, "contacts_get", map[string]any{"id": id})
+	assert.NotContains(t, got.Text, "Nope")
+	assert.Contains(t, got.Text, "Alicia")
+}
+
+// The Contact list tool pages as /api does (ADR 0222): limit and cursor in, items and nextCursor
+// out, with no total. Dunder's nine Contacts share one instant, so the id orders them.
+func TestMCPContactsListPagesByCursor(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.DunderID, apitokens.ScopeContactsRead))
+	type contactPage struct {
+		Items      []map[string]any `json:"items"`
+		NextCursor *string          `json:"nextCursor"`
+	}
+
+	res := call(t, s, "contacts_list", map[string]any{"limit": 8})
+	require.False(t, res.IsError, res.Text)
+	var fields map[string]json.RawMessage
+	require.NoError(t, json.Unmarshal([]byte(res.Text), &fields))
+	assert.ElementsMatch(t, []string{"items", "nextCursor"}, lo.Keys(fields), "a page counts no total")
+	var first contactPage
+	require.NoError(t, json.Unmarshal([]byte(res.Text), &first))
+	require.NotNil(t, first.NextCursor)
+
+	res = call(t, s, "contacts_list", map[string]any{"limit": 8, "cursor": *first.NextCursor})
+	require.False(t, res.IsError, res.Text)
+	var second contactPage
+	require.NoError(t, json.Unmarshal([]byte(res.Text), &second))
+	ids := fieldValues(second.Items, "id")
+	assert.Equal(t, []any{testhelper.ID(fixtures.DunderPreviewTargetID)}, ids)
+	assert.Nil(t, second.NextCursor, "the last page")
+
+	res = call(t, s, "contacts_list", map[string]any{"limit": 101})
+	assert.True(t, res.IsError, "a limit over the maximum is refused")
+}
+
+// Every other list tool takes limit and cursor and answers items and nextCursor (ADR 0222): a page
+// of one holds one item, its nextCursor reads the page after, and no tool takes page or pageSize.
+func TestMCPListToolsPageByCursor(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeBroadcastsRead,
+		apitokens.ScopeTemplatesRead, apitokens.ScopeSegmentsRead, apitokens.ScopeWebhooksRead, apitokens.ScopeContactsRead, apitokens.ScopeCustomFieldsRead))
+	tools := listedTools(t, s)
+
+	for _, name := range []string{"automations_list", "broadcasts_list", "templates_list", "segments_list", "webhooks_list", "tags_list", "custom_fields_list"} {
+		t.Run(name, func(t *testing.T) {
+			raw, err := json.Marshal(tools[name].InputSchema)
+			require.NoError(t, err)
+			properties := string(raw)
+			assert.Contains(t, properties, `"limit"`)
+			assert.Contains(t, properties, `"cursor"`)
+			assert.NotContains(t, properties, `"pageSize"`)
+			assert.NotContains(t, properties, `"page"`)
+
+			res := call(t, s, name, map[string]any{"limit": 1})
+			require.False(t, res.IsError, res.Text)
+			var first struct {
+				Items      []map[string]any `json:"items"`
+				NextCursor *string          `json:"nextCursor"`
+			}
+			require.NoError(t, json.Unmarshal([]byte(res.Text), &first))
+			require.NotEmpty(t, first.Items)
+			assert.Empty(t, first.Items[1:], "a page of one")
+			require.NotNil(t, first.NextCursor, "the fixtures hold more than one")
+
+			res = call(t, s, name, map[string]any{"limit": 1, "cursor": *first.NextCursor})
+			require.False(t, res.IsError, res.Text)
+			var second struct {
+				Items []map[string]any `json:"items"`
+			}
+			require.NoError(t, json.Unmarshal([]byte(res.Text), &second))
+			require.NotEmpty(t, second.Items)
+			assert.Empty(t, second.Items[1:], "a page of one")
+			assert.NotEqual(t, first.Items[0]["id"], second.Items[0]["id"])
+		})
+	}
+}
+
+// integrationLimitItem is an Integration of the integrations_list page, as far as its provider limit.
+type integrationLimitItem struct {
+	ID            string `json:"id"`
+	ProviderLimit struct {
+		PerSecond struct {
+			Limit  int    `json:"limit"`
+			Source string `json:"source"`
+		} `json:"perSecond"`
+		SentLast24h int `json:"sentLast24h"`
+	} `json:"providerLimit"`
 }
 
 // An agent reads the Provider limit and 24-hour usage of the Integrations over MCP,
@@ -371,21 +493,15 @@ func TestMCPIntegrationsListReadsProviderLimitAndUsage(t *testing.T) {
 	res := call(t, env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeIntegrationsRead)), "integrations_list", nil)
 	require.False(t, res.IsError, res.Text)
 	var page struct {
-		Items []struct {
-			ProviderLimit struct {
-				PerSecond struct {
-					Limit  int    `json:"limit"`
-					Source string `json:"source"`
-				} `json:"perSecond"`
-				SentLast24h int `json:"sentLast24h"`
-			} `json:"providerLimit"`
-		} `json:"items"`
+		Items []integrationLimitItem `json:"items"`
 	}
 	require.NoError(t, json.Unmarshal([]byte(res.Text), &page))
-	require.NotEmpty(t, page.Items)
-	assert.Equal(t, 14, page.Items[0].ProviderLimit.PerSecond.Limit)
-	assert.Equal(t, "manual", page.Items[0].ProviderLimit.PerSecond.Source)
-	assert.Equal(t, 2, page.Items[0].ProviderLimit.SentLast24h)
+	defaultID := strconv.Itoa(fixtures.IntegrationAcmeDefaultID)
+	def, found := lo.Find(page.Items, func(it integrationLimitItem) bool { return it.ID == defaultID })
+	require.True(t, found, "the default Integration is listed")
+	assert.Equal(t, 14, def.ProviderLimit.PerSecond.Limit)
+	assert.Equal(t, "manual", def.ProviderLimit.PerSecond.Source)
+	assert.Equal(t, 2, def.ProviderLimit.SentLast24h)
 }
 
 // An agent reads its Workspace's Send cap and last-24-hour sends (ADR 0067) through the tool
@@ -461,7 +577,7 @@ func TestMCPContactDeleteNeedsTheEraseScope(t *testing.T) {
 	id := testhelper.ID(fixtures.ContactAliceID)
 	res := call(t, s, "contacts_delete", map[string]any{"id": id})
 	assert.True(t, res.IsError, "contacts:write is not contacts:erase")
-	res = call(t, s, "contacts_erase_by", map[string]any{"email": fixtures.ContactAliceEmail})
+	res = call(t, s, "contact_erasures_create", map[string]any{"email": fixtures.ContactAliceEmail})
 	assert.True(t, res.IsError)
 
 	res = call(t, s, "contacts_get", map[string]any{"id": id})
@@ -477,12 +593,16 @@ func TestMCPTagToolsApplyAndRemove(t *testing.T) {
 	res := call(t, s, "tags_apply", map[string]any{"contactId": testhelper.ID(2), "name": "plan / pro"})
 	require.False(t, res.IsError, res.Text)
 	assert.Contains(t, res.Text, "plan / pro")
+	var applied struct {
+		ID string `json:"id"`
+	}
+	require.NoError(t, json.Unmarshal([]byte(res.Text), &applied))
 
 	res = call(t, s, "tags_list_for_contact", map[string]any{"contactId": testhelper.ID(2)})
 	require.False(t, res.IsError, res.Text)
 	assert.Contains(t, res.Text, "plan / pro")
 
-	res = call(t, s, "tags_remove", map[string]any{"contactId": testhelper.ID(2), "name": "plan / pro"})
+	res = call(t, s, "tags_remove", map[string]any{"contactId": testhelper.ID(2), "tagId": applied.ID})
 	require.False(t, res.IsError, res.Text)
 
 	res = call(t, s, "tags_list_for_contact", map[string]any{"contactId": testhelper.ID(2)})
@@ -519,7 +639,7 @@ func TestMCPCallsAreIsolatedToTheTokensWorkspace(t *testing.T) {
 }
 
 // Consent only narrows through the agent (ADR 0016): MCP can add a Suppression or
-// record an Unsubscribe, and exposes nothing that resubscribes or lifts one.
+// record an Unsubscribe, read them back, and exposes nothing that resubscribes or lifts one.
 func TestMCPConsentOnlyNarrows(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeContactsWrite, apitokens.ScopeSuppressionsWrite))
@@ -533,11 +653,22 @@ func TestMCPConsentOnlyNarrows(t *testing.T) {
 		name := strings.ToLower(tool.Name)
 		return strings.Contains(name, "suppression") || strings.Contains(name, "unsubscribe")
 	})
-	for _, tool := range consentTools {
-		assert.True(t, strings.HasSuffix(strings.ToLower(tool.Name), "_create"), "%s: consent tools only create", tool.Name)
+	named := func(tools []*mcp.Tool) []string {
+		return lo.Map(tools, func(tool *mcp.Tool, _ int) string { return tool.Name })
+	}
+	creating := lo.Filter(consentTools, func(tool *mcp.Tool, _ int) bool { return strings.HasSuffix(tool.Name, "_create") })
+	reading := lo.Filter(consentTools, func(tool *mcp.Tool, _ int) bool {
+		return strings.HasSuffix(tool.Name, "_get") || strings.HasSuffix(tool.Name, "_list")
+	})
+	assert.ElementsMatch(t, named(consentTools), slices.Concat(named(creating), named(reading)), "consent tools only create or read")
+	for _, tool := range creating {
 		require.NotNil(t, tool.Annotations)
 		require.NotNil(t, tool.Annotations.DestructiveHint)
 		assert.False(t, *tool.Annotations.DestructiveHint)
+	}
+	for _, tool := range reading {
+		require.NotNil(t, tool.Annotations)
+		assert.True(t, tool.Annotations.ReadOnlyHint, "%s reads", tool.Name)
 	}
 
 	res := call(t, s, "unsubscribes_create", map[string]any{"destination": fixtures.ContactAliceEmail})
@@ -596,7 +727,7 @@ func TestMCPIntegrationsSesCompatibleRequiresTheProviderLimit(t *testing.T) {
 		},
 	})
 	require.True(t, res.IsError)
-	assert.Contains(t, res.Text, "HTTP 422")
+	assert.Contains(t, res.Text, "HTTP 400")
 	assert.Contains(t, res.Text, "maxPerSecond")
 	assert.Contains(t, res.Text, "maxPerDay")
 }
@@ -670,9 +801,9 @@ func TestMCPDevTokenReadsAndWritesBrightpath(t *testing.T) {
 	assert.Contains(t, write.Text, created)
 }
 
-// The template update tool requires the revision and says it is the one the Template was read with
-// (ADR 0119): an agent reads before it writes, as the console does.
-func TestMCPTemplateUpdateAsksForTheRevisionItWasReadWith(t *testing.T) {
+// The template update tool requires ifMatch and says it is the ETag the Template was read with
+// (ADR 0222): an agent reads before it writes, as the console does.
+func TestMCPTemplateUpdateAsksForTheETagItWasReadWith(t *testing.T) {
 	env := testhelper.Setup(t)
 	tools := listedTools(t, env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite)))
 
@@ -686,8 +817,9 @@ func TestMCPTemplateUpdateAsksForTheRevisionItWasReadWith(t *testing.T) {
 	}
 	require.NoError(t, json.Unmarshal(raw, &in))
 
-	assert.Contains(t, in.Required, "revision")
-	assert.Contains(t, in.Properties["revision"].Description, "read with")
+	assert.Contains(t, in.Required, "ifMatch")
+	assert.NotContains(t, in.Properties, "revision")
+	assert.Contains(t, in.Properties["ifMatch"].Description, "last read")
 }
 
 // A property nested in an object argument is refused as over /api (ADR 0148): the tool call is an
@@ -701,18 +833,18 @@ func TestMCPRefusesAPropertyNestedInAnObjectArgument(t *testing.T) {
 	before, err := api.BroadcastsList(ctx, externalapi.BroadcastsListParams{})
 	require.NoError(t, err)
 
-	res := call(t, s, "broadcasts_email_create", map[string]any{
-		"name":    "Typo",
+	res := call(t, s, "broadcasts_create", map[string]any{"body": map[string]any{
+		"channel": "email", "name": "Typo",
 		"content": map[string]any{"channel": "email", "subjct": "Hello"},
-	})
+	}})
 	after, err := api.BroadcastsList(ctx, externalapi.BroadcastsListParams{})
 	require.NoError(t, err)
 	answer := res.Text
 
 	require.True(t, res.IsError, answer)
 	assert.Contains(t, answer, "HTTP 400")
-	assert.Contains(t, answer, "content.subjct")
-	assert.Equal(t, before.TotalItems, after.TotalItems, "a refused create stores nothing")
+	assert.Contains(t, answer, "/content/subjct")
+	assert.Equal(t, before.Response.Items, after.Response.Items, "a refused create stores nothing")
 }
 
 func TestMCPReadsTheWorkspacesStructuredPostalAddress(t *testing.T) {
@@ -776,7 +908,7 @@ func TestMCPSendingDomainRatesCarryTheComplaintRatesCoverage(t *testing.T) {
 	res := call(t, client, "sending_domains_rates", nil)
 	body := res.Text
 	require.False(t, res.IsError, body)
-	var page externalapi.SendingDomainRatesListOK
+	var page externalapi.SendingDomainRatesList
 	err := json.Unmarshal([]byte(body), &page)
 	require.NoError(t, err)
 
@@ -787,4 +919,27 @@ func TestMCPSendingDomainRatesCarryTheComplaintRatesCoverage(t *testing.T) {
 	assert.EqualValues(t, 5, mail.ComplaintCoverage.Numerator)
 	assert.EqualValues(t, 6, mail.ComplaintCoverage.Denominator)
 	assert.InDelta(t, 5.0/6.0, mail.ComplaintCoverage.Rate.Value, 1e-9)
+}
+
+// The tools of a bounded set answer their items in one response and take no page parameter
+// (ADR 0222): `items` and nothing else.
+func TestMCPBoundedListToolsAnswerOnlyItems(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeSendingDomainsRead))
+	tools := listedTools(t, s)
+
+	for _, name := range []string{"presets_list", "sending_domains_rates"} {
+		t.Run(name, func(t *testing.T) {
+			raw, err := json.Marshal(tools[name].InputSchema)
+			require.NoError(t, err)
+			assert.NotContains(t, string(raw), `"cursor"`)
+			assert.NotContains(t, string(raw), `"limit"`)
+
+			res := call(t, s, name, nil)
+			require.False(t, res.IsError, res.Text)
+			var body map[string]json.RawMessage
+			require.NoError(t, json.Unmarshal([]byte(res.Text), &body))
+			assert.ElementsMatch(t, []string{"items"}, lo.Keys(body))
+		})
+	}
 }

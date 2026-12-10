@@ -24,20 +24,20 @@ func TestExternalSegmentsRead(t *testing.T) {
 
 	list, err := c.SegmentsList(ctx, externalapi.SegmentsListParams{})
 	require.NoError(t, err)
-	names := lo.Map(list.Items, func(s externalapi.SegmentResource, _ int) string { return s.Name })
+	names := lo.Map(list.Response.Items, func(s externalapi.SegmentResource, _ int) string { return s.Name })
 	assert.Contains(t, names, fixtures.SegmentActiveName)
 	assert.NotContains(t, names, fixtures.SegmentGlobexName)
 
 	seg, err := c.SegmentsGet(ctx, externalapi.SegmentsGetParams{ID: entityIDString(fixtures.SegmentActiveID)})
 	require.NoError(t, err)
-	assert.Equal(t, "Active subscribers", seg.Name)
+	assert.Equal(t, "Active subscribers", seg.Response.Name)
 
 	_, err = c.SegmentsGet(ctx, externalapi.SegmentsGetParams{ID: 999999})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 }
 
 // Create and update go through the segments module: a definition that does not fit
-// the Contact schema is a 422, and a valid one is stored.
+// the Contact schema is a 400, and a valid one is stored.
 func TestExternalSegmentsWrite(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
@@ -46,24 +46,24 @@ func TestExternalSegmentsWrite(t *testing.T) {
 	_, err := c.SegmentsCreate(ctx, &externalapi.CreateSegmentInput{
 		Name:      "Bad",
 		Condition: testhelper.ConditionInput[externalapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"nope","test":{"kind":"text","operator":"eq","value":"x"}}]}`),
-	})
-	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	}, externalapi.SegmentsCreateParams{})
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
 	const def = `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"pro"}}]}`
 	seg, err := c.SegmentsCreate(ctx, &externalapi.CreateSegmentInput{
 		Name: "Pros", Condition: testhelper.ConditionInput[externalapi.SegmentConditionInput](t, def),
-	})
+	}, externalapi.SegmentsCreateParams{})
 	require.NoError(t, err)
-	assert.Equal(t, "Pros", seg.Name)
+	assert.Equal(t, "Pros", seg.Response.Name)
 
-	upd, err := c.SegmentsUpdate(ctx, &externalapi.UpdateSegmentInput{Revision: seg.Revision, Name: externalapi.NewOptName("Pros 2")},
-		externalapi.SegmentsUpdateParams{ID: seg.ID})
+	upd, err := c.SegmentsUpdate(ctx, &externalapi.UpdateSegmentInput{Name: externalapi.NewOptName("Pros 2")},
+		externalapi.SegmentsUpdateParams{ID: seg.Response.ID, IfMatch: testhelper.ETag(int64(seg.Response.Revision))})
 	require.NoError(t, err)
-	assert.Equal(t, "Pros 2", upd.Name)
+	assert.Equal(t, "Pros 2", upd.Response.Name)
 
-	_, err = c.SegmentsUpdate(ctx, &externalapi.UpdateSegmentInput{Revision: upd.Revision, Condition: externalapi.NewOptSegmentConditionInput(testhelper.ConditionInput[externalapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"nope","test":{"kind":"text","operator":"eq","value":"x"}}]}`))},
-		externalapi.SegmentsUpdateParams{ID: seg.ID})
-	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	_, err = c.SegmentsUpdate(ctx, &externalapi.UpdateSegmentInput{Condition: externalapi.NewOptSegmentConditionInput(testhelper.ConditionInput[externalapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"nope","test":{"kind":"text","operator":"eq","value":"x"}}]}`))},
+		externalapi.SegmentsUpdateParams{ID: seg.Response.ID, IfMatch: testhelper.ETag(int64(upd.Response.Revision))})
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }
 
 // With a Channel the preview also counts the Recipients a Broadcast there would take now (ADR
@@ -81,7 +81,7 @@ func TestExternalSegmentsPreviewCountsTheRecipientsOfABroadcast(t *testing.T) {
 	}
 	before, err := c.SegmentsPreview(ctx, paying)
 	require.NoError(t, err)
-	require.True(t, before.Recipients.Set, "a Channel asks for the recipients")
+	require.True(t, before.Response.Recipients.Set, "a Channel asks for the recipients")
 
 	env.SuppressDestination(ctx, fixtures.ContactLiamEmail)
 	env.UnsubscribeFromBroadcasts(ctx, fixtures.ContactEmmaEmail)
@@ -90,11 +90,11 @@ func TestExternalSegmentsPreviewCountsTheRecipientsOfABroadcast(t *testing.T) {
 	alone, err := c.SegmentsPreview(ctx, &externalapi.PreviewSegmentInput{Condition: paying.Condition})
 	require.NoError(t, err)
 
-	wantRecipients := before.Recipients.Value - 2
-	assert.Equal(t, before.Count, after.Count, "the Condition still matches both")
-	assert.Equal(t, wantRecipients, after.Recipients.Value, "the suppressed and the unsubscribed Contact are no Recipients")
-	assert.Equal(t, after.Count, alone.Count)
-	assert.False(t, alone.Recipients.Set, "no Channel, no recipients")
+	wantRecipients := before.Response.Recipients.Value - 2
+	assert.Equal(t, before.Response.Count, after.Response.Count, "the Condition still matches both")
+	assert.Equal(t, wantRecipients, after.Response.Recipients.Value, "the suppressed and the unsubscribed Contact are no Recipients")
+	assert.Equal(t, after.Response.Count, alone.Response.Count)
+	assert.False(t, alone.Response.Recipients.Set, "no Channel, no recipients")
 }
 
 // Preview matches the segments module's count for the same definition.
@@ -108,14 +108,14 @@ func TestExternalSegmentsPreview(t *testing.T) {
 	require.NoError(t, err)
 	res, err := c.SegmentsPreview(ctx, &externalapi.PreviewSegmentInput{Condition: externalapi.NewOptSegmentConditionInput(testhelper.ConditionInput[externalapi.SegmentConditionInput](t, def))})
 	require.NoError(t, err)
-	assert.EqualValues(t, want.Count, res.Count)
+	assert.EqualValues(t, want.Count, res.Response.Count)
 
 	_, err = c.SegmentsPreview(ctx, &externalapi.PreviewSegmentInput{Condition: externalapi.NewOptSegmentConditionInput(testhelper.ConditionInput[externalapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"nope","test":{"kind":"text","operator":"eq","value":"x"}}]}`))})
-	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }
 
 // An event count leaf is evaluated, and refused out of range, as on /site: a count or a window
-// outside the contract is a 400, atLeast 0 a 422.
+// outside the contract is a 400, atLeast 0 a 400.
 func TestExternalSegmentsPreviewCountsEvents(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeSegmentsRead)
@@ -124,9 +124,13 @@ func TestExternalSegmentsPreviewCountsEvents(t *testing.T) {
 		// Liam did rule_url three times yesterday.
 		def := `{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"` +
 			fixtures.ContactLiamEmail + `"}},` + leaf + `]}`
-		return c.SegmentsPreview(t.Context(), &externalapi.PreviewSegmentInput{
+		res, err := c.SegmentsPreview(t.Context(), &externalapi.PreviewSegmentInput{
 			Condition: externalapi.NewOptSegmentConditionInput(testhelper.ConditionInput[externalapi.SegmentConditionInput](t, def)),
 		})
+		if err != nil {
+			return nil, err
+		}
+		return &res.Response, nil
 	}
 
 	three, err := preview(`{"kind":"event","action":"rule_url","operator":"atLeast","times":3,"withinDays":7}`)
@@ -141,7 +145,7 @@ func TestExternalSegmentsPreviewCountsEvents(t *testing.T) {
 	assert.Equal(t, &externalapi.PreviewSegmentResult{Count: 0}, four, "with no window it counts every Event, all kept (ADR 0215)")
 	testhelper.ExternalRefusal(t, negative, http.StatusBadRequest)
 	testhelper.ExternalRefusal(t, noWindow, http.StatusBadRequest)
-	testhelper.ExternalRefusal(t, atLeastNone, http.StatusUnprocessableEntity)
+	testhelper.ExternalRefusal(t, atLeastNone, http.StatusBadRequest)
 }
 
 // A Segment created with an event count reads back as it was sent.
@@ -151,11 +155,11 @@ func TestExternalSegmentsStoreAnEventCount(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite)
 	sent := testhelper.ConditionInput[externalapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"event","action":"pricing_viewed","operator":"atMost","times":0,"withinDays":30}]}`)
 
-	created, err := c.SegmentsCreate(ctx, &externalapi.CreateSegmentInput{Name: "Never priced", Condition: sent})
+	created, err := c.SegmentsCreate(ctx, &externalapi.CreateSegmentInput{Name: "Never priced", Condition: sent}, externalapi.SegmentsCreateParams{})
 	require.NoError(t, err)
-	stored, err := c.SegmentsGet(ctx, externalapi.SegmentsGetParams{ID: created.ID})
+	stored, err := c.SegmentsGet(ctx, externalapi.SegmentsGetParams{ID: created.Response.ID})
 	require.NoError(t, err)
-	sentJSON, readJSON := testhelper.JSONOf(t, &sent), testhelper.JSONOf(t, &stored.Condition)
+	sentJSON, readJSON := testhelper.JSONOf(t, &sent), testhelper.JSONOf(t, &stored.Response.Condition)
 
 	assert.JSONEq(t, sentJSON, readJSON)
 }
@@ -178,8 +182,8 @@ func TestExternalSegmentsPreviewFitsNumberAndDateLeavesToTheFieldType(t *testing
 	dateOnNumber := preview(`{"kind":"customField","key":"courses_completed","test":{"kind":"withinLast","days":7}}`)
 
 	require.NoError(t, onNumber)
-	testhelper.ExternalRefusal(t, numberOnText, http.StatusUnprocessableEntity)
-	testhelper.ExternalRefusal(t, dateOnNumber, http.StatusUnprocessableEntity)
+	testhelper.ExternalRefusal(t, numberOnText, http.StatusBadRequest)
+	testhelper.ExternalRefusal(t, dateOnNumber, http.StatusBadRequest)
 }
 
 // A Segment created with a number test reads back as it was sent.
@@ -189,11 +193,11 @@ func TestExternalSegmentsStoreANumberLeaf(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite)
 	sent := testhelper.ConditionInput[externalapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"courses_completed","test":{"kind":"number","operator":"lt","value":1.5}}]}`)
 
-	created, err := c.SegmentsCreate(ctx, &externalapi.CreateSegmentInput{Name: "Barely started", Condition: sent})
+	created, err := c.SegmentsCreate(ctx, &externalapi.CreateSegmentInput{Name: "Barely started", Condition: sent}, externalapi.SegmentsCreateParams{})
 	require.NoError(t, err)
-	stored, err := c.SegmentsGet(ctx, externalapi.SegmentsGetParams{ID: created.ID})
+	stored, err := c.SegmentsGet(ctx, externalapi.SegmentsGetParams{ID: created.Response.ID})
 	require.NoError(t, err)
-	sentJSON, readJSON := testhelper.JSONOf(t, &sent), testhelper.JSONOf(t, &stored.Condition)
+	sentJSON, readJSON := testhelper.JSONOf(t, &sent), testhelper.JSONOf(t, &stored.Response.Condition)
 
 	assert.JSONEq(t, sentJSON, readJSON)
 }
@@ -213,9 +217,9 @@ func TestExternalSegmentsScopes(t *testing.T) {
 	_, err = ro.SegmentsCreate(ctx, &externalapi.CreateSegmentInput{
 		Name:      "x",
 		Condition: testhelper.ConditionInput[externalapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`),
-	})
+	}, externalapi.SegmentsCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	_, err = ro.SegmentsUpdate(ctx, &externalapi.UpdateSegmentInput{Revision: 1}, externalapi.SegmentsUpdateParams{ID: entityIDString(fixtures.SegmentActiveID)})
+	_, err = ro.SegmentsUpdate(ctx, &externalapi.UpdateSegmentInput{}, externalapi.SegmentsUpdateParams{ID: entityIDString(fixtures.SegmentActiveID), IfMatch: testhelper.ETag(int64(1))})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 	_, err = ro.SegmentsArchive(ctx, externalapi.SegmentsArchiveParams{ID: entityIDString(fixtures.SegmentActiveID)})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
@@ -237,13 +241,13 @@ func TestExternalSegmentsWorkspaceIsolation(t *testing.T) {
 
 	list, err := c.SegmentsList(ctx, externalapi.SegmentsListParams{})
 	require.NoError(t, err)
-	for _, s := range list.Items {
+	for _, s := range list.Response.Items {
 		assert.NotEqual(t, fixtures.SegmentGlobexName, s.Name, "another tenant's segment leaked")
 	}
 	_, err = c.SegmentsGet(ctx, externalapi.SegmentsGetParams{ID: id})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-	_, err = c.SegmentsUpdate(ctx, &externalapi.UpdateSegmentInput{Revision: 1, Name: externalapi.NewOptName("pwned")},
-		externalapi.SegmentsUpdateParams{ID: id})
+	_, err = c.SegmentsUpdate(ctx, &externalapi.UpdateSegmentInput{Name: externalapi.NewOptName("pwned")},
+		externalapi.SegmentsUpdateParams{ID: id, IfMatch: testhelper.ETag(int64(1))})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 	_, err = c.SegmentsArchive(ctx, externalapi.SegmentsArchiveParams{ID: id})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
@@ -261,13 +265,13 @@ func TestExternalSegmentsTakeTheCanBeTextedCondition(t *testing.T) {
 		t.Helper()
 		out, err := c.SegmentsPreview(ctx, &externalapi.PreviewSegmentInput{Condition: externalapi.NewOptSegmentConditionInput(testhelper.ConditionInput[externalapi.SegmentConditionInput](t, def))})
 		require.NoError(t, err)
-		return out
+		return &out.Response
 	}
 
-	_, err := c.SegmentsCreate(ctx, &externalapi.CreateSegmentInput{Name: "Texter", Condition: testhelper.ConditionInput[externalapi.SegmentConditionInput](t, def)})
+	_, err := c.SegmentsCreate(ctx, &externalapi.CreateSegmentInput{Name: "Texter", Condition: testhelper.ConditionInput[externalapi.SegmentConditionInput](t, def)}, externalapi.SegmentsCreateParams{})
 	require.NoError(t, err)
 	before := preview()
-	_, err = c.ConfirmationsCreate(ctx, smsConsent(fixtures.ContactTexterPhone))
+	_, err = c.ConfirmationsCreate(ctx, smsConsent(fixtures.ContactTexterPhone), externalapi.ConfirmationsCreateParams{})
 	require.NoError(t, err)
 	after := preview()
 
@@ -289,7 +293,7 @@ func TestExternalSegmentsPreviewLeavesOutAContactWhoRefusedTracking(t *testing.T
 			Condition: externalapi.NewOptSegmentConditionInput(testhelper.ConditionInput[externalapi.SegmentConditionInput](t, def)),
 		})
 		require.NoError(t, err)
-		return res
+		return &res.Response
 	}
 	all, err := c.SegmentsPreview(t.Context(), &externalapi.PreviewSegmentInput{})
 	require.NoError(t, err)
@@ -297,15 +301,15 @@ func TestExternalSegmentsPreviewLeavesOutAContactWhoRefusedTracking(t *testing.T
 
 	_, err = c.EngagementTrackingCreate(t.Context(), &externalapi.RecordEngagementTrackingInput{
 		Channel: externalapi.EngagementTrackingChannelEmail, Destination: fixtures.ContactAliceEmail, State: externalapi.EngagementTrackingStateDenied,
-	})
+	}, externalapi.EngagementTrackingCreateParams{})
 	require.NoError(t, err)
 	after, afterNegated := preview(false), preview(true)
 
-	assert.Equal(t, all.Count, before.Count+beforeNegated.Count, "while everyone is tracked, every Contact is one or the other")
+	assert.Equal(t, all.Response.Count, before.Count+beforeNegated.Count, "while everyone is tracked, every Contact is one or the other")
 	assert.Zero(t, before.UnknownEngagement)
 	assert.EqualValues(t, 1, after.UnknownEngagement, "Alice")
 	assert.EqualValues(t, 1, afterNegated.UnknownEngagement, "Alice, under the negation too")
-	assert.Equal(t, all.Count, after.Count+afterNegated.Count+after.UnknownEngagement)
+	assert.Equal(t, all.Response.Count, after.Count+afterNegated.Count+after.UnknownEngagement)
 }
 
 // A test of an open is saved as it is (ADR 0189): its caveat is the confidence the figures carry
@@ -315,9 +319,9 @@ func TestExternalSegmentsSaveATestOfAnOpen(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeSegmentsWrite)
 	const condition = `{"kind":"group","combinator":"and","entries":[{"kind":"event","action":"email.opened","operator":"atLeast","times":1}]}`
 
-	created, err := c.SegmentsCreate(t.Context(), &externalapi.CreateSegmentInput{Name: "Openers", Condition: testhelper.ConditionInput[externalapi.SegmentConditionInput](t, condition)})
+	created, err := c.SegmentsCreate(t.Context(), &externalapi.CreateSegmentInput{Name: "Openers", Condition: testhelper.ConditionInput[externalapi.SegmentConditionInput](t, condition)}, externalapi.SegmentsCreateParams{})
 	require.NoError(t, err)
-	saved := testhelper.JSONOf(t, &created.Condition)
+	saved := testhelper.JSONOf(t, &created.Response.Condition)
 
 	assert.JSONEq(t, condition, saved)
 }

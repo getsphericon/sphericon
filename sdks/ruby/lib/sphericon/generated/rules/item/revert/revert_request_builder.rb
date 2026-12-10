@@ -2,7 +2,6 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../../../models/models"
-require_relative "../../rules"
 
 module Sphericon
   module Generated
@@ -19,32 +18,25 @@ module Sphericon
               super(path_parameters, request_adapter, "{+baseurl}/rules/{%2Did}/revert")
             end
 
-            # Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live. Needs the automations:write scope.
-            # @param body The body of an editor's operation on stored content (Publish, Revert): the revision of what theeditor shows (ADR 0119)
+            # Drop the draft, conditional on `If-Match`: the live version is again the latest. 409 when there is no draft or nothing is live. Needs the automations:write scope.
             # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
             # @return a Fiber of rule_resource
-            def post(body, request_configuration = nil)
-              raise StandardError, "body cannot be null" if body.nil?
-
-              request_info = to_post_request_information(body, request_configuration)
+            def post(request_configuration = nil)
+              request_info = to_post_request_information(request_configuration)
               error_mapping = {}
               error_mapping["XXX"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
               @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::RuleResource.create_from_discriminator_value(pn) }, error_mapping)
             end
 
-            # Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live. Needs the automations:write scope.
-            # @param body The body of an editor's operation on stored content (Publish, Revert): the revision of what theeditor shows (ADR 0119)
+            # Drop the draft, conditional on `If-Match`: the live version is again the latest. 409 when there is no draft or nothing is live. Needs the automations:write scope.
             # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
             # @return a request_information
-            def to_post_request_information(body, request_configuration = nil)
-              raise StandardError, "body cannot be null" if body.nil?
-
+            def to_post_request_information(request_configuration = nil)
               request_info = MicrosoftKiotaAbstractions::RequestInformation.new
               unless request_configuration.nil?
                 request_info.add_headers_from_raw_object(request_configuration.headers)
                 request_info.add_request_options(request_configuration.options)
               end
-              request_info.set_content_from_parsable(@request_adapter, "application/json", body)
               request_info.url_template = @url_template
               request_info.path_parameters = @path_parameters
               request_info.http_method = :POST

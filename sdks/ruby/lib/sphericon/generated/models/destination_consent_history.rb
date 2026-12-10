@@ -71,7 +71,7 @@ module Sphericon
         def get_field_deserializers
           {
             "current" => ->(n) { @backing_store.set("current", n.get_boolean_value) },
-            "destination" => ->(n) { @backing_store.set("destination", n.get_string_value) },
+            "destination" => ->(n) { @backing_store.set("destination", n.get_object_value(->(pn) { Sphericon::Generated::Models::DestinationConsentHistoryDestination.create_from_discriminator_value(pn) })) },
             "entries" => ->(n) { @backing_store.set("entries", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::ConsentHistoryEntry.create_from_discriminator_value(pn) })) }
           }
         end
@@ -83,7 +83,7 @@ module Sphericon
           raise StandardError, "writer cannot be null" if writer.nil?
 
           writer.write_boolean_value("current", @backing_store.get("current"))
-          writer.write_string_value("destination", @backing_store.get("destination"))
+          writer.write_object_value("destination", @backing_store.get("destination"))
           writer.write_collection_of_object_values("entries", @backing_store.get("entries"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end

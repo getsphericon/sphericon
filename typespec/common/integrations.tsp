@@ -54,7 +54,7 @@ model TelegramConfigInput {
   token: string;
 }
 
-/** A Workspace's own Twilio account on the `sms` channel. Saving it reads the sender with the credentials (a wrong or revoked key is a 422) and points the sender's inbound messages, and a Messaging Service's delivery reports, at the integration's hook. The Auth Token that signs Twilio's callbacks is the `twilio` Preset's `auth_token` param, kept and rotated apart from these credentials */
+/** A Workspace's own Twilio account on the `sms` channel. Saving it reads the sender with the credentials (a wrong or revoked key is a 400) and points the sender's inbound messages, and a Messaging Service's delivery reports, at the integration's hook. The Auth Token that signs Twilio's callbacks is the `twilio` Preset's `auth_token` param, kept and rotated apart from these credentials */
 model TwilioConfigInput {
   kind: "twilio";
 
@@ -93,7 +93,22 @@ union IntegrationConfigInput {
   twilio: TwilioConfigInput,
 }
 
-/** Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 422. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 422 */
+/** Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 400 */
+@example(#{
+  name: "Primary SMTP",
+  enabled: true,
+  isDefault: true,
+  maxPerSecond: 10,
+  config: #{
+    kind: "smtp",
+    host: "smtp.example.com",
+    port: 587,
+    username: "mailer",
+    password: "<smtp password>",
+    from: "hello@example.com",
+    fromName: "Example",
+  },
+})
 model CreateIntegrationInput {
   /** Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender */
   name: Name;
@@ -119,10 +134,8 @@ model CreateIntegrationInput {
 }
 
 /** Update an Integration. Omit `config` to keep stored credentials; blank secret fields inside it keep the stored secret. */
+@example(#{ enabled: false })
 model UpdateIntegrationInput {
-  /** The integration's `revision` the edit was made on (ADR 0119): the one it was read with */
-  revision: Revision;
-
   name?: Name;
   enabled?: boolean;
   isDefault?: boolean;

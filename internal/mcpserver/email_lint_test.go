@@ -99,7 +99,7 @@ func TestMCPEmailLintReportsWhatCannotRenderAsAnError(t *testing.T) {
 	assert.Contains(t, headingDetail, "doc[0].props.level")
 	assert.Empty(t, heading.Warnings)
 	assert.True(t, refused.IsError)
-	assert.Contains(t, refused.Text, "style.accentColor")
+	assert.Contains(t, refused.Text, "/style/accentColor")
 	assert.Equal(t, []string{"invalid_content"}, codes(subject.Errors))
 	assert.Equal(t, []string{"invalid_content"}, codes(preview.Errors), "the preview text is rendered into the body")
 }

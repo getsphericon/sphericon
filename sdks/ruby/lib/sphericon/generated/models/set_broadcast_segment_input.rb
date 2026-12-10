@@ -5,22 +5,13 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # Request body for setting a broadcast's Segment
+      # Request body for setting a broadcast's Segment. The broadcast's Revision is the request's `If-Match`.
       class SetBroadcastSegmentInput
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
 
         # Stores model information.
         attr_accessor :backing_store
-
-        # The broadcast's `revision` the change was made on (ADR 0119): the one it was read with
-        def revision
-          @backing_store.get("revision")
-        end
-
-        def revision=(value)
-          @backing_store.set("revision", value)
-        end
 
         # The Segment to send to
         def segment_id
@@ -50,7 +41,6 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "revision" => ->(n) { @backing_store.set("revision", n.get_number_value) },
             "segmentId" => ->(n) { @backing_store.set("segmentId", n.get_string_value) }
           }
         end
@@ -61,7 +51,6 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          writer.write_number_value("revision", @backing_store.get("revision"))
           writer.write_string_value("segmentId", @backing_store.get("segmentId"))
         end
       end

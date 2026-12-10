@@ -25,7 +25,7 @@ namespace Sphericon.Generated.Auth.Tokens
             get => new global::Sphericon.Generated.Auth.Tokens.Bootstrap.BootstrapRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>Gets an item from the Sphericon.Generated.auth.tokens.item collection</summary>
-        /// <param name="position">Unique identifier of the item</param>
+        /// <param name="position">The id of the API token</param>
         /// <returns>A <see cref="global::Sphericon.Generated.Auth.Tokens.Item.TokensItemRequestBuilder"/></returns>
         public global::Sphericon.Generated.Auth.Tokens.Item.TokensItemRequestBuilder this[string position]
         {
@@ -41,7 +41,7 @@ namespace Sphericon.Generated.Auth.Tokens
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public TokensRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/auth/tokens", pathParameters)
+        public TokensRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/auth/tokens{?cursor,limit}", pathParameters)
         {
         }
         /// <summary>
@@ -49,20 +49,23 @@ namespace Sphericon.Generated.Auth.Tokens
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public TokensRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/auth/tokens", rawUrl)
+        public TokensRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/auth/tokens{?cursor,limit}", rawUrl)
         {
         }
-        /// <returns>A <see cref="global::Sphericon.Generated.Models.ApiTokenListResponse"/></returns>
+        /// <summary>
+        /// List the Workspace&apos;s API tokens, newest first, a page at a time
+        /// </summary>
+        /// <returns>A <see cref="global::Sphericon.Generated.Models.ApiTokenList"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Sphericon.Generated.Models.ApiTokenListResponse?> GetAsync(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.ApiTokenList?> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.Auth.Tokens.TokensRequestBuilder.TokensRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Sphericon.Generated.Models.ApiTokenListResponse> GetAsync(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.ApiTokenList> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.Auth.Tokens.TokensRequestBuilder.TokensRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
@@ -70,8 +73,11 @@ namespace Sphericon.Generated.Auth.Tokens
             {
                 { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
             };
-            return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.ApiTokenListResponse>(requestInfo, global::Sphericon.Generated.Models.ApiTokenListResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.ApiTokenList>(requestInfo, global::Sphericon.Generated.Models.ApiTokenList.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
+        /// <summary>
+        /// Create an API token for the Workspace; its secret is shown once, in this answer
+        /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.CreateApiTokenResponse"/></returns>
         /// <param name="body">The request body</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -94,15 +100,18 @@ namespace Sphericon.Generated.Auth.Tokens
             };
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.CreateApiTokenResponse>(requestInfo, global::Sphericon.Generated.Models.CreateApiTokenResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
+        /// <summary>
+        /// List the Workspace&apos;s API tokens, newest first, a page at a time
+        /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public RequestInformation ToGetRequestInformation(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
+        public RequestInformation ToGetRequestInformation(Action<RequestConfiguration<global::Sphericon.Generated.Auth.Tokens.TokensRequestBuilder.TokensRequestBuilderGetQueryParameters>>? requestConfiguration = default)
         {
 #nullable restore
 #else
-        public RequestInformation ToGetRequestInformation(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
+        public RequestInformation ToGetRequestInformation(Action<RequestConfiguration<global::Sphericon.Generated.Auth.Tokens.TokensRequestBuilder.TokensRequestBuilderGetQueryParameters>> requestConfiguration = default)
         {
 #endif
             var requestInfo = new RequestInformation(Method.GET, UrlTemplate, PathParameters);
@@ -110,6 +119,9 @@ namespace Sphericon.Generated.Auth.Tokens
             requestInfo.Headers.TryAdd("Accept", "application/json");
             return requestInfo;
         }
+        /// <summary>
+        /// Create an API token for the Workspace; its secret is shown once, in this answer
+        /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The request body</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -139,11 +151,31 @@ namespace Sphericon.Generated.Auth.Tokens
             return new global::Sphericon.Generated.Auth.Tokens.TokensRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
+        /// List the Workspace&apos;s API tokens, newest first, a page at a time
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class TokensRequestBuilderGetQueryParameters 
+        {
+            /// <summary>The `nextCursor` of the page before, opaque; absent for the first page</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            [QueryParameter("cursor")]
+            public string? Cursor { get; set; }
+#nullable restore
+#else
+            [QueryParameter("cursor")]
+            public string Cursor { get; set; }
+#endif
+            /// <summary>Most items on the page: 25 when absent, at most 100; a larger limit is refused</summary>
+            [QueryParameter("limit")]
+            public int? Limit { get; set; }
+        }
+        /// <summary>
         /// Configuration for the request such as headers, query parameters, and middleware options.
         /// </summary>
         [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class TokensRequestBuilderGetRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
+        public partial class TokensRequestBuilderGetRequestConfiguration : RequestConfiguration<global::Sphericon.Generated.Auth.Tokens.TokensRequestBuilder.TokensRequestBuilderGetQueryParameters>
         {
         }
         /// <summary>

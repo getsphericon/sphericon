@@ -193,6 +193,19 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f
 	return pagination.List(ctx, p, q.Order(ent.Desc(entsuppression.FieldID)))
 }
 
+// Page returns one page of the Workspace's active Suppressions read by cursor (ADR 0222), newest
+// first with the id as the tiebreaker. A cursor no page handed out is pagination.ErrBadCursor.
+func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams) (pagination.NewestPage[*ent.Suppression], error) {
+	return pagination.ReadNewest(ctx, query(s, false), p, func(r *ent.Suppression) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
+}
+
+// Get returns the active Suppression of the scoped Workspace with the given id; ErrNotFound for one
+// the Workspace does not have or that was lifted.
+func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Suppression, error) {
+	row, err := query(s, false).Where(entsuppression.ID(id)).Only(ctx)
+	return row, db.NotFoundAs(err, ErrNotFound)
+}
+
 // query is the Workspace's active Suppressions, or its lifted ones.
 func query(s *ent.Scoped, lifted bool) *ent.SuppressionQuery {
 	if lifted {

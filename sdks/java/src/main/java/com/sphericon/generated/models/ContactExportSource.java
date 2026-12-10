@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * How the contact first came to exist
+ * The door the contact came through
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum ContactExportSource implements ValuedEnum {

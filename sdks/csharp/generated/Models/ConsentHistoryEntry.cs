@@ -25,16 +25,16 @@ namespace Sphericon.Generated.Models
         /// <summary>The brand a Confirmation&apos;s evidence names, as an import or the API brought it; null without one</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? Brand
+        public global::Sphericon.Generated.Models.ConsentHistoryEntry.ConsentHistoryEntry_brand? Brand
         {
-            get { return BackingStore?.Get<string?>("brand"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConsentHistoryEntry.ConsentHistoryEntry_brand?>("brand"); }
             set { BackingStore?.Set("brand", value); }
         }
 #nullable restore
 #else
-        public string Brand
+        public global::Sphericon.Generated.Models.ConsentHistoryEntry.ConsentHistoryEntry_brand Brand
         {
-            get { return BackingStore?.Get<string>("brand"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConsentHistoryEntry.ConsentHistoryEntry_brand>("brand"); }
             set { BackingStore?.Set("brand", value); }
         }
 #endif
@@ -53,16 +53,16 @@ namespace Sphericon.Generated.Models
         /// <summary>The message whose link or button an opt-out used; null when it names none</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.ConsentHistoryEntry_message? Message
+        public global::Sphericon.Generated.Models.OptOutMessage? Message
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConsentHistoryEntry_message?>("message"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.OptOutMessage?>("message"); }
             set { BackingStore?.Set("message", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.ConsentHistoryEntry_message Message
+        public global::Sphericon.Generated.Models.OptOutMessage Message
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConsentHistoryEntry_message>("message"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.OptOutMessage>("message"); }
             set { BackingStore?.Set("message", value); }
         }
 #endif
@@ -81,32 +81,32 @@ namespace Sphericon.Generated.Models
         /// <summary>The Sending source of an opt-out or a return; null on every other kind, and on an email observation that changed nothing, which does not say which</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.ConsentHistoryEntry_sendingSource? SendingSource
+        public global::Sphericon.Generated.Models.SendingSource? SendingSource
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConsentHistoryEntry_sendingSource?>("sendingSource"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SendingSource?>("sendingSource"); }
             set { BackingStore?.Set("sendingSource", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.ConsentHistoryEntry_sendingSource SendingSource
+        public global::Sphericon.Generated.Models.SendingSource SendingSource
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConsentHistoryEntry_sendingSource>("sendingSource"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SendingSource>("sendingSource"); }
             set { BackingStore?.Set("sendingSource", value); }
         }
 #endif
         /// <summary>Where a Confirmation&apos;s consent was collected, as an import or the API brought it; null without one</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? Source
+        public global::Sphericon.Generated.Models.ConsentHistoryEntry.ConsentHistoryEntry_source? Source
         {
-            get { return BackingStore?.Get<string?>("source"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConsentHistoryEntry.ConsentHistoryEntry_source?>("source"); }
             set { BackingStore?.Set("source", value); }
         }
 #nullable restore
 #else
-        public string Source
+        public global::Sphericon.Generated.Models.ConsentHistoryEntry.ConsentHistoryEntry_source Source
         {
-            get { return BackingStore?.Get<string>("source"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConsentHistoryEntry.ConsentHistoryEntry_source>("source"); }
             set { BackingStore?.Set("source", value); }
         }
 #endif
@@ -131,16 +131,16 @@ namespace Sphericon.Generated.Models
         /// <summary>The consent wording a Confirmation&apos;s evidence carries, as an import or the API brought it; null without one</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? Wording
+        public global::Sphericon.Generated.Models.ConsentHistoryEntry.ConsentHistoryEntry_wording? Wording
         {
-            get { return BackingStore?.Get<string?>("wording"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConsentHistoryEntry.ConsentHistoryEntry_wording?>("wording"); }
             set { BackingStore?.Set("wording", value); }
         }
 #nullable restore
 #else
-        public string Wording
+        public global::Sphericon.Generated.Models.ConsentHistoryEntry.ConsentHistoryEntry_wording Wording
         {
-            get { return BackingStore?.Get<string>("wording"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConsentHistoryEntry.ConsentHistoryEntry_wording>("wording"); }
             set { BackingStore?.Set("wording", value); }
         }
 #endif
@@ -170,18 +170,18 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "brand", n => { Brand = n.GetStringValue(); } },
+                { "brand", n => { Brand = n.GetObjectValue<global::Sphericon.Generated.Models.ConsentHistoryEntry.ConsentHistoryEntry_brand>(global::Sphericon.Generated.Models.ConsentHistoryEntry.ConsentHistoryEntry_brand.CreateFromDiscriminatorValue); } },
                 { "changedNothing", n => { ChangedNothing = n.GetBoolValue(); } },
                 { "kind", n => { Kind = n.GetEnumValue<global::Sphericon.Generated.Models.ConsentHistoryKind>(); } },
-                { "message", n => { Message = n.GetObjectValue<global::Sphericon.Generated.Models.ConsentHistoryEntry_message>(global::Sphericon.Generated.Models.ConsentHistoryEntry_message.CreateFromDiscriminatorValue); } },
+                { "message", n => { Message = n.GetObjectValue<global::Sphericon.Generated.Models.OptOutMessage>(global::Sphericon.Generated.Models.OptOutMessage.CreateFromDiscriminatorValue); } },
                 { "occurredAt", n => { OccurredAt = n.GetDateTimeOffsetValue(); } },
                 { "provenance", n => { Provenance = n.GetEnumValue<global::Sphericon.Generated.Models.ConfirmationProvenance>(); } },
-                { "sendingSource", n => { SendingSource = n.GetObjectValue<global::Sphericon.Generated.Models.ConsentHistoryEntry_sendingSource>(global::Sphericon.Generated.Models.ConsentHistoryEntry_sendingSource.CreateFromDiscriminatorValue); } },
-                { "source", n => { Source = n.GetStringValue(); } },
+                { "sendingSource", n => { SendingSource = n.GetObjectValue<global::Sphericon.Generated.Models.SendingSource>(global::Sphericon.Generated.Models.SendingSource.CreateFromDiscriminatorValue); } },
+                { "source", n => { Source = n.GetObjectValue<global::Sphericon.Generated.Models.ConsentHistoryEntry.ConsentHistoryEntry_source>(global::Sphericon.Generated.Models.ConsentHistoryEntry.ConsentHistoryEntry_source.CreateFromDiscriminatorValue); } },
                 { "suppressionReason", n => { SuppressionReason = n.GetEnumValue<global::Sphericon.Generated.Models.SuppressionReason>(); } },
                 { "trackingProvenance", n => { TrackingProvenance = n.GetEnumValue<global::Sphericon.Generated.Models.EngagementTrackingProvenance>(); } },
                 { "via", n => { Via = n.GetEnumValue<global::Sphericon.Generated.Models.OptOutVia>(); } },
-                { "wording", n => { Wording = n.GetStringValue(); } },
+                { "wording", n => { Wording = n.GetObjectValue<global::Sphericon.Generated.Models.ConsentHistoryEntry.ConsentHistoryEntry_wording>(global::Sphericon.Generated.Models.ConsentHistoryEntry.ConsentHistoryEntry_wording.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -191,19 +191,298 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteStringValue("brand", Brand);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.ConsentHistoryEntry.ConsentHistoryEntry_brand>("brand", Brand);
             writer.WriteBoolValue("changedNothing", ChangedNothing);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.ConsentHistoryKind>("kind", Kind);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.ConsentHistoryEntry_message>("message", Message);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.OptOutMessage>("message", Message);
             writer.WriteDateTimeOffsetValue("occurredAt", OccurredAt);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.ConfirmationProvenance>("provenance", Provenance);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.ConsentHistoryEntry_sendingSource>("sendingSource", SendingSource);
-            writer.WriteStringValue("source", Source);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.SendingSource>("sendingSource", SendingSource);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.ConsentHistoryEntry.ConsentHistoryEntry_source>("source", Source);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.SuppressionReason>("suppressionReason", SuppressionReason);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.EngagementTrackingProvenance>("trackingProvenance", TrackingProvenance);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.OptOutVia>("via", Via);
-            writer.WriteStringValue("wording", Wording);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.ConsentHistoryEntry.ConsentHistoryEntry_wording>("wording", Wording);
             writer.WriteAdditionalData(AdditionalData);
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.ConsentHistoryEntry_brandMember1"/>, <see cref="string"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class ConsentHistoryEntry_brand : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.ConsentHistoryEntry_brandMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.ConsentHistoryEntry_brandMember1? ConsentHistoryEntryBrandMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConsentHistoryEntry_brandMember1?>("ConsentHistoryEntry_brandMember1"); }
+                set { BackingStore?.Set("ConsentHistoryEntry_brandMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.ConsentHistoryEntry_brandMember1 ConsentHistoryEntryBrandMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConsentHistoryEntry_brandMember1>("ConsentHistoryEntry_brandMember1"); }
+                set { BackingStore?.Set("ConsentHistoryEntry_brandMember1", value); }
+            }
+#endif
+            /// <summary>Composed type representation for type <see cref="string"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public string? String
+            {
+                get { return BackingStore?.Get<string?>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#nullable restore
+#else
+            public string String
+            {
+                get { return BackingStore?.Get<string>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#endif
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.ConsentHistoryEntry.ConsentHistoryEntry_brand"/> and sets the default values.
+            /// </summary>
+            public ConsentHistoryEntry_brand()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.ConsentHistoryEntry.ConsentHistoryEntry_brand"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.ConsentHistoryEntry.ConsentHistoryEntry_brand CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.ConsentHistoryEntry.ConsentHistoryEntry_brand();
+                if(parseNode.GetStringValue() is string stringValue)
+                {
+                    result.String = stringValue;
+                }
+                else {
+                    result.ConsentHistoryEntryBrandMember1 = new global::Sphericon.Generated.Models.ConsentHistoryEntry_brandMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(ConsentHistoryEntryBrandMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(ConsentHistoryEntryBrandMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(String != null)
+                {
+                    writer.WriteStringValue(null, String);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.ConsentHistoryEntry_brandMember1>(null, ConsentHistoryEntryBrandMember1);
+                }
+            }
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.ConsentHistoryEntry_sourceMember1"/>, <see cref="string"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class ConsentHistoryEntry_source : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.ConsentHistoryEntry_sourceMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.ConsentHistoryEntry_sourceMember1? ConsentHistoryEntrySourceMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConsentHistoryEntry_sourceMember1?>("ConsentHistoryEntry_sourceMember1"); }
+                set { BackingStore?.Set("ConsentHistoryEntry_sourceMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.ConsentHistoryEntry_sourceMember1 ConsentHistoryEntrySourceMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConsentHistoryEntry_sourceMember1>("ConsentHistoryEntry_sourceMember1"); }
+                set { BackingStore?.Set("ConsentHistoryEntry_sourceMember1", value); }
+            }
+#endif
+            /// <summary>Composed type representation for type <see cref="string"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public string? String
+            {
+                get { return BackingStore?.Get<string?>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#nullable restore
+#else
+            public string String
+            {
+                get { return BackingStore?.Get<string>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#endif
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.ConsentHistoryEntry.ConsentHistoryEntry_source"/> and sets the default values.
+            /// </summary>
+            public ConsentHistoryEntry_source()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.ConsentHistoryEntry.ConsentHistoryEntry_source"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.ConsentHistoryEntry.ConsentHistoryEntry_source CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.ConsentHistoryEntry.ConsentHistoryEntry_source();
+                if(parseNode.GetStringValue() is string stringValue)
+                {
+                    result.String = stringValue;
+                }
+                else {
+                    result.ConsentHistoryEntrySourceMember1 = new global::Sphericon.Generated.Models.ConsentHistoryEntry_sourceMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(ConsentHistoryEntrySourceMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(ConsentHistoryEntrySourceMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(String != null)
+                {
+                    writer.WriteStringValue(null, String);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.ConsentHistoryEntry_sourceMember1>(null, ConsentHistoryEntrySourceMember1);
+                }
+            }
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.ConsentHistoryEntry_wordingMember1"/>, <see cref="string"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class ConsentHistoryEntry_wording : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.ConsentHistoryEntry_wordingMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.ConsentHistoryEntry_wordingMember1? ConsentHistoryEntryWordingMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConsentHistoryEntry_wordingMember1?>("ConsentHistoryEntry_wordingMember1"); }
+                set { BackingStore?.Set("ConsentHistoryEntry_wordingMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.ConsentHistoryEntry_wordingMember1 ConsentHistoryEntryWordingMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConsentHistoryEntry_wordingMember1>("ConsentHistoryEntry_wordingMember1"); }
+                set { BackingStore?.Set("ConsentHistoryEntry_wordingMember1", value); }
+            }
+#endif
+            /// <summary>Composed type representation for type <see cref="string"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public string? String
+            {
+                get { return BackingStore?.Get<string?>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#nullable restore
+#else
+            public string String
+            {
+                get { return BackingStore?.Get<string>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#endif
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.ConsentHistoryEntry.ConsentHistoryEntry_wording"/> and sets the default values.
+            /// </summary>
+            public ConsentHistoryEntry_wording()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.ConsentHistoryEntry.ConsentHistoryEntry_wording"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.ConsentHistoryEntry.ConsentHistoryEntry_wording CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.ConsentHistoryEntry.ConsentHistoryEntry_wording();
+                if(parseNode.GetStringValue() is string stringValue)
+                {
+                    result.String = stringValue;
+                }
+                else {
+                    result.ConsentHistoryEntryWordingMember1 = new global::Sphericon.Generated.Models.ConsentHistoryEntry_wordingMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(ConsentHistoryEntryWordingMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(ConsentHistoryEntryWordingMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(String != null)
+                {
+                    writer.WriteStringValue(null, String);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.ConsentHistoryEntry_wordingMember1>(null, ConsentHistoryEntryWordingMember1);
+                }
+            }
         }
     }
 }

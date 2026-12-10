@@ -247,12 +247,12 @@ model SiteSetEngagementTrackingDefaultInput {
 @takesTheRead(SiteWorkspaceResource)
 model SiteSetLinkIdentityInput {
   /** On: the click of a tracked link adds the recipient's Link identity token to an `https`
-   * destination on one of `linkIdentityHosts`. It cannot be on with no host listed (422). */
+   * destination on one of `linkIdentityHosts`. It cannot be on with no host listed (400). */
   linkIdentityEnabled: boolean;
 
   /** The hostnames of the Workspace's own sites, such as `shop.example.com`: each is normalized as
    * a Sending domain is (lower case, IDN as punycode, no trailing dot), and one that is not a
-   * domain name is refused with 422. The list replaces the one stored. */
+   * domain name is refused with 400. The list replaces the one stored. */
   @maxItems(25)
   linkIdentityHosts: LinkIdentityHost[];
 }
@@ -303,7 +303,7 @@ model SiteConfirmationEmailResource {
 /** Set up the confirmation email */
 @takesTheRead(SiteConfirmationEmailResource)
 model SiteUpdateConfirmationEmailInput {
-  /** The From address: 422 unless its domain is a verified Sending domain of the Workspace */
+  /** The From address: 400 unless its domain is a verified Sending domain of the Workspace */
   fromEmail: EmailAddress;
 
   /** The From name, trimmed; omitted or blank, the default */
@@ -555,7 +555,7 @@ namespace SiteWorkspaces {
     | Problem;
 
   /** Delete a Workspace (Owner only). The typed name must equal the Workspace's name,
-   * else 422. The Workspace is frozen at once and hidden: it answers 404 on its paths
+   * else 400. The Workspace is frozen at once and hidden: it answers 404 on its paths
    * and leaves every Member's list; an Owner restores it within 30 days. Recorded as an
    * Audit entry. */
   @post
@@ -630,7 +630,7 @@ namespace SiteWorkspaces {
 
   /** Set the Link identity token settings (Owner and Admin, ADR 0160): the switch and the
    * hostnames of the Workspace's sites. Only a person changes them, here: neither `/api` nor MCP
-   * does. Turning it on with no host is refused with 422. A change is recorded as an Audit entry. */
+   * does. Turning it on with no host is refused with 400. A change is recorded as an Audit entry. */
   @put
   @route("/{workspaceId}/link-identity")
   @requiresPermissions(#[Permission.workspaceUpdate])
@@ -648,7 +648,7 @@ namespace SiteWorkspaces {
     | Problem;
 
   /** Set up the confirmation email (Owner and Admin, ADR 0013): its From, an address on a verified
-   * Sending domain of the Workspace (422 otherwise), its name, the subject and the introductory
+   * Sending domain of the Workspace (400 otherwise), its name, the subject and the introductory
    * paragraph. A change is recorded as an Audit entry. */
   @put
   @route("/{workspaceId}/confirmation-email")
@@ -681,7 +681,7 @@ namespace SiteWorkspaces {
     | SiteWorkspaceResource
     | Problem;
 
-  /** Set the Workspace time zone (Owner and Admin only), the zone of every Report day (ADR 0057). 422 for
+  /** Set the Workspace time zone (Owner and Admin only), the zone of every Report day (ADR 0057). 400 for
    * a name the zone database does not know. A change is recorded as an Audit entry and applies
    * to all history at once. */
   @put
@@ -711,7 +711,7 @@ namespace SiteWorkspaces {
     | Problem;
 
   /** Change the Reporting currency and the Attribution window (Owner and Admin only, Permission
-   * `revenue:configure`, ADR 0061). 422 for a currency code that is not in ISO 4217 or a window
+   * `revenue:configure`, ADR 0061). 400 for a currency code that is not in ISO 4217 or a window
    * outside its bounds. Every change is recorded as an Audit entry naming who changed what. */
   @put
   @route("/{workspaceId}/revenue-settings")
@@ -733,7 +733,7 @@ namespace SiteWorkspaces {
   /** Turn the Control group on or off, change its share or reset it (Owner and Admin only,
    * Permission `revenue:configure`). Turning it on, a new share and a reset start a new period with a
    * new group; turning it off ends the period. The console advises a period of at least 30 days.
-   * 422 for a share outside 1 to 20, or for a reset or a share in the change that turns the group off;
+   * 400 for a share outside 1 to 20, or for a reset or a share in the change that turns the group off;
    * 409 for a reset or a share of a group that is off and stays off. A change is recorded as an Audit
    * entry; one that changes nothing records none. */
   @put
@@ -764,7 +764,7 @@ namespace SiteWorkspaces {
     | Problem;
 
   /** Replace the Workspace's sending rules as a whole (Owner and Admin only): its Frequency caps and
-   * its Sending windows. Only a person changes them, here: neither `/api` nor MCP does. 422 for a
+   * its Sending windows. Only a person changes them, here: neither `/api` nor MCP does. 400 for a
    * window that never opens in a week or closes on a day no later than it opens, a window on a
    * Channel that has none, a country on a Channel other than a phone's, a cap with a maximum and no
    * period or the reverse, or two caps or windows for one Channel and country. A change is recorded as an Audit entry; a replacement that changes

@@ -45,7 +45,7 @@ func (c *StaffInputsImpl) HoldSet(source *staffee.HoldInput) holds.Input {
 	if source != nil {
 		holdsInput.ReasonCode = (*source).ReasonCode
 		holdsInput.Message = (*source).Message
-		holdsInput.ActionURL = staffNilStringPtrIn((*source).ActionUrl)
+		holdsInput.ActionURL = staffHoldActionURLIn((*source).ActionUrl)
 		holdsInput.ExpiresAt = staffTimestampIn((*source).ExpiresAt)
 	}
 	return holdsInput
@@ -111,7 +111,7 @@ func (c *StaffInputsImpl) staffeeapiHoldInputToHoldsInput(source staffee.HoldInp
 	var holdsInput holds.Input
 	holdsInput.ReasonCode = source.ReasonCode
 	holdsInput.Message = source.Message
-	holdsInput.ActionURL = staffNilStringPtrIn(source.ActionUrl)
+	holdsInput.ActionURL = staffHoldActionURLIn(source.ActionUrl)
 	holdsInput.ExpiresAt = staffTimestampIn(source.ExpiresAt)
 	return holdsInput
 }

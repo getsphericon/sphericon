@@ -17,9 +17,11 @@ import (
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/closedset"
+	"github.com/getsphericon/sphericon/internal/kernel/destkey"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -136,6 +138,47 @@ func (m *Module) Read(ctx context.Context, s *ent.Scoped, contactID int64) (Cons
 		out.Channels = append(out.Channels, entry)
 	}
 	return out, nil
+}
+
+// Destination is what the Workspace holds about one Destination, whether or not a Contact holds it:
+// the rows Send eligibility reads for it. Channel and Destination are the normalized form the rows
+// are kept by.
+type Destination struct {
+	Channel      channels.Channel
+	Destination  string
+	Suppression  *ent.Suppression
+	Confirmation *ent.Confirmation
+	OptOuts      []*ent.Unsubscribe
+	Tracking     engagementtracking.Consent
+}
+
+// ReadDestination reads the consent rows of the Destination raw names on channel: its standing
+// Suppression, its Confirmation, every opt-out that stands and its Engagement tracking consent.
+// The rows are the ones Send eligibility matches, on sms by the number or its hash. raw that is no
+// Destination of the Channel is refused as an opt-out's is (unsubscribes.ErrDestinationInvalid).
+func (m *Module) ReadDestination(ctx context.Context, s *ent.Scoped, channel channels.Channel, raw string) (Destination, error) {
+	dest, err := unsubscribes.Destination(channel, raw)
+	if err != nil {
+		return Destination{}, err
+	}
+	// Only the Destination's Channel names keys; the others are listed, empty, for every Channel to be named.
+	keys := map[channels.Channel][]string{channels.Email: nil, channels.SMS: nil, channels.Telegram: nil}
+	keys[channel] = destkey.Keys(channel, dest)
+	rows, err := m.states.ConsentRows(ctx, s, eligibility.RowsInput{Keys: keys})
+	if err != nil {
+		return Destination{}, err
+	}
+	tracking, err := m.tracking.Of(ctx, s, channel, dest)
+	if err != nil {
+		return Destination{}, err
+	}
+	return Destination{
+		Channel: channel, Destination: dest,
+		Suppression:  lo.FirstOr(rows.Suppressions, nil),
+		Confirmation: lo.FirstOr(rows.Confirmations, nil),
+		OptOuts:      rows.OptOuts,
+		Tracking:     tracking,
+	}, nil
 }
 
 // Destinations is the Destinations the Contact holds now on ch: its address, its number, or the

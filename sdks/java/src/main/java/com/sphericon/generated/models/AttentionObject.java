@@ -1,6 +1,6 @@
 package com.sphericon.generated.models;
 
-import com.microsoft.kiota.serialization.ComposedTypeWrapper;
+import com.microsoft.kiota.serialization.AdditionalDataHolder;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParseNode;
 import com.microsoft.kiota.serialization.SerializationWriter;
@@ -11,10 +11,10 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Composed type wrapper for classes {@link AttentionAutomationObject}, {@link AttentionBroadcastObject}, {@link AttentionIntegrationObject}, {@link AttentionSendingDomainEnvelopeObject}, {@link AttentionSendingDomainObject}, {@link AttentionWebhookEndpointObject}
+ * The object that needs attention, by `type`.
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
-public class AttentionObject implements BackedModel, ComposedTypeWrapper, Parsable {
+public class AttentionObject implements AdditionalDataHolder, BackedModel, Parsable {
     /**
      * Stores model information.
      */
@@ -25,6 +25,7 @@ public class AttentionObject implements BackedModel, ComposedTypeWrapper, Parsab
      */
     public AttentionObject() {
         this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
+        this.setAdditionalData(new HashMap<>());
     }
     /**
      * Creates a new instance of the appropriate class based on discriminator value
@@ -34,73 +35,20 @@ public class AttentionObject implements BackedModel, ComposedTypeWrapper, Parsab
     @jakarta.annotation.Nonnull
     public static AttentionObject createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
         Objects.requireNonNull(parseNode);
-        final AttentionObject result = new AttentionObject();
-        final ParseNode mappingValueNode = parseNode.getChildNode("type");
-        if (mappingValueNode != null) {
-            final String mappingValue = mappingValueNode.getStringValue();
-            if ("automation".equalsIgnoreCase(mappingValue)) {
-                result.setAttentionAutomationObject(new AttentionAutomationObject());
-            } else if ("broadcast".equalsIgnoreCase(mappingValue)) {
-                result.setAttentionBroadcastObject(new AttentionBroadcastObject());
-            } else if ("integration".equalsIgnoreCase(mappingValue)) {
-                result.setAttentionIntegrationObject(new AttentionIntegrationObject());
-            } else if ("sendingDomainEnvelope".equalsIgnoreCase(mappingValue)) {
-                result.setAttentionSendingDomainEnvelopeObject(new AttentionSendingDomainEnvelopeObject());
-            } else if ("sendingDomain".equalsIgnoreCase(mappingValue)) {
-                result.setAttentionSendingDomainObject(new AttentionSendingDomainObject());
-            } else if ("webhookEndpoint".equalsIgnoreCase(mappingValue)) {
-                result.setAttentionWebhookEndpointObject(new AttentionWebhookEndpointObject());
-            }
+        return new AttentionObject();
+    }
+    /**
+     * Gets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
+     * @return a {@link Map<String, Object>}
+     */
+    @jakarta.annotation.Nonnull
+    public Map<String, Object> getAdditionalData() {
+        Map<String, Object> value = this.backingStore.get("additionalData");
+        if(value == null) {
+            value = new HashMap<>();
+            this.setAdditionalData(value);
         }
-        return result;
-    }
-    /**
-     * Gets the AttentionAutomationObject property value. Composed type representation for type {@link AttentionAutomationObject}
-     * @return a {@link AttentionAutomationObject}
-     */
-    @jakarta.annotation.Nullable
-    public AttentionAutomationObject getAttentionAutomationObject() {
-        return this.backingStore.get("attentionAutomationObject");
-    }
-    /**
-     * Gets the AttentionBroadcastObject property value. Composed type representation for type {@link AttentionBroadcastObject}
-     * @return a {@link AttentionBroadcastObject}
-     */
-    @jakarta.annotation.Nullable
-    public AttentionBroadcastObject getAttentionBroadcastObject() {
-        return this.backingStore.get("attentionBroadcastObject");
-    }
-    /**
-     * Gets the AttentionIntegrationObject property value. Composed type representation for type {@link AttentionIntegrationObject}
-     * @return a {@link AttentionIntegrationObject}
-     */
-    @jakarta.annotation.Nullable
-    public AttentionIntegrationObject getAttentionIntegrationObject() {
-        return this.backingStore.get("attentionIntegrationObject");
-    }
-    /**
-     * Gets the AttentionSendingDomainEnvelopeObject property value. Composed type representation for type {@link AttentionSendingDomainEnvelopeObject}
-     * @return a {@link AttentionSendingDomainEnvelopeObject}
-     */
-    @jakarta.annotation.Nullable
-    public AttentionSendingDomainEnvelopeObject getAttentionSendingDomainEnvelopeObject() {
-        return this.backingStore.get("attentionSendingDomainEnvelopeObject");
-    }
-    /**
-     * Gets the AttentionSendingDomainObject property value. Composed type representation for type {@link AttentionSendingDomainObject}
-     * @return a {@link AttentionSendingDomainObject}
-     */
-    @jakarta.annotation.Nullable
-    public AttentionSendingDomainObject getAttentionSendingDomainObject() {
-        return this.backingStore.get("attentionSendingDomainObject");
-    }
-    /**
-     * Gets the AttentionWebhookEndpointObject property value. Composed type representation for type {@link AttentionWebhookEndpointObject}
-     * @return a {@link AttentionWebhookEndpointObject}
-     */
-    @jakarta.annotation.Nullable
-    public AttentionWebhookEndpointObject getAttentionWebhookEndpointObject() {
-        return this.backingStore.get("attentionWebhookEndpointObject");
+        return value;
     }
     /**
      * Gets the backingStore property value. Stores model information.
@@ -111,25 +59,40 @@ public class AttentionObject implements BackedModel, ComposedTypeWrapper, Parsab
         return this.backingStore;
     }
     /**
+     * Gets the channel property value. The Channel the Broadcast sends on.
+     * @return a {@link BroadcastChannel}
+     */
+    @jakarta.annotation.Nullable
+    public BroadcastChannel getChannel() {
+        return this.backingStore.get("channel");
+    }
+    /**
      * The deserialization information for the current model
      * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        if (this.getAttentionAutomationObject() != null) {
-            return this.getAttentionAutomationObject().getFieldDeserializers();
-        } else if (this.getAttentionBroadcastObject() != null) {
-            return this.getAttentionBroadcastObject().getFieldDeserializers();
-        } else if (this.getAttentionIntegrationObject() != null) {
-            return this.getAttentionIntegrationObject().getFieldDeserializers();
-        } else if (this.getAttentionSendingDomainEnvelopeObject() != null) {
-            return this.getAttentionSendingDomainEnvelopeObject().getFieldDeserializers();
-        } else if (this.getAttentionSendingDomainObject() != null) {
-            return this.getAttentionSendingDomainObject().getFieldDeserializers();
-        } else if (this.getAttentionWebhookEndpointObject() != null) {
-            return this.getAttentionWebhookEndpointObject().getFieldDeserializers();
-        }
-        return new HashMap<String, java.util.function.Consumer<ParseNode>>();
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(3);
+        deserializerMap.put("channel", (n) -> { this.setChannel(n.getEnumValue(BroadcastChannel::forValue)); });
+        deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
+        deserializerMap.put("type", (n) -> { this.setType(n.getEnumValue(AttentionObjectType::forValue)); });
+        return deserializerMap;
+    }
+    /**
+     * Gets the id property value. A primary key, written as a decimal string so JavaScript never rounds it. The formatmakes the Go servers parse it into an int64: a malformed id is refused as a 400 beforea handler runs. The pattern says the same in the contract, so a client (or a fuzzer) cantell a malformed id from a valid one without trying it: a key is positive and writtenwithout leading zeros, and eighteen digits is the most it reaches, so every id the schemaadmits fits an int64.
+     * @return a {@link String}
+     */
+    @jakarta.annotation.Nullable
+    public String getId() {
+        return this.backingStore.get("id");
+    }
+    /**
+     * Gets the type property value. The type property
+     * @return a {@link AttentionObjectType}
+     */
+    @jakarta.annotation.Nullable
+    public AttentionObjectType getType() {
+        return this.backingStore.get("type");
     }
     /**
      * Serializes information the current object
@@ -137,61 +100,17 @@ public class AttentionObject implements BackedModel, ComposedTypeWrapper, Parsab
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        if (this.getAttentionAutomationObject() != null) {
-            writer.writeObjectValue(null, this.getAttentionAutomationObject());
-        } else if (this.getAttentionBroadcastObject() != null) {
-            writer.writeObjectValue(null, this.getAttentionBroadcastObject());
-        } else if (this.getAttentionIntegrationObject() != null) {
-            writer.writeObjectValue(null, this.getAttentionIntegrationObject());
-        } else if (this.getAttentionSendingDomainEnvelopeObject() != null) {
-            writer.writeObjectValue(null, this.getAttentionSendingDomainEnvelopeObject());
-        } else if (this.getAttentionSendingDomainObject() != null) {
-            writer.writeObjectValue(null, this.getAttentionSendingDomainObject());
-        } else if (this.getAttentionWebhookEndpointObject() != null) {
-            writer.writeObjectValue(null, this.getAttentionWebhookEndpointObject());
-        }
+        writer.writeEnumValue("channel", this.getChannel());
+        writer.writeStringValue("id", this.getId());
+        writer.writeEnumValue("type", this.getType());
+        writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
-     * Sets the AttentionAutomationObject property value. Composed type representation for type {@link AttentionAutomationObject}
-     * @param value Value to set for the AttentionAutomationObject property.
+     * Sets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
+     * @param value Value to set for the AdditionalData property.
      */
-    public void setAttentionAutomationObject(@jakarta.annotation.Nullable final AttentionAutomationObject value) {
-        this.backingStore.set("attentionAutomationObject", value);
-    }
-    /**
-     * Sets the AttentionBroadcastObject property value. Composed type representation for type {@link AttentionBroadcastObject}
-     * @param value Value to set for the AttentionBroadcastObject property.
-     */
-    public void setAttentionBroadcastObject(@jakarta.annotation.Nullable final AttentionBroadcastObject value) {
-        this.backingStore.set("attentionBroadcastObject", value);
-    }
-    /**
-     * Sets the AttentionIntegrationObject property value. Composed type representation for type {@link AttentionIntegrationObject}
-     * @param value Value to set for the AttentionIntegrationObject property.
-     */
-    public void setAttentionIntegrationObject(@jakarta.annotation.Nullable final AttentionIntegrationObject value) {
-        this.backingStore.set("attentionIntegrationObject", value);
-    }
-    /**
-     * Sets the AttentionSendingDomainEnvelopeObject property value. Composed type representation for type {@link AttentionSendingDomainEnvelopeObject}
-     * @param value Value to set for the AttentionSendingDomainEnvelopeObject property.
-     */
-    public void setAttentionSendingDomainEnvelopeObject(@jakarta.annotation.Nullable final AttentionSendingDomainEnvelopeObject value) {
-        this.backingStore.set("attentionSendingDomainEnvelopeObject", value);
-    }
-    /**
-     * Sets the AttentionSendingDomainObject property value. Composed type representation for type {@link AttentionSendingDomainObject}
-     * @param value Value to set for the AttentionSendingDomainObject property.
-     */
-    public void setAttentionSendingDomainObject(@jakarta.annotation.Nullable final AttentionSendingDomainObject value) {
-        this.backingStore.set("attentionSendingDomainObject", value);
-    }
-    /**
-     * Sets the AttentionWebhookEndpointObject property value. Composed type representation for type {@link AttentionWebhookEndpointObject}
-     * @param value Value to set for the AttentionWebhookEndpointObject property.
-     */
-    public void setAttentionWebhookEndpointObject(@jakarta.annotation.Nullable final AttentionWebhookEndpointObject value) {
-        this.backingStore.set("attentionWebhookEndpointObject", value);
+    public void setAdditionalData(@jakarta.annotation.Nullable final Map<String, Object> value) {
+        this.backingStore.set("additionalData", value);
     }
     /**
      * Sets the backingStore property value. Stores model information.
@@ -200,5 +119,26 @@ public class AttentionObject implements BackedModel, ComposedTypeWrapper, Parsab
     public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
         Objects.requireNonNull(value);
         this.backingStore = value;
+    }
+    /**
+     * Sets the channel property value. The Channel the Broadcast sends on.
+     * @param value Value to set for the channel property.
+     */
+    public void setChannel(@jakarta.annotation.Nullable final BroadcastChannel value) {
+        this.backingStore.set("channel", value);
+    }
+    /**
+     * Sets the id property value. A primary key, written as a decimal string so JavaScript never rounds it. The formatmakes the Go servers parse it into an int64: a malformed id is refused as a 400 beforea handler runs. The pattern says the same in the contract, so a client (or a fuzzer) cantell a malformed id from a valid one without trying it: a key is positive and writtenwithout leading zeros, and eighteen digits is the most it reaches, so every id the schemaadmits fits an int64.
+     * @param value Value to set for the id property.
+     */
+    public void setId(@jakarta.annotation.Nullable final String value) {
+        this.backingStore.set("id", value);
+    }
+    /**
+     * Sets the type property value. The type property
+     * @param value Value to set for the type property.
+     */
+    public void setType(@jakarta.annotation.Nullable final AttentionObjectType value) {
+        this.backingStore.set("type", value);
     }
 }

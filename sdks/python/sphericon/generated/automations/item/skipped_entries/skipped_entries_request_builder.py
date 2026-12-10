@@ -15,7 +15,7 @@ from warnings import warn
 
 if TYPE_CHECKING:
     from ....models.problem_details import ProblemDetails
-    from .skipped_entries_get_response import SkippedEntriesGetResponse
+    from ....models.skipped_entry_list import SkippedEntryList
 
 class SkippedEntriesRequestBuilder(BaseRequestBuilder):
     """
@@ -28,13 +28,13 @@ class SkippedEntriesRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/automations/{automation%2Did}/skipped-entries{?contactId,page,pageSize}", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/automations/{automation%2Did}/skipped-entries{?contactId,cursor,limit}", path_parameters)
     
-    async def get(self,request_configuration: Optional[RequestConfiguration[SkippedEntriesRequestBuilderGetQueryParameters]] = None) -> Optional[SkippedEntriesGetResponse]:
+    async def get(self,request_configuration: Optional[RequestConfiguration[SkippedEntriesRequestBuilderGetQueryParameters]] = None) -> Optional[SkippedEntryList]:
         """
         List an automation's skipped entries, newest first: the entries its entry checks refused, eachwith its reason. Needs the automations:read scope.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: Optional[SkippedEntriesGetResponse]
+        Returns: Optional[SkippedEntryList]
         """
         request_info = self.to_get_request_information(
             request_configuration
@@ -46,9 +46,9 @@ class SkippedEntriesRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        from .skipped_entries_get_response import SkippedEntriesGetResponse
+        from ....models.skipped_entry_list import SkippedEntryList
 
-        return await self.request_adapter.send_async(request_info, SkippedEntriesGetResponse, error_mapping)
+        return await self.request_adapter.send_async(request_info, SkippedEntryList, error_mapping)
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[SkippedEntriesRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
@@ -86,20 +86,20 @@ class SkippedEntriesRequestBuilder(BaseRequestBuilder):
                 raise TypeError("original_name cannot be null.")
             if original_name == "contact_id":
                 return "contactId"
-            if original_name == "page_size":
-                return "pageSize"
-            if original_name == "page":
-                return "page"
+            if original_name == "cursor":
+                return "cursor"
+            if original_name == "limit":
+                return "limit"
             return original_name
         
         # Only the skipped entries of this contact
         contact_id: Optional[str] = None
 
-        # Page number (1-based)
-        page: Optional[int] = None
+        # The `nextCursor` of the page before, opaque; absent for the first page
+        cursor: Optional[str] = None
 
-        # Page size
-        page_size: Optional[int] = None
+        # Most items on the page: 25 when absent, at most 100; a larger limit is refused
+        limit: Optional[int] = None
 
     
     @dataclass

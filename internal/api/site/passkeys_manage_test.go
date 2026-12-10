@@ -43,7 +43,7 @@ func TestRenamingAPasskeyNeedsAName(t *testing.T) {
 
 	empty := passkeyCall(t, env, http.MethodPatch, passkeyPath(fixtures.PasskeyPatLaptopID), session, "", `{"name":"   "}`)
 
-	assert.Equal(t, http.StatusUnprocessableEntity, empty.Code)
+	assert.Equal(t, http.StatusBadRequest, empty.Code)
 	listed := listPasskeys(t, env, session)
 	assert.Equal(t, []string{fixtures.PasskeyPatLaptopName}, names(listed.Items))
 }

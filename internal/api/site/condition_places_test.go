@@ -62,7 +62,7 @@ func TestSiteConditionOfEachPlaceIsReadBackAsSent(t *testing.T) {
 	readSegment, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
 	require.NoError(t, err)
 	ruled, err := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
-		Name: siteapi.NewOptString("Every leaf"), TriggerEvents: []string{"checkout"},
+		Name: siteapi.NewOptName("Every leaf"), TriggerEvents: []string{"checkout"},
 		Actions:   []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "x")},
 		Condition: siteapi.NewOptRuleConditionInput(rule),
 	}, siteapi.SiteRulesCreateParams{WorkspaceId: fixtures.AcmeID})
@@ -101,48 +101,48 @@ func TestSiteConditionRefusesWhatItsPlaceDoesNotAdmitByItsPath(t *testing.T) {
 		{
 			"a property test of the triggering Event in a Segment",
 			`{"kind":"property","of":{"kind":"trigger"},"key":"url","test":{"kind":"text","operator":"eq","value":"x"}}`,
-			"condition.entries[1].entries[1]",
+			"/condition/entries/1/entries/1",
 		},
 		{
 			"a property test of the awaited Event in a Segment",
 			`{"kind":"property","of":{"kind":"awaited","name":"purchase"},"key":"total","test":{"kind":"number","operator":"gt","value":100}}`,
-			"condition.entries[1].entries[1]",
+			"/condition/entries/1/entries/1",
 		},
 		{
 			"a property test of the awaited Event in an Event filter",
 			`{"kind":"event","action":"order.created","operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[` +
 				`{"kind":"property","of":{"kind":"awaited","name":"purchase"},"key":"total","test":{"kind":"number","operator":"gt","value":100}}]}}`,
-			"condition.entries[1].entries[1].filter.entries[0].of",
+			"/condition/entries/1/entries/1/filter/entries/0/of",
 		},
 		{
 			"a test of an Enrollment's own message in a Segment",
 			`{"kind":"stepMessage","step":"5a0f6d2e-8b1c-4e3a-9f7d-000000000002","engagement":"opened"}`,
-			"condition.entries[1].entries[1]",
+			"/condition/entries/1/entries/1",
 		},
 		{
 			"a text operator on a number test",
 			`{"kind":"customField","key":"courses_completed","test":{"kind":"number","operator":"contains","value":1}}`,
-			"condition.entries[1].entries[1].test.operator",
+			"/condition/entries/1/entries/1/test/operator",
 		},
 		{
 			"an unknown attribute",
 			`{"kind":"attribute","attribute":"password","test":{"kind":"text","operator":"eq","value":"x"}}`,
-			"condition.entries[1].entries[1].attribute",
+			"/condition/entries/1/entries/1/attribute",
 		},
 		{
 			"a number test on an attribute",
 			`{"kind":"attribute","attribute":"email","test":{"kind":"number","operator":"gt","value":1}}`,
-			"condition.entries[1].entries[1].test",
+			"/condition/entries/1/entries/1/test",
 		},
 		{
 			"a consent of a Channel that takes none",
 			`{"kind":"engagementTracking","channel":"push","test":{"kind":"presence","operator":"set"}}`,
-			"condition.entries[1].entries[1].channel",
+			"/condition/entries/1/entries/1/channel",
 		},
 		{
 			"a number test on a consent",
 			`{"kind":"engagementTracking","channel":"email","test":{"kind":"number","operator":"gt","value":1}}`,
-			"condition.entries[1].entries[1].test",
+			"/condition/entries/1/entries/1/test",
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -156,7 +156,7 @@ func TestSiteConditionRefusesWhatItsPlaceDoesNotAdmitByItsPath(t *testing.T) {
 			}, siteapi.SiteSegmentsCreateParams{WorkspaceId: fixtures.AcmeID})
 
 			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			assert.Equal(t, []string{tc.path}, slices.Collect(maps.Keys(refused.Errors.Or(nil))))
+			assert.Equal(t, []string{tc.path}, slices.Collect(maps.Keys(testhelper.FieldDetails(refused.Errors))))
 		})
 	}
 }
@@ -171,12 +171,12 @@ func TestSiteRuleConditionRefusesWhatOnlyAnAutomationAdmitsByItsPath(t *testing.
 		{
 			"a test of an Enrollment's own message",
 			`{"kind":"stepMessage","step":"5a0f6d2e-8b1c-4e3a-9f7d-000000000002","engagement":"clicked"}`,
-			"condition.entries[1].entries[1]",
+			"/condition/entries/1/entries/1",
 		},
 		{
 			"a property test of the awaited Event",
 			`{"kind":"property","of":{"kind":"awaited","name":"purchase"},"key":"total","test":{"kind":"number","operator":"gt","value":100}}`,
-			"condition.entries[1].entries[1].of",
+			"/condition/entries/1/entries/1/of",
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -186,13 +186,13 @@ func TestSiteRuleConditionRefusesWhatOnlyAnAutomationAdmitsByItsPath(t *testing.
 			}))
 
 			_, err := edited.SiteRulesCreate(t.Context(), &siteapi.SiteCreateRuleInput{
-				Name: siteapi.NewOptString("Misplaced"), TriggerEvents: []string{"checkout"},
+				Name: siteapi.NewOptName("Misplaced"), TriggerEvents: []string{"checkout"},
 				Actions:   []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "x")},
 				Condition: siteapi.NewOptRuleConditionInput(testhelper.ConditionInput[siteapi.RuleConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`)),
 			}, siteapi.SiteRulesCreateParams{WorkspaceId: fixtures.AcmeID})
 
 			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			assert.Equal(t, []string{tc.path}, slices.Collect(maps.Keys(refused.Errors.Or(nil))))
+			assert.Equal(t, []string{tc.path}, slices.Collect(maps.Keys(testhelper.FieldDetails(refused.Errors))))
 		})
 	}
 }

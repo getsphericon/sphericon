@@ -31,7 +31,7 @@ import (
 func eraseInLacuna(t *testing.T, env *testhelper.TestEnv, contactID int64) {
 	t.Helper()
 	eraser := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeContactsErase))
-	require.NoError(t, eraser.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: externalapi.EntityId(contactID)}))
+	require.NoError(t, testhelper.ErrOf(eraser.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: externalapi.EntityId(contactID)})))
 }
 
 // queuedNaming is the queued jobs whose args name destination: the event jobs whose event names it
@@ -144,13 +144,13 @@ func TestAnErasureBeforeTheReachBackLeavesNoQueuedJobNamingTheNumber(t *testing.
 func TestAnErasureBeforeTheReachBackLeavesNoQueuedJobNamingTheAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeContactsWrite))
-	created, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress("Rae@Lacuna.example")})
+	created, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress("Rae@Lacuna.example")}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
 	lacunaTracking(t, env, externalapi.EngagementTrackingChannelEmail, "RAE@lacuna.example", externalapi.EngagementTrackingStateDenied)
 	naming := queuedNaming(t, env, "rae@lacuna.example")
 	require.Contains(t, naming, "reach-back", "the reach-back waits, naming the address")
 
-	eraseInLacuna(t, env, int64(created.ID))
+	eraseInLacuna(t, env, int64(created.Response.ID))
 
 	naming = queuedNaming(t, env, "rae@lacuna.example")
 	assert.Empty(t, naming, "no queued job names the address")
@@ -178,10 +178,10 @@ func TestAnErasureLeavesNoQueuedJobOfTheConsentItsNumberGaveBeforeItWasAContact(
 	naming := queuedNaming(t, env, number)
 	require.Contains(t, naming, systemevent.SmsEngagementTrackingGranted, "the consent's Event names the number")
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeContactsWrite))
-	created, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Phone: externalapi.NewOptNilString(number)})
+	created, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Phone: externalapi.NewOptNilString(number)}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
 
-	eraseInLacuna(t, env, int64(created.ID))
+	eraseInLacuna(t, env, int64(created.Response.ID))
 
 	naming = queuedNaming(t, env, number)
 	assert.Empty(t, naming, "no queued job names the number")

@@ -3,7 +3,6 @@
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
-using Sphericon.Generated.CapturedMessages.All;
 using Sphericon.Generated.CapturedMessages.Item;
 using Sphericon.Generated.Models;
 using System.Collections.Generic;
@@ -19,11 +18,6 @@ namespace Sphericon.Generated.CapturedMessages
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class CapturedMessagesRequestBuilder : BaseRequestBuilder
     {
-        /// <summary>The all property</summary>
-        public global::Sphericon.Generated.CapturedMessages.All.AllRequestBuilder All
-        {
-            get => new global::Sphericon.Generated.CapturedMessages.All.AllRequestBuilder(PathParameters, RequestAdapter);
-        }
         /// <summary>Gets an item from the Sphericon.Generated.capturedMessages.item collection</summary>
         /// <param name="position">Unique identifier</param>
         /// <returns>A <see cref="global::Sphericon.Generated.CapturedMessages.Item.CapturedMessagesItemRequestBuilder"/></returns>
@@ -41,7 +35,7 @@ namespace Sphericon.Generated.CapturedMessages
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public CapturedMessagesRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/captured-messages{?page,pageSize}", pathParameters)
+        public CapturedMessagesRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/captured-messages{?cursor,limit}", pathParameters)
         {
         }
         /// <summary>
@@ -49,23 +43,45 @@ namespace Sphericon.Generated.CapturedMessages
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public CapturedMessagesRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/captured-messages{?page,pageSize}", rawUrl)
+        public CapturedMessagesRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/captured-messages{?cursor,limit}", rawUrl)
         {
         }
         /// <summary>
-        /// List the Captured messages, newest first, without their content (read one for it)
+        /// Delete every Captured message of the Workspace. Needs a person: hidden from MCP.
         /// </summary>
-        /// <returns>A <see cref="global::Sphericon.Generated.CapturedMessages.CapturedMessagesGetResponse"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Sphericon.Generated.CapturedMessages.CapturedMessagesGetResponse?> GetAsCapturedMessagesGetResponseAsync(Action<RequestConfiguration<global::Sphericon.Generated.CapturedMessages.CapturedMessagesRequestBuilder.CapturedMessagesRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task DeleteAsync(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Sphericon.Generated.CapturedMessages.CapturedMessagesGetResponse> GetAsCapturedMessagesGetResponseAsync(Action<RequestConfiguration<global::Sphericon.Generated.CapturedMessages.CapturedMessagesRequestBuilder.CapturedMessagesRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task DeleteAsync(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        {
+#endif
+            var requestInfo = ToDeleteRequestInformation(requestConfiguration);
+            var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
+            {
+                { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
+            };
+            await RequestAdapter.SendNoContentAsync(requestInfo, errorMapping, cancellationToken).ConfigureAwait(false);
+        }
+        /// <summary>
+        /// List the Captured messages, newest first, without their content (read one for it)
+        /// </summary>
+        /// <returns>A <see cref="global::Sphericon.Generated.Models.CapturedMessageList"/></returns>
+        /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
+        /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+        /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public async Task<global::Sphericon.Generated.Models.CapturedMessageList?> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.CapturedMessages.CapturedMessagesRequestBuilder.CapturedMessagesRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        {
+#nullable restore
+#else
+        public async Task<global::Sphericon.Generated.Models.CapturedMessageList> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.CapturedMessages.CapturedMessagesRequestBuilder.CapturedMessagesRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
@@ -73,31 +89,26 @@ namespace Sphericon.Generated.CapturedMessages
             {
                 { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
             };
-            return await RequestAdapter.SendAsync<global::Sphericon.Generated.CapturedMessages.CapturedMessagesGetResponse>(requestInfo, global::Sphericon.Generated.CapturedMessages.CapturedMessagesGetResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.CapturedMessageList>(requestInfo, global::Sphericon.Generated.Models.CapturedMessageList.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// List the Captured messages, newest first, without their content (read one for it)
+        /// Delete every Captured message of the Workspace. Needs a person: hidden from MCP.
         /// </summary>
-        /// <returns>A <see cref="global::Sphericon.Generated.CapturedMessages.CapturedMessagesResponse"/></returns>
-        /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
+        /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
-        /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
-        [Obsolete("This method is obsolete. Use GetAsCapturedMessagesGetResponseAsync instead.")]
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Sphericon.Generated.CapturedMessages.CapturedMessagesResponse?> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.CapturedMessages.CapturedMessagesRequestBuilder.CapturedMessagesRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public RequestInformation ToDeleteRequestInformation(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
         {
 #nullable restore
 #else
-        public async Task<global::Sphericon.Generated.CapturedMessages.CapturedMessagesResponse> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.CapturedMessages.CapturedMessagesRequestBuilder.CapturedMessagesRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public RequestInformation ToDeleteRequestInformation(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
         {
 #endif
-            var requestInfo = ToGetRequestInformation(requestConfiguration);
-            var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
-            {
-                { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
-            };
-            return await RequestAdapter.SendAsync<global::Sphericon.Generated.CapturedMessages.CapturedMessagesResponse>(requestInfo, global::Sphericon.Generated.CapturedMessages.CapturedMessagesResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
+            var requestInfo = new RequestInformation(Method.DELETE, UrlTemplate, PathParameters);
+            requestInfo.Configure(requestConfiguration);
+            requestInfo.Headers.TryAdd("Accept", "application/problem+json");
+            return requestInfo;
         }
         /// <summary>
         /// List the Captured messages, newest first, without their content (read one for it)
@@ -128,17 +139,32 @@ namespace Sphericon.Generated.CapturedMessages
             return new global::Sphericon.Generated.CapturedMessages.CapturedMessagesRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
+        /// Configuration for the request such as headers, query parameters, and middleware options.
+        /// </summary>
+        [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class CapturedMessagesRequestBuilderDeleteRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
+        {
+        }
+        /// <summary>
         /// List the Captured messages, newest first, without their content (read one for it)
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class CapturedMessagesRequestBuilderGetQueryParameters 
         {
-            /// <summary>Page number (1-based)</summary>
-            [QueryParameter("page")]
-            public int? Page { get; set; }
-            /// <summary>Page size</summary>
-            [QueryParameter("pageSize")]
-            public int? PageSize { get; set; }
+            /// <summary>The `nextCursor` of the page before, opaque; absent for the first page</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            [QueryParameter("cursor")]
+            public string? Cursor { get; set; }
+#nullable restore
+#else
+            [QueryParameter("cursor")]
+            public string Cursor { get; set; }
+#endif
+            /// <summary>Most items on the page: 25 when absent, at most 100; a larger limit is refused</summary>
+            [QueryParameter("limit")]
+            public int? Limit { get; set; }
         }
         /// <summary>
         /// Configuration for the request such as headers, query parameters, and middleware options.

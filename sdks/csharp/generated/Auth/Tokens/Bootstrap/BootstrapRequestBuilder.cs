@@ -33,6 +33,9 @@ namespace Sphericon.Generated.Auth.Tokens.Bootstrap
         public BootstrapRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/auth/tokens/bootstrap", rawUrl)
         {
         }
+        /// <summary>
+        /// Create the first API token of a Workspace from its one-time bootstrap token, without any other credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with none
+        /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.CreateApiTokenResponse"/></returns>
         /// <param name="body">The request body</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -55,6 +58,9 @@ namespace Sphericon.Generated.Auth.Tokens.Bootstrap
             };
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.CreateApiTokenResponse>(requestInfo, global::Sphericon.Generated.Models.CreateApiTokenResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
+        /// <summary>
+        /// Create the first API token of a Workspace from its one-time bootstrap token, without any other credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with none
+        /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The request body</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>

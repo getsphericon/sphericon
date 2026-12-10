@@ -8,8 +8,10 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .captured_message_header import CapturedMessageHeader
-    from .captured_message_resource_sending_source import CapturedMessageResource_sendingSource
+    from .captured_message_resource_from_name import CapturedMessageResource_fromName
     from .captured_message_surface import CapturedMessageSurface
+    from .entity_id import EntityId
+    from .sending_source import SendingSource
 
 @dataclass
 class CapturedMessageResource(AdditionalDataHolder, BackedModel, Parsable):
@@ -26,7 +28,7 @@ class CapturedMessageResource(AdditionalDataHolder, BackedModel, Parsable):
     # The From address as it was, not rewritten
     from_: Optional[str] = None
     # The From name; null when the message has none
-    from_name: Optional[str] = None
+    from_name: Optional[CapturedMessageResource_fromName] = None
     # True when the From is not on a verified Sending domain: the message would not pass the Sending-domain gate at a provider that delivers outside
     from_unverified: Optional[bool] = None
     # The header lines the message would carry on the wire, in order
@@ -40,11 +42,11 @@ class CapturedMessageResource(AdditionalDataHolder, BackedModel, Parsable):
     # The URLs of the links of the HTML part, tracker links as the recipient would get them
     links: Optional[list[str]] = None
     # The Outbound message of the send; null for a Test send, which records none
-    outbound_message_id: Optional[str] = None
+    outbound_message_id: Optional[EntityId] = None
     # Normalized (lower-cased) recipient address
     recipient: Optional[str] = None
     # The Sending source of a Broadcast or Automation send; null for a Transactional or Test send
-    sending_source: Optional[CapturedMessageResource_sendingSource] = None
+    sending_source: Optional[SendingSource] = None
     # The subject
     subject: Optional[str] = None
     # The surface that asked for the send
@@ -69,26 +71,30 @@ class CapturedMessageResource(AdditionalDataHolder, BackedModel, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         from .captured_message_header import CapturedMessageHeader
-        from .captured_message_resource_sending_source import CapturedMessageResource_sendingSource
+        from .captured_message_resource_from_name import CapturedMessageResource_fromName
         from .captured_message_surface import CapturedMessageSurface
+        from .entity_id import EntityId
+        from .sending_source import SendingSource
 
         from .captured_message_header import CapturedMessageHeader
-        from .captured_message_resource_sending_source import CapturedMessageResource_sendingSource
+        from .captured_message_resource_from_name import CapturedMessageResource_fromName
         from .captured_message_surface import CapturedMessageSurface
+        from .entity_id import EntityId
+        from .sending_source import SendingSource
 
         fields: dict[str, Callable[[Any], None]] = {
             "createdAt": lambda n : setattr(self, 'created_at', n.get_datetime_value()),
             "from": lambda n : setattr(self, 'from_', n.get_str_value()),
-            "fromName": lambda n : setattr(self, 'from_name', n.get_str_value()),
+            "fromName": lambda n : setattr(self, 'from_name', n.get_object_value(CapturedMessageResource_fromName)),
             "fromUnverified": lambda n : setattr(self, 'from_unverified', n.get_bool_value()),
             "headers": lambda n : setattr(self, 'headers', n.get_collection_of_object_values(CapturedMessageHeader)),
             "html": lambda n : setattr(self, 'html', n.get_str_value()),
             "id": lambda n : setattr(self, 'id', n.get_str_value()),
             "integrationId": lambda n : setattr(self, 'integration_id', n.get_str_value()),
             "links": lambda n : setattr(self, 'links', n.get_collection_of_primitive_values(str)),
-            "outboundMessageId": lambda n : setattr(self, 'outbound_message_id', n.get_str_value()),
+            "outboundMessageId": lambda n : setattr(self, 'outbound_message_id', n.get_object_value(EntityId)),
             "recipient": lambda n : setattr(self, 'recipient', n.get_str_value()),
-            "sendingSource": lambda n : setattr(self, 'sending_source', n.get_object_value(CapturedMessageResource_sendingSource)),
+            "sendingSource": lambda n : setattr(self, 'sending_source', n.get_object_value(SendingSource)),
             "subject": lambda n : setattr(self, 'subject', n.get_str_value()),
             "surface": lambda n : setattr(self, 'surface', n.get_enum_value(CapturedMessageSurface)),
             "text": lambda n : setattr(self, 'text', n.get_str_value()),
@@ -105,14 +111,14 @@ class CapturedMessageResource(AdditionalDataHolder, BackedModel, Parsable):
             raise TypeError("writer cannot be null.")
         writer.write_datetime_value("createdAt", self.created_at)
         writer.write_str_value("from", self.from_)
-        writer.write_str_value("fromName", self.from_name)
+        writer.write_object_value("fromName", self.from_name)
         writer.write_bool_value("fromUnverified", self.from_unverified)
         writer.write_collection_of_object_values("headers", self.headers)
         writer.write_str_value("html", self.html)
         writer.write_str_value("id", self.id)
         writer.write_str_value("integrationId", self.integration_id)
         writer.write_collection_of_primitive_values("links", self.links)
-        writer.write_str_value("outboundMessageId", self.outbound_message_id)
+        writer.write_object_value("outboundMessageId", self.outbound_message_id)
         writer.write_str_value("recipient", self.recipient)
         writer.write_object_value("sendingSource", self.sending_source)
         writer.write_str_value("subject", self.subject)

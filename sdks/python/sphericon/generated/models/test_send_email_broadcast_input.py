@@ -5,6 +5,9 @@ from kiota_abstractions.serialization import Parsable, ParseNode, SerializationW
 from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFactorySingleton
 from typing import Any, Optional, TYPE_CHECKING, Union
 
+if TYPE_CHECKING:
+    from .test_send_email_broadcast_input_channel import TestSendEmailBroadcastInput_channel
+
 @dataclass
 class TestSendEmailBroadcastInput(BackedModel, Parsable):
     """
@@ -13,6 +16,8 @@ class TestSendEmailBroadcastInput(BackedModel, Parsable):
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
+    # The Channel of the broadcast: email
+    channel: Optional[TestSendEmailBroadcastInput_channel] = None
     # Address to send the rendered preview to
     email: Optional[str] = None
     
@@ -32,7 +37,12 @@ class TestSendEmailBroadcastInput(BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .test_send_email_broadcast_input_channel import TestSendEmailBroadcastInput_channel
+
+        from .test_send_email_broadcast_input_channel import TestSendEmailBroadcastInput_channel
+
         fields: dict[str, Callable[[Any], None]] = {
+            "channel": lambda n : setattr(self, 'channel', n.get_enum_value(TestSendEmailBroadcastInput_channel)),
             "email": lambda n : setattr(self, 'email', n.get_str_value()),
         }
         return fields
@@ -45,6 +55,7 @@ class TestSendEmailBroadcastInput(BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
+        writer.write_enum_value("channel", self.channel)
         writer.write_str_value("email", self.email)
     
 

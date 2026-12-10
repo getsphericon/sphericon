@@ -35,7 +35,7 @@ var (
 	// ErrNotFound: no such Segment in this Workspace.
 	ErrNotFound = validation.NotFound("segments: segment not found", i18n.ErrorsSegmentNotFound)
 	// ErrArchived: the Segment is archived, so it is read-only until it is unarchived (ADR 0100).
-	ErrArchived = validation.Conflict("segments: segment is archived", i18n.ErrorsSegmentArchived)
+	ErrArchived = validation.Conflict("segments: segment is archived", i18n.ErrorsSegmentArchived).Coded(validation.CodeArchived)
 	// ErrRevisionChanged: the update was made on a revision the Segment has moved past (ADR 0119):
 	// someone wrote it since the client read it. Nothing is written.
 	ErrRevisionChanged = validation.Conflict("segments: segment changed since it was read", i18n.ErrorsSegmentRevisionChanged).Coded(validation.CodeRevisionChanged)
@@ -342,6 +342,18 @@ type ListFilter struct {
 // List returns one page of the Workspace's Segments with their authors, ascending by id: the kept
 // ones, or with archived the archived ones.
 func (s *Module) List(ctx context.Context, ws *ent.Scoped, p pagination.Params, filter ListFilter) (pagination.Page[*ent.Segment], error) {
+	return pagination.List(ctx, p, listQuery(ws, filter).Order(ent.Asc(segment.FieldID)))
+}
+
+// Page returns one page of the Workspace's Segments with their authors, newest first with the id as
+// the tiebreaker (ADR 0222): the kept ones, or with archived the archived ones. A cursor no page
+// handed out is pagination.ErrBadCursor.
+func (s *Module) Page(ctx context.Context, ws *ent.Scoped, p pagination.NewestParams, filter ListFilter) (pagination.NewestPage[*ent.Segment], error) {
+	return pagination.ReadNewest(ctx, listQuery(ws, filter), p, func(r *ent.Segment) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
+}
+
+// listQuery is the Segments filter lets through, with their authors.
+func listQuery(ws *ent.Scoped, filter ListFilter) *ent.SegmentQuery {
 	q := ws.Segment().Query()
 	if filter.Archived {
 		q = ws.Segment().QueryArchived()
@@ -349,7 +361,7 @@ func (s *Module) List(ctx context.Context, ws *ent.Scoped, p pagination.Params, 
 	if filter.Search != "" {
 		q.Where(segment.NameContainsFold(filter.Search))
 	}
-	return pagination.List(ctx, p, q.WithAuthors(ent.SegmentAuthorsEarliestFirst).Order(ent.Asc(segment.FieldID)))
+	return q.WithAuthors(ent.SegmentAuthorsEarliestFirst)
 }
 
 // The unique constraint of the Segment's authors (ADR 0106): no client can break it.

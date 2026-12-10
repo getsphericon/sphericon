@@ -1,0 +1,161 @@
+<?php
+
+namespace Sphericon\Generated\Models;
+
+use Microsoft\Kiota\Abstractions\Serialization\AdditionalDataHolder;
+use Microsoft\Kiota\Abstractions\Serialization\Parsable;
+use Microsoft\Kiota\Abstractions\Serialization\ParseNode;
+use Microsoft\Kiota\Abstractions\Serialization\SerializationWriter;
+use Microsoft\Kiota\Abstractions\Store\BackedModel;
+use Microsoft\Kiota\Abstractions\Store\BackingStore;
+use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
+
+/**
+ * What became of one Event of the request, in request order
+*/
+class EventResult implements AdditionalDataHolder, BackedModel, Parsable 
+{
+    /**
+     * @var BackingStore $backingStore Stores model information.
+    */
+    private BackingStore $backingStore;
+    
+    /**
+     * Instantiates a new EventResult and sets the default values.
+    */
+    public function __construct() {
+        $this->backingStore = BackingStoreFactorySingleton::getInstance()->createBackingStore();
+        $this->setAdditionalData([]);
+    }
+
+    /**
+     * Creates a new instance of the appropriate class based on discriminator value
+     * @param ParseNode $parseNode The parse node to use to read the discriminator value and create the object
+     * @return EventResult
+    */
+    public static function createFromDiscriminatorValue(ParseNode $parseNode): EventResult {
+        return new EventResult();
+    }
+
+    /**
+     * Gets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
+     * @return array<string, mixed>|null
+    */
+    public function getAdditionalData(): ?array {
+        $val = $this->getBackingStore()->get('additionalData');
+        if (is_null($val) || is_array($val)) {
+            /** @var array<string, mixed>|null $val */
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'additionalData'");
+    }
+
+    /**
+     * Gets the BackingStore property value. Stores model information.
+     * @return BackingStore
+    */
+    public function getBackingStore(): BackingStore {
+        return $this->backingStore;
+    }
+
+    /**
+     * Gets the error property value. Why a `failed` Event was refused, shaped like the problem the Event alone would have beenanswered with: its `code`, `status`, `detail` and `errors`, whose pointers are into therequest (`/events/1/action`). Null when accepted
+     * @return ProblemDetails|null
+    */
+    public function getError(): ?ProblemDetails {
+        $val = $this->getBackingStore()->get('error');
+        if (is_null($val) || $val instanceof ProblemDetails) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'error'");
+    }
+
+    /**
+     * The deserialization information for the current model
+     * @return array<string, callable(ParseNode): void>
+    */
+    public function getFieldDeserializers(): array {
+        $o = $this;
+        return  [
+            'error' => fn(ParseNode $n) => $o->setError($n->getObjectValue([ProblemDetails::class, 'createFromDiscriminatorValue'])),
+            'index' => fn(ParseNode $n) => $o->setIndex($n->getIntegerValue()),
+            'status' => fn(ParseNode $n) => $o->setStatus($n->getEnumValue(EventResultStatus::class)),
+        ];
+    }
+
+    /**
+     * Gets the index property value. Zero-based position of the Event in the request
+     * @return int|null
+    */
+    public function getIndex(): ?int {
+        $val = $this->getBackingStore()->get('index');
+        if (is_null($val) || is_int($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'index'");
+    }
+
+    /**
+     * Gets the status property value. `accepted` when the Event was published; `failed` when it was refused
+     * @return EventResultStatus|null
+    */
+    public function getStatus(): ?EventResultStatus {
+        $val = $this->getBackingStore()->get('status');
+        if (is_null($val) || $val instanceof EventResultStatus) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'status'");
+    }
+
+    /**
+     * Serializes information the current object
+     * @param SerializationWriter $writer Serialization writer to use to serialize this model
+    */
+    public function serialize(SerializationWriter $writer): void {
+        $writer->writeObjectValue('error', $this->getError());
+        $writer->writeIntegerValue('index', $this->getIndex());
+        $writer->writeEnumValue('status', $this->getStatus());
+        $writer->writeAdditionalData($this->getAdditionalData());
+    }
+
+    /**
+     * Sets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
+     * @param array<string,mixed> $value Value to set for the AdditionalData property.
+    */
+    public function setAdditionalData(?array $value): void {
+        $this->getBackingStore()->set('additionalData', $value);
+    }
+
+    /**
+     * Sets the BackingStore property value. Stores model information.
+     * @param BackingStore $value Value to set for the BackingStore property.
+    */
+    public function setBackingStore(BackingStore $value): void {
+        $this->backingStore = $value;
+    }
+
+    /**
+     * Sets the error property value. Why a `failed` Event was refused, shaped like the problem the Event alone would have beenanswered with: its `code`, `status`, `detail` and `errors`, whose pointers are into therequest (`/events/1/action`). Null when accepted
+     * @param ProblemDetails|null $value Value to set for the error property.
+    */
+    public function setError(?ProblemDetails $value): void {
+        $this->getBackingStore()->set('error', $value);
+    }
+
+    /**
+     * Sets the index property value. Zero-based position of the Event in the request
+     * @param int|null $value Value to set for the index property.
+    */
+    public function setIndex(?int $value): void {
+        $this->getBackingStore()->set('index', $value);
+    }
+
+    /**
+     * Sets the status property value. `accepted` when the Event was published; `failed` when it was refused
+     * @param EventResultStatus|null $value Value to set for the status property.
+    */
+    public function setStatus(?EventResultStatus $value): void {
+        $this->getBackingStore()->set('status', $value);
+    }
+
+}

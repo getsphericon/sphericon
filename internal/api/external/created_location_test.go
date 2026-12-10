@@ -1,0 +1,219 @@
+package external_test
+
+import (
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"strconv"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/getsphericon/sphericon/config"
+	externalapi "github.com/getsphericon/sphericon/gen/external"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+)
+
+// created is what a create answered: the Location it named and the id of the resource it made.
+type created struct {
+	location string
+	id       externalapi.EntityId
+}
+
+// resourceOf is the resource a create answered, without its Location.
+func resourceOf[R any, H interface{ GetResponse() R }](res H, err error) (*R, error) {
+	if err != nil {
+		return nil, err
+	}
+	r := res.GetResponse()
+	return &r, nil
+}
+
+// readAt follows location as an integrator does, a GET with the same token, and returns the
+// status and the id of the resource it read.
+func readAt(t *testing.T, env *testhelper.TestEnv, bearer, location string) (status int, id string) {
+	t.Helper()
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, location, nil)
+	req.Header.Set("Authorization", "Bearer "+bearer)
+	rec := env.Serve(req)
+	var body struct {
+		ID string `json:"id"`
+	}
+	if rec.Code == http.StatusOK {
+		require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &body))
+	}
+	return rec.Code, body.ID
+}
+
+// Every create of the external API answers 201 with a Location, and a GET of that Location reads
+// the resource the create made (ADR 0222).
+func TestExternalEveryCreateAnswersALocationAGetResolves(t *testing.T) {
+	env := testhelper.Setup(t)
+	bearer := env.ScopedBearer(t, apitokens.Scopes...)
+	c := env.ExternalWithToken(t, bearer)
+	twilio := env.AcmeTwilio(t)
+	bot := env.AcmeTelegram(t)
+	ctx := t.Context()
+
+	creates := map[string]func(t *testing.T) created{
+		"POST /contacts": func(t *testing.T) created {
+			t.Helper()
+			res, err := c.ContactsCreate(ctx, &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress("located@example.com")}, externalapi.ContactsCreateParams{})
+			require.NoError(t, err)
+			return created{res.Location, res.Response.ID}
+		},
+		"POST /automations": func(t *testing.T) created {
+			t.Helper()
+			res, err := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{Name: "Located",
+				Trigger: testhelper.ConditionInput[externalapi.AutomationTriggerInput](t, birthdayTrigger)}, externalapi.AutomationsCreateParams{})
+			require.NoError(t, err)
+			return created{res.Location, res.Response.ID}
+		},
+		"POST /broadcasts/email": func(t *testing.T) created {
+			t.Helper()
+			res, err := testhelper.CreateEmailBroadcast(ctx, c, &externalapi.CreateEmailBroadcastInput{Name: "Located"})
+			require.NoError(t, err)
+			return created{res.Location, res.Response.ID}
+		},
+		"POST /broadcasts/sms": func(t *testing.T) created {
+			t.Helper()
+			res, err := testhelper.CreateSMSBroadcast(ctx, c, &externalapi.CreateSmsBroadcastInput{
+				Name: "Located", Content: testhelper.ExternalSMSContent("Hi"),
+				IntegrationId: externalapi.NewOptNilEntityId(entityIDString(int64(twilio.Integration.ID))),
+			})
+			require.NoError(t, err)
+			return created{res.Location, res.Response.ID}
+		},
+		"POST /broadcasts/telegram": func(t *testing.T) created {
+			t.Helper()
+			res, err := testhelper.CreateTelegramBroadcast(ctx, c, &externalapi.CreateTelegramBroadcastInput{
+				Name: "Located", Content: testhelper.ExternalTelegramContent("Hi"),
+				IntegrationId: externalapi.NewOptNilEntityId(entityIDString(int64(bot.Integration.ID))),
+			})
+			require.NoError(t, err)
+			return created{res.Location, res.Response.ID}
+		},
+		"POST /integrations": func(t *testing.T) created {
+			t.Helper()
+			token := env.Telegram.AddBot(7000000077, "located_bot")
+			res, err := c.IntegrationsCreate(ctx, &externalapi.CreateIntegrationInput{
+				Name: "Located", Config: externalapi.IntegrationConfigInput{OneOf: externalapi.NewTelegramConfigInputIntegrationConfigInputSum(
+					externalapi.TelegramConfigInput{Kind: externalapi.TelegramConfigInputKindTelegram, Token: token})},
+			}, externalapi.IntegrationsCreateParams{})
+			require.NoError(t, err)
+			return created{res.Location, res.Response.ID}
+		},
+		"POST /rules": func(t *testing.T) created {
+			t.Helper()
+			res, err := c.RulesCreate(ctx, &externalapi.CreateRuleInput{
+				Name: "Located", TriggerEvents: []string{"checkout"},
+				Actions: []externalapi.RuleActionInput{{Type: externalapi.RuleActionTypeApplyTag, Tag: externalapi.NewOptString("x")}},
+			}, externalapi.RulesCreateParams{})
+			require.NoError(t, err)
+			return created{res.Location, res.Response.ID}
+		},
+		"POST /segments": func(t *testing.T) created {
+			t.Helper()
+			res, err := c.SegmentsCreate(ctx, &externalapi.CreateSegmentInput{Name: "Located",
+				Condition: testhelper.ConditionInput[externalapi.SegmentConditionInput](t, vipCondition)}, externalapi.SegmentsCreateParams{})
+			require.NoError(t, err)
+			return created{res.Location, res.Response.ID}
+		},
+		"POST /sending-domains": func(t *testing.T) created {
+			t.Helper()
+			res, err := c.SendingDomainsCreate(ctx, &externalapi.CreateSendingDomainInput{Domain: "located.example.com"}, externalapi.SendingDomainsCreateParams{})
+			require.NoError(t, err)
+			return created{res.Location, res.Response.ID}
+		},
+		"POST /templates": func(t *testing.T) created {
+			t.Helper()
+			res, err := c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{Name: "Located",
+				Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, `[{"type":"paragraph","content":[{"type":"text","text":"Hi","styles":{}}]}]`)}, externalapi.TemplatesCreateParams{})
+			require.NoError(t, err)
+			return created{res.Location, res.Response.ID}
+		},
+		"POST /webhooks": func(t *testing.T) created {
+			t.Helper()
+			res, err := c.WebhooksCreate(ctx, &externalapi.CreateWebhookInput{URL: "https://example.com/located"}, externalapi.WebhooksCreateParams{})
+			require.NoError(t, err)
+			return created{res.Location, res.Response.ID}
+		},
+		"POST /auth/tokens": func(t *testing.T) created {
+			t.Helper()
+			res, err := c.AuthTokensCreate(ctx, &externalapi.CreateApiTokenInput{Name: "located"}, externalapi.AuthTokensCreateParams{})
+			require.NoError(t, err)
+			return created{res.Location, res.Response.TokenInfo.ID}
+		},
+		"POST /suppressions": func(t *testing.T) created {
+			t.Helper()
+			res, err := c.SuppressionsCreate(ctx, &externalapi.CreateSuppressionInput{Destination: "located@example.com"}, externalapi.SuppressionsCreateParams{})
+			require.NoError(t, err)
+			return created{res.Location, res.Response.ID}
+		},
+		"POST /unsubscribes": func(t *testing.T) created {
+			t.Helper()
+			res, err := c.UnsubscribesCreate(ctx, &externalapi.CreateUnsubscribeInput{Destination: "located@example.com"}, externalapi.UnsubscribesCreateParams{})
+			require.NoError(t, err)
+			return created{res.Location, res.Response.ID}
+		},
+		"POST /confirmations": func(t *testing.T) created {
+			t.Helper()
+			res, err := c.ConfirmationsCreate(ctx, smsConsent("+1 415 555 0931"), externalapi.ConfirmationsCreateParams{})
+			require.NoError(t, err)
+			return created{res.Location, res.Response.ID}
+		},
+		"POST /engagement-tracking-consents": func(t *testing.T) created {
+			t.Helper()
+			res, err := c.EngagementTrackingCreate(ctx, trackingOf("located@example.com", externalapi.EngagementTrackingStateDenied, trackingAt), externalapi.EngagementTrackingCreateParams{})
+			require.NoError(t, err)
+			return created{res.Location, res.Response.ID}
+		},
+		"POST /tracking-domains": func(t *testing.T) created {
+			t.Helper()
+			res, err := c.TrackingDomainsCreate(ctx, &externalapi.SetTrackingDomainInput{Host: "links.located.com"}, externalapi.TrackingDomainsCreateParams{})
+			require.NoError(t, err)
+			return created{res.Location, res.Response.ID}
+		},
+	}
+	for name, create := range creates {
+		t.Run(name, func(t *testing.T) {
+			made := create(t)
+
+			status, id := readAt(t, env, bearer, made.location)
+
+			require.Equal(t, http.StatusOK, status, "GET %s", made.location)
+			assert.Equal(t, strconv.FormatInt(int64(made.id), 10), id)
+		})
+	}
+}
+
+// The bootstrap mints the first token with no caller token; its Location reads the token it made
+// with that token's own secret.
+func TestExternalBootstrapAnswersALocationTheNewTokenReads(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.BootstrapToken = "bootstrap-secret" }))
+	in := &externalapi.CreateApiTokenInput{Name: "first", Scopes: []externalapi.ApiTokenScope{externalapi.ApiTokenScopeTokensRead}}
+
+	res, err := env.ExternalAnonymous(t).AuthTokensBootstrap(t.Context(), in, externalapi.AuthTokensBootstrapParams{XBootstrapToken: "bootstrap-secret"})
+	require.NoError(t, err)
+	status, id := readAt(t, env, res.Response.Token, res.Location)
+
+	require.Equal(t, http.StatusOK, status)
+	assert.Equal(t, strconv.FormatInt(int64(res.Response.TokenInfo.ID), 10), id)
+}
+
+// A token reads one API token of its Workspace by id, never another Workspace's.
+func TestExternalAuthTokensGetReadsATokenOfTheWorkspaceOnly(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeTokensRead)
+
+	read, err := c.AuthTokensGet(t.Context(), externalapi.AuthTokensGetParams{ID: entityIDString(fixtures.AnchorTokenID)})
+	require.NoError(t, err)
+	assert.Equal(t, entityIDString(fixtures.AnchorTokenID), read.Response.ID)
+
+	foreign := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeTokensRead))
+	_, err = foreign.AuthTokensGet(t.Context(), externalapi.AuthTokensGetParams{ID: entityIDString(fixtures.AnchorTokenID)})
+	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+}

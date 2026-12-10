@@ -3,7 +3,7 @@
 // verified moments a check stores. /site and /api are thin adapters over it.
 //
 // Handlers hand in a *ent.Scoped and domain-typed input (not their DTOs) and get back
-// the row or a domain refusal: ErrInvalidDomain (a 422), ErrAlreadyExists (a
+// the row or a domain refusal: ErrInvalidDomain (a 400), ErrAlreadyExists (a
 // 409), or ErrNotFound for an unknown id. The DKIM private key never leaves the module:
 // callers see the public record only, through Records.
 //
@@ -257,11 +257,7 @@ func (m *Module) row(ctx context.Context, s *ent.Scoped, id int64) (*ent.Sending
 // List returns one page of the Workspace's kept Sending domains, ascending by id, each with its
 // envelopes.
 func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, search string) (pagination.Page[View], error) {
-	q := s.SendingDomain().Query()
-	if search != "" {
-		q.Where(sendingdomain.DomainContainsFold(search))
-	}
-	page, err := pagination.List(ctx, p, q.Order(ent.Asc(sendingdomain.FieldID)))
+	page, err := pagination.List(ctx, p, listQuery(s, search).Order(ent.Asc(sendingdomain.FieldID)))
 	if err != nil {
 		return pagination.Page[View]{}, err
 	}
@@ -272,4 +268,30 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, s
 	return page.Map(func(d *ent.SendingDomain) View {
 		return View{Domain: d, Envelopes: envelopes[d.ID]}
 	}), nil
+}
+
+// Page returns one page of the Workspace's kept Sending domains read by cursor (ADR 0222), newest
+// first with the id as the tiebreaker, each with its envelopes. A cursor no page handed out is
+// pagination.ErrBadCursor.
+func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams, search string) (pagination.NewestPage[View], error) {
+	page, err := pagination.ReadNewest(ctx, listQuery(s, search), p, func(r *ent.SendingDomain) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
+	if err != nil {
+		return pagination.NewestPage[View]{}, err
+	}
+	envelopes, err := m.envelopes(ctx, s, page.Items)
+	if err != nil {
+		return pagination.NewestPage[View]{}, err
+	}
+	return page.Map(func(d *ent.SendingDomain) View {
+		return View{Domain: d, Envelopes: envelopes[d.ID]}
+	}), nil
+}
+
+// listQuery is the kept Sending domains a search lets through.
+func listQuery(s *ent.Scoped, search string) *ent.SendingDomainQuery {
+	q := s.SendingDomain().Query()
+	if search != "" {
+		q.Where(sendingdomain.DomainContainsFold(search))
+	}
+	return q
 }

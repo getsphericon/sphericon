@@ -57,16 +57,16 @@ namespace Sphericon.Generated.Models
         /// <summary>When the person gave the consent; now when omitted. A time in the future is taken as now. Consent given before the destination last withdrew it changes nothing</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? OccurredAt
+        public global::Sphericon.Generated.Models.Timestamp? OccurredAt
         {
-            get { return BackingStore?.Get<string?>("occurredAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("occurredAt"); }
             set { BackingStore?.Set("occurredAt", value); }
         }
 #nullable restore
 #else
-        public string OccurredAt
+        public global::Sphericon.Generated.Models.Timestamp OccurredAt
         {
-            get { return BackingStore?.Get<string>("occurredAt"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("occurredAt"); }
             set { BackingStore?.Set("occurredAt", value); }
         }
 #endif
@@ -130,7 +130,7 @@ namespace Sphericon.Generated.Models
                 { "brand", n => { Brand = n.GetStringValue(); } },
                 { "channel", n => { Channel = n.GetEnumValue<global::Sphericon.Generated.Models.ConsentChannel>(); } },
                 { "destination", n => { Destination = n.GetStringValue(); } },
-                { "occurredAt", n => { OccurredAt = n.GetStringValue(); } },
+                { "occurredAt", n => { OccurredAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "source", n => { Source = n.GetStringValue(); } },
                 { "wording", n => { Wording = n.GetStringValue(); } },
             };
@@ -145,7 +145,7 @@ namespace Sphericon.Generated.Models
             writer.WriteStringValue("brand", Brand);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.ConsentChannel>("channel", Channel);
             writer.WriteStringValue("destination", Destination);
-            writer.WriteStringValue("occurredAt", OccurredAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("occurredAt", OccurredAt);
             writer.WriteStringValue("source", Source);
             writer.WriteStringValue("wording", Wording);
         }

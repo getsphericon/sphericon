@@ -53,10 +53,10 @@ public class TelegramBroadcastResource implements AdditionalDataHolder, BackedMo
     }
     /**
      * Gets the archivedAt property value. When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived.
-     * @return a {@link String}
+     * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
-    public String getArchivedAt() {
+    public Timestamp getArchivedAt() {
         return this.backingStore.get("archivedAt");
     }
     /**
@@ -66,6 +66,14 @@ public class TelegramBroadcastResource implements AdditionalDataHolder, BackedMo
     @jakarta.annotation.Nonnull
     public BackingStore getBackingStore() {
         return this.backingStore;
+    }
+    /**
+     * Gets the channel property value. The Channel the broadcast sends on, fixed when it was created
+     * @return a {@link TelegramBroadcastResourceChannel}
+     */
+    @jakarta.annotation.Nullable
+    public TelegramBroadcastResourceChannel getChannel() {
+        return this.backingStore.get("channel");
     }
     /**
      * Gets the content property value. What the broadcast says, in the shape of its Channel
@@ -85,10 +93,10 @@ public class TelegramBroadcastResource implements AdditionalDataHolder, BackedMo
     }
     /**
      * Gets the failedAt property value. When the broadcast failed
-     * @return a {@link String}
+     * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
-    public String getFailedAt() {
+    public Timestamp getFailedAt() {
         return this.backingStore.get("failedAt");
     }
     /**
@@ -97,17 +105,18 @@ public class TelegramBroadcastResource implements AdditionalDataHolder, BackedMo
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(12);
-        deserializerMap.put("archivedAt", (n) -> { this.setArchivedAt(n.getStringValue()); });
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(13);
+        deserializerMap.put("archivedAt", (n) -> { this.setArchivedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
+        deserializerMap.put("channel", (n) -> { this.setChannel(n.getEnumValue(TelegramBroadcastResourceChannel::forValue)); });
         deserializerMap.put("content", (n) -> { this.setContent(n.getObjectValue(TelegramBroadcastContent::createFromDiscriminatorValue)); });
         deserializerMap.put("createdAt", (n) -> { this.setCreatedAt(n.getOffsetDateTimeValue()); });
-        deserializerMap.put("failedAt", (n) -> { this.setFailedAt(n.getStringValue()); });
+        deserializerMap.put("failedAt", (n) -> { this.setFailedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
         deserializerMap.put("name", (n) -> { this.setName(n.getStringValue()); });
         deserializerMap.put("revision", (n) -> { this.setRevision(n.getIntegerValue()); });
-        deserializerMap.put("scheduledAt", (n) -> { this.setScheduledAt(n.getStringValue()); });
-        deserializerMap.put("segmentId", (n) -> { this.setSegmentId(n.getStringValue()); });
-        deserializerMap.put("sentAt", (n) -> { this.setSentAt(n.getStringValue()); });
+        deserializerMap.put("scheduledAt", (n) -> { this.setScheduledAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
+        deserializerMap.put("segmentId", (n) -> { this.setSegmentId(n.getObjectValue(EntityId::createFromDiscriminatorValue)); });
+        deserializerMap.put("sentAt", (n) -> { this.setSentAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("status", (n) -> { this.setStatus(n.getEnumValue(BroadcastStatus::forValue)); });
         deserializerMap.put("updatedAt", (n) -> { this.setUpdatedAt(n.getOffsetDateTimeValue()); });
         return deserializerMap;
@@ -138,26 +147,26 @@ public class TelegramBroadcastResource implements AdditionalDataHolder, BackedMo
     }
     /**
      * Gets the scheduledAt property value. When the broadcast is scheduled to send
-     * @return a {@link String}
+     * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
-    public String getScheduledAt() {
+    public Timestamp getScheduledAt() {
         return this.backingStore.get("scheduledAt");
     }
     /**
      * Gets the segmentId property value. Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it holds a copy of the segment&apos;s condition taken then, and this names the segment only as where its audience came from.
-     * @return a {@link String}
+     * @return a {@link EntityId}
      */
     @jakarta.annotation.Nullable
-    public String getSegmentId() {
+    public EntityId getSegmentId() {
         return this.backingStore.get("segmentId");
     }
     /**
      * Gets the sentAt property value. When the broadcast finished sending
-     * @return a {@link String}
+     * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
-    public String getSentAt() {
+    public Timestamp getSentAt() {
         return this.backingStore.get("sentAt");
     }
     /**
@@ -182,16 +191,17 @@ public class TelegramBroadcastResource implements AdditionalDataHolder, BackedMo
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        writer.writeStringValue("archivedAt", this.getArchivedAt());
+        writer.writeObjectValue("archivedAt", this.getArchivedAt());
+        writer.writeEnumValue("channel", this.getChannel());
         writer.writeObjectValue("content", this.getContent());
         writer.writeOffsetDateTimeValue("createdAt", this.getCreatedAt());
-        writer.writeStringValue("failedAt", this.getFailedAt());
+        writer.writeObjectValue("failedAt", this.getFailedAt());
         writer.writeStringValue("id", this.getId());
         writer.writeStringValue("name", this.getName());
         writer.writeIntegerValue("revision", this.getRevision());
-        writer.writeStringValue("scheduledAt", this.getScheduledAt());
-        writer.writeStringValue("segmentId", this.getSegmentId());
-        writer.writeStringValue("sentAt", this.getSentAt());
+        writer.writeObjectValue("scheduledAt", this.getScheduledAt());
+        writer.writeObjectValue("segmentId", this.getSegmentId());
+        writer.writeObjectValue("sentAt", this.getSentAt());
         writer.writeEnumValue("status", this.getStatus());
         writer.writeOffsetDateTimeValue("updatedAt", this.getUpdatedAt());
         writer.writeAdditionalData(this.getAdditionalData());
@@ -207,7 +217,7 @@ public class TelegramBroadcastResource implements AdditionalDataHolder, BackedMo
      * Sets the archivedAt property value. When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived.
      * @param value Value to set for the archivedAt property.
      */
-    public void setArchivedAt(@jakarta.annotation.Nullable final String value) {
+    public void setArchivedAt(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("archivedAt", value);
     }
     /**
@@ -217,6 +227,13 @@ public class TelegramBroadcastResource implements AdditionalDataHolder, BackedMo
     public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
         Objects.requireNonNull(value);
         this.backingStore = value;
+    }
+    /**
+     * Sets the channel property value. The Channel the broadcast sends on, fixed when it was created
+     * @param value Value to set for the channel property.
+     */
+    public void setChannel(@jakarta.annotation.Nullable final TelegramBroadcastResourceChannel value) {
+        this.backingStore.set("channel", value);
     }
     /**
      * Sets the content property value. What the broadcast says, in the shape of its Channel
@@ -236,7 +253,7 @@ public class TelegramBroadcastResource implements AdditionalDataHolder, BackedMo
      * Sets the failedAt property value. When the broadcast failed
      * @param value Value to set for the failedAt property.
      */
-    public void setFailedAt(@jakarta.annotation.Nullable final String value) {
+    public void setFailedAt(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("failedAt", value);
     }
     /**
@@ -264,21 +281,21 @@ public class TelegramBroadcastResource implements AdditionalDataHolder, BackedMo
      * Sets the scheduledAt property value. When the broadcast is scheduled to send
      * @param value Value to set for the scheduledAt property.
      */
-    public void setScheduledAt(@jakarta.annotation.Nullable final String value) {
+    public void setScheduledAt(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("scheduledAt", value);
     }
     /**
      * Sets the segmentId property value. Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it holds a copy of the segment&apos;s condition taken then, and this names the segment only as where its audience came from.
      * @param value Value to set for the segmentId property.
      */
-    public void setSegmentId(@jakarta.annotation.Nullable final String value) {
+    public void setSegmentId(@jakarta.annotation.Nullable final EntityId value) {
         this.backingStore.set("segmentId", value);
     }
     /**
      * Sets the sentAt property value. When the broadcast finished sending
      * @param value Value to set for the sentAt property.
      */
-    public void setSentAt(@jakarta.annotation.Nullable final String value) {
+    public void setSentAt(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("sentAt", value);
     }
     /**

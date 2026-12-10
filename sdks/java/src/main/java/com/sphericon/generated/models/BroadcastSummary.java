@@ -12,7 +12,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * A broadcast of any Channel, as the list, its shared read and every operation every Channel sharesanswer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, withoutits content, which its Channel&apos;s own read (`/broadcasts/&lt;channel&gt;/{id}`) answers.
+ * A broadcast of any Channel, as the list, its shared read and every operation every Channel sharesanswer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, withoutits content, which `GET /broadcasts/{id}` answers.
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class BroadcastSummary implements AdditionalDataHolder, BackedModel, Parsable {
@@ -53,10 +53,10 @@ public class BroadcastSummary implements AdditionalDataHolder, BackedModel, Pars
     }
     /**
      * Gets the archivedAt property value. When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived.
-     * @return a {@link String}
+     * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
-    public String getArchivedAt() {
+    public Timestamp getArchivedAt() {
         return this.backingStore.get("archivedAt");
     }
     /**
@@ -68,7 +68,7 @@ public class BroadcastSummary implements AdditionalDataHolder, BackedModel, Pars
         return this.backingStore;
     }
     /**
-     * Gets the channel property value. The Channel the broadcast sends on, fixed when it was created: its own endpoints are this Channel&apos;s
+     * Gets the channel property value. The Channel the broadcast sends on, fixed when it was created
      * @return a {@link BroadcastChannel}
      */
     @jakarta.annotation.Nullable
@@ -85,10 +85,10 @@ public class BroadcastSummary implements AdditionalDataHolder, BackedModel, Pars
     }
     /**
      * Gets the failedAt property value. When the broadcast failed
-     * @return a {@link String}
+     * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
-    public String getFailedAt() {
+    public Timestamp getFailedAt() {
         return this.backingStore.get("failedAt");
     }
     /**
@@ -98,18 +98,18 @@ public class BroadcastSummary implements AdditionalDataHolder, BackedModel, Pars
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(16);
-        deserializerMap.put("archivedAt", (n) -> { this.setArchivedAt(n.getStringValue()); });
+        deserializerMap.put("archivedAt", (n) -> { this.setArchivedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("channel", (n) -> { this.setChannel(n.getEnumValue(BroadcastChannel::forValue)); });
         deserializerMap.put("createdAt", (n) -> { this.setCreatedAt(n.getOffsetDateTimeValue()); });
-        deserializerMap.put("failedAt", (n) -> { this.setFailedAt(n.getStringValue()); });
+        deserializerMap.put("failedAt", (n) -> { this.setFailedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("holdReason", (n) -> { this.setHoldReason(n.getEnumValue(HoldReason::forValue)); });
         deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
         deserializerMap.put("name", (n) -> { this.setName(n.getStringValue()); });
         deserializerMap.put("recipients", (n) -> { this.setRecipients(n.getIntegerValue()); });
         deserializerMap.put("revision", (n) -> { this.setRevision(n.getIntegerValue()); });
-        deserializerMap.put("scheduledAt", (n) -> { this.setScheduledAt(n.getStringValue()); });
-        deserializerMap.put("segmentId", (n) -> { this.setSegmentId(n.getStringValue()); });
-        deserializerMap.put("sentAt", (n) -> { this.setSentAt(n.getStringValue()); });
+        deserializerMap.put("scheduledAt", (n) -> { this.setScheduledAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
+        deserializerMap.put("segmentId", (n) -> { this.setSegmentId(n.getObjectValue(EntityId::createFromDiscriminatorValue)); });
+        deserializerMap.put("sentAt", (n) -> { this.setSentAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("stats", (n) -> { this.setStats(n.getObjectValue(BroadcastFigures::createFromDiscriminatorValue)); });
         deserializerMap.put("status", (n) -> { this.setStatus(n.getEnumValue(BroadcastStatus::forValue)); });
         deserializerMap.put("unsent", (n) -> { this.setUnsent(n.getIntegerValue()); });
@@ -158,26 +158,26 @@ public class BroadcastSummary implements AdditionalDataHolder, BackedModel, Pars
     }
     /**
      * Gets the scheduledAt property value. When the broadcast is scheduled to send
-     * @return a {@link String}
+     * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
-    public String getScheduledAt() {
+    public Timestamp getScheduledAt() {
         return this.backingStore.get("scheduledAt");
     }
     /**
      * Gets the segmentId property value. Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment&apos;s condition taken then, and this names the segment only as where its audience came from.
-     * @return a {@link String}
+     * @return a {@link EntityId}
      */
     @jakarta.annotation.Nullable
-    public String getSegmentId() {
+    public EntityId getSegmentId() {
         return this.backingStore.get("segmentId");
     }
     /**
      * Gets the sentAt property value. When the broadcast finished sending
-     * @return a {@link String}
+     * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
-    public String getSentAt() {
+    public Timestamp getSentAt() {
         return this.backingStore.get("sentAt");
     }
     /**
@@ -218,18 +218,18 @@ public class BroadcastSummary implements AdditionalDataHolder, BackedModel, Pars
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        writer.writeStringValue("archivedAt", this.getArchivedAt());
+        writer.writeObjectValue("archivedAt", this.getArchivedAt());
         writer.writeEnumValue("channel", this.getChannel());
         writer.writeOffsetDateTimeValue("createdAt", this.getCreatedAt());
-        writer.writeStringValue("failedAt", this.getFailedAt());
+        writer.writeObjectValue("failedAt", this.getFailedAt());
         writer.writeEnumValue("holdReason", this.getHoldReason());
         writer.writeStringValue("id", this.getId());
         writer.writeStringValue("name", this.getName());
         writer.writeIntegerValue("recipients", this.getRecipients());
         writer.writeIntegerValue("revision", this.getRevision());
-        writer.writeStringValue("scheduledAt", this.getScheduledAt());
-        writer.writeStringValue("segmentId", this.getSegmentId());
-        writer.writeStringValue("sentAt", this.getSentAt());
+        writer.writeObjectValue("scheduledAt", this.getScheduledAt());
+        writer.writeObjectValue("segmentId", this.getSegmentId());
+        writer.writeObjectValue("sentAt", this.getSentAt());
         writer.writeObjectValue("stats", this.getStats());
         writer.writeEnumValue("status", this.getStatus());
         writer.writeIntegerValue("unsent", this.getUnsent());
@@ -247,7 +247,7 @@ public class BroadcastSummary implements AdditionalDataHolder, BackedModel, Pars
      * Sets the archivedAt property value. When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived.
      * @param value Value to set for the archivedAt property.
      */
-    public void setArchivedAt(@jakarta.annotation.Nullable final String value) {
+    public void setArchivedAt(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("archivedAt", value);
     }
     /**
@@ -259,7 +259,7 @@ public class BroadcastSummary implements AdditionalDataHolder, BackedModel, Pars
         this.backingStore = value;
     }
     /**
-     * Sets the channel property value. The Channel the broadcast sends on, fixed when it was created: its own endpoints are this Channel&apos;s
+     * Sets the channel property value. The Channel the broadcast sends on, fixed when it was created
      * @param value Value to set for the channel property.
      */
     public void setChannel(@jakarta.annotation.Nullable final BroadcastChannel value) {
@@ -276,7 +276,7 @@ public class BroadcastSummary implements AdditionalDataHolder, BackedModel, Pars
      * Sets the failedAt property value. When the broadcast failed
      * @param value Value to set for the failedAt property.
      */
-    public void setFailedAt(@jakarta.annotation.Nullable final String value) {
+    public void setFailedAt(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("failedAt", value);
     }
     /**
@@ -318,21 +318,21 @@ public class BroadcastSummary implements AdditionalDataHolder, BackedModel, Pars
      * Sets the scheduledAt property value. When the broadcast is scheduled to send
      * @param value Value to set for the scheduledAt property.
      */
-    public void setScheduledAt(@jakarta.annotation.Nullable final String value) {
+    public void setScheduledAt(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("scheduledAt", value);
     }
     /**
      * Sets the segmentId property value. Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment&apos;s condition taken then, and this names the segment only as where its audience came from.
      * @param value Value to set for the segmentId property.
      */
-    public void setSegmentId(@jakarta.annotation.Nullable final String value) {
+    public void setSegmentId(@jakarta.annotation.Nullable final EntityId value) {
         this.backingStore.set("segmentId", value);
     }
     /**
      * Sets the sentAt property value. When the broadcast finished sending
      * @param value Value to set for the sentAt property.
      */
-    public void setSentAt(@jakarta.annotation.Nullable final String value) {
+    public void setSentAt(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("sentAt", value);
     }
     /**

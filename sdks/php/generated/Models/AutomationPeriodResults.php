@@ -52,11 +52,11 @@ class AutomationPeriodResults implements AdditionalDataHolder, BackedModel, Pars
 
     /**
      * Gets the averageDurationSeconds property value. Mean time in whole seconds from the beginning to the end of the enrollments that ended inthe period, whatever their outcome; null when none ended
-     * @return int|null
+     * @return AutomationPeriodResults_averageDurationSeconds|null
     */
-    public function getAverageDurationSeconds(): ?int {
+    public function getAverageDurationSeconds(): ?AutomationPeriodResults_averageDurationSeconds {
         $val = $this->getBackingStore()->get('averageDurationSeconds');
-        if (is_null($val) || is_int($val)) {
+        if (is_null($val) || $val instanceof AutomationPeriodResults_averageDurationSeconds) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'averageDurationSeconds'");
@@ -137,7 +137,7 @@ class AutomationPeriodResults implements AdditionalDataHolder, BackedModel, Pars
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'averageDurationSeconds' => fn(ParseNode $n) => $o->setAverageDurationSeconds($n->getIntegerValue()),
+            'averageDurationSeconds' => fn(ParseNode $n) => $o->setAverageDurationSeconds($n->getObjectValue([AutomationPeriodResults_averageDurationSeconds::class, 'createFromDiscriminatorValue'])),
             'completed' => fn(ParseNode $n) => $o->setCompleted($n->getIntegerValue()),
             'contacts' => fn(ParseNode $n) => $o->setContacts($n->getIntegerValue()),
             'entered' => fn(ParseNode $n) => $o->setEntered($n->getIntegerValue()),
@@ -229,7 +229,7 @@ class AutomationPeriodResults implements AdditionalDataHolder, BackedModel, Pars
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeIntegerValue('averageDurationSeconds', $this->getAverageDurationSeconds());
+        $writer->writeObjectValue('averageDurationSeconds', $this->getAverageDurationSeconds());
         $writer->writeIntegerValue('completed', $this->getCompleted());
         $writer->writeIntegerValue('contacts', $this->getContacts());
         $writer->writeIntegerValue('entered', $this->getEntered());
@@ -254,9 +254,9 @@ class AutomationPeriodResults implements AdditionalDataHolder, BackedModel, Pars
 
     /**
      * Sets the averageDurationSeconds property value. Mean time in whole seconds from the beginning to the end of the enrollments that ended inthe period, whatever their outcome; null when none ended
-     * @param int|null $value Value to set for the averageDurationSeconds property.
+     * @param AutomationPeriodResults_averageDurationSeconds|null $value Value to set for the averageDurationSeconds property.
     */
-    public function setAverageDurationSeconds(?int $value): void {
+    public function setAverageDurationSeconds(?AutomationPeriodResults_averageDurationSeconds $value): void {
         $this->getBackingStore()->set('averageDurationSeconds', $value);
     }
 

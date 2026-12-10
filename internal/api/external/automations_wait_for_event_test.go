@@ -51,10 +51,10 @@ func saveWaitForEvent(t *testing.T, c *externalapi.Client, exits []externalapi.E
 		steps = append(steps, testhelper.ExternalWaitForEvent(t, doc))
 	}
 	steps = append(steps, externalapi.WaitStepInput{Seconds: 60})
-	return c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
+	return resourceOf[externalapi.AutomationResource](c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
 		Name: "Waits for a purchase", Trigger: testhelper.ExternalTrigger("signup"), ExitEvents: exits,
 		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(steps...)),
-	})
+	}, externalapi.AutomationsCreateParams{}))
 }
 
 // editSteps writes the Steps of the Automation's draft, the Wait for events written as docs.
@@ -64,9 +64,9 @@ func editSteps(t *testing.T, c *externalapi.Client, a *externalapi.AutomationRes
 	for i, doc := range docs {
 		steps[i] = testhelper.ExternalWaitForEvent(t, doc)
 	}
-	return c.AutomationsUpdate(t.Context(), &externalapi.UpdateAutomationInput{
-		Revision: a.Revision, Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(steps...)),
-	}, externalapi.AutomationsUpdateParams{ID: a.ID})
+	return resourceOf[externalapi.AutomationResource](c.AutomationsUpdate(t.Context(), &externalapi.UpdateAutomationInput{
+		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(steps...)),
+	}, externalapi.AutomationsUpdateParams{ID: a.ID, IfMatch: testhelper.ETag(int64(a.Revision))}))
 }
 
 // A Wait for event round-trips through /api as {type: "wait_for_event", name, timeoutSeconds,
@@ -86,13 +86,13 @@ func TestExternalAutomationKeepsAWaitForEvent(t *testing.T) {
 			testhelper.ExternalWaitForEvent(t, written),
 			testhelper.ExternalSplit(t, nested),
 		)),
-	})
+	}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
 
-	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{ID: created.ID})
+	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{ID: created.Response.ID})
 
 	require.NoError(t, err)
-	steps := got.Draft.Value.Steps.Steps
+	steps := got.Response.Draft.Value.Steps.Steps
 	types := stepTypes(steps)
 	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.WaitForEventStepAutomationStepSum, externalapi.SplitStepAutomationStepSum}, types)
 	waitForEvent := testhelper.JSONOf(t, &steps[0].OneOf.WaitForEventStep)
@@ -117,8 +117,8 @@ func TestExternalAutomationRefusesAWaitForAnEventAnUnfilteredExitEndsOn(t *testi
 	filtered, err := saveWaitForEvent(t, c, []externalapi.EventMatcherInput{testhelper.ExternalMatcher("order.created", paid)}, purchaseWait(waitForEventID, "purchase"))
 	require.NoError(t, err)
 	_, exitAdded := c.AutomationsUpdate(t.Context(), &externalapi.UpdateAutomationInput{
-		Revision: filtered.Revision, ExitEvents: []externalapi.EventMatcherInput{testhelper.ExternalMatcher("call.booked")},
-	}, externalapi.AutomationsUpdateParams{ID: filtered.ID})
+		ExitEvents: []externalapi.EventMatcherInput{testhelper.ExternalMatcher("call.booked")},
+	}, externalapi.AutomationsUpdateParams{ID: filtered.ID, IfMatch: testhelper.ETag(int64(filtered.Revision))})
 
 	detail := refusedNaming(t, unfiltered, waitForEventID, "wait_for_event")
 	assert.Contains(t, detail, "order.created")
@@ -138,9 +138,9 @@ func TestExternalAutomationRefusesAWaitForEventNameThatIsNotItsOwn(t *testing.T)
 	a, err := saveWaitForEvent(t, c, nil, purchaseWait(waitForEventID, "purchase"))
 	require.NoError(t, err)
 	_, renamed := editSteps(t, c, a, purchaseWait(waitForEventID, "order"))
-	published, err := c.AutomationsPublish(ctx, &externalapi.RevisionInput{Revision: a.Revision}, externalapi.AutomationsPublishParams{ID: a.ID})
+	published, err := c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: a.ID, IfMatch: testhelper.ETag(int64(a.Revision))})
 	require.NoError(t, err)
-	_, reused := editSteps(t, c, published, purchaseWait(otherWaitID, "purchase"))
+	_, reused := editSteps(t, c, &published.Response, purchaseWait(otherWaitID, "purchase"))
 
 	detail := refusedNaming(t, twice, otherWaitID, "wait_for_event")
 	assert.Contains(t, detail, waitForEventID)
@@ -173,19 +173,19 @@ func TestExternalAutomationRefusesAWaitForEventOutsideTheContract(t *testing.T) 
 		edit func(step map[string]any)
 		path string
 	}{
-		{"a missing timeout", func(step map[string]any) { delete(step, "timeoutSeconds") }, "steps.steps[0]"},
-		{"a timeout of zero", func(step map[string]any) { step["timeoutSeconds"] = 0 }, "steps.steps[0].timeoutSeconds"},
-		{"a name of the wrong form", func(step map[string]any) { step["name"] = "1st Purchase" }, "steps.steps[0].name"},
-		{"no awaited matcher", func(step map[string]any) { step["awaits"].(map[string]any)["matchers"] = []any{} }, "steps.steps[0].awaits.matchers"},
-		{"an unknown field", func(step map[string]any) { step["seconds"] = 3 }, "steps.steps[0].seconds"},
+		{"a missing timeout", func(step map[string]any) { delete(step, "timeoutSeconds") }, "/steps/steps/0/timeoutSeconds"},
+		{"a timeout of zero", func(step map[string]any) { step["timeoutSeconds"] = 0 }, "/steps/steps/0/timeoutSeconds"},
+		{"a name of the wrong form", func(step map[string]any) { step["name"] = "1st Purchase" }, "/steps/steps/0/name"},
+		{"no awaited matcher", func(step map[string]any) { step["awaits"].(map[string]any)["matchers"] = []any{} }, "/steps/steps/0/awaits/matchers"},
+		{"an unknown field", func(step map[string]any) { step["seconds"] = 3 }, "/steps/steps/0/seconds"},
 		{"a test of the enrollment's own message", func(step map[string]any) {
 			step["awaits"].(map[string]any)["condition"] = testhelper.NestedCondition(t,
 				`{"kind":"stepMessage","step":"`+thankedID+`","engagement":"opened"}`)
-		}, "steps.steps[0].awaits.condition.entries[1].entries[1]"},
+		}, "/steps/steps/0/awaits/condition/entries/1/entries/1"},
 		{"a test of an http step's response", func(step map[string]any) {
 			step["awaits"].(map[string]any)["condition"] = testhelper.NestedCondition(t,
 				`{"kind":"property","of":{"kind":"http","name":"coupon"},"key":"code","test":{"kind":"text","operator":"eq","value":"X1"}}`)
-		}, "steps.steps[0].awaits.condition.entries[1].entries[1].of"},
+		}, "/steps/steps/0/awaits/condition/entries/1/entries/1/of"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
@@ -196,7 +196,7 @@ func TestExternalAutomationRefusesAWaitForEventOutsideTheContract(t *testing.T) 
 			_, err := saveWaitForEvent(t, edited, nil, purchaseWait(waitForEventID, "purchase"))
 
 			refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-			assert.Equal(t, []string{tc.path}, slices.Collect(maps.Keys(refused.Errors.Or(nil))))
+			assert.Equal(t, []string{tc.path}, slices.Collect(maps.Keys(testhelper.FieldDetails(refused.Errors))))
 		})
 	}
 }
@@ -221,10 +221,10 @@ func openWait(unknown string) string {
 func saveOpenWait(t *testing.T, c *externalapi.Client, doc string) (*externalapi.AutomationResource, error) {
 	t.Helper()
 	welcome := externalapi.EmailStepInput{ID: externalapi.NewOptStepId(externalapi.StepId(welcomeID)), Subject: "Welcome", Doc: testhelper.ExternalBlocks(t, testhelper.ParagraphBlocks("Hi"))}
-	return c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
+	return resourceOf[externalapi.AutomationResource](c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
 		Name: "Waits for an open", Trigger: testhelper.ExternalTrigger("signup"),
 		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(welcome, testhelper.ExternalWaitForEvent(t, doc))),
-	})
+	}, externalapi.AutomationsCreateParams{}))
 }
 
 // A Wait for event on an open of a message round-trips through /api as {awaits: {kind: "message",
@@ -239,14 +239,14 @@ func TestExternalAutomationKeepsAWaitForAnOpenWithItsUnknownPath(t *testing.T) {
 	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{ID: created.ID})
 
 	require.NoError(t, err)
-	steps := got.Draft.Value.Steps.Steps
+	steps := got.Response.Draft.Value.Steps.Steps
 	types := stepTypes(steps)
 	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.EmailStepAutomationStepSum, externalapi.WaitForEventStepAutomationStepSum}, types)
 	waitForEvent := testhelper.JSONOf(t, &steps[1].OneOf.WaitForEventStep)
 	assert.JSONEq(t, written, waitForEvent)
 }
 
-// Publish refuses a Wait for event on an open without its unknown path (422), naming it; the draft
+// Publish refuses a Wait for event on an open without its unknown path (400), naming it; the draft
 // keeps it.
 func TestExternalPublishRefusesAWaitForAnOpenWithoutItsUnknownPath(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -254,13 +254,13 @@ func TestExternalPublishRefusesAWaitForAnOpenWithoutItsUnknownPath(t *testing.T)
 	a, err := saveOpenWait(t, c, openWait(""))
 	require.NoError(t, err)
 
-	_, err = c.AutomationsPublish(t.Context(), &externalapi.RevisionInput{Revision: a.Revision}, externalapi.AutomationsPublishParams{ID: a.ID})
+	_, err = c.AutomationsPublish(t.Context(), externalapi.AutomationsPublishParams{ID: a.ID, IfMatch: testhelper.ETag(int64(a.Revision))})
 
 	detail := refusedNaming(t, err, waitForEventID, "wait_for_event")
 	assert.Contains(t, detail, "unknown path")
 }
 
-// What a Wait for event awaits is checked against the Workspace at save (422), naming the Step: a
+// What a Wait for event awaits is checked against the Workspace at save (400), naming the Step: a
 // matcher's filter naming a Tag the Workspace does not have, and a Condition testing a Custom field
 // it does not have.
 func TestExternalAutomationRefusesAWaitForEventNamingWhatTheWorkspaceLacks(t *testing.T) {

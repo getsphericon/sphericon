@@ -52,6 +52,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/frequencycount"
 	"github.com/getsphericon/sphericon/ent/heldorderevent"
 	"github.com/getsphericon/sphericon/ent/hold"
+	"github.com/getsphericon/sphericon/ent/idempotencykey"
 	"github.com/getsphericon/sphericon/ent/identitysecret"
 	"github.com/getsphericon/sphericon/ent/image"
 	"github.com/getsphericon/sphericon/ent/integration"
@@ -123,6 +124,7 @@ type WorkspaceQuery struct {
 	withStartTokens                    *StartTokenQuery
 	withDownloadLinks                  *DownloadLinkQuery
 	withAPITokens                      *ApiTokenQuery
+	withIdempotencyKeys                *IdempotencyKeyQuery
 	withOauthCodes                     *OAuthCodeQuery
 	withIntegrations                   *IntegrationQuery
 	withTestSendReceipts               *TestSendReceiptQuery
@@ -652,6 +654,28 @@ func (_q *WorkspaceQuery) QueryAPITokens() *ApiTokenQuery {
 			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
 			sqlgraph.To(apitoken.Table, apitoken.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, workspace.APITokensTable, workspace.APITokensColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryIdempotencyKeys chains the current query on the "idempotency_keys" edge.
+func (_q *WorkspaceQuery) QueryIdempotencyKeys() *IdempotencyKeyQuery {
+	query := (&IdempotencyKeyClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(idempotencykey.Table, idempotencykey.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.IdempotencyKeysTable, workspace.IdempotencyKeysColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -2169,6 +2193,7 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withStartTokens:                    _q.withStartTokens.Clone(),
 		withDownloadLinks:                  _q.withDownloadLinks.Clone(),
 		withAPITokens:                      _q.withAPITokens.Clone(),
+		withIdempotencyKeys:                _q.withIdempotencyKeys.Clone(),
 		withOauthCodes:                     _q.withOauthCodes.Clone(),
 		withIntegrations:                   _q.withIntegrations.Clone(),
 		withTestSendReceipts:               _q.withTestSendReceipts.Clone(),
@@ -2452,6 +2477,17 @@ func (_q *WorkspaceQuery) WithAPITokens(opts ...func(*ApiTokenQuery)) *Workspace
 		opt(query)
 	}
 	_q.withAPITokens = query
+	return _q
+}
+
+// WithIdempotencyKeys tells the query-builder to eager-load the nodes that are connected to
+// the "idempotency_keys" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithIdempotencyKeys(opts ...func(*IdempotencyKeyQuery)) *WorkspaceQuery {
+	query := (&IdempotencyKeyClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withIdempotencyKeys = query
 	return _q
 }
 
@@ -3182,7 +3218,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	var (
 		nodes       = []*Workspace{}
 		_spec       = _q.querySpec()
-		loadedTypes = [79]bool{
+		loadedTypes = [80]bool{
 			_q.withContacts != nil,
 			_q.withCustomFields != nil,
 			_q.withTags != nil,
@@ -3203,6 +3239,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withStartTokens != nil,
 			_q.withDownloadLinks != nil,
 			_q.withAPITokens != nil,
+			_q.withIdempotencyKeys != nil,
 			_q.withOauthCodes != nil,
 			_q.withIntegrations != nil,
 			_q.withTestSendReceipts != nil,
@@ -3426,6 +3463,13 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 		if err := _q.loadAPITokens(ctx, query, nodes,
 			func(n *Workspace) { n.Edges.APITokens = []*ApiToken{} },
 			func(n *Workspace, e *ApiToken) { n.Edges.APITokens = append(n.Edges.APITokens, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withIdempotencyKeys; query != nil {
+		if err := _q.loadIdempotencyKeys(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.IdempotencyKeys = []*IdempotencyKey{} },
+			func(n *Workspace, e *IdempotencyKey) { n.Edges.IdempotencyKeys = append(n.Edges.IdempotencyKeys, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -4466,6 +4510,36 @@ func (_q *WorkspaceQuery) loadAPITokens(ctx context.Context, query *ApiTokenQuer
 	}
 	query.Where(predicate.ApiToken(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(workspace.APITokensColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadIdempotencyKeys(ctx context.Context, query *IdempotencyKeyQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *IdempotencyKey)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(idempotencykey.FieldWorkspaceID)
+	}
+	query.Where(predicate.IdempotencyKey(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.IdempotencyKeysColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

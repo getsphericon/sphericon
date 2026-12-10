@@ -29,10 +29,10 @@ func TestTheBroadcastReportCarriesItsOrdersRevenueAndRevenuePerRecipient(t *test
 	report, err := c.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{ID: externalapi.EntityId(fixtures.BroadcastLacunaSmsOfferID)})
 
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.NewNilCurrencyCode("USD"), report.Revenue.ReportingCurrency)
-	assert.EqualValues(t, 1, report.Revenue.Orders)
-	assert.EqualValues(t, 2000, report.Revenue.Amount)
-	perRecipient := report.RevenuePerRecipient
+	assert.Equal(t, externalapi.NewNilCurrencyCode("USD"), report.Response.Revenue.ReportingCurrency)
+	assert.EqualValues(t, 1, report.Response.Revenue.Orders)
+	assert.EqualValues(t, 2000, report.Response.Revenue.Amount)
+	perRecipient := report.Response.RevenuePerRecipient
 	assert.EqualValues(t, 2000, perRecipient.Amount)
 	assert.EqualValues(t, 4, perRecipient.TrackedMessages)
 	assert.Equal(t, externalapi.NewNilFloat64(500), perRecipient.Value)
@@ -57,8 +57,8 @@ func TestADefaultsWithdrawalTakesACreditedTextOutOfTheReportsRevenuePerRecipient
 	report, err := c.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{ID: externalapi.EntityId(fixtures.BroadcastLacunaSmsOfferID)})
 
 	require.NoError(t, err)
-	assert.EqualValues(t, 2000, report.Revenue.Amount, "the revenue keeps Bea's Order")
-	perRecipient := report.RevenuePerRecipient
+	assert.EqualValues(t, 2000, report.Response.Revenue.Amount, "the revenue keeps Bea's Order")
+	perRecipient := report.Response.RevenuePerRecipient
 	assert.Zero(t, perRecipient.Amount)
 	assert.EqualValues(t, 3, perRecipient.TrackedMessages)
 	assert.Equal(t, externalapi.NewNilFloat64(0), perRecipient.Value)

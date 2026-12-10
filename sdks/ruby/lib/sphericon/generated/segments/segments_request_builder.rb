@@ -4,7 +4,6 @@ require "microsoft_kiota_abstractions"
 require_relative "../models/models"
 require_relative "./item/segments_item_request_builder"
 require_relative "./preview/preview_request_builder"
-require_relative "./segments"
 
 module Sphericon
   module Generated
@@ -32,17 +31,17 @@ module Sphericon
         # @param request_adapter The request adapter to use to execute the requests.
         # @return a void
         def initialize(path_parameters, request_adapter)
-          super(path_parameters, request_adapter, "{+baseurl}/segments{?archived,page,pageSize}")
+          super(path_parameters, request_adapter, "{+baseurl}/segments{?archived,cursor,limit}")
         end
 
-        # List resources with pagination
+        # List resources, newest first, a page at a time (ADR 0222)
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
-        # @return a Fiber of segments_get_response
+        # @return a Fiber of segment_list
         def get(request_configuration = nil)
           request_info = to_get_request_information(request_configuration)
           error_mapping = {}
           error_mapping["XXX"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
-          @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Segments::SegmentsGetResponse.create_from_discriminator_value(pn) }, error_mapping)
+          @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::SegmentList.create_from_discriminator_value(pn) }, error_mapping)
         end
 
         # Create a resource
@@ -58,7 +57,7 @@ module Sphericon
           @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::SegmentResource.create_from_discriminator_value(pn) }, error_mapping)
         end
 
-        # List resources with pagination
+        # List resources, newest first, a page at a time (ADR 0222)
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a request_information
         def to_get_request_information(request_configuration = nil)
@@ -104,30 +103,16 @@ module Sphericon
           SegmentsRequestBuilder.new(raw_url, @request_adapter)
         end
 
-        # List resources with pagination
+        # List resources, newest first, a page at a time (ADR 0222)
         class SegmentsRequestBuilderGetQueryParameters
           # true lists the archived resources instead of the kept ones; the default hides them
           attr_accessor :archived
 
-          # Page number (1-based)
-          attr_accessor :page
+          # The `nextCursor` of the page before, opaque; absent for the first page
+          attr_accessor :cursor
 
-          # Page size
-          attr_accessor :page_size
-
-          # Maps the query parameters names to their encoded names for the URI template parsing.
-          # @param original_name The original query parameter name in the class.
-          # @return a string
-          def get_query_parameter(original_name)
-            raise StandardError, "original_name cannot be null" if original_name.nil?
-
-            case original_name
-            when "page_size"
-              "pageSize"
-            else
-              original_name
-            end
-          end
+          # Most items on the page: 25 when absent, at most 100; a larger limit is refused
+          attr_accessor :limit
         end
       end
     end

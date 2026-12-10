@@ -69,10 +69,10 @@ public class SendingDomainResource implements AdditionalDataHolder, BackedModel,
     }
     /**
      * Gets the discardedAt property value. When the domain was deleted (discarded); null while it is kept. A deleted domain is no longer listed, is read-only, is never checked again and cannot be restored, but stays readable by id.
-     * @return a {@link String}
+     * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
-    public String getDiscardedAt() {
+    public Timestamp getDiscardedAt() {
         return this.backingStore.get("discardedAt");
     }
     /**
@@ -93,18 +93,18 @@ public class SendingDomainResource implements AdditionalDataHolder, BackedModel,
     }
     /**
      * Gets the dmarcCheckedAt property value. When a DMARC lookup of the domain most recently answered, the record found or not (null = none has)
-     * @return a {@link String}
+     * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
-    public String getDmarcCheckedAt() {
+    public Timestamp getDmarcCheckedAt() {
         return this.backingStore.get("dmarcCheckedAt");
     }
     /**
      * Gets the dmarcFoundAt property value. When a lookup first found a DMARC record published for the domain, at the domain or a parentof it (the DNS tree walk of RFC 9989) (null = the last lookup found none, or none has answered).The domain is bulk-ready while it is set (ADR 0012); it never gates sending.
-     * @return a {@link String}
+     * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
-    public String getDmarcFoundAt() {
+    public Timestamp getDmarcFoundAt() {
         return this.backingStore.get("dmarcFoundAt");
     }
     /**
@@ -139,20 +139,20 @@ public class SendingDomainResource implements AdditionalDataHolder, BackedModel,
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(15);
         deserializerMap.put("createdAt", (n) -> { this.setCreatedAt(n.getOffsetDateTimeValue()); });
-        deserializerMap.put("discardedAt", (n) -> { this.setDiscardedAt(n.getStringValue()); });
+        deserializerMap.put("discardedAt", (n) -> { this.setDiscardedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("dkimRecord", (n) -> { this.setDkimRecord(n.getObjectValue(DnsRecord::createFromDiscriminatorValue)); });
         deserializerMap.put("dkimSelector", (n) -> { this.setDkimSelector(n.getStringValue()); });
-        deserializerMap.put("dmarcCheckedAt", (n) -> { this.setDmarcCheckedAt(n.getStringValue()); });
-        deserializerMap.put("dmarcFoundAt", (n) -> { this.setDmarcFoundAt(n.getStringValue()); });
+        deserializerMap.put("dmarcCheckedAt", (n) -> { this.setDmarcCheckedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
+        deserializerMap.put("dmarcFoundAt", (n) -> { this.setDmarcFoundAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("dmarcRecord", (n) -> { this.setDmarcRecord(n.getObjectValue(DnsRecord::createFromDiscriminatorValue)); });
         deserializerMap.put("domain", (n) -> { this.setDomain(n.getStringValue()); });
         deserializerMap.put("envelopes", (n) -> { this.setEnvelopes(n.getCollectionOfObjectValues(SendingDomainEnvelope::createFromDiscriminatorValue)); });
         deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
-        deserializerMap.put("lastCheckedAt", (n) -> { this.setLastCheckedAt(n.getStringValue()); });
+        deserializerMap.put("lastCheckedAt", (n) -> { this.setLastCheckedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("updatedAt", (n) -> { this.setUpdatedAt(n.getOffsetDateTimeValue()); });
-        deserializerMap.put("verificationLostAt", (n) -> { this.setVerificationLostAt(n.getStringValue()); });
+        deserializerMap.put("verificationLostAt", (n) -> { this.setVerificationLostAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("verified", (n) -> { this.setVerified(n.getBooleanValue()); });
-        deserializerMap.put("verifiedAt", (n) -> { this.setVerifiedAt(n.getStringValue()); });
+        deserializerMap.put("verifiedAt", (n) -> { this.setVerifiedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
@@ -165,10 +165,10 @@ public class SendingDomainResource implements AdditionalDataHolder, BackedModel,
     }
     /**
      * Gets the lastCheckedAt property value. When the DKIM DNS was most recently checked (null = never)
-     * @return a {@link String}
+     * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
-    public String getLastCheckedAt() {
+    public Timestamp getLastCheckedAt() {
         return this.backingStore.get("lastCheckedAt");
     }
     /**
@@ -181,10 +181,10 @@ public class SendingDomainResource implements AdditionalDataHolder, BackedModel,
     }
     /**
      * Gets the verificationLostAt property value. When a re-check most recently found the verified DKIM DNS gone (null = not lost: never verified, or verified again since)
-     * @return a {@link String}
+     * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
-    public String getVerificationLostAt() {
+    public Timestamp getVerificationLostAt() {
         return this.backingStore.get("verificationLostAt");
     }
     /**
@@ -197,10 +197,10 @@ public class SendingDomainResource implements AdditionalDataHolder, BackedModel,
     }
     /**
      * Gets the verifiedAt property value. When the domain most recently became verified (null = never); kept after a loss
-     * @return a {@link String}
+     * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
-    public String getVerifiedAt() {
+    public Timestamp getVerifiedAt() {
         return this.backingStore.get("verifiedAt");
     }
     /**
@@ -210,20 +210,20 @@ public class SendingDomainResource implements AdditionalDataHolder, BackedModel,
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
         writer.writeOffsetDateTimeValue("createdAt", this.getCreatedAt());
-        writer.writeStringValue("discardedAt", this.getDiscardedAt());
+        writer.writeObjectValue("discardedAt", this.getDiscardedAt());
         writer.writeObjectValue("dkimRecord", this.getDkimRecord());
         writer.writeStringValue("dkimSelector", this.getDkimSelector());
-        writer.writeStringValue("dmarcCheckedAt", this.getDmarcCheckedAt());
-        writer.writeStringValue("dmarcFoundAt", this.getDmarcFoundAt());
+        writer.writeObjectValue("dmarcCheckedAt", this.getDmarcCheckedAt());
+        writer.writeObjectValue("dmarcFoundAt", this.getDmarcFoundAt());
         writer.writeObjectValue("dmarcRecord", this.getDmarcRecord());
         writer.writeStringValue("domain", this.getDomain());
         writer.writeCollectionOfObjectValues("envelopes", this.getEnvelopes());
         writer.writeStringValue("id", this.getId());
-        writer.writeStringValue("lastCheckedAt", this.getLastCheckedAt());
+        writer.writeObjectValue("lastCheckedAt", this.getLastCheckedAt());
         writer.writeOffsetDateTimeValue("updatedAt", this.getUpdatedAt());
-        writer.writeStringValue("verificationLostAt", this.getVerificationLostAt());
+        writer.writeObjectValue("verificationLostAt", this.getVerificationLostAt());
         writer.writeBooleanValue("verified", this.getVerified());
-        writer.writeStringValue("verifiedAt", this.getVerifiedAt());
+        writer.writeObjectValue("verifiedAt", this.getVerifiedAt());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -252,7 +252,7 @@ public class SendingDomainResource implements AdditionalDataHolder, BackedModel,
      * Sets the discardedAt property value. When the domain was deleted (discarded); null while it is kept. A deleted domain is no longer listed, is read-only, is never checked again and cannot be restored, but stays readable by id.
      * @param value Value to set for the discardedAt property.
      */
-    public void setDiscardedAt(@jakarta.annotation.Nullable final String value) {
+    public void setDiscardedAt(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("discardedAt", value);
     }
     /**
@@ -273,14 +273,14 @@ public class SendingDomainResource implements AdditionalDataHolder, BackedModel,
      * Sets the dmarcCheckedAt property value. When a DMARC lookup of the domain most recently answered, the record found or not (null = none has)
      * @param value Value to set for the dmarcCheckedAt property.
      */
-    public void setDmarcCheckedAt(@jakarta.annotation.Nullable final String value) {
+    public void setDmarcCheckedAt(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("dmarcCheckedAt", value);
     }
     /**
      * Sets the dmarcFoundAt property value. When a lookup first found a DMARC record published for the domain, at the domain or a parentof it (the DNS tree walk of RFC 9989) (null = the last lookup found none, or none has answered).The domain is bulk-ready while it is set (ADR 0012); it never gates sending.
      * @param value Value to set for the dmarcFoundAt property.
      */
-    public void setDmarcFoundAt(@jakarta.annotation.Nullable final String value) {
+    public void setDmarcFoundAt(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("dmarcFoundAt", value);
     }
     /**
@@ -315,7 +315,7 @@ public class SendingDomainResource implements AdditionalDataHolder, BackedModel,
      * Sets the lastCheckedAt property value. When the DKIM DNS was most recently checked (null = never)
      * @param value Value to set for the lastCheckedAt property.
      */
-    public void setLastCheckedAt(@jakarta.annotation.Nullable final String value) {
+    public void setLastCheckedAt(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("lastCheckedAt", value);
     }
     /**
@@ -329,7 +329,7 @@ public class SendingDomainResource implements AdditionalDataHolder, BackedModel,
      * Sets the verificationLostAt property value. When a re-check most recently found the verified DKIM DNS gone (null = not lost: never verified, or verified again since)
      * @param value Value to set for the verificationLostAt property.
      */
-    public void setVerificationLostAt(@jakarta.annotation.Nullable final String value) {
+    public void setVerificationLostAt(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("verificationLostAt", value);
     }
     /**
@@ -343,7 +343,7 @@ public class SendingDomainResource implements AdditionalDataHolder, BackedModel,
      * Sets the verifiedAt property value. When the domain most recently became verified (null = never); kept after a loss
      * @param value Value to set for the verifiedAt property.
      */
-    public void setVerifiedAt(@jakarta.annotation.Nullable final String value) {
+    public void setVerifiedAt(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("verifiedAt", value);
     }
 }

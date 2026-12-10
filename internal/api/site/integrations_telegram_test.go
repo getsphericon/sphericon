@@ -59,10 +59,10 @@ func connectedTelegram(t *testing.T, env *testhelper.TestEnv, c *siteapi.Client)
 	return row, token
 }
 
-// problemOf is the field errors of the 422 err refused a call with.
-func problemOf(t *testing.T, err error) siteapi.ProblemDetailsErrors {
+// problemOf is the field errors of the 400 err refused a call with.
+func problemOf(t *testing.T, err error) map[string][]string {
 	t.Helper()
-	return testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity).Errors.Value
+	return testhelper.FieldDetails(testhelper.SiteRefusal(t, err, http.StatusBadRequest).Errors)
 }
 
 // webhookURLs are the url each setWebhook call registered, in their order.
@@ -112,14 +112,14 @@ func TestSiteTelegramRefusesWhatTelegramRefuses(t *testing.T) {
 		_, err := createTelegram(t, c, env.Telegram.UnknownToken(acmeBotID))
 
 		errs := problemOf(t, err)
-		assert.Contains(t, errs, "config.token")
+		assert.Contains(t, errs, "/config/token")
 	})
 
 	t.Run("a token that is not shaped like one", func(t *testing.T) {
 		_, err := createTelegram(t, c, "not-a-token")
 
 		errs := problemOf(t, err)
-		assert.Contains(t, errs, "config.token")
+		assert.Contains(t, errs, "/config/token")
 	})
 
 	t.Run("a webhook Telegram refuses", func(t *testing.T) {
@@ -129,8 +129,8 @@ func TestSiteTelegramRefusesWhatTelegramRefuses(t *testing.T) {
 		_, err := createTelegram(t, c, token)
 
 		errs := problemOf(t, err)
-		require.Contains(t, errs, "config")
-		assert.Contains(t, errs["config"][0], "An HTTPS URL must be provided for webhook")
+		require.Contains(t, errs, "/config")
+		assert.Contains(t, errs["/config"][0], "An HTTPS URL must be provided for webhook")
 	})
 
 	list, err := c.SiteIntegrationsList(t.Context(), siteapi.SiteIntegrationsListParams{WorkspaceId: fixtures.AcmeID})
@@ -153,7 +153,7 @@ func TestSiteTelegramUpdateReconnectsTheSameBotOnly(t *testing.T) {
 		_, err := saveCredentials(t, c, row.ID, new(telegramInput(other)))
 
 		errs := problemOf(t, err)
-		assert.Equal(t, []string{"this token belongs to another bot; add a new Integration"}, errs["config.token"])
+		assert.Equal(t, []string{"this token belongs to another bot; add a new Integration"}, errs["/config/token"])
 	})
 
 	t.Run("a new token of the same bot re-registers the webhook", func(t *testing.T) {
@@ -305,7 +305,7 @@ func TestSiteTelegramPresetIsFixed(t *testing.T) {
 		_, err := updateTelegram(t, c, id, &siteapi.SiteUpdateIntegrationInput{Preset: siteapi.NewOptNilString("generic")})
 
 		problem := problemOf(t, err)
-		assert.Contains(t, problem, "preset")
+		assert.Contains(t, problem, "/preset")
 	})
 
 	t.Run("no other integration takes the telegram Preset", func(t *testing.T) {
@@ -314,7 +314,7 @@ func TestSiteTelegramPresetIsFixed(t *testing.T) {
 		}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
 
 		problem := problemOf(t, err)
-		assert.Contains(t, problem, "preset")
+		assert.Contains(t, problem, "/preset")
 	})
 
 	t.Run("the Presets offered leave it out", func(t *testing.T) {

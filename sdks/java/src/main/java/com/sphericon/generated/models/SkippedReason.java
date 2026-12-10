@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * Why an Outbound message was Skipped: final for its Destination, never retried. The first fiveare Send-eligibility&apos;s; a client switches over the list.
+ * The reason, one of the closed list
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum SkippedReason implements ValuedEnum {

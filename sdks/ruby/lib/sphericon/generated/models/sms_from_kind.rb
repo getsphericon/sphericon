@@ -3,7 +3,7 @@
 module Sphericon
   module Generated
     module Models
-      # What an SMS integration's messages go out from
+      # What kind of sender `from` is
       SmsFromKind = {
         Number: "number",
         Alphanumeric: "alphanumeric",
