@@ -1,9 +1,10 @@
-import { Anchor, Button, Code, Group, QRCode, Stack, Text } from '@mantine/core'
+import { Anchor, Button, Group, Stack, Text } from '@mantine/core'
 import { queryOptions, useSuspenseQuery } from '@tanstack/react-query'
 import { useLocation, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { AuthenticatorSetup } from '../components/AuthenticatorSetup.tsx'
 import { CenteredLayout } from '../components/CenteredLayout.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
@@ -47,13 +48,7 @@ function ActivateTOTP({
   return (
     <Stack>
       <Text variant="description">{t(($) => $.console.login.enrolmentDescription)}</Text>
-      <Stack align="center" gap="xs">
-        <QRCode value={attempt.enrolment.uri} aria-label={t(($) => $.console.login.qrAlt)} />
-        <Text size="sm" c="dimmed">
-          {t(($) => $.console.login.secretLabel)}
-        </Text>
-        <Code>{attempt.enrolment.secret}</Code>
-      </Stack>
+      <AuthenticatorSetup uri={attempt.enrolment.uri} secret={attempt.enrolment.secret} />
       <SaveForm form={form} pending={confirm.isPending}>
         <Stack>
           <form.AppField name="code">

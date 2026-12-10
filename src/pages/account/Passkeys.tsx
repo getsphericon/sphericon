@@ -1,9 +1,9 @@
-import { Button, Group, Stack, Text } from '@mantine/core'
+import { Button, Stack, Text } from '@mantine/core'
 import { startRegistration } from '@simplewebauthn/browser'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { AddButton, PageHeader } from '../../components/PageHeader.tsx'
+import { AddButton } from '../../components/PageHeader.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -22,7 +22,7 @@ import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { FormActions } from './FormActions.tsx'
 import { ProofGate, ProofPasswordField } from './ProofGate.tsx'
-import { SecuritySection } from './SecuritySection.tsx'
+import { SecurityBlock, SecurityRow, SecurityRows, SecuritySection } from './SecuritySection.tsx'
 
 interface AddPasskey {
   name: string
@@ -117,20 +117,23 @@ function PasskeyList() {
   }
 
   return (
-    <Stack>
-      <PageHeader order={4} title={t(($) => $.security.passkeys.title)}>
-        <AddButton label={t(($) => $.security.passkeys.addButton)} onClick={add.open} />
-      </PageHeader>
+    <SecurityBlock
+      title={t(($) => $.security.passkeys.title)}
+      action={<AddButton label={t(($) => $.security.passkeys.addButton)} onClick={add.open} />}
+    >
       {data.items.length === 0 ? (
         <Text size="sm" c="dimmed">
           {t(($) => $.security.passkeys.empty)}
         </Text>
-      ) : null}
-      {data.items.map((passkey) => (
-        <PasskeyRow key={passkey.id} passkey={passkey} standing={data} />
-      ))}
+      ) : (
+        <SecurityRows
+          rows={data.items.map((passkey) => (
+            <PasskeyRow key={passkey.id} passkey={passkey} standing={data} />
+          ))}
+        />
+      )}
       {add.modal}
-    </Stack>
+    </SecurityBlock>
   )
 }
 
@@ -242,29 +245,22 @@ function PasskeyRow({ passkey, standing }: { passkey: SitePasskey; standing: Sit
   )
 
   return (
-    <>
-      <Group justify="space-between">
-        <Stack gap={0}>
-          <Text>{passkey.name}</Text>
-          <Text size="sm" c="dimmed">
-            {passkey.lastUsedAt
-              ? t(($) => $.security.passkeys.lastUsed, {
-                  date: formatDate(passkey.lastUsedAt),
-                })
-              : t(($) => $.security.passkeys.neverUsed)}
-          </Text>
-        </Stack>
-        <Group>
-          <Button variant="subtle" onClick={rename.open}>
-            {t(($) => $.security.passkeys.renameButton)}
-          </Button>
-          <Button variant="subtle" color="red" onClick={remove.open}>
-            {t(($) => $.security.passkeys.removeButton)}
-          </Button>
-        </Group>
-      </Group>
+    <SecurityRow
+      label={passkey.name}
+      description={
+        passkey.lastUsedAt
+          ? t(($) => $.security.passkeys.lastUsed, { date: formatDate(passkey.lastUsedAt) })
+          : t(($) => $.security.passkeys.neverUsed)
+      }
+    >
+      <Button variant="default" size="xs" onClick={rename.open}>
+        {t(($) => $.security.passkeys.renameButton)}
+      </Button>
+      <Button variant="default" size="xs" c="red" onClick={remove.open}>
+        {t(($) => $.security.passkeys.removeButton)}
+      </Button>
       {rename.modal}
       {remove.modal}
-    </>
+    </SecurityRow>
   )
 }

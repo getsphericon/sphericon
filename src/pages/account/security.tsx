@@ -1,12 +1,12 @@
-import { Alert, Badge, Button, Code, Group, QRCode, SimpleGrid, Stack, Text } from '@mantine/core'
+import { Button, Code, Group, Modal, SimpleGrid, Stack, Switch, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
+import type { ReactElement } from 'react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { AuthenticatorSetup } from '../../components/AuthenticatorSetup.tsx'
 import { CopyTextButton } from '../../components/CopyTextButton.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
-import { QueryBoundary } from '../../components/QueryBoundary.tsx'
-import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -19,47 +19,45 @@ import {
 import type {
   SiteSecondFactorEnrollment,
   SiteSecondFactorStartInput,
-  SiteSecondFactorStatus,
 } from '../../generated/site/types.gen.ts'
-import { useActionModal } from '../../hooks/useActionModal.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as securityRoute } from '../../routes/account/security.tsx'
 import { FormActions } from './FormActions.tsx'
 import { LinkedIdentities } from './LinkedIdentities.tsx'
 import { Passkeys } from './Passkeys.tsx'
 import { ProofGate, ProofPasswordField } from './ProofGate.tsx'
+import { SecurityBlock, SecurityRow, SecurityRows, SecuritySection } from './SecuritySection.tsx'
 
 // RecoveryCodes shows a fresh set once: the server never returns them again.
 function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void }) {
   const { t } = useTranslation()
   return (
-    <Alert color="yellow" title={t(($) => $.security.recoveryCodesTitle)}>
-      <Stack>
-        <Text size="sm">{t(($) => $.security.recoveryCodesHint)}</Text>
-        <SimpleGrid cols={{ base: 1, xs: 2 }} spacing="xs">
-          {codes.map((code) => (
-            <Code key={code}>{code}</Code>
-          ))}
-        </SimpleGrid>
-        <Group justify="flex-end">
-          <CopyTextButton
-            value={codes.join('\n')}
-            label={t(($) => $.security.copyCodes)}
-            copiedLabel={t(($) => $.security.copied)}
-          />
-          <Button onClick={onDone}>{t(($) => $.security.savedCodes)}</Button>
-        </Group>
-      </Stack>
-    </Alert>
+    <Stack>
+      <Text variant="description">{t(($) => $.security.recoveryCodesHint)}</Text>
+      <SimpleGrid cols={2} spacing="xs">
+        {codes.map((code) => (
+          <Code key={code} fz="sm" ta="center">
+            {code}
+          </Code>
+        ))}
+      </SimpleGrid>
+      <Group justify="flex-end">
+        <CopyTextButton
+          value={codes.join('\n')}
+          variant="default"
+          label={t(($) => $.security.copyCodes)}
+          copiedLabel={t(($) => $.security.copied)}
+        />
+        <Button onClick={onDone}>{t(($) => $.security.savedCodes)}</Button>
+      </Group>
+    </Stack>
   )
 }
 
 // useRecoveryCodes runs the two mutations that issue Recovery codes, Confirm enrollment and
-// Regenerate, and keeps the fresh set in the page's state. The modals that ask for the codes only
-// call `mutate`: a confirmed Second factor refetches the status, which replaces the setup modal
-// with the Enabled state before the codes arrive (useResourceMutation invalidates, then runs
-// onDone), and a modal closed while its mutation is pending must not lose a set the server never
-// returns again.
+// Regenerate, and keeps the fresh set in the section's state, not in the modal's forms: a modal
+// closed while its mutation is pending must not lose a set the server never returns again, and a
+// refusal of theirs is a toast.
 function useRecoveryCodes() {
   const { t } = useTranslation()
   const [codes, setCodes] = useState<string[] | null>(null)
@@ -76,27 +74,27 @@ function useRecoveryCodes() {
     errorTitle: t(($) => $.security.regenerateErrorTitle),
     onDone: (data) => setCodes(data.codes),
   })
-  return { codes, dismiss: () => setCodes(null), codeMutations: { confirm, regenerate } }
+  return { codes, dismiss: () => setCodes(null), confirm, regenerate }
 }
 
 // The proof given when an enrollment started, which its confirmation carries again.
 type Proof = SiteSecondFactorStartInput
 
-// The page's mutations that issue Recovery codes, handed down to the modals that run them. They
-// live in the page, not in the modals' forms, so a refusal of theirs is a toast.
-type CodeMutations = ReturnType<typeof useRecoveryCodes>['codeMutations']
+type CodeMutations = ReturnType<typeof useRecoveryCodes>
 
 // Enrollment shows the pending secret (QR code and key) and confirms it with a
-// code from the authenticator app and the proof given when it started. The page runs the
-// confirmation and shows the Recovery codes it returns.
+// code from the authenticator app and the proof given when it started. The section runs the
+// confirmation and shows the Recovery codes it returns in the same modal.
 function Enrollment({
   enrollment,
   proof,
   confirm,
+  onCancel,
 }: {
   enrollment: SiteSecondFactorEnrollment
   proof: Proof
   confirm: CodeMutations['confirm']
+  onCancel: () => void
 }) {
   const { t } = useTranslation()
   const form = useAppForm({
@@ -104,49 +102,41 @@ function Enrollment({
     onSubmit: ({ value }) =>
       confirm.mutate({ body: { ...proof, ...value, enrollmentId: enrollment.enrollmentId } }),
   })
-  // The page's confirmation may still be pending for an earlier enrollment, which this one's
+  // The section's confirmation may still be pending for an earlier enrollment, which this one's
   // Start replaced: only a confirmation of this one makes the button wait.
   const confirming =
     confirm.isPending && confirm.variables.body.enrollmentId === enrollment.enrollmentId
 
   return (
-    <SaveForm form={form} pending={confirming}>
-      <Stack>
-        <Text size="sm">{t(($) => $.security.scanHint)}</Text>
-        <QRCode value={enrollment.otpauthUri} aria-label={t(($) => $.security.qrAlt)} />
-        <Text size="sm">{t(($) => $.security.keyHint)}</Text>
-        <Group gap="xs">
-          <Code>{enrollment.secret}</Code>
-          <CopyTextButton
-            value={enrollment.secret}
-            variant="subtle"
-            label={t(($) => $.security.copyKey)}
-            copiedLabel={t(($) => $.security.copied)}
+    <Stack>
+      <Text variant="description">{t(($) => $.security.scanHint)}</Text>
+      <AuthenticatorSetup uri={enrollment.otpauthUri} secret={enrollment.secret} />
+      <SaveForm form={form} pending={confirming}>
+        <Stack>
+          <form.AppField name="code">
+            {(field) => <field.OneTimeCodeField label={t(($) => $.security.codeLabel)} />}
+          </form.AppField>
+          <FormActions
+            submitLabel={t(($) => $.security.confirmButton)}
+            loading={confirming}
+            onCancel={onCancel}
           />
-        </Group>
-        <form.AppField name="code">
-          {(field) => <field.OneTimeCodeField label={t(($) => $.security.codeLabel)} />}
-        </form.AppField>
-        <Group justify="flex-end">
-          <Button type="submit" loading={confirming}>
-            {t(($) => $.security.confirmButton)}
-          </Button>
-        </Group>
-      </Stack>
-    </SaveForm>
+        </Stack>
+      </SaveForm>
+    </Stack>
   )
 }
 
-// SetUp enrolls the Second factor inside its modal: the proof first (the password, or nothing
-// for a User with no password), then the pending secret to scan and confirm. Both enrollment
-// steps require the proof, so a hijacked session cannot enroll.
+// SetUp enrolls the Second factor: the proof first (the password, or nothing for a User with no
+// password), then the pending secret to scan and confirm. Both enrollment steps require the proof,
+// so a hijacked session cannot enroll.
 function SetUp({
   passwordless,
-  codeMutations,
+  confirm,
   onCancel,
 }: {
   passwordless: boolean
-  codeMutations: CodeMutations
+  confirm: CodeMutations['confirm']
   onCancel: () => void
 }) {
   const { t } = useTranslation()
@@ -174,13 +164,15 @@ function SetUp({
       <Enrollment
         enrollment={started.enrollment}
         proof={started.proof}
-        confirm={codeMutations.confirm}
+        confirm={confirm}
+        onCancel={onCancel}
       />
     )
   }
   return (
     <SaveForm form={form} pending={start.isPending}>
       <Stack>
+        <Text variant="description">{t(($) => $.security.setUpDescription)}</Text>
         <form.AppField name="currentPassword">
           {() => <ProofPasswordField passwordless={passwordless} data-autofocus />}
         </form.AppField>
@@ -194,35 +186,8 @@ function SetUp({
   )
 }
 
-// Disabled is the state without a Second factor: the setup opens in a modal, which the
-// confirmed status replaces with Enabled.
-function Disabled({
-  passwordless,
-  codeMutations,
-}: {
-  passwordless: boolean
-  codeMutations: CodeMutations
-}) {
-  const { t } = useTranslation()
-  const setUp = useActionModal(
-    t(($) => $.security.setUpButton),
-    (close) => <SetUp passwordless={passwordless} codeMutations={codeMutations} onCancel={close} />,
-  )
-  return (
-    <Stack>
-      <Text size="sm" c="dimmed">
-        {t(($) => $.security.offDescription)}
-      </Text>
-      <Group justify="flex-end">
-        <Button onClick={setUp.open}>{t(($) => $.security.setUpButton)}</Button>
-      </Group>
-      {setUp.modal}
-    </Stack>
-  )
-}
-
-// Regenerate replaces the Recovery codes once the proof is given; the page runs it and shows
-// the fresh set.
+// Regenerate replaces the Recovery codes once the proof is given; the section runs it and shows
+// the fresh set in the same modal.
 function Regenerate({
   passwordless,
   regenerate,
@@ -241,7 +206,7 @@ function Regenerate({
   return (
     <SaveForm form={form} pending={regenerate.isPending}>
       <Stack>
-        <Text size="sm">{t(($) => $.security.regenerateDescription)}</Text>
+        <Text variant="description">{t(($) => $.security.regenerateDescription)}</Text>
         <form.AppField name="currentPassword">
           {() => <ProofPasswordField passwordless={passwordless} data-autofocus />}
         </form.AppField>
@@ -276,6 +241,7 @@ function Disable({ passwordless, onClose }: { passwordless: boolean; onClose: ()
   return (
     <SaveForm form={form} pending={disable.isPending}>
       <Stack>
+        <Text variant="description">{t(($) => $.security.disableDescription)}</Text>
         <form.AppField name="currentPassword">
           {() => <ProofPasswordField passwordless={passwordless} data-autofocus />}
         </form.AppField>
@@ -293,122 +259,131 @@ function Disable({ passwordless, onClose }: { passwordless: boolean; onClose: ()
   )
 }
 
-// Enabled is the state with a Second factor: regenerate the Recovery codes or disable it, each
-// in a modal. The page puts the fresh codes in place of this state, its modals with it.
-function Enabled({
-  status,
-  passwordless,
-  codeMutations,
-}: {
-  status: SiteSecondFactorStatus
-  passwordless: boolean
-  codeMutations: CodeMutations
-}) {
-  const { t } = useTranslation()
-  const regenerate = useActionModal(
-    t(($) => $.security.regenerateTitle),
-    (close) => (
-      <Regenerate
-        passwordless={passwordless}
-        regenerate={codeMutations.regenerate}
-        onCancel={close}
-      />
-    ),
-  )
-  const disable = useActionModal(
-    t(($) => $.security.disableTitle),
-    (close) => <Disable passwordless={passwordless} onClose={close} />,
-  )
+// The step of the Second factor its modal holds.
+type Step = 'enable' | 'disable' | 'regenerate'
 
-  return (
-    <Stack>
-      <Text size="sm">
-        {t(($) => $.security.codesRemaining, { count: status.recoveryCodesRemaining })}
-      </Text>
-      <Group justify="flex-end">
-        <Button variant="light" onClick={regenerate.open}>
-          {t(($) => $.security.regenerateButton)}
-        </Button>
-        <Button color="red" variant="light" onClick={disable.open}>
-          {t(($) => $.security.disableButton)}
-        </Button>
-      </Group>
-      {regenerate.modal}
-      {disable.modal}
-    </Stack>
-  )
-}
-
-// SecurityBody reads the Second factor's status and shows it behind the proof its steps need
-// (ProofGate): for a User with no password whose proof is too old to count, the way to a fresh one
-// comes first. The page's boundary shows the load and its failure.
-function SecurityBody({ codeMutations }: { codeMutations: CodeMutations }) {
+// TwoFactor is the User's Second factor (ADR 0020): a switch that turns it on or off, each in the
+// section's modal, and while it is on the Recovery codes left with the way to new ones. The modal
+// is the section's own, not a state's, so the status the confirmation refetches does not close it:
+// it goes from the step to the fresh Recovery codes, and opens with them when the step was closed
+// while its mutation was pending.
+function TwoFactor() {
   const { t } = useTranslation()
   const status = useSuspenseQuery(siteSecondFactorGetStatusOptions()).data
-  return (
-    <ProofGate standing={status} hint={t(($) => $.security.providerLoginHint)}>
-      {(passwordless) =>
-        status.enabled ? (
-          <Enabled status={status} passwordless={passwordless} codeMutations={codeMutations} />
-        ) : (
-          <Disabled passwordless={passwordless} codeMutations={codeMutations} />
-        )
+  const [step, setStep] = useState<Step | null>(null)
+  const { codes, dismiss, confirm, regenerate } = useRecoveryCodes()
+  const close = () => setStep(null)
+
+  // Each step asks for the proof first (ProofGate): a User with no password whose proof is too old
+  // to count gets the way to a fresh one in its place.
+  const steps: Record<Step, { title: string; form: (passwordless: boolean) => ReactElement }> = {
+    enable: {
+      title: t(($) => $.security.setUpTitle),
+      form: (passwordless) => (
+        <SetUp passwordless={passwordless} confirm={confirm} onCancel={close} />
+      ),
+    },
+    disable: {
+      title: t(($) => $.security.disableTitle),
+      form: (passwordless) => <Disable passwordless={passwordless} onClose={close} />,
+    },
+    regenerate: {
+      title: t(($) => $.security.regenerateTitle),
+      form: (passwordless) => (
+        <Regenerate passwordless={passwordless} regenerate={regenerate} onCancel={close} />
+      ),
+    },
+  }
+  // What the modal shows: the fresh Recovery codes over any step, or the step.
+  function view(): { title: string; body: ReactElement } | null {
+    if (codes) {
+      return {
+        title: t(($) => $.security.recoveryCodesTitle),
+        body: (
+          <RecoveryCodes
+            codes={codes}
+            onDone={() => {
+              dismiss()
+              close()
+            }}
+          />
+        ),
       }
-    </ProofGate>
-  )
-}
+    }
+    if (step) {
+      return {
+        title: steps[step].title,
+        body: (
+          <ProofGate standing={status} hint={t(($) => $.security.providerLoginHint)}>
+            {steps[step].form}
+          </ProofGate>
+        ),
+      }
+    }
+    return null
+  }
+  const shown = view()
+  // The codes are shown once: only "I have saved them" closes them, not a stray click or Escape.
+  const closable = codes === null
 
-// StatusBadge says whether the Second factor is on; it shows nothing until the status loads.
-function StatusBadge() {
-  const { t } = useTranslation()
-  const status = useSuspenseQuery(siteSecondFactorGetStatusOptions()).data
   return (
-    <Badge color={status.enabled ? 'teal' : 'gray'} variant="light">
-      {status.enabled ? t(($) => $.security.on) : t(($) => $.security.off)}
-    </Badge>
+    <SecurityBlock title={t(($) => $.security.twoFactorTitle)}>
+      <SecurityRows
+        rows={[
+          <Switch
+            key="app"
+            label={t(($) => $.security.appLabel)}
+            description={t(($) => $.security.appDescription)}
+            checked={status.enabled}
+            // The switch shows the stored status: its click opens the step that changes it.
+            onChange={() => setStep(status.enabled ? 'disable' : 'enable')}
+          />,
+          status.enabled ? (
+            <SecurityRow
+              key="codes"
+              label={t(($) => $.security.recoveryCodesLabel)}
+              description={t(($) => $.security.codesRemaining, {
+                count: status.recoveryCodesRemaining,
+              })}
+            >
+              <Button variant="default" size="xs" onClick={() => setStep('regenerate')}>
+                {t(($) => $.security.regenerateButton)}
+              </Button>
+            </SecurityRow>
+          ) : null,
+        ]}
+      />
+      <Modal
+        opened={shown !== null}
+        onClose={close}
+        title={shown?.title}
+        withCloseButton={closable}
+        closeOnClickOutside={closable}
+        closeOnEscape={closable}
+      >
+        {shown?.body}
+      </Modal>
+    </SecurityBlock>
   )
 }
 
-// SecurityPage is the User's Second factor (ADR 0020): enroll an authenticator
-// app, see the Recovery codes once, regenerate them, or disable the factor.
+// SecurityPage holds the ways the User signs in: the Second factor, the Passkeys and the linked
+// provider accounts, each a section that loads on its own.
 export function SecurityPage() {
   const { t } = useTranslation()
   // Why linking a provider account did not succeed, set by the server's callback.
   const { error: linkError } = securityRoute.useSearch()
-  const { codes, dismiss, codeMutations } = useRecoveryCodes()
 
   return (
-    <Stack maw={420}>
+    <Stack gap={0} maw={640}>
       <PageHeader title={t(($) => $.security.title)} />
-      <PageHeader
-        order={4}
-        title={t(($) => $.security.twoFactorTitle)}
-        rightSection={
-          // The body's boundary below reports the load and its failure once.
-          <QueryBoundary
-            fallback={null}
-            errorTitle={t(($) => $.security.loadErrorTitle)}
-            renderError={() => null}
-          >
-            <StatusBadge />
-          </QueryBoundary>
-        }
-      />
-
-      {codes ? (
-        <RecoveryCodes codes={codes} onDone={dismiss} />
-      ) : (
-        <QueryBoundary
-          fallback={<BlockSkeleton />}
-          errorTitle={t(($) => $.security.loadErrorTitle)}
-        >
-          <SecurityBody codeMutations={codeMutations} />
-        </QueryBoundary>
-      )}
-
-      <Passkeys />
-
-      <LinkedIdentities linkError={linkError} />
+      <Stack gap="xl">
+        <SecuritySection title={t(($) => $.security.twoFactorTitle)}>
+          <TwoFactor />
+        </SecuritySection>
+        <Passkeys />
+        <LinkedIdentities linkError={linkError} />
+      </Stack>
     </Stack>
   )
 }

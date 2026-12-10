@@ -16,6 +16,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { AuthenticatorSetup } from '../components/AuthenticatorSetup.tsx'
 import { CenteredLayout } from '../components/CenteredLayout.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 import { SaveForm } from '../forms/SaveForm.tsx'
@@ -33,7 +34,6 @@ import type {
 import { useApiErrorMessage } from '../hooks/useApiErrorMessage.ts'
 import { useNotify } from '../hooks/useNotify.ts'
 import { Route as consoleHomeRoute } from '../routes/console/_authed/index.tsx'
-import { AuthenticatorSetup } from './AuthenticatorSetup.tsx'
 
 // What the password step granted: a code to enter, plus the secret to add to an
 // authenticator app when the Staff member has no TOTP yet (first login).
@@ -160,7 +160,7 @@ export function ConsoleLoginPage() {
 
             {enrolment && (
               <Stack gap="md">
-                <AuthenticatorSetup enrolment={enrolment} />
+                <AuthenticatorSetup uri={enrolment.uri} secret={enrolment.secret} />
                 <Divider />
               </Stack>
             )}
