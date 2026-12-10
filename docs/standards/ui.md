@@ -3,7 +3,8 @@
 How a screen behaves: what it asks before a delete, when a form complains, what an empty list says.
 The source is [Cloudscape](https://cloudscape.design/patterns), the only one (ADR 0091). We take its
 rules and render them with Mantine; its components are not used. How a screen is styled is in
-`CODING_STANDARDS.md` (no custom CSS, theming), where the code lives is in `src/AGENTS.md`.
+`CODING_STANDARDS.md` (no custom CSS, theming), where the code lives is in
+[Frontend](../architecture/frontend.md).
 
 Each rule names its Cloudscape page and the component that already follows it. **Target** marks a
 rule the code does not follow yet: a new screen follows it, an existing one is brought in line by

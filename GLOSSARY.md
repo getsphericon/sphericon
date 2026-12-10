@@ -2190,6 +2190,11 @@ none, or after it has expired, the Instance runs the core alone and loses no dat
 not verify is a mistake and stops the start.
 _Avoid_: Licence, serial, activation code
 
+**License feature**:
+One of the Enterprise features a **License key** switches on, each on its own: audit, retention,
+staff, export.
+_Avoid_: Edition (for one feature), module, add-on
+
 **Release check**:
 The Instance asking where the newest published release is, so the owners of every Workspace and
 the Staff member can be told one exists. It sends nothing about the Instance and is independent of
