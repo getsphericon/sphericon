@@ -59,13 +59,6 @@ export function ConsoleWorkspacesPage() {
         },
         { accessorKey: 'name', header: t(($) => $.console.workspaces.name) },
         {
-          accessorKey: 'createdAt',
-          header: t(($) => $.console.workspaces.createdAt),
-          cell: ({ row: { original: record } }) => (
-            <Text size="sm">{formatDateTime(record.createdAt)}</Text>
-          ),
-        },
-        {
           // The Workspace's state, which the server's Review filter narrows the list by: the grid
           // filters only a column with a value, so the column reads the suspension.
           id: 'review',
@@ -73,6 +66,13 @@ export function ConsoleWorkspacesPage() {
           header: t(($) => $.console.workspaces.status),
           filterFn: selectFilterFn,
           cell: ({ row: { original: record } }) => <WorkspaceState record={record} />,
+        },
+        {
+          accessorKey: 'createdAt',
+          header: t(($) => $.console.workspaces.createdAt),
+          cell: ({ row: { original: record } }) => (
+            <Text size="sm">{formatDateTime(record.createdAt)}</Text>
+          ),
         },
       ]}
     />
