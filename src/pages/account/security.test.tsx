@@ -107,9 +107,12 @@ const on: SiteSecondFactorStatus = {
 
 const renderPage = async () => renderWithRouter(<SecurityPage />, routeMount(securityRoute))
 
+const authenticatorSwitch = (screen: Screen) =>
+  screen.getByRole('switch', { name: /^Authenticator app/ })
+
 // Starts the setup with the password and types the code from the app, short of Turn on.
 async function enterEnrollment(screen: Screen) {
-  await screen.getByRole('button', { name: 'Set up authenticator app' }).click()
+  await authenticatorSwitch(screen).click()
   await screen.getByLabelText(/^Current password/).fill('pw-123456')
   await screen.getByRole('button', { name: 'Continue' }).click()
   await screen.getByLabelText(/^Code from the app/).fill('123456')
@@ -120,23 +123,25 @@ test('enrolls an authenticator app and shows the recovery codes once', async () 
   serveSecurity(calls, off)
   const { screen } = await renderPage()
 
-  await expect.element(screen.getByText('Off', { exact: true })).toBeInTheDocument()
+  await expect.element(authenticatorSwitch(screen)).not.toBeChecked()
   await expectAccessible()
-  await screen.getByRole('button', { name: 'Set up authenticator app' }).click()
+  await authenticatorSwitch(screen).click()
   await screen.getByLabelText(/^Current password/).fill('pw-123456')
   await screen.getByRole('button', { name: 'Continue' }).click()
 
   await expect
     .element(screen.getByRole('img', { name: 'QR code for the authenticator app' }))
     .toBeInTheDocument()
-  await expect.element(screen.getByText(enrollment.secret)).toBeInTheDocument()
+  await expect.element(screen.getByLabelText('Or enter this key')).toHaveValue(enrollment.secret)
   await expectAccessible()
 
   await screen.getByLabelText(/^Code from the app/).fill('123456')
   await screen.getByRole('button', { name: 'Turn on' }).click()
 
-  await expect.element(screen.getByText('Save your recovery codes')).toBeInTheDocument()
-  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
+  // The codes replace the setup in the same modal.
+  await expect
+    .element(screen.getByRole('dialog', { name: 'Save your recovery codes' }))
+    .toBeInTheDocument()
   await Promise.all(
     codes.map(async (code) => {
       await expect.element(screen.getByText(code)).toBeInTheDocument()
@@ -152,10 +157,9 @@ test('enrolls an authenticator app and shows the recovery codes once', async () 
   ])
 
   await screen.getByRole('button', { name: 'I have saved them' }).click()
-  const codesMessage = screen.getByText(codes[0]).elements()
-  expect(codesMessage).toEqual([])
-  await expect.element(screen.getByText('On', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('2 recovery codes left')).toBeInTheDocument()
+  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
+  await expect.element(authenticatorSwitch(screen)).toBeChecked()
+  await expect.element(screen.getByText('2 left')).toBeInTheDocument()
 })
 
 test('shows the recovery codes once the confirmed status has loaded', async () => {
@@ -184,8 +188,7 @@ test('shows the recovery codes once the confirmed status has loaded', async () =
   refetch.resolve(undefined)
   await expect.element(screen.getByText('Save your recovery codes')).toBeInTheDocument()
   await expect.element(screen.getByText(codes[0])).toBeInTheDocument()
-  await expect.element(screen.getByText('On', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
+  await expect.element(authenticatorSwitch(screen)).toBeChecked()
 })
 
 test('shows the recovery codes when the setup is closed while the confirmation is pending', async () => {
@@ -235,7 +238,7 @@ test('reports a wrong confirmation code and keeps the setup open', async () => {
   await expect
     .element(screen.getByText('Could not turn on two-factor authentication'))
     .toBeInTheDocument()
-  await expect.element(screen.getByText(enrollment.secret)).toBeInTheDocument()
+  await expect.element(screen.getByLabelText('Or enter this key')).toHaveValue(enrollment.secret)
   const saveYourRecoveryCodesMessage = screen.getByText('Save your recovery codes').elements()
   expect(saveYourRecoveryCodesMessage).toEqual([])
 })
@@ -245,14 +248,16 @@ test('regenerates the recovery codes with the password', async () => {
   serveSecurity(calls, on)
   const { screen } = await renderPage()
 
-  await expect.element(screen.getByText('3 recovery codes left')).toBeInTheDocument()
+  await expect.element(screen.getByText('3 left')).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Generate new codes' }).click()
   await screen.getByLabelText(/^Current password/).fill('pw-123456')
   await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Generate new codes' }).click()
 
+  await expect
+    .element(screen.getByRole('dialog', { name: 'Save your recovery codes' }))
+    .toBeInTheDocument()
   await expect.element(screen.getByText(codes[1])).toBeInTheDocument()
-  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
   expect(calls).toEqual([{ op: 'regenerate', body: { currentPassword: 'pw-123456' } }])
 })
 
@@ -261,20 +266,15 @@ test('disables the second factor with the password and a code', async () => {
   serveSecurity(calls, on)
   const { screen } = await renderPage()
 
-  await screen.getByRole('button', { name: 'Turn off two-factor authentication' }).click()
+  await authenticatorSwitch(screen).click()
   await screen.getByLabelText(/^Current password/).fill('pw-123456')
   await screen.getByLabelText(/^Code from the app/).fill('654321')
   await expectAccessible()
-  await screen
-    .getByRole('dialog')
-    .getByRole('button', { name: 'Turn off two-factor authentication' })
-    .click()
+  await screen.getByRole('dialog').getByRole('button', { name: 'Turn off' }).click()
 
   await expect.element(screen.getByText('Two-factor authentication is off')).toBeInTheDocument()
   expect(calls).toEqual([{ op: 'disable', body: { currentPassword: 'pw-123456', code: '654321' } }])
-  await expect
-    .element(screen.getByRole('button', { name: 'Set up authenticator app' }))
-    .toBeInTheDocument()
+  await expect.element(authenticatorSwitch(screen)).not.toBeChecked()
 })
 
 const passwordless = { passwordSet: false, identityProofFresh: true }
@@ -284,10 +284,7 @@ test('a User with no password enrolls with a fresh provider login and no passwor
   serveSecurity(calls, { ...off, ...passwordless })
   const { screen } = await renderPage()
 
-  await expect
-    .element(screen.getByRole('button', { name: 'Set up authenticator app' }))
-    .toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Set up authenticator app' }).click()
+  await authenticatorSwitch(screen).click()
   await expect.element(screen.getByRole('button', { name: 'Continue' })).toBeInTheDocument()
   const currentPasswordControl = screen.getByLabelText(/^Current password/).elements()
   expect(currentPasswordControl).toEqual([])
@@ -319,13 +316,12 @@ test('a User with no password and a Passkey is offered a Passkey check for the S
     }),
   )
   const { screen } = await renderPage()
+  await authenticatorSwitch(screen).click()
 
   await expect
     .element(screen.getByRole('button', { name: 'Verify with a passkey' }))
     .toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('button', { name: 'Set up authenticator app' }))
-    .not.toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Continue' })).not.toBeInTheDocument()
 })
 
 test('a User with no password and an old provider login is sent to sign in with a provider again', async () => {
@@ -334,12 +330,11 @@ test('a User with no password and an old provider login is sent to sign in with 
     handleSiteAuthSigninProviders({ body: { items: [{ name: 'google', displayName: 'Google' }] } }),
   )
   const { screen } = await renderPage()
+  await authenticatorSwitch(screen).click()
 
   await expect.element(screen.getByText('Confirm it is you')).toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Continue with Google' }))
     .toHaveAttribute('href', '/site/auth/signin/google/start?return_to=%2Faccount%2Fsecurity')
-  await expect
-    .element(screen.getByRole('button', { name: 'Set up authenticator app' }))
-    .not.toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Continue' })).not.toBeInTheDocument()
 })

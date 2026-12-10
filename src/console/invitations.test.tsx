@@ -123,7 +123,7 @@ test('Staff can issue an invitation and the recipient can activate and sign in w
   await expectAccessible()
   await activationPassword.fill(password)
   await screen.getByRole('button', { name: 'Set password' }).click()
-  await expect.element(screen.getByText(secret)).toBeVisible()
+  await expect.element(screen.getByLabelText('Or enter this key')).toHaveValue(secret)
   await expectAccessible()
   await screen.getByLabelText(/^Authentication code/).fill('123456')
   await screen.getByRole('button', { name: 'Activate Staff account' }).click()

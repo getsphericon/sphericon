@@ -1,4 +1,4 @@
-import { Alert, Button, Group, Stack, Text, Title } from '@mantine/core'
+import { Alert, Button, Stack, Text } from '@mantine/core'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
@@ -21,7 +21,7 @@ import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { FormActions } from './FormActions.tsx'
 import { ProofGate, ProofPasswordField } from './ProofGate.tsx'
-import { SecuritySection } from './SecuritySection.tsx'
+import { SecurityBlock, SecurityRow, SecurityRows, SecuritySection } from './SecuritySection.tsx'
 
 // The account's Linked identities (ADR 0048): one row per Sign-in provider the Instance enabled,
 // with Connect while the User has no account of it linked and Disconnect once they have, and a
@@ -62,10 +62,10 @@ function IdentityList({ linkError }: LinkedIdentitiesProps) {
   }
 
   const disconnect = (identity: SiteLinkedIdentity) => (
-    <Group key={identity.id} justify="space-between">
-      <Text>{identity.displayName}</Text>
+    <SecurityRow key={identity.id} label={identity.displayName}>
       <Button
         variant="default"
+        size="xs"
         loading={unlink.isPending && unlink.variables.path.id === identity.id}
         onClick={() =>
           confirm({
@@ -78,29 +78,30 @@ function IdentityList({ linkError }: LinkedIdentitiesProps) {
       >
         {t(($) => $.signin.linked.disconnect)}
       </Button>
-    </Group>
+    </SecurityRow>
   )
 
   return (
-    <Stack>
-      <Title order={4}>{t(($) => $.signin.linked.title)}</Title>
+    <SecurityBlock title={t(($) => $.signin.linked.title)}>
       {linkError ? (
         <Alert color="red" title={t(($) => $.signin.linked.errorTitle)}>
           {t(($) => $.signin.errors[linkError])}
         </Alert>
       ) : null}
-      {enabled.map((provider) => {
-        const linked = items.filter((identity) => identity.provider === provider.name)
-        return linked.length > 0 ? (
-          linked.map((identity) => disconnect(identity))
-        ) : (
-          <ConnectRow key={provider.name} provider={provider} standing={identities.data} />
-        )
-      })}
-      {items
-        .filter((identity) => !enabled.some((provider) => provider.name === identity.provider))
-        .map((identity) => disconnect(identity))}
-    </Stack>
+      <SecurityRows
+        rows={[
+          ...enabled.flatMap((provider) => {
+            const linked = items.filter((identity) => identity.provider === provider.name)
+            return linked.length > 0
+              ? linked.map((identity) => disconnect(identity))
+              : [<ConnectRow key={provider.name} provider={provider} standing={identities.data} />]
+          }),
+          ...items
+            .filter((identity) => !enabled.some((provider) => provider.name === identity.provider))
+            .map((identity) => disconnect(identity)),
+        ]}
+      />
+    </SecurityBlock>
   )
 }
 
@@ -124,15 +125,12 @@ function ConnectRow({
     ),
   )
   return (
-    <>
-      <Group justify="space-between">
-        <Text>{provider.displayName}</Text>
-        <Button variant="default" onClick={connect.open}>
-          {t(($) => $.signin.linked.connect)}
-        </Button>
-      </Group>
+    <SecurityRow label={provider.displayName}>
+      <Button variant="default" size="xs" onClick={connect.open}>
+        {t(($) => $.signin.linked.connect)}
+      </Button>
       {connect.modal}
-    </>
+    </SecurityRow>
   )
 }
 

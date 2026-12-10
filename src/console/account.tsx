@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useRouteContext } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
+import { AuthenticatorSetup } from '../components/AuthenticatorSetup.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 import { SaveForm } from '../forms/SaveForm.tsx'
 import { useAppForm } from '../forms/useAppForm.ts'
@@ -16,7 +17,6 @@ import { useActionModal } from '../hooks/useActionModal.tsx'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import { Route as consoleAuthedRoute } from '../routes/console/_authed/route.tsx'
 import { Route as consoleLoginRoute } from '../routes/console/login.tsx'
-import { AuthenticatorSetup } from './AuthenticatorSetup.tsx'
 
 interface ActionProps {
   onClose: () => void
@@ -121,7 +121,7 @@ function ConfirmReplacementForm({
   return (
     <Stack>
       <Text variant="description">{t(($) => $.console.login.enrolmentDescription)}</Text>
-      <AuthenticatorSetup enrolment={replacement.enrolment} />
+      <AuthenticatorSetup uri={replacement.enrolment.uri} secret={replacement.enrolment.secret} />
       <SaveForm form={form} pending={replace.isPending}>
         <Stack>
           <form.AppField name="currentPassword">
