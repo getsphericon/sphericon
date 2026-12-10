@@ -38,8 +38,30 @@ type file struct {
 	Params      map[string]any `json:"params"`
 	Verify      verifyConfig   `json:"verify"`
 	Transform   string         `json:"transform"`
-	Reports     []Kind         `json:"reports"`
+	Reports     reportsDecl    `json:"reports"`
 	Tests       []testCase     `json:"tests"`
+}
+
+// reportsDecl is a Preset's `reports`: a fixed list of kinds, or the name of a param of the Preset
+// through which the source declares complaints and deliveries (ADR 0232). Bounces are always
+// reported.
+type reportsDecl struct {
+	Kinds []Kind
+	Param string
+}
+
+func (r *reportsDecl) UnmarshalJSON(data []byte) error {
+	if bytes.HasPrefix(bytes.TrimSpace(data), []byte("{")) {
+		var ref struct {
+			Param string `json:"param"`
+		}
+		if err := json.Unmarshal(data, &ref); err != nil {
+			return err
+		}
+		*r = reportsDecl{Kinds: []Kind{Bounce}, Param: ref.Param}
+		return nil
+	}
+	return json.Unmarshal(data, &r.Kinds)
 }
 
 type testCase struct {
@@ -125,18 +147,29 @@ func Parse(name string, data []byte) (*Preset, error) {
 		return nil, parseError(name, at("reports"), err.Error())
 	}
 	return &Preset{
-		name:        f.Name,
-		description: f.Description,
-		reports:     f.Reports,
-		params:      f.Params,
-		paramsDoc:   paramsDoc,
-		verifier:    v,
-		transform:   code,
-		tests:       f.Tests,
+		name:         f.Name,
+		description:  f.Description,
+		reports:      f.Reports.Kinds,
+		reportsParam: f.Reports.Param,
+		params:       f.Params,
+		paramsDoc:    paramsDoc,
+		verifier:     v,
+		transform:    code,
+		tests:        f.Tests,
 	}, nil
 }
 
 func (f *file) validateReports() error {
+	allowed, required := f.Reports.Kinds, f.Reports.Kinds
+	if f.Reports.Param != "" {
+		declarable, err := f.declarable()
+		if err != nil {
+			return err
+		}
+		// A source may always carry a delay or a drop: neither is declared nor counted.
+		allowed = append([]Kind{Bounce, Delay, Drop}, declarable...)
+		required = append([]Kind{Bounce}, declarable...)
+	}
 	covered := map[Kind]bool{}
 	for i := range f.Tests {
 		c := &f.Tests[i]
@@ -146,18 +179,44 @@ func (f *file) validateReports() error {
 		notices := *c.Expect.Notices
 		for j := range notices {
 			kind := notices[j].Kind
-			if !slices.Contains(f.Reports, kind) {
+			if !slices.Contains(allowed, kind) {
 				return fmt.Errorf("test %q produces undeclared notice kind %q", c.Name, kind)
 			}
 			covered[kind] = true
 		}
 	}
-	for _, kind := range f.Reports {
+	for _, kind := range required {
 		if !covered[kind] {
 			return fmt.Errorf("no test produces the declared notice kind %q", kind)
 		}
 	}
 	return nil
+}
+
+// declarable is the kinds the params schema lets the source declare through the param `reports`
+// names: the param must be a list of complaint and delivery.
+func (f *file) declarable() ([]Kind, error) {
+	name := f.Reports.Param
+	props, _ := f.Params["properties"].(map[string]any)
+	def, ok := props[name].(map[string]any)
+	if !ok {
+		return nil, fmt.Errorf("reports names the param %q, which the params do not have", name)
+	}
+	items, _ := def["items"].(map[string]any)
+	values, _ := items["enum"].([]any)
+	var kinds []Kind
+	for _, v := range values {
+		kind, _ := v.(string)
+		if def["type"] != "array" || (Kind(kind) != Complaint && Kind(kind) != Delivery) {
+			kinds = nil
+			break
+		}
+		kinds = append(kinds, Kind(kind))
+	}
+	if len(kinds) == 0 || len(kinds) != len(values) {
+		return nil, fmt.Errorf("the param %q that reports names must be a list whose items are drawn from complaint and delivery", name)
+	}
+	return kinds, nil
 }
 
 func parseError(file string, line int, msg string) error {

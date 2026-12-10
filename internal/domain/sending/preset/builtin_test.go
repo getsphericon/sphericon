@@ -39,3 +39,19 @@ func TestBuiltinDeliveryReporting(t *testing.T) {
 		assert.Equal(t, reports, p.Reports(preset.Delivery), name)
 	}
 }
+
+func TestGenericReportsWhatItsIntegrationDeclares(t *testing.T) {
+	registry, err := preset.Load(nil)
+	require.NoError(t, err)
+	p, ok := registry.Get("generic")
+	require.True(t, ok)
+
+	none := preset.Params{"secret": "whsec_x"}
+	assert.False(t, p.ReportsComplaints(none))
+	assert.False(t, p.ReportsDeliveries(none))
+	both := preset.Params{"secret": "whsec_x", "reports": []any{"complaint", "delivery"}}
+	assert.True(t, p.ReportsComplaints(both))
+	assert.True(t, p.ReportsDeliveries(both))
+	require.NoError(t, p.ValidateParams(both))
+	assert.Error(t, p.ValidateParams(preset.Params{"secret": "whsec_x", "reports": []any{"bounce"}}))
+}

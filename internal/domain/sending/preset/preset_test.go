@@ -1,6 +1,7 @@
 package preset_test
 
 import (
+	"fmt"
 	"os"
 	"strings"
 	"testing"
@@ -153,4 +154,64 @@ tests:
 	require.True(t, ok)
 	require.True(t, p.Reports(preset.Delivery))
 	require.False(t, p.ReportsEmailDelivery())
+}
+
+// declared is a Preset whose `reports` names a param, with its params schema and its tests filled
+// by the cases of a test.
+const declared = `version: 1
+name: declared
+reports: {param: sends}
+params:
+  type: object
+  properties:
+    sends: %s
+verify: {kind: token, secret: token, header: X-Token}
+transform: '.body.notices'
+tests:
+  - name: a bounce and a complaint
+    params: {token: key}
+    request:
+      headers: {X-Token: key}
+      body: '{"notices":[{"id":"b","destination":"a@example.com","kind":"bounce"},{"id":"c","destination":"a@example.com","kind":"complaint"}]}'
+    expect:
+      notices:
+        - {id: b, destination: a@example.com, kind: bounce}
+        - {id: c, destination: a@example.com, kind: complaint}
+`
+
+const complaintsAndDeliveries = `{type: array, uniqueItems: true, items: {enum: [complaint, delivery]}}`
+
+func TestLoadReadsWhatASourceDeclaresFromAParamOfThePreset(t *testing.T) {
+	source := fmt.Sprintf(declared, `{type: array, uniqueItems: true, items: {enum: [complaint]}}`)
+	registry, err := preset.Load(fstest.MapFS{"declared.yaml": {Data: []byte(source)}})
+	require.NoError(t, err)
+	p, ok := registry.Get("declared")
+	require.True(t, ok)
+
+	require.True(t, p.ReportsComplaints(preset.Params{"sends": []any{"complaint"}}))
+	require.False(t, p.ReportsComplaints(preset.Params{"sends": []any{}}))
+	require.False(t, p.ReportsComplaints(preset.Params{}), "nothing is declared by default")
+	require.False(t, p.ReportsDeliveries(preset.Params{"sends": []any{"complaint"}}))
+}
+
+func TestLoadRefusesAReportsParamThatIsNotAListOfComplaintsAndDeliveries(t *testing.T) {
+	for name, tc := range map[string]struct {
+		source string
+		want   string
+	}{
+		"a param the Preset does not have": {strings.Replace(fmt.Sprintf(declared, complaintsAndDeliveries), "{param: sends}", "{param: sent}", 1), "sent"},
+		"a param that is not a list":       {fmt.Sprintf(declared, `{type: string}`), "sends"},
+		"a list of other things":           {fmt.Sprintf(declared, `{type: array, items: {enum: [complaint, bounce]}}`), "sends"},
+		"a list of anything":               {fmt.Sprintf(declared, `{type: array}`), "sends"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			_, err := preset.Load(fstest.MapFS{"declared.yaml": {Data: []byte(tc.source)}})
+			require.ErrorContains(t, err, tc.want)
+		})
+	}
+}
+
+func TestLoadRequiresTestsForEveryKindAReportsParamMayDeclare(t *testing.T) {
+	_, err := preset.Load(fstest.MapFS{"declared.yaml": {Data: []byte(fmt.Sprintf(declared, complaintsAndDeliveries))}})
+	require.ErrorContains(t, err, `"delivery"`)
 }

@@ -173,10 +173,19 @@ func (m *Module) interpret(ctx context.Context, s *ent.Scoped, row *ent.Integrat
 	case channels.SMS, channels.Telegram: // Neither channel tracks email bounce runs.
 	}
 	p, known := m.integ.Presets().Get(presetName)
+	reportsDelivery, reportsComplaints := known && p.ReportsDeliveries(nil), known && p.ReportsComplaints(nil)
+	if known && p.DeclaresReports() {
+		// The source declares what it sends through a param of the Integration (ADR 0232).
+		params, err := m.integ.Params(row)
+		if err != nil {
+			return fmt.Errorf("read the params of integration %d: %w", row.ID, err)
+		}
+		reportsDelivery, reportsComplaints = p.ReportsDeliveries(params), p.ReportsComplaints(params)
+	}
 	err := m.bus.WithinDestinationLockEnqueueTx(ctx, s, keys, func(l *ent.DestinationLocked, pub events.Publisher, q events.Enqueuer) error {
 		ts := l.Scope()
 		after = after[:0]
-		tx := Tx{Scoped: ts, Pub: pub, Integration: row, Preset: presetName, reportsEmailDelivery: known && p.ReportsEmailDelivery(), reportsComplaints: known && p.Reports(preset.Complaint), Now: now, after: &after, queue: q, attempt: attempt}
+		tx := Tx{Scoped: ts, Pub: pub, Integration: row, Preset: presetName, reportsEmailDelivery: reportsDelivery, reportsComplaints: reportsComplaints, Now: now, after: &after, queue: q, attempt: attempt}
 		for i := range res.Notices {
 			n := &res.Notices[i]
 			if string(n.Channel) != string(row.Channel) {
