@@ -174,7 +174,7 @@ The rest of this file is for maintainers and the agents they run: how work lands
 - Never create `CLAUDE.md`: `AGENTS.md` (with the `AGENTS.md` of a directory) is the only agent guide.
 - An environment variable the app reads, or that its tooling sets, starts with `SPHERICON_`, so that it
   never collides with another program's: `SPHERICON_DATABASE_URL`, not `DATABASE_URL`. A name a standard
-  or a tool defines keeps it: `PORT`, `PG*`, `NODE_ENV`, `DO_NOT_TRACK`, `OTEL_*`, `CADDY_ADMIN`, and the
+  or a tool defines keeps it: `PORT`, `PG*`, `NODE_ENV`, `OTEL_*`, `CADDY_ADMIN`, and the
   `<DAEMON>_PORT` mise exports for each daemon.
 - **For maintainers, documentation-only changes and simple one-file fixes land directly on `main`.**
   Run the checks that cover the change, then push from its worktree with `git fetch origin && git

@@ -20,7 +20,7 @@ import { InstanceAuditLogCard } from './InstanceAuditLogCard.tsx'
 import { TelemetryReportActions } from './TelemetryReportActions.tsx'
 
 // The switch of the anonymous Telemetry report (ADR 0032). When the deployment decides (the saas
-// Mode or DO_NOT_TRACK), it is read-only and says why.
+// Mode or SPHERICON_DO_NOT_TRACK), it is read-only and says why.
 function TelemetrySection({ state }: { state: StaffInstanceState }) {
   const { t } = useTranslation()
   const { telemetry } = state

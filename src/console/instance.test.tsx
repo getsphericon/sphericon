@@ -57,7 +57,7 @@ test('a Staff member switches the report off', async () => {
   await expect.element(screen.getByText('Usage report setting saved')).toBeInTheDocument()
 })
 
-test('DO_NOT_TRACK locks the setting off and says why', async () => {
+test('SPHERICON_DO_NOT_TRACK locks the setting off and says why', async () => {
   worker.use(
     handleStaffInstanceGetState({
       body: state({
@@ -74,7 +74,9 @@ test('DO_NOT_TRACK locks the setting off and says why', async () => {
   const toggle = screen.getByRole('switch', { name: SWITCH })
   await expect.element(toggle).toBeDisabled()
   await expect.element(toggle).not.toBeChecked()
-  await expect.element(screen.getByText(/DO_NOT_TRACK environment variable/)).toBeInTheDocument()
+  await expect
+    .element(screen.getByText(/SPHERICON_DO_NOT_TRACK environment variable/))
+    .toBeInTheDocument()
 })
 
 test('the page tells of a newer release and of an expired license key', async () => {
