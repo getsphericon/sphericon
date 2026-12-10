@@ -24,7 +24,7 @@ func lacunaReport(t *testing.T, env *testhelper.TestEnv, broadcastID int64) *ext
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeBroadcastsRead))
 	report, err := c.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{ID: externalapi.EntityId(broadcastID)})
 	require.NoError(t, err)
-	return report
+	return &report.Response
 }
 
 func TestADefaultTurnedToDontTrackWithdrawsSMSAndTelegramMessagesWithoutAGrant(t *testing.T) {

@@ -123,7 +123,7 @@ var _ serviceapi.Handler = (*ServiceHandlers)(nil)
 
 // NewError answers a refused or failed request with the contract's Problem: the status and
 // the body are decided once for every surface (internal/api/problem).
-func (*ServiceHandlers) NewError(ctx context.Context, err error) *serviceapi.ProblemDetailsStatusCode {
+func (*ServiceHandlers) NewError(ctx context.Context, err error) *serviceapi.ProblemDetailsStatusCodeWithHeaders {
 	return problem.Service(ctx, err)
 }
 

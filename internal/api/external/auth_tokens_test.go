@@ -24,8 +24,8 @@ func TestExternalAuthMeDescribesTheCallingToken(t *testing.T) {
 	env := testhelper.Setup(t)
 	info, err := env.ExternalAnchor(t).AuthMeGet(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, fixtures.AnchorTokenName, info.Name)
-	assert.EqualValues(t, fixtures.AnchorTokenID, int64(info.ID))
+	assert.Equal(t, fixtures.AnchorTokenName, info.Response.Name)
+	assert.EqualValues(t, fixtures.AnchorTokenID, int64(info.Response.ID))
 }
 
 func TestExternalAuthMeRequiresACredential(t *testing.T) {
@@ -59,12 +59,12 @@ func TestExternalAuthTokensListIsWorkspaceScoped(t *testing.T) {
 	acme, err := env.DB.ApiToken.Query().Where(apitoken.WorkspaceID(fixtures.AcmeID)).IDs(ctx)
 	require.NoError(t, err)
 	want := lo.Map(acme, func(id int64, _ int) externalapi.EntityId { return entityIDString(id) })
-	listed := lo.Map(list.Items, func(it externalapi.ApiTokenInfo, _ int) externalapi.EntityId { return it.ID })
+	listed := lo.Map(list.Response.Items, func(it externalapi.ApiTokenInfo, _ int) externalapi.EntityId { return it.ID })
 	assert.ElementsMatch(t, want, listed, "exactly the caller's workspace tokens")
 	globex, err := env.DB.ApiToken.Query().Where(apitoken.WorkspaceID(fixtures.GlobexID)).All(ctx)
 	require.NoError(t, err)
 	require.NotEmpty(t, globex)
-	for _, it := range list.Items {
+	for _, it := range list.Response.Items {
 		for _, g := range globex {
 			assert.NotEqual(t, entityIDString(g.ID), it.ID, "another tenant's token leaked")
 		}
@@ -80,7 +80,7 @@ func TestExternalAuthTokensListIsNewestFirst(t *testing.T) {
 
 	list, err := env.ExternalAnchor(t).AuthTokensList(ctx, externalapi.AuthTokensListParams{})
 	require.NoError(t, err)
-	got := lo.Map(list.Items, func(it externalapi.ApiTokenInfo, _ int) int64 { return int64(it.ID) })
+	got := lo.Map(list.Response.Items, func(it externalapi.ApiTokenInfo, _ int) int64 { return int64(it.ID) })
 
 	want, err := env.DB.ApiToken.Query().
 		Where(apitoken.WorkspaceID(fixtures.AcmeID)).
@@ -128,7 +128,7 @@ func TestExternalAuthTokensDelete(t *testing.T) {
 	c := env.ExternalAnchor(t)
 	victim := entityIDString(fixtures.ContractTokenID)
 
-	err := c.AuthTokensDelete(ctx, externalapi.AuthTokensDeleteParams{ID: victim})
+	_, err := c.AuthTokensDelete(ctx, externalapi.AuthTokensDeleteParams{ID: victim})
 	require.NoError(t, err)
 
 	revoked, err := env.DB.ApiToken.Get(ctx, fixtures.ContractTokenID)
@@ -138,10 +138,10 @@ func TestExternalAuthTokensDelete(t *testing.T) {
 	_, err = env.ExternalWithToken(t, bearer).ContactsList(ctx, externalapi.ContactsListParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusUnauthorized, "a revoked token no longer authenticates")
 
-	err = c.AuthTokensDelete(ctx, externalapi.AuthTokensDeleteParams{ID: 999999})
+	_, err = c.AuthTokensDelete(ctx, externalapi.AuthTokensDeleteParams{ID: 999999})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
-	err = env.ExternalScoped(t, apitokens.ScopeTokensRead).AuthTokensDelete(ctx, externalapi.AuthTokensDeleteParams{ID: victim})
+	_, err = env.ExternalScoped(t, apitokens.ScopeTokensRead).AuthTokensDelete(ctx, externalapi.AuthTokensDeleteParams{ID: victim})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }
 
@@ -149,7 +149,7 @@ func TestExternalAuthTokensDeleteCannotTouchAnotherWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	err := env.ExternalAnchor(t).AuthTokensDelete(ctx, externalapi.AuthTokensDeleteParams{ID: entityIDString(fixtures.TokenGlobexID)})
+	_, err := env.ExternalAnchor(t).AuthTokensDelete(ctx, externalapi.AuthTokensDeleteParams{ID: entityIDString(fixtures.TokenGlobexID)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
 	still, err := env.DB.ApiToken.Get(ctx, fixtures.TokenGlobexID)
@@ -217,9 +217,9 @@ func TestExternalAuthTokensDeleteTwiceIsNotFound(t *testing.T) {
 	c := env.ExternalAnchor(t)
 	id := entityIDString(fixtures.ContractTokenID)
 
-	err := c.AuthTokensDelete(ctx, externalapi.AuthTokensDeleteParams{ID: id})
+	_, err := c.AuthTokensDelete(ctx, externalapi.AuthTokensDeleteParams{ID: id})
 	require.NoError(t, err)
 
-	err = c.AuthTokensDelete(ctx, externalapi.AuthTokensDeleteParams{ID: id})
+	_, err = c.AuthTokensDelete(ctx, externalapi.AuthTokensDeleteParams{ID: id})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound, "an already-revoked token is not found, as on /site")
 }

@@ -52,9 +52,13 @@ func makeDefault(t *testing.T, c *siteapi.Client, workspace siteapi.EntityId, id
 func sendGlobexTransactional(t *testing.T, env *testhelper.TestEnv, to string) (*externalapi.MessageResource, error) {
 	t.Helper()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeEmailsSend))
-	return c.EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
+	res, err := c.EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
 		TemplateId: externalapi.EntityId(fixtures.TemplateGlobexID), Destination: externalapi.EmailAddress(to),
 	}, externalapi.EmailsSendParams{})
+	if err != nil {
+		return nil, err
+	}
+	return &res.Response, nil
 }
 
 // newGlobexCaptures are the messages Globex's Test inbox captured besides its fixture ones and

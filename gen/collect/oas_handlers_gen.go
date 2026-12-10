@@ -211,7 +211,7 @@ func (s *Server) handleCollectEventsCreateRequest(args [0]string, argsEscaped bo
 		err = s.h.CollectEventsCreate(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -414,7 +414,7 @@ func (s *Server) handleCollectIdentifyCreateRequest(args [0]string, argsEscaped 
 		response, err = s.h.CollectIdentifyCreate(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -623,7 +623,7 @@ func (s *Server) handleCollectLinkIdentitiesCreateRequest(args [0]string, argsEs
 		err = s.h.CollectLinkIdentitiesCreate(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -829,7 +829,7 @@ func (s *Server) handleCollectTelegramStartLinksCreateRequest(args [0]string, ar
 		response, err = s.h.CollectTelegramStartLinksCreate(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}

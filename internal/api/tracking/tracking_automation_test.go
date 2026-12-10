@@ -150,8 +150,8 @@ func TestAnOpen500DaysOldCountsInItsAutomationsReport(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.Equal(t, int32(1), site.Opens.Value)
-	assert.Equal(t, int32(1), external.Opens.Value)
-	siteKeys, externalKeys := keysOf(t, site), keysOf(t, external)
+	assert.Equal(t, int32(1), external.Response.Opens.Value)
+	siteKeys, externalKeys := keysOf(t, site), keysOf(t, &external.Response)
 	assert.NotContains(t, siteKeys, "eventsRetentionDays")
 	assert.NotContains(t, externalKeys, "eventsRetentionDays")
 }

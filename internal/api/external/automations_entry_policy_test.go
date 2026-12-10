@@ -55,11 +55,11 @@ func TestExternalEnrollmentsShowTheirOrdinal(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	ordinals := lo.SliceToMap(listed.Items, func(e externalapi.EnrollmentResource) (externalapi.EntityId, int32) { return e.ID, e.Ordinal })
+	ordinals := lo.SliceToMap(listed.Response.Items, func(e externalapi.EnrollmentResource) (externalapi.EntityId, int32) { return e.ID, e.Ordinal })
 	assert.Equal(t, map[externalapi.EntityId]int32{
 		entityIDString(fixtures.AutomationRunRepeatPurchaseFirstID):  1,
 		entityIDString(fixtures.AutomationRunRepeatPurchaseSecondID): 2,
 	}, ordinals)
-	assert.EqualValues(t, 2, second.Ordinal)
-	assert.Equal(t, externalapi.EntityId(fixtures.ContactAliceID), second.ContactId)
+	assert.EqualValues(t, 2, second.Response.Ordinal)
+	assert.Equal(t, externalapi.EntityId(fixtures.ContactAliceID), second.Response.ContactId)
 }

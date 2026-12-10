@@ -11,7 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
-func (h *Handlers) AuthMeGet(ctx context.Context) (*externalapi.ApiTokenInfo, error) {
+func (h *Handlers) AuthMeGet(ctx context.Context) (*externalapi.ApiTokenInfoHeaders, error) {
 	// The security handler admitted the token, so the request carries it.
 	token, err := h.tokens.Get(ctx, auth.TokenScoped(ctx), auth.GetTokenAuth(ctx).TokenID)
 	if err != nil {
@@ -19,15 +19,15 @@ func (h *Handlers) AuthMeGet(ctx context.Context) (*externalapi.ApiTokenInfo, er
 	}
 
 	info := mapper.ApiTokenToInfo(token)
-	return &info, nil
+	return &externalapi.ApiTokenInfoHeaders{Response: info}, nil
 }
 
-func (h *Handlers) AuthTokensList(ctx context.Context, params externalapi.AuthTokensListParams) (*externalapi.ApiTokenList, error) {
+func (h *Handlers) AuthTokensList(ctx context.Context, params externalapi.AuthTokensListParams) (*externalapi.ApiTokenListHeaders, error) {
 	page, err := h.tokens.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit))
 	if err != nil {
 		return nil, err
 	}
-	return mapper.ApiTokenList(page), nil
+	return &externalapi.ApiTokenListHeaders{Response: *mapper.ApiTokenList(page)}, nil
 }
 
 func (h *Handlers) AuthTokensCreate(ctx context.Context, req *externalapi.CreateApiTokenInput, _ externalapi.AuthTokensCreateParams) (*externalapi.CreateApiTokenResponseHeaders, error) {
@@ -51,23 +51,23 @@ func (h *Handlers) AuthTokensBootstrap(ctx context.Context, req *externalapi.Cre
 }
 
 // AuthTokensGet reads one API token of the Workspace, never its secret.
-func (h *Handlers) AuthTokensGet(ctx context.Context, params externalapi.AuthTokensGetParams) (*externalapi.ApiTokenInfo, error) {
+func (h *Handlers) AuthTokensGet(ctx context.Context, params externalapi.AuthTokensGetParams) (*externalapi.ApiTokenInfoHeaders, error) {
 	token, err := h.tokens.Read(ctx, auth.TokenScoped(ctx), int64(params.ID))
 	if err != nil {
 		return nil, err
 	}
 	info := mapper.ApiTokenToInfo(token)
-	return &info, nil
+	return &externalapi.ApiTokenInfoHeaders{Response: info}, nil
 }
 
-func (h *Handlers) AuthTokensDelete(ctx context.Context, params externalapi.AuthTokensDeleteParams) error {
+func (h *Handlers) AuthTokensDelete(ctx context.Context, params externalapi.AuthTokensDeleteParams) (*externalapi.AuthTokensDeleteNoContent, error) {
 	id := int64(params.ID)
 
 	err := h.tokens.Revoke(ctx, auth.TokenScoped(ctx), id)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	return nil
+	return &externalapi.AuthTokensDeleteNoContent{}, nil
 }
 
 // mintedResponse answers a minted token with its secret, once, and the Location of its read.

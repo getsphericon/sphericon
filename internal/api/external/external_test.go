@@ -52,7 +52,7 @@ func TestExternalContactsCRUD(t *testing.T) {
 
 	listed, err := c.ContactsList(ctx, externalapi.ContactsListParams{})
 	require.NoError(t, err)
-	assert.NotEmpty(t, listed.Items, "the workspace returns its contacts")
+	assert.NotEmpty(t, listed.Response.Items, "the workspace returns its contacts")
 
 	contact, err := c.ContactsCreate(ctx, &externalapi.CreateContactInput{
 		Email:     externalapi.NewOptNilEmailAddress("new@example.com"),
@@ -69,7 +69,7 @@ func TestExternalContactsCRUD(t *testing.T) {
 	_, err = c.ContactsGet(ctx, externalapi.ContactsGetParams{ID: 999999})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
-	err = c.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: entityIDString(fixtures.ContactAliceID)})
+	_, err = c.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: entityIDString(fixtures.ContactAliceID)})
 	require.NoError(t, err)
 }
 
@@ -189,8 +189,8 @@ func TestExternalEventActionsList(t *testing.T) {
 
 	// Distinct actions for the token's workspace, sorted. Selected by membership so
 	// the assertion is independent of how many actions are seeded.
-	actions := make([]string, len(res.Items))
-	for i, item := range res.Items {
+	actions := make([]string, len(res.Response.Items))
+	for i, item := range res.Response.Items {
 		actions[i] = item.Action
 	}
 	assert.True(t, sort.StringsAreSorted(actions), "actions are sorted")
@@ -211,8 +211,8 @@ func TestExternalEventsWorkspaceIsolation(t *testing.T) {
 	// Listing for workspace 1 must not surface workspace 2's action.
 	res, err := c.EventActionsList(ctx, externalapi.EventActionsListParams{})
 	require.NoError(t, err)
-	acmeActions := make([]string, len(res.Items))
-	for i, item := range res.Items {
+	acmeActions := make([]string, len(res.Response.Items))
+	for i, item := range res.Response.Items {
 		assert.NotEqual(t, fixtures.EventGlobexAction, item.Action, "another tenant's action leaked")
 		acmeActions[i] = item.Action
 	}

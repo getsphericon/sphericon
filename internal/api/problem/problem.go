@@ -238,15 +238,15 @@ func WriteDetail(ctx context.Context, w http.ResponseWriter, status int, detail 
 var mapper mapping.Converter = &mapping.ConverterImpl{}
 
 // Site is the NewError of /site.
-func Site(ctx context.Context, err error) *siteapi.ProblemDetailsStatusCode {
+func Site(ctx context.Context, err error) *siteapi.ProblemDetailsStatusCodeWithHeaders {
 	status, body := Of(ctx, err)
-	return &siteapi.ProblemDetailsStatusCode{StatusCode: status, Response: *body}
+	return &siteapi.ProblemDetailsStatusCodeWithHeaders{StatusCode: status, Response: *body}
 }
 
 // External is the NewError of /api.
-func External(ctx context.Context, err error) *externalapi.ProblemDetailsStatusCode {
+func External(ctx context.Context, err error) *externalapi.ProblemDetailsStatusCodeWithHeaders {
 	status, body := Of(ctx, err)
-	return &externalapi.ProblemDetailsStatusCode{StatusCode: status, Response: mapper.External(body)}
+	return &externalapi.ProblemDetailsStatusCodeWithHeaders{StatusCode: status, Response: mapper.External(body)}
 }
 
 // ExternalItem is the problem a failed item of a batch of /api carries (ADR 0222): the one the item
@@ -264,7 +264,7 @@ func ExternalItem(ctx context.Context, err error, at string) externalapi.Problem
 // cannot be reached, or a connection lost while the event was being written, is a 503 with
 // Retry-After, because a retried event is counted once (clientEventId) and a client can send it
 // again safely whether or not the first attempt took effect.
-func Collect(ctx context.Context, err error) *collectapi.ProblemDetailsStatusCode {
+func Collect(ctx context.Context, err error) *collectapi.ProblemDetailsStatusCodeWithHeaders {
 	status, body := http.StatusServiceUnavailable, Body(http.StatusServiceUnavailable, "database unavailable, retry later")
 	if dbpkg.IsUnavailable(err) || dbpkg.IsConnectionLost(err) {
 		if ex, ok := ctx.Value(exchangeKey{}).(*exchange); ok {
@@ -273,23 +273,23 @@ func Collect(ctx context.Context, err error) *collectapi.ProblemDetailsStatusCod
 	} else {
 		status, body = Of(ctx, err)
 	}
-	return &collectapi.ProblemDetailsStatusCode{StatusCode: status, Response: mapper.Collect(body)}
+	return &collectapi.ProblemDetailsStatusCodeWithHeaders{StatusCode: status, Response: mapper.Collect(body)}
 }
 
 // Staff is the NewError of the core Staff surface.
-func Staff(ctx context.Context, err error) *staffapi.ProblemDetailsStatusCode {
+func Staff(ctx context.Context, err error) *staffapi.ProblemDetailsStatusCodeWithHeaders {
 	status, body := Of(ctx, err)
-	return &staffapi.ProblemDetailsStatusCode{StatusCode: status, Response: mapper.Staff(body)}
+	return &staffapi.ProblemDetailsStatusCodeWithHeaders{StatusCode: status, Response: mapper.Staff(body)}
 }
 
 // Staffee is the NewError of the Staff console's Enterprise sections.
-func Staffee(ctx context.Context, err error) *staffeeapi.ProblemDetailsStatusCode {
+func Staffee(ctx context.Context, err error) *staffeeapi.ProblemDetailsStatusCodeWithHeaders {
 	status, body := Of(ctx, err)
-	return &staffeeapi.ProblemDetailsStatusCode{StatusCode: status, Response: mapper.Staffee(body)}
+	return &staffeeapi.ProblemDetailsStatusCodeWithHeaders{StatusCode: status, Response: mapper.Staffee(body)}
 }
 
 // Service is the NewError of the service endpoints.
-func Service(ctx context.Context, err error) *serviceapi.ProblemDetailsStatusCode {
+func Service(ctx context.Context, err error) *serviceapi.ProblemDetailsStatusCodeWithHeaders {
 	status, body := Of(ctx, err)
-	return &serviceapi.ProblemDetailsStatusCode{StatusCode: status, Response: mapper.Service(body)}
+	return &serviceapi.ProblemDetailsStatusCodeWithHeaders{StatusCode: status, Response: mapper.Service(body)}
 }

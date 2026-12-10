@@ -267,7 +267,7 @@ namespace ContactsBatch {
   @requiresScopes(#[ApiTokenScope.contactsWrite])
   @effect(Effect.change)
   op upsert(...IdempotencyKeyHeader, @body body: UpsertContactsInput):
-    | UpsertContactsResult
+    | RateLimited<UpsertContactsResult>
     | Problem;
 }
 
@@ -299,6 +299,18 @@ model ContactErasureInput {
   visitorId?: string;
 }
 
+/** The download of `ContactExportDownload` with the rate limit headers */
+model ContactExportAttachment {
+  ...ContactExportDownload;
+  ...RateLimitHeaders;
+}
+
+/** The download of `ContactExportTypedDownload` with the rate limit headers */
+model ContactExportTypedAttachment {
+  ...ContactExportTypedDownload;
+  ...RateLimitHeaders;
+}
+
 @route("/contacts/exports")
 @tag("Contacts")
 namespace ContactExports {
@@ -317,8 +329,8 @@ namespace ContactExports {
   @requiresPermissions(#[Permission.contactsErase])
   @effect(Effect.read)
   op create(@body body: ContactExportInput):
-    | ContactExportDownload
-    | ContactExportTypedDownload
+    | ContactExportAttachment
+    | ContactExportTypedAttachment
     | Problem;
 }
 
@@ -335,6 +347,6 @@ namespace ContactErasures {
   @requiresScopes(#[ApiTokenScope.contactsErase])
   @effect(Effect.remove)
   op create(...IdempotencyKeyHeader, @body body: ContactErasureInput):
-    | NoContentResponse
+    | NoContentRateLimited
     | Problem;
 }

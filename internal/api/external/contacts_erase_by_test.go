@@ -19,7 +19,7 @@ func TestExternalContactsEraseByEmailErasesTheContact(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	err := initechClient(t, env, "contacts:erase").ContactErasuresCreate(ctx, &externalapi.ContactErasureInput{
+	_, err := initechClient(t, env, "contacts:erase").ContactErasuresCreate(ctx, &externalapi.ContactErasureInput{
 		Email: externalapi.NewOptEmailAddress(fixtures.ContactErasableEmail),
 	}, externalapi.ContactErasuresCreateParams{})
 	require.NoError(t, err)
@@ -34,26 +34,26 @@ func TestExternalContactsEraseByNeedsExactlyOneKnownIdentifier(t *testing.T) {
 	ctx := t.Context()
 	c := initechClient(t, env, "contacts:erase")
 
-	err := c.ContactErasuresCreate(ctx, &externalapi.ContactErasureInput{}, externalapi.ContactErasuresCreateParams{})
+	_, err := c.ContactErasuresCreate(ctx, &externalapi.ContactErasureInput{}, externalapi.ContactErasuresCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
-	err = c.ContactErasuresCreate(ctx, &externalapi.ContactErasureInput{
+	_, err = c.ContactErasuresCreate(ctx, &externalapi.ContactErasureInput{
 		Email:     externalapi.NewOptEmailAddress(fixtures.ContactErasableEmail),
 		VisitorId: externalapi.NewOptString("vis-anonymous-301"),
 	}, externalapi.ContactErasuresCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
-	err = c.ContactErasuresCreate(ctx, &externalapi.ContactErasureInput{
+	_, err = c.ContactErasuresCreate(ctx, &externalapi.ContactErasureInput{
 		Email: externalapi.NewOptEmailAddress("nobody@initech.test"),
 	}, externalapi.ContactErasuresCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
-	err = initechClient(t, env, "contacts:write").ContactErasuresCreate(ctx, &externalapi.ContactErasureInput{
+	_, err = initechClient(t, env, "contacts:write").ContactErasuresCreate(ctx, &externalapi.ContactErasureInput{
 		Email: externalapi.NewOptEmailAddress(fixtures.ContactErasableEmail),
 	}, externalapi.ContactErasuresCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
-	err = env.ExternalScoped(t, apitokens.ScopeContactsErase).ContactErasuresCreate(ctx, &externalapi.ContactErasureInput{
+	_, err = env.ExternalScoped(t, apitokens.ScopeContactsErase).ContactErasuresCreate(ctx, &externalapi.ContactErasureInput{
 		Email: externalapi.NewOptEmailAddress(fixtures.ContactErasableEmail),
 	}, externalapi.ContactErasuresCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
@@ -64,7 +64,7 @@ func TestExternalContactsEraseByVisitorOfAContactErasesTheContact(t *testing.T) 
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	err := initechClient(t, env, "contacts:erase").ContactErasuresCreate(ctx, &externalapi.ContactErasureInput{
+	_, err := initechClient(t, env, "contacts:erase").ContactErasuresCreate(ctx, &externalapi.ContactErasureInput{
 		VisitorId: externalapi.NewOptString("vis-erasable-laptop"),
 	}, externalapi.ContactErasuresCreateParams{})
 	require.NoError(t, err)
@@ -78,7 +78,7 @@ func TestExternalContactErasuresByIDErasesTheContact(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	err := initechClient(t, env, "contacts:erase").ContactErasuresCreate(ctx, &externalapi.ContactErasureInput{
+	_, err := initechClient(t, env, "contacts:erase").ContactErasuresCreate(ctx, &externalapi.ContactErasureInput{
 		ID: externalapi.NewOptEntityId(entityIDString(fixtures.ContactErasableID)),
 	}, externalapi.ContactErasuresCreateParams{})
 	require.NoError(t, err)

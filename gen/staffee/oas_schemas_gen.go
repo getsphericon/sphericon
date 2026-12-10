@@ -10,7 +10,7 @@ import (
 	"github.com/go-faster/jx"
 )
 
-func (s *ProblemDetailsStatusCode) Error() string {
+func (s *ProblemDetailsStatusCodeWithHeaders) Error() string {
 	return fmt.Sprintf("code %d: %+v", s.StatusCode, s.Response)
 }
 
@@ -2654,29 +2654,40 @@ func (s *ProblemDetailsFields) init() ProblemDetailsFields {
 	return m
 }
 
-// ProblemDetailsStatusCode wraps ProblemDetails with StatusCode.
-type ProblemDetailsStatusCode struct {
+// ProblemDetailsStatusCodeWithHeaders wraps ProblemDetails with status code and response headers.
+type ProblemDetailsStatusCodeWithHeaders struct {
 	StatusCode int
+	RetryAfter OptInt32
 	Response   ProblemDetails
 }
 
 // GetStatusCode returns the value of StatusCode.
-func (s *ProblemDetailsStatusCode) GetStatusCode() int {
+func (s *ProblemDetailsStatusCodeWithHeaders) GetStatusCode() int {
 	return s.StatusCode
 }
 
+// GetRetryAfter returns the value of RetryAfter.
+func (s *ProblemDetailsStatusCodeWithHeaders) GetRetryAfter() OptInt32 {
+	return s.RetryAfter
+}
+
 // GetResponse returns the value of Response.
-func (s *ProblemDetailsStatusCode) GetResponse() ProblemDetails {
+func (s *ProblemDetailsStatusCodeWithHeaders) GetResponse() ProblemDetails {
 	return s.Response
 }
 
 // SetStatusCode sets the value of StatusCode.
-func (s *ProblemDetailsStatusCode) SetStatusCode(val int) {
+func (s *ProblemDetailsStatusCodeWithHeaders) SetStatusCode(val int) {
 	s.StatusCode = val
 }
 
+// SetRetryAfter sets the value of RetryAfter.
+func (s *ProblemDetailsStatusCodeWithHeaders) SetRetryAfter(val OptInt32) {
+	s.RetryAfter = val
+}
+
 // SetResponse sets the value of Response.
-func (s *ProblemDetailsStatusCode) SetResponse(val ProblemDetails) {
+func (s *ProblemDetailsStatusCodeWithHeaders) SetResponse(val ProblemDetails) {
 	s.Response = val
 }
 

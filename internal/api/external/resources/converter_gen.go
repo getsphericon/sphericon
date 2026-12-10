@@ -654,6 +654,8 @@ func (c *ConverterImpl) BroadcastCreated(source *ent.Broadcast) external.Broadca
 	if source != nil {
 		externalapiBroadcastResourceHeaders.ETag = etagOf((*source).Revision)
 		externalapiBroadcastResourceHeaders.Location = broadcastLocation(source)
+		// externalapiBroadcastResourceHeaders.RateLimit: ignore
+		// externalapiBroadcastResourceHeaders.RateLimitPolicy: ignore
 		externalapiBroadcastResourceHeaders.Response = broadcastResource(c, source)
 	}
 	return externalapiBroadcastResourceHeaders
@@ -662,6 +664,8 @@ func (c *ConverterImpl) BroadcastETagged(source *ent.Broadcast) external.Broadca
 	var externalapiBroadcastsGetOKHeaders external.BroadcastsGetOKHeaders
 	if source != nil {
 		externalapiBroadcastsGetOKHeaders.ETag = etagOf((*source).Revision)
+		// externalapiBroadcastsGetOKHeaders.RateLimit: ignore
+		// externalapiBroadcastsGetOKHeaders.RateLimitPolicy: ignore
 		externalapiBroadcastsGetOKHeaders.Response = broadcastResource(c, source)
 	}
 	return externalapiBroadcastsGetOKHeaders
@@ -1140,6 +1144,8 @@ func (c *ConverterImpl) ContactCreated(source *ent.Contact) external.ContactReso
 	if source != nil {
 		externalapiContactResourceHeaders.ETag = etagOf((*source).Revision)
 		externalapiContactResourceHeaders.Location = contactLocation(source)
+		// externalapiContactResourceHeaders.RateLimit: ignore
+		// externalapiContactResourceHeaders.RateLimitPolicy: ignore
 		externalapiContactResourceHeaders.Response = c.entContactToExternalapiContactResource((*source))
 	}
 	return externalapiContactResourceHeaders
@@ -1148,6 +1154,8 @@ func (c *ConverterImpl) ContactETagged(source *ent.Contact) external.ContactsGet
 	var externalapiContactsGetOKHeaders external.ContactsGetOKHeaders
 	if source != nil {
 		externalapiContactsGetOKHeaders.ETag = etagOf((*source).Revision)
+		// externalapiContactsGetOKHeaders.RateLimit: ignore
+		// externalapiContactsGetOKHeaders.RateLimitPolicy: ignore
 		externalapiContactsGetOKHeaders.Response = c.entContactToExternalapiContactResource((*source))
 	}
 	return externalapiContactsGetOKHeaders

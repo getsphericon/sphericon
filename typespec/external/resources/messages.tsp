@@ -90,5 +90,7 @@ interface Messages {
   @get
   @autoRoute
   @requiresScopes(#[ApiTokenScope.messagesRead])
-  get(...ResourceParameters<MessageResource>): MessageResource | Problem;
+  get(...ResourceParameters<MessageResource>):
+    | RateLimited<MessageResource>
+    | Problem;
 }

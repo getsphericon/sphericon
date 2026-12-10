@@ -42,7 +42,7 @@ func TestExternalTemplatesSaveADocumentWithItsBody(t *testing.T) {
 	assert.Equal(t, "A line for the inbox", res.Response.PreviewText)
 	kit, err := c.BrandKitGet(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.HexColor(kit.AccentColor), res.Response.Style.AccentColor, "a write without a style takes the Brand kit's")
+	assert.Equal(t, externalapi.HexColor(kit.Response.AccentColor), res.Response.Style.AccentColor, "a write without a style takes the Brand kit's")
 
 	// A read returns the content: an agent copies a Template by reading it and writing a new one.
 	read, err := c.TemplatesGet(ctx, externalapi.TemplatesGetParams{ID: res.Response.ID})
@@ -131,7 +131,7 @@ func TestExternalBroadcastsSaveADocumentAndRefuseAnInvalidOne(t *testing.T) {
 	assert.JSONEq(t, doc, string(written))
 	kit, err := env.ExternalScoped(t, apitokens.ScopeTemplatesRead).BrandKitGet(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.HexColor(kit.AccentColor), res.Response.Content.Style.AccentColor, "a write without a style takes the Brand kit's")
+	assert.Equal(t, externalapi.HexColor(kit.Response.AccentColor), res.Response.Content.Style.AccentColor, "a write without a style takes the Brand kit's")
 
 	// An update of the subject alone renders the body again from the stored content.
 	params := externalapi.BroadcastsUpdateParams{ID: res.Response.ID, IfMatch: res.ETag}
@@ -249,9 +249,9 @@ func TestExternalEmailLintTakesADocument(t *testing.T) {
 	got, err := c.EmailLintLint(ctx, &externalapi.LintEmailInput{Doc: heading})
 	require.NoError(t, err)
 
-	assert.Empty(t, res.Errors)
-	assert.Empty(t, res.Warnings)
-	codes := lo.Map(got.Errors, func(f externalapi.LintFinding, _ int) externalapi.LintCode { return f.Code })
+	assert.Empty(t, res.Response.Errors)
+	assert.Empty(t, res.Response.Warnings)
+	codes := lo.Map(got.Response.Errors, func(f externalapi.LintFinding, _ int) externalapi.LintCode { return f.Code })
 	require.Equal(t, []externalapi.LintCode{externalapi.LintCodeInvalidContent}, codes)
-	assert.Contains(t, got.Errors[0].Detail.Or(""), "doc[0].props.level")
+	assert.Contains(t, got.Response.Errors[0].Detail.Or(""), "doc[0].props.level")
 }

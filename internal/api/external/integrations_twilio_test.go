@@ -70,6 +70,6 @@ func TestExternalTwilioIntegrationLifecycle(t *testing.T) {
 	assert.Equal(t, []string{"auth_token"}, rotated.Response.SecretsRetiring)
 	assert.Equal(t, read.Response.Config, rotated.Response.Config, "the send credential stays")
 
-	err = c.IntegrationsDelete(t.Context(), externalapi.IntegrationsDeleteParams{ID: row.Response.ID})
+	_, err = c.IntegrationsDelete(t.Context(), externalapi.IntegrationsDeleteParams{ID: row.Response.ID})
 	require.NoError(t, err)
 }

@@ -1833,6 +1833,11 @@ export const zContactImportMappingInput = z.strictObject({
 });
 
 /**
+ * A `204` that declares the rate limit headers
+ */
+export const zNoContentRateLimited = z.record(z.string(), z.unknown());
+
+/**
  * How a number test compares the value with its own: greater than, greater than or equal, less
  * than, or less than or equal
  */
@@ -2221,6 +2226,14 @@ export const zProviderLimitStatus = z.object({
   sentLast24h: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   warnings: z.array(zProviderLimitWarning)
 });
+
+/**
+ * The rate limit of the token a response answers, in the headers of the IETF draft (ADR 0222): every
+ * success response of /api spreads them. The rate-limit middleware writes them before the handler
+ * runs, so they are optional here and no handler sets them: the server is their one writer
+ * (ADR 0025).
+ */
+export const zRateLimitHeaders = z.record(z.string(), z.unknown());
 
 /**
  * A rate as the (numerator, denominator, rate) triple (ADR 0011). The rate is null when it is

@@ -59,7 +59,7 @@ func TestExternalBroadcastsListFiltersByChannel(t *testing.T) {
 		t.Helper()
 		page, err := c.BroadcastsList(ctx, externalapi.BroadcastsListParams{Channel: channel, Limit: externalapi.NewOptInt32(100)})
 		require.NoError(t, err)
-		return page
+		return &page.Response
 	}
 
 	everyList := list(externalapi.OptBroadcastChannel{})

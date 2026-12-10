@@ -40,7 +40,7 @@ func TestAnOwnerSetsTheEngagementTrackingDefault(t *testing.T) {
 	assert.Equal(t, siteapi.EngagementTrackingDecisionDontTrack, set.EngagementTrackingDefault)
 	read, err := env.ExternalScoped(t, apitokens.ScopeContactsRead).WorkspaceGet(t.Context())
 	require.NoError(t, err)
-	assert.EqualValues(t, "dont_track", read.EngagementTrackingDefault)
+	assert.EqualValues(t, "dont_track", read.Response.EngagementTrackingDefault)
 }
 
 // A Member may not change the default.

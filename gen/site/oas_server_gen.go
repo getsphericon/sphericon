@@ -1951,10 +1951,10 @@ type Handler interface {
 	//
 	// PUT /workspaces/{workspaceId}/revenue-settings
 	SiteWorkspacesUpdateRevenueSettings(ctx context.Context, req *SiteUpdateRevenueSettingsInput, params SiteWorkspacesUpdateRevenueSettingsParams) (*SiteRevenueSettingsResource, error)
-	// NewError creates *ProblemDetailsStatusCode from error returned by handler.
+	// NewError creates *ProblemDetailsStatusCodeWithHeaders from error returned by handler.
 	//
 	// Used for common default response.
-	NewError(ctx context.Context, err error) *ProblemDetailsStatusCode
+	NewError(ctx context.Context, err error) *ProblemDetailsStatusCodeWithHeaders
 }
 
 // Server implements http server based on OpenAPI v3 specification and

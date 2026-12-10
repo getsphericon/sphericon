@@ -54,7 +54,7 @@ func TestExternalBroadcastRefusesAPropertyTheContractDoesNotDeclare(t *testing.T
 			refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 			reasons := testhelper.FieldDetails(refused.Errors)[tc.path]
 			assert.Equal(t, []string{"unknown property: the contract does not declare it"}, reasons)
-			assert.Equal(t, before.Items, after.Items, "a refused create stores nothing")
+			assert.Equal(t, before.Response.Items, after.Response.Items, "a refused create stores nothing")
 		})
 	}
 }
@@ -81,7 +81,7 @@ func TestExternalSegmentRefusesAPropertyNestedInItsCondition(t *testing.T) {
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	reasons := testhelper.FieldDetails(refused.Errors)["/condition/negate"]
 	assert.Equal(t, []string{"unknown property: the contract does not declare it"}, reasons)
-	assert.Equal(t, before.Items, after.Items, "a refused create stores nothing")
+	assert.Equal(t, before.Response.Items, after.Response.Items, "a refused create stores nothing")
 }
 
 // The maps whose keys are data stay open: a Contact upsert's Custom field values and an Event's
@@ -108,9 +108,9 @@ func TestExternalOpenMapsTakeAnyKey(t *testing.T) {
 
 	require.NoError(t, upsertErr)
 	require.NoError(t, eventErr)
-	indexes := lo.Map(upserted.Results, func(r externalapi.ContactBatchItemResult, _ int) int32 { return r.Index })
+	indexes := lo.Map(upserted.Response.Results, func(r externalapi.ContactBatchItemResult, _ int) int32 { return r.Index })
 	require.Equal(t, []int32{0}, indexes)
-	result := upserted.Results[0]
+	result := upserted.Response.Results[0]
 	assert.Equal(t, externalapi.ContactBatchStatusCreated, result.Status, result.Error.Or(""))
 }
 

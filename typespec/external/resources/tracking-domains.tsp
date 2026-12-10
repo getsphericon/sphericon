@@ -9,7 +9,7 @@ namespace TrackingDomains {
   /** List the Workspace's Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none. */
   @get
   @requiresScopes(#[ApiTokenScope.trackingDomainsRead])
-  op list(): TrackingDomainResource[] | Problem;
+  op list(): RateLimited<TrackingDomainResource[]> | Problem;
 
   /** Create a Tracking domain of the Workspace. With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance's own is refused; 404 when the Instance offers no Tracking domains. */
   @post
@@ -26,7 +26,7 @@ namespace TrackingDomains {
   op get(
     /** The id of the Tracking domain */
     @path id: EntityId,
-  ): TrackingDomainResource | Problem;
+  ): RateLimited<TrackingDomainResource> | Problem;
 
   /** Check the host now and answer once the check is done: the Tracking domain as it left it. A replacement that reaches `serving` becomes current. Verification is never set by the caller. */
   @post
@@ -38,7 +38,7 @@ namespace TrackingDomains {
 
     /** The id of the Tracking domain to check */
     @path id: EntityId,
-  ): TrackingDomainResource | Problem;
+  ): RateLimited<TrackingDomainResource> | Problem;
 
   /** Remove a Tracking domain by its role. The current one stops being used: it is retired when it served (links already sent on it keep working while its CNAME points at the edge), deleted otherwise, and a replacement becomes current. A replacement is cancelled. A retired one is forgotten: links sent on it stop working. */
   @delete
@@ -48,5 +48,5 @@ namespace TrackingDomains {
   op remove(
     /** The id of the Tracking domain to remove */
     @path id: EntityId,
-  ): NoContentResponse | Problem;
+  ): NoContentRateLimited | Problem;
 }

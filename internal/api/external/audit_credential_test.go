@@ -34,9 +34,9 @@ func contactUpdateCredential(t *testing.T, env *testhelper.TestEnv, workspaceID,
 	reader := env.ExternalWithToken(t, env.ScopedBearerFor(t, workspaceID, apitokens.ScopeAuditRead))
 	page, err := reader.AuditEntriesList(t.Context(), externalapi.AuditEntriesListParams{Action: externalapi.NewOptAuditAction(externalapi.AuditActionContactUpdate)})
 	require.NoError(t, err)
-	targets := lo.Map(page.Items, func(e externalapi.AuditEntryResource, _ int) string { return e.Target.ID.Value })
+	targets := lo.Map(page.Response.Items, func(e externalapi.AuditEntryResource, _ int) string { return e.Target.ID.Value })
 	require.Equal(t, []string{testhelper.ID(contactID)}, targets)
-	return page.Items[0].Credential
+	return page.Response.Items[0].Credential
 }
 
 // The Audit log tells an Agent connection from a person without parsing a name: an entry of a write

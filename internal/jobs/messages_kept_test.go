@@ -73,7 +73,7 @@ func sentBroadcastReport(t *testing.T, api *externalapi.Client) *externalapi.Bro
 	t.Helper()
 	report, err := api.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{ID: externalapi.EntityId(fixtures.BroadcastSentID)})
 	require.NoError(t, err)
-	return report
+	return &report.Response
 }
 
 // automationFigures is what an Automation's report counts from its messages: their delivery stamps,
@@ -91,8 +91,8 @@ func onboardingReport(t *testing.T, api *externalapi.Client) automationFigures {
 	r, err := api.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{ID: externalapi.EntityId(fixtures.AutomationOnboardingDripID)})
 	require.NoError(t, err)
 	return automationFigures{
-		Delivered: r.Delivered, Bounced: r.Bounced, Complained: r.Complained, Captured: r.Captured,
-		Revenue: r.Revenue, RevenuePerRecipient: r.RevenuePerRecipient, Steps: r.Steps, VersionSteps: r.VersionSteps,
+		Delivered: r.Response.Delivered, Bounced: r.Response.Bounced, Complained: r.Response.Complained, Captured: r.Response.Captured,
+		Revenue: r.Response.Revenue, RevenuePerRecipient: r.Response.RevenuePerRecipient, Steps: r.Response.Steps, VersionSteps: r.Response.VersionSteps,
 	}
 }
 

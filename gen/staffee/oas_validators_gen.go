@@ -564,7 +564,7 @@ func (s *ProblemDetails) Validate() error {
 	return nil
 }
 
-func (s *ProblemDetailsStatusCode) Validate() error {
+func (s *ProblemDetailsStatusCodeWithHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}

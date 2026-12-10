@@ -87,7 +87,7 @@ namespace Workspace {
    * rules. */
   @get
   @requiresScopes(#[])
-  op get(): WorkspaceResource | Problem;
+  op get(): RateLimited<WorkspaceResource> | Problem;
 
   /** Read the Control group report (ADR 0163): per period, the Contacts held back from every
    * marketing message and the rest, their net revenue per Contact, the share of them that ordered
@@ -98,5 +98,5 @@ namespace Workspace {
   @get
   @route("/control-group-report")
   @requiresScopes(#[])
-  op controlGroupReport(): ControlGroupReport | Problem;
+  op controlGroupReport(): RateLimited<ControlGroupReport> | Problem;
 }

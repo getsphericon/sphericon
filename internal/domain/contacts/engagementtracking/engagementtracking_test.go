@@ -121,7 +121,7 @@ func TestARefusalOfAnErasedNumberHoldsInTheSQLFormAsForOneDestination(t *testing
 		Channel: externalapi.EngagementTrackingChannelSMS, Destination: number, State: externalapi.EngagementTrackingStateDenied,
 	}, externalapi.EngagementTrackingCreateParams{})
 	require.NoError(t, err)
-	require.NoError(t, c.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: first.Response.ID}))
+	require.NoError(t, testhelper.ErrOf(c.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: first.Response.ID})))
 	again, err := c.ContactsCreate(ctx, &externalapi.CreateContactInput{Phone: externalapi.NewOptNilString(number)}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
 	s := env.DB.Scoped(fixtures.AcmeID)

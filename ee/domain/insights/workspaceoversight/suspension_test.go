@@ -52,9 +52,13 @@ func (h *harness) unsuspend(t *testing.T, c *staffeeapi.Client, id int64) *staff
 // trySendOnAPI sends the welcome template to on /api.
 func (h *harness) trySendOnAPI(t *testing.T, to string) (*externalapi.MessageResource, error) {
 	t.Helper()
-	return h.env.ExternalScoped(t, apitokens.ScopeEmailsSend).EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
+	res, err := h.env.ExternalScoped(t, apitokens.ScopeEmailsSend).EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
 		TemplateId: externalapi.EntityId(int64(fixtures.TemplateWelcomeID)), Destination: externalapi.EmailAddress(to),
 	}, externalapi.EmailsSendParams{})
+	if err != nil {
+		return nil, err
+	}
+	return &res.Response, nil
 }
 
 // sendOnAPI is trySendOnAPI for a send that is expected to go through.

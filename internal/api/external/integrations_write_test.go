@@ -51,7 +51,7 @@ func TestExternalIntegrationsWritesNeedTheWriteScope(t *testing.T) {
 	_, err = reader.IntegrationsUpdate(ctx, &externalapi.UpdateIntegrationInput{Name: externalapi.NewOptName("x")}, externalapi.IntegrationsUpdateParams{ID: id, IfMatch: testhelper.ETag(env.IntegrationRevision(ctx, t, int64(id)))})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
-	err = reader.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{ID: id})
+	_, err = reader.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{ID: id})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
 	writer := env.ExternalScoped(t, apitokens.ScopeIntegrationsWrite)
@@ -190,7 +190,7 @@ func TestExternalIntegrationsAreWorkspaceIsolated(t *testing.T) {
 	_, err = c.IntegrationsUpdate(ctx, &externalapi.UpdateIntegrationInput{Name: externalapi.NewOptName("hijacked")}, externalapi.IntegrationsUpdateParams{ID: globex, IfMatch: testhelper.ETag(env.IntegrationRevision(ctx, t, int64(globex)))})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
-	err = c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{ID: globex})
+	_, err = c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{ID: globex})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
 	row, err := env.DB.Integration.Get(ctx, fixtures.IntegrationGlobexID)

@@ -291,7 +291,7 @@ func TestInstanceActivityKeepsTheUserAndOrdinaryAliasSeparate(t *testing.T) {
 					}},
 				}, externalapi.ContactsBatchUpsertParams{})
 				require.NoError(t, err)
-				id, ok := result.Results[0].ContactId.Get()
+				id, ok := result.Response.Results[0].ContactId.Get()
 				require.True(t, ok, "ordinary Contact upsert succeeded")
 				return id
 			}

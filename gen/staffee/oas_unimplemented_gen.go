@@ -138,10 +138,10 @@ func (UnimplementedHandler) StaffWorkspacesUnsuspend(ctx context.Context, params
 	return r, ht.ErrNotImplemented
 }
 
-// NewError creates *ProblemDetailsStatusCode from error returned by handler.
+// NewError creates *ProblemDetailsStatusCodeWithHeaders from error returned by handler.
 //
 // Used for common default response.
-func (UnimplementedHandler) NewError(ctx context.Context, err error) (r *ProblemDetailsStatusCode) {
-	r = new(ProblemDetailsStatusCode)
+func (UnimplementedHandler) NewError(ctx context.Context, err error) (r *ProblemDetailsStatusCodeWithHeaders) {
+	r = new(ProblemDetailsStatusCodeWithHeaders)
 	return r
 }

@@ -53,8 +53,8 @@ func TestExternalRulesReadNeedsTheAutomationsReadScope(t *testing.T) {
 
 	listed, err := reader.RuleFiringsList(ctx, externalapi.RuleFiringsListParams{RuleId: entityIDString(fixtures.RuleTagClickedID)})
 	require.NoError(t, err)
-	assert.NotEmpty(t, lo.Drop(listed.Items, 1), "two firings")
-	assert.Empty(t, lo.Drop(listed.Items, 2), "no more than two")
+	assert.NotEmpty(t, lo.Drop(listed.Response.Items, 1), "two firings")
+	assert.Empty(t, lo.Drop(listed.Response.Items, 2), "no more than two")
 
 	_, err = reader.RulesGet(ctx, externalapi.RulesGetParams{ID: entityIDString(fixtures.RuleGlobexID)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)

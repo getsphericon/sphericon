@@ -110,6 +110,10 @@ await test('every operation answers its errors with the Problem as its default r
   await assertDiagnostics('problem.tsp')
 })
 
+await test('every success response of /api declares the RateLimit and RateLimit-Policy headers', async () => {
+  await assertDiagnostics('ratelimit-headers.tsp')
+})
+
 await test('a raw @extension of a decorator key or additionalProperties is refused once per declaration, any other kept', async () => {
   const program = await assertDiagnostics('raw.tsp')
   assert.equal(extension(program, 'Fixture.Contact.email', 'x-something-else'), true)

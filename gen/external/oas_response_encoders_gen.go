@@ -15,12 +15,47 @@ import (
 	"go.opentelemetry.io/otel/trace"
 )
 
-func encodeAttentionGetResponse(response *AttentionList, w http.ResponseWriter, span trace.Span) error {
+func encodeAttentionGetResponse(response *AttentionListHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -28,12 +63,47 @@ func encodeAttentionGetResponse(response *AttentionList, w http.ResponseWriter, 
 	return nil
 }
 
-func encodeAuditEntriesListResponse(response *AuditEntryList, w http.ResponseWriter, span trace.Span) error {
+func encodeAuditEntriesListResponse(response *AuditEntryListHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -41,12 +111,47 @@ func encodeAuditEntriesListResponse(response *AuditEntryList, w http.ResponseWri
 	return nil
 }
 
-func encodeAuthMeGetResponse(response *ApiTokenInfo, w http.ResponseWriter, span trace.Span) error {
+func encodeAuthMeGetResponse(response *ApiTokenInfoHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -56,7 +161,7 @@ func encodeAuthMeGetResponse(response *ApiTokenInfo, w http.ResponseWriter, span
 
 func encodeAuthTokensBootstrapResponse(response *CreateApiTokenResponseHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Location")
+	w.Header().Set("Access-Control-Expose-Headers", "Location,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -70,6 +175,36 @@ func encodeAuthTokensBootstrapResponse(response *CreateApiTokenResponseHeaders, 
 				return e.EncodeValue(conv.StringToString(response.Location))
 			}); err != nil {
 				return errors.Wrap(err, "encode Location header")
+			}
+		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
 			}
 		}
 	}
@@ -86,7 +221,7 @@ func encodeAuthTokensBootstrapResponse(response *CreateApiTokenResponseHeaders, 
 
 func encodeAuthTokensCreateResponse(response *CreateApiTokenResponseHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Location")
+	w.Header().Set("Access-Control-Expose-Headers", "Location,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -102,6 +237,36 @@ func encodeAuthTokensCreateResponse(response *CreateApiTokenResponseHeaders, w h
 				return errors.Wrap(err, "encode Location header")
 			}
 		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
 	}
 	w.WriteHeader(201)
 
@@ -115,17 +280,87 @@ func encodeAuthTokensCreateResponse(response *CreateApiTokenResponseHeaders, w h
 }
 
 func encodeAuthTokensDeleteResponse(response *AuthTokensDeleteNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(204)
 
 	return nil
 }
 
-func encodeAuthTokensGetResponse(response *ApiTokenInfo, w http.ResponseWriter, span trace.Span) error {
+func encodeAuthTokensGetResponse(response *ApiTokenInfoHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -133,12 +368,47 @@ func encodeAuthTokensGetResponse(response *ApiTokenInfo, w http.ResponseWriter, 
 	return nil
 }
 
-func encodeAuthTokensListResponse(response *ApiTokenList, w http.ResponseWriter, span trace.Span) error {
+func encodeAuthTokensListResponse(response *ApiTokenListHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -148,7 +418,7 @@ func encodeAuthTokensListResponse(response *ApiTokenList, w http.ResponseWriter,
 
 func encodeAutomationsArchiveResponse(response *AutomationsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -162,6 +432,36 @@ func encodeAutomationsArchiveResponse(response *AutomationsGetOKHeaders, w http.
 				return e.EncodeValue(conv.StringToString(response.ETag))
 			}); err != nil {
 				return errors.Wrap(err, "encode ETag header")
+			}
+		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
 			}
 		}
 	}
@@ -178,7 +478,7 @@ func encodeAutomationsArchiveResponse(response *AutomationsGetOKHeaders, w http.
 
 func encodeAutomationsCreateResponse(response *AutomationResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Location")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Location,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -204,6 +504,36 @@ func encodeAutomationsCreateResponse(response *AutomationResourceHeaders, w http
 				return e.EncodeValue(conv.StringToString(response.Location))
 			}); err != nil {
 				return errors.Wrap(err, "encode Location header")
+			}
+		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
 			}
 		}
 	}
@@ -220,7 +550,7 @@ func encodeAutomationsCreateResponse(response *AutomationResourceHeaders, w http
 
 func encodeAutomationsDeactivateResponse(response *AutomationsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -236,6 +566,36 @@ func encodeAutomationsDeactivateResponse(response *AutomationsGetOKHeaders, w ht
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
 	}
 	w.WriteHeader(200)
 
@@ -248,12 +608,47 @@ func encodeAutomationsDeactivateResponse(response *AutomationsGetOKHeaders, w ht
 	return nil
 }
 
-func encodeAutomationsDryRunHttpStepResponse(response *DryRunHttpStepResult, w http.ResponseWriter, span trace.Span) error {
+func encodeAutomationsDryRunHttpStepResponse(response *DryRunHttpStepResultHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -263,7 +658,7 @@ func encodeAutomationsDryRunHttpStepResponse(response *DryRunHttpStepResult, w h
 
 func encodeAutomationsGetResponse(response *AutomationsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -279,6 +674,36 @@ func encodeAutomationsGetResponse(response *AutomationsGetOKHeaders, w http.Resp
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
 	}
 	w.WriteHeader(200)
 
@@ -291,12 +716,47 @@ func encodeAutomationsGetResponse(response *AutomationsGetOKHeaders, w http.Resp
 	return nil
 }
 
-func encodeAutomationsListResponse(response *AutomationList, w http.ResponseWriter, span trace.Span) error {
+func encodeAutomationsListResponse(response *AutomationListHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -306,7 +766,7 @@ func encodeAutomationsListResponse(response *AutomationList, w http.ResponseWrit
 
 func encodeAutomationsPublishResponse(response *AutomationsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -322,6 +782,36 @@ func encodeAutomationsPublishResponse(response *AutomationsGetOKHeaders, w http.
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
 	}
 	w.WriteHeader(200)
 
@@ -334,12 +824,47 @@ func encodeAutomationsPublishResponse(response *AutomationsGetOKHeaders, w http.
 	return nil
 }
 
-func encodeAutomationsReportResponse(response *AutomationReport, w http.ResponseWriter, span trace.Span) error {
+func encodeAutomationsReportResponse(response *AutomationReportHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -349,7 +874,7 @@ func encodeAutomationsReportResponse(response *AutomationReport, w http.Response
 
 func encodeAutomationsRevertResponse(response *AutomationsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -365,6 +890,36 @@ func encodeAutomationsRevertResponse(response *AutomationsGetOKHeaders, w http.R
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
 	}
 	w.WriteHeader(200)
 
@@ -377,12 +932,47 @@ func encodeAutomationsRevertResponse(response *AutomationsGetOKHeaders, w http.R
 	return nil
 }
 
-func encodeAutomationsReviewResponse(response *AutomationDraftReview, w http.ResponseWriter, span trace.Span) error {
+func encodeAutomationsReviewResponse(response *AutomationDraftReviewHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -392,7 +982,7 @@ func encodeAutomationsReviewResponse(response *AutomationDraftReview, w http.Res
 
 func encodeAutomationsUnarchiveResponse(response *AutomationsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -406,6 +996,36 @@ func encodeAutomationsUnarchiveResponse(response *AutomationsGetOKHeaders, w htt
 				return e.EncodeValue(conv.StringToString(response.ETag))
 			}); err != nil {
 				return errors.Wrap(err, "encode ETag header")
+			}
+		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
 			}
 		}
 	}
@@ -422,7 +1042,7 @@ func encodeAutomationsUnarchiveResponse(response *AutomationsGetOKHeaders, w htt
 
 func encodeAutomationsUpdateResponse(response *AutomationsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -438,6 +1058,36 @@ func encodeAutomationsUpdateResponse(response *AutomationsGetOKHeaders, w http.R
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
 	}
 	w.WriteHeader(200)
 
@@ -450,12 +1100,47 @@ func encodeAutomationsUpdateResponse(response *AutomationsGetOKHeaders, w http.R
 	return nil
 }
 
-func encodeBrandKitGetResponse(response *BrandKitResource, w http.ResponseWriter, span trace.Span) error {
+func encodeBrandKitGetResponse(response *BrandKitResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -463,12 +1148,47 @@ func encodeBrandKitGetResponse(response *BrandKitResource, w http.ResponseWriter
 	return nil
 }
 
-func encodeBroadcastsArchiveResponse(response *BroadcastSummary, w http.ResponseWriter, span trace.Span) error {
+func encodeBroadcastsArchiveResponse(response *BroadcastSummaryHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -476,12 +1196,47 @@ func encodeBroadcastsArchiveResponse(response *BroadcastSummary, w http.Response
 	return nil
 }
 
-func encodeBroadcastsCancelResponse(response *BroadcastSummary, w http.ResponseWriter, span trace.Span) error {
+func encodeBroadcastsCancelResponse(response *BroadcastSummaryHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -491,7 +1246,7 @@ func encodeBroadcastsCancelResponse(response *BroadcastSummary, w http.ResponseW
 
 func encodeBroadcastsCreateResponse(response *BroadcastResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Location")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Location,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -517,6 +1272,36 @@ func encodeBroadcastsCreateResponse(response *BroadcastResourceHeaders, w http.R
 				return e.EncodeValue(conv.StringToString(response.Location))
 			}); err != nil {
 				return errors.Wrap(err, "encode Location header")
+			}
+		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
 			}
 		}
 	}
@@ -533,7 +1318,7 @@ func encodeBroadcastsCreateResponse(response *BroadcastResourceHeaders, w http.R
 
 func encodeBroadcastsGetResponse(response *BroadcastsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -547,6 +1332,36 @@ func encodeBroadcastsGetResponse(response *BroadcastsGetOKHeaders, w http.Respon
 				return e.EncodeValue(conv.StringToString(response.ETag))
 			}); err != nil {
 				return errors.Wrap(err, "encode ETag header")
+			}
+		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
 			}
 		}
 	}
@@ -561,12 +1376,47 @@ func encodeBroadcastsGetResponse(response *BroadcastsGetOKHeaders, w http.Respon
 	return nil
 }
 
-func encodeBroadcastsListResponse(response *BroadcastList, w http.ResponseWriter, span trace.Span) error {
+func encodeBroadcastsListResponse(response *BroadcastListHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -574,12 +1424,47 @@ func encodeBroadcastsListResponse(response *BroadcastList, w http.ResponseWriter
 	return nil
 }
 
-func encodeBroadcastsReportResponse(response *BroadcastReport, w http.ResponseWriter, span trace.Span) error {
+func encodeBroadcastsReportResponse(response *BroadcastReportHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -587,12 +1472,47 @@ func encodeBroadcastsReportResponse(response *BroadcastReport, w http.ResponseWr
 	return nil
 }
 
-func encodeBroadcastsReviewResponse(response *BroadcastReview, w http.ResponseWriter, span trace.Span) error {
+func encodeBroadcastsReviewResponse(response *BroadcastReviewHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -600,12 +1520,47 @@ func encodeBroadcastsReviewResponse(response *BroadcastReview, w http.ResponseWr
 	return nil
 }
 
-func encodeBroadcastsScheduleResponse(response *BroadcastSummary, w http.ResponseWriter, span trace.Span) error {
+func encodeBroadcastsScheduleResponse(response *BroadcastSummaryHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -613,12 +1568,47 @@ func encodeBroadcastsScheduleResponse(response *BroadcastSummary, w http.Respons
 	return nil
 }
 
-func encodeBroadcastsSetSegmentResponse(response *BroadcastSummary, w http.ResponseWriter, span trace.Span) error {
+func encodeBroadcastsSetSegmentResponse(response *BroadcastSummaryHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -628,12 +1618,47 @@ func encodeBroadcastsSetSegmentResponse(response *BroadcastSummary, w http.Respo
 
 func encodeBroadcastsTestSendResponse(response BroadcastsTestSendRes, w http.ResponseWriter, span trace.Span) error {
 	switch response := response.(type) {
-	case *TestSendEmailBroadcastResult:
+	case *TestSendEmailBroadcastResultHeaders:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+		// Encoding response headers.
+		{
+			h := uri.NewHeaderEncoder(w.Header())
+			// Encode "RateLimit" header.
+			{
+				cfg := uri.HeaderParameterEncodingConfig{
+					Name:    "RateLimit",
+					Explode: false,
+				}
+				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+					if val, ok := response.RateLimit.Get(); ok {
+						return e.EncodeValue(conv.StringToString(val))
+					}
+					return nil
+				}); err != nil {
+					return errors.Wrap(err, "encode RateLimit header")
+				}
+			}
+			// Encode "RateLimit-Policy" header.
+			{
+				cfg := uri.HeaderParameterEncodingConfig{
+					Name:    "RateLimit-Policy",
+					Explode: false,
+				}
+				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+					if val, ok := response.RateLimitPolicy.Get(); ok {
+						return e.EncodeValue(conv.StringToString(val))
+					}
+					return nil
+				}); err != nil {
+					return errors.Wrap(err, "encode RateLimit-Policy header")
+				}
+			}
+		}
 		w.WriteHeader(200)
 
 		e := new(jx.Encoder)
-		response.Encode(e)
+		response.Response.Encode(e)
 		if _, err := e.WriteTo(w); err != nil {
 			return errors.Wrap(err, "write")
 		}
@@ -641,6 +1666,41 @@ func encodeBroadcastsTestSendResponse(response BroadcastsTestSendRes, w http.Res
 		return nil
 
 	case *BroadcastsTestSendNoContent:
+		w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+		// Encoding response headers.
+		{
+			h := uri.NewHeaderEncoder(w.Header())
+			// Encode "RateLimit" header.
+			{
+				cfg := uri.HeaderParameterEncodingConfig{
+					Name:    "RateLimit",
+					Explode: false,
+				}
+				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+					if val, ok := response.RateLimit.Get(); ok {
+						return e.EncodeValue(conv.StringToString(val))
+					}
+					return nil
+				}); err != nil {
+					return errors.Wrap(err, "encode RateLimit header")
+				}
+			}
+			// Encode "RateLimit-Policy" header.
+			{
+				cfg := uri.HeaderParameterEncodingConfig{
+					Name:    "RateLimit-Policy",
+					Explode: false,
+				}
+				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+					if val, ok := response.RateLimitPolicy.Get(); ok {
+						return e.EncodeValue(conv.StringToString(val))
+					}
+					return nil
+				}); err != nil {
+					return errors.Wrap(err, "encode RateLimit-Policy header")
+				}
+			}
+		}
 		w.WriteHeader(204)
 
 		return nil
@@ -650,12 +1710,47 @@ func encodeBroadcastsTestSendResponse(response BroadcastsTestSendRes, w http.Res
 	}
 }
 
-func encodeBroadcastsUnarchiveResponse(response *BroadcastSummary, w http.ResponseWriter, span trace.Span) error {
+func encodeBroadcastsUnarchiveResponse(response *BroadcastSummaryHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -663,12 +1758,47 @@ func encodeBroadcastsUnarchiveResponse(response *BroadcastSummary, w http.Respon
 	return nil
 }
 
-func encodeBroadcastsUnscheduleResponse(response *BroadcastSummary, w http.ResponseWriter, span trace.Span) error {
+func encodeBroadcastsUnscheduleResponse(response *BroadcastSummaryHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -678,7 +1808,7 @@ func encodeBroadcastsUnscheduleResponse(response *BroadcastSummary, w http.Respo
 
 func encodeBroadcastsUpdateResponse(response *BroadcastsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -692,6 +1822,36 @@ func encodeBroadcastsUpdateResponse(response *BroadcastsGetOKHeaders, w http.Res
 				return e.EncodeValue(conv.StringToString(response.ETag))
 			}); err != nil {
 				return errors.Wrap(err, "encode ETag header")
+			}
+		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
 			}
 		}
 	}
@@ -707,23 +1867,128 @@ func encodeBroadcastsUpdateResponse(response *BroadcastsGetOKHeaders, w http.Res
 }
 
 func encodeCapturedMessagesDeleteResponse(response *CapturedMessagesDeleteNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(204)
 
 	return nil
 }
 
 func encodeCapturedMessagesDeleteAllResponse(response *CapturedMessagesDeleteAllNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(204)
 
 	return nil
 }
 
-func encodeCapturedMessagesGetResponse(response *CapturedMessageResource, w http.ResponseWriter, span trace.Span) error {
+func encodeCapturedMessagesGetResponse(response *CapturedMessageResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -731,12 +1996,47 @@ func encodeCapturedMessagesGetResponse(response *CapturedMessageResource, w http
 	return nil
 }
 
-func encodeCapturedMessagesListResponse(response *CapturedMessageList, w http.ResponseWriter, span trace.Span) error {
+func encodeCapturedMessagesListResponse(response *CapturedMessageListHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -748,10 +2048,45 @@ func encodeConfirmationRequestsCreateResponse(response ConfirmationRequestsCreat
 	switch response := response.(type) {
 	case *ConfirmationRequestsCreateOK:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+		// Encoding response headers.
+		{
+			h := uri.NewHeaderEncoder(w.Header())
+			// Encode "RateLimit" header.
+			{
+				cfg := uri.HeaderParameterEncodingConfig{
+					Name:    "RateLimit",
+					Explode: false,
+				}
+				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+					if val, ok := response.RateLimit.Get(); ok {
+						return e.EncodeValue(conv.StringToString(val))
+					}
+					return nil
+				}); err != nil {
+					return errors.Wrap(err, "encode RateLimit header")
+				}
+			}
+			// Encode "RateLimit-Policy" header.
+			{
+				cfg := uri.HeaderParameterEncodingConfig{
+					Name:    "RateLimit-Policy",
+					Explode: false,
+				}
+				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+					if val, ok := response.RateLimitPolicy.Get(); ok {
+						return e.EncodeValue(conv.StringToString(val))
+					}
+					return nil
+				}); err != nil {
+					return errors.Wrap(err, "encode RateLimit-Policy header")
+				}
+			}
+		}
 		w.WriteHeader(200)
 
 		e := new(jx.Encoder)
-		response.Encode(e)
+		response.Response.Encode(e)
 		if _, err := e.WriteTo(w); err != nil {
 			return errors.Wrap(err, "write")
 		}
@@ -760,10 +2095,45 @@ func encodeConfirmationRequestsCreateResponse(response ConfirmationRequestsCreat
 
 	case *ConfirmationRequestsCreateAccepted:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+		// Encoding response headers.
+		{
+			h := uri.NewHeaderEncoder(w.Header())
+			// Encode "RateLimit" header.
+			{
+				cfg := uri.HeaderParameterEncodingConfig{
+					Name:    "RateLimit",
+					Explode: false,
+				}
+				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+					if val, ok := response.RateLimit.Get(); ok {
+						return e.EncodeValue(conv.StringToString(val))
+					}
+					return nil
+				}); err != nil {
+					return errors.Wrap(err, "encode RateLimit header")
+				}
+			}
+			// Encode "RateLimit-Policy" header.
+			{
+				cfg := uri.HeaderParameterEncodingConfig{
+					Name:    "RateLimit-Policy",
+					Explode: false,
+				}
+				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+					if val, ok := response.RateLimitPolicy.Get(); ok {
+						return e.EncodeValue(conv.StringToString(val))
+					}
+					return nil
+				}); err != nil {
+					return errors.Wrap(err, "encode RateLimit-Policy header")
+				}
+			}
+		}
 		w.WriteHeader(202)
 
 		e := new(jx.Encoder)
-		response.Encode(e)
+		response.Response.Encode(e)
 		if _, err := e.WriteTo(w); err != nil {
 			return errors.Wrap(err, "write")
 		}
@@ -777,7 +2147,7 @@ func encodeConfirmationRequestsCreateResponse(response ConfirmationRequestsCreat
 
 func encodeConfirmationsCreateResponse(response *ConfirmationResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Location")
+	w.Header().Set("Access-Control-Expose-Headers", "Location,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -793,6 +2163,36 @@ func encodeConfirmationsCreateResponse(response *ConfirmationResourceHeaders, w 
 				return errors.Wrap(err, "encode Location header")
 			}
 		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
 	}
 	w.WriteHeader(201)
 
@@ -805,12 +2205,47 @@ func encodeConfirmationsCreateResponse(response *ConfirmationResourceHeaders, w 
 	return nil
 }
 
-func encodeConfirmationsGetResponse(response *ConfirmationResource, w http.ResponseWriter, span trace.Span) error {
+func encodeConfirmationsGetResponse(response *ConfirmationsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -818,12 +2253,47 @@ func encodeConfirmationsGetResponse(response *ConfirmationResource, w http.Respo
 	return nil
 }
 
-func encodeConfirmationsListResponse(response *ConfirmationList, w http.ResponseWriter, span trace.Span) error {
+func encodeConfirmationsListResponse(response *ConfirmationListHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -831,12 +2301,47 @@ func encodeConfirmationsListResponse(response *ConfirmationList, w http.Response
 	return nil
 }
 
-func encodeContactConsentsGetResponse(response *ContactConsent, w http.ResponseWriter, span trace.Span) error {
+func encodeContactConsentsGetResponse(response *ContactConsentHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -845,6 +2350,41 @@ func encodeContactConsentsGetResponse(response *ContactConsent, w http.ResponseW
 }
 
 func encodeContactErasuresCreateResponse(response *ContactErasuresCreateNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(204)
 
 	return nil
@@ -854,7 +2394,7 @@ func encodeContactExportsCreateResponse(response ContactExportsCreateRes, w http
 	switch response := response.(type) {
 	case *ContactExportDocumentHeaders:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
-		w.Header().Set("Access-Control-Expose-Headers", "Content-Disposition")
+		w.Header().Set("Access-Control-Expose-Headers", "Content-Disposition,Ratelimit,Ratelimit-Policy")
 		// Encoding response headers.
 		{
 			h := uri.NewHeaderEncoder(w.Header())
@@ -870,6 +2410,36 @@ func encodeContactExportsCreateResponse(response ContactExportsCreateRes, w http
 					return errors.Wrap(err, "encode Content-Disposition header")
 				}
 			}
+			// Encode "RateLimit" header.
+			{
+				cfg := uri.HeaderParameterEncodingConfig{
+					Name:    "RateLimit",
+					Explode: false,
+				}
+				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+					if val, ok := response.RateLimit.Get(); ok {
+						return e.EncodeValue(conv.StringToString(val))
+					}
+					return nil
+				}); err != nil {
+					return errors.Wrap(err, "encode RateLimit header")
+				}
+			}
+			// Encode "RateLimit-Policy" header.
+			{
+				cfg := uri.HeaderParameterEncodingConfig{
+					Name:    "RateLimit-Policy",
+					Explode: false,
+				}
+				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+					if val, ok := response.RateLimitPolicy.Get(); ok {
+						return e.EncodeValue(conv.StringToString(val))
+					}
+					return nil
+				}); err != nil {
+					return errors.Wrap(err, "encode RateLimit-Policy header")
+				}
+			}
 		}
 		w.WriteHeader(200)
 
@@ -883,7 +2453,7 @@ func encodeContactExportsCreateResponse(response ContactExportsCreateRes, w http
 
 	case *ContactExportsCreateOKApplicationOctetStreamHeaders:
 		w.Header().Set("Content-Type", "application/octet-stream")
-		w.Header().Set("Access-Control-Expose-Headers", "Content-Disposition")
+		w.Header().Set("Access-Control-Expose-Headers", "Content-Disposition,Ratelimit,Ratelimit-Policy")
 		// Encoding response headers.
 		{
 			h := uri.NewHeaderEncoder(w.Header())
@@ -897,6 +2467,36 @@ func encodeContactExportsCreateResponse(response ContactExportsCreateRes, w http
 					return e.EncodeValue(conv.StringToString(response.ContentDisposition))
 				}); err != nil {
 					return errors.Wrap(err, "encode Content-Disposition header")
+				}
+			}
+			// Encode "RateLimit" header.
+			{
+				cfg := uri.HeaderParameterEncodingConfig{
+					Name:    "RateLimit",
+					Explode: false,
+				}
+				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+					if val, ok := response.RateLimit.Get(); ok {
+						return e.EncodeValue(conv.StringToString(val))
+					}
+					return nil
+				}); err != nil {
+					return errors.Wrap(err, "encode RateLimit header")
+				}
+			}
+			// Encode "RateLimit-Policy" header.
+			{
+				cfg := uri.HeaderParameterEncodingConfig{
+					Name:    "RateLimit-Policy",
+					Explode: false,
+				}
+				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+					if val, ok := response.RateLimitPolicy.Get(); ok {
+						return e.EncodeValue(conv.StringToString(val))
+					}
+					return nil
+				}); err != nil {
+					return errors.Wrap(err, "encode RateLimit-Policy header")
 				}
 			}
 		}
@@ -917,12 +2517,47 @@ func encodeContactExportsCreateResponse(response ContactExportsCreateRes, w http
 	}
 }
 
-func encodeContactsBatchUpsertResponse(response *UpsertContactsResult, w http.ResponseWriter, span trace.Span) error {
+func encodeContactsBatchUpsertResponse(response *UpsertContactsResultHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -932,7 +2567,7 @@ func encodeContactsBatchUpsertResponse(response *UpsertContactsResult, w http.Re
 
 func encodeContactsCreateResponse(response *ContactResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Location")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Location,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -958,6 +2593,36 @@ func encodeContactsCreateResponse(response *ContactResourceHeaders, w http.Respo
 				return e.EncodeValue(conv.StringToString(response.Location))
 			}); err != nil {
 				return errors.Wrap(err, "encode Location header")
+			}
+		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
 			}
 		}
 	}
@@ -973,6 +2638,41 @@ func encodeContactsCreateResponse(response *ContactResourceHeaders, w http.Respo
 }
 
 func encodeContactsDeleteResponse(response *ContactsDeleteNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(204)
 
 	return nil
@@ -980,7 +2680,7 @@ func encodeContactsDeleteResponse(response *ContactsDeleteNoContent, w http.Resp
 
 func encodeContactsGetResponse(response *ContactsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -996,6 +2696,36 @@ func encodeContactsGetResponse(response *ContactsGetOKHeaders, w http.ResponseWr
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
 	}
 	w.WriteHeader(200)
 
@@ -1008,12 +2738,47 @@ func encodeContactsGetResponse(response *ContactsGetOKHeaders, w http.ResponseWr
 	return nil
 }
 
-func encodeContactsListResponse(response *ContactList, w http.ResponseWriter, span trace.Span) error {
+func encodeContactsListResponse(response *ContactListHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -1023,7 +2788,7 @@ func encodeContactsListResponse(response *ContactList, w http.ResponseWriter, sp
 
 func encodeContactsUpdateResponse(response *ContactsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -1039,6 +2804,36 @@ func encodeContactsUpdateResponse(response *ContactsGetOKHeaders, w http.Respons
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
 	}
 	w.WriteHeader(200)
 
@@ -1051,12 +2846,47 @@ func encodeContactsUpdateResponse(response *ContactsGetOKHeaders, w http.Respons
 	return nil
 }
 
-func encodeCustomFieldsListResponse(response *CustomFieldList, w http.ResponseWriter, span trace.Span) error {
+func encodeCustomFieldsListResponse(response *CustomFieldListHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -1066,7 +2896,7 @@ func encodeCustomFieldsListResponse(response *CustomFieldList, w http.ResponseWr
 
 func encodeCustomFieldsUpdateResponse(response *CustomFieldResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -1082,6 +2912,36 @@ func encodeCustomFieldsUpdateResponse(response *CustomFieldResourceHeaders, w ht
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
 	}
 	w.WriteHeader(200)
 
@@ -1094,12 +2954,47 @@ func encodeCustomFieldsUpdateResponse(response *CustomFieldResourceHeaders, w ht
 	return nil
 }
 
-func encodeDestinationsLookupResponse(response *DestinationState, w http.ResponseWriter, span trace.Span) error {
+func encodeDestinationsLookupResponse(response *DestinationStateHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -1107,12 +3002,47 @@ func encodeDestinationsLookupResponse(response *DestinationState, w http.Respons
 	return nil
 }
 
-func encodeEmailLintLintResponse(response *LintEmailResult, w http.ResponseWriter, span trace.Span) error {
+func encodeEmailLintLintResponse(response *LintEmailResultHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -1120,12 +3050,47 @@ func encodeEmailLintLintResponse(response *LintEmailResult, w http.ResponseWrite
 	return nil
 }
 
-func encodeEmailSchemaGetResponse(response *EmailSchemaResult, w http.ResponseWriter, span trace.Span) error {
+func encodeEmailSchemaGetResponse(response *EmailSchemaResultHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -1133,12 +3098,47 @@ func encodeEmailSchemaGetResponse(response *EmailSchemaResult, w http.ResponseWr
 	return nil
 }
 
-func encodeEmailsSendResponse(response *MessageResource, w http.ResponseWriter, span trace.Span) error {
+func encodeEmailsSendResponse(response *MessageResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(202)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -1148,7 +3148,7 @@ func encodeEmailsSendResponse(response *MessageResource, w http.ResponseWriter, 
 
 func encodeEngagementTrackingCreateResponse(response *RecordedEngagementTrackingConsentHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Location")
+	w.Header().Set("Access-Control-Expose-Headers", "Location,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -1164,6 +3164,36 @@ func encodeEngagementTrackingCreateResponse(response *RecordedEngagementTracking
 				return errors.Wrap(err, "encode Location header")
 			}
 		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
 	}
 	w.WriteHeader(201)
 
@@ -1176,12 +3206,47 @@ func encodeEngagementTrackingCreateResponse(response *RecordedEngagementTracking
 	return nil
 }
 
-func encodeEngagementTrackingGetResponse(response *EngagementTrackingConsentResource, w http.ResponseWriter, span trace.Span) error {
+func encodeEngagementTrackingGetResponse(response *EngagementTrackingConsentResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -1189,12 +3254,47 @@ func encodeEngagementTrackingGetResponse(response *EngagementTrackingConsentReso
 	return nil
 }
 
-func encodeEngagementTrackingListResponse(response *EngagementTrackingConsentList, w http.ResponseWriter, span trace.Span) error {
+func encodeEngagementTrackingListResponse(response *EngagementTrackingConsentListHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -1202,12 +3302,47 @@ func encodeEngagementTrackingListResponse(response *EngagementTrackingConsentLis
 	return nil
 }
 
-func encodeEnrollmentsGetResponse(response *EnrollmentResource, w http.ResponseWriter, span trace.Span) error {
+func encodeEnrollmentsGetResponse(response *EnrollmentResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -1215,12 +3350,47 @@ func encodeEnrollmentsGetResponse(response *EnrollmentResource, w http.ResponseW
 	return nil
 }
 
-func encodeEnrollmentsListResponse(response *EnrollmentList, w http.ResponseWriter, span trace.Span) error {
+func encodeEnrollmentsListResponse(response *EnrollmentListHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -1228,12 +3398,47 @@ func encodeEnrollmentsListResponse(response *EnrollmentList, w http.ResponseWrit
 	return nil
 }
 
-func encodeEventActionsListResponse(response *EventActionList, w http.ResponseWriter, span trace.Span) error {
+func encodeEventActionsListResponse(response *EventActionListHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -1241,12 +3446,47 @@ func encodeEventActionsListResponse(response *EventActionList, w http.ResponseWr
 	return nil
 }
 
-func encodeEventsCreateResponse(response *RecordEventsResult, w http.ResponseWriter, span trace.Span) error {
+func encodeEventsCreateResponse(response *RecordEventsResultHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -1256,10 +3496,40 @@ func encodeEventsCreateResponse(response *RecordEventsResult, w http.ResponseWri
 
 func encodeExportAuditResponse(response *ExportAuditOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/x-ndjson")
-	w.Header().Set("Access-Control-Expose-Headers", "X-Next-Cursor")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy,X-Next-Cursor")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
 		// Encode "X-Next-Cursor" header.
 		{
 			cfg := uri.HeaderParameterEncodingConfig{
@@ -1288,10 +3558,40 @@ func encodeExportAuditResponse(response *ExportAuditOKHeaders, w http.ResponseWr
 
 func encodeExportContactsResponse(response *ExportContactsOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/x-ndjson")
-	w.Header().Set("Access-Control-Expose-Headers", "X-Next-Cursor")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy,X-Next-Cursor")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
 		// Encode "X-Next-Cursor" header.
 		{
 			cfg := uri.HeaderParameterEncodingConfig{
@@ -1320,10 +3620,40 @@ func encodeExportContactsResponse(response *ExportContactsOKHeaders, w http.Resp
 
 func encodeExportErasuresResponse(response *ExportErasuresOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/x-ndjson")
-	w.Header().Set("Access-Control-Expose-Headers", "X-Next-Cursor")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy,X-Next-Cursor")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
 		// Encode "X-Next-Cursor" header.
 		{
 			cfg := uri.HeaderParameterEncodingConfig{
@@ -1352,10 +3682,40 @@ func encodeExportErasuresResponse(response *ExportErasuresOKHeaders, w http.Resp
 
 func encodeExportEventsResponse(response *ExportEventsOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/x-ndjson")
-	w.Header().Set("Access-Control-Expose-Headers", "X-Next-Cursor")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy,X-Next-Cursor")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
 		// Encode "X-Next-Cursor" header.
 		{
 			cfg := uri.HeaderParameterEncodingConfig{
@@ -1384,10 +3744,40 @@ func encodeExportEventsResponse(response *ExportEventsOKHeaders, w http.Response
 
 func encodeExportMessagesResponse(response *ExportMessagesOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/x-ndjson")
-	w.Header().Set("Access-Control-Expose-Headers", "X-Next-Cursor")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy,X-Next-Cursor")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
 		// Encode "X-Next-Cursor" header.
 		{
 			cfg := uri.HeaderParameterEncodingConfig{
@@ -1416,7 +3806,7 @@ func encodeExportMessagesResponse(response *ExportMessagesOKHeaders, w http.Resp
 
 func encodeIntegrationsCreateResponse(response *IntegrationResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Location")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Location,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -1444,6 +3834,36 @@ func encodeIntegrationsCreateResponse(response *IntegrationResourceHeaders, w ht
 				return errors.Wrap(err, "encode Location header")
 			}
 		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
 	}
 	w.WriteHeader(201)
 
@@ -1457,6 +3877,41 @@ func encodeIntegrationsCreateResponse(response *IntegrationResourceHeaders, w ht
 }
 
 func encodeIntegrationsDeleteResponse(response *IntegrationsDeleteNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(204)
 
 	return nil
@@ -1464,7 +3919,7 @@ func encodeIntegrationsDeleteResponse(response *IntegrationsDeleteNoContent, w h
 
 func encodeIntegrationsGetResponse(response *IntegrationsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -1480,6 +3935,36 @@ func encodeIntegrationsGetResponse(response *IntegrationsGetOKHeaders, w http.Re
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
 	}
 	w.WriteHeader(200)
 
@@ -1492,12 +3977,47 @@ func encodeIntegrationsGetResponse(response *IntegrationsGetOKHeaders, w http.Re
 	return nil
 }
 
-func encodeIntegrationsListResponse(response *IntegrationList, w http.ResponseWriter, span trace.Span) error {
+func encodeIntegrationsListResponse(response *IntegrationListHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -1507,7 +4027,7 @@ func encodeIntegrationsListResponse(response *IntegrationList, w http.ResponseWr
 
 func encodeIntegrationsRegenerateKeyResponse(response *IntegrationsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -1521,6 +4041,36 @@ func encodeIntegrationsRegenerateKeyResponse(response *IntegrationsGetOKHeaders,
 				return e.EncodeValue(conv.StringToString(response.ETag))
 			}); err != nil {
 				return errors.Wrap(err, "encode ETag header")
+			}
+		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
 			}
 		}
 	}
@@ -1537,7 +4087,7 @@ func encodeIntegrationsRegenerateKeyResponse(response *IntegrationsGetOKHeaders,
 
 func encodeIntegrationsUpdateResponse(response *IntegrationsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -1553,6 +4103,36 @@ func encodeIntegrationsUpdateResponse(response *IntegrationsGetOKHeaders, w http
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
 	}
 	w.WriteHeader(200)
 
@@ -1565,12 +4145,47 @@ func encodeIntegrationsUpdateResponse(response *IntegrationsGetOKHeaders, w http
 	return nil
 }
 
-func encodeMessagesGetResponse(response *MessageResource, w http.ResponseWriter, span trace.Span) error {
+func encodeMessagesGetResponse(response *MessageResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -1578,12 +4193,47 @@ func encodeMessagesGetResponse(response *MessageResource, w http.ResponseWriter,
 	return nil
 }
 
-func encodePresetsListResponse(response *PresetList, w http.ResponseWriter, span trace.Span) error {
+func encodePresetsListResponse(response *PresetListHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -1591,12 +4241,47 @@ func encodePresetsListResponse(response *PresetList, w http.ResponseWriter, span
 	return nil
 }
 
-func encodeRuleFiringsListResponse(response *RuleFiringList, w http.ResponseWriter, span trace.Span) error {
+func encodeRuleFiringsListResponse(response *RuleFiringListHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -1606,7 +4291,7 @@ func encodeRuleFiringsListResponse(response *RuleFiringList, w http.ResponseWrit
 
 func encodeRulesCreateResponse(response *RuleResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Location")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Location,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -1632,6 +4317,36 @@ func encodeRulesCreateResponse(response *RuleResourceHeaders, w http.ResponseWri
 				return e.EncodeValue(conv.StringToString(response.Location))
 			}); err != nil {
 				return errors.Wrap(err, "encode Location header")
+			}
+		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
 			}
 		}
 	}
@@ -1648,7 +4363,7 @@ func encodeRulesCreateResponse(response *RuleResourceHeaders, w http.ResponseWri
 
 func encodeRulesDeactivateResponse(response *RulesGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -1662,6 +4377,36 @@ func encodeRulesDeactivateResponse(response *RulesGetOKHeaders, w http.ResponseW
 				return e.EncodeValue(conv.StringToString(response.ETag))
 			}); err != nil {
 				return errors.Wrap(err, "encode ETag header")
+			}
+		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
 			}
 		}
 	}
@@ -1677,17 +4422,87 @@ func encodeRulesDeactivateResponse(response *RulesGetOKHeaders, w http.ResponseW
 }
 
 func encodeRulesDeleteResponse(response *RulesDeleteNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(204)
 
 	return nil
 }
 
-func encodeRulesDryRunResponse(response *RuleDryRunResource, w http.ResponseWriter, span trace.Span) error {
+func encodeRulesDryRunResponse(response *RuleDryRunResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -1697,7 +4512,7 @@ func encodeRulesDryRunResponse(response *RuleDryRunResource, w http.ResponseWrit
 
 func encodeRulesGetResponse(response *RulesGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -1713,6 +4528,36 @@ func encodeRulesGetResponse(response *RulesGetOKHeaders, w http.ResponseWriter, 
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
 	}
 	w.WriteHeader(200)
 
@@ -1725,12 +4570,47 @@ func encodeRulesGetResponse(response *RulesGetOKHeaders, w http.ResponseWriter, 
 	return nil
 }
 
-func encodeRulesListResponse(response *RuleList, w http.ResponseWriter, span trace.Span) error {
+func encodeRulesListResponse(response *RuleListHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -1740,7 +4620,7 @@ func encodeRulesListResponse(response *RuleList, w http.ResponseWriter, span tra
 
 func encodeRulesPublishResponse(response *RulesGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -1754,6 +4634,36 @@ func encodeRulesPublishResponse(response *RulesGetOKHeaders, w http.ResponseWrit
 				return e.EncodeValue(conv.StringToString(response.ETag))
 			}); err != nil {
 				return errors.Wrap(err, "encode ETag header")
+			}
+		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
 			}
 		}
 	}
@@ -1770,7 +4680,7 @@ func encodeRulesPublishResponse(response *RulesGetOKHeaders, w http.ResponseWrit
 
 func encodeRulesRevertResponse(response *RulesGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -1786,6 +4696,36 @@ func encodeRulesRevertResponse(response *RulesGetOKHeaders, w http.ResponseWrite
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
 	}
 	w.WriteHeader(200)
 
@@ -1798,12 +4738,47 @@ func encodeRulesRevertResponse(response *RulesGetOKHeaders, w http.ResponseWrite
 	return nil
 }
 
-func encodeRulesReviewResponse(response *RuleDraftReview, w http.ResponseWriter, span trace.Span) error {
+func encodeRulesReviewResponse(response *RuleDraftReviewHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -1813,7 +4788,7 @@ func encodeRulesReviewResponse(response *RuleDraftReview, w http.ResponseWriter,
 
 func encodeRulesUpdateResponse(response *RulesGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -1827,6 +4802,36 @@ func encodeRulesUpdateResponse(response *RulesGetOKHeaders, w http.ResponseWrite
 				return e.EncodeValue(conv.StringToString(response.ETag))
 			}); err != nil {
 				return errors.Wrap(err, "encode ETag header")
+			}
+		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
 			}
 		}
 	}
@@ -1843,7 +4848,7 @@ func encodeRulesUpdateResponse(response *RulesGetOKHeaders, w http.ResponseWrite
 
 func encodeSegmentsArchiveResponse(response *SegmentsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -1857,6 +4862,36 @@ func encodeSegmentsArchiveResponse(response *SegmentsGetOKHeaders, w http.Respon
 				return e.EncodeValue(conv.StringToString(response.ETag))
 			}); err != nil {
 				return errors.Wrap(err, "encode ETag header")
+			}
+		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
 			}
 		}
 	}
@@ -1873,7 +4908,7 @@ func encodeSegmentsArchiveResponse(response *SegmentsGetOKHeaders, w http.Respon
 
 func encodeSegmentsCreateResponse(response *SegmentResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Location")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Location,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -1899,6 +4934,36 @@ func encodeSegmentsCreateResponse(response *SegmentResourceHeaders, w http.Respo
 				return e.EncodeValue(conv.StringToString(response.Location))
 			}); err != nil {
 				return errors.Wrap(err, "encode Location header")
+			}
+		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
 			}
 		}
 	}
@@ -1915,7 +4980,7 @@ func encodeSegmentsCreateResponse(response *SegmentResourceHeaders, w http.Respo
 
 func encodeSegmentsGetResponse(response *SegmentsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -1931,6 +4996,36 @@ func encodeSegmentsGetResponse(response *SegmentsGetOKHeaders, w http.ResponseWr
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
 	}
 	w.WriteHeader(200)
 
@@ -1943,12 +5038,47 @@ func encodeSegmentsGetResponse(response *SegmentsGetOKHeaders, w http.ResponseWr
 	return nil
 }
 
-func encodeSegmentsListResponse(response *SegmentList, w http.ResponseWriter, span trace.Span) error {
+func encodeSegmentsListResponse(response *SegmentListHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -1956,12 +5086,47 @@ func encodeSegmentsListResponse(response *SegmentList, w http.ResponseWriter, sp
 	return nil
 }
 
-func encodeSegmentsPreviewResponse(response *PreviewSegmentResult, w http.ResponseWriter, span trace.Span) error {
+func encodeSegmentsPreviewResponse(response *PreviewSegmentResultHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -1971,7 +5136,7 @@ func encodeSegmentsPreviewResponse(response *PreviewSegmentResult, w http.Respon
 
 func encodeSegmentsUnarchiveResponse(response *SegmentsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -1985,6 +5150,36 @@ func encodeSegmentsUnarchiveResponse(response *SegmentsGetOKHeaders, w http.Resp
 				return e.EncodeValue(conv.StringToString(response.ETag))
 			}); err != nil {
 				return errors.Wrap(err, "encode ETag header")
+			}
+		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
 			}
 		}
 	}
@@ -2001,7 +5196,7 @@ func encodeSegmentsUnarchiveResponse(response *SegmentsGetOKHeaders, w http.Resp
 
 func encodeSegmentsUpdateResponse(response *SegmentsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -2017,6 +5212,36 @@ func encodeSegmentsUpdateResponse(response *SegmentsGetOKHeaders, w http.Respons
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
 	}
 	w.WriteHeader(200)
 
@@ -2029,12 +5254,47 @@ func encodeSegmentsUpdateResponse(response *SegmentsGetOKHeaders, w http.Respons
 	return nil
 }
 
-func encodeSendingDomainRatesListResponse(response *SendingDomainRatesList, w http.ResponseWriter, span trace.Span) error {
+func encodeSendingDomainRatesListResponse(response *SendingDomainRatesListHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -2044,7 +5304,7 @@ func encodeSendingDomainRatesListResponse(response *SendingDomainRatesList, w ht
 
 func encodeSendingDomainsCreateResponse(response *SendingDomainResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Location")
+	w.Header().Set("Access-Control-Expose-Headers", "Location,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -2058,6 +5318,36 @@ func encodeSendingDomainsCreateResponse(response *SendingDomainResourceHeaders, 
 				return e.EncodeValue(conv.StringToString(response.Location))
 			}); err != nil {
 				return errors.Wrap(err, "encode Location header")
+			}
+		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
 			}
 		}
 	}
@@ -2073,17 +5363,87 @@ func encodeSendingDomainsCreateResponse(response *SendingDomainResourceHeaders, 
 }
 
 func encodeSendingDomainsDeleteResponse(response *SendingDomainsDeleteNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(204)
 
 	return nil
 }
 
-func encodeSendingDomainsGetResponse(response *SendingDomainResource, w http.ResponseWriter, span trace.Span) error {
+func encodeSendingDomainsGetResponse(response *SendingDomainsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -2091,12 +5451,47 @@ func encodeSendingDomainsGetResponse(response *SendingDomainResource, w http.Res
 	return nil
 }
 
-func encodeSendingDomainsListResponse(response *SendingDomainList, w http.ResponseWriter, span trace.Span) error {
+func encodeSendingDomainsListResponse(response *SendingDomainListHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -2104,12 +5499,47 @@ func encodeSendingDomainsListResponse(response *SendingDomainList, w http.Respon
 	return nil
 }
 
-func encodeSendingDomainsUpdateResponse(response *SendingDomainResource, w http.ResponseWriter, span trace.Span) error {
+func encodeSendingDomainsUpdateResponse(response *SendingDomainsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -2117,12 +5547,47 @@ func encodeSendingDomainsUpdateResponse(response *SendingDomainResource, w http.
 	return nil
 }
 
-func encodeSendingDomainsVerifyResponse(response *SendingDomainResource, w http.ResponseWriter, span trace.Span) error {
+func encodeSendingDomainsVerifyResponse(response *SendingDomainsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -2130,12 +5595,47 @@ func encodeSendingDomainsVerifyResponse(response *SendingDomainResource, w http.
 	return nil
 }
 
-func encodeSkippedEntriesListResponse(response *SkippedEntryList, w http.ResponseWriter, span trace.Span) error {
+func encodeSkippedEntriesListResponse(response *SkippedEntryListHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -2145,7 +5645,7 @@ func encodeSkippedEntriesListResponse(response *SkippedEntryList, w http.Respons
 
 func encodeSuppressionsCreateResponse(response *SuppressionResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Location")
+	w.Header().Set("Access-Control-Expose-Headers", "Location,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -2161,6 +5661,36 @@ func encodeSuppressionsCreateResponse(response *SuppressionResourceHeaders, w ht
 				return errors.Wrap(err, "encode Location header")
 			}
 		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
 	}
 	w.WriteHeader(201)
 
@@ -2173,12 +5703,47 @@ func encodeSuppressionsCreateResponse(response *SuppressionResourceHeaders, w ht
 	return nil
 }
 
-func encodeSuppressionsGetResponse(response *SuppressionResource, w http.ResponseWriter, span trace.Span) error {
+func encodeSuppressionsGetResponse(response *SuppressionsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -2186,12 +5751,47 @@ func encodeSuppressionsGetResponse(response *SuppressionResource, w http.Respons
 	return nil
 }
 
-func encodeSuppressionsListResponse(response *SuppressionList, w http.ResponseWriter, span trace.Span) error {
+func encodeSuppressionsListResponse(response *SuppressionListHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -2199,12 +5799,47 @@ func encodeSuppressionsListResponse(response *SuppressionList, w http.ResponseWr
 	return nil
 }
 
-func encodeTagsApplyResponse(response *TagResource, w http.ResponseWriter, span trace.Span) error {
+func encodeTagsApplyResponse(response *TagResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -2213,17 +5848,87 @@ func encodeTagsApplyResponse(response *TagResource, w http.ResponseWriter, span 
 }
 
 func encodeTagsDeleteResponse(response *TagsDeleteNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(204)
 
 	return nil
 }
 
-func encodeTagsListResponse(response *TagList, w http.ResponseWriter, span trace.Span) error {
+func encodeTagsListResponse(response *TagListHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -2231,12 +5936,47 @@ func encodeTagsListResponse(response *TagList, w http.ResponseWriter, span trace
 	return nil
 }
 
-func encodeTagsListForContactResponse(response *TagList, w http.ResponseWriter, span trace.Span) error {
+func encodeTagsListForContactResponse(response *TagListHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -2245,17 +5985,87 @@ func encodeTagsListForContactResponse(response *TagList, w http.ResponseWriter, 
 }
 
 func encodeTagsRemoveResponse(response *TagsRemoveNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(204)
 
 	return nil
 }
 
-func encodeTelegramStartLinksIssueResponse(response *TelegramStartLinkResource, w http.ResponseWriter, span trace.Span) error {
+func encodeTelegramStartLinksIssueResponse(response *TelegramStartLinkResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -2265,7 +6075,7 @@ func encodeTelegramStartLinksIssueResponse(response *TelegramStartLinkResource, 
 
 func encodeTemplatesCreateResponse(response *TemplateResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Location")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Location,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -2291,6 +6101,36 @@ func encodeTemplatesCreateResponse(response *TemplateResourceHeaders, w http.Res
 				return e.EncodeValue(conv.StringToString(response.Location))
 			}); err != nil {
 				return errors.Wrap(err, "encode Location header")
+			}
+		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
 			}
 		}
 	}
@@ -2306,6 +6146,41 @@ func encodeTemplatesCreateResponse(response *TemplateResourceHeaders, w http.Res
 }
 
 func encodeTemplatesDeleteResponse(response *TemplatesDeleteNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(204)
 
 	return nil
@@ -2313,7 +6188,7 @@ func encodeTemplatesDeleteResponse(response *TemplatesDeleteNoContent, w http.Re
 
 func encodeTemplatesGetResponse(response *TemplatesGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -2329,6 +6204,36 @@ func encodeTemplatesGetResponse(response *TemplatesGetOKHeaders, w http.Response
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
 	}
 	w.WriteHeader(200)
 
@@ -2341,12 +6246,47 @@ func encodeTemplatesGetResponse(response *TemplatesGetOKHeaders, w http.Response
 	return nil
 }
 
-func encodeTemplatesListResponse(response *TemplateList, w http.ResponseWriter, span trace.Span) error {
+func encodeTemplatesListResponse(response *TemplateListHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -2356,7 +6296,7 @@ func encodeTemplatesListResponse(response *TemplateList, w http.ResponseWriter, 
 
 func encodeTemplatesUpdateResponse(response *TemplatesGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -2370,6 +6310,36 @@ func encodeTemplatesUpdateResponse(response *TemplatesGetOKHeaders, w http.Respo
 				return e.EncodeValue(conv.StringToString(response.ETag))
 			}); err != nil {
 				return errors.Wrap(err, "encode ETag header")
+			}
+		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
 			}
 		}
 	}
@@ -2386,7 +6356,7 @@ func encodeTemplatesUpdateResponse(response *TemplatesGetOKHeaders, w http.Respo
 
 func encodeTrackingDomainsCreateResponse(response *TrackingDomainResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Location")
+	w.Header().Set("Access-Control-Expose-Headers", "Location,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -2402,6 +6372,36 @@ func encodeTrackingDomainsCreateResponse(response *TrackingDomainResourceHeaders
 				return errors.Wrap(err, "encode Location header")
 			}
 		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
 	}
 	w.WriteHeader(201)
 
@@ -2414,12 +6414,47 @@ func encodeTrackingDomainsCreateResponse(response *TrackingDomainResourceHeaders
 	return nil
 }
 
-func encodeTrackingDomainsGetResponse(response *TrackingDomainResource, w http.ResponseWriter, span trace.Span) error {
+func encodeTrackingDomainsGetResponse(response *TrackingDomainsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -2427,13 +6462,48 @@ func encodeTrackingDomainsGetResponse(response *TrackingDomainResource, w http.R
 	return nil
 }
 
-func encodeTrackingDomainsListResponse(response []TrackingDomainResource, w http.ResponseWriter, span trace.Span) error {
+func encodeTrackingDomainsListResponse(response *TrackingDomainsListOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
 	e.ArrStart()
-	for _, elem := range response {
+	for _, elem := range response.Response {
 		elem.Encode(e)
 	}
 	e.ArrEnd()
@@ -2445,17 +6515,87 @@ func encodeTrackingDomainsListResponse(response []TrackingDomainResource, w http
 }
 
 func encodeTrackingDomainsRemoveResponse(response *TrackingDomainsRemoveNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(204)
 
 	return nil
 }
 
-func encodeTrackingDomainsVerifyResponse(response *TrackingDomainResource, w http.ResponseWriter, span trace.Span) error {
+func encodeTrackingDomainsVerifyResponse(response *TrackingDomainsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -2465,7 +6605,7 @@ func encodeTrackingDomainsVerifyResponse(response *TrackingDomainResource, w htt
 
 func encodeUnsubscribesCreateResponse(response *UnsubscribeResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Location")
+	w.Header().Set("Access-Control-Expose-Headers", "Location,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -2481,6 +6621,36 @@ func encodeUnsubscribesCreateResponse(response *UnsubscribeResourceHeaders, w ht
 				return errors.Wrap(err, "encode Location header")
 			}
 		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
 	}
 	w.WriteHeader(201)
 
@@ -2493,12 +6663,47 @@ func encodeUnsubscribesCreateResponse(response *UnsubscribeResourceHeaders, w ht
 	return nil
 }
 
-func encodeUnsubscribesGetResponse(response *UnsubscribeResource, w http.ResponseWriter, span trace.Span) error {
+func encodeUnsubscribesGetResponse(response *UnsubscribesGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -2506,12 +6711,47 @@ func encodeUnsubscribesGetResponse(response *UnsubscribeResource, w http.Respons
 	return nil
 }
 
-func encodeUnsubscribesListResponse(response *UnsubscribeList, w http.ResponseWriter, span trace.Span) error {
+func encodeUnsubscribesListResponse(response *UnsubscribeListHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -2521,7 +6761,7 @@ func encodeUnsubscribesListResponse(response *UnsubscribeList, w http.ResponseWr
 
 func encodeWebhooksCreateResponse(response *WebhookResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Location")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Location,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -2547,6 +6787,36 @@ func encodeWebhooksCreateResponse(response *WebhookResourceHeaders, w http.Respo
 				return e.EncodeValue(conv.StringToString(response.Location))
 			}); err != nil {
 				return errors.Wrap(err, "encode Location header")
+			}
+		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
 			}
 		}
 	}
@@ -2562,6 +6832,41 @@ func encodeWebhooksCreateResponse(response *WebhookResourceHeaders, w http.Respo
 }
 
 func encodeWebhooksDeleteResponse(response *WebhooksDeleteNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(204)
 
 	return nil
@@ -2569,7 +6874,7 @@ func encodeWebhooksDeleteResponse(response *WebhooksDeleteNoContent, w http.Resp
 
 func encodeWebhooksGetResponse(response *WebhooksGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -2585,6 +6890,36 @@ func encodeWebhooksGetResponse(response *WebhooksGetOKHeaders, w http.ResponseWr
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
 	}
 	w.WriteHeader(200)
 
@@ -2597,12 +6932,47 @@ func encodeWebhooksGetResponse(response *WebhooksGetOKHeaders, w http.ResponseWr
 	return nil
 }
 
-func encodeWebhooksListResponse(response *WebhookList, w http.ResponseWriter, span trace.Span) error {
+func encodeWebhooksListResponse(response *WebhookListHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -2612,7 +6982,7 @@ func encodeWebhooksListResponse(response *WebhookList, w http.ResponseWriter, sp
 
 func encodeWebhooksRegenerateSecretResponse(response *WebhooksGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -2628,6 +6998,36 @@ func encodeWebhooksRegenerateSecretResponse(response *WebhooksGetOKHeaders, w ht
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
 	}
 	w.WriteHeader(200)
 
@@ -2640,12 +7040,47 @@ func encodeWebhooksRegenerateSecretResponse(response *WebhooksGetOKHeaders, w ht
 	return nil
 }
 
-func encodeWebhooksTestResponse(response *WebhookTestResult, w http.ResponseWriter, span trace.Span) error {
+func encodeWebhooksTestResponse(response *WebhookTestResultHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -2655,7 +7090,7 @@ func encodeWebhooksTestResponse(response *WebhookTestResult, w http.ResponseWrit
 
 func encodeWebhooksUpdateResponse(response *WebhooksGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Ratelimit,Ratelimit-Policy")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -2671,6 +7106,36 @@ func encodeWebhooksUpdateResponse(response *WebhooksGetOKHeaders, w http.Respons
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
 	}
 	w.WriteHeader(200)
 
@@ -2683,12 +7148,47 @@ func encodeWebhooksUpdateResponse(response *WebhooksGetOKHeaders, w http.Respons
 	return nil
 }
 
-func encodeWorkspaceControlGroupReportResponse(response *ControlGroupReport, w http.ResponseWriter, span trace.Span) error {
+func encodeWorkspaceControlGroupReportResponse(response *ControlGroupReportHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -2696,12 +7196,47 @@ func encodeWorkspaceControlGroupReportResponse(response *ControlGroupReport, w h
 	return nil
 }
 
-func encodeWorkspaceGetResponse(response *WorkspaceResource, w http.ResponseWriter, span trace.Span) error {
+func encodeWorkspaceGetResponse(response *WorkspaceResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimit.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit header")
+			}
+		}
+		// Encode "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RateLimitPolicy.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode RateLimit-Policy header")
+			}
+		}
+	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Encode(e)
+	response.Response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -2709,8 +7244,28 @@ func encodeWorkspaceGetResponse(response *WorkspaceResource, w http.ResponseWrit
 	return nil
 }
 
-func encodeErrorResponse(response *ProblemDetailsStatusCode, w http.ResponseWriter, span trace.Span) error {
+func encodeErrorResponse(response *ProblemDetailsStatusCodeWithHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/problem+json")
+	w.Header().Set("Access-Control-Expose-Headers", "Retry-After")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "Retry-After" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "Retry-After",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.RetryAfter.Get(); ok {
+					return e.EncodeValue(conv.Int32ToString(val))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode Retry-After header")
+			}
+		}
+	}
 	code := response.StatusCode
 	if code == 0 {
 		// Set default status code.

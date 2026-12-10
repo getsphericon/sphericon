@@ -29,10 +29,10 @@ func TestExternalAutomationsRead(t *testing.T) {
 	kept, err := env.DB.Automation.Query().Where(automation.WorkspaceID(fixtures.AcmeID), automation.ArchivedAtIsNil()).
 		Order(ent.Desc(automation.FieldCreatedAt), ent.Desc(automation.FieldID)).IDs(ctx)
 	require.NoError(t, err)
-	listedIDs := lo.Map(listed.Items, func(a externalapi.AutomationResource, _ int) int64 { return int64(a.ID) })
+	listedIDs := lo.Map(listed.Response.Items, func(a externalapi.AutomationResource, _ int) int64 { return int64(a.ID) })
 	assert.Equal(t, kept, listedIDs, "the kept Automations, newest first")
 	pages := cursorPages(t, func(cursor externalapi.OptString) (*externalapi.AutomationList, error) {
-		return c.AutomationsList(ctx, externalapi.AutomationsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(1)})
+		return testhelper.ResponseOf(c.AutomationsList(ctx, externalapi.AutomationsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(1)}))
 	})
 	pagedIDs := lo.Map(pages, func(p []externalapi.AutomationResource, _ int) []int64 {
 		return lo.Map(p, func(a externalapi.AutomationResource, _ int) int64 { return int64(a.ID) })

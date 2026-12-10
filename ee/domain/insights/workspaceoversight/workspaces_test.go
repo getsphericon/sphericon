@@ -340,7 +340,7 @@ func TestTheStaffConsoleShowsTheComplaintRateAndShareOfAPIAndSite(t *testing.T) 
 	require.NoError(t, err)
 
 	staff := domainRates(t, acme.Deliverability, fixtures.SendingDomainLaunchDomain)
-	apiLaunch, _ := lo.Find(api.Items, func(r externalapi.SendingDomainRatesResource) bool {
+	apiLaunch, _ := lo.Find(api.Response.Items, func(r externalapi.SendingDomainRatesResource) bool {
 		return r.Domain == fixtures.SendingDomainLaunchDomain
 	})
 	siteLaunch, _ := lo.Find(site.Domains, func(r siteapi.SiteSendingDomainRates) bool { return r.Domain == fixtures.SendingDomainLaunchDomain })

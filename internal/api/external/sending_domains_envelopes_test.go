@@ -30,7 +30,7 @@ func TestExternalSendingDomainsListShowsTheEnvelopes(t *testing.T) {
 	page, err := c.SendingDomainsList(t.Context(), externalapi.SendingDomainsListParams{})
 	require.NoError(t, err)
 
-	verified, found := lo.Find(page.Items, func(d externalapi.SendingDomainResource) bool {
+	verified, found := lo.Find(page.Response.Items, func(d externalapi.SendingDomainResource) bool {
 		return d.ID == entityIDString(fixtures.SendingDomainVerifiedID)
 	})
 	require.True(t, found, "the verified domain is listed")

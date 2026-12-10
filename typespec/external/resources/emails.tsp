@@ -92,7 +92,7 @@ namespace EmailLint {
   @post
   @requiresScopes(#[ApiTokenScope.templatesRead])
   @effect(Effect.read)
-  op lint(@body body: LintEmailInput): LintEmailResult | Problem;
+  op lint(@body body: LintEmailInput): RateLimited<LintEmailResult> | Problem;
 }
 
 /** The email's document and style described to an agent (ADR 0218): what it writes as `doc` and
@@ -130,7 +130,7 @@ namespace EmailSchema {
    */
   @get
   @requiresScopes(#[ApiTokenScope.templatesRead])
-  op get(): EmailSchemaResult | Problem;
+  op get(): RateLimited<EmailSchemaResult> | Problem;
 }
 
 @route("/emails")
@@ -154,6 +154,7 @@ namespace Emails {
   @effect(Effect.send)
   op send(...IdempotencyKeyHeader, @body body: SendTransactionalEmailInput):
     | {
+        ...RateLimitHeaders;
         @statusCode statusCode: 202;
         @body body: MessageResource;
       }

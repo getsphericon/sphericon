@@ -22,12 +22,12 @@ import (
 
 // IntegrationsList returns the Workspace's sending-provider Integrations with the Send
 // rate limit as enforced and the last 24 hours of usage.
-func (h *Handlers) IntegrationsList(ctx context.Context, params externalapi.IntegrationsListParams) (*externalapi.IntegrationList, error) {
+func (h *Handlers) IntegrationsList(ctx context.Context, params externalapi.IntegrationsListParams) (*externalapi.IntegrationListHeaders, error) {
 	page, err := h.integrations.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit))
 	if err != nil {
 		return nil, err
 	}
-	return mapper.IntegrationList(page.Map(integrationResource)), nil
+	return &externalapi.IntegrationListHeaders{Response: *mapper.IntegrationList(page.Map(integrationResource))}, nil
 }
 
 // IntegrationsCreate stores a new Integration; credentials are sealed and never returned.
@@ -87,7 +87,7 @@ func (h *Handlers) IntegrationsRegenerateKey(ctx context.Context, params externa
 
 // PresetsList returns the Presets the Instance offers with the params schema of each:
 // how an agent learns what an Integration's `params` takes.
-func (h *Handlers) PresetsList(_ context.Context) (*externalapi.PresetList, error) {
+func (h *Handlers) PresetsList(_ context.Context) (*externalapi.PresetListHeaders, error) {
 	choosable := h.integrations.Choosable()
 	items := make([]externalapi.PresetResource, 0, len(choosable))
 	for _, p := range choosable {
@@ -96,13 +96,16 @@ func (h *Handlers) PresetsList(_ context.Context) (*externalapi.PresetList, erro
 			ParamsSchema: externalapi.JsonObject(integrations.RawOf(p.ParamsSchema())),
 		})
 	}
-	return mapper.PresetList(pagination.NewestPage[externalapi.PresetResource]{Items: items}), nil
+	return &externalapi.PresetListHeaders{Response: *mapper.PresetList(pagination.NewestPage[externalapi.PresetResource]{Items: items})}, nil
 }
 
 // IntegrationsDelete deletes an Integration for good (ADR 0049): it leaves the list and gives up
 // the default, unless live work uses it (409).
-func (h *Handlers) IntegrationsDelete(ctx context.Context, params externalapi.IntegrationsDeleteParams) error {
-	return h.integrationDeletion.Delete(ctx, auth.TokenScoped(ctx), int64(params.ID))
+func (h *Handlers) IntegrationsDelete(ctx context.Context, params externalapi.IntegrationsDeleteParams) (*externalapi.IntegrationsDeleteNoContent, error) {
+	if err := h.integrationDeletion.Delete(ctx, auth.TokenScoped(ctx), int64(params.ID)); err != nil {
+		return nil, err
+	}
+	return &externalapi.IntegrationsDeleteNoContent{}, nil
 }
 
 // integrationResource maps the Integration's View: the row with goverter, then what the module

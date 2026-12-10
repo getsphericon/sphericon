@@ -440,14 +440,18 @@ type Converter interface {
 	AttentionSeverityToResource(source needsattentionreport.Severity) externalapi.AttentionSeverity
 
 	ContactToResource(source *ent.Contact) externalapi.ContactResource
-	// A Contact a read or an update answers: its Revision is the ETag (ADR 0222).
+	// A Contact a read or an update answers: its Revision is the ETag (ADR 0222). Every wrapper of an
+	// answer ignores RateLimit and RateLimitPolicy: the rate-limit middleware writes them before the
+	// handler runs and is their one writer, so a handler leaves them unset.
 	// goverter:map Revision ETag | etagOf
 	// goverter:map . Response
+	// goverter:ignore RateLimit RateLimitPolicy
 	ContactETagged(source *ent.Contact) externalapi.ContactsGetOKHeaders
 	// A Contact a create answers: where it is read and its Revision as the ETag.
 	// goverter:map Revision ETag | etagOf
 	// goverter:map . Location | contactLocation
 	// goverter:map . Response
+	// goverter:ignore RateLimit RateLimitPolicy
 	ContactCreated(source *ent.Contact) externalapi.ContactResourceHeaders
 	// goverter:useEmptyOnNil:slice
 	ContactsToResources(source []*ent.Contact) []externalapi.ContactResource
@@ -491,11 +495,13 @@ type Converter interface {
 	// A Broadcast a read or an update answers: its Revision is the ETag (ADR 0222).
 	// goverter:map Revision ETag | etagOf
 	// goverter:map . Response | broadcastResource
+	// goverter:ignore RateLimit RateLimitPolicy
 	BroadcastETagged(source *ent.Broadcast) externalapi.BroadcastsGetOKHeaders
 	// A Broadcast a create answers: where it is read and its Revision as the ETag.
 	// goverter:map Revision ETag | etagOf
 	// goverter:map . Location | broadcastLocation
 	// goverter:map . Response | broadcastResource
+	// goverter:ignore RateLimit RateLimitPolicy
 	BroadcastCreated(source *ent.Broadcast) externalapi.BroadcastResourceHeaders
 
 	// The figures are the report's Figures, as the Broadcast's Channel reports them: one it does not

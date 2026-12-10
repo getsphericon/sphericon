@@ -142,7 +142,7 @@ namespace Presets {
   /** List the Presets the Instance offers, with the params schema of each */
   @get
   @requiresScopes(#[ApiTokenScope.integrationsRead])
-  op list(): PresetList | Problem;
+  op list(): RateLimited<PresetList> | Problem;
 }
 
 /** An Integration as the API shows it: an SMTP account with its password left out */

@@ -37,20 +37,19 @@ func movedView(v broadcasts.View, err error) (broadcasts.View, error) {
 }
 
 // summarized answers a write with the summary of the Broadcast it left.
-func summarized(v broadcasts.View, err error) (*externalapi.BroadcastSummary, error) {
+func summarized(v broadcasts.View, err error) (*externalapi.BroadcastSummaryHeaders, error) {
 	if err != nil {
 		return nil, err
 	}
-	res := broadcastSummary(v)
-	return &res, nil
+	return &externalapi.BroadcastSummaryHeaders{Response: broadcastSummary(v)}, nil
 }
 
-func (h *Handlers) BroadcastsList(ctx context.Context, params externalapi.BroadcastsListParams) (*externalapi.BroadcastList, error) {
+func (h *Handlers) BroadcastsList(ctx context.Context, params externalapi.BroadcastsListParams) (*externalapi.BroadcastListHeaders, error) {
 	page, err := h.broadcastViews.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit), inputs.BroadcastsListFilter(params))
 	if err != nil {
 		return nil, err
 	}
-	return mapper.BroadcastList(page.Map(broadcastSummary)), nil
+	return &externalapi.BroadcastListHeaders{Response: *mapper.BroadcastList(page.Map(broadcastSummary))}, nil
 }
 
 // BroadcastsCreate makes a draft Broadcast on the Channel its body names.
@@ -115,22 +114,21 @@ func (h *Handlers) BroadcastsTestSend(ctx context.Context, req *externalapi.Test
 	if err != nil {
 		return nil, err
 	}
-	out := mapper.EmailTestSendResultToResource(res)
-	return &out, nil
+	return &externalapi.TestSendEmailBroadcastResultHeaders{Response: mapper.EmailTestSendResultToResource(res)}, nil
 }
 
 // BroadcastsArchive archives a draft, sent or failed broadcast (ADR 0100).
-func (h *Handlers) BroadcastsArchive(ctx context.Context, params externalapi.BroadcastsArchiveParams) (*externalapi.BroadcastSummary, error) {
+func (h *Handlers) BroadcastsArchive(ctx context.Context, params externalapi.BroadcastsArchiveParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return summarized(h.broadcastViews.Archive(ctx, auth.TokenScoped(ctx), int64(params.ID)))
 }
 
 // BroadcastsUnarchive brings an archived broadcast back to the list.
-func (h *Handlers) BroadcastsUnarchive(ctx context.Context, params externalapi.BroadcastsUnarchiveParams) (*externalapi.BroadcastSummary, error) {
+func (h *Handlers) BroadcastsUnarchive(ctx context.Context, params externalapi.BroadcastsUnarchiveParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return summarized(h.broadcastViews.Unarchive(ctx, auth.TokenScoped(ctx), int64(params.ID)))
 }
 
 // BroadcastsSetSegment points a draft at a Segment, on the Revision the request's If-Match names.
-func (h *Handlers) BroadcastsSetSegment(ctx context.Context, req *externalapi.SetBroadcastSegmentInput, params externalapi.BroadcastsSetSegmentParams) (*externalapi.BroadcastSummary, error) {
+func (h *Handlers) BroadcastsSetSegment(ctx context.Context, req *externalapi.SetBroadcastSegmentInput, params externalapi.BroadcastsSetSegmentParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	revision, err := problem.RevisionOf(params.IfMatch)
 	if err != nil {
 		return nil, err
@@ -143,7 +141,7 @@ func (h *Handlers) BroadcastsSetSegment(ctx context.Context, req *externalapi.Se
 // BroadcastsSchedule and BroadcastsUnschedule are send-class (ADR 0016, "Send is a
 // second lock"): they need broadcasts:send, which authoring scopes never imply. Over
 // MCP they additionally need mcp:send (the send effect).
-func (h *Handlers) BroadcastsSchedule(ctx context.Context, req *externalapi.ScheduleBroadcastInput, params externalapi.BroadcastsScheduleParams) (*externalapi.BroadcastSummary, error) {
+func (h *Handlers) BroadcastsSchedule(ctx context.Context, req *externalapi.ScheduleBroadcastInput, params externalapi.BroadcastsScheduleParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	revision, err := problem.RevisionOf(params.IfMatch)
 	if err != nil {
 		return nil, err
@@ -153,35 +151,35 @@ func (h *Handlers) BroadcastsSchedule(ctx context.Context, req *externalapi.Sche
 	return summarized(movedView(h.broadcastViews.ScheduleAt(ctx, auth.TokenScoped(ctx), int64(params.ID), in)))
 }
 
-func (h *Handlers) BroadcastsUnschedule(ctx context.Context, params externalapi.BroadcastsUnscheduleParams) (*externalapi.BroadcastSummary, error) {
+func (h *Handlers) BroadcastsUnschedule(ctx context.Context, params externalapi.BroadcastsUnscheduleParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return summarized(h.broadcastViews.Unschedule(ctx, auth.TokenScoped(ctx), int64(params.ID)))
 }
 
 // BroadcastsCancel ends a sending broadcast (ADR 0150) and answers it with the recipients it left
 // unsent. It only narrows reach, so it is authoring (broadcasts:write), not send-class: a token, or
 // an Agent connection without mcp:send, that cannot send can still stop a send.
-func (h *Handlers) BroadcastsCancel(ctx context.Context, params externalapi.BroadcastsCancelParams) (*externalapi.BroadcastSummary, error) {
+func (h *Handlers) BroadcastsCancel(ctx context.Context, params externalapi.BroadcastsCancelParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return summarized(h.broadcastViews.Cancel(ctx, auth.TokenScoped(ctx), int64(params.ID)))
 }
 
 // BroadcastsReview reads what scheduling or sending the Broadcast would approve (ADR 0132): its
 // authors since it was last scheduled or sent, its Segment's last author and the hosts its message
 // reaches. An authoring read, never send-class.
-func (h *Handlers) BroadcastsReview(ctx context.Context, params externalapi.BroadcastsReviewParams) (*externalapi.BroadcastReview, error) {
+func (h *Handlers) BroadcastsReview(ctx context.Context, params externalapi.BroadcastsReviewParams) (*externalapi.BroadcastReviewHeaders, error) {
 	r, err := h.broadcasts.Review(ctx, auth.TokenScoped(ctx), int64(params.ID))
 	if err != nil {
 		return nil, err
 	}
 	res := mapper.BroadcastReviewToResource(r)
-	return &res, nil
+	return &externalapi.BroadcastReviewHeaders{Response: res}, nil
 }
 
-func (h *Handlers) BroadcastsReport(ctx context.Context, params externalapi.BroadcastsReportParams) (*externalapi.BroadcastReport, error) {
+func (h *Handlers) BroadcastsReport(ctx context.Context, params externalapi.BroadcastsReportParams) (*externalapi.BroadcastReportHeaders, error) {
 	id := int64(params.ID)
 	r, err := h.broadcasts.Report(ctx, auth.TokenScoped(ctx), id)
 	if err != nil {
 		return nil, err
 	}
 	res := mapper.BroadcastReportToResource(r)
-	return &res, nil
+	return &externalapi.BroadcastReportHeaders{Response: res}, nil
 }

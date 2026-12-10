@@ -161,7 +161,7 @@ func (s *Server) handleAttentionGetRequest(args [0]string, argsEscaped bool, w h
 
 	var rawBody []byte
 
-	var response *AttentionList
+	var response *AttentionListHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -178,7 +178,7 @@ func (s *Server) handleAttentionGetRequest(args [0]string, argsEscaped bool, w h
 		type (
 			Request  = struct{}
 			Params   = struct{}
-			Response = *AttentionList
+			Response = *AttentionListHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -197,7 +197,7 @@ func (s *Server) handleAttentionGetRequest(args [0]string, argsEscaped bool, w h
 		response, err = s.h.AttentionGet(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -361,7 +361,7 @@ func (s *Server) handleAuditEntriesListRequest(args [0]string, argsEscaped bool,
 
 	var rawBody []byte
 
-	var response *AuditEntryList
+	var response *AuditEntryListHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -423,7 +423,7 @@ func (s *Server) handleAuditEntriesListRequest(args [0]string, argsEscaped bool,
 		type (
 			Request  = struct{}
 			Params   = AuditEntriesListParams
-			Response = *AuditEntryList
+			Response = *AuditEntryListHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -442,7 +442,7 @@ func (s *Server) handleAuditEntriesListRequest(args [0]string, argsEscaped bool,
 		response, err = s.h.AuditEntriesList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -595,7 +595,7 @@ func (s *Server) handleAuthMeGetRequest(args [0]string, argsEscaped bool, w http
 
 	var rawBody []byte
 
-	var response *ApiTokenInfo
+	var response *ApiTokenInfoHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -612,7 +612,7 @@ func (s *Server) handleAuthMeGetRequest(args [0]string, argsEscaped bool, w http
 		type (
 			Request  = struct{}
 			Params   = struct{}
-			Response = *ApiTokenInfo
+			Response = *ApiTokenInfoHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -631,7 +631,7 @@ func (s *Server) handleAuthMeGetRequest(args [0]string, argsEscaped bool, w http
 		response, err = s.h.AuthMeGet(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -807,7 +807,7 @@ func (s *Server) handleAuthTokensBootstrapRequest(args [0]string, argsEscaped bo
 		response, err = s.h.AuthTokensBootstrap(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -1028,7 +1028,7 @@ func (s *Server) handleAuthTokensCreateRequest(args [0]string, argsEscaped bool,
 		response, err = s.h.AuthTokensCreate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -1225,15 +1225,15 @@ func (s *Server) handleAuthTokensDeleteRequest(args [1]string, argsEscaped bool,
 			mreq,
 			unpackAuthTokensDeleteParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				err = s.h.AuthTokensDelete(ctx, params)
+				response, err = s.h.AuthTokensDelete(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		err = s.h.AuthTokensDelete(ctx, params)
+		response, err = s.h.AuthTokensDelete(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -1398,7 +1398,7 @@ func (s *Server) handleAuthTokensGetRequest(args [1]string, argsEscaped bool, w 
 
 	var rawBody []byte
 
-	var response *ApiTokenInfo
+	var response *ApiTokenInfoHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -1420,7 +1420,7 @@ func (s *Server) handleAuthTokensGetRequest(args [1]string, argsEscaped bool, w 
 		type (
 			Request  = struct{}
 			Params   = AuthTokensGetParams
-			Response = *ApiTokenInfo
+			Response = *ApiTokenInfoHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -1439,7 +1439,7 @@ func (s *Server) handleAuthTokensGetRequest(args [1]string, argsEscaped bool, w 
 		response, err = s.h.AuthTokensGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -1603,7 +1603,7 @@ func (s *Server) handleAuthTokensListRequest(args [0]string, argsEscaped bool, w
 
 	var rawBody []byte
 
-	var response *ApiTokenList
+	var response *ApiTokenListHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -1629,7 +1629,7 @@ func (s *Server) handleAuthTokensListRequest(args [0]string, argsEscaped bool, w
 		type (
 			Request  = struct{}
 			Params   = AuthTokensListParams
-			Response = *ApiTokenList
+			Response = *ApiTokenListHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -1648,7 +1648,7 @@ func (s *Server) handleAuthTokensListRequest(args [0]string, argsEscaped bool, w
 		response, err = s.h.AuthTokensList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -1859,7 +1859,7 @@ func (s *Server) handleAutomationsArchiveRequest(args [1]string, argsEscaped boo
 		response, err = s.h.AutomationsArchive(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -2080,7 +2080,7 @@ func (s *Server) handleAutomationsCreateRequest(args [0]string, argsEscaped bool
 		response, err = s.h.AutomationsCreate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -2290,7 +2290,7 @@ func (s *Server) handleAutomationsDeactivateRequest(args [1]string, argsEscaped 
 		response, err = s.h.AutomationsDeactivate(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -2459,7 +2459,7 @@ func (s *Server) handleAutomationsDryRunHttpStepRequest(args [0]string, argsEsca
 		}
 	}()
 
-	var response *DryRunHttpStepResult
+	var response *DryRunHttpStepResultHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -2476,7 +2476,7 @@ func (s *Server) handleAutomationsDryRunHttpStepRequest(args [0]string, argsEsca
 		type (
 			Request  = *DryRunHttpStepInput
 			Params   = struct{}
-			Response = *DryRunHttpStepResult
+			Response = *DryRunHttpStepResultHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -2495,7 +2495,7 @@ func (s *Server) handleAutomationsDryRunHttpStepRequest(args [0]string, argsEsca
 		response, err = s.h.AutomationsDryRunHttpStep(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -2700,7 +2700,7 @@ func (s *Server) handleAutomationsGetRequest(args [1]string, argsEscaped bool, w
 		response, err = s.h.AutomationsGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -2864,7 +2864,7 @@ func (s *Server) handleAutomationsListRequest(args [0]string, argsEscaped bool, 
 
 	var rawBody []byte
 
-	var response *AutomationList
+	var response *AutomationListHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -2894,7 +2894,7 @@ func (s *Server) handleAutomationsListRequest(args [0]string, argsEscaped bool, 
 		type (
 			Request  = struct{}
 			Params   = AutomationsListParams
-			Response = *AutomationList
+			Response = *AutomationListHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -2913,7 +2913,7 @@ func (s *Server) handleAutomationsListRequest(args [0]string, argsEscaped bool, 
 		response, err = s.h.AutomationsList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -3133,7 +3133,7 @@ func (s *Server) handleAutomationsPublishRequest(args [1]string, argsEscaped boo
 		response, err = s.h.AutomationsPublish(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -3301,7 +3301,7 @@ func (s *Server) handleAutomationsReportRequest(args [1]string, argsEscaped bool
 
 	var rawBody []byte
 
-	var response *AutomationReport
+	var response *AutomationReportHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -3327,7 +3327,7 @@ func (s *Server) handleAutomationsReportRequest(args [1]string, argsEscaped bool
 		type (
 			Request  = struct{}
 			Params   = AutomationsReportParams
-			Response = *AutomationReport
+			Response = *AutomationReportHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -3346,7 +3346,7 @@ func (s *Server) handleAutomationsReportRequest(args [1]string, argsEscaped bool
 		response, err = s.h.AutomationsReport(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -3560,7 +3560,7 @@ func (s *Server) handleAutomationsRevertRequest(args [1]string, argsEscaped bool
 		response, err = s.h.AutomationsRevert(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -3727,7 +3727,7 @@ func (s *Server) handleAutomationsReviewRequest(args [1]string, argsEscaped bool
 
 	var rawBody []byte
 
-	var response *AutomationDraftReview
+	var response *AutomationDraftReviewHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -3749,7 +3749,7 @@ func (s *Server) handleAutomationsReviewRequest(args [1]string, argsEscaped bool
 		type (
 			Request  = struct{}
 			Params   = AutomationsReviewParams
-			Response = *AutomationDraftReview
+			Response = *AutomationDraftReviewHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -3768,7 +3768,7 @@ func (s *Server) handleAutomationsReviewRequest(args [1]string, argsEscaped bool
 		response, err = s.h.AutomationsReview(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -3978,7 +3978,7 @@ func (s *Server) handleAutomationsUnarchiveRequest(args [1]string, argsEscaped b
 		response, err = s.h.AutomationsUnarchive(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -4204,7 +4204,7 @@ func (s *Server) handleAutomationsUpdateRequest(args [1]string, argsEscaped bool
 		response, err = s.h.AutomationsUpdate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -4360,7 +4360,7 @@ func (s *Server) handleBrandKitGetRequest(args [0]string, argsEscaped bool, w ht
 
 	var rawBody []byte
 
-	var response *BrandKitResource
+	var response *BrandKitResourceHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -4377,7 +4377,7 @@ func (s *Server) handleBrandKitGetRequest(args [0]string, argsEscaped bool, w ht
 		type (
 			Request  = struct{}
 			Params   = struct{}
-			Response = *BrandKitResource
+			Response = *BrandKitResourceHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -4396,7 +4396,7 @@ func (s *Server) handleBrandKitGetRequest(args [0]string, argsEscaped bool, w ht
 		response, err = s.h.BrandKitGet(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -4562,7 +4562,7 @@ func (s *Server) handleBroadcastsArchiveRequest(args [1]string, argsEscaped bool
 
 	var rawBody []byte
 
-	var response *BroadcastSummary
+	var response *BroadcastSummaryHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -4588,7 +4588,7 @@ func (s *Server) handleBroadcastsArchiveRequest(args [1]string, argsEscaped bool
 		type (
 			Request  = struct{}
 			Params   = BroadcastsArchiveParams
-			Response = *BroadcastSummary
+			Response = *BroadcastSummaryHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -4607,7 +4607,7 @@ func (s *Server) handleBroadcastsArchiveRequest(args [1]string, argsEscaped bool
 		response, err = s.h.BroadcastsArchive(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -4775,7 +4775,7 @@ func (s *Server) handleBroadcastsCancelRequest(args [1]string, argsEscaped bool,
 
 	var rawBody []byte
 
-	var response *BroadcastSummary
+	var response *BroadcastSummaryHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -4801,7 +4801,7 @@ func (s *Server) handleBroadcastsCancelRequest(args [1]string, argsEscaped bool,
 		type (
 			Request  = struct{}
 			Params   = BroadcastsCancelParams
-			Response = *BroadcastSummary
+			Response = *BroadcastSummaryHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -4820,7 +4820,7 @@ func (s *Server) handleBroadcastsCancelRequest(args [1]string, argsEscaped bool,
 		response, err = s.h.BroadcastsCancel(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -5042,7 +5042,7 @@ func (s *Server) handleBroadcastsCreateRequest(args [0]string, argsEscaped bool,
 		response, err = s.h.BroadcastsCreate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -5248,7 +5248,7 @@ func (s *Server) handleBroadcastsGetRequest(args [1]string, argsEscaped bool, w 
 		response, err = s.h.BroadcastsGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -5412,7 +5412,7 @@ func (s *Server) handleBroadcastsListRequest(args [0]string, argsEscaped bool, w
 
 	var rawBody []byte
 
-	var response *BroadcastList
+	var response *BroadcastListHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -5446,7 +5446,7 @@ func (s *Server) handleBroadcastsListRequest(args [0]string, argsEscaped bool, w
 		type (
 			Request  = struct{}
 			Params   = BroadcastsListParams
-			Response = *BroadcastList
+			Response = *BroadcastListHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -5465,7 +5465,7 @@ func (s *Server) handleBroadcastsListRequest(args [0]string, argsEscaped bool, w
 		response, err = s.h.BroadcastsList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -5630,7 +5630,7 @@ func (s *Server) handleBroadcastsReportRequest(args [1]string, argsEscaped bool,
 
 	var rawBody []byte
 
-	var response *BroadcastReport
+	var response *BroadcastReportHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -5652,7 +5652,7 @@ func (s *Server) handleBroadcastsReportRequest(args [1]string, argsEscaped bool,
 		type (
 			Request  = struct{}
 			Params   = BroadcastsReportParams
-			Response = *BroadcastReport
+			Response = *BroadcastReportHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -5671,7 +5671,7 @@ func (s *Server) handleBroadcastsReportRequest(args [1]string, argsEscaped bool,
 		response, err = s.h.BroadcastsReport(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -5838,7 +5838,7 @@ func (s *Server) handleBroadcastsReviewRequest(args [1]string, argsEscaped bool,
 
 	var rawBody []byte
 
-	var response *BroadcastReview
+	var response *BroadcastReviewHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -5860,7 +5860,7 @@ func (s *Server) handleBroadcastsReviewRequest(args [1]string, argsEscaped bool,
 		type (
 			Request  = struct{}
 			Params   = BroadcastsReviewParams
-			Response = *BroadcastReview
+			Response = *BroadcastReviewHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -5879,7 +5879,7 @@ func (s *Server) handleBroadcastsReviewRequest(args [1]string, argsEscaped bool,
 		response, err = s.h.BroadcastsReview(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -6068,7 +6068,7 @@ func (s *Server) handleBroadcastsScheduleRequest(args [1]string, argsEscaped boo
 		}
 	}()
 
-	var response *BroadcastSummary
+	var response *BroadcastSummaryHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -6098,7 +6098,7 @@ func (s *Server) handleBroadcastsScheduleRequest(args [1]string, argsEscaped boo
 		type (
 			Request  = *ScheduleBroadcastInput
 			Params   = BroadcastsScheduleParams
-			Response = *BroadcastSummary
+			Response = *BroadcastSummaryHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -6117,7 +6117,7 @@ func (s *Server) handleBroadcastsScheduleRequest(args [1]string, argsEscaped boo
 		response, err = s.h.BroadcastsSchedule(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -6298,7 +6298,7 @@ func (s *Server) handleBroadcastsSetSegmentRequest(args [1]string, argsEscaped b
 		}
 	}()
 
-	var response *BroadcastSummary
+	var response *BroadcastSummaryHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -6328,7 +6328,7 @@ func (s *Server) handleBroadcastsSetSegmentRequest(args [1]string, argsEscaped b
 		type (
 			Request  = *SetBroadcastSegmentInput
 			Params   = BroadcastsSetSegmentParams
-			Response = *BroadcastSummary
+			Response = *BroadcastSummaryHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -6347,7 +6347,7 @@ func (s *Server) handleBroadcastsSetSegmentRequest(args [1]string, argsEscaped b
 		response, err = s.h.BroadcastsSetSegment(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -6577,7 +6577,7 @@ func (s *Server) handleBroadcastsTestSendRequest(args [1]string, argsEscaped boo
 		response, err = s.h.BroadcastsTestSend(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -6741,7 +6741,7 @@ func (s *Server) handleBroadcastsUnarchiveRequest(args [1]string, argsEscaped bo
 
 	var rawBody []byte
 
-	var response *BroadcastSummary
+	var response *BroadcastSummaryHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -6767,7 +6767,7 @@ func (s *Server) handleBroadcastsUnarchiveRequest(args [1]string, argsEscaped bo
 		type (
 			Request  = struct{}
 			Params   = BroadcastsUnarchiveParams
-			Response = *BroadcastSummary
+			Response = *BroadcastSummaryHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -6786,7 +6786,7 @@ func (s *Server) handleBroadcastsUnarchiveRequest(args [1]string, argsEscaped bo
 		response, err = s.h.BroadcastsUnarchive(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -6952,7 +6952,7 @@ func (s *Server) handleBroadcastsUnscheduleRequest(args [1]string, argsEscaped b
 
 	var rawBody []byte
 
-	var response *BroadcastSummary
+	var response *BroadcastSummaryHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -6978,7 +6978,7 @@ func (s *Server) handleBroadcastsUnscheduleRequest(args [1]string, argsEscaped b
 		type (
 			Request  = struct{}
 			Params   = BroadcastsUnscheduleParams
-			Response = *BroadcastSummary
+			Response = *BroadcastSummaryHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -6997,7 +6997,7 @@ func (s *Server) handleBroadcastsUnscheduleRequest(args [1]string, argsEscaped b
 		response, err = s.h.BroadcastsUnschedule(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -7225,7 +7225,7 @@ func (s *Server) handleBroadcastsUpdateRequest(args [1]string, argsEscaped bool,
 		response, err = s.h.BroadcastsUpdate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -7422,15 +7422,15 @@ func (s *Server) handleCapturedMessagesDeleteRequest(args [1]string, argsEscaped
 			mreq,
 			unpackCapturedMessagesDeleteParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				err = s.h.CapturedMessagesDelete(ctx, params)
+				response, err = s.h.CapturedMessagesDelete(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		err = s.h.CapturedMessagesDelete(ctx, params)
+		response, err = s.h.CapturedMessagesDelete(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -7611,15 +7611,15 @@ func (s *Server) handleCapturedMessagesDeleteAllRequest(args [0]string, argsEsca
 			mreq,
 			nil,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				err = s.h.CapturedMessagesDeleteAll(ctx)
+				response, err = s.h.CapturedMessagesDeleteAll(ctx)
 				return response, err
 			},
 		)
 	} else {
-		err = s.h.CapturedMessagesDeleteAll(ctx)
+		response, err = s.h.CapturedMessagesDeleteAll(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -7783,7 +7783,7 @@ func (s *Server) handleCapturedMessagesGetRequest(args [1]string, argsEscaped bo
 
 	var rawBody []byte
 
-	var response *CapturedMessageResource
+	var response *CapturedMessageResourceHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -7805,7 +7805,7 @@ func (s *Server) handleCapturedMessagesGetRequest(args [1]string, argsEscaped bo
 		type (
 			Request  = struct{}
 			Params   = CapturedMessagesGetParams
-			Response = *CapturedMessageResource
+			Response = *CapturedMessageResourceHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -7824,7 +7824,7 @@ func (s *Server) handleCapturedMessagesGetRequest(args [1]string, argsEscaped bo
 		response, err = s.h.CapturedMessagesGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -7988,7 +7988,7 @@ func (s *Server) handleCapturedMessagesListRequest(args [0]string, argsEscaped b
 
 	var rawBody []byte
 
-	var response *CapturedMessageList
+	var response *CapturedMessageListHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -8014,7 +8014,7 @@ func (s *Server) handleCapturedMessagesListRequest(args [0]string, argsEscaped b
 		type (
 			Request  = struct{}
 			Params   = CapturedMessagesListParams
-			Response = *CapturedMessageList
+			Response = *CapturedMessageListHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -8033,7 +8033,7 @@ func (s *Server) handleCapturedMessagesListRequest(args [0]string, argsEscaped b
 		response, err = s.h.CapturedMessagesList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -8251,7 +8251,7 @@ func (s *Server) handleConfirmationRequestsCreateRequest(args [1]string, argsEsc
 		response, err = s.h.ConfirmationRequestsCreate(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -8478,7 +8478,7 @@ func (s *Server) handleConfirmationsCreateRequest(args [0]string, argsEscaped bo
 		response, err = s.h.ConfirmationsCreate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -8642,7 +8642,7 @@ func (s *Server) handleConfirmationsGetRequest(args [1]string, argsEscaped bool,
 
 	var rawBody []byte
 
-	var response *ConfirmationResource
+	var response *ConfirmationsGetOKHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -8664,7 +8664,7 @@ func (s *Server) handleConfirmationsGetRequest(args [1]string, argsEscaped bool,
 		type (
 			Request  = struct{}
 			Params   = ConfirmationsGetParams
-			Response = *ConfirmationResource
+			Response = *ConfirmationsGetOKHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -8683,7 +8683,7 @@ func (s *Server) handleConfirmationsGetRequest(args [1]string, argsEscaped bool,
 		response, err = s.h.ConfirmationsGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -8848,7 +8848,7 @@ func (s *Server) handleConfirmationsListRequest(args [0]string, argsEscaped bool
 
 	var rawBody []byte
 
-	var response *ConfirmationList
+	var response *ConfirmationListHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -8874,7 +8874,7 @@ func (s *Server) handleConfirmationsListRequest(args [0]string, argsEscaped bool
 		type (
 			Request  = struct{}
 			Params   = ConfirmationsListParams
-			Response = *ConfirmationList
+			Response = *ConfirmationListHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -8893,7 +8893,7 @@ func (s *Server) handleConfirmationsListRequest(args [0]string, argsEscaped bool
 		response, err = s.h.ConfirmationsList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -9067,7 +9067,7 @@ func (s *Server) handleContactConsentsGetRequest(args [1]string, argsEscaped boo
 
 	var rawBody []byte
 
-	var response *ContactConsent
+	var response *ContactConsentHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -9089,7 +9089,7 @@ func (s *Server) handleContactConsentsGetRequest(args [1]string, argsEscaped boo
 		type (
 			Request  = struct{}
 			Params   = ContactConsentsGetParams
-			Response = *ContactConsent
+			Response = *ContactConsentHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -9108,7 +9108,7 @@ func (s *Server) handleContactConsentsGetRequest(args [1]string, argsEscaped boo
 		response, err = s.h.ContactConsentsGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -9324,15 +9324,15 @@ func (s *Server) handleContactErasuresCreateRequest(args [0]string, argsEscaped 
 			mreq,
 			unpackContactErasuresCreateParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				err = s.h.ContactErasuresCreate(ctx, request, params)
+				response, err = s.h.ContactErasuresCreate(ctx, request, params)
 				return response, err
 			},
 		)
 	} else {
-		err = s.h.ContactErasuresCreate(ctx, request, params)
+		response, err = s.h.ContactErasuresCreate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -9556,7 +9556,7 @@ func (s *Server) handleContactExportsCreateRequest(args [0]string, argsEscaped b
 		response, err = s.h.ContactExportsCreate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -9739,7 +9739,7 @@ func (s *Server) handleContactsBatchUpsertRequest(args [0]string, argsEscaped bo
 		}
 	}()
 
-	var response *UpsertContactsResult
+	var response *UpsertContactsResultHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -9761,7 +9761,7 @@ func (s *Server) handleContactsBatchUpsertRequest(args [0]string, argsEscaped bo
 		type (
 			Request  = *UpsertContactsInput
 			Params   = ContactsBatchUpsertParams
-			Response = *UpsertContactsResult
+			Response = *UpsertContactsResultHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -9780,7 +9780,7 @@ func (s *Server) handleContactsBatchUpsertRequest(args [0]string, argsEscaped bo
 		response, err = s.h.ContactsBatchUpsert(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -10001,7 +10001,7 @@ func (s *Server) handleContactsCreateRequest(args [0]string, argsEscaped bool, w
 		response, err = s.h.ContactsCreate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -10199,15 +10199,15 @@ func (s *Server) handleContactsDeleteRequest(args [1]string, argsEscaped bool, w
 			mreq,
 			unpackContactsDeleteParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				err = s.h.ContactsDelete(ctx, params)
+				response, err = s.h.ContactsDelete(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		err = s.h.ContactsDelete(ctx, params)
+		response, err = s.h.ContactsDelete(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -10412,7 +10412,7 @@ func (s *Server) handleContactsGetRequest(args [1]string, argsEscaped bool, w ht
 		response, err = s.h.ContactsGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -10576,7 +10576,7 @@ func (s *Server) handleContactsListRequest(args [0]string, argsEscaped bool, w h
 
 	var rawBody []byte
 
-	var response *ContactList
+	var response *ContactListHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -10602,7 +10602,7 @@ func (s *Server) handleContactsListRequest(args [0]string, argsEscaped bool, w h
 		type (
 			Request  = struct{}
 			Params   = ContactsListParams
-			Response = *ContactList
+			Response = *ContactListHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -10621,7 +10621,7 @@ func (s *Server) handleContactsListRequest(args [0]string, argsEscaped bool, w h
 		response, err = s.h.ContactsList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -10847,7 +10847,7 @@ func (s *Server) handleContactsUpdateRequest(args [1]string, argsEscaped bool, w
 		response, err = s.h.ContactsUpdate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -11011,7 +11011,7 @@ func (s *Server) handleCustomFieldsListRequest(args [0]string, argsEscaped bool,
 
 	var rawBody []byte
 
-	var response *CustomFieldList
+	var response *CustomFieldListHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -11037,7 +11037,7 @@ func (s *Server) handleCustomFieldsListRequest(args [0]string, argsEscaped bool,
 		type (
 			Request  = struct{}
 			Params   = CustomFieldsListParams
-			Response = *CustomFieldList
+			Response = *CustomFieldListHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -11056,7 +11056,7 @@ func (s *Server) handleCustomFieldsListRequest(args [0]string, argsEscaped bool,
 		response, err = s.h.CustomFieldsList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -11284,7 +11284,7 @@ func (s *Server) handleCustomFieldsUpdateRequest(args [1]string, argsEscaped boo
 		response, err = s.h.CustomFieldsUpdate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -11457,7 +11457,7 @@ func (s *Server) handleDestinationsLookupRequest(args [0]string, argsEscaped boo
 		}
 	}()
 
-	var response *DestinationState
+	var response *DestinationStateHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -11474,7 +11474,7 @@ func (s *Server) handleDestinationsLookupRequest(args [0]string, argsEscaped boo
 		type (
 			Request  = *LookupDestinationInput
 			Params   = struct{}
-			Response = *DestinationState
+			Response = *DestinationStateHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -11493,7 +11493,7 @@ func (s *Server) handleDestinationsLookupRequest(args [0]string, argsEscaped boo
 		response, err = s.h.DestinationsLookup(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -11667,7 +11667,7 @@ func (s *Server) handleEmailLintLintRequest(args [0]string, argsEscaped bool, w 
 		}
 	}()
 
-	var response *LintEmailResult
+	var response *LintEmailResultHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -11684,7 +11684,7 @@ func (s *Server) handleEmailLintLintRequest(args [0]string, argsEscaped bool, w 
 		type (
 			Request  = *LintEmailInput
 			Params   = struct{}
-			Response = *LintEmailResult
+			Response = *LintEmailResultHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -11703,7 +11703,7 @@ func (s *Server) handleEmailLintLintRequest(args [0]string, argsEscaped bool, w 
 		response, err = s.h.EmailLintLint(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -11859,7 +11859,7 @@ func (s *Server) handleEmailSchemaGetRequest(args [0]string, argsEscaped bool, w
 
 	var rawBody []byte
 
-	var response *EmailSchemaResult
+	var response *EmailSchemaResultHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -11876,7 +11876,7 @@ func (s *Server) handleEmailSchemaGetRequest(args [0]string, argsEscaped bool, w
 		type (
 			Request  = struct{}
 			Params   = struct{}
-			Response = *EmailSchemaResult
+			Response = *EmailSchemaResultHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -11895,7 +11895,7 @@ func (s *Server) handleEmailSchemaGetRequest(args [0]string, argsEscaped bool, w
 		response, err = s.h.EmailSchemaGet(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -12083,7 +12083,7 @@ func (s *Server) handleEmailsSendRequest(args [0]string, argsEscaped bool, w htt
 		}
 	}()
 
-	var response *MessageResource
+	var response *MessageResourceHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -12105,7 +12105,7 @@ func (s *Server) handleEmailsSendRequest(args [0]string, argsEscaped bool, w htt
 		type (
 			Request  = *SendTransactionalEmailInput
 			Params   = EmailsSendParams
-			Response = *MessageResource
+			Response = *MessageResourceHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -12124,7 +12124,7 @@ func (s *Server) handleEmailsSendRequest(args [0]string, argsEscaped bool, w htt
 		response, err = s.h.EmailsSend(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -12350,7 +12350,7 @@ func (s *Server) handleEngagementTrackingCreateRequest(args [0]string, argsEscap
 		response, err = s.h.EngagementTrackingCreate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -12514,7 +12514,7 @@ func (s *Server) handleEngagementTrackingGetRequest(args [1]string, argsEscaped 
 
 	var rawBody []byte
 
-	var response *EngagementTrackingConsentResource
+	var response *EngagementTrackingConsentResourceHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -12536,7 +12536,7 @@ func (s *Server) handleEngagementTrackingGetRequest(args [1]string, argsEscaped 
 		type (
 			Request  = struct{}
 			Params   = EngagementTrackingGetParams
-			Response = *EngagementTrackingConsentResource
+			Response = *EngagementTrackingConsentResourceHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -12555,7 +12555,7 @@ func (s *Server) handleEngagementTrackingGetRequest(args [1]string, argsEscaped 
 		response, err = s.h.EngagementTrackingGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -12720,7 +12720,7 @@ func (s *Server) handleEngagementTrackingListRequest(args [0]string, argsEscaped
 
 	var rawBody []byte
 
-	var response *EngagementTrackingConsentList
+	var response *EngagementTrackingConsentListHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -12746,7 +12746,7 @@ func (s *Server) handleEngagementTrackingListRequest(args [0]string, argsEscaped
 		type (
 			Request  = struct{}
 			Params   = EngagementTrackingListParams
-			Response = *EngagementTrackingConsentList
+			Response = *EngagementTrackingConsentListHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -12765,7 +12765,7 @@ func (s *Server) handleEngagementTrackingListRequest(args [0]string, argsEscaped
 		response, err = s.h.EngagementTrackingList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -12929,7 +12929,7 @@ func (s *Server) handleEnrollmentsGetRequest(args [2]string, argsEscaped bool, w
 
 	var rawBody []byte
 
-	var response *EnrollmentResource
+	var response *EnrollmentResourceHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -12955,7 +12955,7 @@ func (s *Server) handleEnrollmentsGetRequest(args [2]string, argsEscaped bool, w
 		type (
 			Request  = struct{}
 			Params   = EnrollmentsGetParams
-			Response = *EnrollmentResource
+			Response = *EnrollmentResourceHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -12974,7 +12974,7 @@ func (s *Server) handleEnrollmentsGetRequest(args [2]string, argsEscaped bool, w
 		response, err = s.h.EnrollmentsGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -13138,7 +13138,7 @@ func (s *Server) handleEnrollmentsListRequest(args [1]string, argsEscaped bool, 
 
 	var rawBody []byte
 
-	var response *EnrollmentList
+	var response *EnrollmentListHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -13172,7 +13172,7 @@ func (s *Server) handleEnrollmentsListRequest(args [1]string, argsEscaped bool, 
 		type (
 			Request  = struct{}
 			Params   = EnrollmentsListParams
-			Response = *EnrollmentList
+			Response = *EnrollmentListHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -13191,7 +13191,7 @@ func (s *Server) handleEnrollmentsListRequest(args [1]string, argsEscaped bool, 
 		response, err = s.h.EnrollmentsList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -13355,7 +13355,7 @@ func (s *Server) handleEventActionsListRequest(args [0]string, argsEscaped bool,
 
 	var rawBody []byte
 
-	var response *EventActionList
+	var response *EventActionListHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -13381,7 +13381,7 @@ func (s *Server) handleEventActionsListRequest(args [0]string, argsEscaped bool,
 		type (
 			Request  = struct{}
 			Params   = EventActionsListParams
-			Response = *EventActionList
+			Response = *EventActionListHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -13400,7 +13400,7 @@ func (s *Server) handleEventActionsListRequest(args [0]string, argsEscaped bool,
 		response, err = s.h.EventActionsList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -13583,7 +13583,7 @@ func (s *Server) handleEventsCreateRequest(args [0]string, argsEscaped bool, w h
 		}
 	}()
 
-	var response *RecordEventsResult
+	var response *RecordEventsResultHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -13605,7 +13605,7 @@ func (s *Server) handleEventsCreateRequest(args [0]string, argsEscaped bool, w h
 		type (
 			Request  = *RecordEventsInput
 			Params   = EventsCreateParams
-			Response = *RecordEventsResult
+			Response = *RecordEventsResultHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -13624,7 +13624,7 @@ func (s *Server) handleEventsCreateRequest(args [0]string, argsEscaped bool, w h
 		response, err = s.h.EventsCreate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -13835,7 +13835,7 @@ func (s *Server) handleExportAuditRequest(args [0]string, argsEscaped bool, w ht
 		response, err = s.h.ExportAudit(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -14045,7 +14045,7 @@ func (s *Server) handleExportContactsRequest(args [0]string, argsEscaped bool, w
 		response, err = s.h.ExportContacts(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -14256,7 +14256,7 @@ func (s *Server) handleExportErasuresRequest(args [0]string, argsEscaped bool, w
 		response, err = s.h.ExportErasures(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -14466,7 +14466,7 @@ func (s *Server) handleExportEventsRequest(args [0]string, argsEscaped bool, w h
 		response, err = s.h.ExportEvents(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -14676,7 +14676,7 @@ func (s *Server) handleExportMessagesRequest(args [0]string, argsEscaped bool, w
 		response, err = s.h.ExportMessages(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -14897,7 +14897,7 @@ func (s *Server) handleIntegrationsCreateRequest(args [0]string, argsEscaped boo
 		response, err = s.h.IntegrationsCreate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -15097,15 +15097,15 @@ func (s *Server) handleIntegrationsDeleteRequest(args [1]string, argsEscaped boo
 			mreq,
 			unpackIntegrationsDeleteParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				err = s.h.IntegrationsDelete(ctx, params)
+				response, err = s.h.IntegrationsDelete(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		err = s.h.IntegrationsDelete(ctx, params)
+		response, err = s.h.IntegrationsDelete(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -15310,7 +15310,7 @@ func (s *Server) handleIntegrationsGetRequest(args [1]string, argsEscaped bool, 
 		response, err = s.h.IntegrationsGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -15474,7 +15474,7 @@ func (s *Server) handleIntegrationsListRequest(args [0]string, argsEscaped bool,
 
 	var rawBody []byte
 
-	var response *IntegrationList
+	var response *IntegrationListHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -15500,7 +15500,7 @@ func (s *Server) handleIntegrationsListRequest(args [0]string, argsEscaped bool,
 		type (
 			Request  = struct{}
 			Params   = IntegrationsListParams
-			Response = *IntegrationList
+			Response = *IntegrationListHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -15519,7 +15519,7 @@ func (s *Server) handleIntegrationsListRequest(args [0]string, argsEscaped bool,
 		response, err = s.h.IntegrationsList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -15730,7 +15730,7 @@ func (s *Server) handleIntegrationsRegenerateKeyRequest(args [1]string, argsEsca
 		response, err = s.h.IntegrationsRegenerateKey(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -15955,7 +15955,7 @@ func (s *Server) handleIntegrationsUpdateRequest(args [1]string, argsEscaped boo
 		response, err = s.h.IntegrationsUpdate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -16119,7 +16119,7 @@ func (s *Server) handleMessagesGetRequest(args [1]string, argsEscaped bool, w ht
 
 	var rawBody []byte
 
-	var response *MessageResource
+	var response *MessageResourceHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -16141,7 +16141,7 @@ func (s *Server) handleMessagesGetRequest(args [1]string, argsEscaped bool, w ht
 		type (
 			Request  = struct{}
 			Params   = MessagesGetParams
-			Response = *MessageResource
+			Response = *MessageResourceHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -16160,7 +16160,7 @@ func (s *Server) handleMessagesGetRequest(args [1]string, argsEscaped bool, w ht
 		response, err = s.h.MessagesGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -16313,7 +16313,7 @@ func (s *Server) handlePresetsListRequest(args [0]string, argsEscaped bool, w ht
 
 	var rawBody []byte
 
-	var response *PresetList
+	var response *PresetListHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -16330,7 +16330,7 @@ func (s *Server) handlePresetsListRequest(args [0]string, argsEscaped bool, w ht
 		type (
 			Request  = struct{}
 			Params   = struct{}
-			Response = *PresetList
+			Response = *PresetListHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -16349,7 +16349,7 @@ func (s *Server) handlePresetsListRequest(args [0]string, argsEscaped bool, w ht
 		response, err = s.h.PresetsList(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -16513,7 +16513,7 @@ func (s *Server) handleRuleFiringsListRequest(args [1]string, argsEscaped bool, 
 
 	var rawBody []byte
 
-	var response *RuleFiringList
+	var response *RuleFiringListHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -16543,7 +16543,7 @@ func (s *Server) handleRuleFiringsListRequest(args [1]string, argsEscaped bool, 
 		type (
 			Request  = struct{}
 			Params   = RuleFiringsListParams
-			Response = *RuleFiringList
+			Response = *RuleFiringListHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -16562,7 +16562,7 @@ func (s *Server) handleRuleFiringsListRequest(args [1]string, argsEscaped bool, 
 		response, err = s.h.RuleFiringsList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -16783,7 +16783,7 @@ func (s *Server) handleRulesCreateRequest(args [0]string, argsEscaped bool, w ht
 		response, err = s.h.RulesCreate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -16992,7 +16992,7 @@ func (s *Server) handleRulesDeactivateRequest(args [1]string, argsEscaped bool, 
 		response, err = s.h.RulesDeactivate(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -17189,15 +17189,15 @@ func (s *Server) handleRulesDeleteRequest(args [1]string, argsEscaped bool, w ht
 			mreq,
 			unpackRulesDeleteParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				err = s.h.RulesDelete(ctx, params)
+				response, err = s.h.RulesDelete(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		err = s.h.RulesDelete(ctx, params)
+		response, err = s.h.RulesDelete(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -17378,7 +17378,7 @@ func (s *Server) handleRulesDryRunRequest(args [1]string, argsEscaped bool, w ht
 		}
 	}()
 
-	var response *RuleDryRunResource
+	var response *RuleDryRunResourceHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -17400,7 +17400,7 @@ func (s *Server) handleRulesDryRunRequest(args [1]string, argsEscaped bool, w ht
 		type (
 			Request  = *DryRunRuleInput
 			Params   = RulesDryRunParams
-			Response = *RuleDryRunResource
+			Response = *RuleDryRunResourceHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -17419,7 +17419,7 @@ func (s *Server) handleRulesDryRunRequest(args [1]string, argsEscaped bool, w ht
 		response, err = s.h.RulesDryRun(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -17624,7 +17624,7 @@ func (s *Server) handleRulesGetRequest(args [1]string, argsEscaped bool, w http.
 		response, err = s.h.RulesGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -17788,7 +17788,7 @@ func (s *Server) handleRulesListRequest(args [0]string, argsEscaped bool, w http
 
 	var rawBody []byte
 
-	var response *RuleList
+	var response *RuleListHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -17814,7 +17814,7 @@ func (s *Server) handleRulesListRequest(args [0]string, argsEscaped bool, w http
 		type (
 			Request  = struct{}
 			Params   = RulesListParams
-			Response = *RuleList
+			Response = *RuleListHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -17833,7 +17833,7 @@ func (s *Server) handleRulesListRequest(args [0]string, argsEscaped bool, w http
 		response, err = s.h.RulesList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -18049,7 +18049,7 @@ func (s *Server) handleRulesPublishRequest(args [1]string, argsEscaped bool, w h
 		response, err = s.h.RulesPublish(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -18263,7 +18263,7 @@ func (s *Server) handleRulesRevertRequest(args [1]string, argsEscaped bool, w ht
 		response, err = s.h.RulesRevert(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -18430,7 +18430,7 @@ func (s *Server) handleRulesReviewRequest(args [1]string, argsEscaped bool, w ht
 
 	var rawBody []byte
 
-	var response *RuleDraftReview
+	var response *RuleDraftReviewHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -18452,7 +18452,7 @@ func (s *Server) handleRulesReviewRequest(args [1]string, argsEscaped bool, w ht
 		type (
 			Request  = struct{}
 			Params   = RulesReviewParams
-			Response = *RuleDraftReview
+			Response = *RuleDraftReviewHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -18471,7 +18471,7 @@ func (s *Server) handleRulesReviewRequest(args [1]string, argsEscaped bool, w ht
 		response, err = s.h.RulesReview(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -18697,7 +18697,7 @@ func (s *Server) handleRulesUpdateRequest(args [1]string, argsEscaped bool, w ht
 		response, err = s.h.RulesUpdate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -18907,7 +18907,7 @@ func (s *Server) handleSegmentsArchiveRequest(args [1]string, argsEscaped bool, 
 		response, err = s.h.SegmentsArchive(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -19128,7 +19128,7 @@ func (s *Server) handleSegmentsCreateRequest(args [0]string, argsEscaped bool, w
 		response, err = s.h.SegmentsCreate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -19333,7 +19333,7 @@ func (s *Server) handleSegmentsGetRequest(args [1]string, argsEscaped bool, w ht
 		response, err = s.h.SegmentsGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -19497,7 +19497,7 @@ func (s *Server) handleSegmentsListRequest(args [0]string, argsEscaped bool, w h
 
 	var rawBody []byte
 
-	var response *SegmentList
+	var response *SegmentListHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -19527,7 +19527,7 @@ func (s *Server) handleSegmentsListRequest(args [0]string, argsEscaped bool, w h
 		type (
 			Request  = struct{}
 			Params   = SegmentsListParams
-			Response = *SegmentList
+			Response = *SegmentListHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -19546,7 +19546,7 @@ func (s *Server) handleSegmentsListRequest(args [0]string, argsEscaped bool, w h
 		response, err = s.h.SegmentsList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -19717,7 +19717,7 @@ func (s *Server) handleSegmentsPreviewRequest(args [0]string, argsEscaped bool, 
 		}
 	}()
 
-	var response *PreviewSegmentResult
+	var response *PreviewSegmentResultHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -19734,7 +19734,7 @@ func (s *Server) handleSegmentsPreviewRequest(args [0]string, argsEscaped bool, 
 		type (
 			Request  = *PreviewSegmentInput
 			Params   = struct{}
-			Response = *PreviewSegmentResult
+			Response = *PreviewSegmentResultHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -19753,7 +19753,7 @@ func (s *Server) handleSegmentsPreviewRequest(args [0]string, argsEscaped bool, 
 		response, err = s.h.SegmentsPreview(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -19962,7 +19962,7 @@ func (s *Server) handleSegmentsUnarchiveRequest(args [1]string, argsEscaped bool
 		response, err = s.h.SegmentsUnarchive(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -20188,7 +20188,7 @@ func (s *Server) handleSegmentsUpdateRequest(args [1]string, argsEscaped bool, w
 		response, err = s.h.SegmentsUpdate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -20352,7 +20352,7 @@ func (s *Server) handleSendingDomainRatesListRequest(args [0]string, argsEscaped
 
 	var rawBody []byte
 
-	var response *SendingDomainRatesList
+	var response *SendingDomainRatesListHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -20374,7 +20374,7 @@ func (s *Server) handleSendingDomainRatesListRequest(args [0]string, argsEscaped
 		type (
 			Request  = struct{}
 			Params   = SendingDomainRatesListParams
-			Response = *SendingDomainRatesList
+			Response = *SendingDomainRatesListHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -20393,7 +20393,7 @@ func (s *Server) handleSendingDomainRatesListRequest(args [0]string, argsEscaped
 		response, err = s.h.SendingDomainRatesList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -20614,7 +20614,7 @@ func (s *Server) handleSendingDomainsCreateRequest(args [0]string, argsEscaped b
 		response, err = s.h.SendingDomainsCreate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -20813,15 +20813,15 @@ func (s *Server) handleSendingDomainsDeleteRequest(args [1]string, argsEscaped b
 			mreq,
 			unpackSendingDomainsDeleteParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				err = s.h.SendingDomainsDelete(ctx, params)
+				response, err = s.h.SendingDomainsDelete(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		err = s.h.SendingDomainsDelete(ctx, params)
+		response, err = s.h.SendingDomainsDelete(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -20985,7 +20985,7 @@ func (s *Server) handleSendingDomainsGetRequest(args [1]string, argsEscaped bool
 
 	var rawBody []byte
 
-	var response *SendingDomainResource
+	var response *SendingDomainsGetOKHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -21007,7 +21007,7 @@ func (s *Server) handleSendingDomainsGetRequest(args [1]string, argsEscaped bool
 		type (
 			Request  = struct{}
 			Params   = SendingDomainsGetParams
-			Response = *SendingDomainResource
+			Response = *SendingDomainsGetOKHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -21026,7 +21026,7 @@ func (s *Server) handleSendingDomainsGetRequest(args [1]string, argsEscaped bool
 		response, err = s.h.SendingDomainsGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -21190,7 +21190,7 @@ func (s *Server) handleSendingDomainsListRequest(args [0]string, argsEscaped boo
 
 	var rawBody []byte
 
-	var response *SendingDomainList
+	var response *SendingDomainListHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -21216,7 +21216,7 @@ func (s *Server) handleSendingDomainsListRequest(args [0]string, argsEscaped boo
 		type (
 			Request  = struct{}
 			Params   = SendingDomainsListParams
-			Response = *SendingDomainList
+			Response = *SendingDomainListHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -21235,7 +21235,7 @@ func (s *Server) handleSendingDomainsListRequest(args [0]string, argsEscaped boo
 		response, err = s.h.SendingDomainsList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -21415,7 +21415,7 @@ func (s *Server) handleSendingDomainsUpdateRequest(args [1]string, argsEscaped b
 		}
 	}()
 
-	var response *SendingDomainResource
+	var response *SendingDomainsGetOKHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -21437,7 +21437,7 @@ func (s *Server) handleSendingDomainsUpdateRequest(args [1]string, argsEscaped b
 		type (
 			Request  = *UpdateSendingDomainInput
 			Params   = SendingDomainsUpdateParams
-			Response = *SendingDomainResource
+			Response = *SendingDomainsGetOKHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -21456,7 +21456,7 @@ func (s *Server) handleSendingDomainsUpdateRequest(args [1]string, argsEscaped b
 		response, err = s.h.SendingDomainsUpdate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -21622,7 +21622,7 @@ func (s *Server) handleSendingDomainsVerifyRequest(args [1]string, argsEscaped b
 
 	var rawBody []byte
 
-	var response *SendingDomainResource
+	var response *SendingDomainsGetOKHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -21648,7 +21648,7 @@ func (s *Server) handleSendingDomainsVerifyRequest(args [1]string, argsEscaped b
 		type (
 			Request  = struct{}
 			Params   = SendingDomainsVerifyParams
-			Response = *SendingDomainResource
+			Response = *SendingDomainsGetOKHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -21667,7 +21667,7 @@ func (s *Server) handleSendingDomainsVerifyRequest(args [1]string, argsEscaped b
 		response, err = s.h.SendingDomainsVerify(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -21832,7 +21832,7 @@ func (s *Server) handleSkippedEntriesListRequest(args [1]string, argsEscaped boo
 
 	var rawBody []byte
 
-	var response *SkippedEntryList
+	var response *SkippedEntryListHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -21866,7 +21866,7 @@ func (s *Server) handleSkippedEntriesListRequest(args [1]string, argsEscaped boo
 		type (
 			Request  = struct{}
 			Params   = SkippedEntriesListParams
-			Response = *SkippedEntryList
+			Response = *SkippedEntryListHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -21885,7 +21885,7 @@ func (s *Server) handleSkippedEntriesListRequest(args [1]string, argsEscaped boo
 		response, err = s.h.SkippedEntriesList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -22108,7 +22108,7 @@ func (s *Server) handleSuppressionsCreateRequest(args [0]string, argsEscaped boo
 		response, err = s.h.SuppressionsCreate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -22272,7 +22272,7 @@ func (s *Server) handleSuppressionsGetRequest(args [1]string, argsEscaped bool, 
 
 	var rawBody []byte
 
-	var response *SuppressionResource
+	var response *SuppressionsGetOKHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -22294,7 +22294,7 @@ func (s *Server) handleSuppressionsGetRequest(args [1]string, argsEscaped bool, 
 		type (
 			Request  = struct{}
 			Params   = SuppressionsGetParams
-			Response = *SuppressionResource
+			Response = *SuppressionsGetOKHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -22313,7 +22313,7 @@ func (s *Server) handleSuppressionsGetRequest(args [1]string, argsEscaped bool, 
 		response, err = s.h.SuppressionsGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -22478,7 +22478,7 @@ func (s *Server) handleSuppressionsListRequest(args [0]string, argsEscaped bool,
 
 	var rawBody []byte
 
-	var response *SuppressionList
+	var response *SuppressionListHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -22504,7 +22504,7 @@ func (s *Server) handleSuppressionsListRequest(args [0]string, argsEscaped bool,
 		type (
 			Request  = struct{}
 			Params   = SuppressionsListParams
-			Response = *SuppressionList
+			Response = *SuppressionListHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -22523,7 +22523,7 @@ func (s *Server) handleSuppressionsListRequest(args [0]string, argsEscaped bool,
 		response, err = s.h.SuppressionsList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -22703,7 +22703,7 @@ func (s *Server) handleTagsApplyRequest(args [1]string, argsEscaped bool, w http
 		}
 	}()
 
-	var response *TagResource
+	var response *TagResourceHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -22729,7 +22729,7 @@ func (s *Server) handleTagsApplyRequest(args [1]string, argsEscaped bool, w http
 		type (
 			Request  = *ApplyTagInput
 			Params   = TagsApplyParams
-			Response = *TagResource
+			Response = *TagResourceHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -22748,7 +22748,7 @@ func (s *Server) handleTagsApplyRequest(args [1]string, argsEscaped bool, w http
 		response, err = s.h.TagsApply(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -22946,15 +22946,15 @@ func (s *Server) handleTagsDeleteRequest(args [1]string, argsEscaped bool, w htt
 			mreq,
 			unpackTagsDeleteParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				err = s.h.TagsDelete(ctx, params)
+				response, err = s.h.TagsDelete(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		err = s.h.TagsDelete(ctx, params)
+		response, err = s.h.TagsDelete(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -23118,7 +23118,7 @@ func (s *Server) handleTagsListRequest(args [0]string, argsEscaped bool, w http.
 
 	var rawBody []byte
 
-	var response *TagList
+	var response *TagListHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -23144,7 +23144,7 @@ func (s *Server) handleTagsListRequest(args [0]string, argsEscaped bool, w http.
 		type (
 			Request  = struct{}
 			Params   = TagsListParams
-			Response = *TagList
+			Response = *TagListHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -23163,7 +23163,7 @@ func (s *Server) handleTagsListRequest(args [0]string, argsEscaped bool, w http.
 		response, err = s.h.TagsList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -23327,7 +23327,7 @@ func (s *Server) handleTagsListForContactRequest(args [1]string, argsEscaped boo
 
 	var rawBody []byte
 
-	var response *TagList
+	var response *TagListHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -23357,7 +23357,7 @@ func (s *Server) handleTagsListForContactRequest(args [1]string, argsEscaped boo
 		type (
 			Request  = struct{}
 			Params   = TagsListForContactParams
-			Response = *TagList
+			Response = *TagListHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -23376,7 +23376,7 @@ func (s *Server) handleTagsListForContactRequest(args [1]string, argsEscaped boo
 		response, err = s.h.TagsListForContact(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -23578,15 +23578,15 @@ func (s *Server) handleTagsRemoveRequest(args [2]string, argsEscaped bool, w htt
 			mreq,
 			unpackTagsRemoveParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				err = s.h.TagsRemove(ctx, params)
+				response, err = s.h.TagsRemove(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		err = s.h.TagsRemove(ctx, params)
+		response, err = s.h.TagsRemove(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -23767,7 +23767,7 @@ func (s *Server) handleTelegramStartLinksIssueRequest(args [1]string, argsEscape
 		}
 	}()
 
-	var response *TelegramStartLinkResource
+	var response *TelegramStartLinkResourceHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -23793,7 +23793,7 @@ func (s *Server) handleTelegramStartLinksIssueRequest(args [1]string, argsEscape
 		type (
 			Request  = *IssueTelegramStartLinkInput
 			Params   = TelegramStartLinksIssueParams
-			Response = *TelegramStartLinkResource
+			Response = *TelegramStartLinkResourceHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -23812,7 +23812,7 @@ func (s *Server) handleTelegramStartLinksIssueRequest(args [1]string, argsEscape
 		response, err = s.h.TelegramStartLinksIssue(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -24033,7 +24033,7 @@ func (s *Server) handleTemplatesCreateRequest(args [0]string, argsEscaped bool, 
 		response, err = s.h.TemplatesCreate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -24230,15 +24230,15 @@ func (s *Server) handleTemplatesDeleteRequest(args [1]string, argsEscaped bool, 
 			mreq,
 			unpackTemplatesDeleteParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				err = s.h.TemplatesDelete(ctx, params)
+				response, err = s.h.TemplatesDelete(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		err = s.h.TemplatesDelete(ctx, params)
+		response, err = s.h.TemplatesDelete(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -24443,7 +24443,7 @@ func (s *Server) handleTemplatesGetRequest(args [1]string, argsEscaped bool, w h
 		response, err = s.h.TemplatesGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -24607,7 +24607,7 @@ func (s *Server) handleTemplatesListRequest(args [0]string, argsEscaped bool, w 
 
 	var rawBody []byte
 
-	var response *TemplateList
+	var response *TemplateListHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -24633,7 +24633,7 @@ func (s *Server) handleTemplatesListRequest(args [0]string, argsEscaped bool, w 
 		type (
 			Request  = struct{}
 			Params   = TemplatesListParams
-			Response = *TemplateList
+			Response = *TemplateListHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -24652,7 +24652,7 @@ func (s *Server) handleTemplatesListRequest(args [0]string, argsEscaped bool, w 
 		response, err = s.h.TemplatesList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -24878,7 +24878,7 @@ func (s *Server) handleTemplatesUpdateRequest(args [1]string, argsEscaped bool, 
 		response, err = s.h.TemplatesUpdate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -25103,7 +25103,7 @@ func (s *Server) handleTrackingDomainsCreateRequest(args [0]string, argsEscaped 
 		response, err = s.h.TrackingDomainsCreate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -25267,7 +25267,7 @@ func (s *Server) handleTrackingDomainsGetRequest(args [1]string, argsEscaped boo
 
 	var rawBody []byte
 
-	var response *TrackingDomainResource
+	var response *TrackingDomainsGetOKHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -25289,7 +25289,7 @@ func (s *Server) handleTrackingDomainsGetRequest(args [1]string, argsEscaped boo
 		type (
 			Request  = struct{}
 			Params   = TrackingDomainsGetParams
-			Response = *TrackingDomainResource
+			Response = *TrackingDomainsGetOKHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -25308,7 +25308,7 @@ func (s *Server) handleTrackingDomainsGetRequest(args [1]string, argsEscaped boo
 		response, err = s.h.TrackingDomainsGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -25462,7 +25462,7 @@ func (s *Server) handleTrackingDomainsListRequest(args [0]string, argsEscaped bo
 
 	var rawBody []byte
 
-	var response []TrackingDomainResource
+	var response *TrackingDomainsListOKHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -25479,7 +25479,7 @@ func (s *Server) handleTrackingDomainsListRequest(args [0]string, argsEscaped bo
 		type (
 			Request  = struct{}
 			Params   = struct{}
-			Response = []TrackingDomainResource
+			Response = *TrackingDomainsListOKHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -25498,7 +25498,7 @@ func (s *Server) handleTrackingDomainsListRequest(args [0]string, argsEscaped bo
 		response, err = s.h.TrackingDomainsList(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -25698,15 +25698,15 @@ func (s *Server) handleTrackingDomainsRemoveRequest(args [1]string, argsEscaped 
 			mreq,
 			unpackTrackingDomainsRemoveParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				err = s.h.TrackingDomainsRemove(ctx, params)
+				response, err = s.h.TrackingDomainsRemove(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		err = s.h.TrackingDomainsRemove(ctx, params)
+		response, err = s.h.TrackingDomainsRemove(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -25871,7 +25871,7 @@ func (s *Server) handleTrackingDomainsVerifyRequest(args [1]string, argsEscaped 
 
 	var rawBody []byte
 
-	var response *TrackingDomainResource
+	var response *TrackingDomainsGetOKHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -25897,7 +25897,7 @@ func (s *Server) handleTrackingDomainsVerifyRequest(args [1]string, argsEscaped 
 		type (
 			Request  = struct{}
 			Params   = TrackingDomainsVerifyParams
-			Response = *TrackingDomainResource
+			Response = *TrackingDomainsGetOKHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -25916,7 +25916,7 @@ func (s *Server) handleTrackingDomainsVerifyRequest(args [1]string, argsEscaped 
 		response, err = s.h.TrackingDomainsVerify(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -26138,7 +26138,7 @@ func (s *Server) handleUnsubscribesCreateRequest(args [0]string, argsEscaped boo
 		response, err = s.h.UnsubscribesCreate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -26302,7 +26302,7 @@ func (s *Server) handleUnsubscribesGetRequest(args [1]string, argsEscaped bool, 
 
 	var rawBody []byte
 
-	var response *UnsubscribeResource
+	var response *UnsubscribesGetOKHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -26324,7 +26324,7 @@ func (s *Server) handleUnsubscribesGetRequest(args [1]string, argsEscaped bool, 
 		type (
 			Request  = struct{}
 			Params   = UnsubscribesGetParams
-			Response = *UnsubscribeResource
+			Response = *UnsubscribesGetOKHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -26343,7 +26343,7 @@ func (s *Server) handleUnsubscribesGetRequest(args [1]string, argsEscaped bool, 
 		response, err = s.h.UnsubscribesGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -26508,7 +26508,7 @@ func (s *Server) handleUnsubscribesListRequest(args [0]string, argsEscaped bool,
 
 	var rawBody []byte
 
-	var response *UnsubscribeList
+	var response *UnsubscribeListHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -26534,7 +26534,7 @@ func (s *Server) handleUnsubscribesListRequest(args [0]string, argsEscaped bool,
 		type (
 			Request  = struct{}
 			Params   = UnsubscribesListParams
-			Response = *UnsubscribeList
+			Response = *UnsubscribeListHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -26553,7 +26553,7 @@ func (s *Server) handleUnsubscribesListRequest(args [0]string, argsEscaped bool,
 		response, err = s.h.UnsubscribesList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -26774,7 +26774,7 @@ func (s *Server) handleWebhooksCreateRequest(args [0]string, argsEscaped bool, w
 		response, err = s.h.WebhooksCreate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -26971,15 +26971,15 @@ func (s *Server) handleWebhooksDeleteRequest(args [1]string, argsEscaped bool, w
 			mreq,
 			unpackWebhooksDeleteParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				err = s.h.WebhooksDelete(ctx, params)
+				response, err = s.h.WebhooksDelete(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		err = s.h.WebhooksDelete(ctx, params)
+		response, err = s.h.WebhooksDelete(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -27184,7 +27184,7 @@ func (s *Server) handleWebhooksGetRequest(args [1]string, argsEscaped bool, w ht
 		response, err = s.h.WebhooksGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -27348,7 +27348,7 @@ func (s *Server) handleWebhooksListRequest(args [0]string, argsEscaped bool, w h
 
 	var rawBody []byte
 
-	var response *WebhookList
+	var response *WebhookListHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -27374,7 +27374,7 @@ func (s *Server) handleWebhooksListRequest(args [0]string, argsEscaped bool, w h
 		type (
 			Request  = struct{}
 			Params   = WebhooksListParams
-			Response = *WebhookList
+			Response = *WebhookListHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -27393,7 +27393,7 @@ func (s *Server) handleWebhooksListRequest(args [0]string, argsEscaped bool, w h
 		response, err = s.h.WebhooksList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -27603,7 +27603,7 @@ func (s *Server) handleWebhooksRegenerateSecretRequest(args [1]string, argsEscap
 		response, err = s.h.WebhooksRegenerateSecret(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -27784,7 +27784,7 @@ func (s *Server) handleWebhooksTestRequest(args [1]string, argsEscaped bool, w h
 		}
 	}()
 
-	var response *WebhookTestResult
+	var response *WebhookTestResultHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -27810,7 +27810,7 @@ func (s *Server) handleWebhooksTestRequest(args [1]string, argsEscaped bool, w h
 		type (
 			Request  = *TestWebhookInput
 			Params   = WebhooksTestParams
-			Response = *WebhookTestResult
+			Response = *WebhookTestResultHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -27829,7 +27829,7 @@ func (s *Server) handleWebhooksTestRequest(args [1]string, argsEscaped bool, w h
 		response, err = s.h.WebhooksTest(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -28055,7 +28055,7 @@ func (s *Server) handleWebhooksUpdateRequest(args [1]string, argsEscaped bool, w
 		response, err = s.h.WebhooksUpdate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -28213,7 +28213,7 @@ func (s *Server) handleWorkspaceControlGroupReportRequest(args [0]string, argsEs
 
 	var rawBody []byte
 
-	var response *ControlGroupReport
+	var response *ControlGroupReportHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -28230,7 +28230,7 @@ func (s *Server) handleWorkspaceControlGroupReportRequest(args [0]string, argsEs
 		type (
 			Request  = struct{}
 			Params   = struct{}
-			Response = *ControlGroupReport
+			Response = *ControlGroupReportHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -28249,7 +28249,7 @@ func (s *Server) handleWorkspaceControlGroupReportRequest(args [0]string, argsEs
 		response, err = s.h.WorkspaceControlGroupReport(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -28412,7 +28412,7 @@ func (s *Server) handleWorkspaceGetRequest(args [0]string, argsEscaped bool, w h
 
 	var rawBody []byte
 
-	var response *WorkspaceResource
+	var response *WorkspaceResourceHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -28429,7 +28429,7 @@ func (s *Server) handleWorkspaceGetRequest(args [0]string, argsEscaped bool, w h
 		type (
 			Request  = struct{}
 			Params   = struct{}
-			Response = *WorkspaceResource
+			Response = *WorkspaceResourceHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -28448,7 +28448,7 @@ func (s *Server) handleWorkspaceGetRequest(args [0]string, argsEscaped bool, w h
 		response, err = s.h.WorkspaceGet(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}

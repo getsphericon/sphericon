@@ -41,10 +41,10 @@ func TestAnAgentConnectionReadsTheAutomationDraftReviewAsOverSiteAndAPI(t *testi
 	site, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsReview(t.Context(),
 		siteapi.SiteAutomationsReviewParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.AutomationWelcomeSeriesID)})
 	require.NoError(t, err)
-	assert.InDelta(t, float64(api.Revision), review["revision"], 0)
-	assert.Equal(t, int64(api.Revision), int64(site.Revision))
-	assert.Equal(t, api.Authors[0].Client.Value.Host.Value, site.Authors[0].Client.Value.Host.Value)
-	assert.Equal(t, api.Authors[0].User.Value.ID.Value, externalapi.EntityId(site.Authors[0].User.Value.ID.Value))
+	assert.InDelta(t, float64(api.Response.Revision), review["revision"], 0)
+	assert.Equal(t, int64(api.Response.Revision), int64(site.Revision))
+	assert.Equal(t, api.Response.Authors[0].Client.Value.Host.Value, site.Authors[0].Client.Value.Host.Value)
+	assert.Equal(t, api.Response.Authors[0].User.Value.ID.Value, externalapi.EntityId(site.Authors[0].User.Value.ID.Value))
 }
 
 // The review of a Rule's draft reads the same over MCP, /site and /api. Fixture: Acme's "Tag a
@@ -74,10 +74,10 @@ func TestAnAgentConnectionReadsTheRuleDraftReviewAsOverSiteAndAPI(t *testing.T) 
 	site, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteRulesReview(t.Context(),
 		siteapi.SiteRulesReviewParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.RuleTagClickedID)})
 	require.NoError(t, err)
-	assert.InDelta(t, float64(api.Revision), review["revision"], 0)
-	assert.Equal(t, int64(api.Revision), int64(site.Revision))
-	assert.Equal(t, api.Authors[0].Client.Value.Name, site.Authors[0].Client.Value.Name)
-	assert.Equal(t, api.Authors[0].User.Value.ID.Value, externalapi.EntityId(site.Authors[0].User.Value.ID.Value))
+	assert.InDelta(t, float64(api.Response.Revision), review["revision"], 0)
+	assert.Equal(t, int64(api.Response.Revision), int64(site.Revision))
+	assert.Equal(t, api.Response.Authors[0].Client.Value.Name, site.Authors[0].Client.Value.Name)
+	assert.Equal(t, api.Response.Authors[0].User.Value.ID.Value, externalapi.EntityId(site.Authors[0].User.Value.ID.Value))
 }
 
 // The host of an http Action a Rule's draft adds reaches an agent wrapped as data, used by HTTP,

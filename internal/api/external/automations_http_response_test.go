@@ -188,18 +188,18 @@ func TestExternalEnrollmentsReturnTheKeptResponseWhileTheEnrollmentRuns(t *testi
 	ended, err := c.EnrollmentsGet(ctx, get)
 	require.NoError(t, err)
 
-	names := lo.Map(running.HTTP, func(r externalapi.KeptResponse, _ int) string { return r.Name })
+	names := lo.Map(running.Response.HTTP, func(r externalapi.KeptResponse, _ int) string { return r.Name })
 	require.Equal(t, []string{"coupon"}, names)
-	kept := running.HTTP[0]
+	kept := running.Response.HTTP[0]
 	assert.Equal(t, "coupon", kept.Name)
 	assert.Equal(t, int32(http.StatusOK), kept.Status)
 	assert.JSONEq(t, `"X1"`, string(kept.Body.Value["code"]))
 	assert.False(t, kept.Dropped.Set)
-	listedIDs := lo.Map(listed.Items, func(e externalapi.EnrollmentResource, _ int) int64 { return int64(e.ID) })
+	listedIDs := lo.Map(listed.Response.Items, func(e externalapi.EnrollmentResource, _ int) int64 { return int64(e.ID) })
 	require.Equal(t, []int64{runID}, listedIDs)
-	assert.Equal(t, running.HTTP, listed.Items[0].HTTP, "the list returns it too")
-	assert.Equal(t, externalapi.EnrollmentStatusExited, ended.Status)
-	assert.Empty(t, ended.HTTP, "cleared when it ended")
+	assert.Equal(t, running.Response.HTTP, listed.Response.Items[0].HTTP, "the list returns it too")
+	assert.Equal(t, externalapi.EnrollmentStatusExited, ended.Response.Status)
+	assert.Empty(t, ended.Response.HTTP, "cleared when it ended")
 }
 
 // A body the step could not keep is returned as dropped, with why, and no body.
@@ -211,8 +211,8 @@ func TestExternalEnrollmentsSayWhyAnHTTPStepDroppedTheBody(t *testing.T) {
 	running, err := c.EnrollmentsGet(t.Context(), externalapi.EnrollmentsGetParams{AutomationId: entityIDString(automationID), EnrollmentId: entityIDString(runID)})
 
 	require.NoError(t, err)
-	names := lo.Map(running.HTTP, func(r externalapi.KeptResponse, _ int) string { return r.Name })
+	names := lo.Map(running.Response.HTTP, func(r externalapi.KeptResponse, _ int) string { return r.Name })
 	require.Equal(t, []string{"coupon"}, names)
-	assert.False(t, running.HTTP[0].Body.Set)
-	assert.Equal(t, externalapi.NewOptHttpBodyDropped(externalapi.HttpBodyDroppedNotObject), running.HTTP[0].Dropped)
+	assert.False(t, running.Response.HTTP[0].Body.Set)
+	assert.Equal(t, externalapi.NewOptHttpBodyDropped(externalapi.HttpBodyDroppedNotObject), running.Response.HTTP[0].Dropped)
 }

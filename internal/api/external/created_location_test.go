@@ -211,7 +211,7 @@ func TestExternalAuthTokensGetReadsATokenOfTheWorkspaceOnly(t *testing.T) {
 
 	read, err := c.AuthTokensGet(t.Context(), externalapi.AuthTokensGetParams{ID: entityIDString(fixtures.AnchorTokenID)})
 	require.NoError(t, err)
-	assert.Equal(t, entityIDString(fixtures.AnchorTokenID), read.ID)
+	assert.Equal(t, entityIDString(fixtures.AnchorTokenID), read.Response.ID)
 
 	foreign := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeTokensRead))
 	_, err = foreign.AuthTokensGet(t.Context(), externalapi.AuthTokensGetParams{ID: entityIDString(fixtures.AnchorTokenID)})

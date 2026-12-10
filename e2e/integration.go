@@ -45,6 +45,6 @@ func (w *Workspace) AddVerifiedSendingDomain() {
 
 	eventually(w.t, func() (bool, error) {
 		got, err := w.api.SendingDomainsGet(ctx, externalapi.SendingDomainsGetParams{ID: sd.ID})
-		return err == nil && got.Verified, err
+		return err == nil && got.Response.Verified, err
 	}, "Sending domain %s never became verified", w.Domain)
 }

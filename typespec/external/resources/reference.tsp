@@ -112,7 +112,7 @@ namespace CustomFields {
   @list
   @get
   @requiresScopes(#[ApiTokenScope.customFieldsRead])
-  op list(...CursorQuery): CustomFieldList | Problem;
+  op list(...CursorQuery): RateLimited<CustomFieldList> | Problem;
 
   /** Rename a custom field or change its type, by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision. Refused with 409 while a segment, a rule or a scheduled broadcast tests the field with an operator the new type does not take (`usedBy` names them). */
   @route("/{id}")
@@ -140,5 +140,5 @@ namespace SendingDomainRates {
     @minValue(1)
     @maxValue(90)
     windowDays?: int32 = 7,
-  ): SendingDomainRatesList | Problem;
+  ): RateLimited<SendingDomainRatesList> | Problem;
 }

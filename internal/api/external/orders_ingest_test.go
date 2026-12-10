@@ -105,11 +105,11 @@ func TestTheBatchReportsAnOrderRefusalPerItemAndTakesTheOthers(t *testing.T) {
 	}}, externalapi.EventsCreateParams{})
 
 	require.NoError(t, err)
-	statuses := lo.Map(batch.Results, func(r externalapi.EventResult, _ int) externalapi.EventResultStatus { return r.Status })
+	statuses := lo.Map(batch.Response.Results, func(r externalapi.EventResult, _ int) externalapi.EventResultStatus { return r.Status })
 	assert.Equal(t, []externalapi.EventResultStatus{
 		externalapi.EventResultStatusFailed, externalapi.EventResultStatusAccepted, externalapi.EventResultStatusAccepted,
 	}, statuses)
-	assert.Contains(t, batch.Results[0].Error.Value.Detail.Or(""), "total has more than 2 decimal places")
+	assert.Contains(t, batch.Response.Results[0].Error.Value.Detail.Or(""), "total has more than 2 decimal places")
 }
 
 func TestAnOrderIsRefusedOnlyForWhatSphericonReads(t *testing.T) {

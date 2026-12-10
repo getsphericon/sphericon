@@ -197,7 +197,7 @@ func TestAnErasureBeforeTheReachBackLeavesNothingTheRefusalDeletes(t *testing.T)
 
 	lacunaTracking(t, env, externalapi.EngagementTrackingChannelSMS, fixtures.ContactLacunaBeaPhone, externalapi.EngagementTrackingStateDenied)
 	eraser := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeContactsErase))
-	require.NoError(t, eraser.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: externalapi.EntityId(fixtures.ContactLacunaBeaID)}))
+	require.NoError(t, testhelper.ErrOf(eraser.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: externalapi.EntityId(fixtures.ContactLacunaBeaID)})))
 	env.PerformEnqueuedJobs(t, jobs.TrackingWithdrawalArgs{})
 
 	after := lacunaSMSStats(t, env, fixtures.BroadcastLacunaSmsLinksID)

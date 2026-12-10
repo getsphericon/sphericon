@@ -43,21 +43,21 @@ func TestExternalContactsBatchUpsertMixedItems(t *testing.T) {
 		},
 	}, externalapi.ContactsBatchUpsertParams{})
 	require.NoError(t, err)
-	indexes := lo.Map(ok.Results, func(r externalapi.ContactBatchItemResult, _ int) int32 { return r.Index })
+	indexes := lo.Map(ok.Response.Results, func(r externalapi.ContactBatchItemResult, _ int) int32 { return r.Index })
 	require.Equal(t, []int32{0, 1, 2, 3}, indexes)
 
-	assert.Equal(t, externalapi.ContactBatchStatusCreated, ok.Results[0].Status)
-	assert.True(t, ok.Results[0].ContactId.IsSet())
-	assert.Equal(t, externalapi.ContactBatchStatusUpdated, ok.Results[1].Status)
-	id, _ := ok.Results[1].ContactId.Get()
+	assert.Equal(t, externalapi.ContactBatchStatusCreated, ok.Response.Results[0].Status)
+	assert.True(t, ok.Response.Results[0].ContactId.IsSet())
+	assert.Equal(t, externalapi.ContactBatchStatusUpdated, ok.Response.Results[1].Status)
+	id, _ := ok.Response.Results[1].ContactId.Get()
 	assert.Equal(t, entityIDString(fixtures.ContactAliceID), id)
-	assert.Equal(t, externalapi.ContactBatchStatusFailed, ok.Results[2].Status)
-	assert.NotEmpty(t, ok.Results[2].Error.Or(""))
-	assert.False(t, ok.Results[2].ContactId.IsSet())
-	assert.Equal(t, externalapi.ContactBatchStatusCreated, ok.Results[3].Status)
+	assert.Equal(t, externalapi.ContactBatchStatusFailed, ok.Response.Results[2].Status)
+	assert.NotEmpty(t, ok.Response.Results[2].Error.Or(""))
+	assert.False(t, ok.Response.Results[2].ContactId.IsSet())
+	assert.Equal(t, externalapi.ContactBatchStatusCreated, ok.Response.Results[3].Status)
 
 	created := env.QueuedOne(t, systemevent.ContactCreated, map[string]any{"email": "batch-new@example.com"})
-	newID, _ := ok.Results[0].ContactId.Get()
+	newID, _ := ok.Response.Results[0].ContactId.Get()
 	assert.Equal(t, strconv.FormatInt(int64(newID), 10), fmt.Sprint(created.Data["contactId"]))
 	aliceCreated := env.QueuedMatching(t, systemevent.ContactCreated, map[string]any{"email": fixtures.ContactAliceEmail})
 	assert.Empty(t, aliceCreated)
@@ -81,18 +81,18 @@ func TestExternalContactsBatchUpsertChecksAddresses(t *testing.T) {
 		},
 	}, externalapi.ContactsBatchUpsertParams{})
 	require.NoError(t, err)
-	indexes := lo.Map(ok.Results, func(r externalapi.ContactBatchItemResult, _ int) int32 { return r.Index })
+	indexes := lo.Map(ok.Response.Results, func(r externalapi.ContactBatchItemResult, _ int) int32 { return r.Index })
 	require.Equal(t, []int32{0, 1, 2}, indexes)
 
-	assert.Equal(t, externalapi.ContactBatchStatusFailed, ok.Results[0].Status)
-	assert.Equal(t, "the domain of this email address does not accept mail", ok.Results[0].Error.Or(""))
-	assert.Empty(t, ok.Results[0].Warnings)
-	assert.Equal(t, externalapi.ContactBatchStatusCreated, ok.Results[1].Status)
+	assert.Equal(t, externalapi.ContactBatchStatusFailed, ok.Response.Results[0].Status)
+	assert.Equal(t, "the domain of this email address does not accept mail", ok.Response.Results[0].Error.Or(""))
+	assert.Empty(t, ok.Response.Results[0].Warnings)
+	assert.Equal(t, externalapi.ContactBatchStatusCreated, ok.Response.Results[1].Status)
 	assert.Equal(t, []externalapi.ContactBatchWarning{
 		externalapi.ContactBatchWarningDisposableEmail, externalapi.ContactBatchWarningRoleEmail,
-	}, ok.Results[1].Warnings)
-	assert.Equal(t, externalapi.ContactBatchStatusCreated, ok.Results[2].Status)
-	assert.Empty(t, ok.Results[2].Warnings)
+	}, ok.Response.Results[1].Warnings)
+	assert.Equal(t, externalapi.ContactBatchStatusCreated, ok.Response.Results[2].Status)
+	assert.Empty(t, ok.Response.Results[2].Warnings)
 }
 
 func TestExternalContactsBatchUpsertLimitAndScope(t *testing.T) {
@@ -127,16 +127,16 @@ func TestExternalEventsCreateMixedItems(t *testing.T) {
 		},
 	}, externalapi.EventsCreateParams{})
 	require.NoError(t, err)
-	indexes := lo.Map(ok.Results, func(r externalapi.EventResult, _ int) int32 { return r.Index })
+	indexes := lo.Map(ok.Response.Results, func(r externalapi.EventResult, _ int) int32 { return r.Index })
 	require.Equal(t, []int32{0, 1, 2, 3}, indexes)
 
 	want := []externalapi.EventResultStatus{
 		externalapi.EventResultStatusAccepted, externalapi.EventResultStatusFailed,
 		externalapi.EventResultStatusFailed, externalapi.EventResultStatusAccepted,
 	}
-	statuses := lo.Map(ok.Results, func(r externalapi.EventResult, _ int) externalapi.EventResultStatus { return r.Status })
+	statuses := lo.Map(ok.Response.Results, func(r externalapi.EventResult, _ int) externalapi.EventResultStatus { return r.Status })
 	assert.Equal(t, want, statuses)
-	failed := lo.Filter(ok.Results, func(r externalapi.EventResult, _ int) bool {
+	failed := lo.Filter(ok.Response.Results, func(r externalapi.EventResult, _ int) bool {
 		return r.Status == externalapi.EventResultStatusFailed
 	})
 	failedIndexes := lo.Map(failed, func(r externalapi.EventResult, _ int) int32 { return r.Index })
@@ -148,7 +148,7 @@ func TestExternalEventsCreateMixedItems(t *testing.T) {
 		assert.Equal(t, int32(http.StatusBadRequest), problem.Status.Or(0))
 		assert.NotEmpty(t, problem.Detail.Or(""))
 	}
-	accepted := lo.Filter(ok.Results, func(r externalapi.EventResult, _ int) bool {
+	accepted := lo.Filter(ok.Response.Results, func(r externalapi.EventResult, _ int) bool {
 		return r.Status == externalapi.EventResultStatusAccepted
 	})
 	assert.Equal(t, []bool{true, true}, lo.Map(accepted, func(r externalapi.EventResult, _ int) bool { return r.Error.Null }), "an accepted Event has no error")
@@ -182,7 +182,7 @@ func TestExternalEventsBackfill(t *testing.T) {
 		},
 	}, externalapi.EventsCreateParams{})
 	require.NoError(t, err)
-	statuses := lo.Map(ok.Results, func(r externalapi.EventResult, _ int) externalapi.EventResultStatus { return r.Status })
+	statuses := lo.Map(ok.Response.Results, func(r externalapi.EventResult, _ int) externalapi.EventResultStatus { return r.Status })
 	assert.Equal(t, []externalapi.EventResultStatus{externalapi.EventResultStatusAccepted}, statuses)
 
 	dedupID := events.DedupKey(events.SourceAPI, fixtures.AcmeID, "order-1")
@@ -216,14 +216,14 @@ func TestExternalEventsRefuseHistoryAndReservedActionsOnTheLivePath(t *testing.T
 		},
 	}, externalapi.EventsCreateParams{})
 	require.NoError(t, err)
-	indexes := lo.Map(ok.Results, func(r externalapi.EventResult, _ int) int32 { return r.Index })
+	indexes := lo.Map(ok.Response.Results, func(r externalapi.EventResult, _ int) int32 { return r.Index })
 	require.Equal(t, []int32{0, 1, 2}, indexes)
-	assert.Equal(t, externalapi.EventResultStatusFailed, ok.Results[0].Status)
-	stale, reserved := ok.Results[0].Error.Value.Detail.Or(""), ok.Results[1].Error.Value.Detail.Or("")
+	assert.Equal(t, externalapi.EventResultStatusFailed, ok.Response.Results[0].Status)
+	stale, reserved := ok.Response.Results[0].Error.Value.Detail.Or(""), ok.Response.Results[1].Error.Value.Detail.Or("")
 	assert.Contains(t, stale, "backfill")
-	assert.Equal(t, externalapi.EventResultStatusFailed, ok.Results[1].Status)
+	assert.Equal(t, externalapi.EventResultStatusFailed, ok.Response.Results[1].Status)
 	assert.Contains(t, reserved, "reserved")
-	assert.Equal(t, externalapi.EventResultStatusAccepted, ok.Results[2].Status)
+	assert.Equal(t, externalapi.EventResultStatusAccepted, ok.Response.Results[2].Status)
 }
 
 // An API client cannot record one of the system's SMS actions.

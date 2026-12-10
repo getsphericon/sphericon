@@ -191,7 +191,7 @@ func TestABatchUpsertRecordsSMSConsentFromItsItems(t *testing.T) {
 	}}, externalapi.ContactsBatchUpsertParams{})
 
 	require.NoError(t, err)
-	statuses := []externalapi.ContactBatchStatus{out.Results[0].Status, out.Results[1].Status, out.Results[2].Status}
+	statuses := []externalapi.ContactBatchStatus{out.Response.Results[0].Status, out.Response.Results[1].Status, out.Response.Results[2].Status}
 	assert.Equal(t, []externalapi.ContactBatchStatus{
 		externalapi.ContactBatchStatusCreated, externalapi.ContactBatchStatusCreated, externalapi.ContactBatchStatusFailed,
 	}, statuses)

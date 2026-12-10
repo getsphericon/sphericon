@@ -225,7 +225,40 @@ model ProblemDetails {
 @error
 model Problem {
   @header contentType: "application/problem+json";
+
+  /** Seconds to wait before sending the request again; sent with a 429 and a 503 */
+  @header("Retry-After") retryAfter?: int32;
+
   @body body: ProblemDetails;
+}
+
+/**
+ * The rate limit of the token a response answers, in the headers of the IETF draft (ADR 0222): every
+ * success response of /api spreads them. The rate-limit middleware writes them before the handler
+ * runs, so they are optional here and no handler sets them: the server is their one writer
+ * (ADR 0025).
+ */
+model RateLimitHeaders {
+  /** What the token has left in each of its limits, as items of the draft's structured list:
+   * `"default";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is
+   * answered `429` and `Retry-After` */
+  @header("RateLimit") rateLimit?: string;
+
+  /** The quotas of the token, one item per limit, as the draft's structured list:
+   * `"default";q=100;w=60` is 100 requests in a window of 60 seconds */
+  @header("RateLimit-Policy") rateLimitPolicy?: string;
+}
+
+/** A success response whose body is `Body` and which declares the rate limit headers: a `200` */
+model RateLimited<Body> {
+  ...RateLimitHeaders;
+  @body body: Body;
+}
+
+/** A `204` that declares the rate limit headers */
+model NoContentRateLimited {
+  @statusCode statusCode: 204;
+  ...RateLimitHeaders;
 }
 
 /** A Workspace the User is the only Owner of, which blocks User deletion */

@@ -38,7 +38,7 @@ func TestExternalBroadcastListNamesTheChannelWithoutContentAndTheReadHasIt(t *te
 
 	listed, err := c.BroadcastsList(t.Context(), externalapi.BroadcastsListParams{Limit: externalapi.NewOptInt32(100)})
 	require.NoError(t, err)
-	inList := lo.KeyBy(listed.Items, func(b externalapi.BroadcastSummary) externalapi.EntityId { return b.ID })
+	inList := lo.KeyBy(listed.Response.Items, func(b externalapi.BroadcastSummary) externalapi.EntityId { return b.ID })
 
 	seen := make([]externalapi.BroadcastChannel, 0, len(channelDrafts))
 	for _, id := range channelDrafts {
@@ -78,30 +78,30 @@ func TestExternalSharedOperationsWorkOnEveryChannel(t *testing.T) {
 		targeted, err := c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: fixtures.SegmentAllContactsAcmeID},
 			externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(revisionOf(t, &read.Response))), ID: id})
 		require.NoError(t, err, "segment %d", id)
-		assert.EqualValues(t, fixtures.SegmentAllContactsAcmeID, targeted.SegmentId.Value, "broadcast %d", id)
+		assert.EqualValues(t, fixtures.SegmentAllContactsAcmeID, targeted.Response.SegmentId.Value, "broadcast %d", id)
 
 		review, err := c.BroadcastsReview(ctx, externalapi.BroadcastsReviewParams{ID: id})
 		require.NoError(t, err, "review %d", id)
 
 		scheduled, err := c.BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{
 			ScheduledAt: externalapi.Timestamp(time.Now().Add(24 * time.Hour)),
-		}, externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(review.Revision)), ID: id})
+		}, externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(review.Response.Revision)), ID: id})
 		require.NoError(t, err, "schedule %d", id)
-		assert.Equal(t, externalapi.BroadcastStatusScheduled, scheduled.Status, "broadcast %d", id)
-		assert.True(t, scheduled.Recipients.Set, "schedule of %d counts its recipients", id)
+		assert.Equal(t, externalapi.BroadcastStatusScheduled, scheduled.Response.Status, "broadcast %d", id)
+		assert.True(t, scheduled.Response.Recipients.Set, "schedule of %d counts its recipients", id)
 
 		unscheduled, err := c.BroadcastsUnschedule(ctx, externalapi.BroadcastsUnscheduleParams{ID: id})
 		require.NoError(t, err, "unschedule %d", id)
-		assert.Equal(t, externalapi.BroadcastStatusDraft, unscheduled.Status, "broadcast %d", id)
+		assert.Equal(t, externalapi.BroadcastStatusDraft, unscheduled.Response.Status, "broadcast %d", id)
 
 		archived, err := c.BroadcastsArchive(ctx, externalapi.BroadcastsArchiveParams{ID: id})
 		require.NoError(t, err, "archive %d", id)
-		assert.False(t, archived.ArchivedAt.IsNull(), "broadcast %d is archived", id)
+		assert.False(t, archived.Response.ArchivedAt.IsNull(), "broadcast %d is archived", id)
 
 		restored, err := c.BroadcastsUnarchive(ctx, externalapi.BroadcastsUnarchiveParams{ID: id})
 		require.NoError(t, err, "unarchive %d", id)
-		assert.True(t, restored.ArchivedAt.IsNull(), "broadcast %d is kept again", id)
-		assert.Equal(t, externalapi.BroadcastStatusDraft, restored.Status, "broadcast %d keeps its status", id)
+		assert.True(t, restored.Response.ArchivedAt.IsNull(), "broadcast %d is kept again", id)
+		assert.Equal(t, externalapi.BroadcastStatusDraft, restored.Response.Status, "broadcast %d keeps its status", id)
 	}
 }
 

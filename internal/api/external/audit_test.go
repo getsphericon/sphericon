@@ -28,9 +28,9 @@ func TestExternalAuditListNeedsTheAuditReadScope(t *testing.T) {
 
 	page, err := env.ExternalScoped(t, apitokens.ScopeAuditRead).AuditEntriesList(ctx, externalapi.AuditEntriesListParams{})
 	require.NoError(t, err)
-	ids := lo.Map(page.Items, func(e externalapi.AuditEntryResource, _ int) int64 { return int64(e.ID) })
+	ids := lo.Map(page.Response.Items, func(e externalapi.AuditEntryResource, _ int) int64 { return int64(e.ID) })
 	require.Equal(t, []int64{fixtures.AcmeAuditEntryID}, ids, "only the Workspace's own fixture entry")
-	e := page.Items[0]
+	e := page.Response.Items[0]
 	assert.Equal(t, fixtures.AcmeAuditEntryAction, string(e.Action))
 	assert.Equal(t, externalapi.AuditActorKindUser, e.Actor.Kind)
 	diff, err := json.Marshal(e.Diff.Value)
@@ -43,7 +43,7 @@ func TestExternalAuditListIsTenantIsolated(t *testing.T) {
 	globex := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeAuditRead))
 	page, err := globex.AuditEntriesList(t.Context(), externalapi.AuditEntriesListParams{})
 	require.NoError(t, err)
-	ids := lo.Map(page.Items, func(e externalapi.AuditEntryResource, _ int) int64 { return int64(e.ID) })
+	ids := lo.Map(page.Response.Items, func(e externalapi.AuditEntryResource, _ int) int64 { return int64(e.ID) })
 	assert.Equal(t, []int64{
 		fixtures.GlobexAuditFormulaEntryID, fixtures.GlobexAuditIntegrationDeleteID, fixtures.GlobexAuditWebhookCreateID,
 		fixtures.GlobexAuditIntegrationUpdateID, fixtures.GlobexAuditEntryID,
@@ -61,7 +61,7 @@ func TestExternalAuditListPaginatesByCursor(t *testing.T) {
 	for range 3 {
 		res, err := c.AuditEntriesList(ctx, params)
 		require.NoError(t, err)
-		last = res
+		last = &res.Response
 		for _, e := range last.Items {
 			seen = append(seen, int64(e.ID))
 		}
@@ -97,8 +97,8 @@ func TestExternalAuditFiltersNarrowTheRead(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			page, err := c.AuditEntriesList(t.Context(), tc.params)
 			require.NoError(t, err)
-			got := make([]string, len(page.Items))
-			for i, e := range page.Items {
+			got := make([]string, len(page.Response.Items))
+			for i, e := range page.Response.Items {
 				got[i] = string(e.Action)
 			}
 			assert.Equal(t, tc.want, got)
@@ -116,7 +116,7 @@ func TestExternalAuditStaffIdCannotBeProbed(t *testing.T) {
 	count := func(p externalapi.AuditEntriesListParams) int {
 		res, err := c.AuditEntriesList(ctx, p)
 		require.NoError(t, err)
-		return len(res.Items)
+		return len(res.Response.Items)
 	}
 	assert.Zero(t, count(externalapi.AuditEntriesListParams{ActorId: externalapi.NewOptString("op-fixture")}))
 	assert.Equal(t, 1, count(externalapi.AuditEntriesListParams{

@@ -197,6 +197,11 @@ export const zMaxPerDay = z.int().gte(1).lte(100000000);
 export const zName = z.string().max(100);
 
 /**
+ * A `204` that declares the rate limit headers
+ */
+export const zNoContentRateLimited = z.record(z.string(), z.unknown());
+
+/**
  * The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the
  * HTTP status. Every problem carries one `code`, and so does each of its field errors. Within `v1`
  * the catalog only grows: a client treats a value it does not know as the generic code of the
@@ -257,6 +262,14 @@ export const zProblemDebug = z.object({
   method: z.string(),
   path: z.string()
 });
+
+/**
+ * The rate limit of the token a response answers, in the headers of the IETF draft (ADR 0222): every
+ * success response of /api spreads them. The rate-limit middleware writes them before the handler
+ * runs, so they are optional here and no handler sets them: the server is their one writer
+ * (ADR 0025).
+ */
+export const zRateLimitHeaders = z.record(z.string(), z.unknown());
 
 /**
  * A BCP 47 tag, with its region, that a User picks for how the app shows dates, times and

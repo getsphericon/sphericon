@@ -45,8 +45,8 @@ func TestAnAgentConnectionWithoutMCPSendReadsTheReviewWithItsClientWrapped(t *te
 		siteapi.SiteBroadcastsReviewParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.BroadcastDraftID)})
 	require.NoError(t, err)
 	revision := decode(t, res.Text)["revision"]
-	assert.InDelta(t, float64(api.Revision), revision, 0)
-	assert.Equal(t, int64(api.Revision), int64(site.Revision))
-	assert.Equal(t, api.Authors[0].Client.Value.Host.Value, site.Authors[0].Client.Value.Host.Value)
-	assert.Equal(t, api.Authors[0].User.Value.ID.Value, externalapi.EntityId(site.Authors[0].User.Value.ID.Value))
+	assert.InDelta(t, float64(api.Response.Revision), revision, 0)
+	assert.Equal(t, int64(api.Response.Revision), int64(site.Revision))
+	assert.Equal(t, api.Response.Authors[0].Client.Value.Host.Value, site.Authors[0].Client.Value.Host.Value)
+	assert.Equal(t, api.Response.Authors[0].User.Value.ID.Value, externalapi.EntityId(site.Authors[0].User.Value.ID.Value))
 }

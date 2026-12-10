@@ -137,7 +137,7 @@ func TestSiteSegmentsPreviewRefusesATestThatDoesNotFit(t *testing.T) {
 
 // refusedWith reports whether err is a refusal of the site answered with status.
 func refusedWith(err error, status int) bool {
-	refused, ok := errors.AsType[*siteapi.ProblemDetailsStatusCode](err)
+	refused, ok := errors.AsType[*siteapi.ProblemDetailsStatusCodeWithHeaders](err)
 	return ok && refused.StatusCode == status
 }
 

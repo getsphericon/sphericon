@@ -113,7 +113,7 @@ func TestPairRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 				return c.SiteTagsDelete(t.Context(), siteapi.SiteTagsDeleteParams{WorkspaceId: ws, ID: missing})
 			},
 			ext: func(c *externalapi.Client) error {
-				return c.TagsDelete(t.Context(), externalapi.TagsDeleteParams{ID: missing})
+				return testhelper.ErrOf(c.TagsDelete(t.Context(), externalapi.TagsDeleteParams{ID: missing}))
 			},
 		},
 		{
@@ -167,10 +167,10 @@ func refusalOf[T any](_ T, err error) error {
 // else fails the test.
 func problemDetail(t *testing.T, err error) string {
 	t.Helper()
-	if site, ok := errors.AsType[*siteapi.ProblemDetailsStatusCode](err); ok {
+	if site, ok := errors.AsType[*siteapi.ProblemDetailsStatusCodeWithHeaders](err); ok {
 		return site.Response.Detail.Value
 	}
-	ext, ok := errors.AsType[*externalapi.ProblemDetailsStatusCode](err)
+	ext, ok := errors.AsType[*externalapi.ProblemDetailsStatusCodeWithHeaders](err)
 	require.Truef(t, ok, "not a refusal: %v", err)
 	return ext.Response.Detail.Value
 }
@@ -179,10 +179,10 @@ func problemDetail(t *testing.T, err error) string {
 // answer them.
 func problemErrors(t *testing.T, err error) map[string][]string {
 	t.Helper()
-	if site, ok := errors.AsType[*siteapi.ProblemDetailsStatusCode](err); ok {
+	if site, ok := errors.AsType[*siteapi.ProblemDetailsStatusCodeWithHeaders](err); ok {
 		return testhelper.FieldDetails(site.Response.Errors)
 	}
-	ext, ok := errors.AsType[*externalapi.ProblemDetailsStatusCode](err)
+	ext, ok := errors.AsType[*externalapi.ProblemDetailsStatusCodeWithHeaders](err)
 	require.Truef(t, ok, "not a refusal: %v", err)
 	return testhelper.FieldDetails(ext.Response.Errors)
 }
@@ -254,7 +254,7 @@ func TestContactAndSendingRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 				return c.SiteContactsDelete(t.Context(), siteapi.SiteContactsDeleteParams{WorkspaceId: ws, ID: missing})
 			},
 			ext: func(c *externalapi.Client) error {
-				return c.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: missing})
+				return testhelper.ErrOf(c.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: missing}))
 			},
 		},
 		{
@@ -263,7 +263,7 @@ func TestContactAndSendingRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 				return c.SiteContactsErase(t.Context(), siteapi.SiteContactsEraseParams{WorkspaceId: ws, Email: "nobody.at.all@example.com"})
 			},
 			ext: func(c *externalapi.Client) error {
-				return c.ContactErasuresCreate(t.Context(), &externalapi.ContactErasureInput{Email: externalapi.NewOptEmailAddress("nobody.at.all@example.com")}, externalapi.ContactErasuresCreateParams{})
+				return testhelper.ErrOf(c.ContactErasuresCreate(t.Context(), &externalapi.ContactErasureInput{Email: externalapi.NewOptEmailAddress("nobody.at.all@example.com")}, externalapi.ContactErasuresCreateParams{}))
 			},
 		},
 		{
@@ -299,7 +299,7 @@ func TestContactAndSendingRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 				return c.SiteTokensDelete(t.Context(), siteapi.SiteTokensDeleteParams{WorkspaceId: ws, ID: missing})
 			},
 			ext: func(c *externalapi.Client) error {
-				return c.AuthTokensDelete(t.Context(), externalapi.AuthTokensDeleteParams{ID: missing})
+				return testhelper.ErrOf(c.AuthTokensDelete(t.Context(), externalapi.AuthTokensDeleteParams{ID: missing}))
 			},
 		},
 		{

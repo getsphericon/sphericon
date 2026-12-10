@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -92,6 +93,38 @@ func TestSuccessfulResponsesCarryTheRateLimitHeaders(t *testing.T) {
 	assert.LessOrEqual(t, limits["api"]["w"], 60, "the steady window resets within its length")
 	assert.Empty(t, rec.Header().Get("Retry-After"))
 	testhelper.AssertNoLegacyRateLimitHeaders(t, rec.Header())
+}
+
+// The contract declares RateLimit and RateLimit-Policy on every success response, which makes ogen
+// wrap the handlers' answers; a handler leaves both headers unset, so the rate-limit middleware's
+// values reach the client whatever the shape of the answer (ADR 0222).
+func TestEverySuccessShapeKeepsTheRateLimitHeadersOfTheMiddleware(t *testing.T) {
+	for _, tc := range []struct {
+		name, method, path, body string
+		scope                    apitokens.Scope
+		status                   int
+	}{
+		{"a bare body", http.MethodGet, "/api/v1/attention", "", apitokens.ScopeAttentionRead, http.StatusOK},
+		{"a list", http.MethodGet, "/api/v1/contacts", "", apitokens.ScopeContactsRead, http.StatusOK},
+		{"a create with its ETag and Location", http.MethodPost, "/api/v1/contacts", `{"email":"ratelimit-headers@example.test"}`, apitokens.ScopeContactsWrite, http.StatusCreated},
+		{"an empty answer", http.MethodDelete, "/api/v1/captured-messages", "", apitokens.ScopeCapturedMessagesWrite, http.StatusNoContent},
+		{"a stream", http.MethodGet, "/api/v1/export/events", "", apitokens.ScopeExportRead, http.StatusOK},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{APIBurst: 50, APIPerMinute: 600}))
+			req := httptest.NewRequestWithContext(t.Context(), tc.method, tc.path, strings.NewReader(tc.body))
+			req.Header.Set("Authorization", "Bearer "+env.ScopedBearer(t, tc.scope))
+			req.Header.Set("Content-Type", "application/json")
+			rec := env.Serve(req)
+			require.Equal(t, tc.status, rec.Code, rec.Body.String())
+			policies := testhelper.RateLimitItems(t, rec.Header(), "RateLimit-Policy")
+			assert.Equal(t, map[string]map[string]int{"api-burst": {"q": 50, "w": 1}, "api": {"q": 600, "w": 60}}, policies)
+			limits := testhelper.RateLimitItems(t, rec.Header(), "RateLimit")
+			assert.Equal(t, 49, limits["api-burst"]["a"])
+			assert.Equal(t, 599, limits["api"]["a"])
+			testhelper.AssertNoLegacyRateLimitHeaders(t, rec.Header())
+		})
+	}
 }
 
 func TestTokensOfOneWorkspaceShareTheBudgetAndAnotherWorkspaceIsUnaffected(t *testing.T) {

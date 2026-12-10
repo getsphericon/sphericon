@@ -16,7 +16,7 @@ import (
 )
 
 // statusProblem is the error a surface's client returns for a refused or failed call: the
-// contract's Problem with the status it came with (each surface's *ProblemDetailsStatusCode).
+// contract's Problem with the status it came with (each surface's *ProblemDetailsStatusCodeWithHeaders).
 type statusProblem[P any] interface {
 	error
 	GetStatusCode() int
@@ -36,39 +36,39 @@ func refusal[P any, E statusProblem[P]](tb testing.TB, err error, status int, ms
 // SiteRefusal is the problem a /site call was refused with, checked to have come with status.
 func SiteRefusal(tb testing.TB, err error, status int, msgAndArgs ...any) siteapi.ProblemDetails {
 	tb.Helper()
-	return refusal[siteapi.ProblemDetails, *siteapi.ProblemDetailsStatusCode](tb, err, status, msgAndArgs...)
+	return refusal[siteapi.ProblemDetails, *siteapi.ProblemDetailsStatusCodeWithHeaders](tb, err, status, msgAndArgs...)
 }
 
 // ExternalRefusal is the problem an /api call was refused with, checked to have come with status.
 func ExternalRefusal(tb testing.TB, err error, status int, msgAndArgs ...any) externalapi.ProblemDetails {
 	tb.Helper()
-	return refusal[externalapi.ProblemDetails, *externalapi.ProblemDetailsStatusCode](tb, err, status, msgAndArgs...)
+	return refusal[externalapi.ProblemDetails, *externalapi.ProblemDetailsStatusCodeWithHeaders](tb, err, status, msgAndArgs...)
 }
 
 // CollectRefusal is the problem a /collect call was refused with, checked to have come with status.
 func CollectRefusal(tb testing.TB, err error, status int, msgAndArgs ...any) collectapi.ProblemDetails {
 	tb.Helper()
-	return refusal[collectapi.ProblemDetails, *collectapi.ProblemDetailsStatusCode](tb, err, status, msgAndArgs...)
+	return refusal[collectapi.ProblemDetails, *collectapi.ProblemDetailsStatusCodeWithHeaders](tb, err, status, msgAndArgs...)
 }
 
 // StaffRefusal is the problem a core Staff call was refused with, checked to have come with status.
 func StaffRefusal(tb testing.TB, err error, status int, msgAndArgs ...any) staffapi.ProblemDetails {
 	tb.Helper()
-	return refusal[staffapi.ProblemDetails, *staffapi.ProblemDetailsStatusCode](tb, err, status, msgAndArgs...)
+	return refusal[staffapi.ProblemDetails, *staffapi.ProblemDetailsStatusCodeWithHeaders](tb, err, status, msgAndArgs...)
 }
 
 // StaffeeRefusal is the problem a call of the Staff console's Enterprise sections was refused
 // with, checked to have come with status.
 func StaffeeRefusal(tb testing.TB, err error, status int, msgAndArgs ...any) staffeeapi.ProblemDetails {
 	tb.Helper()
-	return refusal[staffeeapi.ProblemDetails, *staffeeapi.ProblemDetailsStatusCode](tb, err, status, msgAndArgs...)
+	return refusal[staffeeapi.ProblemDetails, *staffeeapi.ProblemDetailsStatusCodeWithHeaders](tb, err, status, msgAndArgs...)
 }
 
 // ServiceRefusal is the problem a service endpoint call was refused with, checked to have come
 // with status.
 func ServiceRefusal(tb testing.TB, err error, status int, msgAndArgs ...any) serviceapi.ProblemDetails {
 	tb.Helper()
-	return refusal[serviceapi.ProblemDetails, *serviceapi.ProblemDetailsStatusCode](tb, err, status, msgAndArgs...)
+	return refusal[serviceapi.ProblemDetails, *serviceapi.ProblemDetailsStatusCodeWithHeaders](tb, err, status, msgAndArgs...)
 }
 
 // FieldDetails is the field errors of a refused request, the details by the JSON Pointer of the
@@ -113,9 +113,9 @@ func RecordEvents(ctx context.Context, c *externalapi.Client, req *externalapi.R
 	if err != nil {
 		return err
 	}
-	for i := range res.Results {
-		if failure, ok := res.Results[i].Error.Get(); ok {
-			return &externalapi.ProblemDetailsStatusCode{StatusCode: int(failure.Status.Or(0)), Response: failure}
+	for i := range res.Response.Results {
+		if failure, ok := res.Response.Results[i].Error.Get(); ok {
+			return &externalapi.ProblemDetailsStatusCodeWithHeaders{StatusCode: int(failure.Status.Or(0)), Response: failure}
 		}
 	}
 	return nil

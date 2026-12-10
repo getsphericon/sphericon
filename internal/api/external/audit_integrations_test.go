@@ -73,7 +73,7 @@ func TestExternalIntegrationWritesAreAuditedUnderTheToken(t *testing.T) {
 	updated, err := scoped.Integration().Get(ctx, row.ID)
 	require.NoError(t, err)
 	require.NotEqual(t, row.ConfigEncrypted, updated.ConfigEncrypted, "the update sealed a new config")
-	err = c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{ID: created.ID})
+	_, err = c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{ID: created.ID})
 	require.NoError(t, err)
 
 	assertTokenAudited(t, env, created.ID, "Audited mailer",
@@ -102,7 +102,7 @@ func TestExternalSendingDomainWritesAreAuditedUnderTheToken(t *testing.T) {
 	// A verify only records a check result; it is not an audited edit.
 	_, err = c.SendingDomainsVerify(ctx, externalapi.SendingDomainsVerifyParams{ID: created.ID})
 	require.NoError(t, err)
-	err = c.SendingDomainsDelete(ctx, externalapi.SendingDomainsDeleteParams{ID: created.ID})
+	_, err = c.SendingDomainsDelete(ctx, externalapi.SendingDomainsDeleteParams{ID: created.ID})
 	require.NoError(t, err)
 
 	assertTokenAudited(t, env, created.ID, "audited.example.com",

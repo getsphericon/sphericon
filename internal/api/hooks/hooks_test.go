@@ -419,7 +419,7 @@ func TestPresetsListCarriesTheParamsSchemaOfEachPreset(t *testing.T) {
 
 	list, err := c.PresetsList(t.Context())
 	require.NoError(t, err)
-	generic, found := lo.Find(list.Items, func(p externalapi.PresetResource) bool { return p.Name == "generic" })
+	generic, found := lo.Find(list.Response.Items, func(p externalapi.PresetResource) bool { return p.Name == "generic" })
 	require.True(t, found)
 	assert.Contains(t, string(generic.ParamsSchema["properties"]), "writeOnly")
 }
@@ -460,7 +460,7 @@ func TestEveryReadOfAnIntegrationCarriesItsHookURL(t *testing.T) {
 	list, err := c.IntegrationsList(t.Context(), externalapi.IntegrationsListParams{})
 	require.NoError(t, err)
 	page := list
-	for _, item := range page.Items {
+	for _, item := range page.Response.Items {
 		assert.Contains(t, item.HookUrl, "/hooks/omik_")
 	}
 }

@@ -39,7 +39,7 @@ func presetNames(t *testing.T, a *app.App) []string {
 	res, err := externalClient(t, a).PresetsList(t.Context())
 	require.NoError(t, err)
 	page := res
-	return lo.Map(page.Items, func(p externalapi.PresetResource, _ int) string { return p.Name })
+	return lo.Map(page.Response.Items, func(p externalapi.PresetResource, _ int) string { return p.Name })
 }
 
 func TestNewLoadsTheCustomPresetsOfTheInstanceDirectory(t *testing.T) {

@@ -24,7 +24,7 @@ func TestExternalSegmentsRead(t *testing.T) {
 
 	list, err := c.SegmentsList(ctx, externalapi.SegmentsListParams{})
 	require.NoError(t, err)
-	names := lo.Map(list.Items, func(s externalapi.SegmentResource, _ int) string { return s.Name })
+	names := lo.Map(list.Response.Items, func(s externalapi.SegmentResource, _ int) string { return s.Name })
 	assert.Contains(t, names, fixtures.SegmentActiveName)
 	assert.NotContains(t, names, fixtures.SegmentGlobexName)
 
@@ -81,7 +81,7 @@ func TestExternalSegmentsPreviewCountsTheRecipientsOfABroadcast(t *testing.T) {
 	}
 	before, err := c.SegmentsPreview(ctx, paying)
 	require.NoError(t, err)
-	require.True(t, before.Recipients.Set, "a Channel asks for the recipients")
+	require.True(t, before.Response.Recipients.Set, "a Channel asks for the recipients")
 
 	env.SuppressDestination(ctx, fixtures.ContactLiamEmail)
 	env.UnsubscribeFromBroadcasts(ctx, fixtures.ContactEmmaEmail)
@@ -90,11 +90,11 @@ func TestExternalSegmentsPreviewCountsTheRecipientsOfABroadcast(t *testing.T) {
 	alone, err := c.SegmentsPreview(ctx, &externalapi.PreviewSegmentInput{Condition: paying.Condition})
 	require.NoError(t, err)
 
-	wantRecipients := before.Recipients.Value - 2
-	assert.Equal(t, before.Count, after.Count, "the Condition still matches both")
-	assert.Equal(t, wantRecipients, after.Recipients.Value, "the suppressed and the unsubscribed Contact are no Recipients")
-	assert.Equal(t, after.Count, alone.Count)
-	assert.False(t, alone.Recipients.Set, "no Channel, no recipients")
+	wantRecipients := before.Response.Recipients.Value - 2
+	assert.Equal(t, before.Response.Count, after.Response.Count, "the Condition still matches both")
+	assert.Equal(t, wantRecipients, after.Response.Recipients.Value, "the suppressed and the unsubscribed Contact are no Recipients")
+	assert.Equal(t, after.Response.Count, alone.Response.Count)
+	assert.False(t, alone.Response.Recipients.Set, "no Channel, no recipients")
 }
 
 // Preview matches the segments module's count for the same definition.
@@ -108,7 +108,7 @@ func TestExternalSegmentsPreview(t *testing.T) {
 	require.NoError(t, err)
 	res, err := c.SegmentsPreview(ctx, &externalapi.PreviewSegmentInput{Condition: externalapi.NewOptSegmentConditionInput(testhelper.ConditionInput[externalapi.SegmentConditionInput](t, def))})
 	require.NoError(t, err)
-	assert.EqualValues(t, want.Count, res.Count)
+	assert.EqualValues(t, want.Count, res.Response.Count)
 
 	_, err = c.SegmentsPreview(ctx, &externalapi.PreviewSegmentInput{Condition: externalapi.NewOptSegmentConditionInput(testhelper.ConditionInput[externalapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"nope","test":{"kind":"text","operator":"eq","value":"x"}}]}`))})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
@@ -124,9 +124,13 @@ func TestExternalSegmentsPreviewCountsEvents(t *testing.T) {
 		// Liam did rule_url three times yesterday.
 		def := `{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"` +
 			fixtures.ContactLiamEmail + `"}},` + leaf + `]}`
-		return c.SegmentsPreview(t.Context(), &externalapi.PreviewSegmentInput{
+		res, err := c.SegmentsPreview(t.Context(), &externalapi.PreviewSegmentInput{
 			Condition: externalapi.NewOptSegmentConditionInput(testhelper.ConditionInput[externalapi.SegmentConditionInput](t, def)),
 		})
+		if err != nil {
+			return nil, err
+		}
+		return &res.Response, nil
 	}
 
 	three, err := preview(`{"kind":"event","action":"rule_url","operator":"atLeast","times":3,"withinDays":7}`)
@@ -237,7 +241,7 @@ func TestExternalSegmentsWorkspaceIsolation(t *testing.T) {
 
 	list, err := c.SegmentsList(ctx, externalapi.SegmentsListParams{})
 	require.NoError(t, err)
-	for _, s := range list.Items {
+	for _, s := range list.Response.Items {
 		assert.NotEqual(t, fixtures.SegmentGlobexName, s.Name, "another tenant's segment leaked")
 	}
 	_, err = c.SegmentsGet(ctx, externalapi.SegmentsGetParams{ID: id})
@@ -261,7 +265,7 @@ func TestExternalSegmentsTakeTheCanBeTextedCondition(t *testing.T) {
 		t.Helper()
 		out, err := c.SegmentsPreview(ctx, &externalapi.PreviewSegmentInput{Condition: externalapi.NewOptSegmentConditionInput(testhelper.ConditionInput[externalapi.SegmentConditionInput](t, def))})
 		require.NoError(t, err)
-		return out
+		return &out.Response
 	}
 
 	_, err := c.SegmentsCreate(ctx, &externalapi.CreateSegmentInput{Name: "Texter", Condition: testhelper.ConditionInput[externalapi.SegmentConditionInput](t, def)}, externalapi.SegmentsCreateParams{})
@@ -289,7 +293,7 @@ func TestExternalSegmentsPreviewLeavesOutAContactWhoRefusedTracking(t *testing.T
 			Condition: externalapi.NewOptSegmentConditionInput(testhelper.ConditionInput[externalapi.SegmentConditionInput](t, def)),
 		})
 		require.NoError(t, err)
-		return res
+		return &res.Response
 	}
 	all, err := c.SegmentsPreview(t.Context(), &externalapi.PreviewSegmentInput{})
 	require.NoError(t, err)
@@ -301,11 +305,11 @@ func TestExternalSegmentsPreviewLeavesOutAContactWhoRefusedTracking(t *testing.T
 	require.NoError(t, err)
 	after, afterNegated := preview(false), preview(true)
 
-	assert.Equal(t, all.Count, before.Count+beforeNegated.Count, "while everyone is tracked, every Contact is one or the other")
+	assert.Equal(t, all.Response.Count, before.Count+beforeNegated.Count, "while everyone is tracked, every Contact is one or the other")
 	assert.Zero(t, before.UnknownEngagement)
 	assert.EqualValues(t, 1, after.UnknownEngagement, "Alice")
 	assert.EqualValues(t, 1, afterNegated.UnknownEngagement, "Alice, under the negation too")
-	assert.Equal(t, all.Count, after.Count+afterNegated.Count+after.UnknownEngagement)
+	assert.Equal(t, all.Response.Count, after.Count+afterNegated.Count+after.UnknownEngagement)
 }
 
 // A test of an open is saved as it is (ADR 0189): its caveat is the confidence the figures carry

@@ -94,10 +94,10 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/unsuspend
 	StaffWorkspacesUnsuspend(ctx context.Context, params StaffWorkspacesUnsuspendParams) (*StaffWorkspaceChange, error)
-	// NewError creates *ProblemDetailsStatusCode from error returned by handler.
+	// NewError creates *ProblemDetailsStatusCodeWithHeaders from error returned by handler.
 	//
 	// Used for common default response.
-	NewError(ctx context.Context, err error) *ProblemDetailsStatusCode
+	NewError(ctx context.Context, err error) *ProblemDetailsStatusCodeWithHeaders
 }
 
 // Server implements http server based on OpenAPI v3 specification and

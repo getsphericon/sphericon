@@ -19,6 +19,7 @@ model ExportPage {
   /** Opaque cursor for the next page */
   @header("X-Next-Cursor") nextCursor: string;
 
+  ...RateLimitHeaders;
   @body body: bytes;
 }
 

@@ -22,7 +22,7 @@ namespace Enrollments {
 
     /** Only Enrollments in this status */
     @query status?: EnrollmentStatus,
-  ): EnrollmentList | Problem;
+  ): RateLimited<EnrollmentList> | Problem;
 
   /** Get one Enrollment of an Automation. Needs the enrollments:read scope. */
   @get
@@ -34,7 +34,7 @@ namespace Enrollments {
 
     /** The id of the Enrollment to read */
     @path enrollmentId: EntityId,
-  ): EnrollmentResource | Problem;
+  ): RateLimited<EnrollmentResource> | Problem;
 }
 
 /** A page of an Automation's skipped entries. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
@@ -57,7 +57,7 @@ namespace SkippedEntries {
 
     /** Only the skipped entries of this contact */
     @query contactId?: EntityId,
-  ): SkippedEntryList | Problem;
+  ): RateLimited<SkippedEntryList> | Problem;
 }
 
 /** An Enrollment as the API shows it, kept for the list's example */

@@ -103,10 +103,10 @@ func TestABatchUpsertRecordsTheTrackingConsentOfItsPhone(t *testing.T) {
 	}}, externalapi.ContactsBatchUpsertParams{})
 
 	require.NoError(t, err)
-	statuses := lo.Map(out.Results, func(r externalapi.ContactBatchItemResult, _ int) externalapi.ContactBatchStatus { return r.Status })
+	statuses := lo.Map(out.Response.Results, func(r externalapi.ContactBatchItemResult, _ int) externalapi.ContactBatchStatus { return r.Status })
 	assert.Equal(t, []externalapi.ContactBatchStatus{externalapi.ContactBatchStatusCreated, externalapi.ContactBatchStatusFailed}, statuses)
-	assert.Equal(t, "the contact has no phone", out.Results[1].Error.Value)
-	read := trackingOn(t, c, int64(out.Results[0].ContactId.Value), externalapi.EngagementTrackingChannelSMS)
+	assert.Equal(t, "the contact has no phone", out.Response.Results[1].Error.Value)
+	read := trackingOn(t, c, int64(out.Response.Results[0].ContactId.Value), externalapi.EngagementTrackingChannelSMS)
 	assert.Equal(t, "+14155550833", read.Destination)
 	assert.Equal(t, externalapi.EngagementTrackingReadingDenied, read.State)
 	assert.Equal(t, externalapi.EngagementTrackingProvenanceImported, read.Provenance.Value)
@@ -120,7 +120,7 @@ func phoneRecordedThenRecreated(t *testing.T, c *externalapi.Client, number stri
 	require.NoError(t, err)
 	_, err = c.EngagementTrackingCreate(t.Context(), channelTracking(externalapi.EngagementTrackingChannelSMS, number, state), externalapi.EngagementTrackingCreateParams{})
 	require.NoError(t, err)
-	require.NoError(t, c.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: first.Response.ID}))
+	require.NoError(t, testhelper.ErrOf(c.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: first.Response.ID})))
 	again, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Phone: externalapi.NewOptNilString(number)}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
 	return trackingOn(t, c, int64(again.Response.ID), externalapi.EngagementTrackingChannelSMS).State

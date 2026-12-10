@@ -12,7 +12,7 @@ import (
 	"github.com/go-faster/jx"
 )
 
-func (s *ProblemDetailsStatusCode) Error() string {
+func (s *ProblemDetailsStatusCodeWithHeaders) Error() string {
 	return fmt.Sprintf("code %d: %+v", s.StatusCode, s.Response)
 }
 
@@ -108,6 +108,43 @@ func (s *ApiTokenInfo) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
 }
 
+// ApiTokenInfoHeaders wraps ApiTokenInfo with response headers.
+type ApiTokenInfoHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        ApiTokenInfo
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ApiTokenInfoHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ApiTokenInfoHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *ApiTokenInfoHeaders) GetResponse() ApiTokenInfo {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ApiTokenInfoHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ApiTokenInfoHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ApiTokenInfoHeaders) SetResponse(val ApiTokenInfo) {
+	s.Response = val
+}
+
 // A page of the Workspace's API tokens, newest first with the id as the tiebreaker (ADR 0222); it
 // counts no total: follow `nextCursor` until it is null.
 // Ref: #/components/schemas/ApiTokenList
@@ -135,6 +172,43 @@ func (s *ApiTokenList) SetItems(val []ApiTokenInfo) {
 // SetNextCursor sets the value of NextCursor.
 func (s *ApiTokenList) SetNextCursor(val NilString) {
 	s.NextCursor = val
+}
+
+// ApiTokenListHeaders wraps ApiTokenList with response headers.
+type ApiTokenListHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        ApiTokenList
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ApiTokenListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ApiTokenListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *ApiTokenListHeaders) GetResponse() ApiTokenList {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ApiTokenListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ApiTokenListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ApiTokenListHeaders) SetResponse(val ApiTokenList) {
+	s.Response = val
 }
 
 // Every API token scope: the one vocabulary of the external API.
@@ -1025,6 +1099,43 @@ func (s *AttentionList) GetItems() []AttentionItem {
 // SetItems sets the value of Items.
 func (s *AttentionList) SetItems(val []AttentionItem) {
 	s.Items = val
+}
+
+// AttentionListHeaders wraps AttentionList with response headers.
+type AttentionListHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        AttentionList
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *AttentionListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *AttentionListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *AttentionListHeaders) GetResponse() AttentionList {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *AttentionListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *AttentionListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *AttentionListHeaders) SetResponse(val AttentionList) {
+	s.Response = val
 }
 
 // The object that needs attention, by `type`.
@@ -2697,6 +2808,43 @@ func (s *AuditEntryList) SetNextCursor(val NilString) {
 	s.NextCursor = val
 }
 
+// AuditEntryListHeaders wraps AuditEntryList with response headers.
+type AuditEntryListHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        AuditEntryList
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *AuditEntryListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *AuditEntryListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *AuditEntryListHeaders) GetResponse() AuditEntryList {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *AuditEntryListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *AuditEntryListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *AuditEntryListHeaders) SetResponse(val AuditEntryList) {
+	s.Response = val
+}
+
 // One immutable Audit entry (Enterprise).
 // Ref: #/components/schemas/AuditEntryResource
 type AuditEntryResource struct {
@@ -2864,7 +3012,30 @@ func (s *AuditTarget) SetName(val NilString) {
 }
 
 // AuthTokensDeleteNoContent is response for AuthTokensDelete operation.
-type AuthTokensDeleteNoContent struct{}
+type AuthTokensDeleteNoContent struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *AuthTokensDeleteNoContent) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *AuthTokensDeleteNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *AuthTokensDeleteNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *AuthTokensDeleteNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
 
 // Who wrote a change to an authored object (ADR 0132).
 // Ref: #/components/schemas/Author
@@ -3131,6 +3302,43 @@ func (s *AutomationDraftReview) SetHosts(val []ReviewHost) {
 	s.Hosts = val
 }
 
+// AutomationDraftReviewHeaders wraps AutomationDraftReview with response headers.
+type AutomationDraftReviewHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        AutomationDraftReview
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *AutomationDraftReviewHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *AutomationDraftReviewHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *AutomationDraftReviewHeaders) GetResponse() AutomationDraftReview {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *AutomationDraftReviewHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *AutomationDraftReviewHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *AutomationDraftReviewHeaders) SetResponse(val AutomationDraftReview) {
+	s.Response = val
+}
+
 // Closed error kind of an HTTP step's body.
 // Ref: #/components/schemas/AutomationHttpErrorKind
 type AutomationHttpErrorKind string
@@ -3252,6 +3460,43 @@ func (s *AutomationList) SetItems(val []AutomationResource) {
 // SetNextCursor sets the value of NextCursor.
 func (s *AutomationList) SetNextCursor(val NilString) {
 	s.NextCursor = val
+}
+
+// AutomationListHeaders wraps AutomationList with response headers.
+type AutomationListHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        AutomationList
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *AutomationListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *AutomationListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *AutomationListHeaders) GetResponse() AutomationList {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *AutomationListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *AutomationListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *AutomationListHeaders) SetResponse(val AutomationList) {
+	s.Response = val
 }
 
 // A path of Steps, in the order an Enrollment walks them. A version's Steps are its root path.
@@ -3734,6 +3979,43 @@ func (s *AutomationReport) SetWaitUntilSteps(val []AutomationWaitUntilFigures) {
 	s.WaitUntilSteps = val
 }
 
+// AutomationReportHeaders wraps AutomationReport with response headers.
+type AutomationReportHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        AutomationReport
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *AutomationReportHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *AutomationReportHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *AutomationReportHeaders) GetResponse() AutomationReport {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *AutomationReportHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *AutomationReportHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *AutomationReportHeaders) SetResponse(val AutomationReport) {
+	s.Response = val
+}
+
 // The length of the period an automation's results are read over, in Report days (ADR 0057), today
 // included.
 // Ref: #/components/schemas/AutomationReportPeriod
@@ -3910,9 +4192,11 @@ func (s *AutomationResource) SetUpdatedAt(val Timestamp) {
 
 // AutomationResourceHeaders wraps AutomationResource with response headers.
 type AutomationResourceHeaders struct {
-	ETag     string
-	Location string
-	Response AutomationResource
+	ETag            string
+	Location        string
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        AutomationResource
 }
 
 // GetETag returns the value of ETag.
@@ -3923,6 +4207,16 @@ func (s *AutomationResourceHeaders) GetETag() string {
 // GetLocation returns the value of Location.
 func (s *AutomationResourceHeaders) GetLocation() string {
 	return s.Location
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *AutomationResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *AutomationResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
 // GetResponse returns the value of Response.
@@ -3938,6 +4232,16 @@ func (s *AutomationResourceHeaders) SetETag(val string) {
 // SetLocation sets the value of Location.
 func (s *AutomationResourceHeaders) SetLocation(val string) {
 	s.Location = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *AutomationResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *AutomationResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
 }
 
 // SetResponse sets the value of Response.
@@ -5463,13 +5767,25 @@ func (s *AutomationWaitUntilFigures) SetBeyondBound(val int32) {
 
 // AutomationsGetOKHeaders wraps AutomationResource with response headers.
 type AutomationsGetOKHeaders struct {
-	ETag     string
-	Response AutomationResource
+	ETag            string
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        AutomationResource
 }
 
 // GetETag returns the value of ETag.
 func (s *AutomationsGetOKHeaders) GetETag() string {
 	return s.ETag
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *AutomationsGetOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *AutomationsGetOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
 // GetResponse returns the value of Response.
@@ -5480,6 +5796,16 @@ func (s *AutomationsGetOKHeaders) GetResponse() AutomationResource {
 // SetETag sets the value of ETag.
 func (s *AutomationsGetOKHeaders) SetETag(val string) {
 	s.ETag = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *AutomationsGetOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *AutomationsGetOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
 }
 
 // SetResponse sets the value of Response.
@@ -7996,6 +8322,43 @@ func (s *BrandKitResource) SetRevision(val Revision) {
 	s.Revision = val
 }
 
+// BrandKitResourceHeaders wraps BrandKitResource with response headers.
+type BrandKitResourceHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        BrandKitResource
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *BrandKitResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *BrandKitResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *BrandKitResourceHeaders) GetResponse() BrandKitResource {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *BrandKitResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *BrandKitResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *BrandKitResourceHeaders) SetResponse(val BrandKitResource) {
+	s.Response = val
+}
+
 // The Channel a Broadcast sends on, fixed when it is created (ADR 0080).
 // Ref: #/components/schemas/BroadcastChannel
 type BroadcastChannel string
@@ -8254,6 +8617,43 @@ func (s *BroadcastList) SetItems(val []BroadcastSummary) {
 // SetNextCursor sets the value of NextCursor.
 func (s *BroadcastList) SetNextCursor(val NilString) {
 	s.NextCursor = val
+}
+
+// BroadcastListHeaders wraps BroadcastList with response headers.
+type BroadcastListHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        BroadcastList
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *BroadcastListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *BroadcastListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *BroadcastListHeaders) GetResponse() BroadcastList {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *BroadcastListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *BroadcastListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *BroadcastListHeaders) SetResponse(val BroadcastList) {
+	s.Response = val
 }
 
 // Delivery report of a broadcast, per Channel (ADR 0080). A figure the broadcast's Channel does not
@@ -8594,6 +8994,43 @@ func (s *BroadcastReport) SetMailboxProviders(val []MailboxProviderFigures) {
 	s.MailboxProviders = val
 }
 
+// BroadcastReportHeaders wraps BroadcastReport with response headers.
+type BroadcastReportHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        BroadcastReport
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *BroadcastReportHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *BroadcastReportHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *BroadcastReportHeaders) GetResponse() BroadcastReport {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *BroadcastReportHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *BroadcastReportHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *BroadcastReportHeaders) SetResponse(val BroadcastReport) {
+	s.Response = val
+}
+
 // A broadcast of any Channel, by its `channel` (ADR 0222): it has one address, `/broadcasts/{id}`, and
 // its `content` is its Channel's.
 // Ref: #/components/schemas/BroadcastResource
@@ -8613,9 +9050,11 @@ func (s *BroadcastResource) SetOneOf(val BroadcastResourceSum) {
 
 // BroadcastResourceHeaders wraps BroadcastResource with response headers.
 type BroadcastResourceHeaders struct {
-	ETag     string
-	Location string
-	Response BroadcastResource
+	ETag            string
+	Location        string
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        BroadcastResource
 }
 
 // GetETag returns the value of ETag.
@@ -8626,6 +9065,16 @@ func (s *BroadcastResourceHeaders) GetETag() string {
 // GetLocation returns the value of Location.
 func (s *BroadcastResourceHeaders) GetLocation() string {
 	return s.Location
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *BroadcastResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *BroadcastResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
 // GetResponse returns the value of Response.
@@ -8641,6 +9090,16 @@ func (s *BroadcastResourceHeaders) SetETag(val string) {
 // SetLocation sets the value of Location.
 func (s *BroadcastResourceHeaders) SetLocation(val string) {
 	s.Location = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *BroadcastResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *BroadcastResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
 }
 
 // SetResponse sets the value of Response.
@@ -8801,6 +9260,43 @@ func (s *BroadcastReview) SetSegmentAuthor(val OptAuthor) {
 // SetHosts sets the value of Hosts.
 func (s *BroadcastReview) SetHosts(val []ReviewHost) {
 	s.Hosts = val
+}
+
+// BroadcastReviewHeaders wraps BroadcastReview with response headers.
+type BroadcastReviewHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        BroadcastReview
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *BroadcastReviewHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *BroadcastReviewHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *BroadcastReviewHeaders) GetResponse() BroadcastReview {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *BroadcastReviewHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *BroadcastReviewHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *BroadcastReviewHeaders) SetResponse(val BroadcastReview) {
+	s.Response = val
 }
 
 // Broadcast lifecycle status.
@@ -9081,15 +9577,64 @@ func (s *BroadcastSummary) SetStats(val BroadcastFigures) {
 	s.Stats = val
 }
 
+// BroadcastSummaryHeaders wraps BroadcastSummary with response headers.
+type BroadcastSummaryHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        BroadcastSummary
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *BroadcastSummaryHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *BroadcastSummaryHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *BroadcastSummaryHeaders) GetResponse() BroadcastSummary {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *BroadcastSummaryHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *BroadcastSummaryHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *BroadcastSummaryHeaders) SetResponse(val BroadcastSummary) {
+	s.Response = val
+}
+
 // BroadcastsGetOKHeaders wraps BroadcastResource with response headers.
 type BroadcastsGetOKHeaders struct {
-	ETag     string
-	Response BroadcastResource
+	ETag            string
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        BroadcastResource
 }
 
 // GetETag returns the value of ETag.
 func (s *BroadcastsGetOKHeaders) GetETag() string {
 	return s.ETag
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *BroadcastsGetOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *BroadcastsGetOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
 // GetResponse returns the value of Response.
@@ -9102,13 +9647,46 @@ func (s *BroadcastsGetOKHeaders) SetETag(val string) {
 	s.ETag = val
 }
 
+// SetRateLimit sets the value of RateLimit.
+func (s *BroadcastsGetOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *BroadcastsGetOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
 // SetResponse sets the value of Response.
 func (s *BroadcastsGetOKHeaders) SetResponse(val BroadcastResource) {
 	s.Response = val
 }
 
 // BroadcastsTestSendNoContent is response for BroadcastsTestSend operation.
-type BroadcastsTestSendNoContent struct{}
+type BroadcastsTestSendNoContent struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *BroadcastsTestSendNoContent) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *BroadcastsTestSendNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *BroadcastsTestSendNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *BroadcastsTestSendNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
 
 func (*BroadcastsTestSendNoContent) broadcastsTestSendRes() {}
 
@@ -9166,6 +9744,43 @@ func (s *CapturedMessageList) SetItems(val []CapturedMessageSummary) {
 // SetNextCursor sets the value of NextCursor.
 func (s *CapturedMessageList) SetNextCursor(val NilString) {
 	s.NextCursor = val
+}
+
+// CapturedMessageListHeaders wraps CapturedMessageList with response headers.
+type CapturedMessageListHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        CapturedMessageList
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *CapturedMessageListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *CapturedMessageListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *CapturedMessageListHeaders) GetResponse() CapturedMessageList {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *CapturedMessageListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *CapturedMessageListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *CapturedMessageListHeaders) SetResponse(val CapturedMessageList) {
+	s.Response = val
 }
 
 // A message a Test inbox kept instead of sending it out: what the recipient would have received.
@@ -9352,6 +9967,43 @@ func (s *CapturedMessageResource) SetHeaders(val []CapturedMessageHeader) {
 // SetLinks sets the value of Links.
 func (s *CapturedMessageResource) SetLinks(val []string) {
 	s.Links = val
+}
+
+// CapturedMessageResourceHeaders wraps CapturedMessageResource with response headers.
+type CapturedMessageResourceHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        CapturedMessageResource
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *CapturedMessageResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *CapturedMessageResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *CapturedMessageResourceHeaders) GetResponse() CapturedMessageResource {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *CapturedMessageResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *CapturedMessageResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *CapturedMessageResourceHeaders) SetResponse(val CapturedMessageResource) {
+	s.Response = val
 }
 
 // A Captured message as the list shows it: without the content.
@@ -9557,10 +10209,56 @@ func (s *CapturedMessageSurface) UnmarshalText(data []byte) error {
 }
 
 // CapturedMessagesDeleteAllNoContent is response for CapturedMessagesDeleteAll operation.
-type CapturedMessagesDeleteAllNoContent struct{}
+type CapturedMessagesDeleteAllNoContent struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *CapturedMessagesDeleteAllNoContent) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *CapturedMessagesDeleteAllNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *CapturedMessagesDeleteAllNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *CapturedMessagesDeleteAllNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
 
 // CapturedMessagesDeleteNoContent is response for CapturedMessagesDelete operation.
-type CapturedMessagesDeleteNoContent struct{}
+type CapturedMessagesDeleteNoContent struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *CapturedMessagesDeleteNoContent) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *CapturedMessagesDeleteNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *CapturedMessagesDeleteNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *CapturedMessagesDeleteNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
 
 // A Contact's consent on one Channel it has, or had, a Destination on.
 // Ref: #/components/schemas/ChannelConsent
@@ -10172,6 +10870,43 @@ func (s *ConfirmationList) SetNextCursor(val NilString) {
 	s.NextCursor = val
 }
 
+// ConfirmationListHeaders wraps ConfirmationList with response headers.
+type ConfirmationListHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        ConfirmationList
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ConfirmationListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ConfirmationListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *ConfirmationListHeaders) GetResponse() ConfirmationList {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ConfirmationListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ConfirmationListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ConfirmationListHeaders) SetResponse(val ConfirmationList) {
+	s.Response = val
+}
+
 // How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a
 // keyword (the person texted START), imported (consent an API client or an import collected itself,
 // with its evidence), grandfathered (a prior basis asserted when confirmed opt-in was turned on). A
@@ -10249,6 +10984,43 @@ func (s *ConfirmationRequestResult) SetStatus(val ConfirmationRequestStatus) {
 	s.Status = val
 }
 
+// ConfirmationRequestResultHeaders wraps ConfirmationRequestResult with response headers.
+type ConfirmationRequestResultHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        ConfirmationRequestResult
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ConfirmationRequestResultHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ConfirmationRequestResultHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *ConfirmationRequestResultHeaders) GetResponse() ConfirmationRequestResult {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ConfirmationRequestResultHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ConfirmationRequestResultHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ConfirmationRequestResultHeaders) SetResponse(val ConfirmationRequestResult) {
+	s.Response = val
+}
+
 // What became of a Confirmation request (ADR 0013): its email is on its way (`accepted`), or the
 // address already holds a Confirmation and gets none (`confirmed`).
 // Ref: #/components/schemas/ConfirmationRequestStatus
@@ -10293,11 +11065,11 @@ func (s *ConfirmationRequestStatus) UnmarshalText(data []byte) error {
 	}
 }
 
-type ConfirmationRequestsCreateAccepted ConfirmationRequestResult
+type ConfirmationRequestsCreateAccepted ConfirmationRequestResultHeaders
 
 func (*ConfirmationRequestsCreateAccepted) confirmationRequestsCreateRes() {}
 
-type ConfirmationRequestsCreateOK ConfirmationRequestResult
+type ConfirmationRequestsCreateOK ConfirmationRequestResultHeaders
 
 func (*ConfirmationRequestsCreateOK) confirmationRequestsCreateRes() {}
 
@@ -10405,13 +11177,25 @@ func (s *ConfirmationResource) SetCreatedAt(val Timestamp) {
 
 // ConfirmationResourceHeaders wraps ConfirmationResource with response headers.
 type ConfirmationResourceHeaders struct {
-	Location string
-	Response ConfirmationResource
+	Location        string
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        ConfirmationResource
 }
 
 // GetLocation returns the value of Location.
 func (s *ConfirmationResourceHeaders) GetLocation() string {
 	return s.Location
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ConfirmationResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ConfirmationResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
 // GetResponse returns the value of Response.
@@ -10424,8 +11208,55 @@ func (s *ConfirmationResourceHeaders) SetLocation(val string) {
 	s.Location = val
 }
 
+// SetRateLimit sets the value of RateLimit.
+func (s *ConfirmationResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ConfirmationResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
 // SetResponse sets the value of Response.
 func (s *ConfirmationResourceHeaders) SetResponse(val ConfirmationResource) {
+	s.Response = val
+}
+
+// ConfirmationsGetOKHeaders wraps ConfirmationResource with response headers.
+type ConfirmationsGetOKHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        ConfirmationResource
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ConfirmationsGetOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ConfirmationsGetOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *ConfirmationsGetOKHeaders) GetResponse() ConfirmationResource {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ConfirmationsGetOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ConfirmationsGetOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ConfirmationsGetOKHeaders) SetResponse(val ConfirmationResource) {
 	s.Response = val
 }
 
@@ -11087,6 +11918,43 @@ func (s *ContactConsent) SetBroadcasts(val []ConsentBroadcast) {
 	s.Broadcasts = val
 }
 
+// ContactConsentHeaders wraps ContactConsent with response headers.
+type ContactConsentHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        ContactConsent
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ContactConsentHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ContactConsentHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *ContactConsentHeaders) GetResponse() ContactConsent {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ContactConsentHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ContactConsentHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ContactConsentHeaders) SetResponse(val ContactConsent) {
+	s.Response = val
+}
+
 // The Engagement tracking consent a contact upsert item carries, per Destination of the contact.
 // Ref: #/components/schemas/ContactEngagementTrackingInput
 type ContactEngagementTrackingInput struct {
@@ -11158,7 +12026,30 @@ func (s *ContactErasureInput) SetVisitorId(val OptString) {
 }
 
 // ContactErasuresCreateNoContent is response for ContactErasuresCreate operation.
-type ContactErasuresCreateNoContent struct{}
+type ContactErasuresCreateNoContent struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ContactErasuresCreateNoContent) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ContactErasuresCreateNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ContactErasuresCreateNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ContactErasuresCreateNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
 
 // The contact's place in one broadcast's audience (how its send ended, and whether it was opened or
 // clicked, is in `outboundMessages`).
@@ -11629,12 +12520,24 @@ func (s *ContactExportDocument) SetBroadcastRecipients(val []ContactExportBroadc
 // ContactExportDocumentHeaders wraps ContactExportDocument with response headers.
 type ContactExportDocumentHeaders struct {
 	ContentDisposition string
+	RateLimit          OptString
+	RateLimitPolicy    OptString
 	Response           ContactExportDocument
 }
 
 // GetContentDisposition returns the value of ContentDisposition.
 func (s *ContactExportDocumentHeaders) GetContentDisposition() string {
 	return s.ContentDisposition
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ContactExportDocumentHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ContactExportDocumentHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
 // GetResponse returns the value of Response.
@@ -11645,6 +12548,16 @@ func (s *ContactExportDocumentHeaders) GetResponse() ContactExportDocument {
 // SetContentDisposition sets the value of ContentDisposition.
 func (s *ContactExportDocumentHeaders) SetContentDisposition(val string) {
 	s.ContentDisposition = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ContactExportDocumentHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ContactExportDocumentHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
 }
 
 // SetResponse sets the value of Response.
@@ -12501,12 +13414,24 @@ func (s ContactExportsCreateOKApplicationOctetStream) Read(p []byte) (n int, err
 // ContactExportsCreateOKApplicationOctetStreamHeaders wraps ContactExportsCreateOKApplicationOctetStream with response headers.
 type ContactExportsCreateOKApplicationOctetStreamHeaders struct {
 	ContentDisposition string
+	RateLimit          OptString
+	RateLimitPolicy    OptString
 	Response           ContactExportsCreateOKApplicationOctetStream
 }
 
 // GetContentDisposition returns the value of ContentDisposition.
 func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) GetContentDisposition() string {
 	return s.ContentDisposition
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
 // GetResponse returns the value of Response.
@@ -12517,6 +13442,16 @@ func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) GetResponse() Cont
 // SetContentDisposition sets the value of ContentDisposition.
 func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) SetContentDisposition(val string) {
 	s.ContentDisposition = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
 }
 
 // SetResponse sets the value of Response.
@@ -12553,6 +13488,43 @@ func (s *ContactList) SetItems(val []ContactResource) {
 // SetNextCursor sets the value of NextCursor.
 func (s *ContactList) SetNextCursor(val NilString) {
 	s.NextCursor = val
+}
+
+// ContactListHeaders wraps ContactList with response headers.
+type ContactListHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        ContactList
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ContactListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ContactListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *ContactListHeaders) GetResponse() ContactList {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ContactListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ContactListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ContactListHeaders) SetResponse(val ContactList) {
+	s.Response = val
 }
 
 // Contact resource.
@@ -12756,9 +13728,11 @@ func (s *ContactResource) SetUpdatedAt(val Timestamp) {
 
 // ContactResourceHeaders wraps ContactResource with response headers.
 type ContactResourceHeaders struct {
-	ETag     string
-	Location string
-	Response ContactResource
+	ETag            string
+	Location        string
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        ContactResource
 }
 
 // GetETag returns the value of ETag.
@@ -12769,6 +13743,16 @@ func (s *ContactResourceHeaders) GetETag() string {
 // GetLocation returns the value of Location.
 func (s *ContactResourceHeaders) GetLocation() string {
 	return s.Location
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ContactResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ContactResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
 // GetResponse returns the value of Response.
@@ -12786,23 +13770,68 @@ func (s *ContactResourceHeaders) SetLocation(val string) {
 	s.Location = val
 }
 
+// SetRateLimit sets the value of RateLimit.
+func (s *ContactResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ContactResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
 // SetResponse sets the value of Response.
 func (s *ContactResourceHeaders) SetResponse(val ContactResource) {
 	s.Response = val
 }
 
 // ContactsDeleteNoContent is response for ContactsDelete operation.
-type ContactsDeleteNoContent struct{}
+type ContactsDeleteNoContent struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ContactsDeleteNoContent) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ContactsDeleteNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ContactsDeleteNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ContactsDeleteNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
 
 // ContactsGetOKHeaders wraps ContactResource with response headers.
 type ContactsGetOKHeaders struct {
-	ETag     string
-	Response ContactResource
+	ETag            string
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        ContactResource
 }
 
 // GetETag returns the value of ETag.
 func (s *ContactsGetOKHeaders) GetETag() string {
 	return s.ETag
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ContactsGetOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ContactsGetOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
 // GetResponse returns the value of Response.
@@ -12813,6 +13842,16 @@ func (s *ContactsGetOKHeaders) GetResponse() ContactResource {
 // SetETag sets the value of ETag.
 func (s *ContactsGetOKHeaders) SetETag(val string) {
 	s.ETag = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ContactsGetOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ContactsGetOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
 }
 
 // SetResponse sets the value of Response.
@@ -13026,6 +14065,43 @@ func (s *ControlGroupReport) SetPeriods(val []ControlGroupPeriodReport) {
 	s.Periods = val
 }
 
+// ControlGroupReportHeaders wraps ControlGroupReport with response headers.
+type ControlGroupReportHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        ControlGroupReport
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ControlGroupReportHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ControlGroupReportHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *ControlGroupReportHeaders) GetResponse() ControlGroupReport {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ControlGroupReportHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ControlGroupReportHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ControlGroupReportHeaders) SetResponse(val ControlGroupReport) {
+	s.Response = val
+}
+
 type ControlGroupShare int32
 
 type CountryCode string
@@ -13095,13 +14171,25 @@ func (s *CreateApiTokenResponse) SetTokenInfo(val ApiTokenInfo) {
 
 // CreateApiTokenResponseHeaders wraps CreateApiTokenResponse with response headers.
 type CreateApiTokenResponseHeaders struct {
-	Location string
-	Response CreateApiTokenResponse
+	Location        string
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        CreateApiTokenResponse
 }
 
 // GetLocation returns the value of Location.
 func (s *CreateApiTokenResponseHeaders) GetLocation() string {
 	return s.Location
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *CreateApiTokenResponseHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *CreateApiTokenResponseHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
 // GetResponse returns the value of Response.
@@ -13112,6 +14200,16 @@ func (s *CreateApiTokenResponseHeaders) GetResponse() CreateApiTokenResponse {
 // SetLocation sets the value of Location.
 func (s *CreateApiTokenResponseHeaders) SetLocation(val string) {
 	s.Location = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *CreateApiTokenResponseHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *CreateApiTokenResponseHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
 }
 
 // SetResponse sets the value of Response.
@@ -14621,6 +15719,43 @@ func (s *CustomFieldList) SetNextCursor(val NilString) {
 	s.NextCursor = val
 }
 
+// CustomFieldListHeaders wraps CustomFieldList with response headers.
+type CustomFieldListHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        CustomFieldList
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *CustomFieldListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *CustomFieldListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *CustomFieldListHeaders) GetResponse() CustomFieldList {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *CustomFieldListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *CustomFieldListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *CustomFieldListHeaders) SetResponse(val CustomFieldList) {
+	s.Response = val
+}
+
 // Custom field definition: a typed, named Contact attribute (ADR 0006).
 // Ref: #/components/schemas/CustomFieldResource
 type CustomFieldResource struct {
@@ -14725,13 +15860,25 @@ func (s *CustomFieldResource) SetUpdatedAt(val Timestamp) {
 
 // CustomFieldResourceHeaders wraps CustomFieldResource with response headers.
 type CustomFieldResourceHeaders struct {
-	ETag     string
-	Response CustomFieldResource
+	ETag            string
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        CustomFieldResource
 }
 
 // GetETag returns the value of ETag.
 func (s *CustomFieldResourceHeaders) GetETag() string {
 	return s.ETag
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *CustomFieldResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *CustomFieldResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
 // GetResponse returns the value of Response.
@@ -14742,6 +15889,16 @@ func (s *CustomFieldResourceHeaders) GetResponse() CustomFieldResource {
 // SetETag sets the value of ETag.
 func (s *CustomFieldResourceHeaders) SetETag(val string) {
 	s.ETag = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *CustomFieldResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *CustomFieldResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
 }
 
 // SetResponse sets the value of Response.
@@ -15845,6 +17002,43 @@ func (s *DestinationState) SetEngagementTracking(val EngagementTrackingConsent) 
 	s.EngagementTracking = val
 }
 
+// DestinationStateHeaders wraps DestinationState with response headers.
+type DestinationStateHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        DestinationState
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *DestinationStateHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *DestinationStateHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *DestinationStateHeaders) GetResponse() DestinationState {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *DestinationStateHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *DestinationStateHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *DestinationStateHeaders) SetResponse(val DestinationState) {
+	s.Response = val
+}
+
 // The Suppression standing on a Destination: why, and since when.
 // Ref: #/components/schemas/DestinationSuppression
 type DestinationSuppression struct {
@@ -16018,6 +17212,43 @@ func (s *DryRunHttpStepResult) SetErrorKind(val OptAutomationHttpErrorKind) {
 // SetDetail sets the value of Detail.
 func (s *DryRunHttpStepResult) SetDetail(val OptString) {
 	s.Detail = val
+}
+
+// DryRunHttpStepResultHeaders wraps DryRunHttpStepResult with response headers.
+type DryRunHttpStepResultHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        DryRunHttpStepResult
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *DryRunHttpStepResultHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *DryRunHttpStepResultHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *DryRunHttpStepResultHeaders) GetResponse() DryRunHttpStepResult {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *DryRunHttpStepResultHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *DryRunHttpStepResultHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *DryRunHttpStepResultHeaders) SetResponse(val DryRunHttpStepResult) {
+	s.Response = val
 }
 
 // Request body for dry-running a Rule on a stored Event.
@@ -16581,6 +17812,43 @@ func (s *EmailSchemaResult) SetExample(val []EmailBlock) {
 	s.Example = val
 }
 
+// EmailSchemaResultHeaders wraps EmailSchemaResult with response headers.
+type EmailSchemaResultHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        EmailSchemaResult
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *EmailSchemaResultHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *EmailSchemaResultHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *EmailSchemaResultHeaders) GetResponse() EmailSchemaResult {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *EmailSchemaResultHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *EmailSchemaResultHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *EmailSchemaResultHeaders) SetResponse(val EmailSchemaResult) {
+	s.Response = val
+}
+
 // A Step that sends an email through the Integration it names.
 // Ref: #/components/schemas/EmailStep
 type EmailStep struct {
@@ -17132,6 +18400,43 @@ func (s *EngagementTrackingConsentList) SetNextCursor(val NilString) {
 	s.NextCursor = val
 }
 
+// EngagementTrackingConsentListHeaders wraps EngagementTrackingConsentList with response headers.
+type EngagementTrackingConsentListHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        EngagementTrackingConsentList
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *EngagementTrackingConsentListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *EngagementTrackingConsentListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *EngagementTrackingConsentListHeaders) GetResponse() EngagementTrackingConsentList {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *EngagementTrackingConsentListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *EngagementTrackingConsentListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *EngagementTrackingConsentListHeaders) SetResponse(val EngagementTrackingConsentList) {
+	s.Response = val
+}
+
 // An Engagement tracking consent as it is recorded (ADR 0120): the row the lookup and the Workspace's
 // default read.
 // Ref: #/components/schemas/EngagementTrackingConsentResource
@@ -17221,6 +18526,43 @@ func (s *EngagementTrackingConsentResource) SetCreatedAt(val Timestamp) {
 // SetUpdatedAt sets the value of UpdatedAt.
 func (s *EngagementTrackingConsentResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
+}
+
+// EngagementTrackingConsentResourceHeaders wraps EngagementTrackingConsentResource with response headers.
+type EngagementTrackingConsentResourceHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        EngagementTrackingConsentResource
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *EngagementTrackingConsentResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *EngagementTrackingConsentResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *EngagementTrackingConsentResourceHeaders) GetResponse() EngagementTrackingConsentResource {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *EngagementTrackingConsentResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *EngagementTrackingConsentResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *EngagementTrackingConsentResourceHeaders) SetResponse(val EngagementTrackingConsentResource) {
+	s.Response = val
 }
 
 // Whether a Destination's opens and clicks are tracked.
@@ -18113,6 +19455,43 @@ func (s *EnrollmentList) SetNextCursor(val NilString) {
 	s.NextCursor = val
 }
 
+// EnrollmentListHeaders wraps EnrollmentList with response headers.
+type EnrollmentListHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        EnrollmentList
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *EnrollmentListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *EnrollmentListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *EnrollmentListHeaders) GetResponse() EnrollmentList {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *EnrollmentListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *EnrollmentListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *EnrollmentListHeaders) SetResponse(val EnrollmentList) {
+	s.Response = val
+}
+
 // The occurrence of a date Trigger an Enrollment was made for (ADR 0126), by `recurrence`: a contact
 // is enrolled at most once per occurrence.
 // Ref: #/components/schemas/EnrollmentOccurrence
@@ -18406,6 +19785,43 @@ func (s *EnrollmentResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
 }
 
+// EnrollmentResourceHeaders wraps EnrollmentResource with response headers.
+type EnrollmentResourceHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        EnrollmentResource
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *EnrollmentResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *EnrollmentResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *EnrollmentResourceHeaders) GetResponse() EnrollmentResource {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *EnrollmentResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *EnrollmentResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *EnrollmentResourceHeaders) SetResponse(val EnrollmentResource) {
+	s.Response = val
+}
+
 // Where a Contact is in an Automation.
 // Ref: #/components/schemas/EnrollmentStatus
 type EnrollmentStatus string
@@ -18548,6 +19964,43 @@ func (s *EventActionList) SetItems(val []EventActionResource) {
 // SetNextCursor sets the value of NextCursor.
 func (s *EventActionList) SetNextCursor(val NilString) {
 	s.NextCursor = val
+}
+
+// EventActionListHeaders wraps EventActionList with response headers.
+type EventActionListHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        EventActionList
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *EventActionListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *EventActionListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *EventActionListHeaders) GetResponse() EventActionList {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *EventActionListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *EventActionListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *EventActionListHeaders) SetResponse(val EventActionList) {
+	s.Response = val
 }
 
 // Distinct event action.
@@ -19752,8 +21205,20 @@ func (s ExportAuditOK) Read(p []byte) (n int, err error) {
 
 // ExportAuditOKHeaders wraps ExportAuditOK with response headers.
 type ExportAuditOKHeaders struct {
-	XNextCursor string
-	Response    ExportAuditOK
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	XNextCursor     string
+	Response        ExportAuditOK
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ExportAuditOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ExportAuditOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
 // GetXNextCursor returns the value of XNextCursor.
@@ -19764,6 +21229,16 @@ func (s *ExportAuditOKHeaders) GetXNextCursor() string {
 // GetResponse returns the value of Response.
 func (s *ExportAuditOKHeaders) GetResponse() ExportAuditOK {
 	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ExportAuditOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ExportAuditOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
 }
 
 // SetXNextCursor sets the value of XNextCursor.
@@ -19792,8 +21267,20 @@ func (s ExportContactsOK) Read(p []byte) (n int, err error) {
 
 // ExportContactsOKHeaders wraps ExportContactsOK with response headers.
 type ExportContactsOKHeaders struct {
-	XNextCursor string
-	Response    ExportContactsOK
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	XNextCursor     string
+	Response        ExportContactsOK
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ExportContactsOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ExportContactsOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
 // GetXNextCursor returns the value of XNextCursor.
@@ -19804,6 +21291,16 @@ func (s *ExportContactsOKHeaders) GetXNextCursor() string {
 // GetResponse returns the value of Response.
 func (s *ExportContactsOKHeaders) GetResponse() ExportContactsOK {
 	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ExportContactsOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ExportContactsOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
 }
 
 // SetXNextCursor sets the value of XNextCursor.
@@ -19832,8 +21329,20 @@ func (s ExportErasuresOK) Read(p []byte) (n int, err error) {
 
 // ExportErasuresOKHeaders wraps ExportErasuresOK with response headers.
 type ExportErasuresOKHeaders struct {
-	XNextCursor string
-	Response    ExportErasuresOK
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	XNextCursor     string
+	Response        ExportErasuresOK
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ExportErasuresOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ExportErasuresOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
 // GetXNextCursor returns the value of XNextCursor.
@@ -19844,6 +21353,16 @@ func (s *ExportErasuresOKHeaders) GetXNextCursor() string {
 // GetResponse returns the value of Response.
 func (s *ExportErasuresOKHeaders) GetResponse() ExportErasuresOK {
 	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ExportErasuresOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ExportErasuresOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
 }
 
 // SetXNextCursor sets the value of XNextCursor.
@@ -19872,8 +21391,20 @@ func (s ExportEventsOK) Read(p []byte) (n int, err error) {
 
 // ExportEventsOKHeaders wraps ExportEventsOK with response headers.
 type ExportEventsOKHeaders struct {
-	XNextCursor string
-	Response    ExportEventsOK
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	XNextCursor     string
+	Response        ExportEventsOK
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ExportEventsOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ExportEventsOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
 // GetXNextCursor returns the value of XNextCursor.
@@ -19884,6 +21415,16 @@ func (s *ExportEventsOKHeaders) GetXNextCursor() string {
 // GetResponse returns the value of Response.
 func (s *ExportEventsOKHeaders) GetResponse() ExportEventsOK {
 	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ExportEventsOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ExportEventsOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
 }
 
 // SetXNextCursor sets the value of XNextCursor.
@@ -19912,8 +21453,20 @@ func (s ExportMessagesOK) Read(p []byte) (n int, err error) {
 
 // ExportMessagesOKHeaders wraps ExportMessagesOK with response headers.
 type ExportMessagesOKHeaders struct {
-	XNextCursor string
-	Response    ExportMessagesOK
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	XNextCursor     string
+	Response        ExportMessagesOK
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ExportMessagesOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ExportMessagesOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
 // GetXNextCursor returns the value of XNextCursor.
@@ -19924,6 +21477,16 @@ func (s *ExportMessagesOKHeaders) GetXNextCursor() string {
 // GetResponse returns the value of Response.
 func (s *ExportMessagesOKHeaders) GetResponse() ExportMessagesOK {
 	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ExportMessagesOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ExportMessagesOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
 }
 
 // SetXNextCursor sets the value of XNextCursor.
@@ -21478,6 +23041,43 @@ func (s *IntegrationList) SetNextCursor(val NilString) {
 	s.NextCursor = val
 }
 
+// IntegrationListHeaders wraps IntegrationList with response headers.
+type IntegrationListHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        IntegrationList
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *IntegrationListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *IntegrationListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *IntegrationListHeaders) GetResponse() IntegrationList {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *IntegrationListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *IntegrationListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *IntegrationListHeaders) SetResponse(val IntegrationList) {
+	s.Response = val
+}
+
 // Concrete sending provider.
 // Ref: #/components/schemas/IntegrationProvider
 type IntegrationProvider string
@@ -21774,9 +23374,11 @@ func (s *IntegrationResource) SetUpdatedAt(val Timestamp) {
 
 // IntegrationResourceHeaders wraps IntegrationResource with response headers.
 type IntegrationResourceHeaders struct {
-	ETag     string
-	Location string
-	Response IntegrationResource
+	ETag            string
+	Location        string
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        IntegrationResource
 }
 
 // GetETag returns the value of ETag.
@@ -21787,6 +23389,16 @@ func (s *IntegrationResourceHeaders) GetETag() string {
 // GetLocation returns the value of Location.
 func (s *IntegrationResourceHeaders) GetLocation() string {
 	return s.Location
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *IntegrationResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *IntegrationResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
 // GetResponse returns the value of Response.
@@ -21804,23 +23416,68 @@ func (s *IntegrationResourceHeaders) SetLocation(val string) {
 	s.Location = val
 }
 
+// SetRateLimit sets the value of RateLimit.
+func (s *IntegrationResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *IntegrationResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
 // SetResponse sets the value of Response.
 func (s *IntegrationResourceHeaders) SetResponse(val IntegrationResource) {
 	s.Response = val
 }
 
 // IntegrationsDeleteNoContent is response for IntegrationsDelete operation.
-type IntegrationsDeleteNoContent struct{}
+type IntegrationsDeleteNoContent struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *IntegrationsDeleteNoContent) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *IntegrationsDeleteNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *IntegrationsDeleteNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *IntegrationsDeleteNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
 
 // IntegrationsGetOKHeaders wraps IntegrationResource with response headers.
 type IntegrationsGetOKHeaders struct {
-	ETag     string
-	Response IntegrationResource
+	ETag            string
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        IntegrationResource
 }
 
 // GetETag returns the value of ETag.
 func (s *IntegrationsGetOKHeaders) GetETag() string {
 	return s.ETag
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *IntegrationsGetOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *IntegrationsGetOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
 // GetResponse returns the value of Response.
@@ -21831,6 +23488,16 @@ func (s *IntegrationsGetOKHeaders) GetResponse() IntegrationResource {
 // SetETag sets the value of ETag.
 func (s *IntegrationsGetOKHeaders) SetETag(val string) {
 	s.ETag = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *IntegrationsGetOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *IntegrationsGetOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
 }
 
 // SetResponse sets the value of Response.
@@ -22194,6 +23861,43 @@ func (s *LintEmailResult) SetErrors(val []LintFinding) {
 // SetWarnings sets the value of Warnings.
 func (s *LintEmailResult) SetWarnings(val []LintFinding) {
 	s.Warnings = val
+}
+
+// LintEmailResultHeaders wraps LintEmailResult with response headers.
+type LintEmailResultHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        LintEmailResult
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *LintEmailResultHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *LintEmailResultHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *LintEmailResultHeaders) GetResponse() LintEmailResult {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *LintEmailResultHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *LintEmailResultHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *LintEmailResultHeaders) SetResponse(val LintEmailResult) {
+	s.Response = val
 }
 
 // One finding of the lint over a message's rendered HTML. `message` is fixed text of the server;
@@ -22779,6 +24483,43 @@ func (s *MessageResource) SetDeliveredAt(val NilTimestamp) {
 // SetBouncedAt sets the value of BouncedAt.
 func (s *MessageResource) SetBouncedAt(val NilTimestamp) {
 	s.BouncedAt = val
+}
+
+// MessageResourceHeaders wraps MessageResource with response headers.
+type MessageResourceHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        MessageResource
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *MessageResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *MessageResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *MessageResourceHeaders) GetResponse() MessageResource {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *MessageResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *MessageResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *MessageResourceHeaders) SetResponse(val MessageResource) {
+	s.Response = val
 }
 
 // The Orders credited to one Broadcast or Automation and the net revenue of their Movements (ADR
@@ -32931,6 +34672,43 @@ func (s *PresetList) SetItems(val []PresetResource) {
 	s.Items = val
 }
 
+// PresetListHeaders wraps PresetList with response headers.
+type PresetListHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        PresetList
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *PresetListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *PresetListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *PresetListHeaders) GetResponse() PresetList {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *PresetListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *PresetListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *PresetListHeaders) SetResponse(val PresetList) {
+	s.Response = val
+}
+
 // A Preset: how an Instance verifies and reads one provider's bounce and complaint callbacks.
 // Ref: #/components/schemas/PresetResource
 type PresetResource struct {
@@ -33059,6 +34837,43 @@ func (s *PreviewSegmentResult) SetUnknownEngagement(val int32) {
 // SetRecipients sets the value of Recipients.
 func (s *PreviewSegmentResult) SetRecipients(val OptInt32) {
 	s.Recipients = val
+}
+
+// PreviewSegmentResultHeaders wraps PreviewSegmentResult with response headers.
+type PreviewSegmentResultHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        PreviewSegmentResult
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *PreviewSegmentResultHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *PreviewSegmentResultHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *PreviewSegmentResultHeaders) GetResponse() PreviewSegmentResult {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *PreviewSegmentResultHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *PreviewSegmentResultHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *PreviewSegmentResultHeaders) SetResponse(val PreviewSegmentResult) {
+	s.Response = val
 }
 
 type PreviewText string
@@ -33561,29 +35376,40 @@ func (s *ProblemDetailsFields) init() ProblemDetailsFields {
 	return m
 }
 
-// ProblemDetailsStatusCode wraps ProblemDetails with StatusCode.
-type ProblemDetailsStatusCode struct {
+// ProblemDetailsStatusCodeWithHeaders wraps ProblemDetails with status code and response headers.
+type ProblemDetailsStatusCodeWithHeaders struct {
 	StatusCode int
+	RetryAfter OptInt32
 	Response   ProblemDetails
 }
 
 // GetStatusCode returns the value of StatusCode.
-func (s *ProblemDetailsStatusCode) GetStatusCode() int {
+func (s *ProblemDetailsStatusCodeWithHeaders) GetStatusCode() int {
 	return s.StatusCode
 }
 
+// GetRetryAfter returns the value of RetryAfter.
+func (s *ProblemDetailsStatusCodeWithHeaders) GetRetryAfter() OptInt32 {
+	return s.RetryAfter
+}
+
 // GetResponse returns the value of Response.
-func (s *ProblemDetailsStatusCode) GetResponse() ProblemDetails {
+func (s *ProblemDetailsStatusCodeWithHeaders) GetResponse() ProblemDetails {
 	return s.Response
 }
 
 // SetStatusCode sets the value of StatusCode.
-func (s *ProblemDetailsStatusCode) SetStatusCode(val int) {
+func (s *ProblemDetailsStatusCodeWithHeaders) SetStatusCode(val int) {
 	s.StatusCode = val
 }
 
+// SetRetryAfter sets the value of RetryAfter.
+func (s *ProblemDetailsStatusCodeWithHeaders) SetRetryAfter(val OptInt32) {
+	s.RetryAfter = val
+}
+
 // SetResponse sets the value of Response.
-func (s *ProblemDetailsStatusCode) SetResponse(val ProblemDetails) {
+func (s *ProblemDetailsStatusCodeWithHeaders) SetResponse(val ProblemDetails) {
 	s.Response = val
 }
 
@@ -34147,6 +35973,43 @@ func (s *RecordEventsResult) SetResults(val []EventResult) {
 	s.Results = val
 }
 
+// RecordEventsResultHeaders wraps RecordEventsResult with response headers.
+type RecordEventsResultHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        RecordEventsResult
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *RecordEventsResultHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *RecordEventsResultHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *RecordEventsResultHeaders) GetResponse() RecordEventsResult {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *RecordEventsResultHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *RecordEventsResultHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *RecordEventsResultHeaders) SetResponse(val RecordEventsResult) {
+	s.Response = val
+}
+
 // The answer to recording an Engagement tracking consent: what became of the observation and the
 // consent that stands after it, with the id the consent is read by.
 // Ref: #/components/schemas/RecordedEngagementTrackingConsent
@@ -34191,13 +36054,25 @@ func (s *RecordedEngagementTrackingConsent) SetConsent(val EngagementTrackingCon
 
 // RecordedEngagementTrackingConsentHeaders wraps RecordedEngagementTrackingConsent with response headers.
 type RecordedEngagementTrackingConsentHeaders struct {
-	Location string
-	Response RecordedEngagementTrackingConsent
+	Location        string
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        RecordedEngagementTrackingConsent
 }
 
 // GetLocation returns the value of Location.
 func (s *RecordedEngagementTrackingConsentHeaders) GetLocation() string {
 	return s.Location
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *RecordedEngagementTrackingConsentHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *RecordedEngagementTrackingConsentHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
 // GetResponse returns the value of Response.
@@ -34208,6 +36083,16 @@ func (s *RecordedEngagementTrackingConsentHeaders) GetResponse() RecordedEngagem
 // SetLocation sets the value of Location.
 func (s *RecordedEngagementTrackingConsentHeaders) SetLocation(val string) {
 	s.Location = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *RecordedEngagementTrackingConsentHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *RecordedEngagementTrackingConsentHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
 }
 
 // SetResponse sets the value of Response.
@@ -35685,6 +37570,43 @@ func (s *RuleDraftReview) SetHosts(val []ReviewHost) {
 	s.Hosts = val
 }
 
+// RuleDraftReviewHeaders wraps RuleDraftReview with response headers.
+type RuleDraftReviewHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        RuleDraftReview
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *RuleDraftReviewHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *RuleDraftReviewHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *RuleDraftReviewHeaders) GetResponse() RuleDraftReview {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *RuleDraftReviewHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *RuleDraftReviewHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *RuleDraftReviewHeaders) SetResponse(val RuleDraftReview) {
+	s.Response = val
+}
+
 // One Action a Rule would run, described without running it.
 // Ref: #/components/schemas/RuleDryRunAction
 type RuleDryRunAction struct {
@@ -35814,6 +37736,43 @@ func (s *RuleDryRunResource) SetActions(val []RuleDryRunAction) {
 	s.Actions = val
 }
 
+// RuleDryRunResourceHeaders wraps RuleDryRunResource with response headers.
+type RuleDryRunResourceHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        RuleDryRunResource
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *RuleDryRunResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *RuleDryRunResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *RuleDryRunResourceHeaders) GetResponse() RuleDryRunResource {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *RuleDryRunResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *RuleDryRunResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *RuleDryRunResourceHeaders) SetResponse(val RuleDryRunResource) {
+	s.Response = val
+}
+
 // A page of a Rule's Firings. Newest first with the id as the tiebreaker (ADR 0222); it counts no
 // total: follow `nextCursor` until it is null.
 // Ref: #/components/schemas/RuleFiringList
@@ -35841,6 +37800,43 @@ func (s *RuleFiringList) SetItems(val []RuleFiringResource) {
 // SetNextCursor sets the value of NextCursor.
 func (s *RuleFiringList) SetNextCursor(val NilString) {
 	s.NextCursor = val
+}
+
+// RuleFiringListHeaders wraps RuleFiringList with response headers.
+type RuleFiringListHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        RuleFiringList
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *RuleFiringListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *RuleFiringListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *RuleFiringListHeaders) GetResponse() RuleFiringList {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *RuleFiringListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *RuleFiringListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *RuleFiringListHeaders) SetResponse(val RuleFiringList) {
+	s.Response = val
 }
 
 // One execution of a Rule for one Event, with what each Action did. Erased with the Contact.
@@ -35971,6 +37967,43 @@ func (s *RuleList) SetItems(val []RuleResource) {
 // SetNextCursor sets the value of NextCursor.
 func (s *RuleList) SetNextCursor(val NilString) {
 	s.NextCursor = val
+}
+
+// RuleListHeaders wraps RuleList with response headers.
+type RuleListHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        RuleList
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *RuleListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *RuleListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *RuleListHeaders) GetResponse() RuleList {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *RuleListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *RuleListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *RuleListHeaders) SetResponse(val RuleList) {
+	s.Response = val
 }
 
 // A test of one property of an Event: whose it is in `of`, its key in a field of its own, so a key
@@ -36393,9 +38426,11 @@ func (s *RuleResource) SetUpdatedAt(val Timestamp) {
 
 // RuleResourceHeaders wraps RuleResource with response headers.
 type RuleResourceHeaders struct {
-	ETag     string
-	Location string
-	Response RuleResource
+	ETag            string
+	Location        string
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        RuleResource
 }
 
 // GetETag returns the value of ETag.
@@ -36406,6 +38441,16 @@ func (s *RuleResourceHeaders) GetETag() string {
 // GetLocation returns the value of Location.
 func (s *RuleResourceHeaders) GetLocation() string {
 	return s.Location
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *RuleResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *RuleResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
 // GetResponse returns the value of Response.
@@ -36421,6 +38466,16 @@ func (s *RuleResourceHeaders) SetETag(val string) {
 // SetLocation sets the value of Location.
 func (s *RuleResourceHeaders) SetLocation(val string) {
 	s.Location = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *RuleResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *RuleResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
 }
 
 // SetResponse sets the value of Response.
@@ -36525,17 +38580,52 @@ func (s *RuleVersion) SetActions(val []RuleAction) {
 }
 
 // RulesDeleteNoContent is response for RulesDelete operation.
-type RulesDeleteNoContent struct{}
+type RulesDeleteNoContent struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *RulesDeleteNoContent) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *RulesDeleteNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *RulesDeleteNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *RulesDeleteNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
 
 // RulesGetOKHeaders wraps RuleResource with response headers.
 type RulesGetOKHeaders struct {
-	ETag     string
-	Response RuleResource
+	ETag            string
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        RuleResource
 }
 
 // GetETag returns the value of ETag.
 func (s *RulesGetOKHeaders) GetETag() string {
 	return s.ETag
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *RulesGetOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *RulesGetOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
 // GetResponse returns the value of Response.
@@ -36546,6 +38636,16 @@ func (s *RulesGetOKHeaders) GetResponse() RuleResource {
 // SetETag sets the value of ETag.
 func (s *RulesGetOKHeaders) SetETag(val string) {
 	s.ETag = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *RulesGetOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *RulesGetOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
 }
 
 // SetResponse sets the value of Response.
@@ -37279,6 +39379,43 @@ func (s *SegmentList) SetNextCursor(val NilString) {
 	s.NextCursor = val
 }
 
+// SegmentListHeaders wraps SegmentList with response headers.
+type SegmentListHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        SegmentList
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *SegmentListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *SegmentListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *SegmentListHeaders) GetResponse() SegmentList {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *SegmentListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *SegmentListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *SegmentListHeaders) SetResponse(val SegmentList) {
+	s.Response = val
+}
+
 // Segment resource.
 // Ref: #/components/schemas/SegmentResource
 type SegmentResource struct {
@@ -37384,9 +39521,11 @@ func (s *SegmentResource) SetUpdatedAt(val Timestamp) {
 
 // SegmentResourceHeaders wraps SegmentResource with response headers.
 type SegmentResourceHeaders struct {
-	ETag     string
-	Location string
-	Response SegmentResource
+	ETag            string
+	Location        string
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        SegmentResource
 }
 
 // GetETag returns the value of ETag.
@@ -37397,6 +39536,16 @@ func (s *SegmentResourceHeaders) GetETag() string {
 // GetLocation returns the value of Location.
 func (s *SegmentResourceHeaders) GetLocation() string {
 	return s.Location
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *SegmentResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *SegmentResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
 // GetResponse returns the value of Response.
@@ -37414,6 +39563,16 @@ func (s *SegmentResourceHeaders) SetLocation(val string) {
 	s.Location = val
 }
 
+// SetRateLimit sets the value of RateLimit.
+func (s *SegmentResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *SegmentResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
 // SetResponse sets the value of Response.
 func (s *SegmentResourceHeaders) SetResponse(val SegmentResource) {
 	s.Response = val
@@ -37421,13 +39580,25 @@ func (s *SegmentResourceHeaders) SetResponse(val SegmentResource) {
 
 // SegmentsGetOKHeaders wraps SegmentResource with response headers.
 type SegmentsGetOKHeaders struct {
-	ETag     string
-	Response SegmentResource
+	ETag            string
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        SegmentResource
 }
 
 // GetETag returns the value of ETag.
 func (s *SegmentsGetOKHeaders) GetETag() string {
 	return s.ETag
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *SegmentsGetOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *SegmentsGetOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
 // GetResponse returns the value of Response.
@@ -37438,6 +39609,16 @@ func (s *SegmentsGetOKHeaders) GetResponse() SegmentResource {
 // SetETag sets the value of ETag.
 func (s *SegmentsGetOKHeaders) SetETag(val string) {
 	s.ETag = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *SegmentsGetOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *SegmentsGetOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
 }
 
 // SetResponse sets the value of Response.
@@ -37724,6 +39905,43 @@ func (s *SendingDomainList) SetNextCursor(val NilString) {
 	s.NextCursor = val
 }
 
+// SendingDomainListHeaders wraps SendingDomainList with response headers.
+type SendingDomainListHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        SendingDomainList
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *SendingDomainListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *SendingDomainListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *SendingDomainListHeaders) GetResponse() SendingDomainList {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *SendingDomainListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *SendingDomainListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *SendingDomainListHeaders) SetResponse(val SendingDomainList) {
+	s.Response = val
+}
+
 // The custom MAIL FROM domain set at SES on the Sending domain's identity.
 // Ref: #/components/schemas/SendingDomainMailFrom
 type SendingDomainMailFrom struct {
@@ -37780,6 +39998,43 @@ func (s *SendingDomainRatesList) GetItems() []SendingDomainRatesResource {
 // SetItems sets the value of Items.
 func (s *SendingDomainRatesList) SetItems(val []SendingDomainRatesResource) {
 	s.Items = val
+}
+
+// SendingDomainRatesListHeaders wraps SendingDomainRatesList with response headers.
+type SendingDomainRatesListHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        SendingDomainRatesList
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *SendingDomainRatesListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *SendingDomainRatesListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *SendingDomainRatesListHeaders) GetResponse() SendingDomainRatesList {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *SendingDomainRatesListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *SendingDomainRatesListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *SendingDomainRatesListHeaders) SetResponse(val SendingDomainRatesList) {
+	s.Response = val
 }
 
 // Complaint and bounce rates of one Sending domain over a trailing window (ADR 0011). Complaint rate
@@ -38059,13 +40314,25 @@ func (s *SendingDomainResource) SetUpdatedAt(val Timestamp) {
 
 // SendingDomainResourceHeaders wraps SendingDomainResource with response headers.
 type SendingDomainResourceHeaders struct {
-	Location string
-	Response SendingDomainResource
+	Location        string
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        SendingDomainResource
 }
 
 // GetLocation returns the value of Location.
 func (s *SendingDomainResourceHeaders) GetLocation() string {
 	return s.Location
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *SendingDomainResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *SendingDomainResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
 // GetResponse returns the value of Response.
@@ -38078,13 +40345,83 @@ func (s *SendingDomainResourceHeaders) SetLocation(val string) {
 	s.Location = val
 }
 
+// SetRateLimit sets the value of RateLimit.
+func (s *SendingDomainResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *SendingDomainResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
 // SetResponse sets the value of Response.
 func (s *SendingDomainResourceHeaders) SetResponse(val SendingDomainResource) {
 	s.Response = val
 }
 
 // SendingDomainsDeleteNoContent is response for SendingDomainsDelete operation.
-type SendingDomainsDeleteNoContent struct{}
+type SendingDomainsDeleteNoContent struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *SendingDomainsDeleteNoContent) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *SendingDomainsDeleteNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *SendingDomainsDeleteNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *SendingDomainsDeleteNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SendingDomainsGetOKHeaders wraps SendingDomainResource with response headers.
+type SendingDomainsGetOKHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        SendingDomainResource
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *SendingDomainsGetOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *SendingDomainsGetOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *SendingDomainsGetOKHeaders) GetResponse() SendingDomainResource {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *SendingDomainsGetOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *SendingDomainsGetOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *SendingDomainsGetOKHeaders) SetResponse(val SendingDomainResource) {
+	s.Response = val
+}
 
 // The Workspace's sending rules: its Frequency caps and its Sending windows. A new Workspace has three
 // marketing texts per 1440 minutes on SMS and an SMS window of 8:00 to 20:00 every day. The Workspace
@@ -38830,6 +41167,43 @@ func (s *SkippedEntryList) SetItems(val []SkippedEntryResource) {
 // SetNextCursor sets the value of NextCursor.
 func (s *SkippedEntryList) SetNextCursor(val NilString) {
 	s.NextCursor = val
+}
+
+// SkippedEntryListHeaders wraps SkippedEntryList with response headers.
+type SkippedEntryListHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        SkippedEntryList
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *SkippedEntryListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *SkippedEntryListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *SkippedEntryListHeaders) GetResponse() SkippedEntryList {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *SkippedEntryListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *SkippedEntryListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *SkippedEntryListHeaders) SetResponse(val SkippedEntryList) {
+	s.Response = val
 }
 
 // Why an entry into an automation was skipped, by the first entry check that refused it (ADR 0127, ADR
@@ -41300,6 +43674,43 @@ func (s *SuppressionList) SetNextCursor(val NilString) {
 	s.NextCursor = val
 }
 
+// SuppressionListHeaders wraps SuppressionList with response headers.
+type SuppressionListHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        SuppressionList
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *SuppressionListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *SuppressionListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *SuppressionListHeaders) GetResponse() SuppressionList {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *SuppressionListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *SuppressionListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *SuppressionListHeaders) SetResponse(val SuppressionList) {
+	s.Response = val
+}
+
 // Why a destination is on the suppression (do-not-send) list. An Unsubscribe is not a suppression: it
 // is a separate, per-source opt-out.
 // Ref: #/components/schemas/SuppressionReason
@@ -41426,13 +43837,25 @@ func (s *SuppressionResource) SetCreatedAt(val Timestamp) {
 
 // SuppressionResourceHeaders wraps SuppressionResource with response headers.
 type SuppressionResourceHeaders struct {
-	Location string
-	Response SuppressionResource
+	Location        string
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        SuppressionResource
 }
 
 // GetLocation returns the value of Location.
 func (s *SuppressionResourceHeaders) GetLocation() string {
 	return s.Location
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *SuppressionResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *SuppressionResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
 // GetResponse returns the value of Response.
@@ -41445,8 +43868,55 @@ func (s *SuppressionResourceHeaders) SetLocation(val string) {
 	s.Location = val
 }
 
+// SetRateLimit sets the value of RateLimit.
+func (s *SuppressionResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *SuppressionResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
 // SetResponse sets the value of Response.
 func (s *SuppressionResourceHeaders) SetResponse(val SuppressionResource) {
+	s.Response = val
+}
+
+// SuppressionsGetOKHeaders wraps SuppressionResource with response headers.
+type SuppressionsGetOKHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        SuppressionResource
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *SuppressionsGetOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *SuppressionsGetOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *SuppressionsGetOKHeaders) GetResponse() SuppressionResource {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *SuppressionsGetOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *SuppressionsGetOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *SuppressionsGetOKHeaders) SetResponse(val SuppressionResource) {
 	s.Response = val
 }
 
@@ -41627,6 +44097,43 @@ func (s *TagList) SetNextCursor(val NilString) {
 	s.NextCursor = val
 }
 
+// TagListHeaders wraps TagList with response headers.
+type TagListHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        TagList
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *TagListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *TagListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *TagListHeaders) GetResponse() TagList {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *TagListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *TagListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *TagListHeaders) SetResponse(val TagList) {
+	s.Response = val
+}
+
 // Ref: #/components/schemas/TagResource
 type TagResource struct {
 	// Unique identifier.
@@ -41667,11 +44174,94 @@ func (s *TagResource) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
 }
 
+// TagResourceHeaders wraps TagResource with response headers.
+type TagResourceHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        TagResource
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *TagResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *TagResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *TagResourceHeaders) GetResponse() TagResource {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *TagResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *TagResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *TagResourceHeaders) SetResponse(val TagResource) {
+	s.Response = val
+}
+
 // TagsDeleteNoContent is response for TagsDelete operation.
-type TagsDeleteNoContent struct{}
+type TagsDeleteNoContent struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *TagsDeleteNoContent) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *TagsDeleteNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *TagsDeleteNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *TagsDeleteNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
 
 // TagsRemoveNoContent is response for TagsRemove operation.
-type TagsRemoveNoContent struct{}
+type TagsRemoveNoContent struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *TagsRemoveNoContent) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *TagsRemoveNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *TagsRemoveNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *TagsRemoveNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
 
 // Telegram's content of a Broadcast as stored.
 // Ref: #/components/schemas/TelegramBroadcastContent
@@ -42331,6 +44921,43 @@ func (s *TelegramStartLinkResource) SetExpiresAt(val Timestamp) {
 	s.ExpiresAt = val
 }
 
+// TelegramStartLinkResourceHeaders wraps TelegramStartLinkResource with response headers.
+type TelegramStartLinkResourceHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        TelegramStartLinkResource
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *TelegramStartLinkResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *TelegramStartLinkResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *TelegramStartLinkResourceHeaders) GetResponse() TelegramStartLinkResource {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *TelegramStartLinkResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *TelegramStartLinkResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *TelegramStartLinkResourceHeaders) SetResponse(val TelegramStartLinkResource) {
+	s.Response = val
+}
+
 // A Step that sends a Telegram message through the Integration it names.
 // Ref: #/components/schemas/TelegramStep
 type TelegramStep struct {
@@ -42634,6 +45261,43 @@ func (s *TemplateList) SetNextCursor(val NilString) {
 	s.NextCursor = val
 }
 
+// TemplateListHeaders wraps TemplateList with response headers.
+type TemplateListHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        TemplateList
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *TemplateListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *TemplateListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *TemplateListHeaders) GetResponse() TemplateList {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *TemplateListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *TemplateListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *TemplateListHeaders) SetResponse(val TemplateList) {
+	s.Response = val
+}
+
 // Reusable email template.
 // Ref: #/components/schemas/TemplateResource
 type TemplateResource struct {
@@ -42778,9 +45442,11 @@ func (s *TemplateResource) SetUpdatedAt(val Timestamp) {
 
 // TemplateResourceHeaders wraps TemplateResource with response headers.
 type TemplateResourceHeaders struct {
-	ETag     string
-	Location string
-	Response TemplateResource
+	ETag            string
+	Location        string
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        TemplateResource
 }
 
 // GetETag returns the value of ETag.
@@ -42791,6 +45457,16 @@ func (s *TemplateResourceHeaders) GetETag() string {
 // GetLocation returns the value of Location.
 func (s *TemplateResourceHeaders) GetLocation() string {
 	return s.Location
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *TemplateResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *TemplateResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
 // GetResponse returns the value of Response.
@@ -42808,23 +45484,68 @@ func (s *TemplateResourceHeaders) SetLocation(val string) {
 	s.Location = val
 }
 
+// SetRateLimit sets the value of RateLimit.
+func (s *TemplateResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *TemplateResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
 // SetResponse sets the value of Response.
 func (s *TemplateResourceHeaders) SetResponse(val TemplateResource) {
 	s.Response = val
 }
 
 // TemplatesDeleteNoContent is response for TemplatesDelete operation.
-type TemplatesDeleteNoContent struct{}
+type TemplatesDeleteNoContent struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *TemplatesDeleteNoContent) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *TemplatesDeleteNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *TemplatesDeleteNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *TemplatesDeleteNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
 
 // TemplatesGetOKHeaders wraps TemplateResource with response headers.
 type TemplatesGetOKHeaders struct {
-	ETag     string
-	Response TemplateResource
+	ETag            string
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        TemplateResource
 }
 
 // GetETag returns the value of ETag.
 func (s *TemplatesGetOKHeaders) GetETag() string {
 	return s.ETag
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *TemplatesGetOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *TemplatesGetOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
 // GetResponse returns the value of Response.
@@ -42835,6 +45556,16 @@ func (s *TemplatesGetOKHeaders) GetResponse() TemplateResource {
 // SetETag sets the value of ETag.
 func (s *TemplatesGetOKHeaders) SetETag(val string) {
 	s.ETag = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *TemplatesGetOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *TemplatesGetOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
 }
 
 // SetResponse sets the value of Response.
@@ -43023,7 +45754,44 @@ func (s *TestSendEmailBroadcastResult) SetCaptured(val bool) {
 	s.Captured = val
 }
 
-func (*TestSendEmailBroadcastResult) broadcastsTestSendRes() {}
+// TestSendEmailBroadcastResultHeaders wraps TestSendEmailBroadcastResult with response headers.
+type TestSendEmailBroadcastResultHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        TestSendEmailBroadcastResult
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *TestSendEmailBroadcastResultHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *TestSendEmailBroadcastResultHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *TestSendEmailBroadcastResultHeaders) GetResponse() TestSendEmailBroadcastResult {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *TestSendEmailBroadcastResultHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *TestSendEmailBroadcastResultHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *TestSendEmailBroadcastResultHeaders) SetResponse(val TestSendEmailBroadcastResult) {
+	s.Response = val
+}
+
+func (*TestSendEmailBroadcastResultHeaders) broadcastsTestSendRes() {}
 
 // Request body for the Test send of an SMS broadcast.
 // Ref: #/components/schemas/TestSendSmsBroadcastInput
@@ -43473,13 +46241,25 @@ func (s *TrackingDomainResource) SetUpdatedAt(val Timestamp) {
 
 // TrackingDomainResourceHeaders wraps TrackingDomainResource with response headers.
 type TrackingDomainResourceHeaders struct {
-	Location string
-	Response TrackingDomainResource
+	Location        string
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        TrackingDomainResource
 }
 
 // GetLocation returns the value of Location.
 func (s *TrackingDomainResourceHeaders) GetLocation() string {
 	return s.Location
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *TrackingDomainResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *TrackingDomainResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
 // GetResponse returns the value of Response.
@@ -43490,6 +46270,16 @@ func (s *TrackingDomainResourceHeaders) GetResponse() TrackingDomainResource {
 // SetLocation sets the value of Location.
 func (s *TrackingDomainResourceHeaders) SetLocation(val string) {
 	s.Location = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *TrackingDomainResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *TrackingDomainResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
 }
 
 // SetResponse sets the value of Response.
@@ -43549,8 +46339,105 @@ func (s *TrackingDomainRole) UnmarshalText(data []byte) error {
 	}
 }
 
+// TrackingDomainsGetOKHeaders wraps TrackingDomainResource with response headers.
+type TrackingDomainsGetOKHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        TrackingDomainResource
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *TrackingDomainsGetOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *TrackingDomainsGetOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *TrackingDomainsGetOKHeaders) GetResponse() TrackingDomainResource {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *TrackingDomainsGetOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *TrackingDomainsGetOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *TrackingDomainsGetOKHeaders) SetResponse(val TrackingDomainResource) {
+	s.Response = val
+}
+
+// TrackingDomainsListOKHeaders wraps []TrackingDomainResource with response headers.
+type TrackingDomainsListOKHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        []TrackingDomainResource
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *TrackingDomainsListOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *TrackingDomainsListOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *TrackingDomainsListOKHeaders) GetResponse() []TrackingDomainResource {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *TrackingDomainsListOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *TrackingDomainsListOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *TrackingDomainsListOKHeaders) SetResponse(val []TrackingDomainResource) {
+	s.Response = val
+}
+
 // TrackingDomainsRemoveNoContent is response for TrackingDomainsRemove operation.
-type TrackingDomainsRemoveNoContent struct{}
+type TrackingDomainsRemoveNoContent struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *TrackingDomainsRemoveNoContent) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *TrackingDomainsRemoveNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *TrackingDomainsRemoveNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *TrackingDomainsRemoveNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
 
 // Why a Tracking domain is held back although its records may be right: `host_taken` means another
 // Workspace already has this host verified (ADR 0038).
@@ -43986,6 +46873,43 @@ func (s *UnsubscribeList) SetNextCursor(val NilString) {
 	s.NextCursor = val
 }
 
+// UnsubscribeListHeaders wraps UnsubscribeList with response headers.
+type UnsubscribeListHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        UnsubscribeList
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *UnsubscribeListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *UnsubscribeListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *UnsubscribeListHeaders) GetResponse() UnsubscribeList {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *UnsubscribeListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *UnsubscribeListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *UnsubscribeListHeaders) SetResponse(val UnsubscribeList) {
+	s.Response = val
+}
+
 // A per-sending-source opt-out of marketing.
 // Ref: #/components/schemas/UnsubscribeResource
 type UnsubscribeResource struct {
@@ -44054,13 +46978,25 @@ func (s *UnsubscribeResource) SetCreatedAt(val Timestamp) {
 
 // UnsubscribeResourceHeaders wraps UnsubscribeResource with response headers.
 type UnsubscribeResourceHeaders struct {
-	Location string
-	Response UnsubscribeResource
+	Location        string
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        UnsubscribeResource
 }
 
 // GetLocation returns the value of Location.
 func (s *UnsubscribeResourceHeaders) GetLocation() string {
 	return s.Location
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *UnsubscribeResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *UnsubscribeResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
 // GetResponse returns the value of Response.
@@ -44073,8 +47009,55 @@ func (s *UnsubscribeResourceHeaders) SetLocation(val string) {
 	s.Location = val
 }
 
+// SetRateLimit sets the value of RateLimit.
+func (s *UnsubscribeResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *UnsubscribeResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
 // SetResponse sets the value of Response.
 func (s *UnsubscribeResourceHeaders) SetResponse(val UnsubscribeResource) {
+	s.Response = val
+}
+
+// UnsubscribesGetOKHeaders wraps UnsubscribeResource with response headers.
+type UnsubscribesGetOKHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        UnsubscribeResource
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *UnsubscribesGetOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *UnsubscribesGetOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *UnsubscribesGetOKHeaders) GetResponse() UnsubscribeResource {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *UnsubscribesGetOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *UnsubscribesGetOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *UnsubscribesGetOKHeaders) SetResponse(val UnsubscribeResource) {
 	s.Response = val
 }
 
@@ -45322,6 +48305,43 @@ func (s *UpsertContactsResult) GetResults() []ContactBatchItemResult {
 // SetResults sets the value of Results.
 func (s *UpsertContactsResult) SetResults(val []ContactBatchItemResult) {
 	s.Results = val
+}
+
+// UpsertContactsResultHeaders wraps UpsertContactsResult with response headers.
+type UpsertContactsResultHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        UpsertContactsResult
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *UpsertContactsResultHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *UpsertContactsResultHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *UpsertContactsResultHeaders) GetResponse() UpsertContactsResult {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *UpsertContactsResultHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *UpsertContactsResultHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *UpsertContactsResultHeaders) SetResponse(val UpsertContactsResult) {
+	s.Response = val
 }
 
 // A row that uses the one a removal was refused for: what a client shows to say what to change first.
@@ -48009,6 +51029,43 @@ func (s *WebhookList) SetNextCursor(val NilString) {
 	s.NextCursor = val
 }
 
+// WebhookListHeaders wraps WebhookList with response headers.
+type WebhookListHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        WebhookList
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *WebhookListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *WebhookListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *WebhookListHeaders) GetResponse() WebhookList {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *WebhookListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *WebhookListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *WebhookListHeaders) SetResponse(val WebhookList) {
+	s.Response = val
+}
+
 // Outbound webhook endpoint. The HMAC signing secret is deliberately absent: it is never returned
 // through the external API (view it in the app).
 // Ref: #/components/schemas/WebhookResource
@@ -48139,9 +51196,11 @@ func (s *WebhookResource) SetUpdatedAt(val Timestamp) {
 
 // WebhookResourceHeaders wraps WebhookResource with response headers.
 type WebhookResourceHeaders struct {
-	ETag     string
-	Location string
-	Response WebhookResource
+	ETag            string
+	Location        string
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        WebhookResource
 }
 
 // GetETag returns the value of ETag.
@@ -48152,6 +51211,16 @@ func (s *WebhookResourceHeaders) GetETag() string {
 // GetLocation returns the value of Location.
 func (s *WebhookResourceHeaders) GetLocation() string {
 	return s.Location
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *WebhookResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *WebhookResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
 // GetResponse returns the value of Response.
@@ -48167,6 +51236,16 @@ func (s *WebhookResourceHeaders) SetETag(val string) {
 // SetLocation sets the value of Location.
 func (s *WebhookResourceHeaders) SetLocation(val string) {
 	s.Location = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *WebhookResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *WebhookResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
 }
 
 // SetResponse sets the value of Response.
@@ -48215,18 +51294,90 @@ func (s *WebhookTestResult) SetKind(val OptWebhookErrorKind) {
 	s.Kind = val
 }
 
+// WebhookTestResultHeaders wraps WebhookTestResult with response headers.
+type WebhookTestResultHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        WebhookTestResult
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *WebhookTestResultHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *WebhookTestResultHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *WebhookTestResultHeaders) GetResponse() WebhookTestResult {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *WebhookTestResultHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *WebhookTestResultHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *WebhookTestResultHeaders) SetResponse(val WebhookTestResult) {
+	s.Response = val
+}
+
 // WebhooksDeleteNoContent is response for WebhooksDelete operation.
-type WebhooksDeleteNoContent struct{}
+type WebhooksDeleteNoContent struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *WebhooksDeleteNoContent) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *WebhooksDeleteNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *WebhooksDeleteNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *WebhooksDeleteNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
 
 // WebhooksGetOKHeaders wraps WebhookResource with response headers.
 type WebhooksGetOKHeaders struct {
-	ETag     string
-	Response WebhookResource
+	ETag            string
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        WebhookResource
 }
 
 // GetETag returns the value of ETag.
 func (s *WebhooksGetOKHeaders) GetETag() string {
 	return s.ETag
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *WebhooksGetOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *WebhooksGetOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
 // GetResponse returns the value of Response.
@@ -48237,6 +51388,16 @@ func (s *WebhooksGetOKHeaders) GetResponse() WebhookResource {
 // SetETag sets the value of ETag.
 func (s *WebhooksGetOKHeaders) SetETag(val string) {
 	s.ETag = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *WebhooksGetOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *WebhooksGetOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
 }
 
 // SetResponse sets the value of Response.
@@ -48594,6 +51755,43 @@ func (s *WorkspaceResource) SetSendingRules(val SendingRules) {
 // SetRevision sets the value of Revision.
 func (s *WorkspaceResource) SetRevision(val Revision) {
 	s.Revision = val
+}
+
+// WorkspaceResourceHeaders wraps WorkspaceResource with response headers.
+type WorkspaceResourceHeaders struct {
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	Response        WorkspaceResource
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *WorkspaceResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *WorkspaceResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetResponse returns the value of Response.
+func (s *WorkspaceResourceHeaders) GetResponse() WorkspaceResource {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *WorkspaceResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *WorkspaceResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetResponse sets the value of Response.
+func (s *WorkspaceResourceHeaders) SetResponse(val WorkspaceResource) {
+	s.Response = val
 }
 
 // The occurrence of a yearly date Trigger an Enrollment was made for: its anniversary year.

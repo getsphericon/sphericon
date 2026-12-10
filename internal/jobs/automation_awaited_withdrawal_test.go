@@ -207,7 +207,7 @@ func TestAnErasureBeforeTheReachBackDeletesTheKeptCopyOfTheAddressesClick(t *tes
 	})
 	require.NoError(t, err)
 
-	err = env.ExternalScoped(t, apitokens.ScopeContactsErase).ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: externalapi.EntityId(fixtures.ContactBobID)})
+	_, err = env.ExternalScoped(t, apitokens.ScopeContactsErase).ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: externalapi.EntityId(fixtures.ContactBobID)})
 	require.NoError(t, err)
 
 	aliceClick, alicePath := keptBy(t, env, alice, clicks.wait)

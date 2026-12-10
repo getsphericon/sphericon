@@ -56,7 +56,8 @@ extern dec sunset(
  * response every refusal and failure is answered with (ADR 0103). `effect`: every non-GET declares
  * its Operation effect, consistent with its method and send-class scopes (ADR 0182). `described`:
  * the operation and each parameter carry a description. `exemplified`: the request body and each
- * resource a success answers carry an example, on the model or as an `@opExample` (ADR 0222).
+ * resource a success answers carry an example, on the model or as an `@opExample` (ADR 0222). `rateLimitHeaders`: every success response declares the `RateLimit` and
+ * `RateLimit-Policy` headers (ADR 0222).
  */
 extern dec everyOperationDeclares(
   target: Reflection.Namespace,
@@ -66,7 +67,8 @@ extern dec everyOperationDeclares(
     | "problem"
     | "effect"
     | "described"
-    | "exemplified")[]
+    | "exemplified"
+    | "rateLimitHeaders")[]
 );
 
 /**

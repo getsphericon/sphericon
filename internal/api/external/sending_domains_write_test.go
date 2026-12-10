@@ -36,7 +36,7 @@ func TestExternalSendingDomainsWritesNeedTheWriteScope(t *testing.T) {
 	_, err = reader.SendingDomainsVerify(ctx, externalapi.SendingDomainsVerifyParams{ID: id})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
-	err = reader.SendingDomainsDelete(ctx, externalapi.SendingDomainsDeleteParams{ID: id})
+	_, err = reader.SendingDomainsDelete(ctx, externalapi.SendingDomainsDeleteParams{ID: id})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
 	writer := env.ExternalScoped(t, apitokens.ScopeSendingDomainsWrite)
@@ -100,16 +100,16 @@ func TestExternalSendingDomainsUpdateMovesTheSelectorAndUnverifies(t *testing.T)
 
 	same, err := c.SendingDomainsUpdate(ctx, &externalapi.UpdateSendingDomainInput{}, externalapi.SendingDomainsUpdateParams{ID: id})
 	require.NoError(t, err)
-	assert.True(t, same.Verified, "an empty update changes nothing")
+	assert.True(t, same.Response.Verified, "an empty update changes nothing")
 
 	updated, err := c.SendingDomainsUpdate(ctx, &externalapi.UpdateSendingDomainInput{DkimSelector: externalapi.NewOptString("s2")}, externalapi.SendingDomainsUpdateParams{ID: id})
 	require.NoError(t, err)
-	assert.Equal(t, "s2", updated.DkimSelector)
-	assert.Equal(t, "s2._domainkey.mail.acme.com", updated.DkimRecord.Host)
-	assert.False(t, updated.Verified, "the new record is not published yet")
-	assert.False(t, updated.VerificationLostAt.Null, "the loss is visible in the API")
-	assert.False(t, updated.VerifiedAt.Null, "when it was verified is kept")
-	assert.Equal(t, fixtures.SendingDomainVerifiedDomain, updated.Domain, "the name is immutable")
+	assert.Equal(t, "s2", updated.Response.DkimSelector)
+	assert.Equal(t, "s2._domainkey.mail.acme.com", updated.Response.DkimRecord.Host)
+	assert.False(t, updated.Response.Verified, "the new record is not published yet")
+	assert.False(t, updated.Response.VerificationLostAt.Null, "the loss is visible in the API")
+	assert.False(t, updated.Response.VerifiedAt.Null, "when it was verified is kept")
+	assert.Equal(t, fixtures.SendingDomainVerifiedDomain, updated.Response.Domain, "the name is immutable")
 
 	_, err = c.SendingDomainsUpdate(ctx, &externalapi.UpdateSendingDomainInput{DkimSelector: externalapi.NewOptString("bad selector!")}, externalapi.SendingDomainsUpdateParams{ID: id})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
@@ -123,11 +123,11 @@ func TestExternalSendingDomainsVerifyRunsALiveCheckAndReportsIt(t *testing.T) {
 
 	accepted, err := c.SendingDomainsVerify(ctx, externalapi.SendingDomainsVerifyParams{ID: id})
 	require.NoError(t, err)
-	assert.False(t, accepted.Verified, "the test DNS publishes nothing, and the caller cannot set verified")
+	assert.False(t, accepted.Response.Verified, "the test DNS publishes nothing, and the caller cannot set verified")
 
 	got, err := c.SendingDomainsGet(ctx, externalapi.SendingDomainsGetParams{ID: id})
 	require.NoError(t, err)
-	_, checked := got.LastCheckedAt.Get()
+	_, checked := got.Response.LastCheckedAt.Get()
 	assert.True(t, checked, "the live check ran and is reported")
 }
 
@@ -142,8 +142,8 @@ func TestExternalSendingDomainsSayWhenTheDMARCRecordWasFound(t *testing.T) {
 	fresh, err := c.SendingDomainsGet(t.Context(), externalapi.SendingDomainsGetParams{ID: entityIDString(fixtures.SendingDomainUnverifiedID)})
 	require.NoError(t, err)
 
-	_, bulkReady := bulk.DmarcFoundAt.Get()
-	_, freshReady := fresh.DmarcFoundAt.Get()
+	_, bulkReady := bulk.Response.DmarcFoundAt.Get()
+	_, freshReady := fresh.Response.DmarcFoundAt.Get()
 	assert.True(t, bulkReady)
 	assert.False(t, freshReady)
 }
@@ -152,9 +152,9 @@ func listedSendingDomainIDs(t *testing.T, c *externalapi.Client) []externalapi.E
 	t.Helper()
 	list, err := c.SendingDomainsList(t.Context(), externalapi.SendingDomainsListParams{Limit: externalapi.NewOptInt32(100)})
 	require.NoError(t, err)
-	ids := make([]externalapi.EntityId, len(list.Items))
-	for i := range list.Items {
-		ids[i] = list.Items[i].ID
+	ids := make([]externalapi.EntityId, len(list.Response.Items))
+	for i := range list.Response.Items {
+		ids[i] = list.Response.Items[i].ID
 	}
 	return ids
 }
@@ -167,14 +167,14 @@ func TestExternalSendingDomainsDelete(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeSendingDomainsRead, apitokens.ScopeSendingDomainsWrite)
 	id := entityIDString(fixtures.SendingDomainUnverifiedID)
 
-	err := c.SendingDomainsDelete(ctx, externalapi.SendingDomainsDeleteParams{ID: id})
+	_, err := c.SendingDomainsDelete(ctx, externalapi.SendingDomainsDeleteParams{ID: id})
 	require.NoError(t, err)
 	listed := listedSendingDomainIDs(t, c)
 	assert.NotContains(t, listed, id)
 
 	deleted, err := c.SendingDomainsGet(ctx, externalapi.SendingDomainsGetParams{ID: id})
 	require.NoError(t, err)
-	assert.False(t, deleted.DiscardedAt.IsNull())
+	assert.False(t, deleted.Response.DiscardedAt.IsNull())
 
 	_, err = c.SendingDomainsCreate(ctx, &externalapi.CreateSendingDomainInput{Domain: fixtures.SendingDomainUnverifiedDomain}, externalapi.SendingDomainsCreateParams{})
 	require.NoError(t, err)
@@ -202,8 +202,8 @@ func TestExternalSendingDomainsDeletedOneIsReadOnly(t *testing.T) {
 
 	row, err := c.SendingDomainsGet(ctx, externalapi.SendingDomainsGetParams{ID: id})
 	require.NoError(t, err)
-	assert.Equal(t, "sphericon", row.DkimSelector, "the refused edit left it as it was")
-	assert.True(t, row.LastCheckedAt.Null, "no check ran")
+	assert.Equal(t, "sphericon", row.Response.DkimSelector, "the refused edit left it as it was")
+	assert.True(t, row.Response.LastCheckedAt.Null, "no check ran")
 }
 
 func TestExternalSendingDomainsStayInTheirWorkspace(t *testing.T) {
@@ -221,7 +221,7 @@ func TestExternalSendingDomainsStayInTheirWorkspace(t *testing.T) {
 	_, err = c.SendingDomainsVerify(ctx, externalapi.SendingDomainsVerifyParams{ID: foreign})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
-	err = c.SendingDomainsDelete(ctx, externalapi.SendingDomainsDeleteParams{ID: foreign})
+	_, err = c.SendingDomainsDelete(ctx, externalapi.SendingDomainsDeleteParams{ID: foreign})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
 	kept, err := env.DB.Scoped(fixtures.GlobexID).SendingDomain().Query().IDs(ctx)

@@ -25,7 +25,7 @@ func TestExternalTemplatesCRUD(t *testing.T) {
 	page, err := c.TemplatesList(ctx, externalapi.TemplatesListParams{})
 	require.NoError(t, err)
 	names := map[string]bool{}
-	for _, it := range page.Items {
+	for _, it := range page.Response.Items {
 		names[it.Name] = true
 	}
 	assert.True(t, names["Welcome"], "fixture template 1 is listed")
@@ -48,7 +48,7 @@ func TestExternalTemplatesCRUD(t *testing.T) {
 	assert.Equal(t, "Win-back v2", updated.Response.Name)
 	assert.Equal(t, "We miss you", updated.Response.Subject, "unset fields are kept")
 
-	err = c.TemplatesDelete(ctx, externalapi.TemplatesDeleteParams{ID: res.Response.ID})
+	_, err = c.TemplatesDelete(ctx, externalapi.TemplatesDeleteParams{ID: res.Response.ID})
 	require.NoError(t, err)
 
 	_, err = c.TemplatesGet(ctx, externalapi.TemplatesGetParams{ID: res.Response.ID})
@@ -76,7 +76,7 @@ func TestExternalTemplatesScopes(t *testing.T) {
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 	_, err = ro.TemplatesUpdate(ctx, &externalapi.UpdateTemplateInput{}, externalapi.TemplatesUpdateParams{ID: entityIDString(fixtures.TemplateWelcomeID), IfMatch: testhelper.ETag(int64(1))})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	err = ro.TemplatesDelete(ctx, externalapi.TemplatesDeleteParams{ID: entityIDString(fixtures.TemplateWelcomeID)})
+	_, err = ro.TemplatesDelete(ctx, externalapi.TemplatesDeleteParams{ID: entityIDString(fixtures.TemplateWelcomeID)})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }
 
@@ -90,13 +90,13 @@ func TestExternalTemplatesAreWorkspaceScoped(t *testing.T) {
 
 	list, err := c.TemplatesList(ctx, externalapi.TemplatesListParams{})
 	require.NoError(t, err)
-	for _, it := range list.Items {
+	for _, it := range list.Response.Items {
 		assert.NotEqual(t, fixtures.TemplateGlobexName, it.Name)
 	}
 	_, err = c.TemplatesGet(ctx, externalapi.TemplatesGetParams{ID: id})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 	_, err = c.TemplatesUpdate(ctx, &externalapi.UpdateTemplateInput{Name: externalapi.NewOptName("hijack")}, externalapi.TemplatesUpdateParams{ID: id, IfMatch: testhelper.ETag(int64(1))})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-	err = c.TemplatesDelete(ctx, externalapi.TemplatesDeleteParams{ID: id})
+	_, err = c.TemplatesDelete(ctx, externalapi.TemplatesDeleteParams{ID: id})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 }

@@ -24,7 +24,7 @@ func TestExternalTagsRemoveForAnUnknownOrForeignContactIsNotFound(t *testing.T) 
 		"foreign": entityIDString(fixtures.ContactGlobexID),
 	} {
 		t.Run(name, func(t *testing.T) {
-			err := c.TagsRemove(ctx, externalapi.TagsRemoveParams{ContactId: id, TagId: tagIDNamed(ctx, t, c, "vip")})
+			_, err := c.TagsRemove(ctx, externalapi.TagsRemoveParams{ContactId: id, TagId: tagIDNamed(ctx, t, c, "vip")})
 			testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 		})
 	}

@@ -17,12 +17,12 @@ func webhookResource(e webhookendpoints.Endpoint) externalapi.WebhookResource {
 	return mapper.WebhookToResource(e.WebhookEndpoint)
 }
 
-func (h *Handlers) WebhooksList(ctx context.Context, params externalapi.WebhooksListParams) (*externalapi.WebhookList, error) {
+func (h *Handlers) WebhooksList(ctx context.Context, params externalapi.WebhooksListParams) (*externalapi.WebhookListHeaders, error) {
 	page, err := h.webhooks.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit), "")
 	if err != nil {
 		return nil, err
 	}
-	return mapper.WebhookList(page.Map(webhookResource)), nil
+	return &externalapi.WebhookListHeaders{Response: *mapper.WebhookList(page.Map(webhookResource))}, nil
 }
 
 func (h *Handlers) WebhooksCreate(ctx context.Context, req *externalapi.CreateWebhookInput, _ externalapi.WebhooksCreateParams) (*externalapi.WebhookResourceHeaders, error) {
@@ -64,12 +64,12 @@ func (h *Handlers) WebhooksUpdate(ctx context.Context, req *externalapi.UpdateWe
 	return &externalapi.WebhooksGetOKHeaders{ETag: etagOf(res.Revision), Response: res}, nil
 }
 
-func (h *Handlers) WebhooksDelete(ctx context.Context, params externalapi.WebhooksDeleteParams) error {
+func (h *Handlers) WebhooksDelete(ctx context.Context, params externalapi.WebhooksDeleteParams) (*externalapi.WebhooksDeleteNoContent, error) {
 	id := int64(params.ID)
 
 	err := h.webhooks.Delete(ctx, auth.TokenScoped(ctx), id)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	return nil
+	return &externalapi.WebhooksDeleteNoContent{}, nil
 }

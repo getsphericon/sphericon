@@ -21,6 +21,6 @@ func TestExternalBrandKitGetReadsTheWorkspacesBrandKit(t *testing.T) {
 	kit, err := env.ExternalScoped(t, apitokens.ScopeTemplatesRead).BrandKitGet(ctx)
 	require.NoError(t, err)
 	// Acme's saved Brand kit (fixtures/brand_kits.yml), not another Workspace's.
-	assert.Equal(t, "#1a73e8", kit.AccentColor)
-	assert.False(t, kit.UpdatedAt.Null, "a saved Brand kit carries when it was saved")
+	assert.Equal(t, "#1a73e8", kit.Response.AccentColor)
+	assert.False(t, kit.Response.UpdatedAt.Null, "a saved Brand kit carries when it was saved")
 }

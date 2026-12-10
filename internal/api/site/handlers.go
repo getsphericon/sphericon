@@ -303,7 +303,7 @@ var _ siteapi.Handler = (*Handlers)(nil)
 
 // NewError answers a refused or failed request with the contract's Problem: the status and
 // the body are decided once for every surface (internal/api/problem).
-func (*Handlers) NewError(ctx context.Context, err error) *siteapi.ProblemDetailsStatusCode {
+func (*Handlers) NewError(ctx context.Context, err error) *siteapi.ProblemDetailsStatusCodeWithHeaders {
 	return problem.Site(ctx, err)
 }
 

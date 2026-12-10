@@ -94,7 +94,7 @@ interface Automations
   @autoRoute
   @requiresScopes(#[ApiTokenScope.automationsRead])
   review(...ResourceParameters<AutomationResource>):
-    | AutomationDraftReview
+    | RateLimited<AutomationDraftReview>
     | Problem;
 
   /** Read the report: the engagement of the automation's emails over its whole history, the orders
@@ -110,7 +110,7 @@ interface Automations
 
     /** The period the results are read over (defaults to 30d) */
     @query period?: AutomationReportPeriod = AutomationReportPeriod.`30d`,
-  ): AutomationReport | Problem;
+  ): RateLimited<AutomationReport> | Problem;
 
   /** Deactivate an automation (stops new enrollments; in-flight ones finish). 409 when it is archived. Needs the automations:write scope. */
   @action("deactivate")
@@ -130,7 +130,7 @@ interface Automations
   dryRunHttpStep(
     ...ResourceCollectionParameters<AutomationResource>,
     @body body: DryRunHttpStepInput,
-  ): DryRunHttpStepResult | Problem;
+  ): RateLimited<DryRunHttpStepResult> | Problem;
 }
 
 @@doc(

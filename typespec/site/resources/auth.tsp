@@ -190,9 +190,6 @@ model SiteVerificationRequestLimited {
   @statusCode statusCode: 429;
   ...Problem;
   ...SiteVerificationRequestSchedule;
-
-  /** Seconds until the limit allows another request. */
-  @header("Retry-After") retryAfter?: int32;
 }
 
 @route("/auth")

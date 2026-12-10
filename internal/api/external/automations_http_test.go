@@ -50,5 +50,5 @@ func TestExternalHTTPStepDryRunNeedsAutomationsWriteAndContactsRead(t *testing.T
 
 	res, err := env.ExternalScoped(t, apitokens.ScopeAutomationsWrite, apitokens.ScopeContactsRead).AutomationsDryRunHttpStep(ctx, in)
 	require.NoError(t, err)
-	assert.JSONEq(t, `{"name":"Alice"}`, res.Body.Or(""))
+	assert.JSONEq(t, `{"name":"Alice"}`, res.Response.Body.Or(""))
 }

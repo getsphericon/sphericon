@@ -158,7 +158,7 @@ var _ externalapi.Handler = (*Handlers)(nil)
 
 // NewError answers a refused or failed request with the contract's Problem: the status and
 // the body are decided once for every surface (internal/api/problem).
-func (*Handlers) NewError(ctx context.Context, err error) *externalapi.ProblemDetailsStatusCode {
+func (*Handlers) NewError(ctx context.Context, err error) *externalapi.ProblemDetailsStatusCodeWithHeaders {
 	return problem.External(ctx, err)
 }
 

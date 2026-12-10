@@ -292,6 +292,13 @@ export type MaxPerDay = number;
 export type Name = string;
 
 /**
+ * A `204` that declares the rate limit headers
+ */
+export type NoContentRateLimited = {
+  [key: string]: unknown;
+};
+
+/**
  * The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the
  * HTTP status. Every problem carries one `code`, and so does each of its field errors. Within `v1`
  * the catalog only grows: a client treats a value it does not know as the generic code of the
@@ -427,6 +434,16 @@ export type ProblemDetails = {
    * handed over or deleted first; empty when the refusal is another rule's
    */
   workspaces?: Array<SoleOwnedWorkspace>;
+};
+
+/**
+ * The rate limit of the token a response answers, in the headers of the IETF draft (ADR 0222): every
+ * success response of /api spreads them. The rate-limit middleware writes them before the handler
+ * runs, so they are optional here and no handler sets them: the server is their one writer
+ * (ADR 0025).
+ */
+export type RateLimitHeaders = {
+  [key: string]: unknown;
 };
 
 /**

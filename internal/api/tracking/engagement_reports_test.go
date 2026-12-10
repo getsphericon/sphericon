@@ -81,10 +81,10 @@ func TestABroadcastsFiguresReportItsUntrackedCount(t *testing.T) {
 	assert.Equal(t, int32(1), site.Stats.SentCount)
 	assert.Equal(t, int32(1), site.Stats.UntrackedCount)
 	assert.Zero(t, site.Stats.OpenRate.Value, "no tracked message to open")
-	assert.Equal(t, externalapi.FigureConfidenceLow, report.OpenedCount.Value.Confidence)
-	assert.Equal(t, externalapi.FigureConfidenceLow, report.OpenRate.Value.Confidence)
-	assert.Equal(t, int32(1), report.SentCount)
-	assert.Equal(t, int32(1), report.UntrackedCount)
+	assert.Equal(t, externalapi.FigureConfidenceLow, report.Response.OpenedCount.Value.Confidence)
+	assert.Equal(t, externalapi.FigureConfidenceLow, report.Response.OpenRate.Value.Confidence)
+	assert.Equal(t, int32(1), report.Response.SentCount)
+	assert.Equal(t, int32(1), report.Response.UntrackedCount)
 }
 
 // Umbrella's tracking mix Broadcast (broadcasts.yml): of its three messages one is tracked, one was
@@ -97,10 +97,10 @@ func TestABroadcastsOpenedAndClickedAreCountedOverItsTrackedMessages(t *testing.
 	report, err := api.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{ID: externalapi.EntityId(fixtures.BroadcastUmbrellaTrackingMixID)})
 	require.NoError(t, err)
 
-	assert.Equal(t, int32(3), report.SentCount)
-	assert.Equal(t, int32(2), report.UntrackedCount)
-	assert.Equal(t, int32(1), report.OpenedCount.Value.Value)
-	assert.Equal(t, int32(1), report.ClickedCount)
-	assert.InDelta(t, 1, report.OpenRate.Value.Value, 1e-6, "opened ÷ the tracked message")
-	assert.InDelta(t, 1, report.ClickRate, 1e-6, "clicked ÷ the tracked message")
+	assert.Equal(t, int32(3), report.Response.SentCount)
+	assert.Equal(t, int32(2), report.Response.UntrackedCount)
+	assert.Equal(t, int32(1), report.Response.OpenedCount.Value.Value)
+	assert.Equal(t, int32(1), report.Response.ClickedCount)
+	assert.InDelta(t, 1, report.Response.OpenRate.Value.Value, 1e-6, "opened ÷ the tracked message")
+	assert.InDelta(t, 1, report.Response.ClickRate, 1e-6, "clicked ÷ the tracked message")
 }

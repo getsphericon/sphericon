@@ -99,7 +99,7 @@ func TestExternalTagNamedInAScheduledBroadcastsCopyIsInDefinitionUse(t *testing.
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeSegmentsWrite)
 
-	err := c.TagsDelete(t.Context(), externalapi.TagsDeleteParams{ID: entityIDString(fixtures.TagRenewalDueID)})
+	_, err := c.TagsDelete(t.Context(), externalapi.TagsDeleteParams{ID: entityIDString(fixtures.TagRenewalDueID)})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusConflict)
 	users := lo.Map(refused.UsedBy, func(u externalapi.UsedBy, _ int) string { return string(u.Kind) + ":" + u.Name })
 	assert.Equal(t, []string{string(externalapi.UsedByKindBroadcast) + ":" + fixtures.BroadcastScheduledRenewalName}, users)
@@ -172,7 +172,7 @@ func TestExternalBroadcastCreateNamesItsAudience(t *testing.T) {
 		require.NoError(t, err)
 
 		testhelper.ExternalRefusal(t, refusedErr, http.StatusBadRequest, "a draft with no audience is not scheduled")
-		_, err = c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{ScheduledAt: at}, externalapi.BroadcastsScheduleParams{ID: params.ID, IfMatch: testhelper.ETag(int64(chosen.Revision))})
+		_, err = c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{ScheduledAt: at}, externalapi.BroadcastsScheduleParams{ID: params.ID, IfMatch: testhelper.ETag(int64(chosen.Response.Revision))})
 		require.NoError(t, err)
 	})
 
@@ -199,7 +199,7 @@ func TestExternalScheduleAnswersTheRecipientsAtThatMoment(t *testing.T) {
 		Channel:   externalapi.NewOptBroadcastChannel(externalapi.BroadcastChannelEmail),
 	})
 	require.NoError(t, err)
-	require.Less(t, preview.Recipients.Value, preview.Count, "the suppressed pro Contact is matched but not reached")
+	require.Less(t, preview.Response.Recipients.Value, preview.Response.Count, "the suppressed pro Contact is matched but not reached")
 	id := entityIDString(fixtures.BroadcastProSegmentID)
 	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.BroadcastsGetParams{ID: id})
 	require.NoError(t, err)
@@ -208,7 +208,7 @@ func TestExternalScheduleAnswersTheRecipientsAtThatMoment(t *testing.T) {
 		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(read.Revision)), ID: id})
 
 	require.NoError(t, err)
-	assert.Equal(t, preview.Recipients, scheduled.Recipients)
+	assert.Equal(t, preview.Response.Recipients, scheduled.Response.Recipients)
 }
 
 // A Broadcast whose audience cannot be counted at Schedule (its Segment's rule names a field that

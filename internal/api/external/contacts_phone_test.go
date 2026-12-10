@@ -104,18 +104,18 @@ func TestExternalContactsBatchUpsertReportsARowWithABadPhone(t *testing.T) {
 			Country: externalapi.NewOptNilCountryCode("GB")},
 	}}, externalapi.ContactsBatchUpsertParams{})
 	require.NoError(t, err)
-	indexes := lo.Map(got.Results, func(r externalapi.ContactBatchItemResult, _ int) int32 { return r.Index })
+	indexes := lo.Map(got.Response.Results, func(r externalapi.ContactBatchItemResult, _ int) int32 { return r.Index })
 	require.Equal(t, []int32{0, 1, 2}, indexes)
 
-	assert.Equal(t, externalapi.ContactBatchStatusCreated, got.Results[0].Status)
-	assert.Equal(t, externalapi.ContactBatchStatusFailed, got.Results[1].Status)
-	assert.Contains(t, got.Results[1].Error.Value, "phone")
-	assert.Equal(t, externalapi.ContactBatchStatusCreated, got.Results[2].Status)
+	assert.Equal(t, externalapi.ContactBatchStatusCreated, got.Response.Results[0].Status)
+	assert.Equal(t, externalapi.ContactBatchStatusFailed, got.Response.Results[1].Status)
+	assert.Contains(t, got.Response.Results[1].Error.Value, "phone")
+	assert.Equal(t, externalapi.ContactBatchStatusCreated, got.Response.Results[2].Status)
 
-	good, err := env.DB.Contact.Get(ctx, int64(got.Results[0].ContactId.Value))
+	good, err := env.DB.Contact.Get(ctx, int64(got.Response.Results[0].ContactId.Value))
 	require.NoError(t, err)
 	assert.Equal(t, "+14155550102", lo.FromPtr(good.Phone))
-	local, err := env.DB.Contact.Get(ctx, int64(got.Results[2].ContactId.Value))
+	local, err := env.DB.Contact.Get(ctx, int64(got.Response.Results[2].ContactId.Value))
 	require.NoError(t, err)
 	assert.Equal(t, "+442079460958", lo.FromPtr(local.Phone))
 }
@@ -132,6 +132,6 @@ func TestExternalContactsBatchUpsertResolvesAPhoneInAnotherFormat(t *testing.T) 
 		Country: externalapi.NewOptNilCountryCode("US"),
 	}}}, externalapi.ContactsBatchUpsertParams{})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.ContactBatchStatusUpdated, got.Results[0].Status)
-	assert.Equal(t, entityIDString(fixtures.ContactTexterID), got.Results[0].ContactId.Value)
+	assert.Equal(t, externalapi.ContactBatchStatusUpdated, got.Response.Results[0].Status)
+	assert.Equal(t, entityIDString(fixtures.ContactTexterID), got.Response.Results[0].ContactId.Value)
 }

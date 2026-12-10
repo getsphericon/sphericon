@@ -106,7 +106,7 @@ func idGuardCases() []guardCase {
 			return err
 		}},
 		{"ContactsDelete", func(c *externalapi.Client, id externalapi.EntityId) error {
-			return c.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: id})
+			return testhelper.ErrOf(c.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: id}))
 		}},
 		{"SegmentsGet", func(c *externalapi.Client, id externalapi.EntityId) error {
 			_, err := c.SegmentsGet(ctx, externalapi.SegmentsGetParams{ID: id})
@@ -133,7 +133,7 @@ func idGuardCases() []guardCase {
 			return err
 		}},
 		{"TagsRemove", func(c *externalapi.Client, id externalapi.EntityId) error {
-			return c.TagsRemove(ctx, externalapi.TagsRemoveParams{ContactId: id, TagId: 1})
+			return testhelper.ErrOf(c.TagsRemove(ctx, externalapi.TagsRemoveParams{ContactId: id, TagId: 1}))
 		}},
 		{"TemplatesGet", func(c *externalapi.Client, id externalapi.EntityId) error {
 			_, err := c.TemplatesGet(ctx, externalapi.TemplatesGetParams{ID: id})
@@ -144,7 +144,7 @@ func idGuardCases() []guardCase {
 			return err
 		}},
 		{"TemplatesDelete", func(c *externalapi.Client, id externalapi.EntityId) error {
-			return c.TemplatesDelete(ctx, externalapi.TemplatesDeleteParams{ID: id})
+			return testhelper.ErrOf(c.TemplatesDelete(ctx, externalapi.TemplatesDeleteParams{ID: id}))
 		}},
 		{"WebhooksGet", func(c *externalapi.Client, id externalapi.EntityId) error {
 			_, err := c.WebhooksGet(ctx, externalapi.WebhooksGetParams{ID: id})
@@ -155,7 +155,7 @@ func idGuardCases() []guardCase {
 			return err
 		}},
 		{"WebhooksDelete", func(c *externalapi.Client, id externalapi.EntityId) error {
-			return c.WebhooksDelete(ctx, externalapi.WebhooksDeleteParams{ID: id})
+			return testhelper.ErrOf(c.WebhooksDelete(ctx, externalapi.WebhooksDeleteParams{ID: id}))
 		}},
 	}
 }

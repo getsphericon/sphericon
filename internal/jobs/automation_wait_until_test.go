@@ -168,7 +168,7 @@ func TestErasingTheContactDuringAWaitUntilRemovesTheQueuedJob(t *testing.T) {
 	queued := queuedSteps(t, env)
 	require.Equal(t, []map[string]any{waitJob}, queued)
 
-	err := env.ExternalScoped(t, apitokens.ScopeContactsErase).ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: externalapi.EntityId(fixtures.ContactLiamID)})
+	_, err := env.ExternalScoped(t, apitokens.ScopeContactsErase).ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: externalapi.EntityId(fixtures.ContactLiamID)})
 	require.NoError(t, err)
 
 	left := queuedSteps(t, env)

@@ -91,5 +91,5 @@ interface Webhooks
     ...IdempotencyKeyHeader,
     ...ResourceParameters<WebhookResource>,
     @body body: TestWebhookInput,
-  ): WebhookTestResult | Problem;
+  ): RateLimited<WebhookTestResult> | Problem;
 }

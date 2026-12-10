@@ -113,7 +113,7 @@ namespace Events {
   @requiresScopes(#[ApiTokenScope.eventsWrite])
   @effect(Effect.create)
   op create(...IdempotencyKeyHeader, @body body: RecordEventsInput):
-    | RecordEventsResult
+    | RateLimited<RecordEventsResult>
     | Problem;
 }
 
@@ -129,5 +129,5 @@ namespace EventActions {
   @list
   @get
   @requiresScopes(#[ApiTokenScope.eventsRead])
-  op list(...CursorQuery): EventActionList | Problem;
+  op list(...CursorQuery): RateLimited<EventActionList> | Problem;
 }

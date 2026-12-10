@@ -13,19 +13,19 @@ type Handler interface {
 	// Read what needs attention in the Workspace, most urgent first.
 	//
 	// GET /attention
-	AttentionGet(ctx context.Context) (*AttentionList, error)
+	AttentionGet(ctx context.Context) (*AttentionListHeaders, error)
 	// AuditEntriesList implements AuditEntries_list operation.
 	//
 	// List the Workspace's Audit log, newest first (Enterprise; needs the `audit:read` scope).
 	//
 	// GET /audit-entries
-	AuditEntriesList(ctx context.Context, params AuditEntriesListParams) (*AuditEntryList, error)
+	AuditEntriesList(ctx context.Context, params AuditEntriesListParams) (*AuditEntryListHeaders, error)
 	// AuthMeGet implements Auth_meGet operation.
 	//
 	// Read the API token the call is made with: its name, scopes and when it was last used.
 	//
 	// GET /auth/me
-	AuthMeGet(ctx context.Context) (*ApiTokenInfo, error)
+	AuthMeGet(ctx context.Context) (*ApiTokenInfoHeaders, error)
 	// AuthTokensBootstrap implements Auth_tokensBootstrap operation.
 	//
 	// Create the first API token of a Workspace from its one-time bootstrap token, without any other
@@ -44,20 +44,20 @@ type Handler interface {
 	// Revoke and delete an API token of the Workspace by id.
 	//
 	// DELETE /auth/tokens/{id}
-	AuthTokensDelete(ctx context.Context, params AuthTokensDeleteParams) error
+	AuthTokensDelete(ctx context.Context, params AuthTokensDeleteParams) (*AuthTokensDeleteNoContent, error)
 	// AuthTokensGet implements Auth_tokensGet operation.
 	//
 	// Read an API token of the Workspace by id: what it is named, may do and when it was last used, never
 	// its secret.
 	//
 	// GET /auth/tokens/{id}
-	AuthTokensGet(ctx context.Context, params AuthTokensGetParams) (*ApiTokenInfo, error)
+	AuthTokensGet(ctx context.Context, params AuthTokensGetParams) (*ApiTokenInfoHeaders, error)
 	// AuthTokensList implements Auth_tokensList operation.
 	//
 	// List the Workspace's API tokens, newest first, a page at a time.
 	//
 	// GET /auth/tokens
-	AuthTokensList(ctx context.Context, params AuthTokensListParams) (*ApiTokenList, error)
+	AuthTokensList(ctx context.Context, params AuthTokensListParams) (*ApiTokenListHeaders, error)
 	// AutomationsArchive implements Automations_archive operation.
 	//
 	// Archive an automation: it leaves the list, enrolls nobody (an active one is deactivated) and keeps
@@ -84,7 +84,7 @@ type Handler interface {
 	// Render an HTTP step's body for a Contact and validate it, calling nothing.
 	//
 	// POST /automations/dry-run-http-step
-	AutomationsDryRunHttpStep(ctx context.Context, req *DryRunHttpStepInput) (*DryRunHttpStepResult, error)
+	AutomationsDryRunHttpStep(ctx context.Context, req *DryRunHttpStepInput) (*DryRunHttpStepResultHeaders, error)
 	// AutomationsGet implements Automations_get operation.
 	//
 	// Get a resource by ID. The answer's `ETag` is its Revision.
@@ -96,7 +96,7 @@ type Handler interface {
 	// List resources, newest first, a page at a time (ADR 0222).
 	//
 	// GET /automations
-	AutomationsList(ctx context.Context, params AutomationsListParams) (*AutomationList, error)
+	AutomationsList(ctx context.Context, params AutomationsListParams) (*AutomationListHeaders, error)
 	// AutomationsPublish implements Automations_publish operation.
 	//
 	// Publish an automation, conditional on `If-Match` (`428` without it, `412` when the automation has
@@ -119,7 +119,7 @@ type Handler interface {
 	// automations:read scope.
 	//
 	// GET /automations/{id}/report
-	AutomationsReport(ctx context.Context, params AutomationsReportParams) (*AutomationReport, error)
+	AutomationsReport(ctx context.Context, params AutomationsReportParams) (*AutomationReportHeaders, error)
 	// AutomationsRevert implements Automations_revert operation.
 	//
 	// Drop the draft, conditional on `If-Match`: the live version is again the latest. 409 when there is
@@ -135,7 +135,7 @@ type Handler interface {
 	// read. Not send-class: over MCP no mcp:send. Needs the automations:read scope.
 	//
 	// GET /automations/{id}/review
-	AutomationsReview(ctx context.Context, params AutomationsReviewParams) (*AutomationDraftReview, error)
+	AutomationsReview(ctx context.Context, params AutomationsReviewParams) (*AutomationDraftReviewHeaders, error)
 	// AutomationsUnarchive implements Automations_unarchive operation.
 	//
 	// Unarchive an archived automation: it is back in the list, inactive, and only publish makes it enroll
@@ -158,7 +158,7 @@ type Handler interface {
 	// instructions. Read-only: an agent never changes the Brand kit.
 	//
 	// GET /brand-kit
-	BrandKitGet(ctx context.Context) (*BrandKitResource, error)
+	BrandKitGet(ctx context.Context) (*BrandKitResourceHeaders, error)
 	// BroadcastsArchive implements Broadcasts_archive operation.
 	//
 	// Archive a draft, sent, failed or cancelled broadcast: it leaves the list but keeps its report and
@@ -166,7 +166,7 @@ type Handler interface {
 	// archived (409). Archiving an archived broadcast changes nothing.
 	//
 	// POST /broadcasts/{id}/archive
-	BroadcastsArchive(ctx context.Context, params BroadcastsArchiveParams) (*BroadcastSummary, error)
+	BroadcastsArchive(ctx context.Context, params BroadcastsArchiveParams) (*BroadcastSummaryHeaders, error)
 	// BroadcastsCancel implements Broadcasts_cancel operation.
 	//
 	// Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final, and no recipient without a
@@ -176,7 +176,7 @@ type Handler interface {
 	// it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
 	//
 	// POST /broadcasts/{id}/cancel
-	BroadcastsCancel(ctx context.Context, params BroadcastsCancelParams) (*BroadcastSummary, error)
+	BroadcastsCancel(ctx context.Context, params BroadcastsCancelParams) (*BroadcastSummaryHeaders, error)
 	// BroadcastsCreate implements Broadcasts_create operation.
 	//
 	// Create a draft broadcast. Its `channel` chooses what the body and the answer look like, and what it
@@ -196,14 +196,14 @@ type Handler interface {
 	// List the broadcasts of every Channel, each as its summary.
 	//
 	// GET /broadcasts
-	BroadcastsList(ctx context.Context, params BroadcastsListParams) (*BroadcastList, error)
+	BroadcastsList(ctx context.Context, params BroadcastsListParams) (*BroadcastListHeaders, error)
 	// BroadcastsReport implements Broadcasts_report operation.
 	//
 	// Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue
 	// credited to the broadcast and its Revenue per recipient.
 	//
 	// GET /broadcasts/{id}/report
-	BroadcastsReport(ctx context.Context, params BroadcastsReportParams) (*BroadcastReport, error)
+	BroadcastsReport(ctx context.Context, params BroadcastsReportParams) (*BroadcastReportHeaders, error)
 	// BroadcastsReview implements Broadcasts_review operation.
 	//
 	// Read what scheduling the broadcast would approve (ADR 0132): every author of a change to it since it
@@ -212,7 +212,7 @@ type Handler interface {
 	// `segmentId`, as Schedule would be. Not send-class: over MCP no mcp:send.
 	//
 	// GET /broadcasts/{id}/review
-	BroadcastsReview(ctx context.Context, params BroadcastsReviewParams) (*BroadcastReview, error)
+	BroadcastsReview(ctx context.Context, params BroadcastsReviewParams) (*BroadcastReviewHeaders, error)
 	// BroadcastsSchedule implements Broadcasts_schedule operation.
 	//
 	// Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires
@@ -227,14 +227,14 @@ type Handler interface {
 	// needs the broadcasts:send scope, and mcp:send over MCP.
 	//
 	// POST /broadcasts/{id}/schedule
-	BroadcastsSchedule(ctx context.Context, req *ScheduleBroadcastInput, params BroadcastsScheduleParams) (*BroadcastSummary, error)
+	BroadcastsSchedule(ctx context.Context, req *ScheduleBroadcastInput, params BroadcastsScheduleParams) (*BroadcastSummaryHeaders, error)
 	// BroadcastsSetSegment implements Broadcasts_setSegment operation.
 	//
 	// Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires
 	// `If-Match`. An archived broadcast is a 409.
 	//
 	// POST /broadcasts/{id}/segment
-	BroadcastsSetSegment(ctx context.Context, req *SetBroadcastSegmentInput, params BroadcastsSetSegmentParams) (*BroadcastSummary, error)
+	BroadcastsSetSegment(ctx context.Context, req *SetBroadcastSegmentInput, params BroadcastsSetSegmentParams) (*BroadcastSummaryHeaders, error)
 	// BroadcastsTestSend implements Broadcasts_testSend operation.
 	//
 	// Send a rendered preview of a broadcast with sample merge data to the address or phone number given,
@@ -251,7 +251,7 @@ type Handler interface {
 	// Bring an archived broadcast back to the list, in the status it had.
 	//
 	// POST /broadcasts/{id}/unarchive
-	BroadcastsUnarchive(ctx context.Context, params BroadcastsUnarchiveParams) (*BroadcastSummary, error)
+	BroadcastsUnarchive(ctx context.Context, params BroadcastsUnarchiveParams) (*BroadcastSummaryHeaders, error)
 	// BroadcastsUnschedule implements Broadcasts_unschedule operation.
 	//
 	// Cancel a scheduled broadcast and return it to draft, dropping the copy of its segment's condition:
@@ -259,7 +259,7 @@ type Handler interface {
 	// Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
 	//
 	// POST /broadcasts/{id}/unschedule
-	BroadcastsUnschedule(ctx context.Context, params BroadcastsUnscheduleParams) (*BroadcastSummary, error)
+	BroadcastsUnschedule(ctx context.Context, params BroadcastsUnscheduleParams) (*BroadcastSummaryHeaders, error)
 	// BroadcastsUpdate implements Broadcasts_update operation.
 	//
 	// Update a draft broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value
@@ -274,25 +274,25 @@ type Handler interface {
 	// Delete one Captured message.
 	//
 	// DELETE /captured-messages/{id}
-	CapturedMessagesDelete(ctx context.Context, params CapturedMessagesDeleteParams) error
+	CapturedMessagesDelete(ctx context.Context, params CapturedMessagesDeleteParams) (*CapturedMessagesDeleteNoContent, error)
 	// CapturedMessagesDeleteAll implements CapturedMessages_deleteAll operation.
 	//
 	// Delete every Captured message of the Workspace. Needs a person: hidden from MCP.
 	//
 	// DELETE /captured-messages
-	CapturedMessagesDeleteAll(ctx context.Context) error
+	CapturedMessagesDeleteAll(ctx context.Context) (*CapturedMessagesDeleteAllNoContent, error)
 	// CapturedMessagesGet implements CapturedMessages_get operation.
 	//
 	// Read one Captured message in full: headers, HTML, text and links.
 	//
 	// GET /captured-messages/{id}
-	CapturedMessagesGet(ctx context.Context, params CapturedMessagesGetParams) (*CapturedMessageResource, error)
+	CapturedMessagesGet(ctx context.Context, params CapturedMessagesGetParams) (*CapturedMessageResourceHeaders, error)
 	// CapturedMessagesList implements CapturedMessages_list operation.
 	//
 	// List the Captured messages, newest first, without their content (read one for it).
 	//
 	// GET /captured-messages
-	CapturedMessagesList(ctx context.Context, params CapturedMessagesListParams) (*CapturedMessageList, error)
+	CapturedMessagesList(ctx context.Context, params CapturedMessagesListParams) (*CapturedMessageListHeaders, error)
 	// ConfirmationRequestsCreate implements ConfirmationRequests_create operation.
 	//
 	// Ask for a double opt-in confirmation email to the contact's email address (ADR 0013): it is sent by
@@ -325,14 +325,14 @@ type Handler interface {
 	// Read a Confirmation by its id, the one a create answered.
 	//
 	// GET /confirmations/{id}
-	ConfirmationsGet(ctx context.Context, params ConfirmationsGetParams) (*ConfirmationResource, error)
+	ConfirmationsGet(ctx context.Context, params ConfirmationsGetParams) (*ConfirmationsGetOKHeaders, error)
 	// ConfirmationsList implements Confirmations_list operation.
 	//
 	// List the Confirmations, a page at a time. The list has no address filter: an address is looked up
 	// with `POST /destinations/lookup`.
 	//
 	// GET /confirmations
-	ConfirmationsList(ctx context.Context, params ConfirmationsListParams) (*ConfirmationList, error)
+	ConfirmationsList(ctx context.Context, params ConfirmationsListParams) (*ConfirmationListHeaders, error)
 	// ContactConsentsGet implements ContactConsents_get operation.
 	//
 	// Read a contact's consent on every Channel it has a Destination on: its email address, its phone, and
@@ -348,7 +348,7 @@ type Handler interface {
 	// one that already stands.
 	//
 	// GET /contacts/{contactId}/consent
-	ContactConsentsGet(ctx context.Context, params ContactConsentsGetParams) (*ContactConsent, error)
+	ContactConsentsGet(ctx context.Context, params ContactConsentsGetParams) (*ContactConsentHeaders, error)
 	// ContactErasuresCreate implements ContactErasures_create operation.
 	//
 	// Erase a contact by `id`, by `email` (also anonymizes delivery records to an address that never had a
@@ -357,7 +357,7 @@ type Handler interface {
 	// contacts:erase scope.
 	//
 	// POST /contacts/erasures
-	ContactErasuresCreate(ctx context.Context, req *ContactErasureInput, params ContactErasuresCreateParams) error
+	ContactErasuresCreate(ctx context.Context, req *ContactErasureInput, params ContactErasuresCreateParams) (*ContactErasuresCreateNoContent, error)
 	// ContactExportsCreate implements ContactExports_create operation.
 	//
 	// Export everything held about one contact as a streamed JSON download: the contact, its custom
@@ -375,7 +375,7 @@ type Handler interface {
 	// accepted.
 	//
 	// POST /contacts/batch
-	ContactsBatchUpsert(ctx context.Context, req *UpsertContactsInput, params ContactsBatchUpsertParams) (*UpsertContactsResult, error)
+	ContactsBatchUpsert(ctx context.Context, req *UpsertContactsInput, params ContactsBatchUpsertParams) (*UpsertContactsResultHeaders, error)
 	// ContactsCreate implements Contacts_create operation.
 	//
 	// Create a resource.
@@ -388,7 +388,7 @@ type Handler interface {
 	// its opt-outs survive. Requires the contacts:erase scope.
 	//
 	// DELETE /contacts/{id}
-	ContactsDelete(ctx context.Context, params ContactsDeleteParams) error
+	ContactsDelete(ctx context.Context, params ContactsDeleteParams) (*ContactsDeleteNoContent, error)
 	// ContactsGet implements Contacts_get operation.
 	//
 	// Get a resource by ID. The answer's `ETag` is its Revision.
@@ -400,7 +400,7 @@ type Handler interface {
 	// List resources, newest first, a page at a time (ADR 0222).
 	//
 	// GET /contacts
-	ContactsList(ctx context.Context, params ContactsListParams) (*ContactList, error)
+	ContactsList(ctx context.Context, params ContactsListParams) (*ContactListHeaders, error)
 	// ContactsUpdate implements Contacts_update operation.
 	//
 	// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
@@ -413,7 +413,7 @@ type Handler interface {
 	// List the workspace's custom field definitions, newest first, a page at a time.
 	//
 	// GET /custom-fields
-	CustomFieldsList(ctx context.Context, params CustomFieldsListParams) (*CustomFieldList, error)
+	CustomFieldsList(ctx context.Context, params CustomFieldsListParams) (*CustomFieldListHeaders, error)
 	// CustomFieldsUpdate implements CustomFields_update operation.
 	//
 	// Rename a custom field or change its type, by JSON Merge Patch (RFC 7396): a field the body leaves
@@ -432,7 +432,7 @@ type Handler interface {
 	// `Idempotency-Key`.
 	//
 	// POST /destinations/lookup
-	DestinationsLookup(ctx context.Context, req *LookupDestinationInput) (*DestinationState, error)
+	DestinationsLookup(ctx context.Context, req *LookupDestinationInput) (*DestinationStateHeaders, error)
 	// EmailLintLint implements EmailLint_lint operation.
 	//
 	// Lint a message before a person sees it: the same lint that runs when a message is saved and when a
@@ -443,7 +443,7 @@ type Handler interface {
 	// result.
 	//
 	// POST /emails/lint
-	EmailLintLint(ctx context.Context, req *LintEmailInput) (*LintEmailResult, error)
+	EmailLintLint(ctx context.Context, req *LintEmailInput) (*LintEmailResultHeaders, error)
 	// EmailSchemaGet implements EmailSchema_get operation.
 	//
 	// Read the JSON Schema of an email's document and of its style, with the rules they leave to words and
@@ -452,7 +452,7 @@ type Handler interface {
 	// Template, Broadcast or Automation email step.
 	//
 	// GET /emails/schema
-	EmailSchemaGet(ctx context.Context) (*EmailSchemaResult, error)
+	EmailSchemaGet(ctx context.Context) (*EmailSchemaResultHeaders, error)
 	// EmailsSend implements Emails_send operation.
 	//
 	// Send a transactional email and answer `202` with the Message it queued, which `GET /messages/{id}`
@@ -466,7 +466,7 @@ type Handler interface {
 	// with a different body returns 422.
 	//
 	// POST /emails
-	EmailsSend(ctx context.Context, req *SendTransactionalEmailInput, params EmailsSendParams) (*MessageResource, error)
+	EmailsSend(ctx context.Context, req *SendTransactionalEmailInput, params EmailsSendParams) (*MessageResourceHeaders, error)
 	// EngagementTrackingCreate implements EngagementTracking_create operation.
 	//
 	// Record whether a destination agreed to have its opens and clicks tracked, as an `imported` consent
@@ -483,32 +483,32 @@ type Handler interface {
 	// Read an Engagement tracking consent by its id, the one a create answered.
 	//
 	// GET /engagement-tracking-consents/{id}
-	EngagementTrackingGet(ctx context.Context, params EngagementTrackingGetParams) (*EngagementTrackingConsentResource, error)
+	EngagementTrackingGet(ctx context.Context, params EngagementTrackingGetParams) (*EngagementTrackingConsentResourceHeaders, error)
 	// EngagementTrackingList implements EngagementTracking_list operation.
 	//
 	// List the Engagement tracking consents that are recorded, a page at a time. The list has no address
 	// filter: an address is looked up with `POST /destinations/lookup`.
 	//
 	// GET /engagement-tracking-consents
-	EngagementTrackingList(ctx context.Context, params EngagementTrackingListParams) (*EngagementTrackingConsentList, error)
+	EngagementTrackingList(ctx context.Context, params EngagementTrackingListParams) (*EngagementTrackingConsentListHeaders, error)
 	// EnrollmentsGet implements Enrollments_get operation.
 	//
 	// Get one Enrollment of an Automation. Needs the enrollments:read scope.
 	//
 	// GET /automations/{automationId}/enrollments/{enrollmentId}
-	EnrollmentsGet(ctx context.Context, params EnrollmentsGetParams) (*EnrollmentResource, error)
+	EnrollmentsGet(ctx context.Context, params EnrollmentsGetParams) (*EnrollmentResourceHeaders, error)
 	// EnrollmentsList implements Enrollments_list operation.
 	//
 	// List an Automation's Enrollments, newest first. Needs the enrollments:read scope.
 	//
 	// GET /automations/{automationId}/enrollments
-	EnrollmentsList(ctx context.Context, params EnrollmentsListParams) (*EnrollmentList, error)
+	EnrollmentsList(ctx context.Context, params EnrollmentsListParams) (*EnrollmentListHeaders, error)
 	// EventActionsList implements EventActions_list operation.
 	//
 	// List unique event actions.
 	//
 	// GET /events/actions
-	EventActionsList(ctx context.Context, params EventActionsListParams) (*EventActionList, error)
+	EventActionsList(ctx context.Context, params EventActionsListParams) (*EventActionListHeaders, error)
 	// EventsCreate implements Events_create operation.
 	//
 	// Record one Event or many, at most 1000. The answer is `200` with a result per Event, in request
@@ -517,7 +517,7 @@ type Handler interface {
 	// a `400` problem. With `backfill: true` the Events are history.
 	//
 	// POST /events
-	EventsCreate(ctx context.Context, req *RecordEventsInput, params EventsCreateParams) (*RecordEventsResult, error)
+	EventsCreate(ctx context.Context, req *RecordEventsInput, params EventsCreateParams) (*RecordEventsResultHeaders, error)
 	// ExportAudit implements Export_audit operation.
 	//
 	// Read the Workspace's Audit entries, oldest first (Enterprise; needs the `export:read` scope and the
@@ -569,7 +569,7 @@ type Handler interface {
 	// webhook is removed, best effort.
 	//
 	// DELETE /integrations/{id}
-	IntegrationsDelete(ctx context.Context, params IntegrationsDeleteParams) error
+	IntegrationsDelete(ctx context.Context, params IntegrationsDeleteParams) (*IntegrationsDeleteNoContent, error)
 	// IntegrationsGet implements Integrations_get operation.
 	//
 	// Get an integration by ID, deleted or not.
@@ -581,7 +581,7 @@ type Handler interface {
 	// List integrations with pagination.
 	//
 	// GET /integrations
-	IntegrationsList(ctx context.Context, params IntegrationsListParams) (*IntegrationList, error)
+	IntegrationsList(ctx context.Context, params IntegrationsListParams) (*IntegrationListHeaders, error)
 	// IntegrationsRegenerateKey implements Integrations_regenerateKey operation.
 	//
 	// Replace the Integration's hook key: the old hook URL stops working at once and the new one must be
@@ -601,19 +601,19 @@ type Handler interface {
 	// Read one Message with its current status. A Message of another Workspace answers 404.
 	//
 	// GET /messages/{id}
-	MessagesGet(ctx context.Context, params MessagesGetParams) (*MessageResource, error)
+	MessagesGet(ctx context.Context, params MessagesGetParams) (*MessageResourceHeaders, error)
 	// PresetsList implements Presets_list operation.
 	//
 	// List the Presets the Instance offers, with the params schema of each.
 	//
 	// GET /presets
-	PresetsList(ctx context.Context) (*PresetList, error)
+	PresetsList(ctx context.Context) (*PresetListHeaders, error)
 	// RuleFiringsList implements RuleFirings_list operation.
 	//
 	// List a Rule's Firings, newest first. Needs the automations:read scope.
 	//
 	// GET /rules/{ruleId}/firings
-	RuleFiringsList(ctx context.Context, params RuleFiringsListParams) (*RuleFiringList, error)
+	RuleFiringsList(ctx context.Context, params RuleFiringsListParams) (*RuleFiringListHeaders, error)
 	// RulesCreate implements Rules_create operation.
 	//
 	// Create a resource.
@@ -631,14 +631,14 @@ type Handler interface {
 	// Delete a resource.
 	//
 	// DELETE /rules/{id}
-	RulesDelete(ctx context.Context, params RulesDeleteParams) error
+	RulesDelete(ctx context.Context, params RulesDeleteParams) (*RulesDeleteNoContent, error)
 	// RulesDryRun implements Rules_dryRun operation.
 	//
 	// Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs
 	// nothing. Needs the automations:read scope.
 	//
 	// POST /rules/{id}/dry-run
-	RulesDryRun(ctx context.Context, req *DryRunRuleInput, params RulesDryRunParams) (*RuleDryRunResource, error)
+	RulesDryRun(ctx context.Context, req *DryRunRuleInput, params RulesDryRunParams) (*RuleDryRunResourceHeaders, error)
 	// RulesGet implements Rules_get operation.
 	//
 	// Get a resource by ID. The answer's `ETag` is its Revision.
@@ -650,7 +650,7 @@ type Handler interface {
 	// List resources, newest first, a page at a time (ADR 0222).
 	//
 	// GET /rules
-	RulesList(ctx context.Context, params RulesListParams) (*RuleList, error)
+	RulesList(ctx context.Context, params RulesListParams) (*RuleListHeaders, error)
 	// RulesPublish implements Rules_publish operation.
 	//
 	// Publish a Rule, conditional on `If-Match` (`428` without it, `412` when the Rule has moved): its
@@ -675,7 +675,7 @@ type Handler interface {
 	// mcp:send. Needs the automations:read scope.
 	//
 	// GET /rules/{id}/review
-	RulesReview(ctx context.Context, params RulesReviewParams) (*RuleDraftReview, error)
+	RulesReview(ctx context.Context, params RulesReviewParams) (*RuleDraftReviewHeaders, error)
 	// RulesUpdate implements Rules_update operation.
 	//
 	// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
@@ -707,7 +707,7 @@ type Handler interface {
 	// List resources, newest first, a page at a time (ADR 0222).
 	//
 	// GET /segments
-	SegmentsList(ctx context.Context, params SegmentsListParams) (*SegmentList, error)
+	SegmentsList(ctx context.Context, params SegmentsListParams) (*SegmentListHeaders, error)
 	// SegmentsPreview implements Segments_preview operation.
 	//
 	// Count the contacts matching an unsaved Condition, or all contacts without one. With a `channel` it
@@ -715,7 +715,7 @@ type Handler interface {
 	// handed over for scheduling (ADR 0149).
 	//
 	// POST /segments/preview
-	SegmentsPreview(ctx context.Context, req *PreviewSegmentInput) (*PreviewSegmentResult, error)
+	SegmentsPreview(ctx context.Context, req *PreviewSegmentInput) (*PreviewSegmentResultHeaders, error)
 	// SegmentsUnarchive implements Segments_unarchive operation.
 	//
 	// Restore an archived resource.
@@ -734,7 +734,7 @@ type Handler interface {
 	// Complaint and bounce rates per sending domain over a trailing window.
 	//
 	// GET /sending-domains/rates
-	SendingDomainRatesList(ctx context.Context, params SendingDomainRatesListParams) (*SendingDomainRatesList, error)
+	SendingDomainRatesList(ctx context.Context, params SendingDomainRatesListParams) (*SendingDomainRatesListHeaders, error)
 	// SendingDomainsCreate implements SendingDomains_create operation.
 	//
 	// Create a resource.
@@ -748,25 +748,25 @@ type Handler interface {
 	// sends from it.
 	//
 	// DELETE /sending-domains/{id}
-	SendingDomainsDelete(ctx context.Context, params SendingDomainsDeleteParams) error
+	SendingDomainsDelete(ctx context.Context, params SendingDomainsDeleteParams) (*SendingDomainsDeleteNoContent, error)
 	// SendingDomainsGet implements SendingDomains_get operation.
 	//
 	// Get a resource by ID.
 	//
 	// GET /sending-domains/{id}
-	SendingDomainsGet(ctx context.Context, params SendingDomainsGetParams) (*SendingDomainResource, error)
+	SendingDomainsGet(ctx context.Context, params SendingDomainsGetParams) (*SendingDomainsGetOKHeaders, error)
 	// SendingDomainsList implements SendingDomains_list operation.
 	//
 	// List resources with pagination.
 	//
 	// GET /sending-domains
-	SendingDomainsList(ctx context.Context, params SendingDomainsListParams) (*SendingDomainList, error)
+	SendingDomainsList(ctx context.Context, params SendingDomainsListParams) (*SendingDomainListHeaders, error)
 	// SendingDomainsUpdate implements SendingDomains_update operation.
 	//
 	// Update a Sending domain; a deleted one is read-only and answers 404.
 	//
 	// PUT /sending-domains/{id}
-	SendingDomainsUpdate(ctx context.Context, req *UpdateSendingDomainInput, params SendingDomainsUpdateParams) (*SendingDomainResource, error)
+	SendingDomainsUpdate(ctx context.Context, req *UpdateSendingDomainInput, params SendingDomainsUpdateParams) (*SendingDomainsGetOKHeaders, error)
 	// SendingDomainsVerify implements SendingDomains_verify operation.
 	//
 	// Run a live DNS check now and answer once it is done: the domain as the check left it (`verified`,
@@ -774,14 +774,14 @@ type Handler interface {
 	// again (404).
 	//
 	// POST /sending-domains/{id}/verify
-	SendingDomainsVerify(ctx context.Context, params SendingDomainsVerifyParams) (*SendingDomainResource, error)
+	SendingDomainsVerify(ctx context.Context, params SendingDomainsVerifyParams) (*SendingDomainsGetOKHeaders, error)
 	// SkippedEntriesList implements SkippedEntries_list operation.
 	//
 	// List an automation's skipped entries, newest first: the entries its entry checks refused, each with
 	// its reason. Needs the automations:read scope.
 	//
 	// GET /automations/{automationId}/skipped-entries
-	SkippedEntriesList(ctx context.Context, params SkippedEntriesListParams) (*SkippedEntryList, error)
+	SkippedEntriesList(ctx context.Context, params SkippedEntriesListParams) (*SkippedEntryListHeaders, error)
 	// SuppressionsCreate implements Suppressions_create operation.
 	//
 	// Suppress a destination so no surface sends to it (a manual Suppression). Idempotent: an
@@ -795,53 +795,53 @@ type Handler interface {
 	// Read a Suppression that stands by its id, the one a create answered.
 	//
 	// GET /suppressions/{id}
-	SuppressionsGet(ctx context.Context, params SuppressionsGetParams) (*SuppressionResource, error)
+	SuppressionsGet(ctx context.Context, params SuppressionsGetParams) (*SuppressionsGetOKHeaders, error)
 	// SuppressionsList implements Suppressions_list operation.
 	//
 	// List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no
 	// address filter: an address is looked up with `POST /destinations/lookup`.
 	//
 	// GET /suppressions
-	SuppressionsList(ctx context.Context, params SuppressionsListParams) (*SuppressionList, error)
+	SuppressionsList(ctx context.Context, params SuppressionsListParams) (*SuppressionListHeaders, error)
 	// TagsApply implements Tags_apply operation.
 	//
 	// Apply a tag to a contact, creating the tag on first use. Idempotent.
 	//
 	// POST /contacts/{contactId}/tags
-	TagsApply(ctx context.Context, req *ApplyTagInput, params TagsApplyParams) (*TagResource, error)
+	TagsApply(ctx context.Context, req *ApplyTagInput, params TagsApplyParams) (*TagResourceHeaders, error)
 	// TagsDelete implements Tags_delete operation.
 	//
 	// Delete a tag from the catalogue, unless a segment rule or an automation step names it. The 409 names
 	// the users.
 	//
 	// DELETE /tags/{id}
-	TagsDelete(ctx context.Context, params TagsDeleteParams) error
+	TagsDelete(ctx context.Context, params TagsDeleteParams) (*TagsDeleteNoContent, error)
 	// TagsList implements Tags_list operation.
 	//
 	// List the workspace's tags.
 	//
 	// GET /tags
-	TagsList(ctx context.Context, params TagsListParams) (*TagList, error)
+	TagsList(ctx context.Context, params TagsListParams) (*TagListHeaders, error)
 	// TagsListForContact implements Tags_listForContact operation.
 	//
 	// List the tags a contact has.
 	//
 	// GET /contacts/{contactId}/tags
-	TagsListForContact(ctx context.Context, params TagsListForContactParams) (*TagList, error)
+	TagsListForContact(ctx context.Context, params TagsListForContactParams) (*TagListHeaders, error)
 	// TagsRemove implements Tags_remove operation.
 	//
 	// Remove a tag from a contact by the tag's id. Idempotent for a tag the contact does not have; the tag
 	// stays in the catalogue. A tag the Workspace does not hold is 404.
 	//
 	// DELETE /contacts/{contactId}/tags/{tagId}
-	TagsRemove(ctx context.Context, params TagsRemoveParams) error
+	TagsRemove(ctx context.Context, params TagsRemoveParams) (*TagsRemoveNoContent, error)
 	// TelegramStartLinksIssue implements TelegramStartLinks_issue operation.
 	//
 	// Issue a start link for a contact: `https://t.me/<bot>?start=<token>`. The chat that starts with it
 	// binds to the contact, once. Each call issues a new link.
 	//
 	// POST /contacts/{contactId}/telegram-start-links
-	TelegramStartLinksIssue(ctx context.Context, req *IssueTelegramStartLinkInput, params TelegramStartLinksIssueParams) (*TelegramStartLinkResource, error)
+	TelegramStartLinksIssue(ctx context.Context, req *IssueTelegramStartLinkInput, params TelegramStartLinksIssueParams) (*TelegramStartLinkResourceHeaders, error)
 	// TemplatesCreate implements Templates_create operation.
 	//
 	// Create a resource.
@@ -853,7 +853,7 @@ type Handler interface {
 	// Delete a resource.
 	//
 	// DELETE /templates/{id}
-	TemplatesDelete(ctx context.Context, params TemplatesDeleteParams) error
+	TemplatesDelete(ctx context.Context, params TemplatesDeleteParams) (*TemplatesDeleteNoContent, error)
 	// TemplatesGet implements Templates_get operation.
 	//
 	// Get a resource by ID. The answer's `ETag` is its Revision.
@@ -865,7 +865,7 @@ type Handler interface {
 	// List resources, newest first, a page at a time (ADR 0222).
 	//
 	// GET /templates
-	TemplatesList(ctx context.Context, params TemplatesListParams) (*TemplateList, error)
+	TemplatesList(ctx context.Context, params TemplatesListParams) (*TemplateListHeaders, error)
 	// TemplatesUpdate implements Templates_update operation.
 	//
 	// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
@@ -888,14 +888,14 @@ type Handler interface {
 	// Read a Tracking domain of the Workspace, with the records to publish.
 	//
 	// GET /tracking-domains/{id}
-	TrackingDomainsGet(ctx context.Context, params TrackingDomainsGetParams) (*TrackingDomainResource, error)
+	TrackingDomainsGet(ctx context.Context, params TrackingDomainsGetParams) (*TrackingDomainsGetOKHeaders, error)
 	// TrackingDomainsList implements TrackingDomains_list operation.
 	//
 	// List the Workspace's Tracking domains: the current one, the replacement, then the retired ones.
 	// Empty while the Instance offers none.
 	//
 	// GET /tracking-domains
-	TrackingDomainsList(ctx context.Context) ([]TrackingDomainResource, error)
+	TrackingDomainsList(ctx context.Context) (*TrackingDomainsListOKHeaders, error)
 	// TrackingDomainsRemove implements TrackingDomains_remove operation.
 	//
 	// Remove a Tracking domain by its role. The current one stops being used: it is retired when it served
@@ -904,14 +904,14 @@ type Handler interface {
 	// it stop working.
 	//
 	// DELETE /tracking-domains/{id}
-	TrackingDomainsRemove(ctx context.Context, params TrackingDomainsRemoveParams) error
+	TrackingDomainsRemove(ctx context.Context, params TrackingDomainsRemoveParams) (*TrackingDomainsRemoveNoContent, error)
 	// TrackingDomainsVerify implements TrackingDomains_verify operation.
 	//
 	// Check the host now and answer once the check is done: the Tracking domain as it left it. A
 	// replacement that reaches `serving` becomes current. Verification is never set by the caller.
 	//
 	// POST /tracking-domains/{id}/verify
-	TrackingDomainsVerify(ctx context.Context, params TrackingDomainsVerifyParams) (*TrackingDomainResource, error)
+	TrackingDomainsVerify(ctx context.Context, params TrackingDomainsVerifyParams) (*TrackingDomainsGetOKHeaders, error)
 	// UnsubscribesCreate implements Unsubscribes_create operation.
 	//
 	// Record that a destination unsubscribed from a sending source (default `broadcasts`), for an opt-out
@@ -924,14 +924,14 @@ type Handler interface {
 	// Read an Unsubscribe by its id, the one a create answered.
 	//
 	// GET /unsubscribes/{id}
-	UnsubscribesGet(ctx context.Context, params UnsubscribesGetParams) (*UnsubscribeResource, error)
+	UnsubscribesGet(ctx context.Context, params UnsubscribesGetParams) (*UnsubscribesGetOKHeaders, error)
 	// UnsubscribesList implements Unsubscribes_list operation.
 	//
 	// List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is
 	// looked up with `POST /destinations/lookup`.
 	//
 	// GET /unsubscribes
-	UnsubscribesList(ctx context.Context, params UnsubscribesListParams) (*UnsubscribeList, error)
+	UnsubscribesList(ctx context.Context, params UnsubscribesListParams) (*UnsubscribeListHeaders, error)
 	// WebhooksCreate implements Webhooks_create operation.
 	//
 	// Create a resource.
@@ -943,7 +943,7 @@ type Handler interface {
 	// Delete a resource.
 	//
 	// DELETE /webhooks/{id}
-	WebhooksDelete(ctx context.Context, params WebhooksDeleteParams) error
+	WebhooksDelete(ctx context.Context, params WebhooksDeleteParams) (*WebhooksDeleteNoContent, error)
 	// WebhooksGet implements Webhooks_get operation.
 	//
 	// Get a resource by ID. The answer's `ETag` is its Revision.
@@ -955,7 +955,7 @@ type Handler interface {
 	// List resources, newest first, a page at a time (ADR 0222).
 	//
 	// GET /webhooks
-	WebhooksList(ctx context.Context, params WebhooksListParams) (*WebhookList, error)
+	WebhooksList(ctx context.Context, params WebhooksListParams) (*WebhookListHeaders, error)
 	// WebhooksRegenerateSecret implements Webhooks_regenerateSecret operation.
 	//
 	// Replace the endpoint's signing secret; the old one stops verifying at once. The new secret is never
@@ -969,7 +969,7 @@ type Handler interface {
 	// Does not change the endpoint's failure state. Needs the webhooks:test scope.
 	//
 	// POST /webhooks/{id}/test
-	WebhooksTest(ctx context.Context, req *TestWebhookInput, params WebhooksTestParams) (*WebhookTestResult, error)
+	WebhooksTest(ctx context.Context, req *TestWebhookInput, params WebhooksTestParams) (*WebhookTestResultHeaders, error)
 	// WebhooksUpdate implements Webhooks_update operation.
 	//
 	// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
@@ -987,7 +987,7 @@ type Handler interface {
 	// changes its share, in the console.
 	//
 	// GET /workspace/control-group-report
-	WorkspaceControlGroupReport(ctx context.Context) (*ControlGroupReport, error)
+	WorkspaceControlGroupReport(ctx context.Context) (*ControlGroupReportHeaders, error)
 	// WorkspaceGet implements Workspace_get operation.
 	//
 	// Read the Workspace the token acts in: its name, postal address, confirmed opt-in, Engagement
@@ -1003,11 +1003,11 @@ type Handler interface {
 	// Engagement tracking default or the sending rules.
 	//
 	// GET /workspace
-	WorkspaceGet(ctx context.Context) (*WorkspaceResource, error)
-	// NewError creates *ProblemDetailsStatusCode from error returned by handler.
+	WorkspaceGet(ctx context.Context) (*WorkspaceResourceHeaders, error)
+	// NewError creates *ProblemDetailsStatusCodeWithHeaders from error returned by handler.
 	//
 	// Used for common default response.
-	NewError(ctx context.Context, err error) *ProblemDetailsStatusCode
+	NewError(ctx context.Context, err error) *ProblemDetailsStatusCodeWithHeaders
 }
 
 // Server implements http server based on OpenAPI v3 specification and

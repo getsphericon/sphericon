@@ -167,7 +167,7 @@ func (s *Server) handleStaffActivationConfirmRequest(args [0]string, argsEscaped
 		response, err = s.h.StaffActivationConfirm(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -326,7 +326,7 @@ func (s *Server) handleStaffActivationInspectRequest(args [0]string, argsEscaped
 		response, err = s.h.StaffActivationInspect(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -485,7 +485,7 @@ func (s *Server) handleStaffActivationStartRequest(args [0]string, argsEscaped b
 		response, err = s.h.StaffActivationStart(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -645,7 +645,7 @@ func (s *Server) handleStaffAuthLoginRequest(args [0]string, argsEscaped bool, w
 		response, err = s.h.StaffAuthLogin(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -835,7 +835,7 @@ func (s *Server) handleStaffAuthLogoutRequest(args [0]string, argsEscaped bool, 
 		response, err = s.h.StaffAuthLogout(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -1041,7 +1041,7 @@ func (s *Server) handleStaffAuthReconfirmTOTPRequest(args [0]string, argsEscaped
 		response, err = s.h.StaffAuthReconfirmTOTP(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -1202,7 +1202,7 @@ func (s *Server) handleStaffAuthSecondFactorRequest(args [0]string, argsEscaped 
 		response, err = s.h.StaffAuthSecondFactor(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -1392,7 +1392,7 @@ func (s *Server) handleStaffInstanceAcknowledgeNoticeRequest(args [0]string, arg
 		err = s.h.StaffInstanceAcknowledgeNotice(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -1582,7 +1582,7 @@ func (s *Server) handleStaffInstanceClearActivityDestinationRequest(args [0]stri
 		err = s.h.StaffInstanceClearActivityDestination(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -1773,7 +1773,7 @@ func (s *Server) handleStaffInstanceClearDefaultSendCapRequest(args [0]string, a
 		response, err = s.h.StaffInstanceClearDefaultSendCap(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -1962,7 +1962,7 @@ func (s *Server) handleStaffInstanceGetActivityDestinationRequest(args [0]string
 		response, err = s.h.StaffInstanceGetActivityDestination(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -2151,7 +2151,7 @@ func (s *Server) handleStaffInstanceGetStateRequest(args [0]string, argsEscaped 
 		response, err = s.h.StaffInstanceGetState(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -2340,7 +2340,7 @@ func (s *Server) handleStaffInstanceGetWriteOptionsRequest(args [0]string, argsE
 		response, err = s.h.StaffInstanceGetWriteOptions(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -2545,7 +2545,7 @@ func (s *Server) handleStaffInstanceListActivityWorkspacesRequest(args [0]string
 		response, err = s.h.StaffInstanceListActivityWorkspaces(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -2759,7 +2759,7 @@ func (s *Server) handleStaffInstanceListAuditEntriesRequest(args [0]string, args
 		response, err = s.h.StaffInstanceListAuditEntries(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -2949,7 +2949,7 @@ func (s *Server) handleStaffInstancePreviewTelemetryReportRequest(args [0]string
 		response, err = s.h.StaffInstancePreviewTelemetryReport(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -3155,7 +3155,7 @@ func (s *Server) handleStaffInstanceSetActivityDestinationRequest(args [0]string
 		err = s.h.StaffInstanceSetActivityDestination(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -3362,7 +3362,7 @@ func (s *Server) handleStaffInstanceSetDefaultSendCapRequest(args [0]string, arg
 		response, err = s.h.StaffInstanceSetDefaultSendCap(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -3567,7 +3567,7 @@ func (s *Server) handleStaffInstanceSetTelemetryRequest(args [0]string, argsEsca
 		err = s.h.StaffInstanceSetTelemetry(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -3772,7 +3772,7 @@ func (s *Server) handleStaffInvitationsCancelRequest(args [1]string, argsEscaped
 		err = s.h.StaffInvitationsCancel(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -3977,7 +3977,7 @@ func (s *Server) handleStaffInvitationsCreateRequest(args [0]string, argsEscaped
 		response, err = s.h.StaffInvitationsCreate(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -4166,7 +4166,7 @@ func (s *Server) handleStaffInvitationsListRequest(args [0]string, argsEscaped b
 		response, err = s.h.StaffInvitationsList(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -4371,7 +4371,7 @@ func (s *Server) handleStaffInvitationsReissueRequest(args [1]string, argsEscape
 		response, err = s.h.StaffInvitationsReissue(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -4574,7 +4574,7 @@ func (s *Server) handleStaffJobsCancelRequest(args [1]string, argsEscaped bool, 
 		err = s.h.StaffJobsCancel(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -4777,7 +4777,7 @@ func (s *Server) handleStaffJobsDeleteRequest(args [1]string, argsEscaped bool, 
 		err = s.h.StaffJobsDelete(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -4980,7 +4980,7 @@ func (s *Server) handleStaffJobsGetRequest(args [1]string, argsEscaped bool, w h
 		response, err = s.h.StaffJobsGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -5193,7 +5193,7 @@ func (s *Server) handleStaffJobsListRequest(args [0]string, argsEscaped bool, w 
 		response, err = s.h.StaffJobsList(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -5380,7 +5380,7 @@ func (s *Server) handleStaffJobsListQueuesRequest(args [0]string, argsEscaped bo
 		response, err = s.h.StaffJobsListQueues(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -5583,7 +5583,7 @@ func (s *Server) handleStaffJobsPauseQueueRequest(args [1]string, argsEscaped bo
 		err = s.h.StaffJobsPauseQueue(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -5786,7 +5786,7 @@ func (s *Server) handleStaffJobsResumeQueueRequest(args [1]string, argsEscaped b
 		err = s.h.StaffJobsResumeQueue(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -5989,7 +5989,7 @@ func (s *Server) handleStaffJobsRetryRequest(args [1]string, argsEscaped bool, w
 		err = s.h.StaffJobsRetry(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -6194,7 +6194,7 @@ func (s *Server) handleStaffMeChangePasswordRequest(args [0]string, argsEscaped 
 		response, err = s.h.StaffMeChangePassword(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -6383,7 +6383,7 @@ func (s *Server) handleStaffMeGetRequest(args [0]string, argsEscaped bool, w htt
 		response, err = s.h.StaffMeGet(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -6588,7 +6588,7 @@ func (s *Server) handleStaffMeReplaceAuthenticatorRequest(args [0]string, argsEs
 		response, err = s.h.StaffMeReplaceAuthenticator(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -6777,7 +6777,7 @@ func (s *Server) handleStaffMeStartAuthenticatorReplacementRequest(args [0]strin
 		response, err = s.h.StaffMeStartAuthenticatorReplacement(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -6982,7 +6982,7 @@ func (s *Server) handleStaffMembersDisableRequest(args [1]string, argsEscaped bo
 		err = s.h.StaffMembersDisable(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -7191,7 +7191,7 @@ func (s *Server) handleStaffMembersGrantRequest(args [2]string, argsEscaped bool
 		err = s.h.StaffMembersGrant(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -7380,7 +7380,7 @@ func (s *Server) handleStaffMembersListRequest(args [0]string, argsEscaped bool,
 		response, err = s.h.StaffMembersList(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -7589,7 +7589,7 @@ func (s *Server) handleStaffMembersRevokeRequest(args [2]string, argsEscaped boo
 		err = s.h.StaffMembersRevoke(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -7795,7 +7795,7 @@ func (s *Server) handleStaffSignupItemsCreateRequest(args [0]string, argsEscaped
 		response, err = s.h.StaffSignupItemsCreate(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -8003,7 +8003,7 @@ func (s *Server) handleStaffSignupItemsDeleteRequest(args [1]string, argsEscaped
 		err = s.h.StaffSignupItemsDelete(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -8208,7 +8208,7 @@ func (s *Server) handleStaffSignupItemsGetRequest(args [1]string, argsEscaped bo
 		response, err = s.h.StaffSignupItemsGet(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -8397,7 +8397,7 @@ func (s *Server) handleStaffSignupItemsListRequest(args [0]string, argsEscaped b
 		response, err = s.h.StaffSignupItemsList(ctx)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -8603,7 +8603,7 @@ func (s *Server) handleStaffSignupItemsListVersionsRequest(args [1]string, argsE
 		response, err = s.h.StaffSignupItemsListVersions(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -8826,7 +8826,7 @@ func (s *Server) handleStaffSignupItemsPublishRequest(args [1]string, argsEscape
 		response, err = s.h.StaffSignupItemsPublish(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -9032,7 +9032,7 @@ func (s *Server) handleStaffSignupItemsReorderRequest(args [0]string, argsEscape
 		response, err = s.h.StaffSignupItemsReorder(ctx, request)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -9254,7 +9254,7 @@ func (s *Server) handleStaffSignupItemsSaveDraftRequest(args [1]string, argsEsca
 		response, err = s.h.StaffSignupItemsSaveDraft(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -9476,7 +9476,7 @@ func (s *Server) handleStaffSignupItemsUpdateRequest(args [1]string, argsEscaped
 		response, err = s.h.StaffSignupItemsUpdate(ctx, request, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}

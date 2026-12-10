@@ -48,9 +48,9 @@ func TestExternalEmailsSend(t *testing.T) {
 			}),
 	}, externalapi.EmailsSendParams{})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.MessageStatusSent, res.Status)
-	assert.Equal(t, "customer@example.com", res.Destination.Value, "destination normalized")
-	assert.NotEmpty(t, res.ID, "the durable send record id is returned")
+	assert.Equal(t, externalapi.MessageStatusSent, res.Response.Status)
+	assert.Equal(t, "customer@example.com", res.Response.Destination.Value, "destination normalized")
+	assert.NotEmpty(t, res.Response.ID, "the durable send record id is returned")
 
 	// The capturing provider received the rendered message — template content is
 	// referenced and rendered at send time, variables merged, no raw braces.
@@ -128,7 +128,7 @@ func TestExternalEmailsSendSuppressed(t *testing.T) {
 		Destination: fixtures.SuppressionGhostBounceDestination,
 	}, externalapi.EmailsSendParams{})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.MessageStatusSkipped, res.Status)
+	assert.Equal(t, externalapi.MessageStatusSkipped, res.Response.Status)
 	assert.Empty(t, env.CustomerMail.Messages(), "suppressed destination is not sent to")
 }
 
@@ -145,7 +145,7 @@ func TestExternalEmailsSendIgnoresUnsubscribe(t *testing.T) {
 		Destination: fixtures.UnsubscribeEverythingNoContactDestination,
 	}, externalapi.EmailsSendParams{})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.MessageStatusSent, res.Status)
+	assert.Equal(t, externalapi.MessageStatusSent, res.Response.Status)
 	msgs := env.CustomerMail.Messages()
 	recipients := lo.Map(msgs, func(m messaging.EmailMessage, _ int) string { return m.To })
 	assert.Equal(t, []string{fixtures.UnsubscribeEverythingNoContactDestination}, recipients)
@@ -209,7 +209,7 @@ func TestExternalEmailsSendRecordsTrace(t *testing.T) {
 	}, externalapi.EmailsSendParams{})
 	require.NoError(t, err)
 
-	rec, err := env.DB.Scoped(fixtures.AcmeID).OutboundMessage().Get(ctx, int64(sentMessage.ID))
+	rec, err := env.DB.Scoped(fixtures.AcmeID).OutboundMessage().Get(ctx, int64(sentMessage.Response.ID))
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessage.StatusSent, rec.Status)
 	assert.Equal(t, outboundmessage.KindTransactional, rec.Kind)
@@ -236,7 +236,7 @@ func TestExternalEmailsSendIdempotentReplay(t *testing.T) {
 			Destination: "once@example.com",
 		}, externalapi.EmailsSendParams{IdempotencyKey: externalapi.NewOptString("key-1")})
 		require.NoError(t, err)
-		return res
+		return &res.Response
 	}
 
 	first := send()
@@ -267,7 +267,7 @@ func TestExternalEmailsSendSuppressedRecordsNoEvent(t *testing.T) {
 		Destination: fixtures.SuppressionGhostBounceDestination,
 	}, externalapi.EmailsSendParams{IdempotencyKey: externalapi.NewOptString("sup-1")})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.MessageStatusSkipped, res.Status)
+	assert.Equal(t, externalapi.MessageStatusSkipped, res.Response.Status)
 
 	rec, err := env.DB.OutboundMessage.Query().
 		Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.Destination(fixtures.SuppressionGhostBounceDestination)).Only(ctx)
@@ -290,28 +290,28 @@ func TestExternalMessagesGetFollowsTheDeliveryOfASend(t *testing.T) {
 		TemplateId: templateID(tmpl), Destination: "follow@example.com",
 	}, externalapi.EmailsSendParams{})
 	require.NoError(t, err)
-	require.Equal(t, externalapi.MessageStatusSent, sent.Status)
+	require.Equal(t, externalapi.MessageStatusSent, sent.Response.Status)
 
-	read, err := c.MessagesGet(ctx, externalapi.MessagesGetParams{ID: sent.ID})
+	read, err := c.MessagesGet(ctx, externalapi.MessagesGetParams{ID: sent.Response.ID})
 	require.NoError(t, err)
-	assert.Equal(t, sent.ID, read.ID)
-	assert.Equal(t, externalapi.MessageStatusSent, read.Status)
-	assert.Equal(t, "follow@example.com", read.Destination.Value)
-	assert.Equal(t, templateID(tmpl), read.TemplateId.Value)
-	assert.False(t, read.SentAt.Null, "the provider accepted it")
-	assert.True(t, read.DeliveredAt.Null)
+	assert.Equal(t, sent.Response.ID, read.Response.ID)
+	assert.Equal(t, externalapi.MessageStatusSent, read.Response.Status)
+	assert.Equal(t, "follow@example.com", read.Response.Destination.Value)
+	assert.Equal(t, templateID(tmpl), read.Response.TemplateId.Value)
+	assert.False(t, read.Response.SentAt.Null, "the provider accepted it")
+	assert.True(t, read.Response.DeliveredAt.Null)
 
 	delivered := time.Now().UTC()
-	require.NoError(t, env.DB.Scoped(fixtures.AcmeID).OutboundMessage().UpdateOneID(int64(sent.ID)).SetDeliveredAt(delivered).Exec(ctx))
-	read, err = c.MessagesGet(ctx, externalapi.MessagesGetParams{ID: sent.ID})
+	require.NoError(t, env.DB.Scoped(fixtures.AcmeID).OutboundMessage().UpdateOneID(int64(sent.Response.ID)).SetDeliveredAt(delivered).Exec(ctx))
+	read, err = c.MessagesGet(ctx, externalapi.MessagesGetParams{ID: sent.Response.ID})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.MessageStatusDelivered, read.Status, "its status moved with the delivery")
-	assert.False(t, read.DeliveredAt.Null)
+	assert.Equal(t, externalapi.MessageStatusDelivered, read.Response.Status, "its status moved with the delivery")
+	assert.False(t, read.Response.DeliveredAt.Null)
 
-	require.NoError(t, env.DB.Scoped(fixtures.AcmeID).OutboundMessage().UpdateOneID(int64(sent.ID)).SetBouncedAt(delivered).Exec(ctx))
-	read, err = c.MessagesGet(ctx, externalapi.MessagesGetParams{ID: sent.ID})
+	require.NoError(t, env.DB.Scoped(fixtures.AcmeID).OutboundMessage().UpdateOneID(int64(sent.Response.ID)).SetBouncedAt(delivered).Exec(ctx))
+	read, err = c.MessagesGet(ctx, externalapi.MessagesGetParams{ID: sent.Response.ID})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.MessageStatusBounced, read.Status, "a bounce is final")
+	assert.Equal(t, externalapi.MessageStatusBounced, read.Response.Status, "a bounce is final")
 }
 
 // A suppressed destination answers a skipped Message with the reason.
@@ -325,10 +325,10 @@ func TestExternalMessagesGetReadsASkippedSendWithItsReason(t *testing.T) {
 	}, externalapi.EmailsSendParams{})
 	require.NoError(t, err)
 
-	read, err := c.MessagesGet(ctx, externalapi.MessagesGetParams{ID: sent.ID})
+	read, err := c.MessagesGet(ctx, externalapi.MessagesGetParams{ID: sent.Response.ID})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.MessageStatusSkipped, read.Status)
-	assert.Equal(t, externalapi.SkippedReasonSuppressed, read.SkippedReason.Value)
+	assert.Equal(t, externalapi.MessageStatusSkipped, read.Response.Status)
+	assert.Equal(t, externalapi.SkippedReasonSuppressed, read.Response.SkippedReason.Value)
 }
 
 // A Message of another Workspace is not found, and the scope is the read's own.
@@ -342,10 +342,10 @@ func TestExternalMessagesGetOfAnotherWorkspaceIsNotFound(t *testing.T) {
 	require.NoError(t, err)
 
 	globex := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeMessagesRead))
-	_, err = globex.MessagesGet(ctx, externalapi.MessagesGetParams{ID: sent.ID})
+	_, err = globex.MessagesGet(ctx, externalapi.MessagesGetParams{ID: sent.Response.ID})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
 	sender := env.ExternalScoped(t, apitokens.ScopeEmailsSend)
-	_, err = sender.MessagesGet(ctx, externalapi.MessagesGetParams{ID: sent.ID})
+	_, err = sender.MessagesGet(ctx, externalapi.MessagesGetParams{ID: sent.Response.ID})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }

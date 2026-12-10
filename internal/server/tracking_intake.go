@@ -112,7 +112,7 @@ type collectErrors struct {
 	observer intakeObserver
 }
 
-func (h collectErrors) NewError(ctx context.Context, err error) *collectapi.ProblemDetailsStatusCode {
+func (h collectErrors) NewError(ctx context.Context, err error) *collectapi.ProblemDetailsStatusCodeWithHeaders {
 	res := h.Handler.NewError(ctx, err)
 	h.observer.rejected(ctx, err, res.Response.Detail.Or("Invalid tracking item"))
 	return res
@@ -124,7 +124,7 @@ type externalErrors struct {
 	observer intakeObserver
 }
 
-func (h externalErrors) NewError(ctx context.Context, err error) *externalapi.ProblemDetailsStatusCode {
+func (h externalErrors) NewError(ctx context.Context, err error) *externalapi.ProblemDetailsStatusCodeWithHeaders {
 	res := h.Handler.NewError(ctx, err)
 	h.observer.rejected(ctx, err, res.Response.Detail.Or("Invalid tracking item"))
 	return res

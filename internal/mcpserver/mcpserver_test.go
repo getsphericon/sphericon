@@ -848,7 +848,7 @@ func TestMCPRefusesAPropertyNestedInAnObjectArgument(t *testing.T) {
 	require.True(t, res.IsError, answer)
 	assert.Contains(t, answer, "HTTP 400")
 	assert.Contains(t, answer, "/content/subjct")
-	assert.Equal(t, before.Items, after.Items, "a refused create stores nothing")
+	assert.Equal(t, before.Response.Items, after.Response.Items, "a refused create stores nothing")
 }
 
 func TestMCPReadsTheWorkspacesStructuredPostalAddress(t *testing.T) {

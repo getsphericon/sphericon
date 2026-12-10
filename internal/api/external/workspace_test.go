@@ -22,7 +22,7 @@ func workspaceOf(t *testing.T, env *testhelper.TestEnv) *externalapi.WorkspaceRe
 	res, err := env.ExternalScoped(t, apitokens.ScopeContactsRead).WorkspaceGet(t.Context())
 	require.NoError(t, err)
 	ws := res
-	return ws
+	return &ws.Response
 }
 
 // An agent reads the Send cap the platform set on its Workspace (ADR 0067) and the Workspace's

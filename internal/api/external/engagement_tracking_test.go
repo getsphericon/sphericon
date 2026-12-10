@@ -197,10 +197,10 @@ func TestABatchUpsertRecordsTheTrackingConsentOfItsItems(t *testing.T) {
 	}}, externalapi.ContactsBatchUpsertParams{})
 
 	require.NoError(t, err)
-	statuses := lo.Map(out.Results, func(r externalapi.ContactBatchItemResult, _ int) externalapi.ContactBatchStatus { return r.Status })
+	statuses := lo.Map(out.Response.Results, func(r externalapi.ContactBatchItemResult, _ int) externalapi.ContactBatchStatus { return r.Status })
 	assert.Equal(t, []externalapi.ContactBatchStatus{externalapi.ContactBatchStatusCreated, externalapi.ContactBatchStatusFailed}, statuses)
-	assert.Equal(t, "the contact has no email", out.Results[1].Error.Value)
-	read := emailTracking(t, c, int64(out.Results[0].ContactId.Value))
+	assert.Equal(t, "the contact has no email", out.Response.Results[1].Error.Value)
+	read := emailTracking(t, c, int64(out.Response.Results[0].ContactId.Value))
 	assert.Equal(t, externalapi.EngagementTrackingReadingDenied, read.State)
 	assert.Equal(t, externalapi.EngagementTrackingProvenanceImported, read.Provenance.Value)
 }
@@ -213,7 +213,7 @@ func recordedThenRecreated(t *testing.T, c *externalapi.Client, address string, 
 	require.NoError(t, err)
 	_, err = c.EngagementTrackingCreate(t.Context(), trackingOf(address, state, trackingAt), externalapi.EngagementTrackingCreateParams{})
 	require.NoError(t, err)
-	require.NoError(t, c.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: first.Response.ID}))
+	require.NoError(t, testhelper.ErrOf(c.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: first.Response.ID})))
 	again, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(address))}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
 	return emailTracking(t, c, int64(again.Response.ID)).State
@@ -247,7 +247,7 @@ func TestARefusalAfterErasureIsNotSupersededByTheErasedGrant(t *testing.T) {
 		Destination: address, SendingSource: testhelper.SendingSourceIn(sendingsource.Everything()),
 	}, externalapi.UnsubscribesCreateParams{})
 	require.NoError(t, err)
-	require.NoError(t, c.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: first.Response.ID}))
+	require.NoError(t, testhelper.ErrOf(c.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: first.Response.ID})))
 
 	refusedAnswer, err := c.EngagementTrackingCreate(t.Context(), trackingOf(address, externalapi.EngagementTrackingStateDenied, trackingAt.Add(-time.Hour)), externalapi.EngagementTrackingCreateParams{})
 
@@ -331,8 +331,8 @@ func TestErasureReachesTheTrackingEventsOfAnAddressRecordedBeforeItsContact(t *t
 	_, err = c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(granting))}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
 
-	require.NoError(t, c.ContactErasuresCreate(t.Context(), &externalapi.ContactErasureInput{Email: externalapi.NewOptEmailAddress(externalapi.EmailAddress(refusing))}, externalapi.ContactErasuresCreateParams{}))
-	require.NoError(t, c.ContactErasuresCreate(t.Context(), &externalapi.ContactErasureInput{Email: externalapi.NewOptEmailAddress(externalapi.EmailAddress(granting))}, externalapi.ContactErasuresCreateParams{}))
+	require.NoError(t, testhelper.ErrOf(c.ContactErasuresCreate(t.Context(), &externalapi.ContactErasureInput{Email: externalapi.NewOptEmailAddress(externalapi.EmailAddress(refusing))}, externalapi.ContactErasuresCreateParams{})))
+	require.NoError(t, testhelper.ErrOf(c.ContactErasuresCreate(t.Context(), &externalapi.ContactErasureInput{Email: externalapi.NewOptEmailAddress(externalapi.EmailAddress(granting))}, externalapi.ContactErasuresCreateParams{})))
 
 	refusalEventsAfter := eventsOfAddress(t, env, refusing)
 	assert.Empty(t, refusalEventsAfter)
@@ -371,8 +371,8 @@ func TestABatchItemGrantingOverARefusalFails(t *testing.T) {
 	}}, externalapi.ContactsBatchUpsertParams{})
 
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.ContactBatchStatusFailed, out.Results[0].Status)
-	assert.Contains(t, out.Results[0].Error.Value, "only the person can lift a refusal")
+	assert.Equal(t, externalapi.ContactBatchStatusFailed, out.Response.Results[0].Status)
+	assert.Contains(t, out.Response.Results[0].Error.Value, "only the person can lift a refusal")
 	read := emailTracking(t, c, fixtures.ContactAliceID)
 	assert.Equal(t, externalapi.EngagementTrackingReadingDenied, read.State)
 }

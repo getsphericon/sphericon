@@ -45,9 +45,9 @@ func upsertOne(t *testing.T, c *externalapi.Client, item *externalapi.UpsertCont
 	t.Helper()
 	out, err := c.ContactsBatchUpsert(t.Context(), &externalapi.UpsertContactsInput{Contacts: []externalapi.UpsertContactInput{*item}}, externalapi.ContactsBatchUpsertParams{})
 	require.NoError(t, err)
-	indexes := lo.Map(out.Results, func(r externalapi.ContactBatchItemResult, _ int) int32 { return r.Index })
+	indexes := lo.Map(out.Response.Results, func(r externalapi.ContactBatchItemResult, _ int) int32 { return r.Index })
 	require.Equal(t, []int32{0}, indexes)
-	return out.Results[0]
+	return out.Response.Results[0]
 }
 
 // optOutOfEverything records through c that address left the Workspace's email entirely.
@@ -211,10 +211,10 @@ func TestABatchItemWithAWronglyTypedCustomFieldFailsNamingTheField(t *testing.T)
 		{Email: externalapi.NewOptNilEmailAddress("typed-new@example.com"), CustomFields: fields("first_seen_key", `"anything"`)},
 	}}, externalapi.ContactsBatchUpsertParams{})
 	require.NoError(t, err)
-	statuses := lo.Map(out.Results, func(r externalapi.ContactBatchItemResult, _ int) externalapi.ContactBatchStatus { return r.Status })
+	statuses := lo.Map(out.Response.Results, func(r externalapi.ContactBatchItemResult, _ int) externalapi.ContactBatchStatus { return r.Status })
 
 	assert.Equal(t, []externalapi.ContactBatchStatus{
 		externalapi.ContactBatchStatusFailed, externalapi.ContactBatchStatusCreated, externalapi.ContactBatchStatusCreated,
 	}, statuses)
-	assert.Contains(t, out.Results[0].Error.Or(""), "courses_completed")
+	assert.Contains(t, out.Response.Results[0].Error.Or(""), "courses_completed")
 }

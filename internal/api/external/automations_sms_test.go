@@ -42,7 +42,7 @@ func TestExternalAnSMSStepIsPublishedAndKeepsItsIntegrationInUse(t *testing.T) {
 	_, err = c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: a.Response.ID, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, int64(a.Response.ID)))})
 	require.NoError(t, err)
 
-	err = c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{ID: externalapi.EntityId(twilio)})
+	_, err = c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{ID: externalapi.EntityId(twilio)})
 	users := usersOfRefusal(t, err)
 	cart := lo.Map(automationUsers(users, int64(a.Response.ID)), func(u externalapi.UsedBy, _ int) string { return u.Name })
 	assert.Equal(t, []string{"Cart reminder"}, cart, "the live SMS step sends through it")

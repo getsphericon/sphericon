@@ -14,7 +14,7 @@ import (
 // AuditEntriesList reads the Workspace's Audit log, newest first, for a token with
 // the audit:read scope (a SIEM feed). An instance without an Enterprise license
 // answers 402 (ADR 0014, ADR 0022).
-func (h *Handlers) AuditEntriesList(ctx context.Context, params externalapi.AuditEntriesListParams) (*externalapi.AuditEntryList, error) {
+func (h *Handlers) AuditEntriesList(ctx context.Context, params externalapi.AuditEntriesListParams) (*externalapi.AuditEntryListHeaders, error) {
 	page, err := h.audit.Page(ctx, auth.TokenScoped(ctx), auditlog.Query{
 		Filter: events.AuditFilter{
 			From:       time.Time(params.From.Or(externalapi.Timestamp{})),
@@ -35,5 +35,5 @@ func (h *Handlers) AuditEntriesList(ctx context.Context, params externalapi.Audi
 	}
 	out := &externalapi.AuditEntryList{Items: mapper.AuditEntriesToResources(page.Entries)}
 	out.NextCursor = convert.NilNonZero[externalapi.NilString](page.Next)
-	return out, nil
+	return &externalapi.AuditEntryListHeaders{Response: *out}, nil
 }

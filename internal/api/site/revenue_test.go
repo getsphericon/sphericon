@@ -185,7 +185,7 @@ func TestErasingTheContactUnlinksItsOrdersAndTheAmountsStay(t *testing.T) {
 	linked := env.DB.Scoped(fixtures.AcmeID).Order().Query().Where(order.OrderID("A-1")).OnlyX(t.Context())
 	require.NotNil(t, linked.ContactID)
 
-	err := s.api.ContactErasuresCreate(t.Context(), &externalapi.ContactErasureInput{Email: externalapi.NewOptEmailAddress(fixtures.ContactAliceEmail)}, externalapi.ContactErasuresCreateParams{})
+	_, err := s.api.ContactErasuresCreate(t.Context(), &externalapi.ContactErasureInput{Email: externalapi.NewOptEmailAddress(fixtures.ContactAliceEmail)}, externalapi.ContactErasuresCreateParams{})
 	require.NoError(t, err)
 
 	kept := env.DB.Scoped(fixtures.AcmeID).Order().Query().Where(order.OrderID("A-1")).OnlyX(t.Context())
@@ -249,7 +249,7 @@ func TestAResentBackfillLoadChangesNothing(t *testing.T) {
 		in.ClientEventId = externalapi.NewOptNilClientEventId(externalapi.ClientEventId(clientEventID))
 		batch, err := api.EventsCreate(t.Context(), &externalapi.RecordEventsInput{Backfill: externalapi.NewOptBool(true), Events: []externalapi.EventInput{in}}, externalapi.EventsCreateParams{})
 		require.NoError(t, err)
-		require.Equal(t, externalapi.EventResultStatusAccepted, batch.Results[0].Status, batch.Results[0].Error.Value.Detail.Or(""))
+		require.Equal(t, externalapi.EventResultStatusAccepted, batch.Response.Results[0].Status, batch.Response.Results[0].Error.Value.Detail.Or(""))
 		env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 	}
 
@@ -271,10 +271,10 @@ func TestALiveOrderEventOlderThanTheLiveWindowIsRefusedNamingBackfill(t *testing
 	res, err := newShop(t, env).api.EventsCreate(t.Context(), &externalapi.RecordEventsInput{Events: []externalapi.EventInput{in}}, externalapi.EventsCreateParams{})
 	require.NoError(t, err)
 	batch := res
-	indexes := lo.Map(batch.Results, func(r externalapi.EventResult, _ int) int32 { return r.Index })
+	indexes := lo.Map(batch.Response.Results, func(r externalapi.EventResult, _ int) int32 { return r.Index })
 	require.Equal(t, []int32{0}, indexes)
-	assert.Equal(t, externalapi.EventResultStatusFailed, batch.Results[0].Status)
-	assert.Contains(t, batch.Results[0].Error.Value.Detail.Or(""), "backfill")
+	assert.Equal(t, externalapi.EventResultStatusFailed, batch.Response.Results[0].Status)
+	assert.Contains(t, batch.Response.Results[0].Error.Value.Detail.Or(""), "backfill")
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
 	got := revenue(t, env.SiteActor(t, fixtures.MemberMaryEmail), siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange90d))
@@ -304,7 +304,7 @@ func TestErasureKeepsTheRevenueOfOrdersStillWaitingForTheirWorker(t *testing.T) 
 	refund.ClientEventId = externalapi.NewOptNilClientEventId("shopper-personal-event")
 	s.send(refund)
 
-	err := s.api.ContactErasuresCreate(t.Context(), &externalapi.ContactErasureInput{Email: externalapi.NewOptEmailAddress(buyer)}, externalapi.ContactErasuresCreateParams{})
+	_, err := s.api.ContactErasuresCreate(t.Context(), &externalapi.ContactErasureInput{Email: externalapi.NewOptEmailAddress(buyer)}, externalapi.ContactErasuresCreateParams{})
 	require.NoError(t, err)
 	// A waiting financial job survives erasure. Its identifiers are opaque and its fields
 	// cannot expose the original subject, destination, arbitrary properties or client IDs.

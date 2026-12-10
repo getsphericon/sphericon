@@ -29,6 +29,7 @@ model Created<Resource> {
   /** The address of the new resource: a `GET` of it reads what this answers */
   @header("Location") location: string;
 
+  ...RateLimitHeaders;
   @body body: Resource;
 }
 
@@ -39,6 +40,7 @@ model ETagged<Resource> {
    * to edit what you read */
   @header("ETag") etag: string;
 
+  ...RateLimitHeaders;
   @body body: Resource;
 }
 
@@ -53,6 +55,7 @@ model CreatedETagged<Resource> {
   /** The Revision of the new resource, in double quotes */
   @header("ETag") etag: string;
 
+  ...RateLimitHeaders;
   @body body: Resource;
 }
 
@@ -98,7 +101,7 @@ interface ExternalListCreate<
     ...ResourceCollectionParameters<Resource>,
     ...CursorQuery,
     ...ListFilter,
-  ): ListPage | Problem;
+  ): RateLimited<ListPage> | Problem;
 
   /** Create a resource */
   @createsResource(Resource)
@@ -182,7 +185,7 @@ interface ExternalCrudConditional<
   @autoRoute
   @requiresScopes(#[DeleteScope])
   @effect(Effect.remove)
-  delete(...ResourceParameters<Resource>): NoContentResponse | Problem;
+  delete(...ResourceParameters<Resource>): NoContentRateLimited | Problem;
 }
 
 /** Flat external CRUD of a resource that has an `ETag` (ADR 0222) and is archived instead of

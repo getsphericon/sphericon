@@ -41,7 +41,7 @@ func (s shop) backfill(in externalapi.EventInput) {
 	// A Backfill takes any age, so a test does not depend on the time of day it runs at.
 	got, err := s.api.EventsCreate(s.t.Context(), &externalapi.RecordEventsInput{Backfill: externalapi.NewOptBool(true), Events: []externalapi.EventInput{in}}, externalapi.EventsCreateParams{})
 	require.NoError(s.t, err)
-	require.Equal(s.t, []externalapi.EventResult{{Index: 0, Status: externalapi.EventResultStatusAccepted, Error: externalapi.NilProblemDetails{Null: true}}}, got.Results)
+	require.Equal(s.t, []externalapi.EventResult{{Index: 0, Status: externalapi.EventResultStatusAccepted, Error: externalapi.NilProblemDetails{Null: true}}}, got.Response.Results)
 }
 
 func orderProps(id, total string, extra ...string) map[string]string {

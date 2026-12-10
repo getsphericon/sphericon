@@ -50,7 +50,7 @@ func postboxReport(t *testing.T, c *externalapi.Client) *externalapi.BroadcastRe
 	t.Helper()
 	r, err := c.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{ID: entityIDString(fixtures.BroadcastGothamProviderMixID)})
 	require.NoError(t, err)
-	return r
+	return &r.Response
 }
 
 // A Broadcast's report splits its messages by the Mailbox provider of their recipient domain (ADR
@@ -127,7 +127,7 @@ func TestExternalBroadcastReportHasNoProviderRowsOffEmail(t *testing.T) {
 	nothing, err := acme.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{ID: entityIDString(fixtures.BroadcastSentViaArchivedIntegrationID)})
 	require.NoError(t, err)
 
-	assert.Nil(t, text.MailboxProviders)
+	assert.Nil(t, text.Response.MailboxProviders)
 	reporting := externalapi.NewNilRateTriple(undefined)
 	assert.Equal(t, []externalapi.MailboxProviderFigures{
 		emptyRow(externalapi.MailboxProviderGmail, silent),
@@ -140,5 +140,5 @@ func TestExternalBroadcastReportHasNoProviderRowsOffEmail(t *testing.T) {
 			Provider:  externalapi.NilMailboxProvider{Null: true},
 			Delivered: undefined, Bounced: undefined, Clicked: undefined, ComplaintRate: silent,
 		},
-	}, nothing.MailboxProviders)
+	}, nothing.Response.MailboxProviders)
 }

@@ -5937,6 +5937,13 @@ export type MxFailureBehavior = typeof MxFailureBehavior[keyof typeof MxFailureB
 export type Name = string;
 
 /**
+ * A `204` that declares the rate limit headers
+ */
+export type NoContentRateLimited = {
+  [key: string]: unknown;
+};
+
+/**
  * How a number test compares the value with its own: greater than, greater than or equal, less
  * than, or less than or equal
  */
@@ -6619,6 +6626,16 @@ export const ProviderLimitWarning = {
  * A reason to look at an Integration's Provider limit
  */
 export type ProviderLimitWarning = typeof ProviderLimitWarning[keyof typeof ProviderLimitWarning];
+
+/**
+ * The rate limit of the token a response answers, in the headers of the IETF draft (ADR 0222): every
+ * success response of /api spreads them. The rate-limit middleware writes them before the handler
+ * runs, so they are optional here and no handler sets them: the server is their one writer
+ * (ADR 0025).
+ */
+export type RateLimitHeaders = {
+  [key: string]: unknown;
+};
 
 /**
  * A rate as the (numerator, denominator, rate) triple (ADR 0011). The rate is null when it is

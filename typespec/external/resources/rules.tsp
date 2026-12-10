@@ -88,7 +88,9 @@ interface Rules
   @get
   @autoRoute
   @requiresScopes(#[ApiTokenScope.automationsRead])
-  review(...ResourceParameters<RuleResource>): RuleDraftReview | Problem;
+  review(...ResourceParameters<RuleResource>):
+    | RateLimited<RuleDraftReview>
+    | Problem;
 
   /** Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs nothing. Needs the automations:read scope. */
   @action("dry-run")
@@ -96,7 +98,7 @@ interface Rules
   @requiresScopes(#[ApiTokenScope.automationsRead])
   @effect(Effect.read)
   dryRun(...ResourceParameters<RuleResource>, @body body: DryRunRuleInput):
-    | RuleDryRunResource
+    | RateLimited<RuleDryRunResource>
     | Problem;
 
   /** Deactivate a Rule: it stops firing. Needs the automations:write scope. */
@@ -125,7 +127,7 @@ namespace RuleFirings {
     @path ruleId: EntityId,
 
     ...CursorQuery,
-  ): RuleFiringList | Problem;
+  ): RateLimited<RuleFiringList> | Problem;
 }
 
 /** A Rule as the API shows it */

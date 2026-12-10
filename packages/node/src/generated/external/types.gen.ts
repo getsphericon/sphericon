@@ -3591,6 +3591,13 @@ export type ContactExportDocument = {
 };
 
 /**
+ * Attachment download of everything held about one contact (subject access, GDPR Art. 15/20): the ContactExportDocument JSON, streamed
+ */
+export type ContactExportDownload = {
+  body: string;
+};
+
+/**
  * An event tracked for the contact or its visitors
  */
 export type ContactExportEvent = {
@@ -3842,6 +3849,13 @@ export type ContactExportTag = {
    * Creation timestamp
    */
   createdAt: Timestamp;
+};
+
+/**
+ * The same download described by its document type, for typed clients
+ */
+export type ContactExportTypedDownload = {
+  body: ContactExportDocument;
 };
 
 /**
@@ -8978,6 +8992,16 @@ export const ProviderLimitWarning = {
 export type ProviderLimitWarning = typeof ProviderLimitWarning[keyof typeof ProviderLimitWarning];
 
 /**
+ * The rate limit of the token a response answers, in the headers of the IETF draft (ADR 0222): every
+ * success response of /api spreads them. The rate-limit middleware writes them before the handler
+ * runs, so they are optional here and no handler sets them: the server is their one writer
+ * (ADR 0025).
+ */
+export type RateLimitHeaders = {
+  [key: string]: unknown;
+};
+
+/**
  * A rate as the (numerator, denominator, rate) triple (ADR 0011). The rate is null when it is
  * undefined: when the denominator is zero, and for the Complaint rate while its denominator is
  * under the volume floor (ADR 0185). An undefined rate is never reported as 0; the counts always
@@ -13853,7 +13877,7 @@ export type AttentionGetError = AttentionGetErrors[keyof AttentionGetErrors];
 
 export type AttentionGetResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: AttentionList;
 };
@@ -13928,7 +13952,7 @@ export type AuditEntriesListError = AuditEntriesListErrors[keyof AuditEntriesLis
 
 export type AuditEntriesListResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: AuditEntryList;
 };
@@ -13958,7 +13982,7 @@ export type AuthMeGetError = AuthMeGetErrors[keyof AuthMeGetErrors];
 
 export type AuthMeGetResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: ApiTokenInfo;
 };
@@ -13997,7 +14021,7 @@ export type AuthTokensListError = AuthTokensListErrors[keyof AuthTokensListError
 
 export type AuthTokensListResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: ApiTokenList;
 };
@@ -14104,7 +14128,7 @@ export type AuthTokensDeleteError = AuthTokensDeleteErrors[keyof AuthTokensDelet
 
 export type AuthTokensDeleteResponses = {
   /**
-   * There is no content to send for this request, but the headers may be useful.
+   * A `204` that declares the rate limit headers
    */
   204: void;
 };
@@ -14139,7 +14163,7 @@ export type AuthTokensGetError = AuthTokensGetErrors[keyof AuthTokensGetErrors];
 
 export type AuthTokensGetResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: ApiTokenInfo;
 };
@@ -14182,7 +14206,7 @@ export type AutomationsListError = AutomationsListErrors[keyof AutomationsListEr
 
 export type AutomationsListResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: AutomationList;
 };
@@ -14249,7 +14273,7 @@ export type AutomationsDryRunHttpStepError = AutomationsDryRunHttpStepErrors[key
 
 export type AutomationsDryRunHttpStepResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: DryRunHttpStepResult;
 };
@@ -14297,7 +14321,7 @@ export type EnrollmentsListError = EnrollmentsListErrors[keyof EnrollmentsListEr
 
 export type EnrollmentsListResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: EnrollmentList;
 };
@@ -14336,7 +14360,7 @@ export type EnrollmentsGetError = EnrollmentsGetErrors[keyof EnrollmentsGetError
 
 export type EnrollmentsGetResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: EnrollmentResource;
 };
@@ -14384,7 +14408,7 @@ export type SkippedEntriesListError = SkippedEntriesListErrors[keyof SkippedEntr
 
 export type SkippedEntriesListResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: SkippedEntryList;
 };
@@ -14636,7 +14660,7 @@ export type AutomationsReportError = AutomationsReportErrors[keyof AutomationsRe
 
 export type AutomationsReportResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: AutomationReport;
 };
@@ -14719,7 +14743,7 @@ export type AutomationsReviewError = AutomationsReviewErrors[keyof AutomationsRe
 
 export type AutomationsReviewResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: AutomationDraftReview;
 };
@@ -14791,7 +14815,7 @@ export type BrandKitGetError = BrandKitGetErrors[keyof BrandKitGetErrors];
 
 export type BrandKitGetResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: BrandKitResource;
 };
@@ -14838,7 +14862,7 @@ export type BroadcastsListError = BroadcastsListErrors[keyof BroadcastsListError
 
 export type BroadcastsListResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: BroadcastList;
 };
@@ -14996,7 +15020,7 @@ export type BroadcastsArchiveError = BroadcastsArchiveErrors[keyof BroadcastsArc
 
 export type BroadcastsArchiveResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: BroadcastSummary;
 };
@@ -15037,7 +15061,7 @@ export type BroadcastsCancelError = BroadcastsCancelErrors[keyof BroadcastsCance
 
 export type BroadcastsCancelResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: BroadcastSummary;
 };
@@ -15072,7 +15096,7 @@ export type BroadcastsReportError = BroadcastsReportErrors[keyof BroadcastsRepor
 
 export type BroadcastsReportResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: BroadcastReport;
 };
@@ -15107,7 +15131,7 @@ export type BroadcastsReviewError = BroadcastsReviewErrors[keyof BroadcastsRevie
 
 export type BroadcastsReviewResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: BroadcastReview;
 };
@@ -15154,7 +15178,7 @@ export type BroadcastsScheduleError = BroadcastsScheduleErrors[keyof BroadcastsS
 
 export type BroadcastsScheduleResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: BroadcastSummary;
 };
@@ -15201,7 +15225,7 @@ export type BroadcastsSetSegmentError = BroadcastsSetSegmentErrors[keyof Broadca
 
 export type BroadcastsSetSegmentResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: BroadcastSummary;
 };
@@ -15242,11 +15266,11 @@ export type BroadcastsTestSendError = BroadcastsTestSendErrors[keyof BroadcastsT
 
 export type BroadcastsTestSendResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: TestSendEmailBroadcastResult;
   /**
-   * There is no content to send for this request, but the headers may be useful.
+   * A `204` that declares the rate limit headers
    */
   204: void;
 };
@@ -15287,7 +15311,7 @@ export type BroadcastsUnarchiveError = BroadcastsUnarchiveErrors[keyof Broadcast
 
 export type BroadcastsUnarchiveResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: BroadcastSummary;
 };
@@ -15328,7 +15352,7 @@ export type BroadcastsUnscheduleError = BroadcastsUnscheduleErrors[keyof Broadca
 
 export type BroadcastsUnscheduleResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: BroadcastSummary;
 };
@@ -15358,7 +15382,7 @@ export type CapturedMessagesDeleteAllError = CapturedMessagesDeleteAllErrors[key
 
 export type CapturedMessagesDeleteAllResponses = {
   /**
-   * There is no content to send for this request, but the headers may be useful.
+   * A `204` that declares the rate limit headers
    */
   204: void;
 };
@@ -15397,7 +15421,7 @@ export type CapturedMessagesListError = CapturedMessagesListErrors[keyof Capture
 
 export type CapturedMessagesListResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: CapturedMessageList;
 };
@@ -15432,7 +15456,7 @@ export type CapturedMessagesDeleteError = CapturedMessagesDeleteErrors[keyof Cap
 
 export type CapturedMessagesDeleteResponses = {
   /**
-   * There is no content to send for this request, but the headers may be useful.
+   * A `204` that declares the rate limit headers
    */
   204: void;
 };
@@ -15467,7 +15491,7 @@ export type CapturedMessagesGetError = CapturedMessagesGetErrors[keyof CapturedM
 
 export type CapturedMessagesGetResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: CapturedMessageResource;
 };
@@ -15506,7 +15530,7 @@ export type ConfirmationsListError = ConfirmationsListErrors[keyof Confirmations
 
 export type ConfirmationsListResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: ConfirmationList;
 };
@@ -15577,7 +15601,7 @@ export type ConfirmationsGetError = ConfirmationsGetErrors[keyof ConfirmationsGe
 
 export type ConfirmationsGetResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: ConfirmationResource;
 };
@@ -15616,7 +15640,7 @@ export type ContactsListError = ContactsListErrors[keyof ContactsListErrors];
 
 export type ContactsListResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: ContactList;
 };
@@ -15689,7 +15713,7 @@ export type ContactsBatchUpsertError = ContactsBatchUpsertErrors[keyof ContactsB
 
 export type ContactsBatchUpsertResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: UpsertContactsResult;
 };
@@ -15725,7 +15749,7 @@ export type ContactErasuresCreateError = ContactErasuresCreateErrors[keyof Conta
 
 export type ContactErasuresCreateResponses = {
   /**
-   * There is no content to send for this request, but the headers may be useful.
+   * A `204` that declares the rate limit headers
    */
   204: void;
 };
@@ -15755,7 +15779,7 @@ export type ContactExportsCreateError = ContactExportsCreateErrors[keyof Contact
 
 export type ContactExportsCreateResponses = {
   /**
-   * Attachment download of everything held about one contact (subject access, GDPR Art. 15/20): the ContactExportDocument JSON, streamed
+   * The download of `ContactExportDownload` with the rate limit headers
    */
   200: ContactExportDocument;
 };
@@ -15835,7 +15859,7 @@ export type ContactConsentsGetError = ContactConsentsGetErrors[keyof ContactCons
 
 export type ContactConsentsGetResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: ContactConsent;
 };
@@ -15879,7 +15903,7 @@ export type TagsListForContactError = TagsListForContactErrors[keyof TagsListFor
 
 export type TagsListForContactResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: TagList;
 };
@@ -15920,7 +15944,7 @@ export type TagsApplyError = TagsApplyErrors[keyof TagsApplyErrors];
 
 export type TagsApplyResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: TagResource;
 };
@@ -15959,7 +15983,7 @@ export type TagsRemoveError = TagsRemoveErrors[keyof TagsRemoveErrors];
 
 export type TagsRemoveResponses = {
   /**
-   * There is no content to send for this request, but the headers may be useful.
+   * A `204` that declares the rate limit headers
    */
   204: void;
 };
@@ -16000,7 +16024,7 @@ export type TelegramStartLinksIssueError = TelegramStartLinksIssueErrors[keyof T
 
 export type TelegramStartLinksIssueResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: TelegramStartLinkResource;
 };
@@ -16035,7 +16059,7 @@ export type ContactsDeleteError = ContactsDeleteErrors[keyof ContactsDeleteError
 
 export type ContactsDeleteResponses = {
   /**
-   * There is no content to send for this request, but the headers may be useful.
+   * A `204` that declares the rate limit headers
    */
   204: void;
 };
@@ -16154,7 +16178,7 @@ export type CustomFieldsListError = CustomFieldsListErrors[keyof CustomFieldsLis
 
 export type CustomFieldsListResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: CustomFieldList;
 };
@@ -16228,7 +16252,7 @@ export type DestinationsLookupError = DestinationsLookupErrors[keyof Destination
 
 export type DestinationsLookupResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: DestinationState;
 };
@@ -16294,7 +16318,7 @@ export type EmailLintLintError = EmailLintLintErrors[keyof EmailLintLintErrors];
 
 export type EmailLintLintResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: LintEmailResult;
 };
@@ -16324,7 +16348,7 @@ export type EmailSchemaGetError = EmailSchemaGetErrors[keyof EmailSchemaGetError
 
 export type EmailSchemaGetResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: EmailSchemaResult;
 };
@@ -16363,7 +16387,7 @@ export type EngagementTrackingListError = EngagementTrackingListErrors[keyof Eng
 
 export type EngagementTrackingListResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: EngagementTrackingConsentList;
 };
@@ -16434,7 +16458,7 @@ export type EngagementTrackingGetError = EngagementTrackingGetErrors[keyof Engag
 
 export type EngagementTrackingGetResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: EngagementTrackingConsentResource;
 };
@@ -16470,7 +16494,7 @@ export type EventsCreateError = EventsCreateErrors[keyof EventsCreateErrors];
 
 export type EventsCreateResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: RecordEventsResult;
 };
@@ -16509,7 +16533,7 @@ export type EventActionsListError = EventActionsListErrors[keyof EventActionsLis
 
 export type EventActionsListResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: EventActionList;
 };
@@ -16778,7 +16802,7 @@ export type IntegrationsListError = IntegrationsListErrors[keyof IntegrationsLis
 
 export type IntegrationsListResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: IntegrationList;
 };
@@ -16850,7 +16874,7 @@ export type IntegrationsDeleteError = IntegrationsDeleteErrors[keyof Integration
 
 export type IntegrationsDeleteResponses = {
   /**
-   * There is no content to send for this request, but the headers may be useful.
+   * A `204` that declares the rate limit headers
    */
   204: void;
 };
@@ -17007,7 +17031,7 @@ export type MessagesGetError = MessagesGetErrors[keyof MessagesGetErrors];
 
 export type MessagesGetResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: MessageResource;
 };
@@ -17037,7 +17061,7 @@ export type PresetsListError = PresetsListErrors[keyof PresetsListErrors];
 
 export type PresetsListResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: PresetList;
 };
@@ -17076,7 +17100,7 @@ export type RulesListError = RulesListErrors[keyof RulesListErrors];
 
 export type RulesListResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: RuleList;
 };
@@ -17148,7 +17172,7 @@ export type RulesDeleteError = RulesDeleteErrors[keyof RulesDeleteErrors];
 
 export type RulesDeleteResponses = {
   /**
-   * There is no content to send for this request, but the headers may be useful.
+   * A `204` that declares the rate limit headers
    */
   204: void;
 };
@@ -17305,7 +17329,7 @@ export type RulesDryRunError = RulesDryRunErrors[keyof RulesDryRunErrors];
 
 export type RulesDryRunResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: RuleDryRunResource;
 };
@@ -17436,7 +17460,7 @@ export type RulesReviewError = RulesReviewErrors[keyof RulesReviewErrors];
 
 export type RulesReviewResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: RuleDraftReview;
 };
@@ -17480,7 +17504,7 @@ export type RuleFiringsListError = RuleFiringsListErrors[keyof RuleFiringsListEr
 
 export type RuleFiringsListResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: RuleFiringList;
 };
@@ -17523,7 +17547,7 @@ export type SegmentsListError = SegmentsListErrors[keyof SegmentsListErrors];
 
 export type SegmentsListResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: SegmentList;
 };
@@ -17590,7 +17614,7 @@ export type SegmentsPreviewError = SegmentsPreviewErrors[keyof SegmentsPreviewEr
 
 export type SegmentsPreviewResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: PreviewSegmentResult;
 };
@@ -17793,7 +17817,7 @@ export type SendingDomainsListError = SendingDomainsListErrors[keyof SendingDoma
 
 export type SendingDomainsListResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: SendingDomainList;
 };
@@ -17864,7 +17888,7 @@ export type SendingDomainRatesListError = SendingDomainRatesListErrors[keyof Sen
 
 export type SendingDomainRatesListResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: SendingDomainRatesList;
 };
@@ -17899,7 +17923,7 @@ export type SendingDomainsDeleteError = SendingDomainsDeleteErrors[keyof Sending
 
 export type SendingDomainsDeleteResponses = {
   /**
-   * There is no content to send for this request, but the headers may be useful.
+   * A `204` that declares the rate limit headers
    */
   204: void;
 };
@@ -17934,7 +17958,7 @@ export type SendingDomainsGetError = SendingDomainsGetErrors[keyof SendingDomain
 
 export type SendingDomainsGetResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: SendingDomainResource;
 };
@@ -17969,7 +17993,7 @@ export type SendingDomainsUpdateError = SendingDomainsUpdateErrors[keyof Sending
 
 export type SendingDomainsUpdateResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: SendingDomainResource;
 };
@@ -18010,7 +18034,7 @@ export type SendingDomainsVerifyError = SendingDomainsVerifyErrors[keyof Sending
 
 export type SendingDomainsVerifyResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: SendingDomainResource;
 };
@@ -18049,7 +18073,7 @@ export type SuppressionsListError = SuppressionsListErrors[keyof SuppressionsLis
 
 export type SuppressionsListResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: SuppressionList;
 };
@@ -18120,7 +18144,7 @@ export type SuppressionsGetError = SuppressionsGetErrors[keyof SuppressionsGetEr
 
 export type SuppressionsGetResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: SuppressionResource;
 };
@@ -18159,7 +18183,7 @@ export type TagsListError = TagsListErrors[keyof TagsListErrors];
 
 export type TagsListResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: TagList;
 };
@@ -18194,7 +18218,7 @@ export type TagsDeleteError = TagsDeleteErrors[keyof TagsDeleteErrors];
 
 export type TagsDeleteResponses = {
   /**
-   * There is no content to send for this request, but the headers may be useful.
+   * A `204` that declares the rate limit headers
    */
   204: void;
 };
@@ -18233,7 +18257,7 @@ export type TemplatesListError = TemplatesListErrors[keyof TemplatesListErrors];
 
 export type TemplatesListResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: TemplateList;
 };
@@ -18305,7 +18329,7 @@ export type TemplatesDeleteError = TemplatesDeleteErrors[keyof TemplatesDeleteEr
 
 export type TemplatesDeleteResponses = {
   /**
-   * There is no content to send for this request, but the headers may be useful.
+   * A `204` that declares the rate limit headers
    */
   204: void;
 };
@@ -18415,7 +18439,7 @@ export type TrackingDomainsListError = TrackingDomainsListErrors[keyof TrackingD
 
 export type TrackingDomainsListResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: Array<TrackingDomainResource>;
 };
@@ -18486,7 +18510,7 @@ export type TrackingDomainsRemoveError = TrackingDomainsRemoveErrors[keyof Track
 
 export type TrackingDomainsRemoveResponses = {
   /**
-   * There is no content to send for this request, but the headers may be useful.
+   * A `204` that declares the rate limit headers
    */
   204: void;
 };
@@ -18521,7 +18545,7 @@ export type TrackingDomainsGetError = TrackingDomainsGetErrors[keyof TrackingDom
 
 export type TrackingDomainsGetResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: TrackingDomainResource;
 };
@@ -18562,7 +18586,7 @@ export type TrackingDomainsVerifyError = TrackingDomainsVerifyErrors[keyof Track
 
 export type TrackingDomainsVerifyResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: TrackingDomainResource;
 };
@@ -18601,7 +18625,7 @@ export type UnsubscribesListError = UnsubscribesListErrors[keyof UnsubscribesLis
 
 export type UnsubscribesListResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: UnsubscribeList;
 };
@@ -18672,7 +18696,7 @@ export type UnsubscribesGetError = UnsubscribesGetErrors[keyof UnsubscribesGetEr
 
 export type UnsubscribesGetResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: UnsubscribeResource;
 };
@@ -18711,7 +18735,7 @@ export type WebhooksListError = WebhooksListErrors[keyof WebhooksListErrors];
 
 export type WebhooksListResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: WebhookList;
 };
@@ -18783,7 +18807,7 @@ export type WebhooksDeleteError = WebhooksDeleteErrors[keyof WebhooksDeleteError
 
 export type WebhooksDeleteResponses = {
   /**
-   * There is no content to send for this request, but the headers may be useful.
+   * A `204` that declares the rate limit headers
    */
   204: void;
 };
@@ -18946,7 +18970,7 @@ export type WebhooksTestError = WebhooksTestErrors[keyof WebhooksTestErrors];
 
 export type WebhooksTestResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: WebhookTestResult;
 };
@@ -18976,7 +19000,7 @@ export type WorkspaceGetError = WorkspaceGetErrors[keyof WorkspaceGetErrors];
 
 export type WorkspaceGetResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: WorkspaceResource;
 };
@@ -19006,7 +19030,7 @@ export type WorkspaceControlGroupReportError = WorkspaceControlGroupReportErrors
 
 export type WorkspaceControlGroupReportResponses = {
   /**
-   * The request has succeeded.
+   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
   200: ControlGroupReport;
 };

@@ -71,5 +71,5 @@ func TestExternalBroadcastReportCarriesTheHoldReason(t *testing.T) {
 
 	report, err := c.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: draftBroadcast})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.HoldReasonWorkspaceSuspended, report.HoldReason.Value)
+	assert.Equal(t, externalapi.HoldReasonWorkspaceSuspended, report.Response.HoldReason.Value)
 }

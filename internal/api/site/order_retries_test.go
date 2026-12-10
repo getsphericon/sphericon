@@ -105,7 +105,7 @@ func TestARefusedEventOfABatchReleasesItsFinancialIdentitiesAndKeepsTheAcceptedO
 	alias := externalFact("ordinary", "Order Completed", orderProps("checkout", "35"))
 	res, err := api.EventsCreate(t.Context(), &externalapi.RecordEventsInput{Events: []externalapi.EventInput{original, alias}}, externalapi.EventsCreateParams{})
 	require.NoError(t, err)
-	statuses := lo.Map(res.Results, func(r externalapi.EventResult, _ int) externalapi.EventResultStatus { return r.Status })
+	statuses := lo.Map(res.Response.Results, func(r externalapi.EventResult, _ int) externalapi.EventResultStatus { return r.Status })
 	require.Equal(t, []externalapi.EventResultStatus{externalapi.EventResultStatusAccepted, externalapi.EventResultStatusFailed}, statuses)
 	// The refused alias bound nothing; the accepted purchase did.
 	refused(externalFact("purchase", "Order Completed", orderProps("checkout", "45")))

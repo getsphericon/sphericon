@@ -31,7 +31,7 @@ import (
 func eraseInLacuna(t *testing.T, env *testhelper.TestEnv, contactID int64) {
 	t.Helper()
 	eraser := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeContactsErase))
-	require.NoError(t, eraser.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: externalapi.EntityId(contactID)}))
+	require.NoError(t, testhelper.ErrOf(eraser.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: externalapi.EntityId(contactID)})))
 }
 
 // queuedNaming is the queued jobs whose args name destination: the event jobs whose event names it

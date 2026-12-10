@@ -41,103 +41,103 @@ func TestExternalListsPageByCursorWithNoRowSkippedOrRepeated(t *testing.T) {
 	t.Run("Automations", func(t *testing.T) {
 		c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
 		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.AutomationList, error) {
-			return c.AutomationsList(t.Context(), externalapi.AutomationsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
+			return testhelper.ResponseOf(c.AutomationsList(t.Context(), externalapi.AutomationsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)}))
 		}, func(it externalapi.AutomationResource) externalapi.EntityId { return it.ID })
 	})
 	t.Run("Enrollments", func(t *testing.T) {
 		c := env.ExternalScoped(t, apitokens.ScopeEnrollmentsRead)
 		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.EnrollmentList, error) {
-			return c.EnrollmentsList(t.Context(), externalapi.EnrollmentsListParams{AutomationId: entityIDString(fixtures.AutomationWelcomeSeriesID), Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
+			return testhelper.ResponseOf(c.EnrollmentsList(t.Context(), externalapi.EnrollmentsListParams{AutomationId: entityIDString(fixtures.AutomationWelcomeSeriesID), Cursor: cursor, Limit: externalapi.NewOptInt32(limit)}))
 		}, func(it externalapi.EnrollmentResource) externalapi.EntityId { return it.ID })
 	})
 	t.Run("Skipped entries", func(t *testing.T) {
 		c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
 		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.SkippedEntryList, error) {
-			return c.SkippedEntriesList(t.Context(), externalapi.SkippedEntriesListParams{AutomationId: entityIDString(fixtures.AutomationWelcomeSeriesID), Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
+			return testhelper.ResponseOf(c.SkippedEntriesList(t.Context(), externalapi.SkippedEntriesListParams{AutomationId: entityIDString(fixtures.AutomationWelcomeSeriesID), Cursor: cursor, Limit: externalapi.NewOptInt32(limit)}))
 		}, func(it externalapi.SkippedEntryResource) externalapi.EntityId { return it.ID })
 	})
 	t.Run("Broadcasts", func(t *testing.T) {
 		c := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead)
 		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.BroadcastList, error) {
-			return c.BroadcastsList(t.Context(), externalapi.BroadcastsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
+			return testhelper.ResponseOf(c.BroadcastsList(t.Context(), externalapi.BroadcastsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)}))
 		}, func(it externalapi.BroadcastSummary) externalapi.EntityId { return it.ID })
 	})
 	t.Run("Captured messages", func(t *testing.T) {
 		c := env.ExternalScoped(t, apitokens.ScopeCapturedMessagesRead)
 		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.CapturedMessageList, error) {
-			return c.CapturedMessagesList(t.Context(), externalapi.CapturedMessagesListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
+			return testhelper.ResponseOf(c.CapturedMessagesList(t.Context(), externalapi.CapturedMessagesListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)}))
 		}, func(it externalapi.CapturedMessageSummary) externalapi.EntityId { return it.ID })
 	})
 	t.Run("Tags of the Workspace", func(t *testing.T) {
 		c := env.ExternalScoped(t, apitokens.ScopeContactsRead)
 		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.TagList, error) {
-			return c.TagsList(t.Context(), externalapi.TagsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
+			return testhelper.ResponseOf(c.TagsList(t.Context(), externalapi.TagsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)}))
 		}, func(it externalapi.TagResource) externalapi.EntityId { return it.ID })
 	})
 	t.Run("Tags of a Contact", func(t *testing.T) {
 		c := env.ExternalScoped(t, apitokens.ScopeContactsRead)
 		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.TagList, error) {
-			return c.TagsListForContact(t.Context(), externalapi.TagsListForContactParams{ContactId: entityIDString(fixtures.ContactLiamID), Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
+			return testhelper.ResponseOf(c.TagsListForContact(t.Context(), externalapi.TagsListForContactParams{ContactId: entityIDString(fixtures.ContactLiamID), Cursor: cursor, Limit: externalapi.NewOptInt32(limit)}))
 		}, func(it externalapi.TagResource) externalapi.EntityId { return it.ID })
 	})
 	t.Run("Integrations", func(t *testing.T) {
 		c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead)
 		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.IntegrationList, error) {
-			return c.IntegrationsList(t.Context(), externalapi.IntegrationsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
+			return testhelper.ResponseOf(c.IntegrationsList(t.Context(), externalapi.IntegrationsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)}))
 		}, func(it externalapi.IntegrationResource) externalapi.EntityId { return it.ID })
 	})
 	t.Run("Rules", func(t *testing.T) {
 		c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
 		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.RuleList, error) {
-			return c.RulesList(t.Context(), externalapi.RulesListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
+			return testhelper.ResponseOf(c.RulesList(t.Context(), externalapi.RulesListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)}))
 		}, func(it externalapi.RuleResource) externalapi.EntityId { return it.ID })
 	})
 	t.Run("Rule firings", func(t *testing.T) {
 		c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
 		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.RuleFiringList, error) {
-			return c.RuleFiringsList(t.Context(), externalapi.RuleFiringsListParams{RuleId: entityIDString(fixtures.RuleTagClickedID), Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
+			return testhelper.ResponseOf(c.RuleFiringsList(t.Context(), externalapi.RuleFiringsListParams{RuleId: entityIDString(fixtures.RuleTagClickedID), Cursor: cursor, Limit: externalapi.NewOptInt32(limit)}))
 		}, func(it externalapi.RuleFiringResource) externalapi.EntityId { return it.ID })
 	})
 	t.Run("Custom fields", func(t *testing.T) {
 		c := env.ExternalScoped(t, apitokens.ScopeCustomFieldsRead)
 		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.CustomFieldList, error) {
-			return c.CustomFieldsList(t.Context(), externalapi.CustomFieldsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
+			return testhelper.ResponseOf(c.CustomFieldsList(t.Context(), externalapi.CustomFieldsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)}))
 		}, func(it externalapi.CustomFieldResource) externalapi.EntityId { return it.ID })
 	})
 	t.Run("Segments", func(t *testing.T) {
 		c := env.ExternalScoped(t, apitokens.ScopeSegmentsRead)
 		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.SegmentList, error) {
-			return c.SegmentsList(t.Context(), externalapi.SegmentsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
+			return testhelper.ResponseOf(c.SegmentsList(t.Context(), externalapi.SegmentsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)}))
 		}, func(it externalapi.SegmentResource) externalapi.EntityId { return it.ID })
 	})
 	t.Run("Sending domains", func(t *testing.T) {
 		c := env.ExternalScoped(t, apitokens.ScopeSendingDomainsRead)
 		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.SendingDomainList, error) {
-			return c.SendingDomainsList(t.Context(), externalapi.SendingDomainsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
+			return testhelper.ResponseOf(c.SendingDomainsList(t.Context(), externalapi.SendingDomainsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)}))
 		}, func(it externalapi.SendingDomainResource) externalapi.EntityId { return it.ID })
 	})
 	t.Run("Templates", func(t *testing.T) {
 		c := env.ExternalScoped(t, apitokens.ScopeTemplatesRead)
 		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.TemplateList, error) {
-			return c.TemplatesList(t.Context(), externalapi.TemplatesListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
+			return testhelper.ResponseOf(c.TemplatesList(t.Context(), externalapi.TemplatesListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)}))
 		}, func(it externalapi.TemplateResource) externalapi.EntityId { return it.ID })
 	})
 	t.Run("Webhooks", func(t *testing.T) {
 		c := env.ExternalScoped(t, apitokens.ScopeWebhooksRead)
 		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.WebhookList, error) {
-			return c.WebhooksList(t.Context(), externalapi.WebhooksListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
+			return testhelper.ResponseOf(c.WebhooksList(t.Context(), externalapi.WebhooksListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)}))
 		}, func(it externalapi.WebhookResource) externalapi.EntityId { return it.ID })
 	})
 	t.Run("API tokens", func(t *testing.T) {
 		c := env.ExternalScoped(t, apitokens.ScopeTokensRead)
 		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.ApiTokenList, error) {
-			return c.AuthTokensList(t.Context(), externalapi.AuthTokensListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
+			return testhelper.ResponseOf(c.AuthTokensList(t.Context(), externalapi.AuthTokensListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)}))
 		}, func(it externalapi.ApiTokenInfo) externalapi.EntityId { return it.ID })
 	})
 	t.Run("Audit entries", func(t *testing.T) {
 		c := env.ExternalScoped(t, apitokens.ScopeAuditRead)
 		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.AuditEntryList, error) {
-			return c.AuditEntriesList(t.Context(), externalapi.AuditEntriesListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
+			return testhelper.ResponseOf(c.AuditEntriesList(t.Context(), externalapi.AuditEntriesListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)}))
 		}, func(it externalapi.AuditEntryResource) externalapi.EntityId { return it.ID })
 	})
 }
@@ -170,7 +170,7 @@ func TestExternalRulesListsNewestFirst(t *testing.T) {
 	list, err := c.RulesList(t.Context(), externalapi.RulesListParams{})
 	require.NoError(t, err)
 
-	times := lo.Map(list.Items, func(it externalapi.RuleResource, _ int) int64 { return time.Time(it.CreatedAt).UnixMicro() })
+	times := lo.Map(list.Response.Items, func(it externalapi.RuleResource, _ int) int64 { return time.Time(it.CreatedAt).UnixMicro() })
 	assert.IsNonIncreasing(t, times)
 }
 
@@ -182,14 +182,14 @@ func TestExternalBoundedListsAnswerEveryItemInOneResponse(t *testing.T) {
 
 	presets, err := c.PresetsList(t.Context())
 	require.NoError(t, err)
-	require.NotEmpty(t, presets.Items)
-	assertOnlyItems(t, presets)
+	require.NotEmpty(t, presets.Response.Items)
+	assertOnlyItems(t, &presets.Response)
 
 	rates, err := c.SendingDomainRatesList(t.Context(), externalapi.SendingDomainRatesListParams{})
 	require.NoError(t, err)
-	assert.Subset(t, lo.Map(rates.Items, func(r externalapi.SendingDomainRatesResource, _ int) string { return r.Domain }),
+	assert.Subset(t, lo.Map(rates.Response.Items, func(r externalapi.SendingDomainRatesResource, _ int) string { return r.Domain }),
 		[]string{"mail.acme.com", "news.acme.com", "codebasics.dev"}, "a row for each Sending domain, all in one response")
-	assertOnlyItems(t, rates)
+	assertOnlyItems(t, &rates.Response)
 }
 
 func assertOnlyItems(t *testing.T, body any) {

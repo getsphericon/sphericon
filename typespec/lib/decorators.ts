@@ -177,6 +177,13 @@ export const $lib = createTypeSpecLibrary({
           'The operation does not answer its errors with the Problem as its default response: return its success type `| Problem` (ADR 0103)',
       },
     },
+    'rate-limit-headers-missing': {
+      severity: 'error',
+      messages: {
+        default:
+          'A success response of the operation does not declare both the `RateLimit` and `RateLimit-Policy` headers: spread RateLimitHeaders into it, or wrap its body in RateLimited (ADR 0222)',
+      },
+    },
     'operation-undescribed': {
       severity: 'error',
       messages: {
@@ -532,7 +539,14 @@ function isSpreadCopy(member: EnumMember) {
 }
 
 /** A rule of `@everyOperationDeclares`: what every operation of a surface declares. */
-type Rule = 'effect' | 'scopes' | 'workspacePermissions' | 'problem' | 'described' | 'exemplified'
+type Rule =
+  | 'effect'
+  | 'scopes'
+  | 'workspacePermissions'
+  | 'problem'
+  | 'described'
+  | 'exemplified'
+  | 'rateLimitHeaders'
 
 /** The rules of each surface, by surface namespace. */
 const rulesKey = Symbol('sphericon.everyOperationDeclares')
@@ -793,6 +807,7 @@ type Finding =
         | 'scopes-missing'
         | 'permissions-missing'
         | 'problem-missing'
+        | 'rate-limit-headers-missing'
         | 'operation-undescribed'
     }
   | { code: 'outside-workspace'; format: { decorator: string } }
@@ -897,6 +912,22 @@ function checksOf(program: Program): Record<Rule, Check> {
               : [],
           )
     },
+    // Every success response declares both headers the rate-limit middleware writes. The
+    // middleware stays their one writer: they are optional, so no handler sets them.
+    rateLimitHeaders: ({ responses }) =>
+      responses.some((response) =>
+        isSuccess(response.statusCodes)
+          ? response.responses.some(
+              (content) =>
+                !(
+                  'RateLimit' in (content.headers ?? {}) &&
+                  'RateLimit-Policy' in (content.headers ?? {})
+                ),
+            )
+          : false,
+      )
+        ? [{ code: 'rate-limit-headers-missing' }]
+        : [],
     // Every operation answers its errors with the Problem (`common/errors.tsp`), an `@error` model
     // with no status code, which the emitter writes as the `default` response (ADR 0103).
     problem: ({ responses }) =>

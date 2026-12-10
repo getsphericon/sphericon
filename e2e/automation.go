@@ -129,8 +129,8 @@ func (w *Workspace) EnrollmentsByKey(automationID externalapi.EntityId) map[stri
 	listed, err := w.api.EnrollmentsList(w.t.Context(), externalapi.EnrollmentsListParams{AutomationId: automationID})
 	require.NoError(w.t, err, "list enrollments")
 	byKey := map[string]externalapi.EnrollmentStatus{}
-	for i := range listed.Items {
-		byKey[listed.Items[i].KeyValue.Or("")] = listed.Items[i].Status
+	for i := range listed.Response.Items {
+		byKey[listed.Response.Items[i].KeyValue.Or("")] = listed.Response.Items[i].Status
 	}
 	return byKey
 }
@@ -203,8 +203,8 @@ func (w *Workspace) recordEvent(email, action string, properties externalapi.Opt
 		}},
 	}, externalapi.EventsCreateParams{})
 	require.NoError(w.t, err, "record event")
-	for i := range recorded.Results {
-		r := &recorded.Results[i]
+	for i := range recorded.Response.Results {
+		r := &recorded.Response.Results[i]
 		require.True(w.t, r.Error.IsNull(), "record event: %+v", r.Error.Value)
 	}
 }
@@ -310,9 +310,9 @@ func (w *Workspace) WaitingContacts(automationID externalapi.EntityId) []externa
 	})
 	require.NoError(w.t, err, "list enrollments")
 	var waiting []externalapi.EntityId
-	for i := range listed.Items {
-		if listed.Items[i].ResumeAt.Set {
-			waiting = append(waiting, listed.Items[i].ContactId)
+	for i := range listed.Response.Items {
+		if listed.Response.Items[i].ResumeAt.Set {
+			waiting = append(waiting, listed.Response.Items[i].ContactId)
 		}
 	}
 	return waiting

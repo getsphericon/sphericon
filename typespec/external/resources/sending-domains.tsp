@@ -29,7 +29,7 @@ interface SendingDomains {
   @autoRoute
   @requiresScopes(#[ApiTokenScope.sendingDomainsRead])
   list(...ResourceCollectionParameters<SendingDomainResource>, ...CursorQuery):
-    | SendingDomainList
+    | RateLimited<SendingDomainList>
     | Problem;
 
   /** Create a resource */
@@ -50,7 +50,7 @@ interface SendingDomains {
   @autoRoute
   @requiresScopes(#[ApiTokenScope.sendingDomainsRead])
   get(...ResourceParameters<SendingDomainResource>):
-    | SendingDomainResource
+    | RateLimited<SendingDomainResource>
     | Problem;
 
   /** Update a Sending domain; a deleted one is read-only and answers 404 */
@@ -62,7 +62,7 @@ interface SendingDomains {
   update(
     ...ResourceParameters<SendingDomainResource>,
     @body body: UpdateSendingDomainInput,
-  ): SendingDomainResource | Problem;
+  ): RateLimited<SendingDomainResource> | Problem;
 
   /** Delete a Sending domain for good: it leaves the list and is never restored; what it sent keeps its history. Refused with 409 (`usedBy`) while a scheduled or sending Broadcast or an active Automation sends from it. */
   @deletesResource(SendingDomainResource)
@@ -71,7 +71,7 @@ interface SendingDomains {
   @requiresScopes(#[ApiTokenScope.sendingDomainsWrite])
   @effect(Effect.remove)
   delete(...ResourceParameters<SendingDomainResource>):
-    | NoContentResponse
+    | NoContentRateLimited
     | Problem;
 
   /** Run a live DNS check now and answer once it is done: the domain as the check left it (`verified`, `lastCheckedAt`). Verification is never set by the caller, and a deleted domain is never checked again (404). */
@@ -82,5 +82,5 @@ interface SendingDomains {
   verify(
     ...IdempotencyKeyHeader,
     ...ResourceParameters<SendingDomainResource>,
-  ): SendingDomainResource | Problem;
+  ): RateLimited<SendingDomainResource> | Problem;
 }

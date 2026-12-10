@@ -26,7 +26,7 @@ func TestExternalEventActionsListPagesTheActionsAscendingByCursor(t *testing.T) 
 	want, err := env.DB.Scoped(fixtures.AcmeID).Event().Query().Order(ent.Asc(event.FieldAction)).GroupBy(event.FieldAction).Strings(ctx)
 	require.NoError(t, err)
 	pages := cursorPages(t, func(cursor externalapi.OptString) (*externalapi.EventActionList, error) {
-		return c.EventActionsList(ctx, externalapi.EventActionsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(10)})
+		return testhelper.ResponseOf(c.EventActionsList(ctx, externalapi.EventActionsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(10)}))
 	})
 
 	got := lo.Map(lo.Flatten(pages), func(a externalapi.EventActionResource, _ int) string { return a.Action })

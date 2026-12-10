@@ -12239,7 +12239,7 @@ func (s *ProblemDetailsHeaders) Validate() error {
 	return nil
 }
 
-func (s *ProblemDetailsStatusCode) Validate() error {
+func (s *ProblemDetailsStatusCodeWithHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}

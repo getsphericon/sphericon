@@ -51,8 +51,8 @@ func TestAnOwnerTurnsOnLinkIdentityTokensForTheWorkspacesSites(t *testing.T) {
 	assert.Equal(t, []string{"shop.example.com", "example.com"}, set.LinkIdentityHosts)
 	read, err := env.ExternalScoped(t, apitokens.ScopeContactsRead).WorkspaceGet(t.Context())
 	require.NoError(t, err)
-	assert.True(t, read.LinkIdentityEnabled)
-	assert.Equal(t, []string{"shop.example.com", "example.com"}, read.LinkIdentityHosts)
+	assert.True(t, read.Response.LinkIdentityEnabled)
+	assert.Equal(t, []string{"shop.example.com", "example.com"}, read.Response.LinkIdentityHosts)
 }
 
 // Turning them off keeps the list.

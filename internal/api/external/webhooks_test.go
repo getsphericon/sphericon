@@ -56,7 +56,7 @@ func TestExternalWebhooksCRUD(t *testing.T) {
 		externalapi.WebhooksUpdateParams{ID: res.Response.ID, IfMatch: testhelper.ETag(env.WebhookRevision(ctx, t, int64(res.Response.ID)))})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
-	err = c.WebhooksDelete(ctx, externalapi.WebhooksDeleteParams{ID: res.Response.ID})
+	_, err = c.WebhooksDelete(ctx, externalapi.WebhooksDeleteParams{ID: res.Response.ID})
 	require.NoError(t, err)
 	_, err = c.WebhooksGet(ctx, externalapi.WebhooksGetParams{ID: res.Response.ID})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
@@ -123,7 +123,7 @@ func TestExternalWebhooksScopes(t *testing.T) {
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 	_, err = ro.WebhooksUpdate(ctx, &externalapi.UpdateWebhookInput{}, externalapi.WebhooksUpdateParams{ID: entityIDString(fixtures.WebhookCodebasicsID), IfMatch: testhelper.ETag(env.WebhookRevision(ctx, t, int64(entityIDString(fixtures.WebhookCodebasicsID))))})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	err = ro.WebhooksDelete(ctx, externalapi.WebhooksDeleteParams{ID: entityIDString(fixtures.WebhookCodebasicsID)})
+	_, err = ro.WebhooksDelete(ctx, externalapi.WebhooksDeleteParams{ID: entityIDString(fixtures.WebhookCodebasicsID)})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }
 
@@ -136,14 +136,14 @@ func TestExternalWebhooksAreWorkspaceScoped(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeWebhooksRead, apitokens.ScopeWebhooksWrite)
 	list, err := c.WebhooksList(ctx, externalapi.WebhooksListParams{})
 	require.NoError(t, err)
-	for _, it := range list.Items {
+	for _, it := range list.Response.Items {
 		assert.NotEqual(t, fixtures.WebhookGlobexURL, it.URL)
 	}
 	_, err = c.WebhooksGet(ctx, externalapi.WebhooksGetParams{ID: id})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 	_, err = c.WebhooksUpdate(ctx, &externalapi.UpdateWebhookInput{Enabled: externalapi.NewOptBool(false)}, externalapi.WebhooksUpdateParams{ID: id, IfMatch: testhelper.ETag(env.WebhookRevision(ctx, t, int64(id)))})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-	err = c.WebhooksDelete(ctx, externalapi.WebhooksDeleteParams{ID: id})
+	_, err = c.WebhooksDelete(ctx, externalapi.WebhooksDeleteParams{ID: id})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 }
 

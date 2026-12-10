@@ -18,5 +18,5 @@ namespace TelegramStartLinks {
     @path contactId: EntityId,
 
     @body body: IssueTelegramStartLinkInput,
-  ): TelegramStartLinkResource | Problem;
+  ): RateLimited<TelegramStartLinkResource> | Problem;
 }

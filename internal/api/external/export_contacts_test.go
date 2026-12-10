@@ -76,7 +76,7 @@ func TestExportContactsDeliversAContactAgainOnATagChange(t *testing.T) {
 	require.NotNil(t, bob, "attaching a Tag re-delivers the Contact")
 	assert.Equal(t, []any{"churn-risk"}, bob["tags"])
 
-	err = c.TagsRemove(ctx, externalapi.TagsRemoveParams{ContactId: entityIDString(fixtures.ContactBobID), TagId: tag.ID})
+	_, err = c.TagsRemove(ctx, externalapi.TagsRemoveParams{ContactId: entityIDString(fixtures.ContactBobID), TagId: tag.Response.ID})
 	require.NoError(t, err)
 
 	detached := readExportContacts(t, c, attached.cursor, 0)

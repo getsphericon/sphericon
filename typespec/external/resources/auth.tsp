@@ -64,7 +64,7 @@ namespace Auth {
   @get
   @route("/tokens")
   @requiresScopes(#[ApiTokenScope.tokensRead])
-  op tokensList(...CursorQuery): ApiTokenList | Problem;
+  op tokensList(...CursorQuery): RateLimited<ApiTokenList> | Problem;
 
   /** Read an API token of the Workspace by id: what it is named, may do and when it was last used, never its secret */
   @get
@@ -73,7 +73,7 @@ namespace Auth {
   op tokensGet(
     /** The id of the API token */
     @path id: EntityId,
-  ): ApiTokenInfo | Problem;
+  ): RateLimited<ApiTokenInfo> | Problem;
 
   /** Revoke and delete an API token of the Workspace by id */
   @delete
@@ -83,13 +83,13 @@ namespace Auth {
   op tokensDelete(
     /** The id of the API token */
     @path id: EntityId,
-  ): NoContentResponse | Problem;
+  ): NoContentRateLimited | Problem;
 
   /** Read the API token the call is made with: its name, scopes and when it was last used */
   @get
   @route("/me")
   @requiresScopes(#[])
-  op meGet(): ApiTokenInfo | Problem;
+  op meGet(): RateLimited<ApiTokenInfo> | Problem;
 
   /** Create the first API token of a Workspace from its one-time bootstrap token, without any other credential */
   @post

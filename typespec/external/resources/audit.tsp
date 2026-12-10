@@ -12,5 +12,7 @@ namespace AuditEntries {
   @list
   @get
   @requiresScopes(#[ApiTokenScope.auditRead])
-  op list(...AuditFilter, ...CursorQuery): AuditEntryList | Problem;
+  op list(...AuditFilter, ...CursorQuery):
+    | RateLimited<AuditEntryList>
+    | Problem;
 }

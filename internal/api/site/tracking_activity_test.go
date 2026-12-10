@@ -96,7 +96,7 @@ func TestLiveEventsKeepRejectedIdentifyWithoutCredentialsUntilErasure(t *testing
 	foreign := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	_, err = foreign.SiteLiveEventsList(ctx, params)
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	err = newShop(t, env).api.ContactErasuresCreate(ctx, &externalapi.ContactErasureInput{Email: externalapi.NewOptEmailAddress(fixtures.ContactAliceEmail)}, externalapi.ContactErasuresCreateParams{})
+	_, err = newShop(t, env).api.ContactErasuresCreate(ctx, &externalapi.ContactErasureInput{Email: externalapi.NewOptEmailAddress(fixtures.ContactAliceEmail)}, externalapi.ContactErasuresCreateParams{})
 	require.NoError(t, err)
 	result, err = member.SiteLiveEventsList(ctx, params)
 	require.NoError(t, err)

@@ -124,11 +124,11 @@ func TestSendEmailBroadcast(ctx context.Context, c *externalapi.Client, in *exte
 	if err != nil {
 		return nil, err
 	}
-	sent, ok := res.(*externalapi.TestSendEmailBroadcastResult)
+	sent, ok := res.(*externalapi.TestSendEmailBroadcastResultHeaders)
 	if !ok {
 		return nil, errors.New("an email Test send answers its result")
 	}
-	return sent, nil
+	return &sent.Response, nil
 }
 
 // TestSendSMSBroadcast sends the Test send of an SMS Broadcast.

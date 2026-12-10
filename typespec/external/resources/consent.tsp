@@ -169,7 +169,7 @@ namespace Suppressions {
   @list
   @get
   @requiresScopes(#[ApiTokenScope.contactsRead])
-  op list(...CursorQuery): SuppressionList | Problem;
+  op list(...CursorQuery): RateLimited<SuppressionList> | Problem;
 
   /** Read a Suppression that stands by its id, the one a create answered */
   @get
@@ -178,7 +178,7 @@ namespace Suppressions {
   op get(
     /** The id of the suppression */
     @path id: EntityId,
-  ): SuppressionResource | Problem;
+  ): RateLimited<SuppressionResource> | Problem;
 }
 
 @route("/unsubscribes")
@@ -200,7 +200,7 @@ namespace Unsubscribes {
   @list
   @get
   @requiresScopes(#[ApiTokenScope.contactsRead])
-  op list(...CursorQuery): UnsubscribeList | Problem;
+  op list(...CursorQuery): RateLimited<UnsubscribeList> | Problem;
 
   /** Read an Unsubscribe by its id, the one a create answered */
   @get
@@ -209,7 +209,7 @@ namespace Unsubscribes {
   op get(
     /** The id of the unsubscribe */
     @path id: EntityId,
-  ): UnsubscribeResource | Problem;
+  ): RateLimited<UnsubscribeResource> | Problem;
 }
 
 @route("/confirmations")
@@ -236,7 +236,7 @@ namespace Confirmations {
   @list
   @get
   @requiresScopes(#[ApiTokenScope.contactsRead])
-  op list(...CursorQuery): ConfirmationList | Problem;
+  op list(...CursorQuery): RateLimited<ConfirmationList> | Problem;
 
   /** Read a Confirmation by its id, the one a create answered */
   @get
@@ -245,7 +245,7 @@ namespace Confirmations {
   op get(
     /** The id of the confirmation */
     @path id: EntityId,
-  ): ConfirmationResource | Problem;
+  ): RateLimited<ConfirmationResource> | Problem;
 }
 
 @route("/contacts/{contactId}/confirmation-requests")
@@ -273,10 +273,12 @@ namespace ConfirmationRequests {
     @path contactId: EntityId,
   ):
     | {
+        ...RateLimitHeaders;
         @statusCode statusCode: 202;
         @body body: ConfirmationRequestResult;
       }
     | {
+        ...RateLimitHeaders;
         @statusCode statusCode: 200;
         @body body: ConfirmationRequestResult;
       }
@@ -304,7 +306,7 @@ namespace ContactConsents {
   op get(
     /** The id of the contact whose consent is read */
     @path contactId: EntityId,
-  ): ContactConsent | Problem;
+  ): RateLimited<ContactConsent> | Problem;
 }
 
 /** An Engagement tracking consent the customer collected for a Destination (ADR 0120), recorded as `imported` */
@@ -395,7 +397,7 @@ namespace EngagementTracking {
   @list
   @get
   @requiresScopes(#[ApiTokenScope.contactsRead])
-  op list(...CursorQuery): EngagementTrackingConsentList | Problem;
+  op list(...CursorQuery): RateLimited<EngagementTrackingConsentList> | Problem;
 
   /** Read an Engagement tracking consent by its id, the one a create answered */
   @route("/engagement-tracking-consents/{id}")
@@ -404,7 +406,7 @@ namespace EngagementTracking {
   op get(
     /** The id of the engagement tracking consent */
     @path id: EntityId,
-  ): EngagementTrackingConsentResource | Problem;
+  ): RateLimited<EngagementTrackingConsentResource> | Problem;
 }
 
 /** Request body for looking up a Destination: the address travels in the body, never in a URL */
@@ -461,7 +463,9 @@ namespace Destinations {
   @post
   @requiresScopes(#[ApiTokenScope.contactsRead])
   @effect(Effect.read)
-  op lookup(@body body: LookupDestinationInput): DestinationState | Problem;
+  op lookup(@body body: LookupDestinationInput):
+    | RateLimited<DestinationState>
+    | Problem;
 }
 
 /** An example Suppression */

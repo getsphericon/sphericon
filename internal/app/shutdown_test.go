@@ -58,7 +58,7 @@ func TestCloseGivesARunningJobItsAttemptBack(t *testing.T) {
 	// The endpoint that never answers is the Workspace's only one, so the Event has one delivery.
 	others, err := client.WebhooksList(t.Context(), externalapi.WebhooksListParams{})
 	require.NoError(t, err)
-	for _, w := range others.Items {
+	for _, w := range others.Response.Items {
 		_, err := client.WebhooksUpdate(t.Context(), &externalapi.UpdateWebhookInput{
 			Enabled: externalapi.NewOptBool(false),
 		}, externalapi.WebhooksUpdateParams{ID: w.ID, IfMatch: testhelper.ETag(int64(w.Revision))})

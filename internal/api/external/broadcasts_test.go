@@ -62,7 +62,7 @@ func TestExternalBroadcastsAreCreatedAsDraftsAndEditedWhileDraft(t *testing.T) {
 
 	listed, err := c.BroadcastsList(ctx, externalapi.BroadcastsListParams{})
 	require.NoError(t, err)
-	assert.NotEmpty(t, listed.Items)
+	assert.NotEmpty(t, listed.Response.Items)
 }
 
 // The one pagination smoke of the external surface: the envelope is copied from the module's page.
@@ -93,10 +93,10 @@ func TestExternalBroadcastsListPaginates(t *testing.T) {
 	}
 	firstFour, err := c.BroadcastsList(t.Context(), externalapi.BroadcastsListParams{Limit: externalapi.NewOptInt32(4)})
 	require.NoError(t, err)
-	four := broadcastIDs(firstFour.Items)
+	four := broadcastIDs(firstFour.Response.Items)
 
 	pages := cursorPages(t, func(cursor externalapi.OptString) (*externalapi.BroadcastList, error) {
-		return c.BroadcastsList(t.Context(), externalapi.BroadcastsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(2)})
+		return testhelper.ResponseOf(c.BroadcastsList(t.Context(), externalapi.BroadcastsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(2)}))
 	})
 	require.NotEmpty(t, lo.Drop(pages, 2), "more than four Broadcasts")
 	assert.Equal(t, four, broadcastIDs(lo.Flatten(pages[:2])), "pages of two hold the first four, in the order a page of four does")
@@ -111,15 +111,15 @@ func TestExternalBroadcastSegmentIsChangedToAnotherSegment(t *testing.T) {
 	b, err := c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: proSegment},
 		externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, int64(draftBroadcast))))), ID: draftBroadcast})
 	require.NoError(t, err)
-	id, ok := b.SegmentId.Get()
+	id, ok := b.Response.SegmentId.Get()
 	require.True(t, ok)
 	assert.Equal(t, proSegment, id)
-	assert.Equal(t, externalapi.BroadcastStatusDraft, b.Status, "setting a Segment never sends or schedules")
+	assert.Equal(t, externalapi.BroadcastStatusDraft, b.Response.Status, "setting a Segment never sends or schedules")
 
 	changed, err := c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: fixtures.SegmentAllContactsAcmeID},
 		externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, int64(draftBroadcast))))), ID: draftBroadcast})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.NewNilEntityId(fixtures.SegmentAllContactsAcmeID), changed.SegmentId)
+	assert.Equal(t, externalapi.NewNilEntityId(fixtures.SegmentAllContactsAcmeID), changed.Response.SegmentId)
 
 	_, err = c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: 999999},
 		externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, int64(draftBroadcast))))), ID: draftBroadcast})
@@ -183,22 +183,22 @@ func TestExternalBroadcastReport(t *testing.T) {
 
 	r, err := c.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: failedBroadcast})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.BroadcastStatusFailed, r.Status)
-	assert.EqualValues(t, 2, r.SkippedCount)
-	assert.EqualValues(t, 3, r.FailedCount)
+	assert.Equal(t, externalapi.BroadcastStatusFailed, r.Response.Status)
+	assert.EqualValues(t, 2, r.Response.SkippedCount)
+	assert.EqualValues(t, 3, r.Response.FailedCount)
 
 	sent, err := c.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: sentBroadcast})
 	require.NoError(t, err)
 	sr := sent
 	// The figures are the recipients' (fixtures: 11 sent, 5 opened, 2 clicked).
-	assert.EqualValues(t, 11, sr.RecipientsTotal)
-	assert.EqualValues(t, 11, sr.SentCount)
-	assert.EqualValues(t, 5, sr.OpenedCount.Value.Value)
-	assert.EqualValues(t, 2, sr.ClickedCount)
+	assert.EqualValues(t, 11, sr.Response.RecipientsTotal)
+	assert.EqualValues(t, 11, sr.Response.SentCount)
+	assert.EqualValues(t, 5, sr.Response.OpenedCount.Value.Value)
+	assert.EqualValues(t, 2, sr.Response.ClickedCount)
 	cancelled, err := c.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: fixtures.BroadcastCancelledID})
 	require.NoError(t, err)
-	require.False(t, cancelled.MachineOpenedCount.Null, "a cancelled Broadcast that began sending has its machine opens counted")
-	assert.Zero(t, cancelled.MachineOpenedCount.Value.Value)
+	require.False(t, cancelled.Response.MachineOpenedCount.Null, "a cancelled Broadcast that began sending has its machine opens counted")
+	assert.Zero(t, cancelled.Response.MachineOpenedCount.Value.Value)
 }
 
 func TestExternalBroadcastsRequireScopes(t *testing.T) {
@@ -256,14 +256,14 @@ func TestExternalBroadcastScheduleNeedsTheSendScope(t *testing.T) {
 	sender := env.ExternalScoped(t, apitokens.ScopeBroadcastsSend)
 	b, err := sender.BroadcastsSchedule(ctx, body, externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(env.BroadcastRevision(ctx, t, int64(draftBroadcast))), ID: draftBroadcast})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.BroadcastStatusScheduled, b.Status)
-	sched, ok := b.ScheduledAt.Get()
+	assert.Equal(t, externalapi.BroadcastStatusScheduled, b.Response.Status)
+	sched, ok := b.Response.ScheduledAt.Get()
 	require.True(t, ok)
 	assert.True(t, when.Equal(time.Time(sched)))
 
 	b, err = sender.BroadcastsUnschedule(ctx, externalapi.BroadcastsUnscheduleParams{ID: draftBroadcast})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.BroadcastStatusDraft, b.Status)
+	assert.Equal(t, externalapi.BroadcastStatusDraft, b.Response.Status)
 	assert.Nil(t, env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).ScheduledAt)
 }
 
@@ -296,7 +296,7 @@ func TestExternalBroadcastsAreIsolatedToTheTokensWorkspace(t *testing.T) {
 
 	list, err := c.BroadcastsList(ctx, externalapi.BroadcastsListParams{})
 	require.NoError(t, err)
-	for _, item := range list.Items {
+	for _, item := range list.Response.Items {
 		assert.NotEqual(t, foreignID, item.ID, "another tenant's broadcast leaked")
 	}
 
@@ -380,11 +380,11 @@ func TestExternalBroadcastCancelEndsASendingBroadcast(t *testing.T) {
 	report, err := c.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: sending})
 	require.NoError(t, err)
 
-	assert.Equal(t, externalapi.BroadcastStatusCancelled, b.Status)
-	assert.Equal(t, externalapi.NewOptInt32(1), b.Unsent)
-	assert.Equal(t, externalapi.BroadcastStatusCancelled, report.Status)
-	assert.EqualValues(t, 1, report.CancelledCount)
-	assert.Zero(t, report.PendingCount)
+	assert.Equal(t, externalapi.BroadcastStatusCancelled, b.Response.Status)
+	assert.Equal(t, externalapi.NewOptInt32(1), b.Response.Unsent)
+	assert.Equal(t, externalapi.BroadcastStatusCancelled, report.Response.Status)
+	assert.EqualValues(t, 1, report.Response.CancelledCount)
+	assert.Zero(t, report.Response.PendingCount)
 }
 
 // Only a sending Broadcast is cancelled: a draft, a scheduled, a sent, a failed and a cancelled one

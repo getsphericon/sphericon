@@ -14,7 +14,7 @@ import (
 
 // EventsCreate records each Event independently and answers a result per Event: a failed one
 // carries the problem it alone would have been answered with.
-func (h *Handlers) EventsCreate(ctx context.Context, req *externalapi.RecordEventsInput, _ externalapi.EventsCreateParams) (*externalapi.RecordEventsResult, error) {
+func (h *Handlers) EventsCreate(ctx context.Context, req *externalapi.RecordEventsInput, _ externalapi.EventsCreateParams) (*externalapi.RecordEventsResultHeaders, error) {
 	batch, err := inputs.Events(req.Events, req.Backfill.Or(false))
 	if err != nil {
 		return nil, err
@@ -33,13 +33,13 @@ func (h *Handlers) EventsCreate(ctx context.Context, req *externalapi.RecordEven
 			results[i].Error = externalapi.NewNilProblemDetails(problem.ExternalItem(ctx, o.Err, "/events/"+strconv.Itoa(i)))
 		}
 	}
-	return &externalapi.RecordEventsResult{Results: results}, nil
+	return &externalapi.RecordEventsResultHeaders{Response: externalapi.RecordEventsResult{Results: results}}, nil
 }
 
-func (h *Handlers) EventActionsList(ctx context.Context, params externalapi.EventActionsListParams) (*externalapi.EventActionList, error) {
+func (h *Handlers) EventActionsList(ctx context.Context, params externalapi.EventActionsListParams) (*externalapi.EventActionListHeaders, error) {
 	page, err := events.ActionsPage(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit))
 	if err != nil {
 		return nil, err
 	}
-	return mapper.EventActionList(page), nil
+	return &externalapi.EventActionListHeaders{Response: *mapper.EventActionList(page)}, nil
 }

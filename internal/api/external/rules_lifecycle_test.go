@@ -22,7 +22,7 @@ func TestExternalRulesDeleteKeepsARuleWithOrWithoutFirings(t *testing.T) {
 
 	for _, rule := range []int64{fixtures.RuleTagClickedID, fixtures.RuleInactiveID} {
 		id := entityIDString(rule)
-		err := c.RulesDelete(ctx, externalapi.RulesDeleteParams{ID: id})
+		_, err := c.RulesDelete(ctx, externalapi.RulesDeleteParams{ID: id})
 		require.NoError(t, err)
 
 		kept, err := c.RulesGet(ctx, externalapi.RulesGetParams{ID: id})
@@ -41,6 +41,6 @@ func TestExternalRulesDeleteNeedsTheAutomationsWriteScope(t *testing.T) {
 	ctx := t.Context()
 	reader := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
 
-	err := reader.RulesDelete(ctx, externalapi.RulesDeleteParams{ID: entityIDString(fixtures.RuleInactiveID)})
+	_, err := reader.RulesDelete(ctx, externalapi.RulesDeleteParams{ID: entityIDString(fixtures.RuleInactiveID)})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }

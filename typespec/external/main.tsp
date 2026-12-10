@@ -115,7 +115,8 @@ using TypeSpec.Versioning;
   "problem",
   "effect",
   "described",
-  "exemplified"
+  "exemplified",
+  "rateLimitHeaders"
 )
 @closedRequestBodies
 namespace Sphericon;

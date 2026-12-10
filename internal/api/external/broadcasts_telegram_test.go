@@ -46,11 +46,11 @@ func TestExternalTelegramBroadcastIsCreatedEditedAndReportedWithoutOpenOrDeliver
 	assert.Equal(t, "Edited", read.Content.Text)
 	assert.Equal(t, []string{"buttons", "channel", "imageUrl", "linkPreview", "text", "unsubscribeButton"}, content)
 	figures := report
-	assert.True(t, figures.OpenedCount.Null)
-	assert.True(t, figures.MachineOpenedCount.Null)
-	assert.True(t, figures.DeliveredCount.Null)
-	assert.True(t, figures.OpenRate.Null)
-	assert.Zero(t, figures.PendingCount)
+	assert.True(t, figures.Response.OpenedCount.Null)
+	assert.True(t, figures.Response.MachineOpenedCount.Null)
+	assert.True(t, figures.Response.DeliveredCount.Null)
+	assert.True(t, figures.Response.OpenRate.Null)
+	assert.Zero(t, figures.Response.PendingCount)
 }
 
 func TestExternalTelegramBroadcastScheduleIsRefusedForARouteThatCannotSendAndForAnOverLongText(t *testing.T) {

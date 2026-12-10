@@ -58,7 +58,7 @@ func TestExternalEmailBroadcastCreateWithoutContentTakesEmailsDefaults(t *testin
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.EmailBroadcastContent{
 		Channel:  externalapi.EmailBroadcastContentChannelEmail,
-		Style:    testhelper.ExternalKitStyle(kit),
+		Style:    testhelper.ExternalKitStyle(&kit.Response),
 		FromName: externalapi.NilString{Null: true}, FromEmail: externalapi.NilEmailAddress{Null: true},
 	}, created.Response.Content)
 	assert.True(t, created.Response.SegmentId.Null, "the audience is chosen later (ADR 0202)")
