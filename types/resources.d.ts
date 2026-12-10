@@ -2312,6 +2312,7 @@ export default interface Resources {
         "broadcast": "Broadcast",
         "channel": "Channel",
         "clickRate": "Click rate",
+        "create": "Create",
         "empty": "Nothing has gone out yet. Start with a broadcast, or an automation that sends when a contact does something.",
         "loadError": "Failed to load what is going out",
         "progress": "{{sent, number}} of {{total, number}}",
@@ -3368,44 +3369,23 @@ export default interface Resources {
       }
     },
     "setupChecklist": {
-      "description": "Your path to your first email. Each turns done by itself when the thing exists, in any order.",
+      "connect": "Connect",
       "done": "Done",
       "loadError": "Failed to load the setup checklist",
-      "sms": {
-        "action": "Connect Twilio",
-        "description": "Want to text your Contacts too? Connect your Twilio account as the SMS Integration."
-      },
+      "progress": "{{completed}} of {{total}} complete",
+      "progressLabel": "Workspace setup progress",
       "steps": {
         "contact": {
-          "actions": {
-            "api": "Use the API",
-            "manual": "Add one by hand",
-            "tracker": "Install the tracker"
-          },
-          "description": "Any one Contact completes this step, however it gets here",
-          "title": "Add your first Contact"
+          "description": "A contact added from any source counts.",
+          "title": "Add your first contact"
         },
         "integration": {
-          "action": "Add an Integration",
-          "description": "SMTP or an SES-compatible service that sends your email",
-          "title": "Connect an Integration"
-        },
-        "sendingDomain": {
-          "action": "Open Sending domains",
-          "description": "Verification can take a while and blocks nothing else",
-          "title": "Verify a Sending domain"
-        },
-        "sentEmail": {
-          "actions": {
-            "automation": "Build an Automation",
-            "broadcast": "Create a Broadcast"
-          },
-          "description": "Any real send completes this step, from a Broadcast or an Automation. A test send does not count.",
-          "title": "Send your first email"
+          "description": "Email, SMS, or Telegram",
+          "title": "Connect a channel"
         }
       },
-      "title": "Set up Sphericon",
-      "waitingForDns": "Waiting for DNS"
+      "title": "Set up your workspace",
+      "todo": "To do"
     },
     "signUp": {
       "checkEmailBody": "Request accepted for {{email}}. When the email arrives, open the link in this browser.",

@@ -33059,12 +33059,12 @@
       },
       "SiteSetupStepStatus": {
         "type": "string",
-        "enum": ["todo", "pending", "done"],
+        "enum": ["todo", "done"],
         "description": "Where one Setup checklist step stands, read off the Workspace's own data"
       },
       "SiteSetupSteps": {
         "type": "object",
-        "required": ["integration", "sendingDomain", "contact", "sentEmail"],
+        "required": ["integration", "contact"],
         "properties": {
           "integration": {
             "allOf": [
@@ -33072,15 +33072,7 @@
                 "$ref": "#/components/schemas/SiteSetupStepStatus"
               }
             ],
-            "description": "At least one real Integration exists; a Test inbox delivers nothing outside, so it does not count"
-          },
-          "sendingDomain": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/SiteSetupStepStatus"
-              }
-            ],
-            "description": "At least one Sending domain is verified; pending while one exists unverified"
+            "description": "At least one non-archived Integration other than a Test inbox exists, on any Channel"
           },
           "contact": {
             "allOf": [
@@ -33089,14 +33081,6 @@
               }
             ],
             "description": "At least one Contact exists, from any source"
-          },
-          "sentEmail": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/SiteSetupStepStatus"
-              }
-            ],
-            "description": "At least one Outbound message was sent, from any surface (a Test send is not one)"
           }
         },
         "description": "The Setup checklist steps, in the order the checklist shows them; none blocks another"

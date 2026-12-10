@@ -1,4 +1,5 @@
-import { Button, Group, Stack, Text } from '@mantine/core'
+import { Button, Group, Menu, Stack, Text } from '@mantine/core'
+import { IconBolt, IconChevronDown, IconPlus, IconSpeakerphone } from '@tabler/icons-react'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -6,10 +7,11 @@ import { useTranslation } from 'react-i18next'
 import { BroadcastStatusBadge } from '../../components/BroadcastStatusBadge.tsx'
 import { ChannelIcon } from '../../components/ChannelIcon.tsx'
 import { DataTable } from '../../components/DataTable.tsx'
-import { AddButtonLink, PageHeader } from '../../components/PageHeader.tsx'
+import { headerControl } from '../../components/headerControl.ts'
+import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
-import { AnchorLink } from '../../components/RouterLink.tsx'
+import { AnchorLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import {
@@ -158,21 +160,34 @@ export function SendsBlock({ workspaceId }: { workspaceId: string }) {
   return (
     <Stack component="section" gap="md">
       <PageHeader order={3} title={t(($) => $.overview.sends.title)}>
-        <Button.Group>
-          {/* An automation and a broadcast are each created in a modal of its list, which a page
-                of another feature cannot open (easement.yml, web-pages): each Add leads to the
-                list. */}
-          <AddButtonLink
-            label={t(($) => $.automations.addAutomation)}
-            to={automationsRoute.to}
-            params={{ workspaceId }}
-          />
-          <AddButtonLink
-            label={t(($) => $.broadcasts.addBroadcast)}
-            to={broadcastsRoute.to}
-            params={{ workspaceId }}
-          />
-        </Button.Group>
+        <Menu position="bottom-end">
+          <Menu.Target>
+            <Button
+              {...headerControl}
+              leftSection={<IconPlus size={14} aria-hidden />}
+              rightSection={<IconChevronDown size={14} aria-hidden />}
+            >
+              {t(($) => $.overview.sends.create)}
+            </Button>
+          </Menu.Target>
+          <Menu.Dropdown>
+            {/* The list pages own the create dialogs. */}
+            <MenuItemLink
+              to={broadcastsRoute.to}
+              params={{ workspaceId }}
+              leftSection={<IconSpeakerphone size={14} aria-hidden />}
+            >
+              {t(($) => $.broadcasts.addBroadcast)}
+            </MenuItemLink>
+            <MenuItemLink
+              to={automationsRoute.to}
+              params={{ workspaceId }}
+              leftSection={<IconBolt size={14} aria-hidden />}
+            >
+              {t(($) => $.automations.addAutomation)}
+            </MenuItemLink>
+          </Menu.Dropdown>
+        </Menu>
       </PageHeader>
       <QueryBoundary fallback={<BlockSkeleton />} errorTitle={t(($) => $.overview.sends.loadError)}>
         <SendsTable workspaceId={workspaceId} />

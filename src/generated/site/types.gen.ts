@@ -13676,11 +13676,7 @@ export type SiteSetupProgress = {
 /**
  * Where one Setup checklist step stands, read off the Workspace's own data
  */
-export const SiteSetupStepStatus = {
-  TODO: 'todo',
-  PENDING: 'pending',
-  DONE: 'done'
-} as const;
+export const SiteSetupStepStatus = { TODO: 'todo', DONE: 'done' } as const;
 
 /**
  * Where one Setup checklist step stands, read off the Workspace's own data
@@ -13692,21 +13688,13 @@ export type SiteSetupStepStatus = typeof SiteSetupStepStatus[keyof typeof SiteSe
  */
 export type SiteSetupSteps = {
   /**
-   * At least one real Integration exists; a Test inbox delivers nothing outside, so it does not count
+   * At least one non-archived Integration other than a Test inbox exists, on any Channel
    */
   integration: SiteSetupStepStatus;
-  /**
-   * At least one Sending domain is verified; pending while one exists unverified
-   */
-  sendingDomain: SiteSetupStepStatus;
   /**
    * At least one Contact exists, from any source
    */
   contact: SiteSetupStepStatus;
-  /**
-   * At least one Outbound message was sent, from any surface (a Test send is not one)
-   */
-  sentEmail: SiteSetupStepStatus;
 };
 
 /**

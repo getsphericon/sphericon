@@ -22785,8 +22785,6 @@ func (s SiteSetupStepStatus) Validate() error {
 	switch s {
 	case "todo":
 		return nil
-	case "pending":
-		return nil
 	case "done":
 		return nil
 	default:
@@ -22812,17 +22810,6 @@ func (s *SiteSetupSteps) Validate() error {
 		})
 	}
 	if err := func() error {
-		if err := s.SendingDomain.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "sendingDomain",
-			Error: err,
-		})
-	}
-	if err := func() error {
 		if err := s.Contact.Validate(); err != nil {
 			return err
 		}
@@ -22830,17 +22817,6 @@ func (s *SiteSetupSteps) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "contact",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.SentEmail.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "sentEmail",
 			Error: err,
 		})
 	}

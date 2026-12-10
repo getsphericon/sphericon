@@ -4154,8 +4154,6 @@ func (c *ConverterImpl) SetupStepStatusToResource(source setupchecklist.Status) 
 	switch source {
 	case setupchecklist.Done:
 		siteapiSiteSetupStepStatus = site.SiteSetupStepStatusDone
-	case setupchecklist.Pending:
-		siteapiSiteSetupStepStatus = site.SiteSetupStepStatusPending
 	case setupchecklist.Todo:
 		siteapiSiteSetupStepStatus = site.SiteSetupStepStatusTodo
 	default:
@@ -5519,9 +5517,7 @@ func (c *ConverterImpl) schemaCapturedHeaderToSiteapiSiteCapturedMessageHeader(s
 func (c *ConverterImpl) setupchecklistStepsToSiteapiSiteSetupSteps(source setupchecklist.Steps) site.SiteSetupSteps {
 	var siteapiSiteSetupSteps site.SiteSetupSteps
 	siteapiSiteSetupSteps.Integration = c.SetupStepStatusToResource(source.Integration)
-	siteapiSiteSetupSteps.SendingDomain = c.SetupStepStatusToResource(source.SendingDomain)
 	siteapiSiteSetupSteps.Contact = c.SetupStepStatusToResource(source.Contact)
-	siteapiSiteSetupSteps.SentEmail = c.SetupStepStatusToResource(source.SentEmail)
 	return siteapiSiteSetupSteps
 }
 func (c *ConverterImpl) workspacesConfirmationEmailDefaultsToSiteapiSiteConfirmationEmailDefaults(source workspaces.ConfirmationEmailDefaults) site.SiteConfirmationEmailDefaults {

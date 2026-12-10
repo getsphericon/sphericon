@@ -4,6 +4,9 @@ status: accepted
 
 # The overview leads with what needs attention
 
+> **Amended by [ADR 0227](0227-the-setup-checklist-covers-basic-workspace-setup.md):**
+> the Setup checklist covers basic Workspace setup.
+
 > **Amended by [[0211-workspace-analytics-are-per-channel]]:** the overview's sends and rates are a
 > table with a row per Channel, the Sending domains' rates leave it, and its Contacts block drops
 > the unsubscribed.

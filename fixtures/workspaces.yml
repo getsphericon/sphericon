@@ -369,8 +369,7 @@
   postal_postal_code: '62701'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-# Sabre: its one Integration is a Telegram bot (IntegrationSabreTelegram), so its Setup checklist
-# still asks for an email provider.
+# Sabre's only Integration is a Telegram bot (IntegrationSabreTelegram).
 - id: 79 # fixture: Sabre
   revision: 1
   name: Sabre

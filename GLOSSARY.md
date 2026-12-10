@@ -1975,13 +1975,9 @@ Workspace's Audit log, which records changes to one Workspace.
 _Avoid_: Instance changelog, staff log, Audit log (unqualified: that is the Workspace's)
 
 **Setup checklist**:
-The Workspace's path to its first sent email, shown on the Overview until it is done: a real Integration (a Test inbox does not count), a verified Sending domain, a Contact (any one, from any source), a sent email (an Outbound message
-with a sent outcome, from any surface). Each step is
-read off the Workspace's own data, never ticked by hand, so it cannot disagree with the Workspace;
-a Sending domain still waiting for DNS is a step in progress and blocks no later step. A Test send
-does not complete the last step. The first time every step is found done the Workspace keeps that
-moment, and the checklist is done for good: a step that later regresses is not onboarding again
-(a Sending domain that loses its record is an item that **Needs attention**).
+The Workspace's two steps for basic setup on Overview: connect an **Integration** for any **Channel**
+and add a **Contact** from any source. A Test inbox does not count as an Integration for setup.
+The Workspace completes the checklist permanently when both steps are first found complete.
 _Avoid_: Onboarding wizard, getting started, tour
 
 **Recommendation**:
