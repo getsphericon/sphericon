@@ -82,7 +82,7 @@ func TestSiteIntegrationsCredentialsSavedAsReadKeepTheStoredSecrets(t *testing.T
 	require.NoError(t, err)
 
 	created, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
-		Params: sesTopicParams, Config: sesInput("eu-west-1", "AKIAKEEPME42", "secret"),
+		Config: sesInput("eu-west-1", "AKIAKEEPME42", "secret"),
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	ses, ok := created.Config.OneOf.GetSiteSesConfig()
@@ -140,9 +140,6 @@ func TestSiteIntegrationsRefuseABlankFieldAndTrimTheRest(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	create := func(cfg siteapi.SiteIntegrationConfigInput) (*siteapi.SiteIntegrationResource, error) {
 		in := &siteapi.SiteCreateIntegrationInput{Config: cfg}
-		if cfg.OneOf.IsSiteSesConfigInput() {
-			in.Params = sesTopicParams
-		}
 		return c.SiteIntegrationsCreate(t.Context(), in, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
 	}
 	account := env.Twilio.AddAccount()

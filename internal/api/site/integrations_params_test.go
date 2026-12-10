@@ -21,6 +21,7 @@ func TestSiteIntegrationsRefuseParamsOnTheirOwnField(t *testing.T) {
 		t.Helper()
 		_, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
 			Name:   siteapi.NewOptName("SES"),
+			Preset: siteapi.NewOptNilString("ses"),
 			Config: sesInput("eu-west-1", "AKIA1234", "secret"),
 			Params: siteapi.NewOptJsonObject(params),
 		}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})

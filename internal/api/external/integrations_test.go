@@ -122,10 +122,7 @@ func TestExternalIntegrationsListRedactsSecrets(t *testing.T) {
 func TestExternalIntegrationsSesCompatibleRequiresTheProviderLimit(t *testing.T) {
 	env := testhelper.Setup(t)
 	_, err := env.ExternalScoped(t, apitokens.ScopeIntegrationsWrite).IntegrationsCreate(t.Context(), &externalapi.CreateIntegrationInput{
-		Name: "Postbox",
-		Params: externalapi.NewOptJsonObject(externalapi.JsonObject{
-			"topic_arn": []byte(`"arn:aws:sns:eu-west-1:123456789012:acme-ses-events"`),
-		}),
+		Name:         "Postbox",
 		MaxPerSecond: externalapi.NewOptNilMaxPerSecond(1),
 		Config: externalapi.IntegrationConfigInput{
 			OneOf: externalapi.NewSesConfigInputIntegrationConfigInputSum(externalapi.SesConfigInput{

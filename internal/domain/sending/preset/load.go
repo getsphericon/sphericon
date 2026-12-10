@@ -255,8 +255,7 @@ func yamlErrorLine(err error) int {
 
 // The built-in Presets the core names in code, each the name of a builtin/<name>.yaml.
 const (
-	// BuiltinSES reads Amazon SES's notices; an SES Integration with no Preset of its own reads
-	// its bounces with it.
+	// BuiltinSES reads Amazon SES's notices.
 	BuiltinSES = "ses"
 	// BuiltinTelegram reads a Telegram bot's updates, the only Preset of a Telegram Integration.
 	BuiltinTelegram = "telegram"

@@ -6,6 +6,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/go-faster/jx"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -165,7 +166,7 @@ func TestSiteIntegrationsSesCompatibleRequiresTheProviderLimit(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			in := tc.in
-			in.Name, in.Params, in.Config = siteapi.NewOptName("Postbox"), sesTopicParams, postboxInput()
+			in.Name, in.Config = siteapi.NewOptName("Postbox"), postboxInput()
 			_, err := c.SiteIntegrationsCreate(ctx, &in, params)
 			fields := refusedFields(t, err)
 			assert.Equal(t, tc.missing, fields)
@@ -173,7 +174,7 @@ func TestSiteIntegrationsSesCompatibleRequiresTheProviderLimit(t *testing.T) {
 	}
 
 	_, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-		Name: siteapi.NewOptName("Postbox"), Params: sesTopicParams, Config: postboxInput(),
+		Name: siteapi.NewOptName("Postbox"), Config: postboxInput(),
 		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(1),
 		MaxPerDay:    siteapi.NewOptNilMaxPerDay(200),
 	}, params)
@@ -211,4 +212,35 @@ func TestSiteIntegrationsSesCompatibleKeepsTheProviderLimit(t *testing.T) {
 		Name: siteapi.NewOptName("Postbox (prod)"),
 	}, params)
 	require.NoError(t, err, "the stored values still apply")
+}
+
+// The create form sends no Preset and no params for an SES-compatible service: it is saved with
+// no Preset, to be chosen when the Integration is edited (ADR 0232).
+func TestSiteIntegrationsSesCompatibleSavesWithoutAPreset(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+
+	created, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
+		Name: siteapi.NewOptName("Postbox"), Config: postboxInput(),
+		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(1),
+		MaxPerDay:    siteapi.NewOptNilMaxPerDay(200),
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
+	require.NoError(t, err)
+	assert.Empty(t, created.Preset.Or(""))
+}
+
+// Params without a Preset are refused for an SES Integration as for any provider.
+func TestSiteIntegrationsSesRefusesParamsWithoutAPreset(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+
+	_, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
+		Name:   siteapi.NewOptName("SES"),
+		Config: sesInput("eu-west-1", "AKIA1234", "secret"),
+		Params: siteapi.NewOptJsonObject(siteapi.JsonObject{
+			"topic_arn": jx.Raw(`"arn:aws:sns:eu-west-1:123456789012:acme-ses-events"`),
+		}),
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
+	fields := refusedFields(t, err)
+	assert.Contains(t, fields, "/params")
 }
