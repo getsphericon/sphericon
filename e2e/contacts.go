@@ -18,8 +18,8 @@ func (w *Workspace) ImportContacts(emails ...string) []externalapi.EntityId {
 	}
 	results := w.upsertContacts(items...)
 	ids := make([]externalapi.EntityId, len(results))
-	for i, r := range results {
-		ids[i] = r.ContactId.Value
+	for i := range results {
+		ids[i] = results[i].ContactId.Value
 	}
 	return ids
 }
@@ -38,13 +38,14 @@ func (w *Workspace) ImportContactNamed(email, firstName string) {
 func (w *Workspace) upsertContacts(items ...externalapi.UpsertContactInput) []externalapi.ContactBatchItemResult {
 	w.t.Helper()
 	res, err := w.api.ContactsBatchUpsert(w.t.Context(), &externalapi.UpsertContactsInput{Contacts: items}, externalapi.ContactsBatchUpsertParams{})
-	out := ok[externalapi.UpsertContactsResult](w.t, "upsert contacts", res, err)
+	out := ok[externalapi.UpsertContactsResultHeaders](w.t, "upsert contacts", res, err).Response
 	expectedIndexes := make([]int32, len(items))
 	for i := range items {
 		expectedIndexes[i] = int32(i)
 	}
 	indexes := make([]int32, 0, len(out.Results))
-	for _, r := range out.Results {
+	for i := range out.Results {
+		r := &out.Results[i]
 		indexes = append(indexes, r.Index)
 		require.NotEqual(w.t, externalapi.ContactBatchStatusFailed, r.Status, "upsert contact #%d: %s", r.Index, r.Error.Value)
 	}

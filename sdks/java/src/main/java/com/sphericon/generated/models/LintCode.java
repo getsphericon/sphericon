@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * What the finding is
+ * What a lint finding is about (ADR 0040)
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum LintCode implements ValuedEnum {

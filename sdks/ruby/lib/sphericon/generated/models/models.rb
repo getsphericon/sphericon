@@ -110,6 +110,7 @@ module Sphericon
       autoload :IntegrationChannel, ::File.expand_path("integration_channel", __dir__)
       autoload :IntegrationProvider, ::File.expand_path("integration_provider", __dir__)
       autoload :LintCode, ::File.expand_path("lint_code", __dir__)
+      autoload :MailboxProvider, ::File.expand_path("mailbox_provider", __dir__)
       autoload :MailFromRecordType, ::File.expand_path("mail_from_record_type", __dir__)
       autoload :MailFromStatus, ::File.expand_path("mail_from_status", __dir__)
       autoload :MessageEngagement, ::File.expand_path("message_engagement", __dir__)

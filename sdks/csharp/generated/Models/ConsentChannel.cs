@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>The Channel the confirmation is on</summary>
+    /// <summary>A Channel a destination can opt out on or confirm on</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum ConsentChannel
     {

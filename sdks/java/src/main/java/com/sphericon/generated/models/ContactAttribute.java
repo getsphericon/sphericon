@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * The attribute tested
+ * A text attribute of a Contact
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum ContactAttribute implements ValuedEnum {

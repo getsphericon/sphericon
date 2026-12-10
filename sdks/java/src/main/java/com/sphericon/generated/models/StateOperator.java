@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * Whether the consent reads as the state, or does not
+ * How a test of a Contact&apos;s Engagement tracking consent compares it with a state: it reads asthe state, or it does not
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum StateOperator implements ValuedEnum {

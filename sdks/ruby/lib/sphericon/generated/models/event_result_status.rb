@@ -3,7 +3,7 @@
 module Sphericon
   module Generated
     module Models
-      # `accepted` when the Event was published; `failed` when it was refused
+      # Outcome of one Event of a request
       EventResultStatus = {
         Accepted: "accepted",
         Failed: "failed"

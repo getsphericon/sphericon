@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * Whether the Rule would fire and, if not, why
+ * Whether a stored Event would fire a Rule, and if not, why
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum RuleDryRunOutcome implements ValuedEnum {

@@ -59,11 +59,11 @@ func (w *Workspace) activate(id, segment externalapi.EntityId) {
 	draft := ok[externalapi.BroadcastsGetOKHeaders](w.t, "read broadcast", read, err)
 	aud, err := w.api.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: segment},
 		externalapi.BroadcastsSetSegmentParams{IfMatch: draft.ETag, ID: id})
-	targeted := ok[externalapi.BroadcastSummary](w.t, "set segment", aud, err)
+	targeted := ok[externalapi.BroadcastSummaryHeaders](w.t, "set segment", aud, err)
 
 	sched, err := w.api.BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{ScheduledAt: externalapi.Timestamp(time.Now())},
-		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(targeted.Revision)), ID: id})
-	ok[externalapi.BroadcastSummary](w.t, "schedule broadcast", sched, err)
+		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(targeted.Response.Revision)), ID: id})
+	ok[externalapi.BroadcastSummaryHeaders](w.t, "schedule broadcast", sched, err)
 }
 
 // createBroadcast makes the email draft through the external API's email endpoint, from the Doc.

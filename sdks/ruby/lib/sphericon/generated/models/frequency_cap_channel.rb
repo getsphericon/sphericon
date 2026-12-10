@@ -3,7 +3,7 @@
 module Sphericon
   module Generated
     module Models
-      # The Channel it counts on
+      # A Channel a Frequency cap counts marketing messages on (ADR 0137)
       FrequencyCapChannel = {
         Email: "email",
         Sms: "sms",

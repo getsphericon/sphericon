@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>Where the message is in its delivery</summary>
+    /// <summary>Where a Message is in its delivery. Open: a client accepts a value it does not know.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum MessageStatus
     {

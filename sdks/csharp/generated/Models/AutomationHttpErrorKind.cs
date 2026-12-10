@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>Why the body could not be rendered</summary>
+    /// <summary>Closed error kind of an HTTP step&apos;s body</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum AutomationHttpErrorKind
     {

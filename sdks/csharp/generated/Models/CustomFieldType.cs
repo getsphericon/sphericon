@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>Value type: inferred from the first value, changed by an owner or admin</summary>
+    /// <summary>A Custom field&apos;s value type</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum CustomFieldType
     {

@@ -3,7 +3,7 @@
 module Sphericon
   module Generated
     module Models
-      # What the fact is
+      # What a fact of a Destination's Consent history is (ADR 0141): a Confirmation given, an opt-out of a Sending source, a return to one, a Suppression made or lifted, and an Engagement tracking consent granted or denied
       ConsentHistoryKind = {
         Confirmed: "confirmed",
         Opted_out: "opted_out",

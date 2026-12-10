@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>Lifecycle status</summary>
+    /// <summary>Automation lifecycle status: active enrolls Contacts, inactive enrolls nobody</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum AutomationStatus
     {

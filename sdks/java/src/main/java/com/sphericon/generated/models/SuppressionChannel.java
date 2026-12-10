@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * The Channel the suppression is on
+ * A Channel a destination can be suppressed on
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum SuppressionChannel implements ValuedEnum {

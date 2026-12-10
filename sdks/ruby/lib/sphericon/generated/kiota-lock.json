@@ -1,6 +1,6 @@
 {
-  "descriptionHash": "F3281815CA008606643C8F656A7E0AE47094A782DC20264119E09B3C80178F0A29AA66182A523CFCE4142D265C3106C90F8262D1E442DB327D33D90F0DC01289",
-  "descriptionLocation": "../../../../../openapi/external.openapi.json",
+  "descriptionHash": "7AC4B7BAC02F5DF7666EE91BF8CFC8E85FABFEFE06F33608FDF8FE4923745646C237D42F4FDD2DAD1685989BA6E9980E12A97A678D106D089DF3E981CAFBF699",
+  "descriptionLocation": "../../../../../tmp/kiota/external.openapi.json",
   "lockFileVersion": "1.0.0",
   "kiotaVersion": "1.39.0",
   "clientClassName": "ApiClient",

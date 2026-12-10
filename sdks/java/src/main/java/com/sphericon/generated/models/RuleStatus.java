@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * Lifecycle status
+ * Rule lifecycle status: active reacts to Events, inactive acts on nothing
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum RuleStatus implements ValuedEnum {

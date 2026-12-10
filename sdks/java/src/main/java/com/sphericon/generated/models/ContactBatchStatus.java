@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * created or updated on success; failed when the item was rejected
+ * Outcome of one item of a contacts batch
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum ContactBatchStatus implements ValuedEnum {

@@ -693,11 +693,13 @@ tools = { kiota = "1.39.0" }
 env = { KIOTA_CLI_TELEMETRY_OPTOUT = "true", KIOTA_OFFLINE_ENABLED = "true" }
 run = [
   "heavy -- go tool ogen --config sdks/go/ogen.yml --target sdks/go/generated --package generated --clean openapi/external.openapi.json",
-  "kiota generate -d openapi/external.openapi.json -l PHP -n 'Sphericon\\Generated' -c ApiClient -o sdks/php/generated --backing-store --clean-output",
-  "kiota generate -d openapi/external.openapi.json -l Java -n com.sphericon.generated -c ApiClient -o sdks/java/src/main/java/com/sphericon/generated --backing-store --clean-output",
-  "kiota generate -d openapi/external.openapi.json -l CSharp -n Sphericon.Generated -c ApiClient -o sdks/csharp/generated --backing-store --clean-output",
-  "kiota generate -d openapi/external.openapi.json -l Ruby -n Sphericon::Generated -c ApiClient -o sdks/ruby/lib/sphericon/generated --backing-store --clean-output",
-  "kiota generate -d openapi/external.openapi.json -l Python -n sphericon.generated -c ApiClient -o sdks/python/sphericon/generated --backing-store --clean-output",
+  # Kiota reads the contract through sdks/kiota.jq, which removes what makes its output vary between runs.
+  "mkdir -p tmp/kiota && jq -f sdks/kiota.jq openapi/external.openapi.json > tmp/kiota/external.openapi.json",
+  "kiota generate -d tmp/kiota/external.openapi.json -l PHP -n 'Sphericon\\Generated' -c ApiClient -o sdks/php/generated --backing-store --clean-output",
+  "kiota generate -d tmp/kiota/external.openapi.json -l Java -n com.sphericon.generated -c ApiClient -o sdks/java/src/main/java/com/sphericon/generated --backing-store --clean-output",
+  "kiota generate -d tmp/kiota/external.openapi.json -l CSharp -n Sphericon.Generated -c ApiClient -o sdks/csharp/generated --backing-store --clean-output",
+  "kiota generate -d tmp/kiota/external.openapi.json -l Ruby -n Sphericon::Generated -c ApiClient -o sdks/ruby/lib/sphericon/generated --backing-store --clean-output",
+  "kiota generate -d tmp/kiota/external.openapi.json -l Python -n sphericon.generated -c ApiClient -o sdks/python/sphericon/generated --backing-store --clean-output",
 ]
 
 ["test:sdks"]

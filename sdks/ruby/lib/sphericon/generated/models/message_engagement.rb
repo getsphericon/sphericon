@@ -3,7 +3,7 @@
 module Sphericon
   module Generated
     module Models
-      # Whether the message was opened or clicked
+      # What a test of an Enrollment's own message asks of it: that it was opened (an email Step'smessage only) or clicked
       MessageEngagement = {
         Opened: "opened",
         Clicked: "clicked"

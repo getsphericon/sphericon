@@ -3,7 +3,7 @@
 module Sphericon
   module Generated
     module Models
-      # Lifecycle status
+      # Rule lifecycle status: active reacts to Events, inactive acts on nothing
       RuleStatus = {
         Active: "active",
         Inactive: "inactive"

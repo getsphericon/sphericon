@@ -3,7 +3,7 @@
 module Sphericon
   module Generated
     module Models
-      # The surface that asked for the send
+      # The surface that asked for the send a Captured message belongs to
       CapturedMessageSurface = {
         Broadcast: "broadcast",
         Automation: "automation",

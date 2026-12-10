@@ -10,6 +10,9 @@ use Microsoft\Kiota\Abstractions\Store\BackedModel;
 use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
+/**
+ * One Email block of a message's document (ADR 0218): an object as the editor (BlockNote) stores it,`{ id, type, props, content, children }`, which the server checks against the schema of the Emailblocks: an invalid block is a 400 with every reason, never repaired. A document is its Email blocksin order, BlockNote's `Block[]` stored as the editor gives it.
+*/
 class EmailBlock implements AdditionalDataHolder, BackedModel, Parsable 
 {
     /**

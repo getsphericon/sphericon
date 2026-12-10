@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * Where the host&apos;s verification stands
+ * State of a Tracking domain (ADR 0038): `pending` until the CNAME is found at the edge host with the ownership TXT beside it, `dns_verified` once both are (the edge may provision), `serving` once HTTPS on the host answers
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum TrackingState implements ValuedEnum {

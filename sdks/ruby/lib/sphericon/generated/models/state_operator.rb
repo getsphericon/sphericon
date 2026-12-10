@@ -3,7 +3,7 @@
 module Sphericon
   module Generated
     module Models
-      # Whether the consent reads as the state, or does not
+      # How a test of a Contact's Engagement tracking consent compares it with a state: it reads asthe state, or it does not
       StateOperator = {
         Eq: "eq",
         Neq: "neq"

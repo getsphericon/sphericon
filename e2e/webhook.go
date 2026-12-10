@@ -21,7 +21,7 @@ func (w *Workspace) SubscribeWebhook(eventTypes ...string) *Hook {
 	// The endpoint's secret exists only once the endpoint does, so the Hook gets it after.
 	hook := w.NewHook(false)
 	res, err := w.api.WebhooksCreate(w.t.Context(), &externalapi.CreateWebhookInput{URL: hook.URL, EventTypes: eventTypes}, externalapi.WebhooksCreateParams{})
-	ok[externalapi.WebhookResource](w.t, "create webhook", res, err)
+	ok[externalapi.WebhookResourceHeaders](w.t, "create webhook", res, err)
 	hook.Secret = w.webhookSecret(hook.URL)
 	return hook
 }

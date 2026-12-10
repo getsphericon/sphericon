@@ -3,7 +3,7 @@
 module Sphericon
   module Generated
     module Models
-      # The Channel the suppression is on
+      # A Channel a destination can be suppressed on
       SuppressionChannel = {
         Email: "email",
         Telegram: "telegram",

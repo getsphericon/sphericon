@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * Why the body could not be rendered
+ * Closed error kind of an HTTP step&apos;s body
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum AutomationHttpErrorKind implements ValuedEnum {

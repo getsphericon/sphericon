@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * Whether a confirmation email is on its way or the address is confirmed already
+ * What became of a Confirmation request (ADR 0013): its email is on its way (`accepted`), or the address already holds a Confirmation and gets none (`confirmed`)
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum ConfirmationRequestStatus implements ValuedEnum {

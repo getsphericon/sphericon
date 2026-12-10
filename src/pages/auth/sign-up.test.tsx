@@ -294,7 +294,7 @@ test('blocks an in-flight Sign-up and shows the address deadline of a refusal on
     form?.requestSubmit()
     answer.resolve(
       HttpResponse.json(
-        { status: 429, retryAfter: 40 },
+        { status: 429, code: 'rate_limited', retryAfter: 40 },
         {
           status: 429,
           headers: {

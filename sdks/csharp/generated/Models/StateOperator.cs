@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>Whether the consent reads as the state, or does not</summary>
+    /// <summary>How a test of a Contact&apos;s Engagement tracking consent compares it with a state: it reads asthe state, or it does not</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum StateOperator
     {
