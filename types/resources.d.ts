@@ -274,6 +274,10 @@ export default interface Resources {
           "detail": "The automation lists each failed enrollment with its reason",
           "title": "{{count, number}} run of {{name}} failed this week" | "{{count, number}} runs of {{name}} failed this week"
         },
+        "integrationNoPreset": {
+          "detail": "No bounces or complaints come back from this integration, so they are not suppressed. Set its preset to receive them." | "No bounces or complaints come back from these integrations, so they are not suppressed. Set their presets to receive them.",
+          "title": "{{name}} has no preset" | "{{count, number}} integrations have no preset"
+        },
         "integrationProviderProbation": {
           "detail": "It still sends, but if its bounce or complaint rate stays high, the provider may stop it. Keep bounces and complaints low." | "They still send, but if the bounce or complaint rate of one stays high, the provider may stop it. Keep bounces and complaints low.",
           "title": "Your provider has put the account behind {{name}} under review" | "Your providers have put the accounts behind {{count, number}} integrations under review"

@@ -132,6 +132,7 @@ const TEXT = {
   providerLimitSpent: byObjects('providerLimitSpent'),
   integrationProviderProbation: byObjects('integrationProviderProbation'),
   integrationProviderSandbox: byObjects('integrationProviderSandbox'),
+  integrationNoPreset: byObjects('integrationNoPreset'),
   enrollmentsFailed: (t, [item]) => ({
     title: t(($) => $.attention.kinds.enrollmentsFailed.title, {
       count: item.count,
@@ -239,6 +240,7 @@ const ACTION = {
   providerLimitSpent: 'channel',
   integrationProviderProbation: 'channel',
   integrationProviderSandbox: 'channel',
+  integrationNoPreset: 'channel',
   enrollmentsFailed: 'automation',
   broadcastFailed: 'broadcast',
   webhookDisabled: 'webhooks',

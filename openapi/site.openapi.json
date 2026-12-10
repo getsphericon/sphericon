@@ -19936,6 +19936,7 @@
           "broadcastFailed",
           "webhookDisabled",
           "sendingDomainNotBulkReady",
+          "integrationNoPreset",
           "postalAddressMissing"
         ],
         "description": "What a Needs attention item is about"

@@ -583,6 +583,8 @@ func (s AttentionKind) Validate() error {
 		return nil
 	case "sendingDomainNotBulkReady":
 		return nil
+	case "integrationNoPreset":
+		return nil
 	case "postalAddressMissing":
 		return nil
 	default:

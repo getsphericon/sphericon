@@ -463,6 +463,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		siteapiAttentionKind = site.AttentionKindDeliverabilityWarning
 	case needsattentionreport.KindEnrollmentsFailed:
 		siteapiAttentionKind = site.AttentionKindEnrollmentsFailed
+	case needsattentionreport.KindIntegrationNoPreset:
+		siteapiAttentionKind = site.AttentionKindIntegrationNoPreset
 	case needsattentionreport.KindIntegrationProviderProbation:
 		siteapiAttentionKind = site.AttentionKindIntegrationProviderProbation
 	case needsattentionreport.KindIntegrationProviderRefused:

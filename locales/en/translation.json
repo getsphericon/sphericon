@@ -279,6 +279,12 @@
         "title_one": "{{count, number}} run of {{name}} failed this week",
         "title_other": "{{count, number}} runs of {{name}} failed this week"
       },
+      "integrationNoPreset": {
+        "detail_one": "No bounces or complaints come back from this integration, so they are not suppressed. Set its preset to receive them.",
+        "detail_other": "No bounces or complaints come back from these integrations, so they are not suppressed. Set their presets to receive them.",
+        "title_one": "{{name}} has no preset",
+        "title_other": "{{count, number}} integrations have no preset"
+      },
       "integrationProviderProbation": {
         "detail_one": "It still sends, but if its bounce or complaint rate stays high, the provider may stop it. Keep bounces and complaints low.",
         "detail_other": "They still send, but if the bounce or complaint rate of one stays high, the provider may stop it. Keep bounces and complaints low.",

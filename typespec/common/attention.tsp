@@ -56,6 +56,10 @@ enum AttentionKind {
    * bulk-ready (ADR 0012), and Gmail and Yahoo reject or spam-folder bulk mail from it */
   sendingDomainNotBulkReady,
 
+  /** An enabled email Integration has no Preset: its mail goes out, but no bounce or complaint of it
+   * comes back, so none is suppressed or counted in the Complaint rate (ADR 0232) */
+  integrationNoPreset,
+
   /** The Workspace has an email Integration and no postal address: marketing email cannot be
    * scheduled, sent or published until one is set in the Workspace settings (ADR 0156) */
   postalAddressMissing,

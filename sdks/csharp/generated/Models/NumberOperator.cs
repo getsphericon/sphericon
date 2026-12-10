@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>How a number test compares the value with its own: greater than, greater than or equal, lessthan, or less than or equal</summary>
+    /// <summary>How the value compares</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum NumberOperator
     {

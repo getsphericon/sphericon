@@ -18,6 +18,7 @@ const GROUPED = {
   providerLimitSpent: true,
   integrationProviderProbation: true,
   integrationProviderSandbox: true,
+  integrationNoPreset: true,
   enrollmentsFailed: false,
   broadcastFailed: true,
   webhookDisabled: true,

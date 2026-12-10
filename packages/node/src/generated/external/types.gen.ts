@@ -223,6 +223,7 @@ export const AttentionKind = {
   BROADCAST_FAILED: 'broadcastFailed',
   WEBHOOK_DISABLED: 'webhookDisabled',
   SENDING_DOMAIN_NOT_BULK_READY: 'sendingDomainNotBulkReady',
+  INTEGRATION_NO_PRESET: 'integrationNoPreset',
   POSTAL_ADDRESS_MISSING: 'postalAddressMissing'
 } as const;
 
@@ -421,6 +422,7 @@ export const AttentionWebhookKind = {
   BROADCAST_FAILED: 'broadcastFailed',
   WEBHOOK_DISABLED: 'webhookDisabled',
   SENDING_DOMAIN_NOT_BULK_READY: 'sendingDomainNotBulkReady',
+  INTEGRATION_NO_PRESET: 'integrationNoPreset',
   POSTAL_ADDRESS_MISSING: 'postalAddressMissing',
   WORKSPACE_SUSPENDED: 'workspaceSuspended',
   STAFF_HOLD: 'staffHold'

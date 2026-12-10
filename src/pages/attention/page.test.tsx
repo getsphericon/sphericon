@@ -48,6 +48,7 @@ const SUBJECT_TYPE = {
   scheduledBroadcastOverSendCap: 'broadcast',
   integrationProviderProbation: 'integration',
   integrationProviderSandbox: 'integration',
+  integrationNoPreset: 'integration',
   enrollmentsFailed: 'automation',
   broadcastFailed: 'broadcast',
   webhookDisabled: 'webhookEndpoint',
@@ -289,6 +290,13 @@ test.each([
       'It sends only to addresses verified with the provider. Request production access from the provider to send to your contacts.',
   },
   {
+    kind: 'integrationNoPreset',
+    items: [item({ kind: 'integrationNoPreset', severity: 'degraded' }, testId(1), 'Postbox')],
+    title: 'Postbox has no preset',
+    detail:
+      'No bounces or complaints come back from this integration, so they are not suppressed. Set its preset to receive them.',
+  },
+  {
     kind: 'sendingDomainNotBulkReady',
     items: [
       item({ kind: 'sendingDomainNotBulkReady', severity: 'degraded' }, testId(1), 'mail.acme.com'),
@@ -438,6 +446,14 @@ test.each([
     detail:
       'They send only to addresses verified with the provider. Request production access from the provider to send to your contacts.',
     names: ['Main SES', 'Backup SES'] as const,
+  },
+  {
+    kind: 'integrationNoPreset',
+    items: pair({ kind: 'integrationNoPreset', severity: 'degraded' }, ['Postbox', 'Main SES']),
+    title: '2 integrations have no preset',
+    detail:
+      'No bounces or complaints come back from these integrations, so they are not suppressed. Set their presets to receive them.',
+    names: ['Postbox', 'Main SES'] as const,
   },
   {
     kind: 'broadcastFailed',

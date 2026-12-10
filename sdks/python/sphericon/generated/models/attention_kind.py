@@ -17,5 +17,6 @@ class AttentionKind(str, Enum):
     BroadcastFailed = "broadcastFailed",
     WebhookDisabled = "webhookDisabled",
     SendingDomainNotBulkReady = "sendingDomainNotBulkReady",
+    IntegrationNoPreset = "integrationNoPreset",
     PostalAddressMissing = "postalAddressMissing",
 
