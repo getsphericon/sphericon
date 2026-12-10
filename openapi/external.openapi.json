@@ -3,7 +3,7 @@
   "info": {
     "title": "Sphericon External API",
     "version": "1.0.0",
-    "description": "The Sphericon external API: manage a workspace's contacts, events, segments, automations and broadcasts with a workspace API token.\n\nWhat a client may rely on, for every operation (ADR 0222):\n\n- **Ids are opaque strings.** An id is a string a client stores and sends back as it got it; it must not parse it, compare it by size or build one. How the server makes ids may change within a version.\n- **An enum in a response is open.** A later release of this version may add a value to any enum a response carries (a status, a kind, a webhook event's `type`): a client accepts a value it does not know, and treats it as \"other\", instead of failing.\n- **An enum in a request is closed.** A request may send only the values the contract lists; any other is refused as invalid input.\n- **Property names are camelCase** everywhere, in a JSON body, an Export stream row and a webhook payload alike."
+    "description": "The Sphericon external API: manage a workspace's contacts, events, segments, automations and broadcasts with a workspace API token.\n\nWhat a client may rely on, for every operation (ADR 0222):\n\n- **Ids are opaque strings.** An id is a string a client stores and sends back as it got it; it must not parse it, compare it by size or build one. How the server makes ids may change within a version.\n- **An enum in a response is open.** A later release of this version may add a value to any enum a response carries (a status, a kind, a webhook event's `type`): a client accepts a value it does not know, and treats it as \"other\", instead of failing.\n- **An enum in a request is closed.** A request may send only the values the contract lists; any other is refused as invalid input.\n- **The version travels in a header, not in the path.** `Sphericon-Version: YYYY-MM-DD` is an optional request header naming the version the client speaks (`ApiVersion`). A credential pins the current version when it is created: a request without the header is answered at its credential's pinned version, so a client that never sends it does not break when the instance upgrades. A version the API does not have is refused with `400` and the code `unknown_api_version`. Every response carries `Sphericon-Version` with the version it was answered at.\n- **Property names are camelCase** everywhere, in a JSON body, an Export stream row and a webhook payload alike."
   },
   "tags": [
     {
@@ -106,6 +106,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -145,6 +152,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -237,6 +251,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -276,6 +297,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -318,6 +346,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -357,6 +392,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -410,6 +452,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -449,6 +498,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -525,6 +581,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -564,6 +627,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -623,6 +693,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -662,6 +739,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -726,6 +810,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -765,6 +856,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -815,6 +913,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -847,6 +952,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -918,6 +1030,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -957,6 +1076,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -1012,6 +1138,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -1051,6 +1184,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -1101,6 +1241,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -1140,6 +1287,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -1234,6 +1388,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -1273,6 +1434,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -1331,6 +1499,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -1370,6 +1545,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -1453,6 +1635,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -1492,6 +1681,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -1545,6 +1741,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -1584,6 +1787,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -1635,6 +1845,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -1674,6 +1891,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -1738,6 +1962,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -1777,6 +2008,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -1831,6 +2069,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -1870,6 +2115,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -1927,6 +2179,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -1966,6 +2225,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -2021,6 +2287,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -2060,6 +2333,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -2116,6 +2396,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -2155,6 +2442,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -2199,6 +2493,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -2238,6 +2539,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -2291,6 +2599,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -2330,6 +2645,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -2377,6 +2699,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -2416,6 +2745,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -2489,6 +2825,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -2528,6 +2871,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -2583,6 +2933,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -2622,6 +2979,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -2683,6 +3047,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -2722,6 +3093,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -2773,6 +3151,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -2812,6 +3197,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -2876,6 +3268,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -2915,6 +3314,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -2969,6 +3375,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -3008,6 +3421,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -3052,6 +3472,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -3091,6 +3518,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -3134,6 +3568,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -3173,6 +3614,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -3229,6 +3677,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -3268,6 +3723,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -3335,6 +3797,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -3374,6 +3843,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -3431,6 +3907,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -3462,6 +3945,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               },
               "Idempotent-Replayed": {
@@ -3496,6 +3986,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -3560,6 +4057,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -3599,6 +4103,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -3653,6 +4164,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -3692,6 +4210,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -3757,6 +4282,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -3797,6 +4329,13 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
               }
             },
             "content": {
@@ -3833,6 +4372,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -3865,6 +4411,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -3912,6 +4465,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -3951,6 +4511,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -3992,6 +4559,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -4024,6 +4598,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -4075,6 +4656,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -4114,6 +4702,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -4187,6 +4782,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -4226,6 +4828,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -4275,6 +4884,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -4314,6 +4930,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -4378,6 +5001,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -4417,6 +5047,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -4472,6 +5109,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -4511,6 +5155,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -4565,6 +5216,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -4604,6 +5262,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -4661,6 +5326,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -4693,6 +5365,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -4748,6 +5427,13 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
               }
             },
             "content": {
@@ -4786,6 +5472,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -4850,6 +5543,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -4881,6 +5581,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               },
               "Idempotent-Replayed": {
@@ -4922,6 +5629,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -4975,6 +5689,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -5014,6 +5735,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -5087,6 +5815,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -5126,6 +5861,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -5176,6 +5918,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -5215,6 +5964,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -5284,6 +6040,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -5316,6 +6079,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -5369,6 +6139,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -5408,6 +6185,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -5469,6 +6253,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -5508,6 +6299,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -5559,6 +6357,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -5598,6 +6403,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -5650,6 +6462,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -5682,6 +6501,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -5747,6 +6573,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -5786,6 +6619,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -5845,6 +6685,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -5884,6 +6731,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -5941,6 +6795,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -5980,6 +6841,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -6030,6 +6898,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -6069,6 +6944,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -6123,6 +7005,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -6162,6 +7051,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -6212,6 +7108,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -6251,6 +7154,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -6304,6 +7214,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -6343,6 +7260,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -6396,6 +7320,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -6435,6 +7366,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -6508,6 +7446,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -6547,6 +7492,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -6596,6 +7548,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -6635,6 +7594,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -6678,6 +7644,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -6717,6 +7690,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -6795,6 +7775,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -6834,6 +7821,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -6889,6 +7883,13 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
               }
             },
             "content": {
@@ -6922,6 +7923,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -6977,6 +7985,13 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
               }
             },
             "content": {
@@ -7010,6 +8025,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -7065,6 +8087,13 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
               }
             },
             "content": {
@@ -7098,6 +8127,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -7153,6 +8189,13 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
               }
             },
             "content": {
@@ -7186,6 +8229,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -7241,6 +8291,13 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
               }
             },
             "content": {
@@ -7274,6 +8331,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -7341,6 +8405,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -7380,6 +8451,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -7438,6 +8516,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -7477,6 +8562,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -7538,6 +8630,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -7577,6 +8676,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -7628,6 +8734,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -7667,6 +8780,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -7719,6 +8839,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -7751,6 +8878,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -7805,6 +8939,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -7844,6 +8985,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -7891,6 +9039,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -7931,6 +9086,13 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
               }
             },
             "content": {
@@ -7967,6 +9129,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               },
               "Idempotent-Replayed": {
@@ -8008,6 +9177,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -8075,6 +9251,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -8114,6 +9297,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -8169,6 +9359,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -8208,6 +9405,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -8269,6 +9473,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -8308,6 +9519,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -8359,6 +9577,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -8398,6 +9623,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -8450,6 +9682,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -8482,6 +9721,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -8536,6 +9782,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -8575,6 +9828,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -8619,6 +9879,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -8658,6 +9925,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -8725,6 +9999,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -8764,6 +10045,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -8821,6 +10109,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -8860,6 +10155,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -8904,6 +10206,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -8943,6 +10252,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -9016,6 +10332,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -9055,6 +10378,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -9122,6 +10452,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -9161,6 +10498,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -9216,6 +10560,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -9255,6 +10606,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -9305,6 +10663,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -9344,6 +10709,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -9405,6 +10777,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -9444,6 +10823,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -9495,6 +10881,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -9534,6 +10927,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -9598,6 +10998,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -9637,6 +11044,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -9691,6 +11105,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -9730,6 +11151,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -9795,6 +11223,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -9834,6 +11269,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -9885,6 +11327,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -9924,6 +11373,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -9989,6 +11445,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -10028,6 +11491,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -10074,6 +11544,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -10113,6 +11590,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -10154,6 +11638,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -10193,6 +11684,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -10245,6 +11743,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -10277,6 +11782,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -10324,6 +11836,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -10363,6 +11882,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -10414,6 +11940,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -10453,6 +11986,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -10526,6 +12066,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -10565,6 +12112,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -10614,6 +12168,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -10653,6 +12214,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -10717,6 +12285,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -10756,6 +12331,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -10805,6 +12387,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -10837,6 +12426,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -10902,6 +12498,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -10941,6 +12544,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -10996,6 +12606,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -11035,6 +12652,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -11096,6 +12720,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -11135,6 +12766,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -11186,6 +12824,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -11225,6 +12870,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -11277,6 +12929,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -11309,6 +12968,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -11347,6 +13013,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               },
               "Idempotent-Replayed": {
@@ -11388,6 +13061,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -11436,6 +13116,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -11475,6 +13162,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -11535,6 +13229,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -11574,6 +13275,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -11621,6 +13329,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -11653,6 +13368,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -11709,6 +13431,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -11748,6 +13477,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -11799,6 +13535,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -11838,6 +13581,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -11911,6 +13661,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -11950,6 +13707,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -11999,6 +13763,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -12038,6 +13809,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -12102,6 +13880,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -12141,6 +13926,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -12196,6 +13988,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -12235,6 +14034,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -12296,6 +14102,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -12335,6 +14148,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -12386,6 +14206,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -12425,6 +14252,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -12477,6 +14311,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -12509,6 +14350,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -12563,6 +14411,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -12602,6 +14457,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -12649,6 +14511,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -12688,6 +14557,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -12745,6 +14621,13 @@
                   "type": "string"
                 }
               },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
               "Idempotent-Replayed": {
                 "required": false,
                 "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
@@ -12785,6 +14668,13 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
               }
             },
             "content": {
@@ -12821,6 +14711,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               },
               "Idempotent-Replayed": {
@@ -12862,6 +14759,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -13167,6 +15071,7 @@
           "id",
           "name",
           "scopes",
+          "apiVersion",
           "expiresAt",
           "revokedAt",
           "lastUsedAt",
@@ -13185,6 +15090,10 @@
             "items": {
               "$ref": "#/components/schemas/ApiTokenScope"
             }
+          },
+          "apiVersion": {
+            "$ref": "#/components/schemas/ApiVersion",
+            "description": "The version of the API the token was created at and pins (ADR 0222): a request that sends no\n`Sphericon-Version` is answered at it"
           },
           "expiresAt": {
             "anyOf": [
@@ -13228,6 +15137,7 @@
             "id": "3101",
             "name": "CI deploy",
             "scopes": ["contacts:read", "contacts:write"],
+            "apiVersion": "2026-12-10",
             "expiresAt": null,
             "revokedAt": null,
             "lastUsedAt": "2026-03-14T09:30:00Z",
@@ -13266,6 +15176,7 @@
                 "id": "3101",
                 "name": "CI deploy",
                 "scopes": ["contacts:read", "contacts:write"],
+                "apiVersion": "2026-12-10",
                 "expiresAt": null,
                 "revokedAt": null,
                 "lastUsedAt": "2026-03-14T09:30:00Z",
@@ -13323,6 +15234,15 @@
           "export:read"
         ],
         "description": "Every API token scope: the one vocabulary of the external API"
+      },
+      "ApiVersion": {
+        "type": "string",
+        "enum": ["2026-12-10"],
+        "description": "The versions of the external API (ADR 0222), each the date it was released on, oldest first. The\nlast is the current one. A client names the version it speaks in the `Sphericon-Version` request\nheader, and a credential (an API token, an Agent connection) and a Webhook endpoint pin the\ncurrent one when they are created. A version is added here and nowhere else: the server and its\nSDKs read it from this enum."
+      },
+      "ApiVersionHeader": {
+        "type": "object",
+        "description": "The version an answer was made at, in the `Sphericon-Version` header (ADR 0222): the one the\nrequest named, otherwise the one its credential pinned, otherwise the current one. A middleware\nwrites it before the handler runs, so it is optional here and no handler sets it."
       },
       "ApplyTagInput": {
         "type": "object",
@@ -20487,6 +22407,7 @@
               "id": "3101",
               "name": "CI deploy",
               "scopes": ["contacts:read", "contacts:write"],
+              "apiVersion": "2026-12-10",
               "expiresAt": null,
               "revokedAt": null,
               "lastUsedAt": "2026-03-14T09:30:00Z",
@@ -27714,6 +29635,7 @@
           "precondition_required",
           "idempotency_key_reused",
           "idempotency_key_in_use",
+          "unknown_api_version",
           "postal_address_required",
           "confirmation_email_required",
           "image_storage_not_configured"
@@ -28025,7 +29947,7 @@
       },
       "RateLimitHeaders": {
         "type": "object",
-        "description": "The rate limit of the token a response answers, in the headers of the IETF draft (ADR 0222): every\nsuccess response of /api spreads them. The rate-limit middleware writes them before the handler\nruns, so they are optional here and no handler sets them: the server is their one writer\n(ADR 0025)."
+        "description": "The headers every response of /api carries, whoever writes them: the rate limit of the token a\nresponse answers, in the headers of the IETF draft (ADR 0222), and the `Sphericon-Version` it was\nanswered at. Every success response of /api spreads them. The rate-limit middleware writes them before the handler\nruns, so they are optional here and no handler sets them: the server is their one writer\n(ADR 0025)."
       },
       "RateTriple": {
         "type": "object",
@@ -35319,6 +37241,7 @@
                 "url": "https://example.com/hooks/sphericon",
                 "eventTypes": ["contact.created"],
                 "enabled": true,
+                "apiVersion": "2026-12-10",
                 "revision": 1,
                 "createdAt": "2026-03-01T10:00:00Z",
                 "updatedAt": "2026-03-01T10:00:00Z"
@@ -35330,7 +37253,16 @@
       },
       "WebhookResource": {
         "type": "object",
-        "required": ["id", "url", "eventTypes", "enabled", "revision", "createdAt", "updatedAt"],
+        "required": [
+          "id",
+          "url",
+          "eventTypes",
+          "enabled",
+          "apiVersion",
+          "revision",
+          "createdAt",
+          "updatedAt"
+        ],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/EntityId",
@@ -35350,6 +37282,10 @@
           "enabled": {
             "type": "boolean",
             "description": "Whether the endpoint receives deliveries: true while it has no `disabledAt`"
+          },
+          "apiVersion": {
+            "$ref": "#/components/schemas/ApiVersion",
+            "description": "The version of the API the endpoint was created at and pins (ADR 0222). Each delivery names it in\nits `Sphericon-Version` header; the payload is shaped by it"
           },
           "disabledAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -35383,6 +37319,7 @@
             "url": "https://example.com/hooks/sphericon",
             "eventTypes": ["contact.created"],
             "enabled": true,
+            "apiVersion": "2026-12-10",
             "revision": 1,
             "createdAt": "2026-03-01T10:00:00Z",
             "updatedAt": "2026-03-01T10:00:00Z"
@@ -35590,12 +37527,12 @@
   },
   "servers": [
     {
-      "url": "http://localhost:3000/api/v1",
+      "url": "http://localhost:3000/api",
       "description": "Local development API",
       "variables": {}
     },
     {
-      "url": "https://api.sphericon.app/v1",
+      "url": "https://api.sphericon.app",
       "description": "Production API",
       "variables": {}
     }

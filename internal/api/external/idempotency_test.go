@@ -52,7 +52,7 @@ func keysNamed(t *testing.T, env *testhelper.TestEnv, key string) []string {
 // postContact is a raw POST /contacts with a body and a key, for what a typed client cannot say.
 func postContact(ctx context.Context, t *testing.T, env *testhelper.TestEnv, bearer, key, body string) *httptest.ResponseRecorder {
 	t.Helper()
-	req := httptest.NewRequestWithContext(ctx, http.MethodPost, "/api/v1/contacts", strings.NewReader(body))
+	req := httptest.NewRequestWithContext(ctx, http.MethodPost, "/api/contacts", strings.NewReader(body))
 	req.Header.Set("Authorization", "Bearer "+bearer)
 	req.Header.Set("Content-Type", "application/json")
 	if key != "" {
@@ -127,7 +127,7 @@ func TestARepeatWhileTheFirstRequestHoldsTheKeyAnswers409(t *testing.T) {
 	keys := testhelper.Module[*idempotencykeys.Module](env)
 	tokenID, err := env.DB.ApiToken.Query().Where(apitoken.Prefix(credentials.APIToken.Parse(bearer).Prefix)).OnlyID(t.Context())
 	require.NoError(t, err)
-	address := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/v1/contacts", strings.NewReader(body))
+	address := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/contacts", strings.NewReader(body))
 	held := idempotencykeys.Request{TokenID: tokenID, Key: "busy-1", Hash: external.RequestHash(externalapi.ContactsCreateOperation, address, []byte(body))}
 
 	// The first request has claimed the key and is still running when the repeat arrives.
@@ -192,7 +192,7 @@ func TestAnEmptyOrTooLongKeyIsRefused(t *testing.T) {
 	bearer := env.ScopedBearer(t, apitokens.ScopeContactsWrite)
 
 	for name, key := range map[string]string{"empty": "", "too long": strings.Repeat("k", 256)} {
-		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/v1/contacts", strings.NewReader(`{"email":"never@example.com"}`))
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/contacts", strings.NewReader(`{"email":"never@example.com"}`))
 		req.Header.Set("Authorization", "Bearer "+bearer)
 		req.Header.Set("Content-Type", "application/json")
 		req.Header["Idempotency-Key"] = []string{key}
@@ -228,7 +228,7 @@ func TestAPostThatOnlyReadsTakesNoKey(t *testing.T) {
 	bearer := env.ScopedBearer(t, apitokens.ScopeTemplatesRead)
 
 	for _, subject := range []string{"one", "two"} {
-		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/v1/emails/lint", strings.NewReader(`{"subject":"`+subject+`","doc":[]}`))
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/emails/lint", strings.NewReader(`{"subject":"`+subject+`","doc":[]}`))
 		req.Header.Set("Authorization", "Bearer "+bearer)
 		req.Header.Set("Content-Type", "application/json")
 		req.Header.Set("Idempotency-Key", "lint-1")

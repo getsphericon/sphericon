@@ -289,7 +289,7 @@ public class ApiClient extends BaseRequestBuilder {
         ApiClientBuilder.registerDefaultDeserializer(() -> new FormParseNodeFactory());
         ApiClientBuilder.registerDefaultDeserializer(() -> new TextParseNodeFactory());
         if (requestAdapter.getBaseUrl() == null || requestAdapter.getBaseUrl().isEmpty()) {
-            requestAdapter.setBaseUrl("http://localhost:3000/api/v1");
+            requestAdapter.setBaseUrl("http://localhost:3000/api");
         }
         pathParameters.put("baseurl", requestAdapter.getBaseUrl());
         this.requestAdapter.enableBackingStore(backingStore);

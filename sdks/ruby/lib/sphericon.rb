@@ -29,7 +29,15 @@ module Sphericon
 
     credentials = WorkspaceToken.new(uri.origin, token)
     auth = MicrosoftKiotaAbstractions::BaseBearerTokenAuthenticationProvider.new(credentials)
-    adapter = MicrosoftKiotaFaraday::FaradayRequestAdapter.new(auth)
+    # The API version this SDK was generated against, the contract's latest: sent on every request.
+    http = MicrosoftKiotaFaraday::KiotaClientFactory.get_default_http_client
+    http.headers["Sphericon-Version"] = Generated::Models::ApiVersion.values.last
+    adapter = MicrosoftKiotaFaraday::FaradayRequestAdapter.new(
+      auth,
+      MicrosoftKiotaAbstractions::ParseNodeFactoryRegistry.default_instance,
+      MicrosoftKiotaAbstractions::SerializationWriterFactoryRegistry.default_instance,
+      http
+    )
     adapter.set_base_url(api_url.delete_suffix("/"))
     Generated::ApiClient.new(adapter)
   end

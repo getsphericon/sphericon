@@ -154,6 +154,12 @@ func init() {
 	apitokenDescScopes := apitokenFields[4].Descriptor()
 	// apitoken.DefaultScopes holds the default value on creation for the scopes field.
 	apitoken.DefaultScopes = apitokenDescScopes.Default.([]string)
+	// apitokenDescAPIVersion is the schema descriptor for api_version field.
+	apitokenDescAPIVersion := apitokenFields[5].Descriptor()
+	// apitoken.DefaultAPIVersion holds the default value on creation for the api_version field.
+	apitoken.DefaultAPIVersion = apitokenDescAPIVersion.Default.(string)
+	// apitoken.APIVersionValidator is a validator for the "api_version" field. It is called by the builders before save.
+	apitoken.APIVersionValidator = apitokenDescAPIVersion.Validators[0].(func(string) error)
 	attentionbaselineMixin := schema.AttentionBaseline{}.Mixin()
 	attentionbaselineMixinFields0 := attentionbaselineMixin[0].Fields()
 	_ = attentionbaselineMixinFields0
@@ -2582,8 +2588,14 @@ func init() {
 	webhookendpointDescURL := webhookendpointFields[1].Descriptor()
 	// webhookendpoint.URLValidator is a validator for the "url" field. It is called by the builders before save.
 	webhookendpoint.URLValidator = webhookendpointDescURL.Validators[0].(func(string) error)
+	// webhookendpointDescAPIVersion is the schema descriptor for api_version field.
+	webhookendpointDescAPIVersion := webhookendpointFields[3].Descriptor()
+	// webhookendpoint.DefaultAPIVersion holds the default value on creation for the api_version field.
+	webhookendpoint.DefaultAPIVersion = webhookendpointDescAPIVersion.Default.(string)
+	// webhookendpoint.APIVersionValidator is a validator for the "api_version" field. It is called by the builders before save.
+	webhookendpoint.APIVersionValidator = webhookendpointDescAPIVersion.Validators[0].(func(string) error)
 	// webhookendpointDescHealthGeneration is the schema descriptor for health_generation field.
-	webhookendpointDescHealthGeneration := webhookendpointFields[5].Descriptor()
+	webhookendpointDescHealthGeneration := webhookendpointFields[6].Descriptor()
 	// webhookendpoint.HealthGenerationValidator is a validator for the "health_generation" field. It is called by the builders before save.
 	webhookendpoint.HealthGenerationValidator = webhookendpointDescHealthGeneration.Validators[0].(func(int64) error)
 	webhookendpointhealthMixin := schema.WebhookEndpointHealth{}.Mixin()

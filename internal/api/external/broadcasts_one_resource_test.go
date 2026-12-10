@@ -17,15 +17,15 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// A Broadcast has one address, /api/v1/broadcasts/{id}, whatever its Channel (ADR 0222): its create,
+// A Broadcast has one address, /api/broadcasts/{id}, whatever its Channel (ADR 0222): its create,
 // read and update take and answer a body that is a oneOf by `channel`, the update is a merge patch
 // conditional on If-Match, and so are Schedule and the Segment.
 
-// broadcastAt is a request of the external API at /api/v1/broadcasts{suffix}, as an integrator sends
+// broadcastAt is a request of the external API at /api/broadcasts{suffix}, as an integrator sends
 // it: a bearer token, a body and the headers given.
 func broadcastAt(t *testing.T, env *testhelper.TestEnv, bearer, method, suffix, body string, headers map[string]string) *httptest.ResponseRecorder {
 	t.Helper()
-	req := httptest.NewRequestWithContext(t.Context(), method, "/api/v1/broadcasts"+suffix, strings.NewReader(body))
+	req := httptest.NewRequestWithContext(t.Context(), method, "/api/broadcasts"+suffix, strings.NewReader(body))
 	req.Header.Set("Authorization", "Bearer "+bearer)
 	for k, v := range headers {
 		req.Header.Set(k, v)
@@ -81,7 +81,7 @@ func TestExternalBroadcastOfEveryChannelIsCreatedReadUpdatedAndScheduledAtOneAdd
 			made := jsonBodyOf(t, created)
 			id := made["id"].(string)
 			assert.Equal(t, tc.channel, made["channel"])
-			assert.Equal(t, "/api/v1/broadcasts/"+id, created.Header().Get("Location"))
+			assert.Equal(t, "/api/broadcasts/"+id, created.Header().Get("Location"))
 			assert.NotEmpty(t, created.Header().Get("ETag"))
 
 			read := broadcastAt(t, env, bearer, http.MethodGet, "/"+id, "", nil)

@@ -4,6 +4,22 @@
 import * as z from 'zod';
 
 /**
+ * The versions of the external API (ADR 0222), each the date it was released on, oldest first. The
+ * last is the current one. A client names the version it speaks in the `Sphericon-Version` request
+ * header, and a credential (an API token, an Agent connection) and a Webhook endpoint pin the
+ * current one when they are created. A version is added here and nowhere else: the server and its
+ * SDKs read it from this enum.
+ */
+export const zApiVersion = z.enum(['2026-12-10']);
+
+/**
+ * The version an answer was made at, in the `Sphericon-Version` header (ADR 0222): the one the
+ * request named, otherwise the one its credential pinned, otherwise the current one. A middleware
+ * writes it before the handler runs, so it is optional here and no handler sets it.
+ */
+export const zApiVersionHeader = z.record(z.string(), z.unknown());
+
+/**
  * An ISO 3166-1 alpha-2 country code, upper case (`US`, `DE`)
  */
 export const zCountryCode = z.string().regex(/^[A-Z]{2}$/);
@@ -127,6 +143,7 @@ export const zProblemCode = z.enum([
   'precondition_required',
   'idempotency_key_reused',
   'idempotency_key_in_use',
+  'unknown_api_version',
   'postal_address_required',
   'confirmation_email_required',
   'image_storage_not_configured'
@@ -154,8 +171,9 @@ export const zProblemDebug = z.object({
 });
 
 /**
- * The rate limit of the token a response answers, in the headers of the IETF draft (ADR 0222): every
- * success response of /api spreads them. The rate-limit middleware writes them before the handler
+ * The headers every response of /api carries, whoever writes them: the rate limit of the token a
+ * response answers, in the headers of the IETF draft (ADR 0222), and the `Sphericon-Version` it was
+ * answered at. Every success response of /api spreads them. The rate-limit middleware writes them before the handler
  * runs, so they are optional here and no handler sets them: the server is their one writer
  * (ADR 0025).
  */

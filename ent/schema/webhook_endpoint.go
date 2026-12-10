@@ -7,6 +7,8 @@ import (
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+
+	"github.com/getsphericon/sphericon/internal/kernel/apiversion"
 )
 
 // WebhookEndpoint is a workspace-scoped HTTP destination that receives domain
@@ -39,6 +41,13 @@ func (WebhookEndpoint) Fields() []ent.Field {
 		field.String("secret_encrypted").
 			Sensitive().
 			Annotations(Sensitive{}),
+		// The version of the external API the endpoint pins (ADR 0222): the current one when it is made.
+		// Each delivery names it in Sphericon-Version. The migration's default gives it to the rows of
+		// earlier releases.
+		field.String("api_version").
+			NotEmpty().
+			Default(apiversion.Current).
+			Immutable(),
 		// Event names this endpoint subscribes to; empty/nil means all events.
 		field.Strings("event_types").
 			Optional(),

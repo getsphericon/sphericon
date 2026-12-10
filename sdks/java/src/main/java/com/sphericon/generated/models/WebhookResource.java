@@ -52,6 +52,14 @@ public class WebhookResource implements AdditionalDataHolder, BackedModel, Parsa
         return value;
     }
     /**
+     * Gets the apiVersion property value. The version of the API the endpoint was created at and pins (ADR 0222). Each delivery names it inits `Sphericon-Version` header; the payload is shaped by it
+     * @return a {@link ApiVersion}
+     */
+    @jakarta.annotation.Nullable
+    public ApiVersion getApiVersion() {
+        return this.backingStore.get("apiVersion");
+    }
+    /**
      * Gets the backingStore property value. Stores model information.
      * @return a {@link BackingStore}
      */
@@ -113,7 +121,8 @@ public class WebhookResource implements AdditionalDataHolder, BackedModel, Parsa
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(10);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(11);
+        deserializerMap.put("apiVersion", (n) -> { this.setApiVersion(n.getEnumValue(ApiVersion::forValue)); });
         deserializerMap.put("createdAt", (n) -> { this.setCreatedAt(n.getOffsetDateTimeValue()); });
         deserializerMap.put("disabledAt", (n) -> { this.setDisabledAt(n.getOffsetDateTimeValue()); });
         deserializerMap.put("disabledReason", (n) -> { this.setDisabledReason(n.getEnumValue(WebhookDisabledReason::forValue)); });
@@ -164,6 +173,7 @@ public class WebhookResource implements AdditionalDataHolder, BackedModel, Parsa
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
+        writer.writeEnumValue("apiVersion", this.getApiVersion());
         writer.writeOffsetDateTimeValue("createdAt", this.getCreatedAt());
         writer.writeOffsetDateTimeValue("disabledAt", this.getDisabledAt());
         writer.writeEnumValue("disabledReason", this.getDisabledReason());
@@ -182,6 +192,13 @@ public class WebhookResource implements AdditionalDataHolder, BackedModel, Parsa
      */
     public void setAdditionalData(@jakarta.annotation.Nullable final Map<String, Object> value) {
         this.backingStore.set("additionalData", value);
+    }
+    /**
+     * Sets the apiVersion property value. The version of the API the endpoint was created at and pins (ADR 0222). Each delivery names it inits `Sphericon-Version` header; the payload is shaped by it
+     * @param value Value to set for the apiVersion property.
+     */
+    public void setApiVersion(@jakarta.annotation.Nullable final ApiVersion value) {
+        this.backingStore.set("apiVersion", value);
     }
     /**
      * Sets the backingStore property value. Stores model information.

@@ -277,6 +277,7 @@ type ApiTokenMutation struct {
 	secret_hash             *string
 	scopes                  *[]string
 	appendscopes            []string
+	api_version             *string
 	expires_at              *time.Time
 	revoked_at              *time.Time
 	last_used_at            *time.Time
@@ -664,6 +665,42 @@ func (m *ApiTokenMutation) AppendedScopes() ([]string, bool) {
 func (m *ApiTokenMutation) ResetScopes() {
 	m.scopes = nil
 	m.appendscopes = nil
+}
+
+// SetAPIVersion sets the "api_version" field.
+func (m *ApiTokenMutation) SetAPIVersion(s string) {
+	m.api_version = &s
+}
+
+// APIVersion returns the value of the "api_version" field in the mutation.
+func (m *ApiTokenMutation) APIVersion() (r string, exists bool) {
+	v := m.api_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAPIVersion returns the old "api_version" field's value of the ApiToken entity.
+// If the ApiToken object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ApiTokenMutation) OldAPIVersion(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAPIVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAPIVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAPIVersion: %w", err)
+	}
+	return oldValue.APIVersion, nil
+}
+
+// ResetAPIVersion resets all changes to the "api_version" field.
+func (m *ApiTokenMutation) ResetAPIVersion() {
+	m.api_version = nil
 }
 
 // SetExpiresAt sets the "expires_at" field.
@@ -1080,7 +1117,7 @@ func (m *ApiTokenMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ApiTokenMutation) Fields() []string {
-	fields := make([]string, 0, 12)
+	fields := make([]string, 0, 13)
 	if m.created_at != nil {
 		fields = append(fields, apitoken.FieldCreatedAt)
 	}
@@ -1101,6 +1138,9 @@ func (m *ApiTokenMutation) Fields() []string {
 	}
 	if m.scopes != nil {
 		fields = append(fields, apitoken.FieldScopes)
+	}
+	if m.api_version != nil {
+		fields = append(fields, apitoken.FieldAPIVersion)
 	}
 	if m.expires_at != nil {
 		fields = append(fields, apitoken.FieldExpiresAt)
@@ -1139,6 +1179,8 @@ func (m *ApiTokenMutation) Field(name string) (ent.Value, bool) {
 		return m.SecretHash()
 	case apitoken.FieldScopes:
 		return m.Scopes()
+	case apitoken.FieldAPIVersion:
+		return m.APIVersion()
 	case apitoken.FieldExpiresAt:
 		return m.ExpiresAt()
 	case apitoken.FieldRevokedAt:
@@ -1172,6 +1214,8 @@ func (m *ApiTokenMutation) OldField(ctx context.Context, name string) (ent.Value
 		return m.OldSecretHash(ctx)
 	case apitoken.FieldScopes:
 		return m.OldScopes(ctx)
+	case apitoken.FieldAPIVersion:
+		return m.OldAPIVersion(ctx)
 	case apitoken.FieldExpiresAt:
 		return m.OldExpiresAt(ctx)
 	case apitoken.FieldRevokedAt:
@@ -1239,6 +1283,13 @@ func (m *ApiTokenMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetScopes(v)
+		return nil
+	case apitoken.FieldAPIVersion:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAPIVersion(v)
 		return nil
 	case apitoken.FieldExpiresAt:
 		v, ok := value.(time.Time)
@@ -1380,6 +1431,9 @@ func (m *ApiTokenMutation) ResetField(name string) error {
 		return nil
 	case apitoken.FieldScopes:
 		m.ResetScopes()
+		return nil
+	case apitoken.FieldAPIVersion:
+		m.ResetAPIVersion()
 		return nil
 	case apitoken.FieldExpiresAt:
 		m.ResetExpiresAt()
@@ -109965,6 +110019,7 @@ type WebhookEndpointMutation struct {
 	addrevision          *int64
 	url                  *string
 	secret_encrypted     *string
+	api_version          *string
 	event_types          *[]string
 	appendevent_types    []string
 	disabled_at          *time.Time
@@ -110322,6 +110377,42 @@ func (m *WebhookEndpointMutation) OldSecretEncrypted(ctx context.Context) (v str
 // ResetSecretEncrypted resets all changes to the "secret_encrypted" field.
 func (m *WebhookEndpointMutation) ResetSecretEncrypted() {
 	m.secret_encrypted = nil
+}
+
+// SetAPIVersion sets the "api_version" field.
+func (m *WebhookEndpointMutation) SetAPIVersion(s string) {
+	m.api_version = &s
+}
+
+// APIVersion returns the value of the "api_version" field in the mutation.
+func (m *WebhookEndpointMutation) APIVersion() (r string, exists bool) {
+	v := m.api_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAPIVersion returns the old "api_version" field's value of the WebhookEndpoint entity.
+// If the WebhookEndpoint object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WebhookEndpointMutation) OldAPIVersion(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAPIVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAPIVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAPIVersion: %w", err)
+	}
+	return oldValue.APIVersion, nil
+}
+
+// ResetAPIVersion resets all changes to the "api_version" field.
+func (m *WebhookEndpointMutation) ResetAPIVersion() {
+	m.api_version = nil
 }
 
 // SetEventTypes sets the "event_types" field.
@@ -110711,7 +110802,7 @@ func (m *WebhookEndpointMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *WebhookEndpointMutation) Fields() []string {
-	fields := make([]string, 0, 10)
+	fields := make([]string, 0, 11)
 	if m.created_at != nil {
 		fields = append(fields, webhookendpoint.FieldCreatedAt)
 	}
@@ -110729,6 +110820,9 @@ func (m *WebhookEndpointMutation) Fields() []string {
 	}
 	if m.secret_encrypted != nil {
 		fields = append(fields, webhookendpoint.FieldSecretEncrypted)
+	}
+	if m.api_version != nil {
+		fields = append(fields, webhookendpoint.FieldAPIVersion)
 	}
 	if m.event_types != nil {
 		fields = append(fields, webhookendpoint.FieldEventTypes)
@@ -110762,6 +110856,8 @@ func (m *WebhookEndpointMutation) Field(name string) (ent.Value, bool) {
 		return m.URL()
 	case webhookendpoint.FieldSecretEncrypted:
 		return m.SecretEncrypted()
+	case webhookendpoint.FieldAPIVersion:
+		return m.APIVersion()
 	case webhookendpoint.FieldEventTypes:
 		return m.EventTypes()
 	case webhookendpoint.FieldDisabledAt:
@@ -110791,6 +110887,8 @@ func (m *WebhookEndpointMutation) OldField(ctx context.Context, name string) (en
 		return m.OldURL(ctx)
 	case webhookendpoint.FieldSecretEncrypted:
 		return m.OldSecretEncrypted(ctx)
+	case webhookendpoint.FieldAPIVersion:
+		return m.OldAPIVersion(ctx)
 	case webhookendpoint.FieldEventTypes:
 		return m.OldEventTypes(ctx)
 	case webhookendpoint.FieldDisabledAt:
@@ -110849,6 +110947,13 @@ func (m *WebhookEndpointMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSecretEncrypted(v)
+		return nil
+	case webhookendpoint.FieldAPIVersion:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAPIVersion(v)
 		return nil
 	case webhookendpoint.FieldEventTypes:
 		v, ok := value.([]string)
@@ -110998,6 +111103,9 @@ func (m *WebhookEndpointMutation) ResetField(name string) error {
 		return nil
 	case webhookendpoint.FieldSecretEncrypted:
 		m.ResetSecretEncrypted()
+		return nil
+	case webhookendpoint.FieldAPIVersion:
+		m.ResetAPIVersion()
 		return nil
 	case webhookendpoint.FieldEventTypes:
 		m.ResetEventTypes()

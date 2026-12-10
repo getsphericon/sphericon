@@ -10,6 +10,7 @@ const ExampleWebhook: WebhookResource = #{
   url: "https://example.com/hooks/sphericon",
   eventTypes: #["contact.created"],
   enabled: true,
+  apiVersion: ApiVersion.`2026-12-10`,
   revision: 1,
   createdAt: "2026-03-01T10:00:00Z",
   updatedAt: "2026-03-01T10:00:00Z",
@@ -36,6 +37,10 @@ model WebhookResource {
 
   /** Whether the endpoint receives deliveries: true while it has no `disabledAt` */
   enabled: boolean;
+
+  /** The version of the API the endpoint was created at and pins (ADR 0222). Each delivery names it in
+   * its `Sphericon-Version` header; the payload is shaped by it */
+  apiVersion: ApiVersion;
 
   /** When the endpoint was turned off; absent while it is enabled */
   disabledAt?: Timestamp;

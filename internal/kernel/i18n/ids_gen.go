@@ -493,6 +493,7 @@ var (
 	ErrorsTrackingDomainOwnHost                           = ID{key: "errors.tracking_domain_own_host"}
 	ErrorsTrackingDomainsOff                              = ID{key: "errors.tracking_domains_off"}
 	ErrorsTrackingLinkInvalid                             = ID{key: "errors.tracking_link_invalid"}
+	ErrorsUnknownApiVersion                               = ID{key: "errors.unknown_api_version"}
 	ErrorsUnsubscribeNotFound                             = ID{key: "errors.unsubscribe_not_found"}
 	ErrorsVariablesInvalid                                = ID{key: "errors.variables_invalid"}
 	ErrorsVerifyLinkBad                                   = ID{key: "errors.verify_link_bad"}

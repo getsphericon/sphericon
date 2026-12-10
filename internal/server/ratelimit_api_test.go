@@ -19,7 +19,7 @@ import (
 )
 
 const (
-	apiMe       = "/api/v1/auth/me"
+	apiMe       = "/api/auth/me"
 	badBearer   = "omtk_deadbeef_invalidsecret"
 	guesserAddr = "203.0.113.50"
 )
@@ -104,11 +104,11 @@ func TestEverySuccessShapeKeepsTheRateLimitHeadersOfTheMiddleware(t *testing.T) 
 		scope                    apitokens.Scope
 		status                   int
 	}{
-		{"a bare body", http.MethodGet, "/api/v1/attention", "", apitokens.ScopeAttentionRead, http.StatusOK},
-		{"a list", http.MethodGet, "/api/v1/contacts", "", apitokens.ScopeContactsRead, http.StatusOK},
-		{"a create with its ETag and Location", http.MethodPost, "/api/v1/contacts", `{"email":"ratelimit-headers@example.test"}`, apitokens.ScopeContactsWrite, http.StatusCreated},
-		{"an empty answer", http.MethodDelete, "/api/v1/captured-messages", "", apitokens.ScopeCapturedMessagesWrite, http.StatusNoContent},
-		{"a stream", http.MethodGet, "/api/v1/export/events", "", apitokens.ScopeExportRead, http.StatusOK},
+		{"a bare body", http.MethodGet, "/api/attention", "", apitokens.ScopeAttentionRead, http.StatusOK},
+		{"a list", http.MethodGet, "/api/contacts", "", apitokens.ScopeContactsRead, http.StatusOK},
+		{"a create with its ETag and Location", http.MethodPost, "/api/contacts", `{"email":"ratelimit-headers@example.test"}`, apitokens.ScopeContactsWrite, http.StatusCreated},
+		{"an empty answer", http.MethodDelete, "/api/captured-messages", "", apitokens.ScopeCapturedMessagesWrite, http.StatusNoContent},
+		{"a stream", http.MethodGet, "/api/export/events", "", apitokens.ScopeExportRead, http.StatusOK},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{APIBurst: 50, APIPerMinute: 600}))

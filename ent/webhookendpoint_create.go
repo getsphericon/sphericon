@@ -85,6 +85,20 @@ func (_c *WebhookEndpointCreate) SetSecretEncrypted(v string) *WebhookEndpointCr
 	return _c
 }
 
+// SetAPIVersion sets the "api_version" field.
+func (_c *WebhookEndpointCreate) SetAPIVersion(v string) *WebhookEndpointCreate {
+	_c.mutation.SetAPIVersion(v)
+	return _c
+}
+
+// SetNillableAPIVersion sets the "api_version" field if the given value is not nil.
+func (_c *WebhookEndpointCreate) SetNillableAPIVersion(v *string) *WebhookEndpointCreate {
+	if v != nil {
+		_c.SetAPIVersion(*v)
+	}
+	return _c
+}
+
 // SetEventTypes sets the "event_types" field.
 func (_c *WebhookEndpointCreate) SetEventTypes(v []string) *WebhookEndpointCreate {
 	_c.mutation.SetEventTypes(v)
@@ -225,6 +239,10 @@ func (_c *WebhookEndpointCreate) defaults() {
 		v := webhookendpoint.DefaultRevision()
 		_c.mutation.SetRevision(v)
 	}
+	if _, ok := _c.mutation.APIVersion(); !ok {
+		v := webhookendpoint.DefaultAPIVersion
+		_c.mutation.SetAPIVersion(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -256,6 +274,14 @@ func (_c *WebhookEndpointCreate) check() error {
 	}
 	if _, ok := _c.mutation.SecretEncrypted(); !ok {
 		return &ValidationError{Name: "secret_encrypted", err: errors.New(`ent: missing required field "WebhookEndpoint.secret_encrypted"`)}
+	}
+	if _, ok := _c.mutation.APIVersion(); !ok {
+		return &ValidationError{Name: "api_version", err: errors.New(`ent: missing required field "WebhookEndpoint.api_version"`)}
+	}
+	if v, ok := _c.mutation.APIVersion(); ok {
+		if err := webhookendpoint.APIVersionValidator(v); err != nil {
+			return &ValidationError{Name: "api_version", err: fmt.Errorf(`ent: validator failed for field "WebhookEndpoint.api_version": %w`, err)}
+		}
 	}
 	if v, ok := _c.mutation.HealthGeneration(); ok {
 		if err := webhookendpoint.HealthGenerationValidator(v); err != nil {
@@ -322,6 +348,10 @@ func (_c *WebhookEndpointCreate) createSpec() (*WebhookEndpoint, *sqlgraph.Creat
 	if value, ok := _c.mutation.SecretEncrypted(); ok {
 		_spec.SetField(webhookendpoint.FieldSecretEncrypted, field.TypeString, value)
 		_node.SecretEncrypted = value
+	}
+	if value, ok := _c.mutation.APIVersion(); ok {
+		_spec.SetField(webhookendpoint.FieldAPIVersion, field.TypeString, value)
+		_node.APIVersion = value
 	}
 	if value, ok := _c.mutation.EventTypes(); ok {
 		_spec.SetField(webhookendpoint.FieldEventTypes, field.TypeJSON, value)
@@ -603,6 +633,9 @@ func (u *WebhookEndpointUpsertOne) UpdateNewValues() *WebhookEndpointUpsertOne {
 		}
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(webhookendpoint.FieldCreatedAt)
+		}
+		if _, exists := u.create.mutation.APIVersion(); exists {
+			s.SetIgnore(webhookendpoint.FieldAPIVersion)
 		}
 	}))
 	return u
@@ -987,6 +1020,9 @@ func (u *WebhookEndpointUpsertBulk) UpdateNewValues() *WebhookEndpointUpsertBulk
 			}
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(webhookendpoint.FieldCreatedAt)
+			}
+			if _, exists := b.mutation.APIVersion(); exists {
+				s.SetIgnore(webhookendpoint.FieldAPIVersion)
 			}
 		}
 	}))

@@ -123,6 +123,10 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         Idempotency_key_in_use,
         #pragma warning restore CS1591
+        [EnumMember(Value = "unknown_api_version")]
+        #pragma warning disable CS1591
+        Unknown_api_version,
+        #pragma warning restore CS1591
         [EnumMember(Value = "postal_address_required")]
         #pragma warning disable CS1591
         Postal_address_required,

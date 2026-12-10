@@ -27,6 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
+	"github.com/getsphericon/sphericon/internal/kernel/apiversion"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
@@ -320,6 +321,7 @@ func TestTestSendDeliversASignedSampleOfTheChosenTypeAndReportsTheStatus(t *test
 	require.Equal(t, []string{systemevent.EmailOpened}, receivedEvents)
 	require.NoError(t, got[0].verified)
 	assert.NotContains(t, got[0].header, "X-Sphericon-Event", "the payload's type names the event")
+	assert.Equal(t, apiversion.Current, got[0].header.Get(apiversion.Header), "the delivery names the version of the endpoint, which is the current one (ADR 0222)")
 	var sample struct {
 		Data struct {
 			Email string `json:"email"`

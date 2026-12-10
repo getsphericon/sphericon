@@ -7,6 +7,7 @@ const ExampleApiToken: ApiTokenInfo = #{
   id: "3101",
   name: "CI deploy",
   scopes: #[ApiTokenScope.contactsRead, ApiTokenScope.contactsWrite],
+  apiVersion: ApiVersion.`2026-12-10`,
   expiresAt: null,
   revokedAt: null,
   lastUsedAt: "2026-03-14T09:30:00Z",
@@ -19,6 +20,11 @@ model ApiTokenInfo {
   id: EntityId;
   name: string;
   scopes: ApiTokenScope[];
+
+  /** The version of the API the token was created at and pins (ADR 0222): a request that sends no
+   * `Sphericon-Version` is answered at it */
+  apiVersion: ApiVersion;
+
   expiresAt: Timestamp | null;
   revokedAt: Timestamp | null;
   lastUsedAt: Timestamp | null;

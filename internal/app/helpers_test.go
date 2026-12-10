@@ -101,7 +101,7 @@ func (bearer) BearerAuth(context.Context, externalapi.OperationName) (externalap
 // scope.
 func externalClient(t *testing.T, a *app.App) *externalapi.Client {
 	t.Helper()
-	client, err := externalapi.NewClient("http://local/api/v1", bearer{}, externalapi.WithClient(inProcess{a.Server.Handler()}))
+	client, err := externalapi.NewClient("http://local/api", bearer{}, externalapi.WithClient(inProcess{a.Server.Handler()}))
 	require.NoError(t, err)
 	return client
 }

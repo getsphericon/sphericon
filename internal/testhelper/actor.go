@@ -36,7 +36,7 @@ import (
 
 const (
 	siteBase     = "http://local/site"
-	externalBase = "http://local/api/v1"
+	externalBase = "http://local/api"
 	collectBase  = "http://local/collect"
 )
 

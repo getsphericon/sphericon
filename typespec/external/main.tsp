@@ -102,11 +102,12 @@ using TypeSpec.Versioning;
   - **Ids are opaque strings.** An id is a string a client stores and sends back as it got it; it must not parse it, compare it by size or build one. How the server makes ids may change within a version.
   - **An enum in a response is open.** A later release of this version may add a value to any enum a response carries (a status, a kind, a webhook event's `type`): a client accepts a value it does not know, and treats it as "other", instead of failing.
   - **An enum in a request is closed.** A request may send only the values the contract lists; any other is refused as invalid input.
+  - **The version travels in a header, not in the path.** `Sphericon-Version: YYYY-MM-DD` is an optional request header naming the version the client speaks (`ApiVersion`). A credential pins the current version when it is created: a request without the header is answered at its credential's pinned version, so a client that never sends it does not break when the instance upgrades. A version the API does not have is refused with `400` and the code `unknown_api_version`. Every response carries `Sphericon-Version` with the version it was answered at.
   - **Property names are camelCase** everywhere, in a JSON body, an Export stream row and a webhook payload alike.
   """)
 @info(#{ version: "1.0.0" })
-@server("https://api.sphericon.app/v1", "Production API")
-@server("http://localhost:3000/api/v1", "Local development API")
+@server("https://api.sphericon.app", "Production API")
+@server("http://localhost:3000/api", "Local development API")
 @useAuth(BearerAuth)
 @versioned(Versions)
 @everyOperationDeclares(

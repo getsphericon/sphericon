@@ -16,11 +16,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// contactAt is a Contact request of the external API at /api/v1/contacts/{id}, as an integrator
+// contactAt is a Contact request of the external API at /api/contacts/{id}, as an integrator
 // sends it: a bearer token, a body and the headers given.
 func contactAt(t *testing.T, env *testhelper.TestEnv, bearer, method string, id int64, body string, headers map[string]string) *httptest.ResponseRecorder {
 	t.Helper()
-	req := httptest.NewRequestWithContext(t.Context(), method, "/api/v1/contacts/"+strconv.FormatInt(id, 10), strings.NewReader(body))
+	req := httptest.NewRequestWithContext(t.Context(), method, "/api/contacts/"+strconv.FormatInt(id, 10), strings.NewReader(body))
 	req.Header.Set("Authorization", "Bearer "+bearer)
 	for k, v := range headers {
 		req.Header.Set(k, v)

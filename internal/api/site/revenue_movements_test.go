@@ -274,7 +274,7 @@ func TestFinancialSourceTimesWithinOneMicrosecondOrderHeldAndLiveCorrections(t *
 	update := func(id string, offset time.Duration, total int) {
 		body := fmt.Sprintf(`{"events":[{"clientEventId":%q,"subjectId":"alice","action":"Order Updated","occurredAt":%q,"properties":{"order_id":"A-1","total":%d}}]}`,
 			id, at.Add(offset).Format(time.RFC3339Nano), total)
-		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/v1/events", strings.NewReader(body))
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/events", strings.NewReader(body))
 		req.Header.Set("Authorization", "Bearer "+bearer)
 		req.Header.Set("Content-Type", "application/json")
 		res := env.Serve(req)

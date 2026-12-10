@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
+	"github.com/getsphericon/sphericon/internal/kernel/apiversion"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -37,6 +38,9 @@ type TokenAuth struct {
 	TokenID     int64
 	WorkspaceID int64
 	Scopes      []string
+	// APIVersion is the version of the external API the credential pins (ADR 0222): a request that
+	// names none is answered at it.
+	APIVersion string
 	// Membership is, for an Agent connection or a Personal token (ADR 0061), its User's Membership as this
 	// request loaded it, with its User and Workspace: its current Role bounds what the scopes allow.
 	// It is nil for the Workspace's API token.
@@ -142,6 +146,8 @@ func (h *ExternalSecurityHandler) HandleBearerAuth(ctx context.Context, op exter
 	if err != nil {
 		return ctx, err
 	}
+	// The answer is made at the version the credential pins, unless the request names one (ADR 0222).
+	apiversion.Pin(authed, GetTokenAuth(authed).APIVersion)
 	if err := permitted(op, GetTokenAuth(authed)); err != nil {
 		return ctx, err
 	}
@@ -284,6 +290,7 @@ func (h *ExternalSecurityHandler) authenticate(ctx context.Context, t externalap
 		TokenID:         token.ID,
 		WorkspaceID:     token.WorkspaceID,
 		Scopes:          token.Scopes,
+		APIVersion:      token.APIVersion,
 		Membership:      m,
 		AgentConnection: token.OauthClientID != nil,
 		Scoped:          h.bus.Act(h.ent.Scoped(token.WorkspaceID), actor),

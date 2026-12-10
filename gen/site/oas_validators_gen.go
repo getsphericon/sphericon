@@ -143,6 +143,15 @@ func (s ApiTokenScope) Validate() error {
 	}
 }
 
+func (s ApiVersion) Validate() error {
+	switch s {
+	case "2026-12-10":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *ApplyTagInput) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -12132,6 +12141,8 @@ func (s ProblemCode) Validate() error {
 		return nil
 	case "idempotency_key_in_use":
 		return nil
+	case "unknown_api_version":
+		return nil
 	case "postal_address_required":
 		return nil
 	case "confirmation_email_required":
@@ -12223,6 +12234,24 @@ func (s *ProblemDetailsHeaders) Validate() error {
 
 	var failures []validate.FieldError
 	if err := func() error {
+		if value, ok := s.SphericonVersion.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "SphericonVersion",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Response.Validate(); err != nil {
 			return err
 		}
@@ -12245,6 +12274,24 @@ func (s *ProblemDetailsStatusCodeWithHeaders) Validate() error {
 	}
 
 	var failures []validate.FieldError
+	if err := func() error {
+		if value, ok := s.SphericonVersion.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "SphericonVersion",
+			Error: err,
+		})
+	}
 	if err := func() error {
 		if err := s.Response.Validate(); err != nil {
 			return err

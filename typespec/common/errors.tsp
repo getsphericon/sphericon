@@ -159,6 +159,11 @@ enum ProblemCode {
   @status(409)
   idempotencyKeyInUse: "idempotency_key_in_use",
 
+  /** The `Sphericon-Version` header names a version the API does not have, or no longer serves
+   * (ADR 0222). Nothing was done; send a version of `ApiVersion`, or none to be answered at the
+   * version the credential pinned. A 400 */
+  unknownApiVersion: "unknown_api_version",
+
   /** The Workspace has no postal address, which every marketing email carries in its footer (ADR
    * 0156): Schedule and Send of an email Broadcast and Publish of an Automation with an email send
    * step are refused until a person sets one in the Workspace settings */
@@ -262,8 +267,9 @@ model Problem {
 }
 
 /**
- * The rate limit of the token a response answers, in the headers of the IETF draft (ADR 0222): every
- * success response of /api spreads them. The rate-limit middleware writes them before the handler
+ * The headers every response of /api carries, whoever writes them: the rate limit of the token a
+ * response answers, in the headers of the IETF draft (ADR 0222), and the `Sphericon-Version` it was
+ * answered at. Every success response of /api spreads them. The rate-limit middleware writes them before the handler
  * runs, so they are optional here and no handler sets them: the server is their one writer
  * (ADR 0025).
  */
@@ -276,6 +282,8 @@ model RateLimitHeaders {
   /** The quotas of the token, one item per limit, as the draft's structured list:
    * `"default";q=100;w=60` is 100 requests in a window of 60 seconds */
   @header("RateLimit-Policy") rateLimitPolicy?: string;
+
+  ...ApiVersionHeader;
 }
 
 /**
@@ -287,6 +295,27 @@ model IdempotentReplayHeader {
   /** `true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,
    * sent again without doing the work twice; absent on a first answer */
   @header("Idempotent-Replayed") idempotentReplayed?: boolean;
+}
+
+/**
+ * The versions of the external API (ADR 0222), each the date it was released on, oldest first. The
+ * last is the current one. A client names the version it speaks in the `Sphericon-Version` request
+ * header, and a credential (an API token, an Agent connection) and a Webhook endpoint pin the
+ * current one when they are created. A version is added here and nowhere else: the server and its
+ * SDKs read it from this enum.
+ */
+enum ApiVersion {
+  `2026-12-10`: "2026-12-10",
+}
+
+/**
+ * The version an answer was made at, in the `Sphericon-Version` header (ADR 0222): the one the
+ * request named, otherwise the one its credential pinned, otherwise the current one. A middleware
+ * writes it before the handler runs, so it is optional here and no handler sets it.
+ */
+model ApiVersionHeader {
+  /** The version of the API this answer was made at */
+  @header("Sphericon-Version") sphericonVersion?: ApiVersion;
 }
 
 /** A success response whose body is `Body` and which declares the rate limit headers: a `200` */

@@ -7,6 +7,7 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
+    from .api_version import ApiVersion
     from .webhook_disabled_reason import WebhookDisabledReason
     from .webhook_failure import WebhookFailure
 
@@ -20,6 +21,8 @@ class WebhookResource(AdditionalDataHolder, BackedModel, Parsable):
 
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
+    # The version of the API the endpoint was created at and pins (ADR 0222). Each delivery names it inits `Sphericon-Version` header; the payload is shaped by it
+    api_version: Optional[ApiVersion] = None
     # Creation timestamp
     created_at: Optional[datetime.datetime] = None
     # When the endpoint was turned off; absent while it is enabled
@@ -57,13 +60,16 @@ class WebhookResource(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .api_version import ApiVersion
         from .webhook_disabled_reason import WebhookDisabledReason
         from .webhook_failure import WebhookFailure
 
+        from .api_version import ApiVersion
         from .webhook_disabled_reason import WebhookDisabledReason
         from .webhook_failure import WebhookFailure
 
         fields: dict[str, Callable[[Any], None]] = {
+            "apiVersion": lambda n : setattr(self, 'api_version', n.get_enum_value(ApiVersion)),
             "createdAt": lambda n : setattr(self, 'created_at', n.get_datetime_value()),
             "disabledAt": lambda n : setattr(self, 'disabled_at', n.get_datetime_value()),
             "disabledReason": lambda n : setattr(self, 'disabled_reason', n.get_enum_value(WebhookDisabledReason)),
@@ -85,6 +91,7 @@ class WebhookResource(AdditionalDataHolder, BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
+        writer.write_enum_value("apiVersion", self.api_version)
         writer.write_datetime_value("createdAt", self.created_at)
         writer.write_datetime_value("disabledAt", self.disabled_at)
         writer.write_enum_value("disabledReason", self.disabled_reason)

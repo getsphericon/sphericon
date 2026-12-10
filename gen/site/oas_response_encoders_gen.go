@@ -423,7 +423,7 @@ func encodeSiteAuthResendVerificationResponse(response SiteAuthResendVerificatio
 
 	case *ProblemDetailsHeaders:
 		w.Header().Set("Content-Type", "application/problem+json")
-		w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy,Retry-After,Verification-Next-Request-At,Verification-Wait")
+		w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy,Retry-After,Sphericon-Version,Verification-Next-Request-At,Verification-Wait")
 		// Encoding response headers.
 		{
 			h := uri.NewHeaderEncoder(w.Header())
@@ -470,6 +470,21 @@ func encodeSiteAuthResendVerificationResponse(response SiteAuthResendVerificatio
 					return nil
 				}); err != nil {
 					return errors.Wrap(err, "encode Retry-After header")
+				}
+			}
+			// Encode "Sphericon-Version" header.
+			{
+				cfg := uri.HeaderParameterEncodingConfig{
+					Name:    "Sphericon-Version",
+					Explode: false,
+				}
+				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+					if val, ok := response.SphericonVersion.Get(); ok {
+						return e.EncodeValue(conv.StringToString(string(val)))
+					}
+					return nil
+				}); err != nil {
+					return errors.Wrap(err, "encode Sphericon-Version header")
 				}
 			}
 			// Encode "Verification-Next-Request-At" header.
@@ -616,7 +631,7 @@ func encodeSiteAuthSignUpResponse(response SiteAuthSignUpRes, w http.ResponseWri
 
 	case *ProblemDetailsHeaders:
 		w.Header().Set("Content-Type", "application/problem+json")
-		w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy,Retry-After,Verification-Next-Request-At,Verification-Wait")
+		w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy,Retry-After,Sphericon-Version,Verification-Next-Request-At,Verification-Wait")
 		// Encoding response headers.
 		{
 			h := uri.NewHeaderEncoder(w.Header())
@@ -663,6 +678,21 @@ func encodeSiteAuthSignUpResponse(response SiteAuthSignUpRes, w http.ResponseWri
 					return nil
 				}); err != nil {
 					return errors.Wrap(err, "encode Retry-After header")
+				}
+			}
+			// Encode "Sphericon-Version" header.
+			{
+				cfg := uri.HeaderParameterEncodingConfig{
+					Name:    "Sphericon-Version",
+					Explode: false,
+				}
+				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+					if val, ok := response.SphericonVersion.Get(); ok {
+						return e.EncodeValue(conv.StringToString(string(val)))
+					}
+					return nil
+				}); err != nil {
+					return errors.Wrap(err, "encode Sphericon-Version header")
 				}
 			}
 			// Encode "Verification-Next-Request-At" header.
@@ -3969,7 +3999,7 @@ func encodeSiteWorkspacesUpdateRevenueSettingsResponse(response *SiteRevenueSett
 
 func encodeErrorResponse(response *ProblemDetailsStatusCodeWithHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/problem+json")
-	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy,Retry-After")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy,Retry-After,Sphericon-Version")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -4016,6 +4046,21 @@ func encodeErrorResponse(response *ProblemDetailsStatusCodeWithHeaders, w http.R
 				return nil
 			}); err != nil {
 				return errors.Wrap(err, "encode Retry-After header")
+			}
+		}
+		// Encode "Sphericon-Version" header.
+		{
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "Sphericon-Version",
+				Explode: false,
+			}
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.SphericonVersion.Get(); ok {
+					return e.EncodeValue(conv.StringToString(string(val)))
+				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode Sphericon-Version header")
 			}
 		}
 	}

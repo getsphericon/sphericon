@@ -13,6 +13,46 @@ func (s *ProblemDetailsStatusCodeWithHeaders) Error() string {
 	return fmt.Sprintf("code %d: %+v", s.StatusCode, s.Response)
 }
 
+// The versions of the external API (ADR 0222), each the date it was released on, oldest first. The
+// last is the current one. A client names the version it speaks in the `Sphericon-Version` request
+// header, and a credential (an API token, an Agent connection) and a Webhook endpoint pin the current
+// one when they are created. A version is added here and nowhere else: the server and its SDKs read it
+// from this enum.
+// Ref: #/components/schemas/ApiVersion
+type ApiVersion string
+
+const (
+	ApiVersion20261210 ApiVersion = "2026-12-10"
+)
+
+// AllValues returns all ApiVersion values.
+func (ApiVersion) AllValues() []ApiVersion {
+	return []ApiVersion{
+		ApiVersion20261210,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ApiVersion) MarshalText() ([]byte, error) {
+	switch s {
+	case ApiVersion20261210:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ApiVersion) UnmarshalText(data []byte) error {
+	switch ApiVersion(data) {
+	case ApiVersion20261210:
+		*s = ApiVersion20261210
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 type BearerAuth struct {
 	Token string
 	Roles []string
@@ -428,6 +468,71 @@ func NewNilTimestampFromPtr(v *Timestamp) NilTimestamp {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilTimestamp) Ptr() *Timestamp {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptApiVersion returns new OptApiVersion with value set to v.
+func NewOptApiVersion(v ApiVersion) OptApiVersion {
+	return OptApiVersion{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptApiVersion is optional ApiVersion.
+type OptApiVersion struct {
+	Value ApiVersion
+	Set   bool
+}
+
+// IsSet returns true if OptApiVersion was set.
+func (o OptApiVersion) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptApiVersion) Reset() {
+	var v ApiVersion
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptApiVersion) SetTo(v ApiVersion) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptApiVersion) Get() (v ApiVersion, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptApiVersion) Or(d ApiVersion) ApiVersion {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptApiVersionFromPtr returns new OptApiVersion with value set to *v.
+//
+// A nil v is not set.
+func NewOptApiVersionFromPtr(v *ApiVersion) OptApiVersion {
+	if v == nil {
+		return OptApiVersion{}
+	}
+	return NewOptApiVersion(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptApiVersion) Ptr() *ApiVersion {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -888,6 +993,7 @@ const (
 	ProblemCodePreconditionRequired            ProblemCode = "precondition_required"
 	ProblemCodeIdempotencyKeyReused            ProblemCode = "idempotency_key_reused"
 	ProblemCodeIdempotencyKeyInUse             ProblemCode = "idempotency_key_in_use"
+	ProblemCodeUnknownAPIVersion               ProblemCode = "unknown_api_version"
 	ProblemCodePostalAddressRequired           ProblemCode = "postal_address_required"
 	ProblemCodeConfirmationEmailRequired       ProblemCode = "confirmation_email_required"
 	ProblemCodeImageStorageNotConfigured       ProblemCode = "image_storage_not_configured"
@@ -925,6 +1031,7 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodePreconditionRequired,
 		ProblemCodeIdempotencyKeyReused,
 		ProblemCodeIdempotencyKeyInUse,
+		ProblemCodeUnknownAPIVersion,
 		ProblemCodePostalAddressRequired,
 		ProblemCodeConfirmationEmailRequired,
 		ProblemCodeImageStorageNotConfigured,
@@ -991,6 +1098,8 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodeIdempotencyKeyReused:
 		return []byte(s), nil
 	case ProblemCodeIdempotencyKeyInUse:
+		return []byte(s), nil
+	case ProblemCodeUnknownAPIVersion:
 		return []byte(s), nil
 	case ProblemCodePostalAddressRequired:
 		return []byte(s), nil
@@ -1092,6 +1201,9 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodeIdempotencyKeyInUse:
 		*s = ProblemCodeIdempotencyKeyInUse
+		return nil
+	case ProblemCodeUnknownAPIVersion:
+		*s = ProblemCodeUnknownAPIVersion
 		return nil
 	case ProblemCodePostalAddressRequired:
 		*s = ProblemCodePostalAddressRequired
@@ -1315,11 +1427,12 @@ func (s *ProblemDetails) SetWorkspaces(val []SoleOwnedWorkspace) {
 
 // ProblemDetailsStatusCodeWithHeaders wraps ProblemDetails with status code and response headers.
 type ProblemDetailsStatusCodeWithHeaders struct {
-	StatusCode      int
-	RateLimit       OptString
-	RateLimitPolicy OptString
-	RetryAfter      OptInt32
-	Response        ProblemDetails
+	StatusCode       int
+	RateLimit        OptString
+	RateLimitPolicy  OptString
+	RetryAfter       OptInt32
+	SphericonVersion OptApiVersion
+	Response         ProblemDetails
 }
 
 // GetStatusCode returns the value of StatusCode.
@@ -1340,6 +1453,11 @@ func (s *ProblemDetailsStatusCodeWithHeaders) GetRateLimitPolicy() OptString {
 // GetRetryAfter returns the value of RetryAfter.
 func (s *ProblemDetailsStatusCodeWithHeaders) GetRetryAfter() OptInt32 {
 	return s.RetryAfter
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *ProblemDetailsStatusCodeWithHeaders) GetSphericonVersion() OptApiVersion {
+	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
@@ -1365,6 +1483,11 @@ func (s *ProblemDetailsStatusCodeWithHeaders) SetRateLimitPolicy(val OptString) 
 // SetRetryAfter sets the value of RetryAfter.
 func (s *ProblemDetailsStatusCodeWithHeaders) SetRetryAfter(val OptInt32) {
 	s.RetryAfter = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *ProblemDetailsStatusCodeWithHeaders) SetSphericonVersion(val OptApiVersion) {
+	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.

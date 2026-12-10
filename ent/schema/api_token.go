@@ -7,6 +7,8 @@ import (
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+
+	"github.com/getsphericon/sphericon/internal/kernel/apiversion"
 )
 
 // ApiToken is a bearer credential of the external /api surface (and /mcp). Without a Membership
@@ -45,6 +47,13 @@ func (ApiToken) Fields() []ent.Field {
 			Annotations(Sensitive{}),
 		field.JSON("scopes", []string{}).
 			Default([]string{}),
+		// The version of the external API the credential pins (ADR 0222): the current one when it is
+		// made. A request without a Sphericon-Version header is answered at it. The migration's
+		// default gives it to the rows of earlier releases.
+		field.String("api_version").
+			NotEmpty().
+			Default(apiversion.Current).
+			Immutable(),
 		field.Time("expires_at").
 			Annotations(Attribute(reasonExpiry)).
 			Optional().

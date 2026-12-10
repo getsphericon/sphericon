@@ -65,7 +65,7 @@ func TestAConfirmationRequestMakesAnUnconfirmedContactMailable(t *testing.T) {
 
 	res, err := askConfirmation(t, c, contactID)
 	require.NoError(t, err)
-	assert.Equal(t, &externalapi.ConfirmationRequestsCreateAccepted{Response: externalapi.ConfirmationRequestResult{Status: externalapi.ConfirmationRequestStatusAccepted}}, res)
+	assert.Equal(t, externalapi.ConfirmationRequestResult{Status: externalapi.ConfirmationRequestStatusAccepted}, res.(*externalapi.ConfirmationRequestsCreateAccepted).Response)
 	env.PerformEnqueuedJobs(t, confirmationrequests.SendArgs{})
 
 	mail := env.CustomerMail.Messages()
@@ -91,7 +91,7 @@ func TestAConfirmationRequestForAConfirmedAddressSendsNothing(t *testing.T) {
 	res, err := askConfirmation(t, requester(t, env), fixtures.ContactLiamID)
 	require.NoError(t, err)
 	queued := env.JobRowsOf(t, confirmationrequests.SendArgs{}.Kind())
-	assert.Equal(t, &externalapi.ConfirmationRequestsCreateOK{Response: externalapi.ConfirmationRequestResult{Status: externalapi.ConfirmationRequestStatusConfirmed}}, res)
+	assert.Equal(t, externalapi.ConfirmationRequestResult{Status: externalapi.ConfirmationRequestStatusConfirmed}, res.(*externalapi.ConfirmationRequestsCreateOK).Response)
 	assert.Empty(t, queued)
 }
 

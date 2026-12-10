@@ -30,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
+	"github.com/getsphericon/sphericon/internal/kernel/apiversion"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -147,7 +148,7 @@ func (m *Module) TestSend(ctx context.Context, s *ent.Scoped, id int64, eventTyp
 	if err != nil {
 		return TestResult{}, err
 	}
-	res, err := m.send(ctx, e.WebhookEndpoint.URL, e.Secret, deliveryID, body)
+	res, err := m.send(ctx, e.WebhookEndpoint, e.Secret, deliveryID, body)
 	if err != nil && res.Kind == "" {
 		return TestResult{}, err
 	}
@@ -172,9 +173,14 @@ func (m *Module) saveAttempt(ctx context.Context, s *ent.Scoped, id int64, deliv
 	return create.Exec(ctx)
 }
 
-func (m *Module) send(ctx context.Context, destination, secret, deliveryID string, body []byte) (TestResult, error) {
+// send delivers body to the endpoint, naming the API version the endpoint pins in Sphericon-Version
+// (ADR 0222). Only one version exists, so the payload is not shaped by it yet.
+func (m *Module) send(ctx context.Context, e *ent.WebhookEndpoint, secret, deliveryID string, body []byte) (TestResult, error) {
 	rec := &statusRecorder{Doer: m.client}
-	err := webhook.Send(ctx, rec, destination, secret, deliveryID, body, m.now())
+	err := webhook.Post(ctx, rec, webhook.Call{
+		URL: e.URL, Secret: secret, ID: deliveryID, Body: body, At: m.now(),
+		Headers: map[string]string{apiversion.Header: e.APIVersion},
+	})
 	if err == nil {
 		return TestResult{Delivered: true, Status: rec.status}, nil
 	}

@@ -37,6 +37,7 @@ const (
 	CodePreconditionRequired            Code = "precondition_required"
 	CodeIdempotencyKeyReused            Code = "idempotency_key_reused"
 	CodeIdempotencyKeyInUse             Code = "idempotency_key_in_use"
+	CodeUnknownApiVersion               Code = "unknown_api_version"
 	CodePostalAddressRequired           Code = "postal_address_required"
 	CodeConfirmationEmailRequired       Code = "confirmation_email_required"
 	CodeImageStorageNotConfigured       Code = "image_storage_not_configured"
@@ -73,6 +74,7 @@ var Codes = []Code{
 	CodePreconditionRequired,
 	CodeIdempotencyKeyReused,
 	CodeIdempotencyKeyInUse,
+	CodeUnknownApiVersion,
 	CodePostalAddressRequired,
 	CodeConfirmationEmailRequired,
 	CodeImageStorageNotConfigured,

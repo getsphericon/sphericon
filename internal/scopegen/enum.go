@@ -688,4 +688,30 @@ func statusRows(doc Document) ([]string, error) {
 		rows = append(rows, fmt.Sprintf("%d: validation.Code%s", rule.Status, valueName(rule.Code)))
 	}
 	return rows, nil
+
+// APIVersions is the versions of the external API in the kernel package apiversion, from the
+// contract's ApiVersion enum, the one place a version is stated (ADR 0222). Its values are dates,
+// no Go names, so the file holds them as strings: the list, oldest first, and the current version,
+// the latest, which a new credential pins.
+var APIVersions = Table{
+	Spec:    externalSpec,
+	Out:     "internal/kernel/apiversion/versions_gen.go",
+	Package: "apiversion",
+	Decls: func(doc Document) (string, error) {
+		schemas, err := enumSchemas(doc)
+		if err != nil {
+			return "", err
+		}
+		values := schemas["ApiVersion"].values()
+		if len(values) == 0 {
+			return "", errors.New("the document has no ApiVersion enum")
+		}
+		var b strings.Builder
+		b.WriteString("// Versions is every version of the external API, as the contract's ApiVersion enum lists them, oldest first.\nvar Versions = []string{\n")
+		for _, v := range values {
+			fmt.Fprintf(&b, "\t%q,\n", v)
+		}
+		b.WriteString("}\n\n// Current is the latest version: what a new credential pins.\nvar Current = Versions[len(Versions)-1]\n")
+		return b.String(), nil
+	},
 }

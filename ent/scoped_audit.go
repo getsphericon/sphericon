@@ -223,6 +223,7 @@ func (e *ApiToken) auditFields() map[string]any {
 		"prefix":          e.Prefix,
 		"secret_hash":     e.SecretHash,
 		"scopes":          e.Scopes,
+		"api_version":     e.APIVersion,
 		"expires_at":      derefAudit(e.ExpiresAt),
 		"revoked_at":      derefAudit(e.RevokedAt),
 		"last_used_at":    derefAudit(e.LastUsedAt),
@@ -904,6 +905,7 @@ func (e *WebhookEndpoint) auditFields() map[string]any {
 	return map[string]any{
 		"url":              e.URL,
 		"secret_encrypted": e.SecretEncrypted,
+		"api_version":      e.APIVersion,
 		"event_types":      e.EventTypes,
 		"disabled_at":      derefAudit(e.DisabledAt),
 		"disabled_reason":  derefAudit(e.DisabledReason),

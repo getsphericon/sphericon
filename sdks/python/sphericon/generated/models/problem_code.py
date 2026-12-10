@@ -30,6 +30,7 @@ class ProblemCode(str, Enum):
     Precondition_required = "precondition_required",
     Idempotency_key_reused = "idempotency_key_reused",
     Idempotency_key_in_use = "idempotency_key_in_use",
+    Unknown_api_version = "unknown_api_version",
     Postal_address_required = "postal_address_required",
     Confirmation_email_required = "confirmation_email_required",
     Image_storage_not_configured = "image_storage_not_configured",

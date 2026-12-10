@@ -84,6 +84,20 @@ func (_c *ApiTokenCreate) SetScopes(v []string) *ApiTokenCreate {
 	return _c
 }
 
+// SetAPIVersion sets the "api_version" field.
+func (_c *ApiTokenCreate) SetAPIVersion(v string) *ApiTokenCreate {
+	_c.mutation.SetAPIVersion(v)
+	return _c
+}
+
+// SetNillableAPIVersion sets the "api_version" field if the given value is not nil.
+func (_c *ApiTokenCreate) SetNillableAPIVersion(v *string) *ApiTokenCreate {
+	if v != nil {
+		_c.SetAPIVersion(*v)
+	}
+	return _c
+}
+
 // SetExpiresAt sets the "expires_at" field.
 func (_c *ApiTokenCreate) SetExpiresAt(v time.Time) *ApiTokenCreate {
 	_c.mutation.SetExpiresAt(v)
@@ -237,6 +251,10 @@ func (_c *ApiTokenCreate) defaults() {
 		v := apitoken.DefaultScopes
 		_c.mutation.SetScopes(v)
 	}
+	if _, ok := _c.mutation.APIVersion(); !ok {
+		v := apitoken.DefaultAPIVersion
+		_c.mutation.SetAPIVersion(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -276,6 +294,14 @@ func (_c *ApiTokenCreate) check() error {
 	}
 	if _, ok := _c.mutation.Scopes(); !ok {
 		return &ValidationError{Name: "scopes", err: errors.New(`ent: missing required field "ApiToken.scopes"`)}
+	}
+	if _, ok := _c.mutation.APIVersion(); !ok {
+		return &ValidationError{Name: "api_version", err: errors.New(`ent: missing required field "ApiToken.api_version"`)}
+	}
+	if v, ok := _c.mutation.APIVersion(); ok {
+		if err := apitoken.APIVersionValidator(v); err != nil {
+			return &ValidationError{Name: "api_version", err: fmt.Errorf(`ent: validator failed for field "ApiToken.api_version": %w`, err)}
+		}
 	}
 	if len(_c.mutation.WorkspaceIDs()) == 0 {
 		return &ValidationError{Name: "workspace", err: errors.New(`ent: missing required edge "ApiToken.workspace"`)}
@@ -336,6 +362,10 @@ func (_c *ApiTokenCreate) createSpec() (*ApiToken, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Scopes(); ok {
 		_spec.SetField(apitoken.FieldScopes, field.TypeJSON, value)
 		_node.Scopes = value
+	}
+	if value, ok := _c.mutation.APIVersion(); ok {
+		_spec.SetField(apitoken.FieldAPIVersion, field.TypeString, value)
+		_node.APIVersion = value
 	}
 	if value, ok := _c.mutation.ExpiresAt(); ok {
 		_spec.SetField(apitoken.FieldExpiresAt, field.TypeTime, value)
@@ -604,6 +634,9 @@ func (u *ApiTokenUpsertOne) UpdateNewValues() *ApiTokenUpsertOne {
 		}
 		if _, exists := u.create.mutation.Prefix(); exists {
 			s.SetIgnore(apitoken.FieldPrefix)
+		}
+		if _, exists := u.create.mutation.APIVersion(); exists {
+			s.SetIgnore(apitoken.FieldAPIVersion)
 		}
 		if _, exists := u.create.mutation.MembershipID(); exists {
 			s.SetIgnore(apitoken.FieldMembershipID)
@@ -962,6 +995,9 @@ func (u *ApiTokenUpsertBulk) UpdateNewValues() *ApiTokenUpsertBulk {
 			}
 			if _, exists := b.mutation.Prefix(); exists {
 				s.SetIgnore(apitoken.FieldPrefix)
+			}
+			if _, exists := b.mutation.APIVersion(); exists {
+				s.SetIgnore(apitoken.FieldAPIVersion)
 			}
 			if _, exists := b.mutation.MembershipID(); exists {
 				s.SetIgnore(apitoken.FieldMembershipID)

@@ -36,8 +36,9 @@ public endpoints (the tracked links of `internal/api/tracking`, the Ingest hook 
 and auth scheme:
 
 - `/site/*` — frontend SPA API. Auth: **JWT cookie** (issued by the `login` operation through `auth.Sessions`, ADR 0020). Handlers in `internal/api/site`.
-- `/api/v1/*` — external/public API, its version in the path (ADR 0222): any other path under `/api` answers 404.
-  Within `v1` the API only adds; an operation the contract marks `#deprecated` names its days with `@sunset`
+- `/api/*` — external/public API; the path names no version: a request names it in the `Sphericon-Version`
+  header and a credential (an API token, an Agent connection) and a Webhook endpoint pin the version they were
+  created at (ADR 0222, `internal/kernel/apiversion`, `internal/server/api_version.go`). An operation the contract marks `#deprecated` names its days with `@sunset`
   and answers `Deprecation` (RFC 9745) and `Sunset` (RFC 8594) headers (`internal/server/deprecation.go`).
   Auth: **Bearer api-token** (workspace-scoped). Handlers in `internal/api/external`.
   Every operation names the scopes a token needs in `auth.ExternalOperationScopes`, generated from the

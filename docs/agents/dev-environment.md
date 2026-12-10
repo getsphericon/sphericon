@@ -131,7 +131,7 @@ rewrites `mise.lock`), run `mise run check`, commit as `build(deps):`.
 `mise run dev` starts the mise daemons (`.mise.toml`) behind Caddy with HTTPS at
 **https://sphericon.localhost** (run `caddy trust` once). The external API is also exposed at
 **https://api.sphericon.localhost** — Caddy rewrites `/*` → `/api/*` to the same backend, so
-the subdomain root mirrors the binary's `/api` path and the API's v1 is at `/v1` (RudderStack-style edge; the binary
+the subdomain root mirrors the binary's `/api` path (RudderStack-style edge; the binary
 stays path-based). In prod the ingress in front of the binary does the same rewrite for
 `api.sphericon.app`. Daemons: `db`, `dns` (CoreDNS for Sending domain and Join domain verification: `dev/Corefile`, zones in `dev/dns/`, UDP and TCP on :16353, offset in a linked worktree; the backend reads it through `SPHERICON_DNS_ADDR`), `mailpit` (web UI at :8025, behind Caddy at **https://mailpit.localhost** (`SPHERICON_MAIL_HOST`); SMTP :1025),
 `backend` (real Go server under air on `:3300`, hot reload), `frontend` (Vite on `:5173`),

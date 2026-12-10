@@ -53,7 +53,7 @@
 	tls internal
 	import backend_down
 
-	# Subdomain root maps to the binary's /api path prefix (RudderStack-style edge): /v1/* is /api/v1/*.
+	# Subdomain root maps to the binary's /api path prefix (RudderStack-style edge): /contacts is /api/contacts.
 	# The Go binary stays path-based (/api); the public subdomain lives only here.
 	rewrite * /api{uri}
 	reverse_proxy localhost:{$BACKEND_PORT}

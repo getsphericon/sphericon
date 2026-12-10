@@ -562,6 +562,24 @@ func (x *ApiTokenScopedCreate) SetScopes(v []string) *ApiTokenScopedCreate {
 
 const RoleOf_ApiTokenScopedCreate_SetScopes = RoleStep
 
+// SetAPIVersion sets the "api_version" field.
+func (x *ApiTokenScopedCreate) SetAPIVersion(v string) *ApiTokenScopedCreate {
+	x.set = append(x.set, func(b *ApiTokenCreate) { b.SetAPIVersion(v) })
+	return x
+}
+
+const RoleOf_ApiTokenScopedCreate_SetAPIVersion = RoleStep
+
+// SetNillableAPIVersion sets the "api_version" field if the given value is not nil.
+func (x *ApiTokenScopedCreate) SetNillableAPIVersion(v *string) *ApiTokenScopedCreate {
+	if v != nil {
+		x.SetAPIVersion(*v)
+	}
+	return x
+}
+
+const RoleOf_ApiTokenScopedCreate_SetNillableAPIVersion = RoleStep
+
 // SetExpiresAt sets the "expires_at" field.
 func (x *ApiTokenScopedCreate) SetExpiresAt(v time.Time) *ApiTokenScopedCreate {
 	x.set = append(x.set, func(b *ApiTokenCreate) { b.SetExpiresAt(v) })
@@ -95152,6 +95170,24 @@ func (x *WebhookEndpointScopedCreate) SetSecretEncrypted(v string) *WebhookEndpo
 }
 
 const RoleOf_WebhookEndpointScopedCreate_SetSecretEncrypted = RoleStep
+
+// SetAPIVersion sets the "api_version" field.
+func (x *WebhookEndpointScopedCreate) SetAPIVersion(v string) *WebhookEndpointScopedCreate {
+	x.set = append(x.set, func(b *WebhookEndpointCreate) { b.SetAPIVersion(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedCreate_SetAPIVersion = RoleStep
+
+// SetNillableAPIVersion sets the "api_version" field if the given value is not nil.
+func (x *WebhookEndpointScopedCreate) SetNillableAPIVersion(v *string) *WebhookEndpointScopedCreate {
+	if v != nil {
+		x.SetAPIVersion(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedCreate_SetNillableAPIVersion = RoleStep
 
 // SetEventTypes sets the "event_types" field.
 func (x *WebhookEndpointScopedCreate) SetEventTypes(v []string) *WebhookEndpointScopedCreate {

@@ -77,6 +77,13 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
               }
             },
             "content": {
@@ -142,6 +149,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -209,6 +223,13 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
               }
             },
             "content": {
@@ -274,6 +295,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -343,6 +371,13 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
               }
             },
             "content": {
@@ -397,6 +432,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -472,6 +514,13 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
               }
             },
             "content": {
@@ -538,6 +587,13 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
               }
             },
             "content": {
@@ -592,6 +648,13 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
               }
             },
             "content": {
@@ -636,6 +699,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -691,6 +761,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -755,6 +832,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -845,6 +929,13 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
               }
             },
             "content": {
@@ -898,6 +989,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -961,6 +1059,13 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
               }
             },
             "content": {
@@ -1008,6 +1113,13 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
               }
             },
             "content": {
@@ -1054,6 +1166,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -1119,6 +1238,13 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
               }
             },
             "content": {
@@ -1172,6 +1298,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -1227,6 +1360,13 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
               }
             },
             "content": {
@@ -1278,6 +1418,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -1345,6 +1492,13 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
               }
             },
             "content": {
@@ -1407,6 +1561,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -1496,6 +1657,13 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
               }
             },
             "content": {
@@ -1558,6 +1726,13 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
               }
             },
             "content": {
@@ -1610,6 +1785,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -1666,6 +1848,13 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
               }
             },
             "content": {
@@ -1721,6 +1910,13 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
               }
             },
             "content": {
@@ -1773,6 +1969,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -1829,6 +2032,13 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
               }
             },
             "content": {
@@ -1884,6 +2094,13 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
               }
             },
             "content": {
@@ -1937,6 +2154,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -1993,6 +2217,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -2067,6 +2298,13 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
               }
             },
             "content": {
@@ -2123,6 +2361,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -2189,6 +2434,13 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
               }
             },
             "content": {
@@ -2244,6 +2496,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -2309,6 +2568,13 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
               }
             },
             "content": {
@@ -2371,6 +2637,13 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
               }
             },
             "content": {
@@ -2425,6 +2698,13 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
               }
             },
             "content": {
@@ -2476,6 +2756,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -2540,6 +2827,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -2614,6 +2908,13 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
               }
             },
             "content": {
@@ -2674,6 +2975,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -2739,6 +3047,13 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
               }
             },
             "content": {
@@ -2801,6 +3116,13 @@
                 "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
                 "schema": {
                   "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
             },
@@ -2875,6 +3197,13 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
               }
             },
             "content": {
@@ -2936,6 +3265,13 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
               }
             },
             "content": {
@@ -2968,6 +3304,15 @@
   ],
   "components": {
     "schemas": {
+      "ApiVersion": {
+        "type": "string",
+        "enum": ["2026-12-10"],
+        "description": "The versions of the external API (ADR 0222), each the date it was released on, oldest first. The\nlast is the current one. A client names the version it speaks in the `Sphericon-Version` request\nheader, and a credential (an API token, an Agent connection) and a Webhook endpoint pin the\ncurrent one when they are created. A version is added here and nowhere else: the server and its\nSDKs read it from this enum."
+      },
+      "ApiVersionHeader": {
+        "type": "object",
+        "description": "The version an answer was made at, in the `Sphericon-Version` header (ADR 0222): the one the\nrequest named, otherwise the one its credential pinned, otherwise the current one. A middleware\nwrites it before the handler runs, so it is optional here and no handler sets it."
+      },
       "CountryCode": {
         "type": "string",
         "pattern": "^[A-Z]{2}$",
@@ -3103,6 +3448,7 @@
           "precondition_required",
           "idempotency_key_reused",
           "idempotency_key_in_use",
+          "unknown_api_version",
           "postal_address_required",
           "confirmation_email_required",
           "image_storage_not_configured"
@@ -3295,7 +3641,7 @@
       },
       "RateLimitHeaders": {
         "type": "object",
-        "description": "The rate limit of the token a response answers, in the headers of the IETF draft (ADR 0222): every\nsuccess response of /api spreads them. The rate-limit middleware writes them before the handler\nruns, so they are optional here and no handler sets them: the server is their one writer\n(ADR 0025)."
+        "description": "The headers every response of /api carries, whoever writes them: the rate limit of the token a\nresponse answers, in the headers of the IETF draft (ADR 0222), and the `Sphericon-Version` it was\nanswered at. Every success response of /api spreads them. The rate-limit middleware writes them before the handler\nruns, so they are optional here and no handler sets them: the server is their one writer\n(ADR 0025)."
       },
       "RegionalFormat": {
         "type": "string",
