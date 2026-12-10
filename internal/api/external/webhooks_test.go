@@ -79,10 +79,10 @@ func TestExternalWebhooksNeverReturnSecrets(t *testing.T) {
 		name, method, path, body string
 		headers                  map[string]string
 	}{
-		{"list", http.MethodGet, "/api/v1/webhooks", "", jsonHeaders},
-		{"get", http.MethodGet, "/api/v1/webhooks/" + testhelper.ID(fixtures.WebhookCodebasicsID), "", jsonHeaders},
-		{"create", http.MethodPost, "/api/v1/webhooks", `{"url":"https://example.com/h"}`, jsonHeaders},
-		{"update", http.MethodPatch, "/api/v1/webhooks/" + testhelper.ID(fixtures.WebhookCodebasicsID), `{"enabled":false}`, patchHeaders},
+		{"list", http.MethodGet, "/api/webhooks", "", jsonHeaders},
+		{"get", http.MethodGet, "/api/webhooks/" + testhelper.ID(fixtures.WebhookCodebasicsID), "", jsonHeaders},
+		{"create", http.MethodPost, "/api/webhooks", `{"url":"https://example.com/h"}`, jsonHeaders},
+		{"update", http.MethodPatch, "/api/webhooks/" + testhelper.ID(fixtures.WebhookCodebasicsID), `{"enabled":false}`, patchHeaders},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

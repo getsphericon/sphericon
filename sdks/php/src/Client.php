@@ -7,9 +7,11 @@ namespace Sphericon;
 use Generator;
 use GuzzleHttp\Psr7\Uri;
 use Microsoft\Kiota\Http\GuzzleRequestAdapter;
+use Microsoft\Kiota\Http\KiotaClientFactory;
 use Sphericon\Generated\ApiClient;
 use Sphericon\Generated\Contacts\ContactsRequestBuilderGetRequestConfiguration as ListContacts;
 use Sphericon\Generated\Contacts\Item\ContactItemRequestBuilderPatchRequestConfiguration;
+use Sphericon\Generated\Models\ApiVersion;
 use Sphericon\Generated\Models\ContactResource;
 use Sphericon\Generated\Models\UpdateContactInput;
 
@@ -19,13 +21,21 @@ final class Client
     {
     }
 
-    public static function connect(string $baseUrl, string $token): self
+    /**
+     * @param array<string, mixed> $guzzleConfig options of the Guzzle client (a proxy, a timeout, a handler);
+     *                                           the Sphericon-Version header is kept whatever its `headers` hold
+     */
+    public static function connect(string $baseUrl, string $token, array $guzzleConfig = []): self
     {
         $origin = new Uri($baseUrl);
         if ($origin->getHost() === '' || !in_array($origin->getScheme(), ['http', 'https'], true)) {
             throw new \InvalidArgumentException('An absolute HTTP(S) API URL is required.');
         }
-        $adapter = new GuzzleRequestAdapter(new WorkspaceToken($origin, $token));
+        // The API version this SDK was generated against, the contract's latest: sent on every request.
+        $versions = array_values((new \ReflectionClass(ApiVersion::class))->getConstants());
+        $guzzleConfig['headers'] = array_merge($guzzleConfig['headers'] ?? [], ['Sphericon-Version' => end($versions)]);
+        $http = KiotaClientFactory::createWithConfig($guzzleConfig);
+        $adapter = new GuzzleRequestAdapter(new WorkspaceToken($origin, $token), null, null, $http);
         $adapter->setBaseUrl(rtrim($baseUrl, '/'));
 
         return new self(new ApiClient($adapter));

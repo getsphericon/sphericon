@@ -20,6 +20,12 @@ namespace Sphericon.Generated.Models
             get { return BackingStore.Get<IDictionary<string, object>>("AdditionalData") ?? new Dictionary<string, object>(); }
             set { BackingStore.Set("AdditionalData", value); }
         }
+        /// <summary>The version of the API the endpoint was created at and pins (ADR 0222). Each delivery names it inits `Sphericon-Version` header. Only one version exists, so the payload does not depend on it yet:once a second version exists, the payload is shaped by it</summary>
+        public global::Sphericon.Generated.Models.ApiVersion? ApiVersion
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ApiVersion?>("apiVersion"); }
+            set { BackingStore?.Set("apiVersion", value); }
+        }
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
         /// <summary>Creation timestamp</summary>
@@ -148,6 +154,7 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "apiVersion", n => { ApiVersion = n.GetEnumValue<global::Sphericon.Generated.Models.ApiVersion>(); } },
                 { "createdAt", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
                 { "disabledAt", n => { DisabledAt = n.GetDateTimeOffsetValue(); } },
                 { "disabledReason", n => { DisabledReason = n.GetEnumValue<global::Sphericon.Generated.Models.WebhookDisabledReason>(); } },
@@ -167,6 +174,7 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.ApiVersion>("apiVersion", ApiVersion);
             writer.WriteDateTimeOffsetValue("createdAt", CreatedAt);
             writer.WriteDateTimeOffsetValue("disabledAt", DisabledAt);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.WebhookDisabledReason>("disabledReason", DisabledReason);

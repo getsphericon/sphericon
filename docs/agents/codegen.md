@@ -145,12 +145,15 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
   declares): a handler returns `(*T, error)`, the Handler's `NewError` turns the error into the problem through
   `internal/api/problem` (`problem.Site`, `problem.External`, …), and a client returns the success type
   or that error (`testhelper.SiteRefusal` and its kin read it in a test). Every success response of
-  /api declares the optional `RateLimit` and `RateLimit-Policy` headers (`RateLimitHeaders`,
+  /api declares the optional `RateLimit` and `RateLimit-Policy` headers and the `Sphericon-Version`
+  one (`ApiResponseHeaders`, which spreads `RateLimitHeaders` and `ApiVersionHeader`;
   `@everyOperationDeclares("rateLimitHeaders")`, ADR 0222), so ogen wraps it in a `<T>Headers` (an
   empty success in a `…NoContent`): the handler returns `&externalapi.<T>Headers{Response: v}` and
-  leaves both headers unset, because the rate-limit middleware is their one writer and ogen writes
-  only a header that is set; a converter of such a wrapper ignores them (`goverter:ignore`). An operation that does not
-  return `| Problem` fails `tsp compile` (`@everyOperationDeclares("problem")` on every surface but
+  leaves the headers unset, because the rate-limit and version middlewares are their one writer and
+  ogen writes only a header that is set; a converter of such a wrapper ignores them
+  (`goverter:ignore`). The other surfaces declare none of the three. An operation of /api that does not
+  return `| ApiProblem` (the `Problem` with the version header, which the check accepts as the
+  `Problem`) fails `tsp compile` (`@everyOperationDeclares("problem")` on every surface but
   the Telemetry report's, whose client alone is generated here), and ogen fails without the
   `default` response; a status code listed beside it would bring a per-operation sum type back.
 

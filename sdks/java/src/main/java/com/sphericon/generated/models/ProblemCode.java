@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond theHTTP status. Every problem carries one `code`, and so does each of its field errors. Within `v1`the catalog only grows: a client treats a value it does not know as the generic code of theproblem&apos;s status.
+ * The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond theHTTP status. Every problem carries one `code`, and so does each of its field errors. Within anAPI version the catalog only grows: a client treats a value it does not know as the generic codeof the problem&apos;s status.
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum ProblemCode implements ValuedEnum {
@@ -37,6 +37,7 @@ public enum ProblemCode implements ValuedEnum {
     Precondition_required("precondition_required"),
     Idempotency_key_reused("idempotency_key_reused"),
     Idempotency_key_in_use("idempotency_key_in_use"),
+    Unknown_api_version("unknown_api_version"),
     Postal_address_required("postal_address_required"),
     Confirmation_email_required("confirmation_email_required"),
     Image_storage_not_configured("image_storage_not_configured");
@@ -79,6 +80,7 @@ public enum ProblemCode implements ValuedEnum {
             case "precondition_required": return Precondition_required;
             case "idempotency_key_reused": return Idempotency_key_reused;
             case "idempotency_key_in_use": return Idempotency_key_in_use;
+            case "unknown_api_version": return Unknown_api_version;
             case "postal_address_required": return Postal_address_required;
             case "confirmation_email_required": return Confirmation_email_required;
             case "image_storage_not_configured": return Image_storage_not_configured;

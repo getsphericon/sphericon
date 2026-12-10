@@ -26,7 +26,7 @@ func TestOversizedBodiesAreRejectedThroughTheRealServer(t *testing.T) {
 	assert.Equal(t, http.StatusRequestEntityTooLarge, collect.Code)
 	assert.Equal(t, "application/problem+json", collect.Header().Get("Content-Type"))
 
-	api := post("/api/v1/contacts", pad(1<<20), map[string]string{"Authorization": "Bearer " + env.ScopedBearer(t)})
+	api := post("/api/contacts", pad(1<<20), map[string]string{"Authorization": "Bearer " + env.ScopedBearer(t)})
 	assert.Equal(t, http.StatusRequestEntityTooLarge, api.Code)
 	assert.Equal(t, "application/problem+json", api.Header().Get("Content-Type"))
 

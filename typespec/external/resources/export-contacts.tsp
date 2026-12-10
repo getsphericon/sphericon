@@ -62,5 +62,5 @@ namespace Export {
   @get
   @route("/contacts")
   @requiresScopes(#[ApiTokenScope.exportRead])
-  op contacts(...ExportPageQuery): ExportPage | Problem;
+  op contacts(...ExportPageQuery): ExportPage | ApiProblem;
 }

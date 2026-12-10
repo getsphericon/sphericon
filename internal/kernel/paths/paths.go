@@ -8,13 +8,9 @@ import "github.com/getsphericon/sphericon/internal/kernel/applink"
 // Site is the prefix of the app's API, /site.
 const Site = "/site"
 
-// APIRoot is the root of the external API's versions, /api: only a version under it is served
-// (ADR 0222), and any other path under it answers 404.
-const APIRoot = "/api"
-
-// API is the prefix of the external API's current version, /api/v1 (ADR 0222). Within it the API
-// only adds; a removal is deprecated first and dropped by the next version.
-const API = APIRoot + "/v1"
+// API is the prefix of the external API, /api. The path names no version: a request names it in
+// the Sphericon-Version header and a credential pins it (ADR 0222).
+const API = "/api"
 
 // Collect is the prefix of the tracker's ingest API, /collect.
 const Collect = "/collect"

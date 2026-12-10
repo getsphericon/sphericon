@@ -3,6 +3,7 @@
 import "@typespec/http";
 import "../../common/scalars.tsp";
 import "../../common/errors.tsp";
+import "../../external/api-version.tsp";
 
 using TypeSpec.Http;
 using Sphericon;

@@ -83,6 +83,8 @@ func (c *ConverterImpl) Code(source validation.Code) site.ProblemCode {
 		siteapiProblemCode = site.ProblemCodeUnauthorized
 	case validation.CodeUnavailable:
 		siteapiProblemCode = site.ProblemCodeUnavailable
+	case validation.CodeUnknownApiVersion:
+		siteapiProblemCode = site.ProblemCodeUnknownAPIVersion
 	case validation.CodeUnknownProperty:
 		siteapiProblemCode = site.ProblemCodeUnknownProperty
 	default:
@@ -187,6 +189,8 @@ func (c *ConverterImpl) CollectCode(source site.ProblemCode) collect.ProblemCode
 		collectapiProblemCode = collect.ProblemCodeUnauthorized
 	case site.ProblemCodeUnavailable:
 		collectapiProblemCode = collect.ProblemCodeUnavailable
+	case site.ProblemCodeUnknownAPIVersion:
+		collectapiProblemCode = collect.ProblemCodeUnknownAPIVersion
 	case site.ProblemCodeUnknownProperty:
 		collectapiProblemCode = collect.ProblemCodeUnknownProperty
 	default:
@@ -309,6 +313,8 @@ func (c *ConverterImpl) ExternalCode(source site.ProblemCode) external.ProblemCo
 		externalapiProblemCode = external.ProblemCodeUnauthorized
 	case site.ProblemCodeUnavailable:
 		externalapiProblemCode = external.ProblemCodeUnavailable
+	case site.ProblemCodeUnknownAPIVersion:
+		externalapiProblemCode = external.ProblemCodeUnknownAPIVersion
 	case site.ProblemCodeUnknownProperty:
 		externalapiProblemCode = external.ProblemCodeUnknownProperty
 	default:
@@ -431,6 +437,8 @@ func (c *ConverterImpl) ServiceCode(source site.ProblemCode) service.ProblemCode
 		serviceapiProblemCode = service.ProblemCodeUnauthorized
 	case site.ProblemCodeUnavailable:
 		serviceapiProblemCode = service.ProblemCodeUnavailable
+	case site.ProblemCodeUnknownAPIVersion:
+		serviceapiProblemCode = service.ProblemCodeUnknownAPIVersion
 	case site.ProblemCodeUnknownProperty:
 		serviceapiProblemCode = service.ProblemCodeUnknownProperty
 	default:
@@ -569,6 +577,8 @@ func (c *ConverterImpl) StaffCode(source site.ProblemCode) staff.ProblemCode {
 		staffapiProblemCode = staff.ProblemCodeUnauthorized
 	case site.ProblemCodeUnavailable:
 		staffapiProblemCode = staff.ProblemCodeUnavailable
+	case site.ProblemCodeUnknownAPIVersion:
+		staffapiProblemCode = staff.ProblemCodeUnknownAPIVersion
 	case site.ProblemCodeUnknownProperty:
 		staffapiProblemCode = staff.ProblemCodeUnknownProperty
 	default:
@@ -691,6 +701,8 @@ func (c *ConverterImpl) StaffeeCode(source site.ProblemCode) staffee.ProblemCode
 		staffeeapiProblemCode = staffee.ProblemCodeUnauthorized
 	case site.ProblemCodeUnavailable:
 		staffeeapiProblemCode = staffee.ProblemCodeUnavailable
+	case site.ProblemCodeUnknownAPIVersion:
+		staffeeapiProblemCode = staffee.ProblemCodeUnknownAPIVersion
 	case site.ProblemCodeUnknownProperty:
 		staffeeapiProblemCode = staffee.ProblemCodeUnknownProperty
 	default:

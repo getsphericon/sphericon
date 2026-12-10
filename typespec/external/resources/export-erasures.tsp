@@ -50,5 +50,5 @@ namespace Export {
   @get
   @route("/erasures")
   @requiresScopes(#[ApiTokenScope.exportRead])
-  op erasures(...ExportPageQuery): ExportPage | Problem;
+  op erasures(...ExportPageQuery): ExportPage | ApiProblem;
 }

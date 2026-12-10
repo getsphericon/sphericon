@@ -8,6 +8,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/kernel/apiversion"
 )
 
 const (
@@ -27,6 +28,8 @@ const (
 	FieldURL = "url"
 	// FieldSecretEncrypted holds the string denoting the secret_encrypted field in the database.
 	FieldSecretEncrypted = "secret_encrypted"
+	// FieldAPIVersion holds the string denoting the api_version field in the database.
+	FieldAPIVersion = "api_version"
 	// FieldEventTypes holds the string denoting the event_types field in the database.
 	FieldEventTypes = "event_types"
 	// FieldDisabledAt holds the string denoting the disabled_at field in the database.
@@ -75,6 +78,7 @@ var Columns = []string{
 	FieldRevision,
 	FieldURL,
 	FieldSecretEncrypted,
+	FieldAPIVersion,
 	FieldEventTypes,
 	FieldDisabledAt,
 	FieldHealthGeneration,
@@ -104,6 +108,10 @@ var (
 	RevisionValidator func(int64) error
 	// URLValidator is a validator for the "url" field. It is called by the builders before save.
 	URLValidator func(string) error
+	// DefaultAPIVersion holds the default value on creation for the "api_version" field.
+	DefaultAPIVersion apiversion.Version
+	// APIVersionValidator is a validator for the "api_version" field. It is called by the builders before save.
+	APIVersionValidator func(string) error
 	// HealthGenerationValidator is a validator for the "health_generation" field. It is called by the builders before save.
 	HealthGenerationValidator func(int64) error
 )
@@ -168,6 +176,11 @@ func ByURL(opts ...sql.OrderTermOption) OrderOption {
 // BySecretEncrypted orders the results by the secret_encrypted field.
 func BySecretEncrypted(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSecretEncrypted, opts...).ToFunc()
+}
+
+// ByAPIVersion orders the results by the api_version field.
+func ByAPIVersion(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAPIVersion, opts...).ToFunc()
 }
 
 // ByDisabledAt orders the results by the disabled_at field.

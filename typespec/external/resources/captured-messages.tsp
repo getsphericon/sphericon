@@ -133,7 +133,7 @@ interface CapturedMessages {
   list(
     ...ResourceCollectionParameters<CapturedMessageResource>,
     ...CursorQuery,
-  ): RateLimited<CapturedMessageList> | Problem;
+  ): RateLimited<CapturedMessageList> | ApiProblem;
 
   /** Read one Captured message in full: headers, HTML, text and links */
   @readsResource(CapturedMessageResource)
@@ -142,7 +142,7 @@ interface CapturedMessages {
   @requiresScopes(#[ApiTokenScope.capturedMessagesRead])
   get(...ResourceParameters<CapturedMessageResource>):
     | RateLimited<CapturedMessageResource>
-    | Problem;
+    | ApiProblem;
 
   /** Delete one Captured message */
   @deletesResource(CapturedMessageResource)
@@ -152,12 +152,12 @@ interface CapturedMessages {
   @effect(Effect.remove)
   delete(...ResourceParameters<CapturedMessageResource>):
     | NoContentRateLimited
-    | Problem;
+    | ApiProblem;
 
   /** Delete every Captured message of the Workspace. Needs a person: hidden from MCP. */
   @delete
   @route("/captured-messages")
   @requiresScopes(#[ApiTokenScope.capturedMessagesWrite])
   @effect(Effect.remove)
-  deleteAll(): NoContentRateLimited | Problem;
+  deleteAll(): NoContentRateLimited | ApiProblem;
 }

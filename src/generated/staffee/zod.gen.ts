@@ -204,15 +204,10 @@ export const zMaxPerDay = z.int().gte(1).lte(100000000);
 export const zName = z.string().max(100);
 
 /**
- * A `204` that declares the rate limit headers
- */
-export const zNoContentRateLimited = z.record(z.string(), z.unknown());
-
-/**
  * The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the
- * HTTP status. Every problem carries one `code`, and so does each of its field errors. Within `v1`
- * the catalog only grows: a client treats a value it does not know as the generic code of the
- * problem's status.
+ * HTTP status. Every problem carries one `code`, and so does each of its field errors. Within an
+ * API version the catalog only grows: a client treats a value it does not know as the generic code
+ * of the problem's status.
  */
 export const zProblemCode = z.enum([
   'invalid_request',
@@ -244,6 +239,7 @@ export const zProblemCode = z.enum([
   'precondition_required',
   'idempotency_key_reused',
   'idempotency_key_in_use',
+  'unknown_api_version',
   'postal_address_required',
   'confirmation_email_required',
   'image_storage_not_configured'

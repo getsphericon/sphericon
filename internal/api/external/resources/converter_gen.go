@@ -104,6 +104,7 @@ func (c *ConverterImpl) ApiTokenToInfo(source *ent.ApiToken) external.ApiTokenIn
 				externalapiApiTokenInfo.Scopes[i] = external.ApiTokenScope((*source).Scopes[i])
 			}
 		}
+		externalapiApiTokenInfo.ApiVersion = external.ApiVersion((*source).APIVersion)
 		externalapiApiTokenInfo.ExpiresAt = nilTimestamp((*source).ExpiresAt)
 		externalapiApiTokenInfo.RevokedAt = nilTimestamp((*source).RevokedAt)
 		externalapiApiTokenInfo.LastUsedAt = nilTimestamp((*source).LastUsedAt)
@@ -658,6 +659,7 @@ func (c *ConverterImpl) BroadcastCreated(source *ent.Broadcast) external.Broadca
 		externalapiBroadcastResourceHeaders.Location = broadcastLocation(source)
 		// externalapiBroadcastResourceHeaders.RateLimit: ignore
 		// externalapiBroadcastResourceHeaders.RateLimitPolicy: ignore
+		// externalapiBroadcastResourceHeaders.SphericonVersion: ignore
 		externalapiBroadcastResourceHeaders.Response = broadcastResource(c, source)
 	}
 	return externalapiBroadcastResourceHeaders
@@ -669,6 +671,7 @@ func (c *ConverterImpl) BroadcastETagged(source *ent.Broadcast) external.Broadca
 		// externalapiBroadcastsGetOKHeaders.IdempotentReplayed: ignore
 		// externalapiBroadcastsGetOKHeaders.RateLimit: ignore
 		// externalapiBroadcastsGetOKHeaders.RateLimitPolicy: ignore
+		// externalapiBroadcastsGetOKHeaders.SphericonVersion: ignore
 		externalapiBroadcastsGetOKHeaders.Response = broadcastResource(c, source)
 	}
 	return externalapiBroadcastsGetOKHeaders
@@ -800,6 +803,7 @@ func (c *ConverterImpl) BroadcastSummarized(source external.BroadcastSummary) ex
 	// externalapiBroadcastSummaryHeaders.IdempotentReplayed: ignore
 	// externalapiBroadcastSummaryHeaders.RateLimit: ignore
 	// externalapiBroadcastSummaryHeaders.RateLimitPolicy: ignore
+	// externalapiBroadcastSummaryHeaders.SphericonVersion: ignore
 	externalapiBroadcastSummaryHeaders.Response = keepSummary(source)
 	return externalapiBroadcastSummaryHeaders
 }
@@ -1159,6 +1163,7 @@ func (c *ConverterImpl) ContactCreated(source *ent.Contact) external.ContactReso
 		externalapiContactResourceHeaders.Location = contactLocation(source)
 		// externalapiContactResourceHeaders.RateLimit: ignore
 		// externalapiContactResourceHeaders.RateLimitPolicy: ignore
+		// externalapiContactResourceHeaders.SphericonVersion: ignore
 		externalapiContactResourceHeaders.Response = c.entContactToExternalapiContactResource((*source))
 	}
 	return externalapiContactResourceHeaders
@@ -1170,6 +1175,7 @@ func (c *ConverterImpl) ContactETagged(source *ent.Contact) external.ContactsGet
 		// externalapiContactsGetOKHeaders.IdempotentReplayed: ignore
 		// externalapiContactsGetOKHeaders.RateLimit: ignore
 		// externalapiContactsGetOKHeaders.RateLimitPolicy: ignore
+		// externalapiContactsGetOKHeaders.SphericonVersion: ignore
 		externalapiContactsGetOKHeaders.Response = c.entContactToExternalapiContactResource((*source))
 	}
 	return externalapiContactsGetOKHeaders
@@ -3386,6 +3392,7 @@ func (c *ConverterImpl) WebhookToResource(source *ent.WebhookEndpoint) external.
 			externalapiWebhookResource.EventTypes[i] = (*source).EventTypes[i]
 		}
 		externalapiWebhookResource.Enabled = webhookEnabled((*source))
+		externalapiWebhookResource.ApiVersion = external.ApiVersion((*source).APIVersion)
 		externalapiWebhookResource.DisabledAt = optTimestamp((*source).DisabledAt)
 		externalapiWebhookResource.DisabledReason = optWebhookDisabledReason(c, (*source).DisabledReason)
 		externalapiWebhookResource.Failure = webhookFailure(c, (*source))

@@ -3,9 +3,9 @@ using TypeSpec.Http;
 namespace Sphericon;
 
 /** The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the
- * HTTP status. Every problem carries one `code`, and so does each of its field errors. Within `v1`
- * the catalog only grows: a client treats a value it does not know as the generic code of the
- * problem's status. */
+ * HTTP status. Every problem carries one `code`, and so does each of its field errors. Within an
+ * API version the catalog only grows: a client treats a value it does not know as the generic code
+ * of the problem's status. */
 // To add a code: add a member here, with @status(<HTTP status>) when one status answers it (a
 // field's code has none), @generic when it is the code of that status for a refusal that names none
 // (one per status), then `mise run generate`. The status is stated only here: `x-statuses` carries
@@ -159,6 +159,12 @@ enum ProblemCode {
   @status(409)
   idempotencyKeyInUse: "idempotency_key_in_use",
 
+  /** The `Sphericon-Version` header names a version the API does not have, or the credential pins one
+   * it no longer serves (ADR 0222). Nothing was done; send a version of `ApiVersion`, or, when the
+   * credential's own is retired, make a new credential. A 400 */
+  @status(400)
+  unknownApiVersion: "unknown_api_version",
+
   /** The Workspace has no postal address, which every marketing email carries in its footer (ADR
    * 0156): Schedule and Send of an email Broadcast and Publish of an Automation with an email send
    * step are refused until a person sets one in the Workspace settings */
@@ -287,20 +293,6 @@ model IdempotentReplayHeader {
   /** `true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,
    * sent again without doing the work twice; absent on a first answer */
   @header("Idempotent-Replayed") idempotentReplayed?: boolean;
-}
-
-/** A success response whose body is `Body` and which declares the rate limit headers: a `200` */
-model RateLimited<Body> {
-  ...RateLimitHeaders;
-  ...IdempotentReplayHeader;
-  @body body: Body;
-}
-
-/** A `204` that declares the rate limit headers */
-model NoContentRateLimited {
-  @statusCode statusCode: 204;
-  ...RateLimitHeaders;
-  ...IdempotentReplayHeader;
 }
 
 /** A Workspace the User is the only Owner of, which blocks User deletion */

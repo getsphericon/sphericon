@@ -31,7 +31,7 @@ model Created<Resource> {
   /** The address of the new resource: a `GET` of it reads what this answers */
   @header("Location") location: string;
 
-  ...RateLimitHeaders;
+  ...ApiResponseHeaders;
   ...IdempotentReplayHeader;
   @body body: Resource;
 }
@@ -43,7 +43,7 @@ model ETagged<Resource> {
    * to edit what you read */
   @header("ETag") etag: string;
 
-  ...RateLimitHeaders;
+  ...ApiResponseHeaders;
   ...IdempotentReplayHeader;
   @body body: Resource;
 }
@@ -59,7 +59,7 @@ model CreatedETagged<Resource> {
   /** The Revision of the new resource, in double quotes */
   @header("ETag") etag: string;
 
-  ...RateLimitHeaders;
+  ...ApiResponseHeaders;
   ...IdempotentReplayHeader;
   @body body: Resource;
 }
@@ -83,7 +83,7 @@ model MergePatchBody<Input> {
  * Flat, token-scoped CRUD for the external (public) API. No parent nesting —
  * `/<segment>` and `/<segment>/{id}`. Every operation can be refused with 401
  * (bearer-token auth) and 403 (a token without the scope the operation declares,
- * ADR 0061), answered with the `Problem` default response. `ReadScope` gates list and get,
+ * ADR 0061), answered with the `ApiProblem` default response. `ReadScope` gates list and get,
  * `WriteScope` create and update. Every list reads by cursor (ADR 0222): it takes `CursorQuery` and
  * answers `ListPage`, a named `CursorPage` of the resource.
  */
@@ -106,7 +106,7 @@ interface ExternalListCreate<
     ...ResourceCollectionParameters<Resource>,
     ...CursorQuery,
     ...ListFilter,
-  ): RateLimited<ListPage> | Problem;
+  ): RateLimited<ListPage> | ApiProblem;
 
   /** Create a resource */
   @createsResource(Resource)
@@ -118,7 +118,7 @@ interface ExternalListCreate<
     ...IdempotencyKeyHeader,
     ...ResourceCollectionParameters<Resource>,
     @body body: CreateInput,
-  ): CreateAnswer | Problem;
+  ): CreateAnswer | ApiProblem;
 }
 
 /** The list, create, get and conditional update of a resource whose Revision is its `ETag` (ADR
@@ -147,7 +147,7 @@ interface ExternalConditionalCrud<
   @get
   @autoRoute
   @requiresScopes(#[ReadScope])
-  get(...ResourceParameters<Resource>): ETagged<Resource> | Problem;
+  get(...ResourceParameters<Resource>): ETagged<Resource> | ApiProblem;
 
   /** Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value
    * and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision */
@@ -160,7 +160,7 @@ interface ExternalConditionalCrud<
     ...ResourceParameters<Resource>,
     ...IfMatch,
     ...MergePatchBody<UpdateInput>,
-  ): ETagged<Resource> | Problem;
+  ): ETagged<Resource> | ApiProblem;
 }
 
 /** Flat external CRUD of a resource whose Revision is its `ETag` (ADR 0222), with a delete that
@@ -190,7 +190,7 @@ interface ExternalCrudConditional<
   @autoRoute
   @requiresScopes(#[DeleteScope])
   @effect(Effect.remove)
-  delete(...ResourceParameters<Resource>): NoContentRateLimited | Problem;
+  delete(...ResourceParameters<Resource>): NoContentRateLimited | ApiProblem;
 }
 
 /** Flat external CRUD of a resource that has an `ETag` (ADR 0222) and is archived instead of
@@ -221,7 +221,7 @@ interface ExternalCrudArchivableConditional<
   @effect(Effect.change)
   archive(...IdempotencyKeyHeader, ...ResourceParameters<Resource>):
     | ETagged<Resource>
-    | Problem;
+    | ApiProblem;
 
   /** Restore an archived resource */
   @action("unarchive")
@@ -230,5 +230,5 @@ interface ExternalCrudArchivableConditional<
   @effect(Effect.change)
   unarchive(...IdempotencyKeyHeader, ...ResourceParameters<Resource>):
     | ETagged<Resource>
-    | Problem;
+    | ApiProblem;
 }

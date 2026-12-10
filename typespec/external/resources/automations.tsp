@@ -75,7 +75,7 @@ interface Automations
     ...IdempotencyKeyHeader,
     ...ResourceParameters<AutomationResource>,
     ...IfMatch,
-  ): ETagged<AutomationResource> | Problem;
+  ): ETagged<AutomationResource> | ApiProblem;
 
   /** Drop the draft, conditional on `If-Match`: the live version is again the latest. 409 when there is no draft or nothing is live, or when the automation is archived. Needs the automations:write scope. */
   @action("revert")
@@ -86,7 +86,7 @@ interface Automations
     ...IdempotencyKeyHeader,
     ...ResourceParameters<AutomationResource>,
     ...IfMatch,
-  ): ETagged<AutomationResource> | Problem;
+  ): ETagged<AutomationResource> | ApiProblem;
 
   /** Read what publishing the automation would approve (ADR 0132): every author of a change to its draft since it was last published, every host its messages reach and the host of every HTTP step URL the draft adds, and the revision that was read on. It warns and never blocks: Publish does not need it read. Not send-class: over MCP no mcp:send. Needs the automations:read scope. */
   @action("review")
@@ -95,7 +95,7 @@ interface Automations
   @requiresScopes(#[ApiTokenScope.automationsRead])
   review(...ResourceParameters<AutomationResource>):
     | RateLimited<AutomationDraftReview>
-    | Problem;
+    | ApiProblem;
 
   /** Read the report: the engagement of the automation's emails over its whole history, the orders
    * and revenue credited to it and its Revenue per recipient, and its results over a period of Report days in the Workspace time zone (entered, completed,
@@ -110,7 +110,7 @@ interface Automations
 
     /** The period the results are read over (defaults to 30d) */
     @query period?: AutomationReportPeriod = AutomationReportPeriod.`30d`,
-  ): RateLimited<AutomationReport> | Problem;
+  ): RateLimited<AutomationReport> | ApiProblem;
 
   /** Deactivate an automation (stops new enrollments; in-flight ones finish). 409 when it is archived. Needs the automations:write scope. */
   @action("deactivate")
@@ -120,7 +120,7 @@ interface Automations
   deactivate(
     ...IdempotencyKeyHeader,
     ...ResourceParameters<AutomationResource>,
-  ): ETagged<AutomationResource> | Problem;
+  ): ETagged<AutomationResource> | ApiProblem;
 
   /** Render an HTTP step's body for a Contact and validate it, calling nothing */
   @collectionAction(AutomationResource, "dry-run-http-step")
@@ -130,7 +130,7 @@ interface Automations
   dryRunHttpStep(
     ...ResourceCollectionParameters<AutomationResource>,
     @body body: DryRunHttpStepInput,
-  ): RateLimited<DryRunHttpStepResult> | Problem;
+  ): RateLimited<DryRunHttpStepResult> | ApiProblem;
 }
 
 @@doc(

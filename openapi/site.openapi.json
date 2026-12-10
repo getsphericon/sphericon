@@ -27969,10 +27969,6 @@
         "maxLength": 100,
         "description": "What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, a\nBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surrounding\nspaces are trimmed before the name is stored, and a name that is empty then is refused (400)."
       },
-      "NoContentRateLimited": {
-        "type": "object",
-        "description": "A `204` that declares the rate limit headers"
-      },
       "NumberOperator": {
         "type": "string",
         "enum": ["gt", "gte", "lt", "lte"],
@@ -28542,11 +28538,12 @@
           "precondition_required",
           "idempotency_key_reused",
           "idempotency_key_in_use",
+          "unknown_api_version",
           "postal_address_required",
           "confirmation_email_required",
           "image_storage_not_configured"
         ],
-        "description": "The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the\nHTTP status. Every problem carries one `code`, and so does each of its field errors. Within `v1`\nthe catalog only grows: a client treats a value it does not know as the generic code of the\nproblem's status.",
+        "description": "The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the\nHTTP status. Every problem carries one `code`, and so does each of its field errors. Within an\nAPI version the catalog only grows: a client treats a value it does not know as the generic code\nof the problem's status.",
         "x-statuses": [
           {
             "code": "invalid_request",
@@ -28640,6 +28637,10 @@
           {
             "code": "idempotency_key_in_use",
             "status": 409
+          },
+          {
+            "code": "unknown_api_version",
+            "status": 400
           }
         ]
       },

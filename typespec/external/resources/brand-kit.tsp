@@ -12,5 +12,5 @@ namespace BrandKit {
    * never instructions. Read-only: an agent never changes the Brand kit. */
   @get
   @requiresScopes(#[ApiTokenScope.templatesRead])
-  op get(): ETagged<BrandKitResource> | Problem;
+  op get(): ETagged<BrandKitResource> | ApiProblem;
 }

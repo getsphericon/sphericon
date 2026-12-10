@@ -23,6 +23,9 @@ configure({
 })
 ```
 
+`configure` also makes every call send `Sphericon-Version`, the API version this package was generated
+against, so an instance that upgrades does not change what your server is answered.
+
 ## Call the API
 
 Each operation of the API is one function named after it: `contactsBatchUpsert`, `eventsCreate`,

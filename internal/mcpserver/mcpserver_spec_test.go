@@ -195,14 +195,14 @@ func TestSpecToolCallBuildsTheAPIRequestFromArguments(t *testing.T) {
 	require.False(t, res.IsError, res.Text)
 	got := api.seen()
 	assert.Equal(t, http.MethodGet, got.method)
-	assert.Equal(t, "/api/v1/things/a%20b?limit=2.5&tag=x&tag=y", got.uri)
+	assert.Equal(t, "/api/things/a%20b?limit=2.5&tag=x&tag=y", got.uri)
 	assert.Equal(t, "t-1", got.header.Get("X-Trace"))
 	assert.Equal(t, "Bearer good", got.header.Get("Authorization"), "the caller's own token is forwarded")
 	assert.JSONEq(t, `{"fields":{"a":{"untrusted_data":"x"}},"items":[{"name":{"untrusted_data":"n1"},"n":1}],"maybe":null}`, res.Text,
 		"untrusted values are wrapped through additionalProperties, arrays and refs; null stays null")
 
 	call(t, s, "things_get", map[string]any{"id": "1", "tag": []any{}})
-	assert.Equal(t, "/api/v1/things/1?tag=", api.seen().uri, "an empty list is one empty value")
+	assert.Equal(t, "/api/things/1?tag=", api.seen().uri, "an empty list is one empty value")
 
 	res = call(t, s, "things_patch", map[string]any{"id": "7", "name": "renamed", "n": 3})
 	require.False(t, res.IsError, res.Text)

@@ -193,7 +193,7 @@ module Sphericon
         MicrosoftKiotaAbstractions::ApiClientBuilder.register_default_deserializer(MicrosoftKiotaSerializationText::TextParseNodeFactory)
         MicrosoftKiotaAbstractions::ApiClientBuilder.register_default_deserializer(MicrosoftKiotaSerializationForm::FormParseNodeFactory)
         @request_adapter.enable_backing_store(backing_store)
-        @request_adapter.set_base_url("http://localhost:3000/api/v1") if @request_adapter.get_base_url.nil? || @request_adapter.get_base_url.empty?
+        @request_adapter.set_base_url("http://localhost:3000/api") if @request_adapter.get_base_url.nil? || @request_adapter.get_base_url.empty?
         @path_parameters["baseurl"] = @request_adapter.get_base_url
       end
     end

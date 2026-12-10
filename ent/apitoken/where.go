@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/kernel/apiversion"
 )
 
 // ID filters vertices based on their ID field.
@@ -83,6 +84,12 @@ func Prefix(v string) predicate.ApiToken {
 // SecretHash applies equality check predicate on the "secret_hash" field. It's identical to SecretHashEQ.
 func SecretHash(v string) predicate.ApiToken {
 	return predicate.ApiToken(sql.FieldEQ(FieldSecretHash, v))
+}
+
+// APIVersion applies equality check predicate on the "api_version" field. It's identical to APIVersionEQ.
+func APIVersion(v apiversion.Version) predicate.ApiToken {
+	vc := string(v)
+	return predicate.ApiToken(sql.FieldEQ(FieldAPIVersion, vc))
 }
 
 // ExpiresAt applies equality check predicate on the "expires_at" field. It's identical to ExpiresAtEQ.
@@ -403,6 +410,90 @@ func SecretHashEqualFold(v string) predicate.ApiToken {
 // SecretHashContainsFold applies the ContainsFold predicate on the "secret_hash" field.
 func SecretHashContainsFold(v string) predicate.ApiToken {
 	return predicate.ApiToken(sql.FieldContainsFold(FieldSecretHash, v))
+}
+
+// APIVersionEQ applies the EQ predicate on the "api_version" field.
+func APIVersionEQ(v apiversion.Version) predicate.ApiToken {
+	vc := string(v)
+	return predicate.ApiToken(sql.FieldEQ(FieldAPIVersion, vc))
+}
+
+// APIVersionNEQ applies the NEQ predicate on the "api_version" field.
+func APIVersionNEQ(v apiversion.Version) predicate.ApiToken {
+	vc := string(v)
+	return predicate.ApiToken(sql.FieldNEQ(FieldAPIVersion, vc))
+}
+
+// APIVersionIn applies the In predicate on the "api_version" field.
+func APIVersionIn(vs ...apiversion.Version) predicate.ApiToken {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.ApiToken(sql.FieldIn(FieldAPIVersion, v...))
+}
+
+// APIVersionNotIn applies the NotIn predicate on the "api_version" field.
+func APIVersionNotIn(vs ...apiversion.Version) predicate.ApiToken {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.ApiToken(sql.FieldNotIn(FieldAPIVersion, v...))
+}
+
+// APIVersionGT applies the GT predicate on the "api_version" field.
+func APIVersionGT(v apiversion.Version) predicate.ApiToken {
+	vc := string(v)
+	return predicate.ApiToken(sql.FieldGT(FieldAPIVersion, vc))
+}
+
+// APIVersionGTE applies the GTE predicate on the "api_version" field.
+func APIVersionGTE(v apiversion.Version) predicate.ApiToken {
+	vc := string(v)
+	return predicate.ApiToken(sql.FieldGTE(FieldAPIVersion, vc))
+}
+
+// APIVersionLT applies the LT predicate on the "api_version" field.
+func APIVersionLT(v apiversion.Version) predicate.ApiToken {
+	vc := string(v)
+	return predicate.ApiToken(sql.FieldLT(FieldAPIVersion, vc))
+}
+
+// APIVersionLTE applies the LTE predicate on the "api_version" field.
+func APIVersionLTE(v apiversion.Version) predicate.ApiToken {
+	vc := string(v)
+	return predicate.ApiToken(sql.FieldLTE(FieldAPIVersion, vc))
+}
+
+// APIVersionContains applies the Contains predicate on the "api_version" field.
+func APIVersionContains(v apiversion.Version) predicate.ApiToken {
+	vc := string(v)
+	return predicate.ApiToken(sql.FieldContains(FieldAPIVersion, vc))
+}
+
+// APIVersionHasPrefix applies the HasPrefix predicate on the "api_version" field.
+func APIVersionHasPrefix(v apiversion.Version) predicate.ApiToken {
+	vc := string(v)
+	return predicate.ApiToken(sql.FieldHasPrefix(FieldAPIVersion, vc))
+}
+
+// APIVersionHasSuffix applies the HasSuffix predicate on the "api_version" field.
+func APIVersionHasSuffix(v apiversion.Version) predicate.ApiToken {
+	vc := string(v)
+	return predicate.ApiToken(sql.FieldHasSuffix(FieldAPIVersion, vc))
+}
+
+// APIVersionEqualFold applies the EqualFold predicate on the "api_version" field.
+func APIVersionEqualFold(v apiversion.Version) predicate.ApiToken {
+	vc := string(v)
+	return predicate.ApiToken(sql.FieldEqualFold(FieldAPIVersion, vc))
+}
+
+// APIVersionContainsFold applies the ContainsFold predicate on the "api_version" field.
+func APIVersionContainsFold(v apiversion.Version) predicate.ApiToken {
+	vc := string(v)
+	return predicate.ApiToken(sql.FieldContainsFold(FieldAPIVersion, vc))
 }
 
 // ExpiresAtEQ applies the EQ predicate on the "expires_at" field.

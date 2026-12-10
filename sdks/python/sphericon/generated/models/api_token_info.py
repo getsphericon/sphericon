@@ -8,6 +8,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .api_token_scope import ApiTokenScope
+    from .api_version import ApiVersion
     from .timestamp import Timestamp
 
 @dataclass
@@ -17,6 +18,8 @@ class ApiTokenInfo(AdditionalDataHolder, BackedModel, Parsable):
 
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
+    # The version of the API the token was created at and pins (ADR 0222): a request that sends no`Sphericon-Version` is answered at it
+    api_version: Optional[ApiVersion] = None
     # The createdAt property
     created_at: Optional[datetime.datetime] = None
     # The expiresAt property
@@ -51,12 +54,15 @@ class ApiTokenInfo(AdditionalDataHolder, BackedModel, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         from .api_token_scope import ApiTokenScope
+        from .api_version import ApiVersion
         from .timestamp import Timestamp
 
         from .api_token_scope import ApiTokenScope
+        from .api_version import ApiVersion
         from .timestamp import Timestamp
 
         fields: dict[str, Callable[[Any], None]] = {
+            "apiVersion": lambda n : setattr(self, 'api_version', n.get_enum_value(ApiVersion)),
             "createdAt": lambda n : setattr(self, 'created_at', n.get_datetime_value()),
             "expiresAt": lambda n : setattr(self, 'expires_at', n.get_object_value(Timestamp)),
             "id": lambda n : setattr(self, 'id', n.get_str_value()),
@@ -76,6 +82,7 @@ class ApiTokenInfo(AdditionalDataHolder, BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
+        writer.write_enum_value("apiVersion", self.api_version)
         writer.write_datetime_value("createdAt", self.created_at)
         writer.write_object_value("expiresAt", self.expires_at)
         writer.write_str_value("id", self.id)

@@ -70,7 +70,7 @@ interface Rules
     ...IdempotencyKeyHeader,
     ...ResourceParameters<RuleResource>,
     ...IfMatch,
-  ): ETagged<RuleResource> | Problem;
+  ): ETagged<RuleResource> | ApiProblem;
 
   /** Drop the draft, conditional on `If-Match`: the live version is again the latest. 409 when there is no draft or nothing is live. Needs the automations:write scope. */
   @action("revert")
@@ -81,7 +81,7 @@ interface Rules
     ...IdempotencyKeyHeader,
     ...ResourceParameters<RuleResource>,
     ...IfMatch,
-  ): ETagged<RuleResource> | Problem;
+  ): ETagged<RuleResource> | ApiProblem;
 
   /** Read what publishing the Rule would approve (ADR 0132): every author of a change to its draft since it was last published, the host of every HTTP Action URL the draft adds, and the revision that was read on. It warns and never blocks: Publish does not need it read. Not send-class: over MCP no mcp:send. Needs the automations:read scope. */
   @action("review")
@@ -90,7 +90,7 @@ interface Rules
   @requiresScopes(#[ApiTokenScope.automationsRead])
   review(...ResourceParameters<RuleResource>):
     | RateLimited<RuleDraftReview>
-    | Problem;
+    | ApiProblem;
 
   /** Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs nothing. Needs the automations:read scope. */
   @action("dry-run")
@@ -99,7 +99,7 @@ interface Rules
   @effect(Effect.read)
   dryRun(...ResourceParameters<RuleResource>, @body body: DryRunRuleInput):
     | RateLimited<RuleDryRunResource>
-    | Problem;
+    | ApiProblem;
 
   /** Deactivate a Rule: it stops firing. Needs the automations:write scope. */
   @action("deactivate")
@@ -108,7 +108,7 @@ interface Rules
   @effect(Effect.change)
   deactivate(...IdempotencyKeyHeader, ...ResourceParameters<RuleResource>):
     | ETagged<RuleResource>
-    | Problem;
+    | ApiProblem;
 }
 
 /** A page of a Rule's Firings. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
@@ -127,7 +127,7 @@ namespace RuleFirings {
     @path ruleId: EntityId,
 
     ...CursorQuery,
-  ): RateLimited<RuleFiringList> | Problem;
+  ): RateLimited<RuleFiringList> | ApiProblem;
 }
 
 /** A Rule as the API shows it */

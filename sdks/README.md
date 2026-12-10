@@ -4,6 +4,11 @@ Each client calls the external API with a workspace API token from **Settings â†
 Pass the instance's HTTPS API URL, including `/api`, and keep the token on the server.
 The examples read the token from `SPHERICON_API_TOKEN`.
 
+Every request carries `Sphericon-Version`, the API version the SDK was generated against (the
+latest of the contract's `ApiVersion` enum), so a client is answered at that version whatever the
+instance's current one is (ADR 0222). The Go client sends it through `http.DefaultClient` or the
+client `sphericon.WithHTTPClient` gives, which it wraps; PHP's `Client::connect` takes Guzzle options.
+
 ## Go
 
 The Go module is `github.com/getsphericon/sphericon/sdks/go`. To try a checkout from another Go

@@ -187,7 +187,7 @@ export const $lib = createTypeSpecLibrary({
       severity: 'error',
       messages: {
         default:
-          'A success response of the operation does not declare both the `RateLimit` and `RateLimit-Policy` headers: spread RateLimitHeaders into it, or wrap its body in RateLimited (ADR 0222)',
+          'A success response of the operation does not declare both the `RateLimit` and `RateLimit-Policy` headers: spread ApiResponseHeaders (or RateLimitHeaders) into it, or wrap its body in RateLimited (ADR 0222)',
       },
     },
     'operation-undescribed': {
@@ -995,9 +995,15 @@ function checksOf(program: Program): Record<Rule, Check> {
         ? [{ code: 'rate-limit-headers-missing' }]
         : [],
     // Every operation answers its errors with the Problem (`common/errors.tsp`), an `@error` model
-    // with no status code, which the emitter writes as the `default` response (ADR 0103).
+    // with no status code, which the emitter writes as the `default` response (ADR 0103). A model
+    // that is the Problem and declares more headers (`ApiProblem`) is the Problem.
     problem: ({ responses }) =>
-      responses.some((response) => response.statusCodes === '*' && response.type === problem)
+      responses.some(
+        (response) =>
+          response.statusCodes === '*' &&
+          (response.type === problem ||
+            (response.type.kind === 'Model' && response.type.sourceModel === problem)),
+      )
         ? []
         : [{ code: 'problem-missing' }],
   }

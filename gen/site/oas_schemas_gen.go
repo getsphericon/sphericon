@@ -32089,9 +32089,9 @@ func (s *PresetResource) SetParamsSchema(val JsonObject) {
 type PreviewText string
 
 // The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the HTTP
-// status. Every problem carries one `code`, and so does each of its field errors. Within `v1` the
-// catalog only grows: a client treats a value it does not know as the generic code of the problem's
-// status.
+// status. Every problem carries one `code`, and so does each of its field errors. Within an API
+// version the catalog only grows: a client treats a value it does not know as the generic code of the
+// problem's status.
 // Ref: #/components/schemas/ProblemCode
 type ProblemCode string
 
@@ -32125,6 +32125,7 @@ const (
 	ProblemCodePreconditionRequired            ProblemCode = "precondition_required"
 	ProblemCodeIdempotencyKeyReused            ProblemCode = "idempotency_key_reused"
 	ProblemCodeIdempotencyKeyInUse             ProblemCode = "idempotency_key_in_use"
+	ProblemCodeUnknownAPIVersion               ProblemCode = "unknown_api_version"
 	ProblemCodePostalAddressRequired           ProblemCode = "postal_address_required"
 	ProblemCodeConfirmationEmailRequired       ProblemCode = "confirmation_email_required"
 	ProblemCodeImageStorageNotConfigured       ProblemCode = "image_storage_not_configured"
@@ -32162,6 +32163,7 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodePreconditionRequired,
 		ProblemCodeIdempotencyKeyReused,
 		ProblemCodeIdempotencyKeyInUse,
+		ProblemCodeUnknownAPIVersion,
 		ProblemCodePostalAddressRequired,
 		ProblemCodeConfirmationEmailRequired,
 		ProblemCodeImageStorageNotConfigured,
@@ -32228,6 +32230,8 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodeIdempotencyKeyReused:
 		return []byte(s), nil
 	case ProblemCodeIdempotencyKeyInUse:
+		return []byte(s), nil
+	case ProblemCodeUnknownAPIVersion:
 		return []byte(s), nil
 	case ProblemCodePostalAddressRequired:
 		return []byte(s), nil
@@ -32329,6 +32333,9 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodeIdempotencyKeyInUse:
 		*s = ProblemCodeIdempotencyKeyInUse
+		return nil
+	case ProblemCodeUnknownAPIVersion:
+		*s = ProblemCodeUnknownAPIVersion
 		return nil
 	case ProblemCodePostalAddressRequired:
 		*s = ProblemCodePostalAddressRequired

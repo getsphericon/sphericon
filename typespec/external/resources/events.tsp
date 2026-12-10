@@ -114,7 +114,7 @@ namespace Events {
   @effect(Effect.create)
   op create(...IdempotencyKeyHeader, @body body: RecordEventsInput):
     | RateLimited<RecordEventsResult>
-    | Problem;
+    | ApiProblem;
 }
 
 /** A page of the Workspace's unique event actions, in alphabetical order, not newest first: an action is a name, not a row. It counts no total: follow `nextCursor` until it is null. */
@@ -129,5 +129,5 @@ namespace EventActions {
   @list
   @get
   @requiresScopes(#[ApiTokenScope.eventsRead])
-  op list(...CursorQuery): RateLimited<EventActionList> | Problem;
+  op list(...CursorQuery): RateLimited<EventActionList> | ApiProblem;
 }

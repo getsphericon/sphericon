@@ -7,6 +7,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/kernel/apiversion"
 )
 
 const (
@@ -28,6 +29,8 @@ const (
 	FieldSecretHash = "secret_hash"
 	// FieldScopes holds the string denoting the scopes field in the database.
 	FieldScopes = "scopes"
+	// FieldAPIVersion holds the string denoting the api_version field in the database.
+	FieldAPIVersion = "api_version"
 	// FieldExpiresAt holds the string denoting the expires_at field in the database.
 	FieldExpiresAt = "expires_at"
 	// FieldRevokedAt holds the string denoting the revoked_at field in the database.
@@ -88,6 +91,7 @@ var Columns = []string{
 	FieldPrefix,
 	FieldSecretHash,
 	FieldScopes,
+	FieldAPIVersion,
 	FieldExpiresAt,
 	FieldRevokedAt,
 	FieldLastUsedAt,
@@ -120,6 +124,10 @@ var (
 	SecretHashValidator func(string) error
 	// DefaultScopes holds the default value on creation for the "scopes" field.
 	DefaultScopes []string
+	// DefaultAPIVersion holds the default value on creation for the "api_version" field.
+	DefaultAPIVersion apiversion.Version
+	// APIVersionValidator is a validator for the "api_version" field. It is called by the builders before save.
+	APIVersionValidator func(string) error
 )
 
 // OrderOption defines the ordering options for the ApiToken queries.
@@ -158,6 +166,11 @@ func ByPrefix(opts ...sql.OrderTermOption) OrderOption {
 // BySecretHash orders the results by the secret_hash field.
 func BySecretHash(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSecretHash, opts...).ToFunc()
+}
+
+// ByAPIVersion orders the results by the api_version field.
+func ByAPIVersion(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAPIVersion, opts...).ToFunc()
 }
 
 // ByExpiresAt orders the results by the expires_at field.

@@ -1909,6 +1909,8 @@ func (s *ProblemCode) Decode(d *jx.Decoder) error {
 		*s = ProblemCodeIdempotencyKeyReused
 	case ProblemCodeIdempotencyKeyInUse:
 		*s = ProblemCodeIdempotencyKeyInUse
+	case ProblemCodeUnknownAPIVersion:
+		*s = ProblemCodeUnknownAPIVersion
 	case ProblemCodePostalAddressRequired:
 		*s = ProblemCodePostalAddressRequired
 	case ProblemCodeConfirmationEmailRequired:

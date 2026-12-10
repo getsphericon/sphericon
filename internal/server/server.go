@@ -60,7 +60,7 @@ type Surfaces struct {
 	Hooks http.Handler
 	// Media serves the pictures of the Workspaces' image libraries (`/media/`, internal/api/media).
 	Media http.Handler
-	// External is the external API (`/api/v1`, NewExternalAPI).
+	// External is the external API (`/api`, NewExternalAPI).
 	External http.Handler
 	// MCP is the MCP surface (`/mcp`).
 	MCP http.Handler
@@ -123,11 +123,10 @@ func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, client *ent.C
 	// here, so it never falls through to the SPA shell below either.
 	mux.Handle(paths.Service+"/", http.NotFoundHandler())
 
-	// External API — /api/v1 (Bearer token auth via ogen SecurityHandler); built by
-	// NewExternalAPI so the MCP surface dispatches through the same server. Any other path under
-	// /api is a version that is not served: a 404, never the SPA shell below (ADR 0222).
+	// External API — /api (Bearer token auth via ogen SecurityHandler); built by
+	// NewExternalAPI so the MCP surface dispatches through the same server. A path it does not
+	// route is a 404 of its own, never the SPA shell below (ADR 0222).
 	mux.Handle(paths.API+"/", surfaces.External)
-	mux.Handle(paths.APIRoot+"/", http.NotFoundHandler())
 
 	// MCP — /mcp (ADR 0016): tools projected from the external contract and
 	// dispatched in-process through the handler above with the caller's own token.
@@ -212,9 +211,9 @@ func ExternalSecurity(client *ent.Client, admit *admission.Module, deps apiexter
 	})
 }
 
-// NewExternalAPI builds the external API (/api/v1) ogen server: Bearer API-token
+// NewExternalAPI builds the external API (/api) ogen server: Bearer API-token
 // auth through security (ExternalSecurity, which /mcp shares), RFC 7807 errors, the Deprecation and
-// Sunset headers of a deprecated operation, mounted under the /api/v1 prefix.
+// Sunset headers of a deprecated operation, mounted under the /api prefix.
 func NewExternalAPI(deps apiexternal.Deps, security *apiauth.ExternalSecurityHandler) (http.Handler, error) {
 	observer := intakeObserver{now: deps.Clock}
 	srv, err := externalapi.NewServer(
@@ -228,9 +227,9 @@ func NewExternalAPI(deps apiexternal.Deps, security *apiauth.ExternalSecurityHan
 		return nil, err
 	}
 	// The Idempotency-Key is answered before the server runs the operation, and inside the
-	// deprecation headers so a replay carries them too.
+	// deprecation headers and the version header so a replay carries them too.
 	keyed := apiexternal.Idempotency{Server: srv, Security: security, Keys: deps.Idempotency}
-	return DeprecationHeaders(srv, externalDeprecations, problem.Middleware[externalapi.Handler](keyed.Handler(srv))), nil
+	return DeprecationHeaders(srv, externalDeprecations, problem.Middleware[externalapi.Handler](APIVersionHeader(keyed.Handler(srv)))), nil
 }
 
 // staffPrefix mounts the Staff surface (ADR 0026).

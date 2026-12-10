@@ -103,7 +103,7 @@ interface Segments
   preview(
     ...ResourceCollectionParameters<SegmentResource>,
     @body body: PreviewSegmentInput,
-  ): RateLimited<PreviewSegmentResult> | Problem;
+  ): RateLimited<PreviewSegmentResult> | ApiProblem;
 }
 
 /** A Segment as the API shows it */

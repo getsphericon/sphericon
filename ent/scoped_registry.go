@@ -173,6 +173,7 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetPrefix(src.Prefix + "-replanted")
 				b.SetSecretHash(src.SecretHash)
 				b.SetScopes(src.Scopes)
+				b.SetAPIVersion(src.APIVersion)
 				if src.ExpiresAt != nil {
 					b.SetExpiresAt(*src.ExpiresAt)
 				}
@@ -4751,6 +4752,7 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetRevision(src.Revision)
 				b.SetURL(src.URL)
 				b.SetSecretEncrypted(src.SecretEncrypted)
+				b.SetAPIVersion(src.APIVersion)
 				if !reflect.ValueOf(src.EventTypes).IsZero() {
 					b.SetEventTypes(src.EventTypes)
 				}

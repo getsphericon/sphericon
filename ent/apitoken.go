@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/oauthclient"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/kernel/apiversion"
 )
 
 // ApiToken is the model entity for the ApiToken schema.
@@ -35,6 +36,8 @@ type ApiToken struct {
 	SecretHash string `json:"-"`
 	// Scopes holds the value of the "scopes" field.
 	Scopes []string `json:"scopes,omitempty"`
+	// APIVersion holds the value of the "api_version" field.
+	APIVersion apiversion.Version `json:"api_version,omitempty"`
 	// ExpiresAt holds the value of the "expires_at" field.
 	ExpiresAt *time.Time `json:"expires_at,omitempty"`
 	// RevokedAt holds the value of the "revoked_at" field.
@@ -117,7 +120,7 @@ func (*ApiToken) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case apitoken.FieldID, apitoken.FieldWorkspaceID, apitoken.FieldMembershipID, apitoken.FieldOauthClientID:
 			values[i] = new(sql.NullInt64)
-		case apitoken.FieldName, apitoken.FieldPrefix, apitoken.FieldSecretHash:
+		case apitoken.FieldName, apitoken.FieldPrefix, apitoken.FieldSecretHash, apitoken.FieldAPIVersion:
 			values[i] = new(sql.NullString)
 		case apitoken.FieldCreatedAt, apitoken.FieldUpdatedAt, apitoken.FieldExpiresAt, apitoken.FieldRevokedAt, apitoken.FieldLastUsedAt:
 			values[i] = new(sql.NullTime)
@@ -185,6 +188,12 @@ func (_m *ApiToken) assignValues(columns []string, values []any) error {
 				if err := json.Unmarshal(*value, &_m.Scopes); err != nil {
 					return fmt.Errorf("unmarshal field scopes: %w", err)
 				}
+			}
+		case apitoken.FieldAPIVersion:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field api_version", values[i])
+			} else if value.Valid {
+				_m.APIVersion = apiversion.Version(value.String)
 			}
 		case apitoken.FieldExpiresAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -296,6 +305,9 @@ func (_m *ApiToken) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("scopes=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Scopes))
+	builder.WriteString(", ")
+	builder.WriteString("api_version=")
+	builder.WriteString(fmt.Sprintf("%v", _m.APIVersion))
 	builder.WriteString(", ")
 	if v := _m.ExpiresAt; v != nil {
 		builder.WriteString("expires_at=")

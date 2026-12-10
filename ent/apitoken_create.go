@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/oauthclient"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/kernel/apiversion"
 )
 
 // ApiTokenCreate is the builder for creating a ApiToken entity.
@@ -81,6 +82,20 @@ func (_c *ApiTokenCreate) SetSecretHash(v string) *ApiTokenCreate {
 // SetScopes sets the "scopes" field.
 func (_c *ApiTokenCreate) SetScopes(v []string) *ApiTokenCreate {
 	_c.mutation.SetScopes(v)
+	return _c
+}
+
+// SetAPIVersion sets the "api_version" field.
+func (_c *ApiTokenCreate) SetAPIVersion(v apiversion.Version) *ApiTokenCreate {
+	_c.mutation.SetAPIVersion(v)
+	return _c
+}
+
+// SetNillableAPIVersion sets the "api_version" field if the given value is not nil.
+func (_c *ApiTokenCreate) SetNillableAPIVersion(v *apiversion.Version) *ApiTokenCreate {
+	if v != nil {
+		_c.SetAPIVersion(*v)
+	}
 	return _c
 }
 
@@ -237,6 +252,10 @@ func (_c *ApiTokenCreate) defaults() {
 		v := apitoken.DefaultScopes
 		_c.mutation.SetScopes(v)
 	}
+	if _, ok := _c.mutation.APIVersion(); !ok {
+		v := apitoken.DefaultAPIVersion
+		_c.mutation.SetAPIVersion(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -276,6 +295,14 @@ func (_c *ApiTokenCreate) check() error {
 	}
 	if _, ok := _c.mutation.Scopes(); !ok {
 		return &ValidationError{Name: "scopes", err: errors.New(`ent: missing required field "ApiToken.scopes"`)}
+	}
+	if _, ok := _c.mutation.APIVersion(); !ok {
+		return &ValidationError{Name: "api_version", err: errors.New(`ent: missing required field "ApiToken.api_version"`)}
+	}
+	if v, ok := _c.mutation.APIVersion(); ok {
+		if err := apitoken.APIVersionValidator(string(v)); err != nil {
+			return &ValidationError{Name: "api_version", err: fmt.Errorf(`ent: validator failed for field "ApiToken.api_version": %w`, err)}
+		}
 	}
 	if len(_c.mutation.WorkspaceIDs()) == 0 {
 		return &ValidationError{Name: "workspace", err: errors.New(`ent: missing required edge "ApiToken.workspace"`)}
@@ -336,6 +363,10 @@ func (_c *ApiTokenCreate) createSpec() (*ApiToken, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Scopes(); ok {
 		_spec.SetField(apitoken.FieldScopes, field.TypeJSON, value)
 		_node.Scopes = value
+	}
+	if value, ok := _c.mutation.APIVersion(); ok {
+		_spec.SetField(apitoken.FieldAPIVersion, field.TypeString, value)
+		_node.APIVersion = value
 	}
 	if value, ok := _c.mutation.ExpiresAt(); ok {
 		_spec.SetField(apitoken.FieldExpiresAt, field.TypeTime, value)
@@ -604,6 +635,9 @@ func (u *ApiTokenUpsertOne) UpdateNewValues() *ApiTokenUpsertOne {
 		}
 		if _, exists := u.create.mutation.Prefix(); exists {
 			s.SetIgnore(apitoken.FieldPrefix)
+		}
+		if _, exists := u.create.mutation.APIVersion(); exists {
+			s.SetIgnore(apitoken.FieldAPIVersion)
 		}
 		if _, exists := u.create.mutation.MembershipID(); exists {
 			s.SetIgnore(apitoken.FieldMembershipID)
@@ -962,6 +996,9 @@ func (u *ApiTokenUpsertBulk) UpdateNewValues() *ApiTokenUpsertBulk {
 			}
 			if _, exists := b.mutation.Prefix(); exists {
 				s.SetIgnore(apitoken.FieldPrefix)
+			}
+			if _, exists := b.mutation.APIVersion(); exists {
+				s.SetIgnore(apitoken.FieldAPIVersion)
 			}
 			if _, exists := b.mutation.MembershipID(); exists {
 				s.SetIgnore(apitoken.FieldMembershipID)

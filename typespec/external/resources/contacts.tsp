@@ -275,7 +275,7 @@ namespace ContactsBatch {
   @effect(Effect.change)
   op upsert(...IdempotencyKeyHeader, @body body: UpsertContactsInput):
     | RateLimited<UpsertContactsResult>
-    | Problem;
+    | ApiProblem;
 }
 
 @@doc(
@@ -309,13 +309,13 @@ model ContactErasureInput {
 /** The download of `ContactExportDownload` with the rate limit headers */
 model ContactExportAttachment {
   ...ContactExportDownload;
-  ...RateLimitHeaders;
+  ...ApiResponseHeaders;
 }
 
 /** The download of `ContactExportTypedDownload` with the rate limit headers */
 model ContactExportTypedAttachment {
   ...ContactExportTypedDownload;
-  ...RateLimitHeaders;
+  ...ApiResponseHeaders;
 }
 
 @route("/contacts/exports")
@@ -338,7 +338,7 @@ namespace ContactExports {
   op create(@body body: ContactExportInput):
     | ContactExportAttachment
     | ContactExportTypedAttachment
-    | Problem;
+    | ApiProblem;
 }
 
 @route("/contacts/erasures")
@@ -355,5 +355,5 @@ namespace ContactErasures {
   @effect(Effect.remove)
   op create(...IdempotencyKeyHeader, @body body: ContactErasureInput):
     | NoContentRateLimited
-    | Problem;
+    | ApiProblem;
 }

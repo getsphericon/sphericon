@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/kernel/apiversion"
 )
 
 // WebhookEndpoint is the model entity for the WebhookEndpoint schema.
@@ -32,6 +33,8 @@ type WebhookEndpoint struct {
 	URL string `json:"url,omitempty"`
 	// SecretEncrypted holds the value of the "secret_encrypted" field.
 	SecretEncrypted string `json:"-"`
+	// APIVersion holds the value of the "api_version" field.
+	APIVersion apiversion.Version `json:"api_version,omitempty"`
 	// EventTypes holds the value of the "event_types" field.
 	EventTypes []string `json:"event_types,omitempty"`
 	// DisabledAt holds the value of the "disabled_at" field.
@@ -99,7 +102,7 @@ func (*WebhookEndpoint) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case webhookendpoint.FieldID, webhookendpoint.FieldWorkspaceID, webhookendpoint.FieldRevision, webhookendpoint.FieldHealthGeneration:
 			values[i] = new(sql.NullInt64)
-		case webhookendpoint.FieldURL, webhookendpoint.FieldSecretEncrypted, webhookendpoint.FieldDisabledReason:
+		case webhookendpoint.FieldURL, webhookendpoint.FieldSecretEncrypted, webhookendpoint.FieldAPIVersion, webhookendpoint.FieldDisabledReason:
 			values[i] = new(sql.NullString)
 		case webhookendpoint.FieldCreatedAt, webhookendpoint.FieldUpdatedAt, webhookendpoint.FieldDisabledAt:
 			values[i] = new(sql.NullTime)
@@ -159,6 +162,12 @@ func (_m *WebhookEndpoint) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field secret_encrypted", values[i])
 			} else if value.Valid {
 				_m.SecretEncrypted = value.String
+			}
+		case webhookendpoint.FieldAPIVersion:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field api_version", values[i])
+			} else if value.Valid {
+				_m.APIVersion = apiversion.Version(value.String)
 			}
 		case webhookendpoint.FieldEventTypes:
 			if value, ok := values[i].(*[]byte); !ok {
@@ -256,6 +265,9 @@ func (_m *WebhookEndpoint) String() string {
 	builder.WriteString(_m.URL)
 	builder.WriteString(", ")
 	builder.WriteString("secret_encrypted=<sensitive>")
+	builder.WriteString(", ")
+	builder.WriteString("api_version=")
+	builder.WriteString(fmt.Sprintf("%v", _m.APIVersion))
 	builder.WriteString(", ")
 	builder.WriteString("event_types=")
 	builder.WriteString(fmt.Sprintf("%v", _m.EventTypes))

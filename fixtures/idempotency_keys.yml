@@ -6,7 +6,7 @@
   request_hash: fixture-request-hash
   completed_at: '{{daysAgo 0}}'
   response_status: 201
-  response_headers: '{"Location": ["/api/v1/contacts/1"]}'
+  response_headers: '{"Location": ["/api/contacts/1"]}'
   workspace_id: 1
   created_at: '{{daysAgo 0}}'
   updated_at: '{{daysAgo 0}}'
@@ -16,7 +16,7 @@
   request_hash: fixture-request-hash
   completed_at: '{{daysAgo 0}}'
   response_status: 201
-  response_headers: '{"Location": ["/api/v1/contacts/2"]}'
+  response_headers: '{"Location": ["/api/contacts/2"]}'
   workspace_id: 2
   created_at: '{{daysAgo 0}}'
   updated_at: '{{daysAgo 0}}'

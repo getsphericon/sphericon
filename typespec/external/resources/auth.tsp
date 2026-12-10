@@ -7,6 +7,7 @@ const ExampleApiToken: ApiTokenInfo = #{
   id: "3101",
   name: "CI deploy",
   scopes: #[ApiTokenScope.contactsRead, ApiTokenScope.contactsWrite],
+  apiVersion: ApiVersion.`2026-12-10`,
   expiresAt: null,
   revokedAt: null,
   lastUsedAt: "2026-03-14T09:30:00Z",
@@ -19,6 +20,11 @@ model ApiTokenInfo {
   id: EntityId;
   name: string;
   scopes: ApiTokenScope[];
+
+  /** The version of the API the token was created at and pins (ADR 0222): a request that sends no
+   * `Sphericon-Version` is answered at it */
+  apiVersion: ApiVersion;
+
   expiresAt: Timestamp | null;
   revokedAt: Timestamp | null;
   lastUsedAt: Timestamp | null;
@@ -57,14 +63,14 @@ namespace Auth {
   @effect(Effect.create)
   op tokensCreate(...IdempotencyKeyHeader, @body body: CreateApiTokenInput):
     | Created<CreateApiTokenResponse>
-    | Problem;
+    | ApiProblem;
 
   /** List the Workspace's API tokens, newest first, a page at a time */
   @list
   @get
   @route("/tokens")
   @requiresScopes(#[ApiTokenScope.tokensRead])
-  op tokensList(...CursorQuery): RateLimited<ApiTokenList> | Problem;
+  op tokensList(...CursorQuery): RateLimited<ApiTokenList> | ApiProblem;
 
   /** Read an API token of the Workspace by id: what it is named, may do and when it was last used, never its secret */
   @get
@@ -73,7 +79,7 @@ namespace Auth {
   op tokensGet(
     /** The id of the API token */
     @path id: EntityId,
-  ): RateLimited<ApiTokenInfo> | Problem;
+  ): RateLimited<ApiTokenInfo> | ApiProblem;
 
   /** Revoke and delete an API token of the Workspace by id */
   @delete
@@ -83,13 +89,13 @@ namespace Auth {
   op tokensDelete(
     /** The id of the API token */
     @path id: EntityId,
-  ): NoContentRateLimited | Problem;
+  ): NoContentRateLimited | ApiProblem;
 
   /** Read the API token the call is made with: its name, scopes and when it was last used */
   @get
   @route("/me")
   @requiresScopes(#[])
-  op meGet(): RateLimited<ApiTokenInfo> | Problem;
+  op meGet(): RateLimited<ApiTokenInfo> | ApiProblem;
 
   // It takes no Idempotency-Key, on purpose: a key is kept per API token and this call has none yet,
   // since it is the call that makes the Workspace's first one (ADR 0222).
@@ -104,5 +110,5 @@ namespace Auth {
     @header("X-Bootstrap-Token") bootstrapToken: string,
 
     @body body: CreateApiTokenInput,
-  ): Created<CreateApiTokenResponse> | Problem;
+  ): Created<CreateApiTokenResponse> | ApiProblem;
 }

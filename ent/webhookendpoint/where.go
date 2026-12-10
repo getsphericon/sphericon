@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/kernel/apiversion"
 )
 
 // ID filters vertices based on their ID field.
@@ -83,6 +84,12 @@ func URL(v string) predicate.WebhookEndpoint {
 // SecretEncrypted applies equality check predicate on the "secret_encrypted" field. It's identical to SecretEncryptedEQ.
 func SecretEncrypted(v string) predicate.WebhookEndpoint {
 	return predicate.WebhookEndpoint(sql.FieldEQ(FieldSecretEncrypted, v))
+}
+
+// APIVersion applies equality check predicate on the "api_version" field. It's identical to APIVersionEQ.
+func APIVersion(v apiversion.Version) predicate.WebhookEndpoint {
+	vc := string(v)
+	return predicate.WebhookEndpoint(sql.FieldEQ(FieldAPIVersion, vc))
 }
 
 // DisabledAt applies equality check predicate on the "disabled_at" field. It's identical to DisabledAtEQ.
@@ -363,6 +370,90 @@ func SecretEncryptedEqualFold(v string) predicate.WebhookEndpoint {
 // SecretEncryptedContainsFold applies the ContainsFold predicate on the "secret_encrypted" field.
 func SecretEncryptedContainsFold(v string) predicate.WebhookEndpoint {
 	return predicate.WebhookEndpoint(sql.FieldContainsFold(FieldSecretEncrypted, v))
+}
+
+// APIVersionEQ applies the EQ predicate on the "api_version" field.
+func APIVersionEQ(v apiversion.Version) predicate.WebhookEndpoint {
+	vc := string(v)
+	return predicate.WebhookEndpoint(sql.FieldEQ(FieldAPIVersion, vc))
+}
+
+// APIVersionNEQ applies the NEQ predicate on the "api_version" field.
+func APIVersionNEQ(v apiversion.Version) predicate.WebhookEndpoint {
+	vc := string(v)
+	return predicate.WebhookEndpoint(sql.FieldNEQ(FieldAPIVersion, vc))
+}
+
+// APIVersionIn applies the In predicate on the "api_version" field.
+func APIVersionIn(vs ...apiversion.Version) predicate.WebhookEndpoint {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.WebhookEndpoint(sql.FieldIn(FieldAPIVersion, v...))
+}
+
+// APIVersionNotIn applies the NotIn predicate on the "api_version" field.
+func APIVersionNotIn(vs ...apiversion.Version) predicate.WebhookEndpoint {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.WebhookEndpoint(sql.FieldNotIn(FieldAPIVersion, v...))
+}
+
+// APIVersionGT applies the GT predicate on the "api_version" field.
+func APIVersionGT(v apiversion.Version) predicate.WebhookEndpoint {
+	vc := string(v)
+	return predicate.WebhookEndpoint(sql.FieldGT(FieldAPIVersion, vc))
+}
+
+// APIVersionGTE applies the GTE predicate on the "api_version" field.
+func APIVersionGTE(v apiversion.Version) predicate.WebhookEndpoint {
+	vc := string(v)
+	return predicate.WebhookEndpoint(sql.FieldGTE(FieldAPIVersion, vc))
+}
+
+// APIVersionLT applies the LT predicate on the "api_version" field.
+func APIVersionLT(v apiversion.Version) predicate.WebhookEndpoint {
+	vc := string(v)
+	return predicate.WebhookEndpoint(sql.FieldLT(FieldAPIVersion, vc))
+}
+
+// APIVersionLTE applies the LTE predicate on the "api_version" field.
+func APIVersionLTE(v apiversion.Version) predicate.WebhookEndpoint {
+	vc := string(v)
+	return predicate.WebhookEndpoint(sql.FieldLTE(FieldAPIVersion, vc))
+}
+
+// APIVersionContains applies the Contains predicate on the "api_version" field.
+func APIVersionContains(v apiversion.Version) predicate.WebhookEndpoint {
+	vc := string(v)
+	return predicate.WebhookEndpoint(sql.FieldContains(FieldAPIVersion, vc))
+}
+
+// APIVersionHasPrefix applies the HasPrefix predicate on the "api_version" field.
+func APIVersionHasPrefix(v apiversion.Version) predicate.WebhookEndpoint {
+	vc := string(v)
+	return predicate.WebhookEndpoint(sql.FieldHasPrefix(FieldAPIVersion, vc))
+}
+
+// APIVersionHasSuffix applies the HasSuffix predicate on the "api_version" field.
+func APIVersionHasSuffix(v apiversion.Version) predicate.WebhookEndpoint {
+	vc := string(v)
+	return predicate.WebhookEndpoint(sql.FieldHasSuffix(FieldAPIVersion, vc))
+}
+
+// APIVersionEqualFold applies the EqualFold predicate on the "api_version" field.
+func APIVersionEqualFold(v apiversion.Version) predicate.WebhookEndpoint {
+	vc := string(v)
+	return predicate.WebhookEndpoint(sql.FieldEqualFold(FieldAPIVersion, vc))
+}
+
+// APIVersionContainsFold applies the ContainsFold predicate on the "api_version" field.
+func APIVersionContainsFold(v apiversion.Version) predicate.WebhookEndpoint {
+	vc := string(v)
+	return predicate.WebhookEndpoint(sql.FieldContainsFold(FieldAPIVersion, vc))
 }
 
 // EventTypesIsNil applies the IsNil predicate on the "event_types" field.

@@ -5946,13 +5946,6 @@ export type MxFailureBehavior = typeof MxFailureBehavior[keyof typeof MxFailureB
 export type Name = string;
 
 /**
- * A `204` that declares the rate limit headers
- */
-export type NoContentRateLimited = {
-  [key: string]: unknown;
-};
-
-/**
  * How a number test compares the value with its own: greater than, greater than or equal, less
  * than, or less than or equal
  */
@@ -6412,9 +6405,9 @@ export type PreviewText = string;
 
 /**
  * The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the
- * HTTP status. Every problem carries one `code`, and so does each of its field errors. Within `v1`
- * the catalog only grows: a client treats a value it does not know as the generic code of the
- * problem's status.
+ * HTTP status. Every problem carries one `code`, and so does each of its field errors. Within an
+ * API version the catalog only grows: a client treats a value it does not know as the generic code
+ * of the problem's status.
  */
 export const ProblemCode = {
   INVALID_REQUEST: 'invalid_request',
@@ -6446,6 +6439,7 @@ export const ProblemCode = {
   PRECONDITION_REQUIRED: 'precondition_required',
   IDEMPOTENCY_KEY_REUSED: 'idempotency_key_reused',
   IDEMPOTENCY_KEY_IN_USE: 'idempotency_key_in_use',
+  UNKNOWN_API_VERSION: 'unknown_api_version',
   POSTAL_ADDRESS_REQUIRED: 'postal_address_required',
   CONFIRMATION_EMAIL_REQUIRED: 'confirmation_email_required',
   IMAGE_STORAGE_NOT_CONFIGURED: 'image_storage_not_configured'
@@ -6453,9 +6447,9 @@ export const ProblemCode = {
 
 /**
  * The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the
- * HTTP status. Every problem carries one `code`, and so does each of its field errors. Within `v1`
- * the catalog only grows: a client treats a value it does not know as the generic code of the
- * problem's status.
+ * HTTP status. Every problem carries one `code`, and so does each of its field errors. Within an
+ * API version the catalog only grows: a client treats a value it does not know as the generic code
+ * of the problem's status.
  */
 export type ProblemCode = typeof ProblemCode[keyof typeof ProblemCode];
 

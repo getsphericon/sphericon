@@ -672,6 +672,8 @@ func (s ProblemCode) Validate() error {
 		return nil
 	case "idempotency_key_in_use":
 		return nil
+	case "unknown_api_version":
+		return nil
 	case "postal_address_required":
 		return nil
 	case "confirmation_email_required":

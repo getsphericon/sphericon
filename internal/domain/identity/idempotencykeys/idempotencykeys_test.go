@@ -28,8 +28,8 @@ func setup(t *testing.T) (*testhelper.Clock, *idempotencykeys.Module, *ent.Scope
 // The answers of the requests below: the first request of a key gives answer, and the request of
 // another body, which a key of its own runs, gives otherAnswer, so an outcome shows which one ran.
 var (
-	answer      = idempotencykeys.Answer{Status: 201, Headers: map[string][]string{"Location": {"/api/v1/contacts/7"}}, Body: []byte(`{"id":"7"}`)}
-	otherAnswer = idempotencykeys.Answer{Status: 201, Headers: map[string][]string{"Location": {"/api/v1/contacts/8"}}, Body: []byte(`{"id":"8"}`)}
+	answer      = idempotencykeys.Answer{Status: 201, Headers: map[string][]string{"Location": {"/api/contacts/7"}}, Body: []byte(`{"id":"7"}`)}
+	otherAnswer = idempotencykeys.Answer{Status: 201, Headers: map[string][]string{"Location": {"/api/contacts/8"}}, Body: []byte(`{"id":"8"}`)}
 )
 
 // answers is a request that answers a and asks for it to be kept.

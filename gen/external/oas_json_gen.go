@@ -40,6 +40,10 @@ func (s *ApiTokenInfo) encodeFields(e *jx.Encoder) {
 		e.ArrEnd()
 	}
 	{
+		e.FieldStart("apiVersion")
+		s.ApiVersion.Encode(e)
+	}
+	{
 		e.FieldStart("expiresAt")
 		s.ExpiresAt.Encode(e)
 	}
@@ -61,15 +65,16 @@ func (s *ApiTokenInfo) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfApiTokenInfo = [8]string{
+var jsonFieldsNameOfApiTokenInfo = [9]string{
 	0: "id",
 	1: "name",
 	2: "scopes",
-	3: "expiresAt",
-	4: "revokedAt",
-	5: "lastUsedAt",
-	6: "createdAt",
-	7: "updatedAt",
+	3: "apiVersion",
+	4: "expiresAt",
+	5: "revokedAt",
+	6: "lastUsedAt",
+	7: "createdAt",
+	8: "updatedAt",
 }
 
 // Decode decodes ApiTokenInfo from json.
@@ -77,7 +82,7 @@ func (s *ApiTokenInfo) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode ApiTokenInfo to nil")
 	}
-	var requiredBitSet [1]uint8
+	var requiredBitSet [2]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -121,8 +126,18 @@ func (s *ApiTokenInfo) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"scopes\"")
 			}
-		case "expiresAt":
+		case "apiVersion":
 			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.ApiVersion.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"apiVersion\"")
+			}
+		case "expiresAt":
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				if err := s.ExpiresAt.Decode(d); err != nil {
 					return err
@@ -132,7 +147,7 @@ func (s *ApiTokenInfo) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"expiresAt\"")
 			}
 		case "revokedAt":
-			requiredBitSet[0] |= 1 << 4
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				if err := s.RevokedAt.Decode(d); err != nil {
 					return err
@@ -142,7 +157,7 @@ func (s *ApiTokenInfo) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"revokedAt\"")
 			}
 		case "lastUsedAt":
-			requiredBitSet[0] |= 1 << 5
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				if err := s.LastUsedAt.Decode(d); err != nil {
 					return err
@@ -152,7 +167,7 @@ func (s *ApiTokenInfo) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"lastUsedAt\"")
 			}
 		case "createdAt":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -162,7 +177,7 @@ func (s *ApiTokenInfo) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
 		case "updatedAt":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				if err := s.UpdatedAt.Decode(d); err != nil {
 					return err
@@ -180,8 +195,9 @@ func (s *ApiTokenInfo) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
+	for i, mask := range [2]uint8{
 		0b11111111,
+		0b00000001,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -462,6 +478,44 @@ func (s ApiTokenScope) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *ApiTokenScope) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes ApiVersion as json.
+func (s ApiVersion) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes ApiVersion from json.
+func (s *ApiVersion) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ApiVersion to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch ApiVersion(v) {
+	case ApiVersion20261210:
+		*s = ApiVersion20261210
+	default:
+		*s = ApiVersion(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s ApiVersion) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ApiVersion) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -51042,6 +51096,8 @@ func (s *ProblemCode) Decode(d *jx.Decoder) error {
 		*s = ProblemCodeIdempotencyKeyReused
 	case ProblemCodeIdempotencyKeyInUse:
 		*s = ProblemCodeIdempotencyKeyInUse
+	case ProblemCodeUnknownAPIVersion:
+		*s = ProblemCodeUnknownAPIVersion
 	case ProblemCodePostalAddressRequired:
 		*s = ProblemCodePostalAddressRequired
 	case ProblemCodeConfirmationEmailRequired:
@@ -79535,6 +79591,10 @@ func (s *WebhookResource) encodeFields(e *jx.Encoder) {
 		e.Bool(s.Enabled)
 	}
 	{
+		e.FieldStart("apiVersion")
+		s.ApiVersion.Encode(e)
+	}
+	{
 		if s.DisabledAt.Set {
 			e.FieldStart("disabledAt")
 			s.DisabledAt.Encode(e)
@@ -79566,17 +79626,18 @@ func (s *WebhookResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfWebhookResource = [10]string{
-	0: "id",
-	1: "url",
-	2: "eventTypes",
-	3: "enabled",
-	4: "disabledAt",
-	5: "disabledReason",
-	6: "failure",
-	7: "revision",
-	8: "createdAt",
-	9: "updatedAt",
+var jsonFieldsNameOfWebhookResource = [11]string{
+	0:  "id",
+	1:  "url",
+	2:  "eventTypes",
+	3:  "enabled",
+	4:  "apiVersion",
+	5:  "disabledAt",
+	6:  "disabledReason",
+	7:  "failure",
+	8:  "revision",
+	9:  "createdAt",
+	10: "updatedAt",
 }
 
 // Decode decodes WebhookResource from json.
@@ -79642,6 +79703,16 @@ func (s *WebhookResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"enabled\"")
 			}
+		case "apiVersion":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				if err := s.ApiVersion.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"apiVersion\"")
+			}
 		case "disabledAt":
 			if err := func() error {
 				s.DisabledAt.Reset()
@@ -79673,7 +79744,7 @@ func (s *WebhookResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"failure\"")
 			}
 		case "revision":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				if err := s.Revision.Decode(d); err != nil {
 					return err
@@ -79683,7 +79754,7 @@ func (s *WebhookResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"revision\"")
 			}
 		case "createdAt":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -79693,7 +79764,7 @@ func (s *WebhookResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
 		case "updatedAt":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.UpdatedAt.Decode(d); err != nil {
 					return err
@@ -79712,8 +79783,8 @@ func (s *WebhookResource) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
-		0b10001111,
-		0b00000011,
+		0b00011111,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

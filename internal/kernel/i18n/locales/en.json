@@ -498,6 +498,7 @@
   "errors.variables_invalid": "invalid variables",
   "errors.idempotency_key_reused": "this Idempotency-Key was used for a different request; send it under a new key",
   "errors.idempotency_key_in_use": "a request with this Idempotency-Key is still running; send it again once it has finished",
+  "errors.unknown_api_version": "the API does not serve this version: the Sphericon-Version header names one it does not have, or the credential pins one that was retired; send a version the contract lists, or create a new credential",
   "errors.event_rejected": "the event was refused",
   "errors.sending_source_invalid": "sendingSource must be everything, broadcasts or an automation",
   "errors.sending_source_automation_unknown": "sendingSource names no automation of this workspace",

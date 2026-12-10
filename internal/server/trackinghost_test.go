@@ -119,7 +119,7 @@ func TestTrackingHostScopesLinkPathsToItsWorkspace(t *testing.T) {
 	assert.Equal(t, http.StatusFound, hostReq(env, http.MethodGet, "", "/e/c/"+ctok).Code)
 
 	// Everything else is a 404: the SPA, the API prefixes, sign-in, probes.
-	for _, p := range []string{"/", "/login", "/site/workspaces", "/api/v1/contacts", "/mcp", "/healthz", "/staff/me"} {
+	for _, p := range []string{"/", "/login", "/site/workspaces", "/api/contacts", "/mcp", "/healthz", "/staff/me"} {
 		assert.Equalf(t, http.StatusNotFound, hostReq(env, http.MethodGet, host, p).Code, "path %s", p)
 	}
 }

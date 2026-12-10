@@ -18,6 +18,7 @@ var (
 		{Name: "prefix", Type: field.TypeString, Unique: true},
 		{Name: "secret_hash", Type: field.TypeString},
 		{Name: "scopes", Type: field.TypeJSON},
+		{Name: "api_version", Type: field.TypeString, Default: "2026-12-10"},
 		{Name: "expires_at", Type: field.TypeTime, Nullable: true},
 		{Name: "revoked_at", Type: field.TypeTime, Nullable: true},
 		{Name: "last_used_at", Type: field.TypeTime, Nullable: true},
@@ -33,19 +34,19 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "api_tokens_memberships_agent_connections",
-				Columns:    []*schema.Column{APITokensColumns[10]},
+				Columns:    []*schema.Column{APITokensColumns[11]},
 				RefColumns: []*schema.Column{MembershipsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "api_tokens_oauth_clients_agent_connections",
-				Columns:    []*schema.Column{APITokensColumns[11]},
+				Columns:    []*schema.Column{APITokensColumns[12]},
 				RefColumns: []*schema.Column{OauthClientsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "api_tokens_workspaces_api_tokens",
-				Columns:    []*schema.Column{APITokensColumns[12]},
+				Columns:    []*schema.Column{APITokensColumns[13]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -54,17 +55,17 @@ var (
 			{
 				Name:    "apitoken_workspace_id_created_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{APITokensColumns[12], APITokensColumns[1], APITokensColumns[0]},
+				Columns: []*schema.Column{APITokensColumns[13], APITokensColumns[1], APITokensColumns[0]},
 			},
 			{
 				Name:    "apitoken_workspace_id_membership_id",
 				Unique:  false,
-				Columns: []*schema.Column{APITokensColumns[12], APITokensColumns[10]},
+				Columns: []*schema.Column{APITokensColumns[13], APITokensColumns[11]},
 			},
 			{
 				Name:    "apitoken_oauth_client_id",
 				Unique:  false,
-				Columns: []*schema.Column{APITokensColumns[11]},
+				Columns: []*schema.Column{APITokensColumns[12]},
 			},
 		},
 	}
@@ -4960,6 +4961,7 @@ var (
 		{Name: "revision", Type: field.TypeInt64},
 		{Name: "url", Type: field.TypeString},
 		{Name: "secret_encrypted", Type: field.TypeString},
+		{Name: "api_version", Type: field.TypeString, Default: "2026-12-10"},
 		{Name: "event_types", Type: field.TypeJSON, Nullable: true},
 		{Name: "disabled_at", Type: field.TypeTime, Nullable: true},
 		{Name: "health_generation", Type: field.TypeInt64, Nullable: true},
@@ -4974,7 +4976,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "webhook_endpoints_workspaces_webhook_endpoints",
-				Columns:    []*schema.Column{WebhookEndpointsColumns[10]},
+				Columns:    []*schema.Column{WebhookEndpointsColumns[11]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -4983,12 +4985,12 @@ var (
 			{
 				Name:    "webhookendpoint_workspace_id_created_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{WebhookEndpointsColumns[10], WebhookEndpointsColumns[1], WebhookEndpointsColumns[0]},
+				Columns: []*schema.Column{WebhookEndpointsColumns[11], WebhookEndpointsColumns[1], WebhookEndpointsColumns[0]},
 			},
 			{
 				Name:    "webhookendpoint_workspace_id_disabled_at",
 				Unique:  false,
-				Columns: []*schema.Column{WebhookEndpointsColumns[10], WebhookEndpointsColumns[7]},
+				Columns: []*schema.Column{WebhookEndpointsColumns[11], WebhookEndpointsColumns[8]},
 			},
 		},
 	}

@@ -20,7 +20,7 @@ import (
 // If-Match (ADR 0222): where it is read, a patch that changes it, and a field the patch may clear.
 type conditionalResource struct {
 	name   string
-	path   string // the resource's path, /api/v1/<path>/{id}
+	path   string // the resource's path, /api/<path>/{id}
 	id     int64
 	scopes []apitokens.Scope
 	patch  string // a valid merge patch that changes something
@@ -61,7 +61,7 @@ func bodyOf(t *testing.T, rec *httptest.ResponseRecorder) map[string]any {
 func (r conditionalResource) readETag(t *testing.T, env *testhelper.TestEnv, bearer string) (etag string, body map[string]any) {
 	t.Helper()
 	id := strconv.FormatInt(r.id, 10)
-	rec := send(t, env, bearer, http.MethodGet, "/api/v1/"+r.path+"/"+id, "", nil)
+	rec := send(t, env, bearer, http.MethodGet, "/api/"+r.path+"/"+id, "", nil)
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 	etag = rec.Header().Get("ETag")
 	require.NotEmpty(t, etag, "a read answers the resource's ETag")
@@ -84,7 +84,7 @@ func TestExternalUpdatesAreConditionalMergePatches(t *testing.T) {
 		t.Run(r.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			bearer := env.ScopedBearer(t, r.scopes...)
-			path := "/api/v1/" + r.path + "/" + strconv.FormatInt(r.id, 10)
+			path := "/api/" + r.path + "/" + strconv.FormatInt(r.id, 10)
 			stale, before := r.readETag(t, env, bearer)
 
 			missing := send(t, env, bearer, http.MethodPatch, path, r.patch, r.patchHeaders(""))
@@ -119,7 +119,7 @@ func TestExternalUpdatesAreConditionalMergePatches(t *testing.T) {
 func TestExternalUpdatesTakeNoRevisionInTheBody(t *testing.T) {
 	env := testhelper.Setup(t)
 	bearer := env.ScopedBearer(t, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite)
-	path := "/api/v1/templates/" + strconv.FormatInt(fixtures.TemplateWelcomeID, 10)
+	path := "/api/templates/" + strconv.FormatInt(fixtures.TemplateWelcomeID, 10)
 	read := send(t, env, bearer, http.MethodGet, path, "", nil)
 
 	rec := send(t, env, bearer, http.MethodPatch, path, `{"subject":"Patched","revision":999}`,
@@ -134,7 +134,7 @@ func TestExternalUpdatesTakeNoRevisionInTheBody(t *testing.T) {
 func TestExternalIntegrationMergePatchClearsNullAndKeepsAbsent(t *testing.T) {
 	env := testhelper.Setup(t)
 	bearer := env.ScopedBearer(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
-	path := "/api/v1/integrations/" + strconv.FormatInt(fixtures.IntegrationAcmeGenericAID, 10)
+	path := "/api/integrations/" + strconv.FormatInt(fixtures.IntegrationAcmeGenericAID, 10)
 	read := send(t, env, bearer, http.MethodGet, path, "", nil)
 	limited := send(t, env, bearer, http.MethodPatch, path, `{"maxPerSecond":5}`,
 		map[string]string{"Content-Type": mergePatch, "If-Match": read.Header().Get("ETag")})
@@ -169,7 +169,7 @@ func TestExternalPublishAndRevertAreConditionalOnIfMatch(t *testing.T) {
 			t.Run(c.name+" "+action, func(t *testing.T) {
 				env := testhelper.Setup(t)
 				bearer := env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite, apitokens.ScopeAutomationsPublish)
-				base := "/api/v1/" + c.path + "/" + strconv.FormatInt(c.id, 10)
+				base := "/api/" + c.path + "/" + strconv.FormatInt(c.id, 10)
 				read := send(t, env, bearer, http.MethodGet, base, "", nil)
 				stale := read.Header().Get("ETag")
 				require.NotEmpty(t, stale)

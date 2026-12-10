@@ -27,6 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
+	"github.com/getsphericon/sphericon/internal/kernel/apiversion"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
@@ -297,6 +298,31 @@ func TestRegenerateSecretSignsWithTheNewSecretOnly(t *testing.T) {
 	assert.Error(t, previous[0].verified, "the old secret no longer verifies")
 }
 
+func TestTestSendNamesTheVersionTheEndpointPins(t *testing.T) {
+	env := testhelper.Setup(t)
+	acme := env.DB.Scoped(fixtures.AcmeID)
+	const secret = "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+	rcv := newReceiver(t, secret, http.StatusOK)
+	sealed, err := env.Cipher.Encrypt([]byte(secret))
+	require.NoError(t, err)
+	const older apiversion.Version = "2026-01-01"
+	// test writes: the pin is set when an endpoint is made and never moves, and the module makes
+	// one at the current version only.
+	pinned, err := acme.WebhookEndpoint().Create().
+		SetURL(rcv.srv.URL).SetSecretEncrypted(sealed).SetAPIVersion(older).Save(t.Context())
+	require.NoError(t, err)
+	// test writes: the health row every endpoint has, which Create makes with it.
+	_, err = acme.WebhookEndpointHealth().Create().SetWebhookEndpointID(pinned.ID).Save(t.Context())
+	require.NoError(t, err)
+
+	_, err = moduleAllowing(t, env, rcv).TestSend(t.Context(), acme, pinned.ID, systemevent.EmailOpened)
+	require.NoError(t, err)
+
+	got := rcv.deliveries()
+	versions := lo.Map(got, func(d delivery, _ int) string { return d.header.Get(apiversion.Header) })
+	assert.Equal(t, []string{string(older)}, versions, "the delivery names the endpoint's pin, not the current version")
+}
+
 func TestRegenerateSecretOfAnotherWorkspaceIsNotFound(t *testing.T) {
 	env := testhelper.Setup(t)
 	_, err := module(env, nil).RegenerateSecret(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.WebhookGlobexID)
@@ -320,6 +346,7 @@ func TestTestSendDeliversASignedSampleOfTheChosenTypeAndReportsTheStatus(t *test
 	require.Equal(t, []string{systemevent.EmailOpened}, receivedEvents)
 	require.NoError(t, got[0].verified)
 	assert.NotContains(t, got[0].header, "X-Sphericon-Event", "the payload's type names the event")
+	assert.Equal(t, string(apiversion.Current), got[0].header.Get(apiversion.Header), "the delivery names the version of the endpoint, which is the current one (ADR 0222)")
 	var sample struct {
 		Data struct {
 			Email string `json:"email"`

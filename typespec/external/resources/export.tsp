@@ -19,7 +19,7 @@ model ExportPage {
   /** Opaque cursor for the next page */
   @header("X-Next-Cursor") nextCursor: string;
 
-  ...RateLimitHeaders;
+  ...ApiResponseHeaders;
   @body body: bytes;
 }
 
@@ -81,5 +81,5 @@ namespace Export {
   @get
   @route("/events")
   @requiresScopes(#[ApiTokenScope.exportRead])
-  op events(...ExportPageQuery): ExportPage | Problem;
+  op events(...ExportPageQuery): ExportPage | ApiProblem;
 }

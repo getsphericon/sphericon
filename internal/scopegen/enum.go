@@ -689,3 +689,41 @@ func statusRows(doc Document) ([]string, error) {
 	}
 	return rows, nil
 }
+
+// APIVersions is the versions of the external API in the kernel package apiversion, from the
+// contract's ApiVersion enum, the one place a version is stated (ADR 0222), and the name of the
+// header that carries it, which the service names in `x-version-header`. Its values are dates, no
+// Go names, so the file holds them as Version strings: the list, oldest first, and the current
+// version, the latest, which a new credential pins.
+var APIVersions = Table{
+	Spec:    externalSpec,
+	Out:     "internal/kernel/apiversion/versions_gen.go",
+	Package: "apiversion",
+	Decls: func(doc Document) (string, error) {
+		schemas, err := enumSchemas(doc)
+		if err != nil {
+			return "", err
+		}
+		values := schemas["ApiVersion"].values()
+		if len(values) == 0 {
+			return "", errors.New("the document has no ApiVersion enum")
+		}
+		var root struct {
+			Header string `json:"x-version-header"`
+		}
+		if err := json.Unmarshal(doc.Raw, &root); err != nil {
+			return "", err
+		}
+		if root.Header == "" {
+			return "", errors.New("the document names no x-version-header")
+		}
+		var b strings.Builder
+		fmt.Fprintf(&b, "// Header is the request header that names a version and the response header that says the version\n// an answer was made at, as the contract's `x-version-header` names it.\nconst Header = %q\n\n", root.Header)
+		b.WriteString("// Versions is every version of the external API, as the contract's ApiVersion enum lists them, oldest first.\nvar Versions = []Version{\n")
+		for _, v := range values {
+			fmt.Fprintf(&b, "\t%q,\n", v)
+		}
+		b.WriteString("}\n\n// Current is the latest version: what a new credential pins.\nvar Current = Versions[len(Versions)-1]\n")
+		return b.String(), nil
+	},
+}

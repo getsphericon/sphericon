@@ -462,7 +462,7 @@ interface Broadcasts {
     ...ResourceCollectionParameters<BroadcastSummary>,
     ...CursorQuery,
     ...BroadcastsListFilter,
-  ): RateLimited<BroadcastList> | Problem;
+  ): RateLimited<BroadcastList> | ApiProblem;
 
   /** Create a draft broadcast. Its `channel` chooses what the body and the answer look like, and what it sends on from then on. */
   @createsResource(BroadcastSummary)
@@ -474,7 +474,7 @@ interface Broadcasts {
     ...IdempotencyKeyHeader,
     ...ResourceCollectionParameters<BroadcastSummary>,
     @body body: CreateBroadcastInput,
-  ): CreatedETagged<BroadcastResource> | Problem;
+  ): CreatedETagged<BroadcastResource> | ApiProblem;
 
   /** Read a broadcast of any Channel, with its content in its Channel's shape. The answer's `ETag` is its Revision */
   @readsResource(BroadcastSummary)
@@ -483,7 +483,7 @@ interface Broadcasts {
   @requiresScopes(#[ApiTokenScope.broadcastsRead])
   get(...ResourceParameters<BroadcastSummary>):
     | ETagged<BroadcastResource>
-    | Problem;
+    | ApiProblem;
 
   /** Update a draft broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. The body names the broadcast's `channel`, which cannot change (400). Requires `If-Match`. An archived broadcast is a 409, and so is one past draft. The answer's `ETag` is the new Revision */
   @updatesResource(BroadcastSummary)
@@ -495,7 +495,7 @@ interface Broadcasts {
     ...ResourceParameters<BroadcastSummary>,
     ...IfMatch,
     ...MergePatchBody<UpdateBroadcastInput>,
-  ): ETagged<BroadcastResource> | Problem;
+  ): ETagged<BroadcastResource> | ApiProblem;
 
   /** Send a rendered preview of a broadcast with sample merge data to the address or phone number given, through the broadcast's Integration. Never sends to the audience, and leaves no message and no figure. Email answers the From address the preview went out from, and whether a Test inbox captured it; SMS answers 204. Telegram has no Test send. Through an Agent connection without mcp:send, only to the email address of the User the Agent connection acts for: another address, and any phone number, is refused with 400 (ADR 0132). */
   @action("test-send")
@@ -506,7 +506,10 @@ interface Broadcasts {
     ...IdempotencyKeyHeader,
     ...ResourceParameters<BroadcastSummary>,
     @body body: TestSendBroadcastInput,
-  ): RateLimited<TestSendEmailBroadcastResult> | NoContentRateLimited | Problem;
+  ):
+    | RateLimited<TestSendEmailBroadcastResult>
+    | NoContentRateLimited
+    | ApiProblem;
 
   /** Archive a draft, sent, failed or cancelled broadcast: it leaves the list but keeps its report and figures, and can be unarchived. A scheduled or sending broadcast is work in flight and cannot be archived (409). Archiving an archived broadcast changes nothing. */
   @action("archive")
@@ -515,7 +518,7 @@ interface Broadcasts {
   @effect(Effect.change)
   archive(...IdempotencyKeyHeader, ...ResourceParameters<BroadcastSummary>):
     | ETagged<BroadcastSummary>
-    | Problem;
+    | ApiProblem;
 
   /** Bring an archived broadcast back to the list, in the status it had */
   @action("unarchive")
@@ -524,7 +527,7 @@ interface Broadcasts {
   @effect(Effect.change)
   unarchive(...IdempotencyKeyHeader, ...ResourceParameters<BroadcastSummary>):
     | ETagged<BroadcastSummary>
-    | Problem;
+    | ApiProblem;
 
   /** Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires `If-Match`. An archived broadcast is a 409. */
   @action("segment")
@@ -536,7 +539,7 @@ interface Broadcasts {
     ...ResourceParameters<BroadcastSummary>,
     ...IfMatch,
     @body body: SetBroadcastSegmentInput,
-  ): ETagged<BroadcastSummary> | Problem;
+  ): ETagged<BroadcastSummary> | ApiProblem;
 
   /** Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft copies its segment's condition: recipients are resolved at send time from that copy, so a later edit of the segment changes nothing for it, and rescheduling keeps it. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156). Send-class: needs the broadcasts:send scope, and mcp:send over MCP. */
   @action("schedule")
@@ -548,7 +551,7 @@ interface Broadcasts {
     ...ResourceParameters<BroadcastSummary>,
     ...IfMatch,
     @body body: ScheduleBroadcastInput,
-  ): ETagged<BroadcastSummary> | Problem;
+  ): ETagged<BroadcastSummary> | ApiProblem;
 
   /** Cancel a scheduled broadcast and return it to draft, dropping the copy of its segment's condition: scheduling again copies the segment's current one. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP. */
   @action("unschedule")
@@ -557,7 +560,7 @@ interface Broadcasts {
   @effect(Effect.send)
   unschedule(...IdempotencyKeyHeader, ...ResourceParameters<BroadcastSummary>):
     | ETagged<BroadcastSummary>
-    | Problem;
+    | ApiProblem;
 
   /** Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final, and no recipient without a message gets one afterwards. A message already handed to the provider goes out, since a provider cannot be called back. The answer carries `unsent`, the recipients left unsent. A held broadcast is sending and is cancelled like any other. Anything but a sending broadcast is a 409. Not send-class: it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send. */
   @action("cancel")
@@ -566,7 +569,7 @@ interface Broadcasts {
   @effect(Effect.change)
   cancel(...IdempotencyKeyHeader, ...ResourceParameters<BroadcastSummary>):
     | ETagged<BroadcastSummary>
-    | Problem;
+    | ApiProblem;
 
   /** Read what scheduling the broadcast would approve (ADR 0132): every author of a change to it since it was last scheduled or sent, and the revision that was read on. It warns and never blocks: Schedule does not need it read. A draft whose audience is not chosen has no review: it is a 400 naming `segmentId`, as Schedule would be. Not send-class: over MCP no mcp:send. */
   @action("review")
@@ -575,7 +578,7 @@ interface Broadcasts {
   @requiresScopes(#[ApiTokenScope.broadcastsRead])
   review(...ResourceParameters<BroadcastSummary>):
     | RateLimited<BroadcastReview>
-    | Problem;
+    | ApiProblem;
 
   /** Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue credited to the broadcast and its Revenue per recipient */
   @action("report")
@@ -584,7 +587,7 @@ interface Broadcasts {
   @requiresScopes(#[ApiTokenScope.broadcastsRead])
   report(...ResourceParameters<BroadcastSummary>):
     | RateLimited<BroadcastReport>
-    | Problem;
+    | ApiProblem;
 }
 
 /** An example sent broadcast as its summary */

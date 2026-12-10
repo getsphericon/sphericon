@@ -4,6 +4,7 @@ module Sphericon
   module Generated
     module Models
       autoload :ApiTokenScope, ::File.expand_path("api_token_scope", __dir__)
+      autoload :ApiVersion, ::File.expand_path("api_version", __dir__)
       autoload :ApplyTagStepInputType, ::File.expand_path("apply_tag_step_input_type", __dir__)
       autoload :ApplyTagStepType, ::File.expand_path("apply_tag_step_type", __dir__)
       autoload :AttentionKind, ::File.expand_path("attention_kind", __dir__)
