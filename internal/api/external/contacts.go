@@ -2,12 +2,12 @@ package external
 
 import (
 	"context"
+	"strconv"
 
 	"github.com/getsphericon/sphericon/ent/contact"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/problem"
-	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 )
 
@@ -104,10 +104,11 @@ func (h *Handlers) ContactsBatchUpsert(ctx context.Context, req *externalapi.Ups
 	results := make([]externalapi.ContactBatchItemResult, len(outcomes))
 	for i, o := range outcomes {
 		results[i].Index = int32(i)
+		results[i].Error = externalapi.NilProblemDetails{Null: true}
 		switch {
 		case o.Err != nil:
 			results[i].Status = externalapi.ContactBatchStatusFailed
-			results[i].Error = externalapi.NewOptString(itemError(o.Err))
+			results[i].Error = externalapi.NewNilProblemDetails(problem.ExternalItem(ctx, o.Err, "/contacts/"+strconv.Itoa(i)))
 		case o.Value.Created:
 			results[i].Status = externalapi.ContactBatchStatusCreated
 		default:
@@ -119,13 +120,4 @@ func (h *Handlers) ContactsBatchUpsert(ctx context.Context, req *externalapi.Ups
 		}
 	}
 	return &externalapi.UpsertContactsResultHeaders{Response: externalapi.UpsertContactsResult{Results: results}}, nil
-}
-
-// itemError words a batch item's failure for the caller: a refusal of a module as its own
-// message, anything else (storage) as a generic one so internals do not leak.
-func itemError(err error) string {
-	if shown, ok := validation.Shown(err); ok {
-		return shown
-	}
-	return "internal error"
 }

@@ -236,8 +236,10 @@ model ContactBatchItemResult {
   /** The contact the item resolved to; absent when failed */
   contactId?: EntityId;
 
-  /** Why the item failed; absent on success */
-  error?: string;
+  /** Why a `failed` item was refused, shaped like the problem the item alone would have been
+   * answered with: its `code`, `status`, `detail` and `errors`, whose pointers are into the
+   * request (`/contacts/1/email`). Null when the item succeeded */
+  error: ProblemDetails | null;
 
   /** Traits of the item worth a look; absent when there are none or the item failed */
   warnings?: ContactBatchWarning[];
@@ -246,7 +248,12 @@ model ContactBatchItemResult {
 /** Per-item results of a contacts batch */
 @example(#{
   results: #[
-    #{ index: 0, status: ContactBatchStatus.created, contactId: "1042" }
+    #{
+      index: 0,
+      status: ContactBatchStatus.created,
+      contactId: "1042",
+      error: null,
+    }
   ],
 })
 model UpsertContactsResult {

@@ -5,6 +5,7 @@ import (
 	"net"
 	"net/http"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 
@@ -52,7 +53,7 @@ func TestExternalContactsBatchUpsertMixedItems(t *testing.T) {
 	id, _ := ok.Response.Results[1].ContactId.Get()
 	assert.Equal(t, entityIDString(fixtures.ContactAliceID), id)
 	assert.Equal(t, externalapi.ContactBatchStatusFailed, ok.Response.Results[2].Status)
-	assert.NotEmpty(t, ok.Response.Results[2].Error.Or(""))
+	assert.NotEmpty(t, ok.Response.Results[2].Error.Value.Detail.Or(""))
 	assert.False(t, ok.Response.Results[2].ContactId.IsSet())
 	assert.Equal(t, externalapi.ContactBatchStatusCreated, ok.Response.Results[3].Status)
 
@@ -85,7 +86,7 @@ func TestExternalContactsBatchUpsertChecksAddresses(t *testing.T) {
 	require.Equal(t, []int32{0, 1, 2}, indexes)
 
 	assert.Equal(t, externalapi.ContactBatchStatusFailed, ok.Response.Results[0].Status)
-	assert.Equal(t, "the domain of this email address does not accept mail", ok.Response.Results[0].Error.Or(""))
+	assert.Equal(t, "the domain of this email address does not accept mail", ok.Response.Results[0].Error.Value.Detail.Or(""))
 	assert.Empty(t, ok.Response.Results[0].Warnings)
 	assert.Equal(t, externalapi.ContactBatchStatusCreated, ok.Response.Results[1].Status)
 	assert.Equal(t, []externalapi.ContactBatchWarning{
@@ -235,4 +236,28 @@ func TestExternalEventsRefuseSMSActions(t *testing.T) {
 	})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Or(""), "reserved")
+}
+
+// A failed item of a Contacts batch carries its error shaped like the problem the item alone would
+// have been answered with, as an Event's does, so one error handler reads both (ADR 0222): its
+// pointers are into the request body, and a succeeded item has no error.
+func TestAFailedContactItemCarriesAProblemPointingIntoTheRequest(t *testing.T) {
+	env := testhelper.Setup(t)
+	out, err := env.ExternalScoped(t, apitokens.ScopeContactsWrite).ContactsBatchUpsert(t.Context(), &externalapi.UpsertContactsInput{
+		Contacts: []externalapi.UpsertContactInput{
+			{SubjectId: externalapi.NewOptNilString("problem-shaped-ok")},
+			{FirstName: externalapi.NewOptNilString("Nobody")}, // no alias key
+		},
+	}, externalapi.ContactsBatchUpsertParams{})
+	require.NoError(t, err)
+
+	assert.True(t, out.Response.Results[0].Error.Null, "a succeeded item has no error")
+	failed := out.Response.Results[1].Error
+	require.False(t, failed.Null)
+	assert.Equal(t, externalapi.ProblemCodeInvalidRequest, failed.Value.Code)
+	assert.Equal(t, int32(http.StatusBadRequest), failed.Value.Status.Or(0))
+	assert.NotEmpty(t, failed.Value.Detail.Or(""))
+	for _, e := range failed.Value.Errors {
+		assert.True(t, strings.HasPrefix(e.Pointer, "/contacts/1"), e.Pointer)
+	}
 }

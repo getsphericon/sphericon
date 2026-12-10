@@ -67,11 +67,11 @@ public class ContactBatchItemResult implements AdditionalDataHolder, BackedModel
         return this.backingStore.get("contactId");
     }
     /**
-     * Gets the error property value. Why the item failed; absent on success
-     * @return a {@link String}
+     * Gets the error property value. Why a `failed` item was refused, shaped like the problem the item alone would have beenanswered with: its `code`, `status`, `detail` and `errors`, whose pointers are into therequest (`/contacts/1/email`). Null when the item succeeded
+     * @return a {@link ProblemDetails}
      */
     @jakarta.annotation.Nullable
-    public String getError() {
+    public ProblemDetails getError() {
         return this.backingStore.get("error");
     }
     /**
@@ -82,7 +82,7 @@ public class ContactBatchItemResult implements AdditionalDataHolder, BackedModel
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(5);
         deserializerMap.put("contactId", (n) -> { this.setContactId(n.getStringValue()); });
-        deserializerMap.put("error", (n) -> { this.setError(n.getStringValue()); });
+        deserializerMap.put("error", (n) -> { this.setError(n.getObjectValue(ProblemDetails::createFromDiscriminatorValue)); });
         deserializerMap.put("index", (n) -> { this.setIndex(n.getIntegerValue()); });
         deserializerMap.put("status", (n) -> { this.setStatus(n.getEnumValue(ContactBatchStatus::forValue)); });
         deserializerMap.put("warnings", (n) -> { this.setWarnings(n.getCollectionOfEnumValues(ContactBatchWarning::forValue)); });
@@ -119,7 +119,7 @@ public class ContactBatchItemResult implements AdditionalDataHolder, BackedModel
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
         writer.writeStringValue("contactId", this.getContactId());
-        writer.writeStringValue("error", this.getError());
+        writer.writeObjectValue("error", this.getError());
         writer.writeIntegerValue("index", this.getIndex());
         writer.writeEnumValue("status", this.getStatus());
         writer.writeCollectionOfEnumValues("warnings", this.getWarnings());
@@ -148,10 +148,10 @@ public class ContactBatchItemResult implements AdditionalDataHolder, BackedModel
         this.backingStore.set("contactId", value);
     }
     /**
-     * Sets the error property value. Why the item failed; absent on success
+     * Sets the error property value. Why a `failed` item was refused, shaped like the problem the item alone would have beenanswered with: its `code`, `status`, `detail` and `errors`, whose pointers are into therequest (`/contacts/1/email`). Null when the item succeeded
      * @param value Value to set for the error property.
      */
-    public void setError(@jakarta.annotation.Nullable final String value) {
+    public void setError(@jakarta.annotation.Nullable final ProblemDetails value) {
         this.backingStore.set("error", value);
     }
     /**

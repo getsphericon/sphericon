@@ -216,5 +216,5 @@ func TestABatchItemWithAWronglyTypedCustomFieldFailsNamingTheField(t *testing.T)
 	assert.Equal(t, []externalapi.ContactBatchStatus{
 		externalapi.ContactBatchStatusFailed, externalapi.ContactBatchStatusCreated, externalapi.ContactBatchStatusCreated,
 	}, statuses)
-	assert.Contains(t, out.Response.Results[0].Error.Or(""), "courses_completed")
+	assert.Contains(t, out.Response.Results[0].Error.Value.Detail.Or(""), "courses_completed")
 }

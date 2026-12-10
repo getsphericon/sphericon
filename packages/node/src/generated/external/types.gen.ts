@@ -3169,9 +3169,11 @@ export type ContactBatchItemResult = {
    */
   contactId?: EntityId;
   /**
-   * Why the item failed; absent on success
+   * Why a `failed` item was refused, shaped like the problem the item alone would have been
+   * answered with: its `code`, `status`, `detail` and `errors`, whose pointers are into the
+   * request (`/contacts/1/email`). Null when the item succeeded
    */
-  error?: string;
+  error: ProblemDetails | null;
   /**
    * Traits of the item worth a look; absent when there are none or the item failed
    */

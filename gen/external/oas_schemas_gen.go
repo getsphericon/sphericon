@@ -12022,8 +12022,10 @@ type ContactBatchItemResult struct {
 	Status ContactBatchStatus `json:"status"`
 	// The contact the item resolved to; absent when failed.
 	ContactId OptEntityId `json:"contactId"`
-	// Why the item failed; absent on success.
-	Error OptString `json:"error"`
+	// Why a `failed` item was refused, shaped like the problem the item alone would have been answered
+	// with: its `code`, `status`, `detail` and `errors`, whose pointers are into the request
+	// (`/contacts/1/email`). Null when the item succeeded.
+	Error NilProblemDetails `json:"error"`
 	// Traits of the item worth a look; absent when there are none or the item failed.
 	Warnings []ContactBatchWarning `json:"warnings"`
 }
@@ -12044,7 +12046,7 @@ func (s *ContactBatchItemResult) GetContactId() OptEntityId {
 }
 
 // GetError returns the value of Error.
-func (s *ContactBatchItemResult) GetError() OptString {
+func (s *ContactBatchItemResult) GetError() NilProblemDetails {
 	return s.Error
 }
 
@@ -12069,7 +12071,7 @@ func (s *ContactBatchItemResult) SetContactId(val OptEntityId) {
 }
 
 // SetError sets the value of Error.
-func (s *ContactBatchItemResult) SetError(val OptString) {
+func (s *ContactBatchItemResult) SetError(val NilProblemDetails) {
 	s.Error = val
 }
 

@@ -105,7 +105,7 @@ func TestABatchUpsertRecordsTheTrackingConsentOfItsPhone(t *testing.T) {
 	require.NoError(t, err)
 	statuses := lo.Map(out.Response.Results, func(r externalapi.ContactBatchItemResult, _ int) externalapi.ContactBatchStatus { return r.Status })
 	assert.Equal(t, []externalapi.ContactBatchStatus{externalapi.ContactBatchStatusCreated, externalapi.ContactBatchStatusFailed}, statuses)
-	assert.Equal(t, "the contact has no phone", out.Response.Results[1].Error.Value)
+	assert.Equal(t, "the contact has no phone", out.Response.Results[1].Error.Value.Detail.Or(""))
 	read := trackingOn(t, c, int64(out.Response.Results[0].ContactId.Value), externalapi.EngagementTrackingChannelSMS)
 	assert.Equal(t, "+14155550833", read.Destination)
 	assert.Equal(t, externalapi.EngagementTrackingReadingDenied, read.State)

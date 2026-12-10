@@ -8,6 +8,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 if TYPE_CHECKING:
     from .contact_batch_status import ContactBatchStatus
     from .contact_batch_warning import ContactBatchWarning
+    from .problem_details import ProblemDetails
 
 @dataclass
 class ContactBatchItemResult(AdditionalDataHolder, BackedModel, Parsable):
@@ -21,8 +22,8 @@ class ContactBatchItemResult(AdditionalDataHolder, BackedModel, Parsable):
     additional_data: dict[str, Any] = field(default_factory=dict)
     # The contact the item resolved to; absent when failed
     contact_id: Optional[str] = None
-    # Why the item failed; absent on success
-    error: Optional[str] = None
+    # Why a `failed` item was refused, shaped like the problem the item alone would have beenanswered with: its `code`, `status`, `detail` and `errors`, whose pointers are into therequest (`/contacts/1/email`). Null when the item succeeded
+    error: Optional[ProblemDetails] = None
     # Zero-based position of the item in the request
     index: Optional[int] = None
     # created or updated on success; failed when the item was rejected
@@ -48,13 +49,15 @@ class ContactBatchItemResult(AdditionalDataHolder, BackedModel, Parsable):
         """
         from .contact_batch_status import ContactBatchStatus
         from .contact_batch_warning import ContactBatchWarning
+        from .problem_details import ProblemDetails
 
         from .contact_batch_status import ContactBatchStatus
         from .contact_batch_warning import ContactBatchWarning
+        from .problem_details import ProblemDetails
 
         fields: dict[str, Callable[[Any], None]] = {
             "contactId": lambda n : setattr(self, 'contact_id', n.get_str_value()),
-            "error": lambda n : setattr(self, 'error', n.get_str_value()),
+            "error": lambda n : setattr(self, 'error', n.get_object_value(ProblemDetails)),
             "index": lambda n : setattr(self, 'index', n.get_int_value()),
             "status": lambda n : setattr(self, 'status', n.get_enum_value(ContactBatchStatus)),
             "warnings": lambda n : setattr(self, 'warnings', n.get_collection_of_enum_values(ContactBatchWarning)),
@@ -70,7 +73,7 @@ class ContactBatchItemResult(AdditionalDataHolder, BackedModel, Parsable):
         if writer is None:
             raise TypeError("writer cannot be null.")
         writer.write_str_value("contactId", self.contact_id)
-        writer.write_str_value("error", self.error)
+        writer.write_object_value("error", self.error)
         writer.write_int_value("index", self.index)
         writer.write_enum_value("status", self.status)
         writer.write_collection_of_enum_values("warnings", self.warnings)

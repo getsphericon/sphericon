@@ -18465,7 +18465,7 @@
       },
       "ContactBatchItemResult": {
         "type": "object",
-        "required": ["index", "status"],
+        "required": ["index", "status", "error"],
         "properties": {
           "index": {
             "type": "integer",
@@ -18481,8 +18481,15 @@
             "description": "The contact the item resolved to; absent when failed"
           },
           "error": {
-            "type": "string",
-            "description": "Why the item failed; absent on success"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProblemDetails"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why a `failed` item was refused, shaped like the problem the item alone would have been\nanswered with: its `code`, `status`, `detail` and `errors`, whose pointers are into the\nrequest (`/contacts/1/email`). Null when the item succeeded"
           },
           "warnings": {
             "type": "array",
@@ -34328,7 +34335,8 @@
               {
                 "index": 0,
                 "status": "created",
-                "contactId": "1042"
+                "contactId": "1042",
+                "error": null
               }
             ]
           }

@@ -111,7 +111,7 @@ func TestExternalOpenMapsTakeAnyKey(t *testing.T) {
 	indexes := lo.Map(upserted.Response.Results, func(r externalapi.ContactBatchItemResult, _ int) int32 { return r.Index })
 	require.Equal(t, []int32{0}, indexes)
 	result := upserted.Response.Results[0]
-	assert.Equal(t, externalapi.ContactBatchStatusCreated, result.Status, result.Error.Or(""))
+	assert.Equal(t, externalapi.ContactBatchStatusCreated, result.Status, result.Error.Value.Detail.Or(""))
 }
 
 // A failure inside an array names the item it is in: the index of the item the decoder failed at,

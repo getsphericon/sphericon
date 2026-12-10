@@ -199,7 +199,7 @@ func TestABatchUpsertRecordsTheTrackingConsentOfItsItems(t *testing.T) {
 	require.NoError(t, err)
 	statuses := lo.Map(out.Response.Results, func(r externalapi.ContactBatchItemResult, _ int) externalapi.ContactBatchStatus { return r.Status })
 	assert.Equal(t, []externalapi.ContactBatchStatus{externalapi.ContactBatchStatusCreated, externalapi.ContactBatchStatusFailed}, statuses)
-	assert.Equal(t, "the contact has no email", out.Response.Results[1].Error.Value)
+	assert.Equal(t, "the contact has no email", out.Response.Results[1].Error.Value.Detail.Or(""))
 	read := emailTracking(t, c, int64(out.Response.Results[0].ContactId.Value))
 	assert.Equal(t, externalapi.EngagementTrackingReadingDenied, read.State)
 	assert.Equal(t, externalapi.EngagementTrackingProvenanceImported, read.Provenance.Value)
@@ -372,7 +372,7 @@ func TestABatchItemGrantingOverARefusalFails(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.ContactBatchStatusFailed, out.Response.Results[0].Status)
-	assert.Contains(t, out.Response.Results[0].Error.Value, "only the person can lift a refusal")
+	assert.Contains(t, out.Response.Results[0].Error.Value.Detail.Or(""), "only the person can lift a refusal")
 	read := emailTracking(t, c, fixtures.ContactAliceID)
 	assert.Equal(t, externalapi.EngagementTrackingReadingDenied, read.State)
 }

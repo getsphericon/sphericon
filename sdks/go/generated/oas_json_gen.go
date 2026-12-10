@@ -18877,10 +18877,8 @@ func (s *ContactBatchItemResult) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.Error.Set {
-			e.FieldStart("error")
-			s.Error.Encode(e)
-		}
+		e.FieldStart("error")
+		s.Error.Encode(e)
 	}
 	{
 		if s.Warnings != nil {
@@ -18944,8 +18942,8 @@ func (s *ContactBatchItemResult) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
 		case "error":
+			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
-				s.Error.Reset()
 				if err := s.Error.Decode(d); err != nil {
 					return err
 				}
@@ -18980,7 +18978,7 @@ func (s *ContactBatchItemResult) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000011,
+		0b00001011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

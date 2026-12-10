@@ -109,7 +109,7 @@ func TestExternalContactsBatchUpsertReportsARowWithABadPhone(t *testing.T) {
 
 	assert.Equal(t, externalapi.ContactBatchStatusCreated, got.Response.Results[0].Status)
 	assert.Equal(t, externalapi.ContactBatchStatusFailed, got.Response.Results[1].Status)
-	assert.Contains(t, got.Response.Results[1].Error.Value, "phone")
+	assert.Contains(t, got.Response.Results[1].Error.Value.Detail.Or(""), "phone")
 	assert.Equal(t, externalapi.ContactBatchStatusCreated, got.Response.Results[2].Status)
 
 	good, err := env.DB.Contact.Get(ctx, int64(got.Response.Results[0].ContactId.Value))

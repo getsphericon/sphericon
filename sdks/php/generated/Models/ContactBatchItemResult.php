@@ -72,12 +72,12 @@ class ContactBatchItemResult implements AdditionalDataHolder, BackedModel, Parsa
     }
 
     /**
-     * Gets the error property value. Why the item failed; absent on success
-     * @return string|null
+     * Gets the error property value. Why a `failed` item was refused, shaped like the problem the item alone would have beenanswered with: its `code`, `status`, `detail` and `errors`, whose pointers are into therequest (`/contacts/1/email`). Null when the item succeeded
+     * @return ProblemDetails|null
     */
-    public function getError(): ?string {
+    public function getError(): ?ProblemDetails {
         $val = $this->getBackingStore()->get('error');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof ProblemDetails) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'error'");
@@ -91,7 +91,7 @@ class ContactBatchItemResult implements AdditionalDataHolder, BackedModel, Parsa
         $o = $this;
         return  [
             'contactId' => fn(ParseNode $n) => $o->setContactId($n->getStringValue()),
-            'error' => fn(ParseNode $n) => $o->setError($n->getStringValue()),
+            'error' => fn(ParseNode $n) => $o->setError($n->getObjectValue([ProblemDetails::class, 'createFromDiscriminatorValue'])),
             'index' => fn(ParseNode $n) => $o->setIndex($n->getIntegerValue()),
             'status' => fn(ParseNode $n) => $o->setStatus($n->getEnumValue(ContactBatchStatus::class)),
             'warnings' => fn(ParseNode $n) => $o->setWarnings($n->getCollectionOfEnumValues(ContactBatchWarning::class)),
@@ -142,7 +142,7 @@ class ContactBatchItemResult implements AdditionalDataHolder, BackedModel, Parsa
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeStringValue('contactId', $this->getContactId());
-        $writer->writeStringValue('error', $this->getError());
+        $writer->writeObjectValue('error', $this->getError());
         $writer->writeIntegerValue('index', $this->getIndex());
         $writer->writeEnumValue('status', $this->getStatus());
         $writer->writeCollectionOfEnumValues('warnings', $this->getWarnings());
@@ -174,10 +174,10 @@ class ContactBatchItemResult implements AdditionalDataHolder, BackedModel, Parsa
     }
 
     /**
-     * Sets the error property value. Why the item failed; absent on success
-     * @param string|null $value Value to set for the error property.
+     * Sets the error property value. Why a `failed` item was refused, shaped like the problem the item alone would have beenanswered with: its `code`, `status`, `detail` and `errors`, whose pointers are into therequest (`/contacts/1/email`). Null when the item succeeded
+     * @param ProblemDetails|null $value Value to set for the error property.
     */
-    public function setError(?string $value): void {
+    public function setError(?ProblemDetails $value): void {
         $this->getBackingStore()->set('error', $value);
     }
 
