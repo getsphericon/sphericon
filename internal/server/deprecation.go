@@ -1,7 +1,6 @@
 package server
 
 import (
-	"fmt"
 	"maps"
 	"net/http"
 	"strconv"
@@ -10,10 +9,15 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 )
 
-// Retirement is when a deprecated operation was deprecated and when it goes, each a day written
-// YYYY-MM-DD, as the contract's `@sunset` names them (ADR 0222).
+// Retirement is when a deprecated operation was deprecated and when it goes, each the midnight (UTC)
+// that opens the day the contract's `@sunset` names (ADR 0222).
 type Retirement struct {
-	Deprecated, Sunset string
+	Deprecated, Sunset time.Time
+}
+
+// Day is the midnight (UTC) that opens the day, how the generated table writes a day of `@sunset`.
+func Day(year int, month time.Month, day int) time.Time {
+	return time.Date(year, month, day, 0, 0, 0, 0, time.UTC)
 }
 
 // DeprecationHeaders answers every request of a deprecated external operation, a refused one too,
@@ -26,18 +30,9 @@ func DeprecationHeaders(srv *externalapi.Server, deprecated map[externalapi.Oper
 	}
 	headers := make(map[externalapi.OperationName]http.Header, len(deprecated))
 	for op, days := range deprecated {
-		// Both days were checked by the contract and by scopegen; a malformed one is a bug of the table.
-		since, err := time.Parse(time.DateOnly, days.Deprecated)
-		if err != nil {
-			panic(fmt.Sprintf("server: deprecation day of %s: %v", op, err))
-		}
-		until, err := time.Parse(time.DateOnly, days.Sunset)
-		if err != nil {
-			panic(fmt.Sprintf("server: sunset day of %s: %v", op, err))
-		}
 		headers[op] = http.Header{
-			"Deprecation": {"@" + strconv.FormatInt(since.Unix(), 10)},
-			"Sunset":      {until.UTC().Format(http.TimeFormat)},
+			"Deprecation": {"@" + strconv.FormatInt(days.Deprecated.Unix(), 10)},
+			"Sunset":      {days.Sunset.UTC().Format(http.TimeFormat)},
 		}
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

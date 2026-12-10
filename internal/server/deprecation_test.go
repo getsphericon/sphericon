@@ -28,7 +28,7 @@ func TestADeprecatedOperationAnswersDeprecationAndSunset(t *testing.T) {
 	srv, err := externalapi.NewServer(externalapi.UnimplementedHandler{}, bearerStub{}, externalapi.WithPathPrefix("/api/v1"))
 	require.NoError(t, err)
 	handler := server.DeprecationHeaders(srv, map[externalapi.OperationName]server.Retirement{
-		externalapi.AuthMeGetOperation: {Deprecated: "2027-01-15", Sunset: "2027-07-01"},
+		externalapi.AuthMeGetOperation: {Deprecated: server.Day(2027, 1, 15), Sunset: server.Day(2027, 7, 1)},
 	}, srv)
 	get := func(path, bearer string) *httptest.ResponseRecorder {
 		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, path, nil)

@@ -60,7 +60,13 @@ func deprecationRows(doc Document) ([]string, error) {
 		if !sunset.After(deprecated) {
 			return nil, fmt.Errorf("%s: %s sunset is not after the deprecation", op, sunsetExtension)
 		}
-		rows = append(rows, fmt.Sprintf("externalapi.%sOperation: {Deprecated: %q, Sunset: %q}", op.Name(), days.Deprecated, days.Sunset))
+		rows = append(rows, fmt.Sprintf("externalapi.%sOperation: {Deprecated: %s, Sunset: %s}", op.Name(), dayLiteral(deprecated), dayLiteral(sunset)))
 	}
 	return rows, nil
+}
+
+// dayLiteral is the Go expression of a day, a call of server.Day: the generated file imports no
+// package for it, so a table with no deprecated operation compiles.
+func dayLiteral(day time.Time) string {
+	return fmt.Sprintf("Day(%d, %d, %d)", day.Year(), int(day.Month()), day.Day())
 }

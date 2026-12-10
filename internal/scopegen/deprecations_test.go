@@ -16,7 +16,7 @@ func TestGenerateExternalDeprecationsDatesEachOperationTheContractDeprecates(t *
 
 	out := string(src)
 	require.Contains(t, out, "package server")
-	require.Regexp(t, `externalapi\.TagsListOperation:\s+\{Deprecated: "2027-01-15", Sunset: "2027-07-01"\},`, out)
+	require.Regexp(t, `externalapi\.TagsListOperation:\s+\{Deprecated: Day\(2027, 1, 15\), Sunset: Day\(2027, 7, 1\)\},`, out)
 	require.NotContains(t, out, "ContactsList")
 }
 
