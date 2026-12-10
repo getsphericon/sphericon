@@ -96,6 +96,14 @@ func (Event) Fields() []ent.Field {
 			Optional().
 			Nillable().
 			Immutable(),
+		// Whether the Delivery notice an email.delivered or email.complained Event was written from
+		// came through a source that reported complaints when the notice arrived (ADR 0232): the
+		// mail the Complaint rate counts. Decided once, so a later change of a Preset changes no
+		// past figure.
+		field.Bool("email_complaints_reported").
+			Annotations(Attribute(reasonFact)).
+			Default(false).
+			Immutable(),
 		// An open or click made by software (ADR 0053, GLOSSARY: Machine engagement): in the log,
 		// counted only in machine open figures.
 		field.Bool("machine").

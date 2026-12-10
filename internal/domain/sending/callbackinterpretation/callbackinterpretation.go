@@ -61,7 +61,10 @@ type Tx struct {
 	// Event names.
 	Preset               string
 	reportsEmailDelivery bool
-	Now                  time.Time
+	// reportsComplaints says whether the Integration's source reports complaints, read from its
+	// Preset when the notice arrives (ADR 0232).
+	reportsComplaints bool
+	Now               time.Time
 
 	after *[]func(context.Context)
 	// queue queues a job in the transaction: a notice deferred until its message is committed.
@@ -173,7 +176,7 @@ func (m *Module) interpret(ctx context.Context, s *ent.Scoped, row *ent.Integrat
 	err := m.bus.WithinDestinationLockEnqueueTx(ctx, s, keys, func(l *ent.DestinationLocked, pub events.Publisher, q events.Enqueuer) error {
 		ts := l.Scope()
 		after = after[:0]
-		tx := Tx{Scoped: ts, Pub: pub, Integration: row, Preset: presetName, reportsEmailDelivery: known && p.ReportsEmailDelivery(), Now: now, after: &after, queue: q, attempt: attempt}
+		tx := Tx{Scoped: ts, Pub: pub, Integration: row, Preset: presetName, reportsEmailDelivery: known && p.ReportsEmailDelivery(), reportsComplaints: known && p.Reports(preset.Complaint), Now: now, after: &after, queue: q, attempt: attempt}
 		for i := range res.Notices {
 			n := &res.Notices[i]
 			if string(n.Channel) != string(row.Channel) {

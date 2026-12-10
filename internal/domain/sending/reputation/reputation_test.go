@@ -11,7 +11,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
-	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -21,7 +20,7 @@ const day = 24 * time.Hour
 
 // ratesOf is the module over the Instance's Presets with the Complaint rate's floor at floor.
 func ratesOf(env *testhelper.TestEnv, floor int) *reputation.Module {
-	return reputation.New(floor, testhelper.Module[*preset.Registry](env))
+	return reputation.New(floor)
 }
 
 func byDomain(t *testing.T, rates []reputation.DomainRates) map[string]reputation.DomainRates {

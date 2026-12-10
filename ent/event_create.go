@@ -186,6 +186,20 @@ func (_c *EventCreate) SetNillableEmailRunAt(v *time.Time) *EventCreate {
 	return _c
 }
 
+// SetEmailComplaintsReported sets the "email_complaints_reported" field.
+func (_c *EventCreate) SetEmailComplaintsReported(v bool) *EventCreate {
+	_c.mutation.SetEmailComplaintsReported(v)
+	return _c
+}
+
+// SetNillableEmailComplaintsReported sets the "email_complaints_reported" field if the given value is not nil.
+func (_c *EventCreate) SetNillableEmailComplaintsReported(v *bool) *EventCreate {
+	if v != nil {
+		_c.SetEmailComplaintsReported(*v)
+	}
+	return _c
+}
+
 // SetMachine sets the "machine" field.
 func (_c *EventCreate) SetMachine(v bool) *EventCreate {
 	_c.mutation.SetMachine(v)
@@ -390,6 +404,10 @@ func (_c *EventCreate) defaults() {
 		v := event.DefaultOccurredAt()
 		_c.mutation.SetOccurredAt(v)
 	}
+	if _, ok := _c.mutation.EmailComplaintsReported(); !ok {
+		v := event.DefaultEmailComplaintsReported
+		_c.mutation.SetEmailComplaintsReported(v)
+	}
 	if _, ok := _c.mutation.Machine(); !ok {
 		v := event.DefaultMachine
 		_c.mutation.SetMachine(v)
@@ -429,6 +447,9 @@ func (_c *EventCreate) check() error {
 	}
 	if _, ok := _c.mutation.OccurredAt(); !ok {
 		return &ValidationError{Name: "occurred_at", err: errors.New(`ent: missing required field "Event.occurred_at"`)}
+	}
+	if _, ok := _c.mutation.EmailComplaintsReported(); !ok {
+		return &ValidationError{Name: "email_complaints_reported", err: errors.New(`ent: missing required field "Event.email_complaints_reported"`)}
 	}
 	if _, ok := _c.mutation.Machine(); !ok {
 		return &ValidationError{Name: "machine", err: errors.New(`ent: missing required field "Event.machine"`)}
@@ -521,6 +542,10 @@ func (_c *EventCreate) createSpec() (*Event, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.EmailRunAt(); ok {
 		_spec.SetField(event.FieldEmailRunAt, field.TypeTime, value)
 		_node.EmailRunAt = &value
+	}
+	if value, ok := _c.mutation.EmailComplaintsReported(); ok {
+		_spec.SetField(event.FieldEmailComplaintsReported, field.TypeBool, value)
+		_node.EmailComplaintsReported = value
 	}
 	if value, ok := _c.mutation.Machine(); ok {
 		_spec.SetField(event.FieldMachine, field.TypeBool, value)
@@ -951,6 +976,9 @@ func (u *EventUpsertOne) UpdateNewValues() *EventUpsertOne {
 		}
 		if _, exists := u.create.mutation.EmailRunAt(); exists {
 			s.SetIgnore(event.FieldEmailRunAt)
+		}
+		if _, exists := u.create.mutation.EmailComplaintsReported(); exists {
+			s.SetIgnore(event.FieldEmailComplaintsReported)
 		}
 		if _, exists := u.create.mutation.Machine(); exists {
 			s.SetIgnore(event.FieldMachine)
@@ -1468,6 +1496,9 @@ func (u *EventUpsertBulk) UpdateNewValues() *EventUpsertBulk {
 			}
 			if _, exists := b.mutation.EmailRunAt(); exists {
 				s.SetIgnore(event.FieldEmailRunAt)
+			}
+			if _, exists := b.mutation.EmailComplaintsReported(); exists {
+				s.SetIgnore(event.FieldEmailComplaintsReported)
 			}
 			if _, exists := b.mutation.Machine(); exists {
 				s.SetIgnore(event.FieldMachine)

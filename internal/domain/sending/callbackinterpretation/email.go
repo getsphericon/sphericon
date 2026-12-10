@@ -56,6 +56,8 @@ func (e email) DeliveryNotice(ctx context.Context, tx Tx, n preset.DeliveryNotic
 		Reason:            n.Reason,
 		ProviderMessageID: n.MessageID,
 		DedupID:           tx.DedupKey(n.ID) + "/" + address,
+		// Kept on the Event, so a later change of the Preset changes no past figure (ADR 0232).
+		ComplaintsReported: tx.reportsComplaints,
 	}
 	if n.Kind == preset.Bounce {
 		ev.StatusCode = n.BounceStatusCode()
