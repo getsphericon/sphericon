@@ -112,7 +112,7 @@ namespace CustomFields {
   @list
   @get
   @requiresScopes(#[ApiTokenScope.customFieldsRead])
-  op list(...CursorQuery): RateLimited<CustomFieldList> | Problem;
+  op list(...CursorQuery): RateLimited<CustomFieldList> | ApiProblem;
 
   /** Get a custom field by ID. The answer's `ETag` is its Revision */
   @route("/{id}")
@@ -121,7 +121,7 @@ namespace CustomFields {
   op get(
     /** The id of the custom field */
     @path id: EntityId,
-  ): ETagged<CustomFieldResource> | Problem;
+  ): ETagged<CustomFieldResource> | ApiProblem;
 
   /** Rename a custom field or change its type, by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision. Refused with 409 while a segment, a rule or a scheduled broadcast tests the field with an operator the new type does not take (`usedBy` names them). */
   @route("/{id}")
@@ -134,7 +134,7 @@ namespace CustomFields {
 
     ...IfMatch,
     ...MergePatchBody<UpdateCustomFieldInput>,
-  ): ETagged<CustomFieldResource> | Problem;
+  ): ETagged<CustomFieldResource> | ApiProblem;
 }
 
 @route("/sending-domains/rates")
@@ -149,5 +149,5 @@ namespace SendingDomainRates {
     @minValue(1)
     @maxValue(90)
     windowDays?: int32 = 7,
-  ): RateLimited<SendingDomainRatesList> | Problem;
+  ): RateLimited<SendingDomainRatesList> | ApiProblem;
 }

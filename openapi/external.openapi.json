@@ -90,7 +90,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -130,7 +130,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -235,7 +235,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -275,7 +275,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -330,7 +330,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -370,7 +370,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -476,7 +476,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -565,7 +565,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -605,7 +605,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -717,7 +717,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -794,7 +794,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -834,7 +834,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -897,7 +897,7 @@
         ],
         "responses": {
           "204": {
-            "description": "A `204` that declares the rate limit headers",
+            "description": "A `204` that declares the API's headers",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -930,7 +930,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -1014,7 +1014,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -1054,7 +1054,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -1162,7 +1162,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -1225,7 +1225,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -1265,7 +1265,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -1372,7 +1372,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -1412,7 +1412,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -1483,7 +1483,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -1523,7 +1523,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -1619,7 +1619,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -1659,7 +1659,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -1765,7 +1765,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -1869,7 +1869,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -1986,7 +1986,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -2093,7 +2093,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -2203,7 +2203,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -2271,7 +2271,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -2311,7 +2311,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -2420,7 +2420,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -2477,7 +2477,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -2517,7 +2517,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -2623,7 +2623,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -2723,7 +2723,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -2809,7 +2809,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -2849,7 +2849,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -2957,7 +2957,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -3071,7 +3071,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -3175,7 +3175,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -3292,7 +3292,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -3399,7 +3399,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -3456,7 +3456,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -3496,7 +3496,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -3552,7 +3552,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -3592,7 +3592,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -3701,7 +3701,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -3821,7 +3821,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -3891,7 +3891,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -3931,7 +3931,7 @@
             }
           },
           "204": {
-            "description": "A `204` that declares the rate limit headers",
+            "description": "A `204` that declares the API's headers",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -3964,7 +3964,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -4081,7 +4081,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -4188,7 +4188,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -4266,7 +4266,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -4306,7 +4306,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -4356,7 +4356,7 @@
         "parameters": [],
         "responses": {
           "204": {
-            "description": "A `204` that declares the rate limit headers",
+            "description": "A `204` that declares the API's headers",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -4389,7 +4389,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -4449,7 +4449,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -4489,7 +4489,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -4543,7 +4543,7 @@
         ],
         "responses": {
           "204": {
-            "description": "A `204` that declares the rate limit headers",
+            "description": "A `204` that declares the API's headers",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -4576,7 +4576,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -4680,7 +4680,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -4766,7 +4766,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -4806,7 +4806,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -4868,7 +4868,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -4908,7 +4908,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -4985,7 +4985,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -5025,7 +5025,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -5133,7 +5133,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -5200,7 +5200,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -5240,7 +5240,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -5310,7 +5310,7 @@
         ],
         "responses": {
           "204": {
-            "description": "A `204` that declares the rate limit headers",
+            "description": "A `204` that declares the API's headers",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -5343,7 +5343,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -5450,7 +5450,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -5607,7 +5607,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -5673,7 +5673,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -5713,7 +5713,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -5799,7 +5799,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -5839,7 +5839,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -5902,7 +5902,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -5942,7 +5942,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -6024,7 +6024,7 @@
         ],
         "responses": {
           "204": {
-            "description": "A `204` that declares the rate limit headers",
+            "description": "A `204` that declares the API's headers",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -6057,7 +6057,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -6123,7 +6123,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -6163,7 +6163,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -6277,7 +6277,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -6381,7 +6381,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -6446,7 +6446,7 @@
         ],
         "responses": {
           "204": {
-            "description": "A `204` that declares the rate limit headers",
+            "description": "A `204` that declares the API's headers",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -6479,7 +6479,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -6557,7 +6557,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -6597,7 +6597,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -6709,7 +6709,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -6819,7 +6819,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -6882,7 +6882,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -6922,7 +6922,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -7029,7 +7029,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -7092,7 +7092,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -7132,7 +7132,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -7198,7 +7198,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -7238,7 +7238,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -7344,7 +7344,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -7430,7 +7430,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -7470,7 +7470,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -7532,7 +7532,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -7572,7 +7572,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -7628,7 +7628,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -7668,7 +7668,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -7759,7 +7759,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -7799,7 +7799,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -7901,7 +7901,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -8003,7 +8003,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -8105,7 +8105,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -8207,7 +8207,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -8309,7 +8309,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -8389,7 +8389,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -8429,7 +8429,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -8540,7 +8540,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -8654,7 +8654,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -8758,7 +8758,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -8823,7 +8823,7 @@
         ],
         "responses": {
           "204": {
-            "description": "A `204` that declares the rate limit headers",
+            "description": "A `204` that declares the API's headers",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -8856,7 +8856,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -8963,7 +8963,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -9023,7 +9023,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -9063,7 +9063,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -9115,7 +9115,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -9155,7 +9155,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -9235,7 +9235,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -9275,7 +9275,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -9383,7 +9383,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -9497,7 +9497,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -9601,7 +9601,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -9666,7 +9666,7 @@
         ],
         "responses": {
           "204": {
-            "description": "A `204` that declares the rate limit headers",
+            "description": "A `204` that declares the API's headers",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -9699,7 +9699,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -9806,7 +9806,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -9863,7 +9863,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -9903,7 +9903,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -10023,7 +10023,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -10133,7 +10133,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -10190,7 +10190,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -10230,7 +10230,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -10316,7 +10316,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -10356,7 +10356,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -10436,7 +10436,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -10476,7 +10476,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -10584,7 +10584,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -10647,7 +10647,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -10687,7 +10687,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -10801,7 +10801,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -10905,7 +10905,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -11022,7 +11022,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -11129,7 +11129,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -11207,7 +11207,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -11247,7 +11247,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -11351,7 +11351,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -11429,7 +11429,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -11469,7 +11469,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -11528,7 +11528,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -11568,7 +11568,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -11622,7 +11622,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -11662,7 +11662,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -11727,7 +11727,7 @@
         ],
         "responses": {
           "204": {
-            "description": "A `204` that declares the rate limit headers",
+            "description": "A `204` that declares the API's headers",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -11760,7 +11760,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -11820,7 +11820,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -11860,7 +11860,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -11964,7 +11964,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -12050,7 +12050,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -12090,7 +12090,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -12152,7 +12152,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -12192,7 +12192,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -12269,7 +12269,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -12309,7 +12309,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -12371,7 +12371,7 @@
         ],
         "responses": {
           "204": {
-            "description": "A `204` that declares the rate limit headers",
+            "description": "A `204` that declares the API's headers",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -12404,7 +12404,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -12482,7 +12482,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -12522,7 +12522,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -12630,7 +12630,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -12744,7 +12744,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -12848,7 +12848,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -12913,7 +12913,7 @@
         ],
         "responses": {
           "204": {
-            "description": "A `204` that declares the rate limit headers",
+            "description": "A `204` that declares the API's headers",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -12946,7 +12946,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -12999,7 +12999,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -13039,7 +13039,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -13140,7 +13140,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -13213,7 +13213,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -13253,7 +13253,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -13313,7 +13313,7 @@
         ],
         "responses": {
           "204": {
-            "description": "A `204` that declares the rate limit headers",
+            "description": "A `204` that declares the API's headers",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -13346,7 +13346,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -13415,7 +13415,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -13455,7 +13455,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -13559,7 +13559,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -13645,7 +13645,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -13685,7 +13685,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -13747,7 +13747,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -13787,7 +13787,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -13864,7 +13864,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -13904,7 +13904,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -14012,7 +14012,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -14126,7 +14126,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -14230,7 +14230,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -14295,7 +14295,7 @@
         ],
         "responses": {
           "204": {
-            "description": "A `204` that declares the rate limit headers",
+            "description": "A `204` that declares the API's headers",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -14328,7 +14328,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -14435,7 +14435,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -14495,7 +14495,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -14535,7 +14535,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -14645,7 +14645,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -14697,7 +14697,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the rate limit headers: a `200`",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
               "RateLimit": {
                 "required": false,
@@ -14737,7 +14737,7 @@
             }
           },
           "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
             "headers": {
               "Retry-After": {
                 "required": false,
@@ -15065,6 +15065,10 @@
       }
     },
     "schemas": {
+      "ApiResponseHeaders": {
+        "type": "object",
+        "description": "The headers every success response of /api declares, whoever writes them: the rate limit and the\nversion the answer was made at. The surfaces other than /api declare neither (ADR 0222)."
+      },
       "ApiTokenInfo": {
         "type": "object",
         "required": [
@@ -29603,6 +29607,16 @@
         "maxLength": 500,
         "description": "The line an inbox shows after a message's subject, written into the body as its hidden preheader and left out of its text part"
       },
+      "Problem": {
+        "type": "object",
+        "required": ["body"],
+        "properties": {
+          "body": {
+            "$ref": "#/components/schemas/ProblemDetails"
+          }
+        },
+        "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103)."
+      },
       "ProblemCode": {
         "type": "string",
         "enum": [
@@ -29640,7 +29654,7 @@
           "confirmation_email_required",
           "image_storage_not_configured"
         ],
-        "description": "The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the\nHTTP status. Every problem carries one `code`, and so does each of its field errors. Within `v1`\nthe catalog only grows: a client treats a value it does not know as the generic code of the\nproblem's status.",
+        "description": "The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the\nHTTP status. Every problem carries one `code`, and so does each of its field errors. Within an\nAPI version the catalog only grows: a client treats a value it does not know as the generic code\nof the problem's status.",
         "x-statuses": [
           {
             "code": "invalid_request",
@@ -29734,6 +29748,10 @@
           {
             "code": "idempotency_key_in_use",
             "status": 409
+          },
+          {
+            "code": "unknown_api_version",
+            "status": 400
           }
         ]
       },
@@ -29947,7 +29965,7 @@
       },
       "RateLimitHeaders": {
         "type": "object",
-        "description": "The headers every response of /api carries, whoever writes them: the rate limit of the token a\nresponse answers, in the headers of the IETF draft (ADR 0222), and the `Sphericon-Version` it was\nanswered at. Every success response of /api spreads them. The rate-limit middleware writes them before the handler\nruns, so they are optional here and no handler sets them: the server is their one writer\n(ADR 0025)."
+        "description": "The rate limit of the token a response answers, in the headers of the IETF draft (ADR 0222): every\nsuccess response of /api spreads them. The rate-limit middleware writes them before the handler\nruns, so they are optional here and no handler sets them: the server is their one writer\n(ADR 0025)."
       },
       "RateTriple": {
         "type": "object",
@@ -37285,7 +37303,7 @@
           },
           "apiVersion": {
             "$ref": "#/components/schemas/ApiVersion",
-            "description": "The version of the API the endpoint was created at and pins (ADR 0222). Each delivery names it in\nits `Sphericon-Version` header; the payload is shaped by it"
+            "description": "The version of the API the endpoint was created at and pins (ADR 0222). Each delivery names it in\nits `Sphericon-Version` header. Only one version exists, so the payload does not depend on it yet:\nonce a second version exists, the payload is shaped by it"
           },
           "disabledAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -37536,5 +37554,6 @@
       "description": "Production API",
       "variables": {}
     }
-  ]
+  ],
+  "x-version-header": "Sphericon-Version"
 }

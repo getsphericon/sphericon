@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/kernel/apiversion"
 )
 
 // WebhookEndpointCreate is the builder for creating a WebhookEndpoint entity.
@@ -86,13 +87,13 @@ func (_c *WebhookEndpointCreate) SetSecretEncrypted(v string) *WebhookEndpointCr
 }
 
 // SetAPIVersion sets the "api_version" field.
-func (_c *WebhookEndpointCreate) SetAPIVersion(v string) *WebhookEndpointCreate {
+func (_c *WebhookEndpointCreate) SetAPIVersion(v apiversion.Version) *WebhookEndpointCreate {
 	_c.mutation.SetAPIVersion(v)
 	return _c
 }
 
 // SetNillableAPIVersion sets the "api_version" field if the given value is not nil.
-func (_c *WebhookEndpointCreate) SetNillableAPIVersion(v *string) *WebhookEndpointCreate {
+func (_c *WebhookEndpointCreate) SetNillableAPIVersion(v *apiversion.Version) *WebhookEndpointCreate {
 	if v != nil {
 		_c.SetAPIVersion(*v)
 	}
@@ -279,7 +280,7 @@ func (_c *WebhookEndpointCreate) check() error {
 		return &ValidationError{Name: "api_version", err: errors.New(`ent: missing required field "WebhookEndpoint.api_version"`)}
 	}
 	if v, ok := _c.mutation.APIVersion(); ok {
-		if err := webhookendpoint.APIVersionValidator(v); err != nil {
+		if err := webhookendpoint.APIVersionValidator(string(v)); err != nil {
 			return &ValidationError{Name: "api_version", err: fmt.Errorf(`ent: validator failed for field "WebhookEndpoint.api_version": %w`, err)}
 		}
 	}

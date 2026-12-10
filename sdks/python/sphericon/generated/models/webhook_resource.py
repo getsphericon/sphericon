@@ -21,7 +21,7 @@ class WebhookResource(AdditionalDataHolder, BackedModel, Parsable):
 
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
-    # The version of the API the endpoint was created at and pins (ADR 0222). Each delivery names it inits `Sphericon-Version` header; the payload is shaped by it
+    # The version of the API the endpoint was created at and pins (ADR 0222). Each delivery names it inits `Sphericon-Version` header. Only one version exists, so the payload does not depend on it yet:once a second version exists, the payload is shaped by it
     api_version: Optional[ApiVersion] = None
     # Creation timestamp
     created_at: Optional[datetime.datetime] = None

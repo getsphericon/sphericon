@@ -133,7 +133,7 @@ func encodeServiceWorkspaceUsageGetResponse(response *WorkspaceUsageResource, w 
 
 func encodeErrorResponse(response *ProblemDetailsStatusCodeWithHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/problem+json")
-	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy,Retry-After,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy,Retry-After")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -180,21 +180,6 @@ func encodeErrorResponse(response *ProblemDetailsStatusCodeWithHeaders, w http.R
 				return nil
 			}); err != nil {
 				return errors.Wrap(err, "encode Retry-After header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
 			}
 		}
 	}

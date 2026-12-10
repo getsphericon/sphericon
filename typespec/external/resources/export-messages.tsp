@@ -119,5 +119,5 @@ namespace Export {
   @get
   @route("/messages")
   @requiresScopes(#[ApiTokenScope.exportRead])
-  op messages(...ExportPageQuery): ExportPage | Problem;
+  op messages(...ExportPageQuery): ExportPage | ApiProblem;
 }

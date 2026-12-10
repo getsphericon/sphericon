@@ -124,6 +124,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
+	"github.com/getsphericon/sphericon/internal/kernel/apiversion"
 	"github.com/getsphericon/sphericon/internal/kernel/authorkind"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
@@ -277,7 +278,7 @@ type ApiTokenMutation struct {
 	secret_hash             *string
 	scopes                  *[]string
 	appendscopes            []string
-	api_version             *string
+	api_version             *apiversion.Version
 	expires_at              *time.Time
 	revoked_at              *time.Time
 	last_used_at            *time.Time
@@ -668,12 +669,12 @@ func (m *ApiTokenMutation) ResetScopes() {
 }
 
 // SetAPIVersion sets the "api_version" field.
-func (m *ApiTokenMutation) SetAPIVersion(s string) {
-	m.api_version = &s
+func (m *ApiTokenMutation) SetAPIVersion(a apiversion.Version) {
+	m.api_version = &a
 }
 
 // APIVersion returns the value of the "api_version" field in the mutation.
-func (m *ApiTokenMutation) APIVersion() (r string, exists bool) {
+func (m *ApiTokenMutation) APIVersion() (r apiversion.Version, exists bool) {
 	v := m.api_version
 	if v == nil {
 		return
@@ -684,7 +685,7 @@ func (m *ApiTokenMutation) APIVersion() (r string, exists bool) {
 // OldAPIVersion returns the old "api_version" field's value of the ApiToken entity.
 // If the ApiToken object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ApiTokenMutation) OldAPIVersion(ctx context.Context) (v string, err error) {
+func (m *ApiTokenMutation) OldAPIVersion(ctx context.Context) (v apiversion.Version, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldAPIVersion is only allowed on UpdateOne operations")
 	}
@@ -1285,7 +1286,7 @@ func (m *ApiTokenMutation) SetField(name string, value ent.Value) error {
 		m.SetScopes(v)
 		return nil
 	case apitoken.FieldAPIVersion:
-		v, ok := value.(string)
+		v, ok := value.(apiversion.Version)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -110019,7 +110020,7 @@ type WebhookEndpointMutation struct {
 	addrevision          *int64
 	url                  *string
 	secret_encrypted     *string
-	api_version          *string
+	api_version          *apiversion.Version
 	event_types          *[]string
 	appendevent_types    []string
 	disabled_at          *time.Time
@@ -110380,12 +110381,12 @@ func (m *WebhookEndpointMutation) ResetSecretEncrypted() {
 }
 
 // SetAPIVersion sets the "api_version" field.
-func (m *WebhookEndpointMutation) SetAPIVersion(s string) {
-	m.api_version = &s
+func (m *WebhookEndpointMutation) SetAPIVersion(a apiversion.Version) {
+	m.api_version = &a
 }
 
 // APIVersion returns the value of the "api_version" field in the mutation.
-func (m *WebhookEndpointMutation) APIVersion() (r string, exists bool) {
+func (m *WebhookEndpointMutation) APIVersion() (r apiversion.Version, exists bool) {
 	v := m.api_version
 	if v == nil {
 		return
@@ -110396,7 +110397,7 @@ func (m *WebhookEndpointMutation) APIVersion() (r string, exists bool) {
 // OldAPIVersion returns the old "api_version" field's value of the WebhookEndpoint entity.
 // If the WebhookEndpoint object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *WebhookEndpointMutation) OldAPIVersion(ctx context.Context) (v string, err error) {
+func (m *WebhookEndpointMutation) OldAPIVersion(ctx context.Context) (v apiversion.Version, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldAPIVersion is only allowed on UpdateOne operations")
 	}
@@ -110949,7 +110950,7 @@ func (m *WebhookEndpointMutation) SetField(name string, value ent.Value) error {
 		m.SetSecretEncrypted(v)
 		return nil
 	case webhookendpoint.FieldAPIVersion:
-		v, ok := value.(string)
+		v, ok := value.(apiversion.Version)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

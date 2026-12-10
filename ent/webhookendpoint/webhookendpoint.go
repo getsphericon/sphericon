@@ -8,6 +8,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/kernel/apiversion"
 )
 
 const (
@@ -108,7 +109,7 @@ var (
 	// URLValidator is a validator for the "url" field. It is called by the builders before save.
 	URLValidator func(string) error
 	// DefaultAPIVersion holds the default value on creation for the "api_version" field.
-	DefaultAPIVersion string
+	DefaultAPIVersion apiversion.Version
 	// APIVersionValidator is a validator for the "api_version" field. It is called by the builders before save.
 	APIVersionValidator func(string) error
 	// HealthGenerationValidator is a validator for the "health_generation" field. It is called by the builders before save.

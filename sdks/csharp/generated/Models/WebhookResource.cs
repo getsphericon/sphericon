@@ -20,7 +20,7 @@ namespace Sphericon.Generated.Models
             get { return BackingStore.Get<IDictionary<string, object>>("AdditionalData") ?? new Dictionary<string, object>(); }
             set { BackingStore.Set("AdditionalData", value); }
         }
-        /// <summary>The version of the API the endpoint was created at and pins (ADR 0222). Each delivery names it inits `Sphericon-Version` header; the payload is shaped by it</summary>
+        /// <summary>The version of the API the endpoint was created at and pins (ADR 0222). Each delivery names it inits `Sphericon-Version` header. Only one version exists, so the payload does not depend on it yet:once a second version exists, the payload is shaped by it</summary>
         public global::Sphericon.Generated.Models.ApiVersion? ApiVersion
         {
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.ApiVersion?>("apiVersion"); }

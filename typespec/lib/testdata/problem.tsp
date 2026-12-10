@@ -27,10 +27,20 @@ op deleteTag(): NoContentResponse | Problem;
 @post
 op ping(): void | Problem;
 
+/** The Problem with a header more, as /api answers it */
+@route("/headed")
+@get
+op headed(): Contact[] | HeadedProblem;
+
 // expect-next-line: sphericon/problem-missing
 @route("/segments")
 @get
 op segments(): Contact[];
+
+@error
+model HeadedProblem is Problem {
+  @header("X-More") more?: string;
+}
 
 /** An error of its own, which ogen would make a member of a per-operation sum */
 @error

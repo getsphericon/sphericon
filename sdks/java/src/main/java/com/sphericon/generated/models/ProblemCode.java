@@ -4,7 +4,7 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond theHTTP status. Every problem carries one `code`, and so does each of its field errors. Within `v1`the catalog only grows: a client treats a value it does not know as the generic code of theproblem&apos;s status.
+ * The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond theHTTP status. Every problem carries one `code`, and so does each of its field errors. Within anAPI version the catalog only grows: a client treats a value it does not know as the generic codeof the problem&apos;s status.
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum ProblemCode implements ValuedEnum {

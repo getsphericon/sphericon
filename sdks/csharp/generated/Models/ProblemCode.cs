@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond theHTTP status. Every problem carries one `code`, and so does each of its field errors. Within `v1`the catalog only grows: a client treats a value it does not know as the generic code of theproblem&apos;s status.</summary>
+    /// <summary>The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond theHTTP status. Every problem carries one `code`, and so does each of its field errors. Within anAPI version the catalog only grows: a client treats a value it does not know as the generic codeof the problem&apos;s status.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum ProblemCode
     {

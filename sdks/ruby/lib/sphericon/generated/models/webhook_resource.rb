@@ -21,7 +21,7 @@ module Sphericon
           @backing_store.set("AdditionalData", value)
         end
 
-        # The version of the API the endpoint was created at and pins (ADR 0222). Each delivery names it inits `Sphericon-Version` header; the payload is shaped by it
+        # The version of the API the endpoint was created at and pins (ADR 0222). Each delivery names it inits `Sphericon-Version` header. Only one version exists, so the payload does not depend on it yet:once a second version exists, the payload is shaped by it
         def api_version
           @backing_store.get("apiVersion")
         end

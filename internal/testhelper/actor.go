@@ -27,6 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/apiversion"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 )
 
@@ -119,6 +120,32 @@ func (env *TestEnv) ScopedBearerFor(t *testing.T, workspaceID int64, scopes ...a
 
 // fixtureOAuthClientID is the anchor OAuth client of fixtures/oauth_clients.yml.
 const fixtureOAuthClientID = 1
+
+// PinnedBearer returns the raw bearer value of a fresh Acme token that pins version, as no token
+// does when it is made: it pins the current one (ADR 0222). A version the API does not serve is
+// a retired one; WithAPIVersions makes an older one served.
+func (env *TestEnv) PinnedBearer(t *testing.T, version apiversion.Version) string {
+	t.Helper()
+	issued := credentials.APIToken.Generate()
+	// test writes: the pin is set when a token is made and never moves, and no fixture token pins
+	// another version than the current one.
+	_, err := env.DB.ApiToken.Create().
+		SetName("pinned-token").SetPrefix(issued.Prefix).SetSecretHash(credentials.HashSecret(issued.Secret)).
+		SetAPIVersion(version).SetWorkspaceID(fixtures.AcmeID).
+		Save(t.Context())
+	require.NoError(t, err)
+	return issued.Value
+}
+
+// WithAPIVersions makes the API serve exactly versions (oldest first) until the test ends: the
+// contract lists one version, and a test of a pin or a named version needs another that is served.
+// It changes a package variable, so the test does not run in parallel with another that reads it.
+func WithAPIVersions(t *testing.T, versions ...apiversion.Version) {
+	t.Helper()
+	was := apiversion.Versions
+	apiversion.Versions = versions
+	t.Cleanup(func() { apiversion.Versions = was })
+}
 
 // AgentConnectionBearer returns the raw bearer value of a fresh Agent connection (ADR 0061): a token the
 // fixture OAuth client was issued for the Acme Membership of the User with email, with exactly the

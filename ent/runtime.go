@@ -114,6 +114,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
+	"github.com/getsphericon/sphericon/internal/kernel/apiversion"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
@@ -157,7 +158,7 @@ func init() {
 	// apitokenDescAPIVersion is the schema descriptor for api_version field.
 	apitokenDescAPIVersion := apitokenFields[5].Descriptor()
 	// apitoken.DefaultAPIVersion holds the default value on creation for the api_version field.
-	apitoken.DefaultAPIVersion = apitokenDescAPIVersion.Default.(string)
+	apitoken.DefaultAPIVersion = apiversion.Version(apitokenDescAPIVersion.Default.(string))
 	// apitoken.APIVersionValidator is a validator for the "api_version" field. It is called by the builders before save.
 	apitoken.APIVersionValidator = apitokenDescAPIVersion.Validators[0].(func(string) error)
 	attentionbaselineMixin := schema.AttentionBaseline{}.Mixin()
@@ -2591,7 +2592,7 @@ func init() {
 	// webhookendpointDescAPIVersion is the schema descriptor for api_version field.
 	webhookendpointDescAPIVersion := webhookendpointFields[3].Descriptor()
 	// webhookendpoint.DefaultAPIVersion holds the default value on creation for the api_version field.
-	webhookendpoint.DefaultAPIVersion = webhookendpointDescAPIVersion.Default.(string)
+	webhookendpoint.DefaultAPIVersion = apiversion.Version(webhookendpointDescAPIVersion.Default.(string))
 	// webhookendpoint.APIVersionValidator is a validator for the "api_version" field. It is called by the builders before save.
 	webhookendpoint.APIVersionValidator = webhookendpointDescAPIVersion.Validators[0].(func(string) error)
 	// webhookendpointDescHealthGeneration is the schema descriptor for health_generation field.

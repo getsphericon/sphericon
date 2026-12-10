@@ -176,58 +176,6 @@ func decodeCollectEventsCreateResponse(resp *http.Response) (res *CollectEventsC
 					return res, errors.Wrap(err, "parse Retry-After header")
 				}
 			}
-			// Parse "Sphericon-Version" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "Sphericon-Version",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
-							if err := func() error {
-								val, err := d.DecodeValue()
-								if err != nil {
-									return err
-								}
-
-								c, err := conv.ToString(val)
-								if err != nil {
-									return err
-								}
-
-								wrapperDotSphericonVersionVal = ApiVersion(c)
-								return nil
-							}(); err != nil {
-								return err
-							}
-							wrapper.SphericonVersion.SetTo(wrapperDotSphericonVersionVal)
-							return nil
-						}); err != nil {
-							return err
-						}
-						if err := func() error {
-							if value, ok := wrapper.SphericonVersion.Get(); ok {
-								if err := func() error {
-									if err := value.Validate(); err != nil {
-										return err
-									}
-									return nil
-								}(); err != nil {
-									return err
-								}
-							}
-							return nil
-						}(); err != nil {
-							return err
-						}
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse Sphericon-Version header")
-				}
-			}
 			return &wrapper, nil
 		default:
 			return res, validate.InvalidContentType(ct)
@@ -441,58 +389,6 @@ func decodeCollectIdentifyCreateResponse(resp *http.Response) (res *CollectOkRes
 					return res, errors.Wrap(err, "parse Retry-After header")
 				}
 			}
-			// Parse "Sphericon-Version" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "Sphericon-Version",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
-							if err := func() error {
-								val, err := d.DecodeValue()
-								if err != nil {
-									return err
-								}
-
-								c, err := conv.ToString(val)
-								if err != nil {
-									return err
-								}
-
-								wrapperDotSphericonVersionVal = ApiVersion(c)
-								return nil
-							}(); err != nil {
-								return err
-							}
-							wrapper.SphericonVersion.SetTo(wrapperDotSphericonVersionVal)
-							return nil
-						}); err != nil {
-							return err
-						}
-						if err := func() error {
-							if value, ok := wrapper.SphericonVersion.Get(); ok {
-								if err := func() error {
-									if err := value.Validate(); err != nil {
-										return err
-									}
-									return nil
-								}(); err != nil {
-									return err
-								}
-							}
-							return nil
-						}(); err != nil {
-							return err
-						}
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse Sphericon-Version header")
-				}
-			}
 			return &wrapper, nil
 		default:
 			return res, validate.InvalidContentType(ct)
@@ -663,58 +559,6 @@ func decodeCollectLinkIdentitiesCreateResponse(resp *http.Response) (res *Collec
 					return nil
 				}(); err != nil {
 					return res, errors.Wrap(err, "parse Retry-After header")
-				}
-			}
-			// Parse "Sphericon-Version" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "Sphericon-Version",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
-							if err := func() error {
-								val, err := d.DecodeValue()
-								if err != nil {
-									return err
-								}
-
-								c, err := conv.ToString(val)
-								if err != nil {
-									return err
-								}
-
-								wrapperDotSphericonVersionVal = ApiVersion(c)
-								return nil
-							}(); err != nil {
-								return err
-							}
-							wrapper.SphericonVersion.SetTo(wrapperDotSphericonVersionVal)
-							return nil
-						}); err != nil {
-							return err
-						}
-						if err := func() error {
-							if value, ok := wrapper.SphericonVersion.Get(); ok {
-								if err := func() error {
-									if err := value.Validate(); err != nil {
-										return err
-									}
-									return nil
-								}(); err != nil {
-									return err
-								}
-							}
-							return nil
-						}(); err != nil {
-							return err
-						}
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse Sphericon-Version header")
 				}
 			}
 			return &wrapper, nil
@@ -919,58 +763,6 @@ func decodeCollectTelegramStartLinksCreateResponse(resp *http.Response) (res *Co
 					return nil
 				}(); err != nil {
 					return res, errors.Wrap(err, "parse Retry-After header")
-				}
-			}
-			// Parse "Sphericon-Version" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "Sphericon-Version",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
-							if err := func() error {
-								val, err := d.DecodeValue()
-								if err != nil {
-									return err
-								}
-
-								c, err := conv.ToString(val)
-								if err != nil {
-									return err
-								}
-
-								wrapperDotSphericonVersionVal = ApiVersion(c)
-								return nil
-							}(); err != nil {
-								return err
-							}
-							wrapper.SphericonVersion.SetTo(wrapperDotSphericonVersionVal)
-							return nil
-						}); err != nil {
-							return err
-						}
-						if err := func() error {
-							if value, ok := wrapper.SphericonVersion.Get(); ok {
-								if err := func() error {
-									if err := value.Validate(); err != nil {
-										return err
-									}
-									return nil
-								}(); err != nil {
-									return err
-								}
-							}
-							return nil
-						}(); err != nil {
-							return err
-						}
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse Sphericon-Version header")
 				}
 			}
 			return &wrapper, nil

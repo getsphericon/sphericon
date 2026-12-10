@@ -3,6 +3,9 @@
 // from the embedded OpenAPI document and each call is dispatched in-process through
 // the same ogen server with the caller's own Bearer token, so workspace scoping,
 // token scopes, validation and RFC 7807 errors are the /api ones by construction.
+//
+// An MCP client does not choose an API version (ADR 0222): /mcp ignores a Sphericon-Version header,
+// and a call is dispatched without one, so it is answered at the version its Connection pinned.
 package mcpserver
 
 import (

@@ -36177,9 +36177,9 @@ func (s *PreviewSegmentResultHeaders) SetResponse(val PreviewSegmentResult) {
 type PreviewText string
 
 // The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the HTTP
-// status. Every problem carries one `code`, and so does each of its field errors. Within `v1` the
-// catalog only grows: a client treats a value it does not know as the generic code of the problem's
-// status.
+// status. Every problem carries one `code`, and so does each of its field errors. Within an API
+// version the catalog only grows: a client treats a value it does not know as the generic code of the
+// problem's status.
 // Ref: #/components/schemas/ProblemCode
 type ProblemCode string
 
@@ -53280,7 +53280,8 @@ type WebhookResource struct {
 	// Whether the endpoint receives deliveries: true while it has no `disabledAt`.
 	Enabled bool `json:"enabled"`
 	// The version of the API the endpoint was created at and pins (ADR 0222). Each delivery names it in
-	// its `Sphericon-Version` header; the payload is shaped by it.
+	// its `Sphericon-Version` header. Only one version exists, so the payload does not depend on it yet:
+	// once a second version exists, the payload is shaped by it.
 	ApiVersion ApiVersion `json:"apiVersion"`
 	// When the endpoint was turned off; absent while it is enabled.
 	DisabledAt OptTimestamp `json:"disabledAt"`

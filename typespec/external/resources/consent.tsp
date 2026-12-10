@@ -163,13 +163,13 @@ namespace Suppressions {
   @effect(Effect.create)
   op create(...IdempotencyKeyHeader, @body body: CreateSuppressionInput):
     | Created<SuppressionResource>
-    | Problem;
+    | ApiProblem;
 
   /** List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destinations/lookup`. */
   @list
   @get
   @requiresScopes(#[ApiTokenScope.contactsRead])
-  op list(...CursorQuery): RateLimited<SuppressionList> | Problem;
+  op list(...CursorQuery): RateLimited<SuppressionList> | ApiProblem;
 
   /** Read a Suppression that stands by its id, the one a create answered */
   @get
@@ -178,7 +178,7 @@ namespace Suppressions {
   op get(
     /** The id of the suppression */
     @path id: EntityId,
-  ): RateLimited<SuppressionResource> | Problem;
+  ): RateLimited<SuppressionResource> | ApiProblem;
 }
 
 @route("/unsubscribes")
@@ -194,13 +194,13 @@ namespace Unsubscribes {
   @effect(Effect.create)
   op create(...IdempotencyKeyHeader, @body body: CreateUnsubscribeInput):
     | Created<UnsubscribeResource>
-    | Problem;
+    | ApiProblem;
 
   /** List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`. */
   @list
   @get
   @requiresScopes(#[ApiTokenScope.contactsRead])
-  op list(...CursorQuery): RateLimited<UnsubscribeList> | Problem;
+  op list(...CursorQuery): RateLimited<UnsubscribeList> | ApiProblem;
 
   /** Read an Unsubscribe by its id, the one a create answered */
   @get
@@ -209,7 +209,7 @@ namespace Unsubscribes {
   op get(
     /** The id of the unsubscribe */
     @path id: EntityId,
-  ): RateLimited<UnsubscribeResource> | Problem;
+  ): RateLimited<UnsubscribeResource> | ApiProblem;
 }
 
 @route("/confirmations")
@@ -230,13 +230,13 @@ namespace Confirmations {
   @effect(Effect.create)
   op create(...IdempotencyKeyHeader, @body body: CreateConfirmationInput):
     | Created<ConfirmationResource>
-    | Problem;
+    | ApiProblem;
 
   /** List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`. */
   @list
   @get
   @requiresScopes(#[ApiTokenScope.contactsRead])
-  op list(...CursorQuery): RateLimited<ConfirmationList> | Problem;
+  op list(...CursorQuery): RateLimited<ConfirmationList> | ApiProblem;
 
   /** Read a Confirmation by its id, the one a create answered */
   @get
@@ -245,7 +245,7 @@ namespace Confirmations {
   op get(
     /** The id of the confirmation */
     @path id: EntityId,
-  ): RateLimited<ConfirmationResource> | Problem;
+  ): RateLimited<ConfirmationResource> | ApiProblem;
 }
 
 @route("/contacts/{contactId}/confirmation-requests")
@@ -273,18 +273,18 @@ namespace ConfirmationRequests {
     @path contactId: EntityId,
   ):
     | {
-        ...RateLimitHeaders;
+        ...ApiResponseHeaders;
         ...IdempotentReplayHeader;
         @statusCode statusCode: 202;
         @body body: ConfirmationRequestResult;
       }
     | {
-        ...RateLimitHeaders;
+        ...ApiResponseHeaders;
         ...IdempotentReplayHeader;
         @statusCode statusCode: 200;
         @body body: ConfirmationRequestResult;
       }
-    | Problem;
+    | ApiProblem;
 }
 
 @route("/contacts/{contactId}/consent")
@@ -308,7 +308,7 @@ namespace ContactConsents {
   op get(
     /** The id of the contact whose consent is read */
     @path contactId: EntityId,
-  ): RateLimited<ContactConsent> | Problem;
+  ): RateLimited<ContactConsent> | ApiProblem;
 }
 
 /** An Engagement tracking consent the customer collected for a Destination (ADR 0120), recorded as `imported` */
@@ -392,14 +392,16 @@ namespace EngagementTracking {
   op create(
     ...IdempotencyKeyHeader,
     @body body: RecordEngagementTrackingInput,
-  ): Created<RecordedEngagementTrackingConsent> | Problem;
+  ): Created<RecordedEngagementTrackingConsent> | ApiProblem;
 
   /** List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`. */
   @route("/engagement-tracking-consents")
   @list
   @get
   @requiresScopes(#[ApiTokenScope.contactsRead])
-  op list(...CursorQuery): RateLimited<EngagementTrackingConsentList> | Problem;
+  op list(...CursorQuery):
+    | RateLimited<EngagementTrackingConsentList>
+    | ApiProblem;
 
   /** Read an Engagement tracking consent by its id, the one a create answered */
   @route("/engagement-tracking-consents/{id}")
@@ -408,7 +410,7 @@ namespace EngagementTracking {
   op get(
     /** The id of the engagement tracking consent */
     @path id: EntityId,
-  ): RateLimited<EngagementTrackingConsentResource> | Problem;
+  ): RateLimited<EngagementTrackingConsentResource> | ApiProblem;
 }
 
 /** Request body for looking up a Destination: the address travels in the body, never in a URL */
@@ -467,7 +469,7 @@ namespace Destinations {
   @effect(Effect.read)
   op lookup(@body body: LookupDestinationInput):
     | RateLimited<DestinationState>
-    | Problem;
+    | ApiProblem;
 }
 
 /** An example Suppression */

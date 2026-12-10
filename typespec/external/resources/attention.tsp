@@ -83,7 +83,7 @@ namespace Attention {
   @get
   @effect(Effect.read)
   @requiresScopes(#[ApiTokenScope.attentionRead])
-  op get(): RateLimited<AttentionList> | Problem;
+  op get(): RateLimited<AttentionList> | ApiProblem;
 }
 
 /** The kind a Needs attention webhook delivers. Workspace standing adds two reasons to the report vocabulary. */

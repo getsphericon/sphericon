@@ -13,6 +13,7 @@ import "../common/instance-activity.tsp";
 import "../common/money.tsp";
 import "../common/cursor-pages.tsp";
 import "../common/errors.tsp";
+import "./api-version.tsp";
 import "../common/versions.tsp";
 // scopes.tsp before crud.tsp: the external CRUD templates constrain their scope parameters to
 // ApiTokenScope, and a scope enum first checked through them loses its doc and extensions.
@@ -109,6 +110,7 @@ using TypeSpec.Versioning;
 @server("https://api.sphericon.app", "Production API")
 @server("http://localhost:3000/api", "Local development API")
 @useAuth(BearerAuth)
+@extension("x-version-header", VersionHeader)
 @versioned(Versions)
 @everyOperationDeclares(
   "scopes",

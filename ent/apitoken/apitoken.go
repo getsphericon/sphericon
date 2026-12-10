@@ -7,6 +7,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/kernel/apiversion"
 )
 
 const (
@@ -124,7 +125,7 @@ var (
 	// DefaultScopes holds the default value on creation for the "scopes" field.
 	DefaultScopes []string
 	// DefaultAPIVersion holds the default value on creation for the "api_version" field.
-	DefaultAPIVersion string
+	DefaultAPIVersion apiversion.Version
 	// APIVersionValidator is a validator for the "api_version" field. It is called by the builders before save.
 	APIVersionValidator func(string) error
 )

@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/oauthclient"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/kernel/apiversion"
 )
 
 // ApiToken is the model entity for the ApiToken schema.
@@ -36,7 +37,7 @@ type ApiToken struct {
 	// Scopes holds the value of the "scopes" field.
 	Scopes []string `json:"scopes,omitempty"`
 	// APIVersion holds the value of the "api_version" field.
-	APIVersion string `json:"api_version,omitempty"`
+	APIVersion apiversion.Version `json:"api_version,omitempty"`
 	// ExpiresAt holds the value of the "expires_at" field.
 	ExpiresAt *time.Time `json:"expires_at,omitempty"`
 	// RevokedAt holds the value of the "revoked_at" field.
@@ -192,7 +193,7 @@ func (_m *ApiToken) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field api_version", values[i])
 			} else if value.Valid {
-				_m.APIVersion = value.String
+				_m.APIVersion = apiversion.Version(value.String)
 			}
 		case apitoken.FieldExpiresAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -306,7 +307,7 @@ func (_m *ApiToken) String() string {
 	builder.WriteString(fmt.Sprintf("%v", _m.Scopes))
 	builder.WriteString(", ")
 	builder.WriteString("api_version=")
-	builder.WriteString(_m.APIVersion)
+	builder.WriteString(fmt.Sprintf("%v", _m.APIVersion))
 	builder.WriteString(", ")
 	if v := _m.ExpiresAt; v != nil {
 		builder.WriteString("expires_at=")

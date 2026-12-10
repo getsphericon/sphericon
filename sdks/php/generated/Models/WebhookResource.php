@@ -53,7 +53,7 @@ class WebhookResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the apiVersion property value. The version of the API the endpoint was created at and pins (ADR 0222). Each delivery names it inits `Sphericon-Version` header; the payload is shaped by it
+     * Gets the apiVersion property value. The version of the API the endpoint was created at and pins (ADR 0222). Each delivery names it inits `Sphericon-Version` header. Only one version exists, so the payload does not depend on it yet:once a second version exists, the payload is shaped by it
      * @return ApiVersion|null
     */
     public function getApiVersion(): ?ApiVersion {
@@ -250,7 +250,7 @@ class WebhookResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the apiVersion property value. The version of the API the endpoint was created at and pins (ADR 0222). Each delivery names it inits `Sphericon-Version` header; the payload is shaped by it
+     * Sets the apiVersion property value. The version of the API the endpoint was created at and pins (ADR 0222). Each delivery names it inits `Sphericon-Version` header. Only one version exists, so the payload does not depend on it yet:once a second version exists, the payload is shaped by it
      * @param ApiVersion|null $value Value to set for the apiVersion property.
     */
     public function setApiVersion(?ApiVersion $value): void {

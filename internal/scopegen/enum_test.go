@@ -167,18 +167,26 @@ func TestGenerateConditionOperatorsTypesEachOperatorEnumWithItsList(t *testing.T
 }
 
 func TestGenerateAPIVersionsStatesTheCurrentVersionOnceAsTheLatestOfTheContract(t *testing.T) {
-	src, err := scopegen.APIVersions.Generate([]byte(`{"components":{"schemas":{
+	src, err := scopegen.APIVersions.Generate([]byte(`{"x-version-header":"Sphericon-Version","components":{"schemas":{
 	 "ApiVersion":{"type":"string","enum":["2026-12-10","2027-03-01"]}}}}`))
 	require.NoError(t, err)
 
 	out := string(src)
 	require.Contains(t, out, "package apiversion")
-	require.Regexp(t, `var Versions = \[\]string\{\s+"2026-12-10",\s+"2027-03-01",\s+\}`, out)
+	require.Contains(t, out, `const Header = "Sphericon-Version"`)
+	require.Regexp(t, `var Versions = \[\]Version\{\s+"2026-12-10",\s+"2027-03-01",\s+\}`, out)
 	require.Regexp(t, `Current\s+= Versions\[len\(Versions\)-1\]`, out)
 }
 
 func TestGenerateAPIVersionsRefusesADocumentWithoutTheEnum(t *testing.T) {
-	_, err := scopegen.APIVersions.Generate([]byte(`{"components":{"schemas":{}}}`))
+	_, err := scopegen.APIVersions.Generate([]byte(`{"x-version-header":"Sphericon-Version","components":{"schemas":{}}}`))
 
 	require.ErrorContains(t, err, "the document has no ApiVersion enum")
+}
+
+func TestGenerateAPIVersionsRefusesADocumentWithoutTheHeaderName(t *testing.T) {
+	_, err := scopegen.APIVersions.Generate([]byte(`{"components":{"schemas":{
+	 "ApiVersion":{"type":"string","enum":["2026-12-10"]}}}}`))
+
+	require.ErrorContains(t, err, "x-version-header")
 }

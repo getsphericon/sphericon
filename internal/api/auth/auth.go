@@ -40,7 +40,7 @@ type TokenAuth struct {
 	Scopes      []string
 	// APIVersion is the version of the external API the credential pins (ADR 0222): a request that
 	// names none is answered at it.
-	APIVersion string
+	APIVersion apiversion.Version
 	// Membership is, for an Agent connection or a Personal token (ADR 0061), its User's Membership as this
 	// request loaded it, with its User and Workspace: its current Role bounds what the scopes allow.
 	// It is nil for the Workspace's API token.
@@ -146,8 +146,11 @@ func (h *ExternalSecurityHandler) HandleBearerAuth(ctx context.Context, op exter
 	if err != nil {
 		return ctx, err
 	}
-	// The answer is made at the version the credential pins, unless the request names one (ADR 0222).
-	apiversion.Pin(authed, GetTokenAuth(authed).APIVersion)
+	// The answer is made at the version the credential pins, unless the request names one (ADR 0222);
+	// a pin the API no longer serves is refused as a version the request names would be.
+	if err := apiversion.Pin(authed, GetTokenAuth(authed).APIVersion); err != nil {
+		return ctx, err
+	}
 	if err := permitted(op, GetTokenAuth(authed)); err != nil {
 		return ctx, err
 	}

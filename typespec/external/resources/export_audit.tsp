@@ -79,5 +79,5 @@ namespace Export {
   @get
   @route("/audit")
   @requiresScopes(#[ApiTokenScope.exportRead])
-  op audit(...ExportPageQuery): ExportPage | Problem;
+  op audit(...ExportPageQuery): ExportPage | ApiProblem;
 }

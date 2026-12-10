@@ -45,7 +45,11 @@ the baseline at once, not adapted.
   `unknown_api_version`. The versions are the contract's `ApiVersion` enum, the one place a
   version is stated, and the generated SDKs send the one they were built against. A removal is
   marked `deprecated` in the contract and answered with `Deprecation` and `Sunset` headers before a
-  later version drops it; they belong to the operation, not to a path.
+  later version drops it; they belong to the operation, not to a path. `/mcp` takes no version from
+  the client: an MCP client does not choose one, `/mcp` ignores a `Sphericon-Version` header, and
+  each tool call is answered at the version its Agent connection pinned. A pin the API no longer
+  serves is refused with the same `400`, as a version a request names; a request that names a
+  served version is answered at it whatever the pin is.
   _Reason:_ the first draft put a version segment in the path, which cannot reach clients one at a time:
   the API ships to integrations, generated SDKs and MCP clients of self-hosted instances on
   different releases, and a breaking change after a release must not break the ones that never

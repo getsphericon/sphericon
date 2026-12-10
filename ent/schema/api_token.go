@@ -51,8 +51,9 @@ func (ApiToken) Fields() []ent.Field {
 		// made. A request without a Sphericon-Version header is answered at it. The migration's
 		// default gives it to the rows of earlier releases.
 		field.String("api_version").
+			GoType(apiversion.Version("")).
 			NotEmpty().
-			Default(apiversion.Current).
+			Default(string(apiversion.Current)).
 			Immutable(),
 		field.Time("expires_at").
 			Annotations(Attribute(reasonExpiry)).

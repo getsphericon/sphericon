@@ -179,7 +179,7 @@ func (m *Module) send(ctx context.Context, e *ent.WebhookEndpoint, secret, deliv
 	rec := &statusRecorder{Doer: m.client}
 	err := webhook.Post(ctx, rec, webhook.Call{
 		URL: e.URL, Secret: secret, ID: deliveryID, Body: body, At: m.now(),
-		Headers: map[string]string{apiversion.Header: e.APIVersion},
+		Headers: map[string]string{apiversion.Header: string(e.APIVersion)},
 	})
 	if err == nil {
 		return TestResult{Delivered: true, Status: rec.status}, nil

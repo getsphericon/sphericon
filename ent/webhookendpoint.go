@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/kernel/apiversion"
 )
 
 // WebhookEndpoint is the model entity for the WebhookEndpoint schema.
@@ -33,7 +34,7 @@ type WebhookEndpoint struct {
 	// SecretEncrypted holds the value of the "secret_encrypted" field.
 	SecretEncrypted string `json:"-"`
 	// APIVersion holds the value of the "api_version" field.
-	APIVersion string `json:"api_version,omitempty"`
+	APIVersion apiversion.Version `json:"api_version,omitempty"`
 	// EventTypes holds the value of the "event_types" field.
 	EventTypes []string `json:"event_types,omitempty"`
 	// DisabledAt holds the value of the "disabled_at" field.
@@ -166,7 +167,7 @@ func (_m *WebhookEndpoint) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field api_version", values[i])
 			} else if value.Valid {
-				_m.APIVersion = value.String
+				_m.APIVersion = apiversion.Version(value.String)
 			}
 		case webhookendpoint.FieldEventTypes:
 			if value, ok := values[i].(*[]byte); !ok {
@@ -266,7 +267,7 @@ func (_m *WebhookEndpoint) String() string {
 	builder.WriteString("secret_encrypted=<sensitive>")
 	builder.WriteString(", ")
 	builder.WriteString("api_version=")
-	builder.WriteString(_m.APIVersion)
+	builder.WriteString(fmt.Sprintf("%v", _m.APIVersion))
 	builder.WriteString(", ")
 	builder.WriteString("event_types=")
 	builder.WriteString(fmt.Sprintf("%v", _m.EventTypes))

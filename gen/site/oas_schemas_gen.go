@@ -443,46 +443,6 @@ func (s *ApiTokenScope) UnmarshalText(data []byte) error {
 	}
 }
 
-// The versions of the external API (ADR 0222), each the date it was released on, oldest first. The
-// last is the current one. A client names the version it speaks in the `Sphericon-Version` request
-// header, and a credential (an API token, an Agent connection) and a Webhook endpoint pin the current
-// one when they are created. A version is added here and nowhere else: the server and its SDKs read it
-// from this enum.
-// Ref: #/components/schemas/ApiVersion
-type ApiVersion string
-
-const (
-	ApiVersion20261210 ApiVersion = "2026-12-10"
-)
-
-// AllValues returns all ApiVersion values.
-func (ApiVersion) AllValues() []ApiVersion {
-	return []ApiVersion{
-		ApiVersion20261210,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ApiVersion) MarshalText() ([]byte, error) {
-	switch s {
-	case ApiVersion20261210:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ApiVersion) UnmarshalText(data []byte) error {
-	switch ApiVersion(data) {
-	case ApiVersion20261210:
-		*s = ApiVersion20261210
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // Request body for applying a tag to a contact.
 // Ref: #/components/schemas/ApplyTagInput
 type ApplyTagInput struct {
@@ -24777,71 +24737,6 @@ func (s *OpenRate) SetConfidence(val FigureConfidence) {
 	s.Confidence = val
 }
 
-// NewOptApiVersion returns new OptApiVersion with value set to v.
-func NewOptApiVersion(v ApiVersion) OptApiVersion {
-	return OptApiVersion{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptApiVersion is optional ApiVersion.
-type OptApiVersion struct {
-	Value ApiVersion
-	Set   bool
-}
-
-// IsSet returns true if OptApiVersion was set.
-func (o OptApiVersion) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptApiVersion) Reset() {
-	var v ApiVersion
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptApiVersion) SetTo(v ApiVersion) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptApiVersion) Get() (v ApiVersion, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptApiVersion) Or(d ApiVersion) ApiVersion {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptApiVersionFromPtr returns new OptApiVersion with value set to *v.
-//
-// A nil v is not set.
-func NewOptApiVersionFromPtr(v *ApiVersion) OptApiVersion {
-	if v == nil {
-		return OptApiVersion{}
-	}
-	return NewOptApiVersion(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptApiVersion) Ptr() *ApiVersion {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // NewOptAttributionWindowDays returns new OptAttributionWindowDays with value set to v.
 func NewOptAttributionWindowDays(v AttributionWindowDays) OptAttributionWindowDays {
 	return OptAttributionWindowDays{
@@ -32194,9 +32089,9 @@ func (s *PresetResource) SetParamsSchema(val JsonObject) {
 type PreviewText string
 
 // The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the HTTP
-// status. Every problem carries one `code`, and so does each of its field errors. Within `v1` the
-// catalog only grows: a client treats a value it does not know as the generic code of the problem's
-// status.
+// status. Every problem carries one `code`, and so does each of its field errors. Within an API
+// version the catalog only grows: a client treats a value it does not know as the generic code of the
+// problem's status.
 // Ref: #/components/schemas/ProblemCode
 type ProblemCode string
 
@@ -32667,7 +32562,6 @@ type ProblemDetailsHeaders struct {
 	RateLimit                 OptString
 	RateLimitPolicy           OptString
 	RetryAfter                OptInt32
-	SphericonVersion          OptApiVersion
 	VerificationNextRequestAt OptString
 	VerificationWait          OptString
 	Response                  ProblemDetails
@@ -32686,11 +32580,6 @@ func (s *ProblemDetailsHeaders) GetRateLimitPolicy() OptString {
 // GetRetryAfter returns the value of RetryAfter.
 func (s *ProblemDetailsHeaders) GetRetryAfter() OptInt32 {
 	return s.RetryAfter
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *ProblemDetailsHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
 }
 
 // GetVerificationNextRequestAt returns the value of VerificationNextRequestAt.
@@ -32723,11 +32612,6 @@ func (s *ProblemDetailsHeaders) SetRetryAfter(val OptInt32) {
 	s.RetryAfter = val
 }
 
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *ProblemDetailsHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
 // SetVerificationNextRequestAt sets the value of VerificationNextRequestAt.
 func (s *ProblemDetailsHeaders) SetVerificationNextRequestAt(val OptString) {
 	s.VerificationNextRequestAt = val
@@ -32748,12 +32632,11 @@ func (*ProblemDetailsHeaders) siteAuthSignUpRes()             {}
 
 // ProblemDetailsStatusCodeWithHeaders wraps ProblemDetails with status code and response headers.
 type ProblemDetailsStatusCodeWithHeaders struct {
-	StatusCode       int
-	RateLimit        OptString
-	RateLimitPolicy  OptString
-	RetryAfter       OptInt32
-	SphericonVersion OptApiVersion
-	Response         ProblemDetails
+	StatusCode      int
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	RetryAfter      OptInt32
+	Response        ProblemDetails
 }
 
 // GetStatusCode returns the value of StatusCode.
@@ -32774,11 +32657,6 @@ func (s *ProblemDetailsStatusCodeWithHeaders) GetRateLimitPolicy() OptString {
 // GetRetryAfter returns the value of RetryAfter.
 func (s *ProblemDetailsStatusCodeWithHeaders) GetRetryAfter() OptInt32 {
 	return s.RetryAfter
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *ProblemDetailsStatusCodeWithHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
@@ -32804,11 +32682,6 @@ func (s *ProblemDetailsStatusCodeWithHeaders) SetRateLimitPolicy(val OptString) 
 // SetRetryAfter sets the value of RetryAfter.
 func (s *ProblemDetailsStatusCodeWithHeaders) SetRetryAfter(val OptInt32) {
 	s.RetryAfter = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *ProblemDetailsStatusCodeWithHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.

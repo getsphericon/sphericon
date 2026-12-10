@@ -39,7 +39,8 @@ model WebhookResource {
   enabled: boolean;
 
   /** The version of the API the endpoint was created at and pins (ADR 0222). Each delivery names it in
-   * its `Sphericon-Version` header; the payload is shaped by it */
+   * its `Sphericon-Version` header. Only one version exists, so the payload does not depend on it yet:
+   * once a second version exists, the payload is shaped by it */
   apiVersion: ApiVersion;
 
   /** When the endpoint was turned off; absent while it is enabled */
@@ -85,7 +86,7 @@ interface Webhooks
   regenerateSecret(
     ...IdempotencyKeyHeader,
     ...ResourceParameters<WebhookResource>,
-  ): ETagged<WebhookResource> | Problem;
+  ): ETagged<WebhookResource> | ApiProblem;
 
   /** Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer. Does not change the endpoint's failure state. Needs the webhooks:test scope. */
   @action("test")
@@ -96,5 +97,5 @@ interface Webhooks
     ...IdempotencyKeyHeader,
     ...ResourceParameters<WebhookResource>,
     @body body: TestWebhookInput,
-  ): RateLimited<WebhookTestResult> | Problem;
+  ): RateLimited<WebhookTestResult> | ApiProblem;
 }

@@ -101,7 +101,7 @@ interface Integrations
   regenerateKey(
     ...IdempotencyKeyHeader,
     ...ResourceParameters<IntegrationResource>,
-  ): ETagged<IntegrationResource> | Problem;
+  ): ETagged<IntegrationResource> | ApiProblem;
 }
 
 @@doc(Integrations.list, "List integrations with pagination");
@@ -142,7 +142,7 @@ namespace Presets {
   /** List the Presets the Instance offers, with the params schema of each */
   @get
   @requiresScopes(#[ApiTokenScope.integrationsRead])
-  op list(): RateLimited<PresetList> | Problem;
+  op list(): RateLimited<PresetList> | ApiProblem;
 }
 
 /** An Integration as the API shows it: an SMTP account with its password left out */

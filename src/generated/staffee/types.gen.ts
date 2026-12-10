@@ -36,33 +36,6 @@ export type AbuseWarning = {
 };
 
 /**
- * The versions of the external API (ADR 0222), each the date it was released on, oldest first. The
- * last is the current one. A client names the version it speaks in the `Sphericon-Version` request
- * header, and a credential (an API token, an Agent connection) and a Webhook endpoint pin the
- * current one when they are created. A version is added here and nowhere else: the server and its
- * SDKs read it from this enum.
- */
-export const ApiVersion = { '2026_12_10': '2026-12-10' } as const;
-
-/**
- * The versions of the external API (ADR 0222), each the date it was released on, oldest first. The
- * last is the current one. A client names the version it speaks in the `Sphericon-Version` request
- * header, and a credential (an API token, an Agent connection) and a Webhook endpoint pin the
- * current one when they are created. A version is added here and nowhere else: the server and its
- * SDKs read it from this enum.
- */
-export type ApiVersion = typeof ApiVersion[keyof typeof ApiVersion];
-
-/**
- * The version an answer was made at, in the `Sphericon-Version` header (ADR 0222): the one the
- * request named, otherwise the one its credential pinned, otherwise the current one. A middleware
- * writes it before the handler runs, so it is optional here and no handler sets it.
- */
-export type ApiVersionHeader = {
-  [key: string]: unknown;
-};
-
-/**
  * What an Audit entry says was done, as `<entity>.<verb>`: an action the server records on its
  * own, or the create, update or delete of an audited object
  */
@@ -328,17 +301,10 @@ export type MaxPerDay = number;
 export type Name = string;
 
 /**
- * A `204` that declares the rate limit headers
- */
-export type NoContentRateLimited = {
-  [key: string]: unknown;
-};
-
-/**
  * The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the
- * HTTP status. Every problem carries one `code`, and so does each of its field errors. Within `v1`
- * the catalog only grows: a client treats a value it does not know as the generic code of the
- * problem's status.
+ * HTTP status. Every problem carries one `code`, and so does each of its field errors. Within an
+ * API version the catalog only grows: a client treats a value it does not know as the generic code
+ * of the problem's status.
  */
 export const ProblemCode = {
   INVALID_REQUEST: 'invalid_request',
@@ -378,9 +344,9 @@ export const ProblemCode = {
 
 /**
  * The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the
- * HTTP status. Every problem carries one `code`, and so does each of its field errors. Within `v1`
- * the catalog only grows: a client treats a value it does not know as the generic code of the
- * problem's status.
+ * HTTP status. Every problem carries one `code`, and so does each of its field errors. Within an
+ * API version the catalog only grows: a client treats a value it does not know as the generic code
+ * of the problem's status.
  */
 export type ProblemCode = typeof ProblemCode[keyof typeof ProblemCode];
 
@@ -464,9 +430,8 @@ export type ProblemDetails = {
 };
 
 /**
- * The headers every response of /api carries, whoever writes them: the rate limit of the token a
- * response answers, in the headers of the IETF draft (ADR 0222), and the `Sphericon-Version` it was
- * answered at. Every success response of /api spreads them. The rate-limit middleware writes them before the handler
+ * The rate limit of the token a response answers, in the headers of the IETF draft (ADR 0222): every
+ * success response of /api spreads them. The rate-limit middleware writes them before the handler
  * runs, so they are optional here and no handler sets them: the server is their one writer
  * (ADR 0025).
  */

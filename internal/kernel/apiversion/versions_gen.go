@@ -2,8 +2,12 @@
 
 package apiversion
 
+// Header is the request header that names a version and the response header that says the version
+// an answer was made at, as the contract's `x-version-header` names it.
+const Header = "Sphericon-Version"
+
 // Versions is every version of the external API, as the contract's ApiVersion enum lists them, oldest first.
-var Versions = []string{
+var Versions = []Version{
 	"2026-12-10",
 }
 

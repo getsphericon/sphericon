@@ -703,14 +703,15 @@ run = [
 ]
 
 ["test:sdks"]
-description = "Build the server SDKs and exercise contact pagination and null updates in PHP (requires PHP and Composer)"
+description = "Build the server SDKs, test that each sends Sphericon-Version (Go, PHP) and exercise contact pagination and null updates in PHP (requires PHP and Composer)"
 tools = { maven = "3.10.1", dotnet = "10.0.404" }
 run = [
-  "cd sdks/go && heavy -- go build ./...",
+  "cd sdks/go && heavy -- go test ./...",
   "heavy -- mvn -q -f sdks/java/pom.xml package",
   "heavy -- dotnet build sdks/csharp/Sphericon.csproj",
   "uv run --isolated --no-project --with ./sdks/python python -c 'from sphericon import connect'",
   "composer install --working-dir sdks/php --no-interaction --no-dev",
+  "php sdks/php/tests/version.php",
   "php sdks/php/tests/contacts.php",
   { task = "test:ruby-sdk" },
 ]

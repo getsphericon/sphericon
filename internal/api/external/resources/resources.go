@@ -443,8 +443,10 @@ type Converter interface {
 	ContactToResource(source *ent.Contact) externalapi.ContactResource
 	// A Contact a read or an update answers: its Revision is the ETag (ADR 0222). Every wrapper of an
 	// answer ignores RateLimit and RateLimitPolicy, which the rate-limit middleware writes before the
-	// handler runs, SphericonVersion, which the version middleware writes, and IdempotentReplayed, which only the Idempotency-Key replay writes: each has one
-	// writer, so a handler leaves them unset.
+	// handler runs, SphericonVersion, which the version middleware writes, and IdempotentReplayed,
+	// which only the Idempotency-Key replay writes: each has one writer, so a handler leaves them
+	// unset. A converter ignores them one by one: goverter has no setting that ignores a field in
+	// every method of a converter, and the wrappers are distinct generated types.
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map . Response
 	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed

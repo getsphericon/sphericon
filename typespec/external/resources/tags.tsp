@@ -35,7 +35,7 @@ namespace Tags {
   @list
   @get
   @requiresScopes(#[ApiTokenScope.contactsRead])
-  op list(...CursorQuery): RateLimited<TagList> | Problem;
+  op list(...CursorQuery): RateLimited<TagList> | ApiProblem;
 
   /** List the tags a contact has */
   @route("/contacts/{contactId}/tags")
@@ -47,7 +47,7 @@ namespace Tags {
     @path contactId: EntityId,
 
     ...CursorQuery,
-  ): RateLimited<TagList> | Problem;
+  ): RateLimited<TagList> | ApiProblem;
 
   /** Apply a tag to a contact, creating the tag on first use. Idempotent. */
   @route("/contacts/{contactId}/tags")
@@ -61,7 +61,7 @@ namespace Tags {
     @path contactId: EntityId,
 
     @body body: ApplyTagInput,
-  ): RateLimited<TagResource> | Problem;
+  ): RateLimited<TagResource> | ApiProblem;
 
   /** Delete a tag from the catalogue, unless a segment rule or an automation step names it. The 409 names the users. */
   @route("/tags/{id}")
@@ -71,7 +71,7 @@ namespace Tags {
   op delete(
     /** The id of the tag */
     @path id: EntityId,
-  ): NoContentRateLimited | Problem;
+  ): NoContentRateLimited | ApiProblem;
 
   /** Remove a tag from a contact by the tag's id. Idempotent for a tag the contact does not have; the tag stays in the catalogue. A tag the Workspace does not hold is 404. */
   @route("/contacts/{contactId}/tags/{tagId}")
@@ -84,5 +84,5 @@ namespace Tags {
 
     /** The id of the tag to remove from the contact */
     @path tagId: EntityId,
-  ): NoContentRateLimited | Problem;
+  ): NoContentRateLimited | ApiProblem;
 }

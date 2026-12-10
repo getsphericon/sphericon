@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>The reason, one of the closed list</summary>
+    /// <summary>Why an Outbound message was Skipped: final for its Destination, never retried. The first fiveare Send-eligibility&apos;s; a client switches over the list.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum SkippedReason
     {

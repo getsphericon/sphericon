@@ -17,6 +17,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/apiversion"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -64,6 +65,16 @@ func TestAMemberMakesAnAgentConnectionOfHerOwn(t *testing.T) {
 	personalTokens, err := mary.SitePersonalTokensList(t.Context(), siteapi.SitePersonalTokensListParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	assert.Empty(t, personalTokens, "an Agent connection is not a Personal token")
+}
+
+// An Agent connection pins the version of the external API that is current when it is made (ADR 0222).
+func TestAnAgentConnectionPinsTheCurrentAPIVersion(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	tok := connectAs(t, env, fixtures.MemberMaryEmail, fixtures.AcmeID, "contacts:read")
+
+	pinned := agentConnectionOf(t, env, tok.AccessToken).APIVersion
+	assert.Equal(t, apiversion.Current, pinned)
 }
 
 // The consent screen learns what the User may grant, and the server refuses a scope whose

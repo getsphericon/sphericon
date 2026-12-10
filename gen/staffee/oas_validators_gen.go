@@ -54,15 +54,6 @@ func (s *AbuseWarning) Validate() error {
 	return nil
 }
 
-func (s ApiVersion) Validate() error {
-	switch s {
-	case "2026-12-10":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
 func (s AuditAction) Validate() error {
 	switch s {
 	case "membership.update":
@@ -581,24 +572,6 @@ func (s *ProblemDetailsStatusCodeWithHeaders) Validate() error {
 	}
 
 	var failures []validate.FieldError
-	if err := func() error {
-		if value, ok := s.SphericonVersion.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "SphericonVersion",
-			Error: err,
-		})
-	}
 	if err := func() error {
 		if err := s.Response.Validate(); err != nil {
 			return err

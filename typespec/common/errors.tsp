@@ -3,9 +3,9 @@ using TypeSpec.Http;
 namespace Sphericon;
 
 /** The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the
- * HTTP status. Every problem carries one `code`, and so does each of its field errors. Within `v1`
- * the catalog only grows: a client treats a value it does not know as the generic code of the
- * problem's status. */
+ * HTTP status. Every problem carries one `code`, and so does each of its field errors. Within an
+ * API version the catalog only grows: a client treats a value it does not know as the generic code
+ * of the problem's status. */
 // To add a code: add a member here, with @status(<HTTP status>) when one status answers it (a
 // field's code has none), @generic when it is the code of that status for a refusal that names none
 // (one per status), then `mise run generate`. The status is stated only here: `x-statuses` carries
@@ -159,9 +159,10 @@ enum ProblemCode {
   @status(409)
   idempotencyKeyInUse: "idempotency_key_in_use",
 
-  /** The `Sphericon-Version` header names a version the API does not have, or no longer serves
-   * (ADR 0222). Nothing was done; send a version of `ApiVersion`, or none to be answered at the
-   * version the credential pinned. A 400 */
+  /** The `Sphericon-Version` header names a version the API does not have, or the credential pins one
+   * it no longer serves (ADR 0222). Nothing was done; send a version of `ApiVersion`, or, when the
+   * credential's own is retired, make a new credential. A 400 */
+  @status(400)
   unknownApiVersion: "unknown_api_version",
 
   /** The Workspace has no postal address, which every marketing email carries in its footer (ADR
@@ -267,9 +268,8 @@ model Problem {
 }
 
 /**
- * The headers every response of /api carries, whoever writes them: the rate limit of the token a
- * response answers, in the headers of the IETF draft (ADR 0222), and the `Sphericon-Version` it was
- * answered at. Every success response of /api spreads them. The rate-limit middleware writes them before the handler
+ * The rate limit of the token a response answers, in the headers of the IETF draft (ADR 0222): every
+ * success response of /api spreads them. The rate-limit middleware writes them before the handler
  * runs, so they are optional here and no handler sets them: the server is their one writer
  * (ADR 0025).
  */
@@ -282,8 +282,6 @@ model RateLimitHeaders {
   /** The quotas of the token, one item per limit, as the draft's structured list:
    * `"default";q=100;w=60` is 100 requests in a window of 60 seconds */
   @header("RateLimit-Policy") rateLimitPolicy?: string;
-
-  ...ApiVersionHeader;
 }
 
 /**
@@ -295,41 +293,6 @@ model IdempotentReplayHeader {
   /** `true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,
    * sent again without doing the work twice; absent on a first answer */
   @header("Idempotent-Replayed") idempotentReplayed?: boolean;
-}
-
-/**
- * The versions of the external API (ADR 0222), each the date it was released on, oldest first. The
- * last is the current one. A client names the version it speaks in the `Sphericon-Version` request
- * header, and a credential (an API token, an Agent connection) and a Webhook endpoint pin the
- * current one when they are created. A version is added here and nowhere else: the server and its
- * SDKs read it from this enum.
- */
-enum ApiVersion {
-  `2026-12-10`: "2026-12-10",
-}
-
-/**
- * The version an answer was made at, in the `Sphericon-Version` header (ADR 0222): the one the
- * request named, otherwise the one its credential pinned, otherwise the current one. A middleware
- * writes it before the handler runs, so it is optional here and no handler sets it.
- */
-model ApiVersionHeader {
-  /** The version of the API this answer was made at */
-  @header("Sphericon-Version") sphericonVersion?: ApiVersion;
-}
-
-/** A success response whose body is `Body` and which declares the rate limit headers: a `200` */
-model RateLimited<Body> {
-  ...RateLimitHeaders;
-  ...IdempotentReplayHeader;
-  @body body: Body;
-}
-
-/** A `204` that declares the rate limit headers */
-model NoContentRateLimited {
-  @statusCode statusCode: 204;
-  ...RateLimitHeaders;
-  ...IdempotentReplayHeader;
 }
 
 /** A Workspace the User is the only Owner of, which blocks User deletion */

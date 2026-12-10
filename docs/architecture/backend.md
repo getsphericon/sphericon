@@ -40,7 +40,8 @@ and auth scheme:
   header and a credential (an API token, an Agent connection) and a Webhook endpoint pin the version they were
   created at (ADR 0222, `internal/kernel/apiversion`, `internal/server/api_version.go`). An operation the contract marks `#deprecated` names its days with `@sunset`
   and answers `Deprecation` (RFC 9745) and `Sunset` (RFC 8594) headers (`internal/server/deprecation.go`).
-  Auth: **Bearer api-token** (workspace-scoped). Handlers in `internal/api/external`.
+  Auth: **Bearer api-token** (workspace-scoped). Handlers in `internal/api/external`. `/mcp` dispatches to it
+  without the header, so a tool call is answered at the pin of its Agent connection (ADR 0222).
   Every operation names the scopes a token needs in `auth.ExternalOperationScopes`, generated from the
   `@requiresScopes(#[ApiTokenScope.…])` on each TypeSpec operation and checked by
   `ExternalSecurityHandler.HandleBearerAuth` before the handler runs (ADR 0061): a missing declaration fails

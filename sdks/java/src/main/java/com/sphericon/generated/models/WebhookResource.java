@@ -52,7 +52,7 @@ public class WebhookResource implements AdditionalDataHolder, BackedModel, Parsa
         return value;
     }
     /**
-     * Gets the apiVersion property value. The version of the API the endpoint was created at and pins (ADR 0222). Each delivery names it inits `Sphericon-Version` header; the payload is shaped by it
+     * Gets the apiVersion property value. The version of the API the endpoint was created at and pins (ADR 0222). Each delivery names it inits `Sphericon-Version` header. Only one version exists, so the payload does not depend on it yet:once a second version exists, the payload is shaped by it
      * @return a {@link ApiVersion}
      */
     @jakarta.annotation.Nullable
@@ -194,7 +194,7 @@ public class WebhookResource implements AdditionalDataHolder, BackedModel, Parsa
         this.backingStore.set("additionalData", value);
     }
     /**
-     * Sets the apiVersion property value. The version of the API the endpoint was created at and pins (ADR 0222). Each delivery names it inits `Sphericon-Version` header; the payload is shaped by it
+     * Sets the apiVersion property value. The version of the API the endpoint was created at and pins (ADR 0222). Each delivery names it inits `Sphericon-Version` header. Only one version exists, so the payload does not depend on it yet:once a second version exists, the payload is shaped by it
      * @param value Value to set for the apiVersion property.
      */
     public void setApiVersion(@jakarta.annotation.Nullable final ApiVersion value) {

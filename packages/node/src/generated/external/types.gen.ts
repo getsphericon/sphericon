@@ -5,6 +5,14 @@ export type ClientOptions = {
   baseUrl: 'http://localhost:3000/api' | 'https://api.sphericon.app' | (string & {});
 };
 
+/**
+ * The headers every success response of /api declares, whoever writes them: the rate limit and the
+ * version the answer was made at. The surfaces other than /api declare neither (ADR 0222).
+ */
+export type ApiResponseHeaders = {
+  [key: string]: unknown;
+};
+
 export type ApiTokenInfo = {
   id: EntityId;
   name: string;
@@ -8799,10 +8807,22 @@ export type PreviewSegmentResult = {
 export type PreviewText = string;
 
 /**
+ * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+ * status is the response's and the body's `status`, and `code` tells apart the answers a client
+ * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+ * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+ * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+ * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+ */
+export type Problem = {
+  body: ProblemDetails;
+};
+
+/**
  * The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the
- * HTTP status. Every problem carries one `code`, and so does each of its field errors. Within `v1`
- * the catalog only grows: a client treats a value it does not know as the generic code of the
- * problem's status.
+ * HTTP status. Every problem carries one `code`, and so does each of its field errors. Within an
+ * API version the catalog only grows: a client treats a value it does not know as the generic code
+ * of the problem's status.
  */
 export const ProblemCode = {
   INVALID_REQUEST: 'invalid_request',
@@ -8842,9 +8862,9 @@ export const ProblemCode = {
 
 /**
  * The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the
- * HTTP status. Every problem carries one `code`, and so does each of its field errors. Within `v1`
- * the catalog only grows: a client treats a value it does not know as the generic code of the
- * problem's status.
+ * HTTP status. Every problem carries one `code`, and so does each of its field errors. Within an
+ * API version the catalog only grows: a client treats a value it does not know as the generic code
+ * of the problem's status.
  */
 export type ProblemCode = typeof ProblemCode[keyof typeof ProblemCode];
 
@@ -9016,9 +9036,8 @@ export const ProviderLimitWarning = {
 export type ProviderLimitWarning = typeof ProviderLimitWarning[keyof typeof ProviderLimitWarning];
 
 /**
- * The headers every response of /api carries, whoever writes them: the rate limit of the token a
- * response answers, in the headers of the IETF draft (ADR 0222), and the `Sphericon-Version` it was
- * answered at. Every success response of /api spreads them. The rate-limit middleware writes them before the handler
+ * The rate limit of the token a response answers, in the headers of the IETF draft (ADR 0222): every
+ * success response of /api spreads them. The rate-limit middleware writes them before the handler
  * runs, so they are optional here and no handler sets them: the server is their one writer
  * (ADR 0025).
  */
@@ -13591,7 +13610,8 @@ export type WebhookResource = {
   enabled: boolean;
   /**
    * The version of the API the endpoint was created at and pins (ADR 0222). Each delivery names it in
-   * its `Sphericon-Version` header; the payload is shaped by it
+   * its `Sphericon-Version` header. Only one version exists, so the payload does not depend on it yet:
+   * once a second version exists, the payload is shaped by it
    */
   apiVersion: ApiVersion;
   /**
@@ -13903,12 +13923,8 @@ export type AttentionGetData = {
 
 export type AttentionGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -13917,7 +13933,7 @@ export type AttentionGetError = AttentionGetErrors[keyof AttentionGetErrors];
 
 export type AttentionGetResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: AttentionList;
 };
@@ -13978,12 +13994,8 @@ export type AuditEntriesListData = {
 
 export type AuditEntriesListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -13992,7 +14004,7 @@ export type AuditEntriesListError = AuditEntriesListErrors[keyof AuditEntriesLis
 
 export type AuditEntriesListResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: AuditEntryList;
 };
@@ -14008,12 +14020,8 @@ export type AuthMeGetData = {
 
 export type AuthMeGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -14022,7 +14030,7 @@ export type AuthMeGetError = AuthMeGetErrors[keyof AuthMeGetErrors];
 
 export type AuthMeGetResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: ApiTokenInfo;
 };
@@ -14047,12 +14055,8 @@ export type AuthTokensListData = {
 
 export type AuthTokensListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -14061,7 +14065,7 @@ export type AuthTokensListError = AuthTokensListErrors[keyof AuthTokensListError
 
 export type AuthTokensListResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: ApiTokenList;
 };
@@ -14083,12 +14087,8 @@ export type AuthTokensCreateData = {
 
 export type AuthTokensCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -14119,12 +14119,8 @@ export type AuthTokensBootstrapData = {
 
 export type AuthTokensBootstrapErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -14154,12 +14150,8 @@ export type AuthTokensDeleteData = {
 
 export type AuthTokensDeleteErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -14168,7 +14160,7 @@ export type AuthTokensDeleteError = AuthTokensDeleteErrors[keyof AuthTokensDelet
 
 export type AuthTokensDeleteResponses = {
   /**
-   * A `204` that declares the rate limit headers
+   * A `204` that declares the API's headers
    */
   204: void;
 };
@@ -14189,12 +14181,8 @@ export type AuthTokensGetData = {
 
 export type AuthTokensGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -14203,7 +14191,7 @@ export type AuthTokensGetError = AuthTokensGetErrors[keyof AuthTokensGetErrors];
 
 export type AuthTokensGetResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: ApiTokenInfo;
 };
@@ -14232,12 +14220,8 @@ export type AutomationsListData = {
 
 export type AutomationsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -14246,7 +14230,7 @@ export type AutomationsListError = AutomationsListErrors[keyof AutomationsListEr
 
 export type AutomationsListResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: AutomationList;
 };
@@ -14268,12 +14252,8 @@ export type AutomationsCreateData = {
 
 export type AutomationsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -14299,12 +14279,8 @@ export type AutomationsDryRunHttpStepData = {
 
 export type AutomationsDryRunHttpStepErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -14313,7 +14289,7 @@ export type AutomationsDryRunHttpStepError = AutomationsDryRunHttpStepErrors[key
 
 export type AutomationsDryRunHttpStepResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: DryRunHttpStepResult;
 };
@@ -14347,12 +14323,8 @@ export type EnrollmentsListData = {
 
 export type EnrollmentsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -14361,7 +14333,7 @@ export type EnrollmentsListError = EnrollmentsListErrors[keyof EnrollmentsListEr
 
 export type EnrollmentsListResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: EnrollmentList;
 };
@@ -14386,12 +14358,8 @@ export type EnrollmentsGetData = {
 
 export type EnrollmentsGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -14400,7 +14368,7 @@ export type EnrollmentsGetError = EnrollmentsGetErrors[keyof EnrollmentsGetError
 
 export type EnrollmentsGetResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: EnrollmentResource;
 };
@@ -14434,12 +14402,8 @@ export type SkippedEntriesListData = {
 
 export type SkippedEntriesListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -14448,7 +14412,7 @@ export type SkippedEntriesListError = SkippedEntriesListErrors[keyof SkippedEntr
 
 export type SkippedEntriesListResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: SkippedEntryList;
 };
@@ -14469,12 +14433,8 @@ export type AutomationsGetData = {
 
 export type AutomationsGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -14513,12 +14473,8 @@ export type AutomationsUpdateData = {
 
 export type AutomationsUpdateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -14555,12 +14511,8 @@ export type AutomationsArchiveData = {
 
 export type AutomationsArchiveErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -14597,12 +14549,8 @@ export type AutomationsDeactivateData = {
 
 export type AutomationsDeactivateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -14645,12 +14593,8 @@ export type AutomationsPublishData = {
 
 export type AutomationsPublishErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -14686,12 +14630,8 @@ export type AutomationsReportData = {
 
 export type AutomationsReportErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -14700,7 +14640,7 @@ export type AutomationsReportError = AutomationsReportErrors[keyof AutomationsRe
 
 export type AutomationsReportResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: AutomationReport;
 };
@@ -14733,12 +14673,8 @@ export type AutomationsRevertData = {
 
 export type AutomationsRevertErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -14769,12 +14705,8 @@ export type AutomationsReviewData = {
 
 export type AutomationsReviewErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -14783,7 +14715,7 @@ export type AutomationsReviewError = AutomationsReviewErrors[keyof AutomationsRe
 
 export type AutomationsReviewResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: AutomationDraftReview;
 };
@@ -14810,12 +14742,8 @@ export type AutomationsUnarchiveData = {
 
 export type AutomationsUnarchiveErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -14841,12 +14769,8 @@ export type BrandKitGetData = {
 
 export type BrandKitGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -14889,12 +14813,8 @@ export type BroadcastsListData = {
 
 export type BroadcastsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -14903,7 +14823,7 @@ export type BroadcastsListError = BroadcastsListErrors[keyof BroadcastsListError
 
 export type BroadcastsListResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: BroadcastList;
 };
@@ -14925,12 +14845,8 @@ export type BroadcastsCreateData = {
 
 export type BroadcastsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -14961,12 +14877,8 @@ export type BroadcastsGetData = {
 
 export type BroadcastsGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -15005,12 +14917,8 @@ export type BroadcastsUpdateData = {
 
 export type BroadcastsUpdateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -15047,12 +14955,8 @@ export type BroadcastsArchiveData = {
 
 export type BroadcastsArchiveErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -15089,12 +14993,8 @@ export type BroadcastsCancelData = {
 
 export type BroadcastsCancelErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -15125,12 +15025,8 @@ export type BroadcastsReportData = {
 
 export type BroadcastsReportErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -15139,7 +15035,7 @@ export type BroadcastsReportError = BroadcastsReportErrors[keyof BroadcastsRepor
 
 export type BroadcastsReportResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: BroadcastReport;
 };
@@ -15160,12 +15056,8 @@ export type BroadcastsReviewData = {
 
 export type BroadcastsReviewErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -15174,7 +15066,7 @@ export type BroadcastsReviewError = BroadcastsReviewErrors[keyof BroadcastsRevie
 
 export type BroadcastsReviewResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: BroadcastReview;
 };
@@ -15207,12 +15099,8 @@ export type BroadcastsScheduleData = {
 
 export type BroadcastsScheduleErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -15255,12 +15143,8 @@ export type BroadcastsSetSegmentData = {
 
 export type BroadcastsSetSegmentErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -15297,12 +15181,8 @@ export type BroadcastsTestSendData = {
 
 export type BroadcastsTestSendErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -15311,11 +15191,11 @@ export type BroadcastsTestSendError = BroadcastsTestSendErrors[keyof BroadcastsT
 
 export type BroadcastsTestSendResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: TestSendEmailBroadcastResult;
   /**
-   * A `204` that declares the rate limit headers
+   * A `204` that declares the API's headers
    */
   204: void;
 };
@@ -15342,12 +15222,8 @@ export type BroadcastsUnarchiveData = {
 
 export type BroadcastsUnarchiveErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -15384,12 +15260,8 @@ export type BroadcastsUnscheduleData = {
 
 export type BroadcastsUnscheduleErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -15415,12 +15287,8 @@ export type CapturedMessagesDeleteAllData = {
 
 export type CapturedMessagesDeleteAllErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -15429,7 +15297,7 @@ export type CapturedMessagesDeleteAllError = CapturedMessagesDeleteAllErrors[key
 
 export type CapturedMessagesDeleteAllResponses = {
   /**
-   * A `204` that declares the rate limit headers
+   * A `204` that declares the API's headers
    */
   204: void;
 };
@@ -15454,12 +15322,8 @@ export type CapturedMessagesListData = {
 
 export type CapturedMessagesListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -15468,7 +15332,7 @@ export type CapturedMessagesListError = CapturedMessagesListErrors[keyof Capture
 
 export type CapturedMessagesListResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: CapturedMessageList;
 };
@@ -15489,12 +15353,8 @@ export type CapturedMessagesDeleteData = {
 
 export type CapturedMessagesDeleteErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -15503,7 +15363,7 @@ export type CapturedMessagesDeleteError = CapturedMessagesDeleteErrors[keyof Cap
 
 export type CapturedMessagesDeleteResponses = {
   /**
-   * A `204` that declares the rate limit headers
+   * A `204` that declares the API's headers
    */
   204: void;
 };
@@ -15524,12 +15384,8 @@ export type CapturedMessagesGetData = {
 
 export type CapturedMessagesGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -15538,7 +15394,7 @@ export type CapturedMessagesGetError = CapturedMessagesGetErrors[keyof CapturedM
 
 export type CapturedMessagesGetResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: CapturedMessageResource;
 };
@@ -15563,12 +15419,8 @@ export type ConfirmationsListData = {
 
 export type ConfirmationsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -15577,7 +15429,7 @@ export type ConfirmationsListError = ConfirmationsListErrors[keyof Confirmations
 
 export type ConfirmationsListResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: ConfirmationList;
 };
@@ -15599,12 +15451,8 @@ export type ConfirmationsCreateData = {
 
 export type ConfirmationsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -15634,12 +15482,8 @@ export type ConfirmationsGetData = {
 
 export type ConfirmationsGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -15648,7 +15492,7 @@ export type ConfirmationsGetError = ConfirmationsGetErrors[keyof ConfirmationsGe
 
 export type ConfirmationsGetResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: ConfirmationResource;
 };
@@ -15673,12 +15517,8 @@ export type ContactsListData = {
 
 export type ContactsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -15687,7 +15527,7 @@ export type ContactsListError = ContactsListErrors[keyof ContactsListErrors];
 
 export type ContactsListResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: ContactList;
 };
@@ -15709,12 +15549,8 @@ export type ContactsCreateData = {
 
 export type ContactsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -15746,12 +15582,8 @@ export type ContactsBatchUpsertData = {
 
 export type ContactsBatchUpsertErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -15760,7 +15592,7 @@ export type ContactsBatchUpsertError = ContactsBatchUpsertErrors[keyof ContactsB
 
 export type ContactsBatchUpsertResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: UpsertContactsResult;
 };
@@ -15782,12 +15614,8 @@ export type ContactErasuresCreateData = {
 
 export type ContactErasuresCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -15796,7 +15624,7 @@ export type ContactErasuresCreateError = ContactErasuresCreateErrors[keyof Conta
 
 export type ContactErasuresCreateResponses = {
   /**
-   * A `204` that declares the rate limit headers
+   * A `204` that declares the API's headers
    */
   204: void;
 };
@@ -15812,12 +15640,8 @@ export type ContactExportsCreateData = {
 
 export type ContactExportsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -15853,12 +15677,8 @@ export type ConfirmationRequestsCreateData = {
 
 export type ConfirmationRequestsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -15892,12 +15712,8 @@ export type ContactConsentsGetData = {
 
 export type ContactConsentsGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -15906,7 +15722,7 @@ export type ContactConsentsGetError = ContactConsentsGetErrors[keyof ContactCons
 
 export type ContactConsentsGetResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: ContactConsent;
 };
@@ -15936,12 +15752,8 @@ export type TagsListForContactData = {
 
 export type TagsListForContactErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -15950,7 +15762,7 @@ export type TagsListForContactError = TagsListForContactErrors[keyof TagsListFor
 
 export type TagsListForContactResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: TagList;
 };
@@ -15977,12 +15789,8 @@ export type TagsApplyData = {
 
 export type TagsApplyErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -15991,7 +15799,7 @@ export type TagsApplyError = TagsApplyErrors[keyof TagsApplyErrors];
 
 export type TagsApplyResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: TagResource;
 };
@@ -16016,12 +15824,8 @@ export type TagsRemoveData = {
 
 export type TagsRemoveErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -16030,7 +15834,7 @@ export type TagsRemoveError = TagsRemoveErrors[keyof TagsRemoveErrors];
 
 export type TagsRemoveResponses = {
   /**
-   * A `204` that declares the rate limit headers
+   * A `204` that declares the API's headers
    */
   204: void;
 };
@@ -16057,12 +15861,8 @@ export type TelegramStartLinksIssueData = {
 
 export type TelegramStartLinksIssueErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -16071,7 +15871,7 @@ export type TelegramStartLinksIssueError = TelegramStartLinksIssueErrors[keyof T
 
 export type TelegramStartLinksIssueResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: TelegramStartLinkResource;
 };
@@ -16092,12 +15892,8 @@ export type ContactsDeleteData = {
 
 export type ContactsDeleteErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -16106,7 +15902,7 @@ export type ContactsDeleteError = ContactsDeleteErrors[keyof ContactsDeleteError
 
 export type ContactsDeleteResponses = {
   /**
-   * A `204` that declares the rate limit headers
+   * A `204` that declares the API's headers
    */
   204: void;
 };
@@ -16127,12 +15923,8 @@ export type ContactsGetData = {
 
 export type ContactsGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -16171,12 +15963,8 @@ export type ContactsUpdateData = {
 
 export type ContactsUpdateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -16211,12 +15999,8 @@ export type CustomFieldsListData = {
 
 export type CustomFieldsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -16225,7 +16009,7 @@ export type CustomFieldsListError = CustomFieldsListErrors[keyof CustomFieldsLis
 
 export type CustomFieldsListResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: CustomFieldList;
 };
@@ -16246,12 +16030,8 @@ export type CustomFieldsGetData = {
 
 export type CustomFieldsGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -16290,12 +16070,8 @@ export type CustomFieldsUpdateData = {
 
 export type CustomFieldsUpdateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -16321,12 +16097,8 @@ export type DestinationsLookupData = {
 
 export type DestinationsLookupErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -16335,7 +16107,7 @@ export type DestinationsLookupError = DestinationsLookupErrors[keyof Destination
 
 export type DestinationsLookupResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: DestinationState;
 };
@@ -16357,12 +16129,8 @@ export type EmailsSendData = {
 
 export type EmailsSendErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -16387,12 +16155,8 @@ export type EmailLintLintData = {
 
 export type EmailLintLintErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -16401,7 +16165,7 @@ export type EmailLintLintError = EmailLintLintErrors[keyof EmailLintLintErrors];
 
 export type EmailLintLintResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: LintEmailResult;
 };
@@ -16417,12 +16181,8 @@ export type EmailSchemaGetData = {
 
 export type EmailSchemaGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -16431,7 +16191,7 @@ export type EmailSchemaGetError = EmailSchemaGetErrors[keyof EmailSchemaGetError
 
 export type EmailSchemaGetResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: EmailSchemaResult;
 };
@@ -16456,12 +16216,8 @@ export type EngagementTrackingListData = {
 
 export type EngagementTrackingListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -16470,7 +16226,7 @@ export type EngagementTrackingListError = EngagementTrackingListErrors[keyof Eng
 
 export type EngagementTrackingListResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: EngagementTrackingConsentList;
 };
@@ -16492,12 +16248,8 @@ export type EngagementTrackingCreateData = {
 
 export type EngagementTrackingCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -16527,12 +16279,8 @@ export type EngagementTrackingGetData = {
 
 export type EngagementTrackingGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -16541,7 +16289,7 @@ export type EngagementTrackingGetError = EngagementTrackingGetErrors[keyof Engag
 
 export type EngagementTrackingGetResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: EngagementTrackingConsentResource;
 };
@@ -16563,12 +16311,8 @@ export type EventsCreateData = {
 
 export type EventsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -16577,7 +16321,7 @@ export type EventsCreateError = EventsCreateErrors[keyof EventsCreateErrors];
 
 export type EventsCreateResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: RecordEventsResult;
 };
@@ -16602,12 +16346,8 @@ export type EventActionsListData = {
 
 export type EventActionsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -16616,7 +16356,7 @@ export type EventActionsListError = EventActionsListErrors[keyof EventActionsLis
 
 export type EventActionsListResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: EventActionList;
 };
@@ -16641,12 +16381,8 @@ export type ExportAuditData = {
 
 export type ExportAuditErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -16687,12 +16423,8 @@ export type ExportContactsData = {
 
 export type ExportContactsErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -16733,12 +16465,8 @@ export type ExportErasuresData = {
 
 export type ExportErasuresErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -16779,12 +16507,8 @@ export type ExportEventsData = {
 
 export type ExportEventsErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -16825,12 +16549,8 @@ export type ExportMessagesData = {
 
 export type ExportMessagesErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -16871,12 +16591,8 @@ export type IntegrationsListData = {
 
 export type IntegrationsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -16885,7 +16601,7 @@ export type IntegrationsListError = IntegrationsListErrors[keyof IntegrationsLis
 
 export type IntegrationsListResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: IntegrationList;
 };
@@ -16907,12 +16623,8 @@ export type IntegrationsCreateData = {
 
 export type IntegrationsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -16943,12 +16655,8 @@ export type IntegrationsDeleteData = {
 
 export type IntegrationsDeleteErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -16957,7 +16665,7 @@ export type IntegrationsDeleteError = IntegrationsDeleteErrors[keyof Integration
 
 export type IntegrationsDeleteResponses = {
   /**
-   * A `204` that declares the rate limit headers
+   * A `204` that declares the API's headers
    */
   204: void;
 };
@@ -16978,12 +16686,8 @@ export type IntegrationsGetData = {
 
 export type IntegrationsGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -17022,12 +16726,8 @@ export type IntegrationsUpdateData = {
 
 export type IntegrationsUpdateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -17064,12 +16764,8 @@ export type IntegrationsRegenerateKeyData = {
 
 export type IntegrationsRegenerateKeyErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -17100,12 +16796,8 @@ export type MessagesGetData = {
 
 export type MessagesGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -17114,7 +16806,7 @@ export type MessagesGetError = MessagesGetErrors[keyof MessagesGetErrors];
 
 export type MessagesGetResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: MessageResource;
 };
@@ -17130,12 +16822,8 @@ export type PresetsListData = {
 
 export type PresetsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -17144,7 +16832,7 @@ export type PresetsListError = PresetsListErrors[keyof PresetsListErrors];
 
 export type PresetsListResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: PresetList;
 };
@@ -17169,12 +16857,8 @@ export type RulesListData = {
 
 export type RulesListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -17183,7 +16867,7 @@ export type RulesListError = RulesListErrors[keyof RulesListErrors];
 
 export type RulesListResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: RuleList;
 };
@@ -17205,12 +16889,8 @@ export type RulesCreateData = {
 
 export type RulesCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -17241,12 +16921,8 @@ export type RulesDeleteData = {
 
 export type RulesDeleteErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -17255,7 +16931,7 @@ export type RulesDeleteError = RulesDeleteErrors[keyof RulesDeleteErrors];
 
 export type RulesDeleteResponses = {
   /**
-   * A `204` that declares the rate limit headers
+   * A `204` that declares the API's headers
    */
   204: void;
 };
@@ -17276,12 +16952,8 @@ export type RulesGetData = {
 
 export type RulesGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -17320,12 +16992,8 @@ export type RulesUpdateData = {
 
 export type RulesUpdateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -17362,12 +17030,8 @@ export type RulesDeactivateData = {
 
 export type RulesDeactivateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -17398,12 +17062,8 @@ export type RulesDryRunData = {
 
 export type RulesDryRunErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -17412,7 +17072,7 @@ export type RulesDryRunError = RulesDryRunErrors[keyof RulesDryRunErrors];
 
 export type RulesDryRunResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: RuleDryRunResource;
 };
@@ -17445,12 +17105,8 @@ export type RulesPublishData = {
 
 export type RulesPublishErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -17493,12 +17149,8 @@ export type RulesRevertData = {
 
 export type RulesRevertErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -17529,12 +17181,8 @@ export type RulesReviewData = {
 
 export type RulesReviewErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -17543,7 +17191,7 @@ export type RulesReviewError = RulesReviewErrors[keyof RulesReviewErrors];
 
 export type RulesReviewResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: RuleDraftReview;
 };
@@ -17573,12 +17221,8 @@ export type RuleFiringsListData = {
 
 export type RuleFiringsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -17587,7 +17231,7 @@ export type RuleFiringsListError = RuleFiringsListErrors[keyof RuleFiringsListEr
 
 export type RuleFiringsListResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: RuleFiringList;
 };
@@ -17616,12 +17260,8 @@ export type SegmentsListData = {
 
 export type SegmentsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -17630,7 +17270,7 @@ export type SegmentsListError = SegmentsListErrors[keyof SegmentsListErrors];
 
 export type SegmentsListResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: SegmentList;
 };
@@ -17652,12 +17292,8 @@ export type SegmentsCreateData = {
 
 export type SegmentsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -17683,12 +17319,8 @@ export type SegmentsPreviewData = {
 
 export type SegmentsPreviewErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -17697,7 +17329,7 @@ export type SegmentsPreviewError = SegmentsPreviewErrors[keyof SegmentsPreviewEr
 
 export type SegmentsPreviewResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: PreviewSegmentResult;
 };
@@ -17718,12 +17350,8 @@ export type SegmentsGetData = {
 
 export type SegmentsGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -17762,12 +17390,8 @@ export type SegmentsUpdateData = {
 
 export type SegmentsUpdateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -17804,12 +17428,8 @@ export type SegmentsArchiveData = {
 
 export type SegmentsArchiveErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -17846,12 +17466,8 @@ export type SegmentsUnarchiveData = {
 
 export type SegmentsUnarchiveErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -17886,12 +17502,8 @@ export type SendingDomainsListData = {
 
 export type SendingDomainsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -17900,7 +17512,7 @@ export type SendingDomainsListError = SendingDomainsListErrors[keyof SendingDoma
 
 export type SendingDomainsListResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: SendingDomainList;
 };
@@ -17922,12 +17534,8 @@ export type SendingDomainsCreateData = {
 
 export type SendingDomainsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -17957,12 +17565,8 @@ export type SendingDomainRatesListData = {
 
 export type SendingDomainRatesListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -17971,7 +17575,7 @@ export type SendingDomainRatesListError = SendingDomainRatesListErrors[keyof Sen
 
 export type SendingDomainRatesListResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: SendingDomainRatesList;
 };
@@ -17992,12 +17596,8 @@ export type SendingDomainsDeleteData = {
 
 export type SendingDomainsDeleteErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -18006,7 +17606,7 @@ export type SendingDomainsDeleteError = SendingDomainsDeleteErrors[keyof Sending
 
 export type SendingDomainsDeleteResponses = {
   /**
-   * A `204` that declares the rate limit headers
+   * A `204` that declares the API's headers
    */
   204: void;
 };
@@ -18027,12 +17627,8 @@ export type SendingDomainsGetData = {
 
 export type SendingDomainsGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -18041,7 +17637,7 @@ export type SendingDomainsGetError = SendingDomainsGetErrors[keyof SendingDomain
 
 export type SendingDomainsGetResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: SendingDomainResource;
 };
@@ -18062,12 +17658,8 @@ export type SendingDomainsUpdateData = {
 
 export type SendingDomainsUpdateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -18076,7 +17668,7 @@ export type SendingDomainsUpdateError = SendingDomainsUpdateErrors[keyof Sending
 
 export type SendingDomainsUpdateResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: SendingDomainResource;
 };
@@ -18103,12 +17695,8 @@ export type SendingDomainsVerifyData = {
 
 export type SendingDomainsVerifyErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -18117,7 +17705,7 @@ export type SendingDomainsVerifyError = SendingDomainsVerifyErrors[keyof Sending
 
 export type SendingDomainsVerifyResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: SendingDomainResource;
 };
@@ -18142,12 +17730,8 @@ export type SuppressionsListData = {
 
 export type SuppressionsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -18156,7 +17740,7 @@ export type SuppressionsListError = SuppressionsListErrors[keyof SuppressionsLis
 
 export type SuppressionsListResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: SuppressionList;
 };
@@ -18178,12 +17762,8 @@ export type SuppressionsCreateData = {
 
 export type SuppressionsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -18213,12 +17793,8 @@ export type SuppressionsGetData = {
 
 export type SuppressionsGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -18227,7 +17803,7 @@ export type SuppressionsGetError = SuppressionsGetErrors[keyof SuppressionsGetEr
 
 export type SuppressionsGetResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: SuppressionResource;
 };
@@ -18252,12 +17828,8 @@ export type TagsListData = {
 
 export type TagsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -18266,7 +17838,7 @@ export type TagsListError = TagsListErrors[keyof TagsListErrors];
 
 export type TagsListResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: TagList;
 };
@@ -18287,12 +17859,8 @@ export type TagsDeleteData = {
 
 export type TagsDeleteErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -18301,7 +17869,7 @@ export type TagsDeleteError = TagsDeleteErrors[keyof TagsDeleteErrors];
 
 export type TagsDeleteResponses = {
   /**
-   * A `204` that declares the rate limit headers
+   * A `204` that declares the API's headers
    */
   204: void;
 };
@@ -18326,12 +17894,8 @@ export type TemplatesListData = {
 
 export type TemplatesListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -18340,7 +17904,7 @@ export type TemplatesListError = TemplatesListErrors[keyof TemplatesListErrors];
 
 export type TemplatesListResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: TemplateList;
 };
@@ -18362,12 +17926,8 @@ export type TemplatesCreateData = {
 
 export type TemplatesCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -18398,12 +17958,8 @@ export type TemplatesDeleteData = {
 
 export type TemplatesDeleteErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -18412,7 +17968,7 @@ export type TemplatesDeleteError = TemplatesDeleteErrors[keyof TemplatesDeleteEr
 
 export type TemplatesDeleteResponses = {
   /**
-   * A `204` that declares the rate limit headers
+   * A `204` that declares the API's headers
    */
   204: void;
 };
@@ -18433,12 +17989,8 @@ export type TemplatesGetData = {
 
 export type TemplatesGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -18477,12 +18029,8 @@ export type TemplatesUpdateData = {
 
 export type TemplatesUpdateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -18508,12 +18056,8 @@ export type TrackingDomainsListData = {
 
 export type TrackingDomainsListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -18522,7 +18066,7 @@ export type TrackingDomainsListError = TrackingDomainsListErrors[keyof TrackingD
 
 export type TrackingDomainsListResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: TrackingDomainList;
 };
@@ -18544,12 +18088,8 @@ export type TrackingDomainsCreateData = {
 
 export type TrackingDomainsCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -18579,12 +18119,8 @@ export type TrackingDomainsRemoveData = {
 
 export type TrackingDomainsRemoveErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -18593,7 +18129,7 @@ export type TrackingDomainsRemoveError = TrackingDomainsRemoveErrors[keyof Track
 
 export type TrackingDomainsRemoveResponses = {
   /**
-   * A `204` that declares the rate limit headers
+   * A `204` that declares the API's headers
    */
   204: void;
 };
@@ -18614,12 +18150,8 @@ export type TrackingDomainsGetData = {
 
 export type TrackingDomainsGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -18628,7 +18160,7 @@ export type TrackingDomainsGetError = TrackingDomainsGetErrors[keyof TrackingDom
 
 export type TrackingDomainsGetResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: TrackingDomainResource;
 };
@@ -18655,12 +18187,8 @@ export type TrackingDomainsVerifyData = {
 
 export type TrackingDomainsVerifyErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -18669,7 +18197,7 @@ export type TrackingDomainsVerifyError = TrackingDomainsVerifyErrors[keyof Track
 
 export type TrackingDomainsVerifyResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: TrackingDomainResource;
 };
@@ -18694,12 +18222,8 @@ export type UnsubscribesListData = {
 
 export type UnsubscribesListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -18708,7 +18232,7 @@ export type UnsubscribesListError = UnsubscribesListErrors[keyof UnsubscribesLis
 
 export type UnsubscribesListResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: UnsubscribeList;
 };
@@ -18730,12 +18254,8 @@ export type UnsubscribesCreateData = {
 
 export type UnsubscribesCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -18765,12 +18285,8 @@ export type UnsubscribesGetData = {
 
 export type UnsubscribesGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -18779,7 +18295,7 @@ export type UnsubscribesGetError = UnsubscribesGetErrors[keyof UnsubscribesGetEr
 
 export type UnsubscribesGetResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: UnsubscribeResource;
 };
@@ -18804,12 +18320,8 @@ export type WebhooksListData = {
 
 export type WebhooksListErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -18818,7 +18330,7 @@ export type WebhooksListError = WebhooksListErrors[keyof WebhooksListErrors];
 
 export type WebhooksListResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: WebhookList;
 };
@@ -18840,12 +18352,8 @@ export type WebhooksCreateData = {
 
 export type WebhooksCreateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -18876,12 +18384,8 @@ export type WebhooksDeleteData = {
 
 export type WebhooksDeleteErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -18890,7 +18394,7 @@ export type WebhooksDeleteError = WebhooksDeleteErrors[keyof WebhooksDeleteError
 
 export type WebhooksDeleteResponses = {
   /**
-   * A `204` that declares the rate limit headers
+   * A `204` that declares the API's headers
    */
   204: void;
 };
@@ -18911,12 +18415,8 @@ export type WebhooksGetData = {
 
 export type WebhooksGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -18955,12 +18455,8 @@ export type WebhooksUpdateData = {
 
 export type WebhooksUpdateErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -18997,12 +18493,8 @@ export type WebhooksRegenerateSecretData = {
 
 export type WebhooksRegenerateSecretErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -19039,12 +18531,8 @@ export type WebhooksTestData = {
 
 export type WebhooksTestErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -19053,7 +18541,7 @@ export type WebhooksTestError = WebhooksTestErrors[keyof WebhooksTestErrors];
 
 export type WebhooksTestResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: WebhookTestResult;
 };
@@ -19069,12 +18557,8 @@ export type WorkspaceGetData = {
 
 export type WorkspaceGetErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -19100,12 +18584,8 @@ export type WorkspaceControlGroupReportData = {
 
 export type WorkspaceControlGroupReportErrors = {
   /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
    */
   default: ProblemDetails;
 };
@@ -19114,7 +18594,7 @@ export type WorkspaceControlGroupReportError = WorkspaceControlGroupReportErrors
 
 export type WorkspaceControlGroupReportResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
    */
   200: ControlGroupReport;
 };

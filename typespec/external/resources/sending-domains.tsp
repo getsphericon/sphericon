@@ -30,7 +30,7 @@ interface SendingDomains {
   @requiresScopes(#[ApiTokenScope.sendingDomainsRead])
   list(...ResourceCollectionParameters<SendingDomainResource>, ...CursorQuery):
     | RateLimited<SendingDomainList>
-    | Problem;
+    | ApiProblem;
 
   /** Create a resource */
   @createsResource(SendingDomainResource)
@@ -42,7 +42,7 @@ interface SendingDomains {
     ...IdempotencyKeyHeader,
     ...ResourceCollectionParameters<SendingDomainResource>,
     @body body: CreateSendingDomainInput,
-  ): Created<SendingDomainResource> | Problem;
+  ): Created<SendingDomainResource> | ApiProblem;
 
   /** Get a resource by ID */
   @readsResource(SendingDomainResource)
@@ -51,7 +51,7 @@ interface SendingDomains {
   @requiresScopes(#[ApiTokenScope.sendingDomainsRead])
   get(...ResourceParameters<SendingDomainResource>):
     | RateLimited<SendingDomainResource>
-    | Problem;
+    | ApiProblem;
 
   /** Update a Sending domain by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. A deleted one is read-only and answers 404. A Sending domain has no Revision, so the update names none and the answer carries no `ETag` */
   @updatesResource(SendingDomainResource)
@@ -62,7 +62,7 @@ interface SendingDomains {
   update(
     ...ResourceParameters<SendingDomainResource>,
     ...MergePatchBody<UpdateSendingDomainInput>,
-  ): RateLimited<SendingDomainResource> | Problem;
+  ): RateLimited<SendingDomainResource> | ApiProblem;
 
   /** Delete a Sending domain for good: it leaves the list and is never restored; what it sent keeps its history. Refused with 409 (`usedBy`) while a scheduled or sending Broadcast or an active Automation sends from it. */
   @deletesResource(SendingDomainResource)
@@ -72,7 +72,7 @@ interface SendingDomains {
   @effect(Effect.remove)
   delete(...ResourceParameters<SendingDomainResource>):
     | NoContentRateLimited
-    | Problem;
+    | ApiProblem;
 
   /** Run a live DNS check now and answer once it is done: the domain as the check left it (`verified`, `lastCheckedAt`). Verification is never set by the caller, and a deleted domain is never checked again (404). */
   @action("verify")
@@ -82,5 +82,5 @@ interface SendingDomains {
   verify(
     ...IdempotencyKeyHeader,
     ...ResourceParameters<SendingDomainResource>,
-  ): RateLimited<SendingDomainResource> | Problem;
+  ): RateLimited<SendingDomainResource> | ApiProblem;
 }

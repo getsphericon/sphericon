@@ -21,7 +21,11 @@ final class Client
     {
     }
 
-    public static function connect(string $baseUrl, string $token): self
+    /**
+     * @param array<string, mixed> $guzzleConfig options of the Guzzle client (a proxy, a timeout, a handler);
+     *                                           the Sphericon-Version header is kept whatever its `headers` hold
+     */
+    public static function connect(string $baseUrl, string $token, array $guzzleConfig = []): self
     {
         $origin = new Uri($baseUrl);
         if ($origin->getHost() === '' || !in_array($origin->getScheme(), ['http', 'https'], true)) {
@@ -29,7 +33,8 @@ final class Client
         }
         // The API version this SDK was generated against, the contract's latest: sent on every request.
         $versions = array_values((new \ReflectionClass(ApiVersion::class))->getConstants());
-        $http = KiotaClientFactory::createWithConfig(['headers' => ['Sphericon-Version' => end($versions)]]);
+        $guzzleConfig['headers'] = array_merge($guzzleConfig['headers'] ?? [], ['Sphericon-Version' => end($versions)]);
+        $http = KiotaClientFactory::createWithConfig($guzzleConfig);
         $adapter = new GuzzleRequestAdapter(new WorkspaceToken($origin, $token), null, null, $http);
         $adapter->setBaseUrl(rtrim($baseUrl, '/'));
 

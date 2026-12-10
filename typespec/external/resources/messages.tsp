@@ -92,5 +92,5 @@ interface Messages {
   @requiresScopes(#[ApiTokenScope.messagesRead])
   get(...ResourceParameters<MessageResource>):
     | RateLimited<MessageResource>
-    | Problem;
+    | ApiProblem;
 }

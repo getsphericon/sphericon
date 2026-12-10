@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/oauthclient"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/kernel/apiversion"
 )
 
 // ApiTokenCreate is the builder for creating a ApiToken entity.
@@ -85,13 +86,13 @@ func (_c *ApiTokenCreate) SetScopes(v []string) *ApiTokenCreate {
 }
 
 // SetAPIVersion sets the "api_version" field.
-func (_c *ApiTokenCreate) SetAPIVersion(v string) *ApiTokenCreate {
+func (_c *ApiTokenCreate) SetAPIVersion(v apiversion.Version) *ApiTokenCreate {
 	_c.mutation.SetAPIVersion(v)
 	return _c
 }
 
 // SetNillableAPIVersion sets the "api_version" field if the given value is not nil.
-func (_c *ApiTokenCreate) SetNillableAPIVersion(v *string) *ApiTokenCreate {
+func (_c *ApiTokenCreate) SetNillableAPIVersion(v *apiversion.Version) *ApiTokenCreate {
 	if v != nil {
 		_c.SetAPIVersion(*v)
 	}
@@ -299,7 +300,7 @@ func (_c *ApiTokenCreate) check() error {
 		return &ValidationError{Name: "api_version", err: errors.New(`ent: missing required field "ApiToken.api_version"`)}
 	}
 	if v, ok := _c.mutation.APIVersion(); ok {
-		if err := apitoken.APIVersionValidator(v); err != nil {
+		if err := apitoken.APIVersionValidator(string(v)); err != nil {
 			return &ValidationError{Name: "api_version", err: fmt.Errorf(`ent: validator failed for field "ApiToken.api_version": %w`, err)}
 		}
 	}
