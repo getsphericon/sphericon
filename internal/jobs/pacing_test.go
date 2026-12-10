@@ -60,7 +60,7 @@ func (e *riverEnv) planBroadcast(t *testing.T, id int64) {
 	t.Helper()
 	require.NoError(t, armed(e.workCtx(), e.DB, id))
 	e.DB.Broadcast.UpdateOneID(id).SetStatus(broadcast.StatusSending).SetSendingStartedAt(time.Now()).ExecX(e.workCtx())
-	w := jobs.NewSendBroadcastWorker(e.DB, deliveryOf(newMod(e.TestEnv, resolvingTo(e.sender))))
+	w := jobs.NewSendBroadcastWorker(e.DB, deliveryOf(e.TestEnv, newMod(e.TestEnv, resolvingTo(e.sender))))
 	require.NoError(t, w.Work(e.workCtx(), job(broadcasts.SendArgs{BroadcastID: id})))
 }
 

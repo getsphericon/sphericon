@@ -116,6 +116,8 @@ type State struct {
 	TelemetrySchemaURL string
 	// DefaultSendCap is the Send cap of new Workspaces; nil on an Instance that has no Send caps.
 	DefaultSendCap *DefaultSendCap
+	// ActivityWorkspace receives new Instance activity, if Staff selected a destination.
+	ActivityWorkspace *ent.Workspace
 }
 
 // DefaultSendCap is the Send cap every new Workspace starts with (ADR 0067), suspension's
@@ -223,6 +225,12 @@ func (m *Module) State(ctx context.Context) (State, error) {
 		LatestRelease:      lo.EmptyableToPtr(m.newer(row.LatestRelease)),
 		LicenseExpiredAt:   m.env.LicenseExpiredAt,
 		TelemetrySchemaURL: m.env.SchemaURL,
+	}
+	if row.ActivityWorkspaceID != nil {
+		s.ActivityWorkspace, err = m.ent.Workspace.Get(ctx, *row.ActivityWorkspaceID)
+		if err != nil {
+			return State{}, err
+		}
 	}
 	if m.defaultSendCap == nil {
 		return s, nil

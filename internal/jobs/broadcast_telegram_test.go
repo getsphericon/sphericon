@@ -93,12 +93,12 @@ func TestATelegramBroadcastToAContactWhoStoppedIsNotFrozenAndALostBindingIsSkipp
 	id := int64(fixtures.BroadcastLacunaTelegramHelloID)
 	mod := testhelper.Module[*outboundmessages.Module](env)
 
-	ids, err := planAudience(ctx, env.DB, mod, id)
+	ids, err := planAudience(ctx, env, mod, id)
 	require.NoError(t, err)
 	// Ben's only Binding is gone between the freeze and the send.
 	env.DB.Binding.Delete().Where(binding.Destination(benChat)).ExecX(ctx)
 	for _, rid := range ids {
-		require.NoError(t, deliverRecipient(ctx, env.DB, mod, rid))
+		require.NoError(t, deliverRecipient(ctx, env, mod, rid))
 	}
 
 	frozen := recipientContacts(t, env, ids)
@@ -290,13 +290,13 @@ func TestATelegramBroadcastIsHeldWhileItsBotIsRefusedAndResumesWhenTheTokenIsSav
 	bot := env.LacunaTelegram(t)
 	id := int64(fixtures.BroadcastLacunaTelegramChathamID)
 	mod := testhelper.Module[*outboundmessages.Module](env)
-	ids, err := planAudience(ctx, env.DB, mod, id)
+	ids, err := planAudience(ctx, env, mod, id)
 	require.NoError(t, err)
 	frozen := recipientContacts(t, env, ids)
 	require.ElementsMatch(t, []int64{fixtures.ContactLacunaBenID, fixtures.ContactLacunaEveID, fixtures.ContactLacunaFayID}, frozen, "Chatham's Ben, Eve and Fay, one chat each")
 	rotated := env.Telegram.Rotate(bot.ID) // the owner revoked the token in @BotFather
 
-	err = deliverRecipient(ctx, env.DB, mod, ids[0])
+	err = deliverRecipient(ctx, env, mod, ids[0])
 
 	var held *broadcasts.HeldError
 	require.ErrorAs(t, err, &held)
@@ -316,7 +316,7 @@ func TestATelegramBroadcastIsHeldWhileItsBotIsRefusedAndResumesWhenTheTokenIsSav
 	}}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: fixtures.LacunaID, ID: bot.Integration.ID})
 	require.NoError(t, err)
 
-	require.NoError(t, deliverRecipient(ctx, env.DB, mod, ids[0]))
+	require.NoError(t, deliverRecipient(ctx, env, mod, ids[0]))
 
 	assert.False(t, env.DB.BroadcastRecipient.Query().Where(broadcastrecipient.ID(ids[0]), broadcasts.Pending()).ExistX(ctx))
 	assert.Nil(t, env.DB.Broadcast.GetX(ctx, id).HoldReason, "the hold clears when a send goes through")
@@ -337,7 +337,7 @@ func TestATelegramContactWithSeveralChatsSpendsTheProviderLimitPerChat(t *testin
 	env.DB.Integration.UpdateOneID(int64(bot.Integration.ID)).SetMaxPerSecond(2).ExecX(ctx)
 	id := int64(fixtures.BroadcastLacunaTelegramHelloID)
 	mod := testhelper.Module[*outboundmessages.Module](env)
-	ids, err := planAudience(ctx, env.DB, mod, id)
+	ids, err := planAudience(ctx, env, mod, id)
 	require.NoError(t, err)
 	frozen := recipientContacts(t, env, ids)
 	require.ElementsMatch(t, []int64{fixtures.ContactLacunaTwoChatsID, fixtures.ContactLacunaBenID, fixtures.ContactLacunaEveID, fixtures.ContactLacunaFayID}, frozen, "Tia, Ben, Eve and Fay")
@@ -346,8 +346,8 @@ func TestATelegramContactWithSeveralChatsSpendsTheProviderLimitPerChat(t *testin
 	recipientOf := lo.SliceToMap(lo.Zip2(frozen, ids), func(p lo.Tuple2[int64, int64]) (int64, int64) { return p.A, p.B })
 	others := []int64{fixtures.ContactLacunaBenID, fixtures.ContactLacunaEveID, fixtures.ContactLacunaFayID}
 
-	tia := deliverRecipient(ctx, env.DB, mod, recipientOf[fixtures.ContactLacunaTwoChatsID])
-	errs := lo.Map(others, func(contactID int64, _ int) error { return deliverRecipient(ctx, env.DB, mod, recipientOf[contactID]) })
+	tia := deliverRecipient(ctx, env, mod, recipientOf[fixtures.ContactLacunaTwoChatsID])
+	errs := lo.Map(others, func(contactID int64, _ int) error { return deliverRecipient(ctx, env, mod, recipientOf[contactID]) })
 
 	require.NoError(t, tia, "Tia goes first")
 	deferred := lo.Filter(others, func(_ int64, i int) bool { return errs[i] != nil })

@@ -26849,6 +26849,8 @@ type ContactMutation struct {
 	revision            *int64
 	addrevision         *int64
 	subject_id          *string
+	activity_user_id    *int64
+	addactivity_user_id *int64
 	email               *string
 	phone               *string
 	first_name          *string
@@ -27205,6 +27207,76 @@ func (m *ContactMutation) SubjectIDCleared() bool {
 func (m *ContactMutation) ResetSubjectID() {
 	m.subject_id = nil
 	delete(m.clearedFields, contact.FieldSubjectID)
+}
+
+// SetActivityUserID sets the "activity_user_id" field.
+func (m *ContactMutation) SetActivityUserID(i int64) {
+	m.activity_user_id = &i
+	m.addactivity_user_id = nil
+}
+
+// ActivityUserID returns the value of the "activity_user_id" field in the mutation.
+func (m *ContactMutation) ActivityUserID() (r int64, exists bool) {
+	v := m.activity_user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldActivityUserID returns the old "activity_user_id" field's value of the Contact entity.
+// If the Contact object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ContactMutation) OldActivityUserID(ctx context.Context) (v *int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldActivityUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldActivityUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldActivityUserID: %w", err)
+	}
+	return oldValue.ActivityUserID, nil
+}
+
+// AddActivityUserID adds i to the "activity_user_id" field.
+func (m *ContactMutation) AddActivityUserID(i int64) {
+	if m.addactivity_user_id != nil {
+		*m.addactivity_user_id += i
+	} else {
+		m.addactivity_user_id = &i
+	}
+}
+
+// AddedActivityUserID returns the value that was added to the "activity_user_id" field in this mutation.
+func (m *ContactMutation) AddedActivityUserID() (r int64, exists bool) {
+	v := m.addactivity_user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearActivityUserID clears the value of the "activity_user_id" field.
+func (m *ContactMutation) ClearActivityUserID() {
+	m.activity_user_id = nil
+	m.addactivity_user_id = nil
+	m.clearedFields[contact.FieldActivityUserID] = struct{}{}
+}
+
+// ActivityUserIDCleared returns if the "activity_user_id" field was cleared in this mutation.
+func (m *ContactMutation) ActivityUserIDCleared() bool {
+	_, ok := m.clearedFields[contact.FieldActivityUserID]
+	return ok
+}
+
+// ResetActivityUserID resets all changes to the "activity_user_id" field.
+func (m *ContactMutation) ResetActivityUserID() {
+	m.activity_user_id = nil
+	m.addactivity_user_id = nil
+	delete(m.clearedFields, contact.FieldActivityUserID)
 }
 
 // SetEmail sets the "email" field.
@@ -28221,7 +28293,7 @@ func (m *ContactMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ContactMutation) Fields() []string {
-	fields := make([]string, 0, 17)
+	fields := make([]string, 0, 18)
 	if m.created_at != nil {
 		fields = append(fields, contact.FieldCreatedAt)
 	}
@@ -28236,6 +28308,9 @@ func (m *ContactMutation) Fields() []string {
 	}
 	if m.subject_id != nil {
 		fields = append(fields, contact.FieldSubjectID)
+	}
+	if m.activity_user_id != nil {
+		fields = append(fields, contact.FieldActivityUserID)
 	}
 	if m.email != nil {
 		fields = append(fields, contact.FieldEmail)
@@ -28291,6 +28366,8 @@ func (m *ContactMutation) Field(name string) (ent.Value, bool) {
 		return m.Revision()
 	case contact.FieldSubjectID:
 		return m.SubjectID()
+	case contact.FieldActivityUserID:
+		return m.ActivityUserID()
 	case contact.FieldEmail:
 		return m.Email()
 	case contact.FieldPhone:
@@ -28334,6 +28411,8 @@ func (m *ContactMutation) OldField(ctx context.Context, name string) (ent.Value,
 		return m.OldRevision(ctx)
 	case contact.FieldSubjectID:
 		return m.OldSubjectID(ctx)
+	case contact.FieldActivityUserID:
+		return m.OldActivityUserID(ctx)
 	case contact.FieldEmail:
 		return m.OldEmail(ctx)
 	case contact.FieldPhone:
@@ -28401,6 +28480,13 @@ func (m *ContactMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSubjectID(v)
+		return nil
+	case contact.FieldActivityUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetActivityUserID(v)
 		return nil
 	case contact.FieldEmail:
 		v, ok := value.(string)
@@ -28497,6 +28583,9 @@ func (m *ContactMutation) AddedFields() []string {
 	if m.addrevision != nil {
 		fields = append(fields, contact.FieldRevision)
 	}
+	if m.addactivity_user_id != nil {
+		fields = append(fields, contact.FieldActivityUserID)
+	}
 	return fields
 }
 
@@ -28507,6 +28596,8 @@ func (m *ContactMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
 	case contact.FieldRevision:
 		return m.AddedRevision()
+	case contact.FieldActivityUserID:
+		return m.AddedActivityUserID()
 	}
 	return nil, false
 }
@@ -28523,6 +28614,13 @@ func (m *ContactMutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddRevision(v)
 		return nil
+	case contact.FieldActivityUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddActivityUserID(v)
+		return nil
 	}
 	return fmt.Errorf("unknown Contact numeric field %s", name)
 }
@@ -28533,6 +28631,9 @@ func (m *ContactMutation) ClearedFields() []string {
 	var fields []string
 	if m.FieldCleared(contact.FieldSubjectID) {
 		fields = append(fields, contact.FieldSubjectID)
+	}
+	if m.FieldCleared(contact.FieldActivityUserID) {
+		fields = append(fields, contact.FieldActivityUserID)
 	}
 	if m.FieldCleared(contact.FieldEmail) {
 		fields = append(fields, contact.FieldEmail)
@@ -28583,6 +28684,9 @@ func (m *ContactMutation) ClearField(name string) error {
 	switch name {
 	case contact.FieldSubjectID:
 		m.ClearSubjectID()
+		return nil
+	case contact.FieldActivityUserID:
+		m.ClearActivityUserID()
 		return nil
 	case contact.FieldEmail:
 		m.ClearEmail()
@@ -28639,6 +28743,9 @@ func (m *ContactMutation) ResetField(name string) error {
 		return nil
 	case contact.FieldSubjectID:
 		m.ResetSubjectID()
+		return nil
+	case contact.FieldActivityUserID:
+		m.ResetActivityUserID()
 		return nil
 	case contact.FieldEmail:
 		m.ResetEmail()
@@ -51444,6 +51551,8 @@ type InstanceStateMutation struct {
 	latest_release            *string
 	latest_release_checked_at *time.Time
 	clearedFields             map[string]struct{}
+	activity_workspace        *int64
+	clearedactivity_workspace bool
 	done                      bool
 	oldValue                  func(context.Context) (*InstanceState, error)
 	predicates                []predicate.InstanceState
@@ -51623,6 +51732,55 @@ func (m *InstanceStateMutation) OldUpdatedAt(ctx context.Context) (v time.Time, 
 // ResetUpdatedAt resets all changes to the "updated_at" field.
 func (m *InstanceStateMutation) ResetUpdatedAt() {
 	m.updated_at = nil
+}
+
+// SetActivityWorkspaceID sets the "activity_workspace_id" field.
+func (m *InstanceStateMutation) SetActivityWorkspaceID(i int64) {
+	m.activity_workspace = &i
+}
+
+// ActivityWorkspaceID returns the value of the "activity_workspace_id" field in the mutation.
+func (m *InstanceStateMutation) ActivityWorkspaceID() (r int64, exists bool) {
+	v := m.activity_workspace
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldActivityWorkspaceID returns the old "activity_workspace_id" field's value of the InstanceState entity.
+// If the InstanceState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstanceStateMutation) OldActivityWorkspaceID(ctx context.Context) (v *int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldActivityWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldActivityWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldActivityWorkspaceID: %w", err)
+	}
+	return oldValue.ActivityWorkspaceID, nil
+}
+
+// ClearActivityWorkspaceID clears the value of the "activity_workspace_id" field.
+func (m *InstanceStateMutation) ClearActivityWorkspaceID() {
+	m.activity_workspace = nil
+	m.clearedFields[instancestate.FieldActivityWorkspaceID] = struct{}{}
+}
+
+// ActivityWorkspaceIDCleared returns if the "activity_workspace_id" field was cleared in this mutation.
+func (m *InstanceStateMutation) ActivityWorkspaceIDCleared() bool {
+	_, ok := m.clearedFields[instancestate.FieldActivityWorkspaceID]
+	return ok
+}
+
+// ResetActivityWorkspaceID resets all changes to the "activity_workspace_id" field.
+func (m *InstanceStateMutation) ResetActivityWorkspaceID() {
+	m.activity_workspace = nil
+	delete(m.clearedFields, instancestate.FieldActivityWorkspaceID)
 }
 
 // SetInstanceID sets the "instance_id" field.
@@ -51893,6 +52051,33 @@ func (m *InstanceStateMutation) ResetLatestReleaseCheckedAt() {
 	delete(m.clearedFields, instancestate.FieldLatestReleaseCheckedAt)
 }
 
+// ClearActivityWorkspace clears the "activity_workspace" edge to the Workspace entity.
+func (m *InstanceStateMutation) ClearActivityWorkspace() {
+	m.clearedactivity_workspace = true
+	m.clearedFields[instancestate.FieldActivityWorkspaceID] = struct{}{}
+}
+
+// ActivityWorkspaceCleared reports if the "activity_workspace" edge to the Workspace entity was cleared.
+func (m *InstanceStateMutation) ActivityWorkspaceCleared() bool {
+	return m.ActivityWorkspaceIDCleared() || m.clearedactivity_workspace
+}
+
+// ActivityWorkspaceIDs returns the "activity_workspace" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// ActivityWorkspaceID instead. It exists only for internal usage by the builders.
+func (m *InstanceStateMutation) ActivityWorkspaceIDs() (ids []int64) {
+	if id := m.activity_workspace; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetActivityWorkspace resets all changes to the "activity_workspace" edge.
+func (m *InstanceStateMutation) ResetActivityWorkspace() {
+	m.activity_workspace = nil
+	m.clearedactivity_workspace = false
+}
+
 // Where appends a list predicates to the InstanceStateMutation builder.
 func (m *InstanceStateMutation) Where(ps ...predicate.InstanceState) {
 	m.predicates = append(m.predicates, ps...)
@@ -51927,12 +52112,15 @@ func (m *InstanceStateMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *InstanceStateMutation) Fields() []string {
-	fields := make([]string, 0, 8)
+	fields := make([]string, 0, 9)
 	if m.created_at != nil {
 		fields = append(fields, instancestate.FieldCreatedAt)
 	}
 	if m.updated_at != nil {
 		fields = append(fields, instancestate.FieldUpdatedAt)
+	}
+	if m.activity_workspace != nil {
+		fields = append(fields, instancestate.FieldActivityWorkspaceID)
 	}
 	if m.instance_id != nil {
 		fields = append(fields, instancestate.FieldInstanceID)
@@ -51964,6 +52152,8 @@ func (m *InstanceStateMutation) Field(name string) (ent.Value, bool) {
 		return m.CreatedAt()
 	case instancestate.FieldUpdatedAt:
 		return m.UpdatedAt()
+	case instancestate.FieldActivityWorkspaceID:
+		return m.ActivityWorkspaceID()
 	case instancestate.FieldInstanceID:
 		return m.InstanceID()
 	case instancestate.FieldTelemetryEnabled:
@@ -51989,6 +52179,8 @@ func (m *InstanceStateMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldCreatedAt(ctx)
 	case instancestate.FieldUpdatedAt:
 		return m.OldUpdatedAt(ctx)
+	case instancestate.FieldActivityWorkspaceID:
+		return m.OldActivityWorkspaceID(ctx)
 	case instancestate.FieldInstanceID:
 		return m.OldInstanceID(ctx)
 	case instancestate.FieldTelemetryEnabled:
@@ -52023,6 +52215,13 @@ func (m *InstanceStateMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetUpdatedAt(v)
+		return nil
+	case instancestate.FieldActivityWorkspaceID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetActivityWorkspaceID(v)
 		return nil
 	case instancestate.FieldInstanceID:
 		v, ok := value.(string)
@@ -52073,13 +52272,16 @@ func (m *InstanceStateMutation) SetField(name string, value ent.Value) error {
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
 func (m *InstanceStateMutation) AddedFields() []string {
-	return nil
+	var fields []string
+	return fields
 }
 
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
 func (m *InstanceStateMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	}
 	return nil, false
 }
 
@@ -52096,6 +52298,9 @@ func (m *InstanceStateMutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *InstanceStateMutation) ClearedFields() []string {
 	var fields []string
+	if m.FieldCleared(instancestate.FieldActivityWorkspaceID) {
+		fields = append(fields, instancestate.FieldActivityWorkspaceID)
+	}
 	if m.FieldCleared(instancestate.FieldNoticeAcknowledgedAt) {
 		fields = append(fields, instancestate.FieldNoticeAcknowledgedAt)
 	}
@@ -52122,6 +52327,9 @@ func (m *InstanceStateMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *InstanceStateMutation) ClearField(name string) error {
 	switch name {
+	case instancestate.FieldActivityWorkspaceID:
+		m.ClearActivityWorkspaceID()
+		return nil
 	case instancestate.FieldNoticeAcknowledgedAt:
 		m.ClearNoticeAcknowledgedAt()
 		return nil
@@ -52148,6 +52356,9 @@ func (m *InstanceStateMutation) ResetField(name string) error {
 	case instancestate.FieldUpdatedAt:
 		m.ResetUpdatedAt()
 		return nil
+	case instancestate.FieldActivityWorkspaceID:
+		m.ResetActivityWorkspaceID()
+		return nil
 	case instancestate.FieldInstanceID:
 		m.ResetInstanceID()
 		return nil
@@ -52172,19 +52383,28 @@ func (m *InstanceStateMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *InstanceStateMutation) AddedEdges() []string {
-	edges := make([]string, 0, 0)
+	edges := make([]string, 0, 1)
+	if m.activity_workspace != nil {
+		edges = append(edges, instancestate.EdgeActivityWorkspace)
+	}
 	return edges
 }
 
 // AddedIDs returns all IDs (to other nodes) that were added for the given edge
 // name in this mutation.
 func (m *InstanceStateMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case instancestate.EdgeActivityWorkspace:
+		if id := m.activity_workspace; id != nil {
+			return []ent.Value{*id}
+		}
+	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *InstanceStateMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 0)
+	edges := make([]string, 0, 1)
 	return edges
 }
 
@@ -52196,25 +52416,42 @@ func (m *InstanceStateMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *InstanceStateMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 0)
+	edges := make([]string, 0, 1)
+	if m.clearedactivity_workspace {
+		edges = append(edges, instancestate.EdgeActivityWorkspace)
+	}
 	return edges
 }
 
 // EdgeCleared returns a boolean which indicates if the edge with the given name
 // was cleared in this mutation.
 func (m *InstanceStateMutation) EdgeCleared(name string) bool {
+	switch name {
+	case instancestate.EdgeActivityWorkspace:
+		return m.clearedactivity_workspace
+	}
 	return false
 }
 
 // ClearEdge clears the value of the edge with the given name. It returns an error
 // if that edge is not defined in the schema.
 func (m *InstanceStateMutation) ClearEdge(name string) error {
+	switch name {
+	case instancestate.EdgeActivityWorkspace:
+		m.ClearActivityWorkspace()
+		return nil
+	}
 	return fmt.Errorf("unknown InstanceState unique edge %s", name)
 }
 
 // ResetEdge resets all changes to the edge with the given name in this mutation.
 // It returns an error if the edge is not defined in the schema.
 func (m *InstanceStateMutation) ResetEdge(name string) error {
+	switch name {
+	case instancestate.EdgeActivityWorkspace:
+		m.ResetActivityWorkspace()
+		return nil
+	}
 	return fmt.Errorf("unknown InstanceState edge %s", name)
 }
 

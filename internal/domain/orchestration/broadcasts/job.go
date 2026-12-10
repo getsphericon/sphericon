@@ -3,7 +3,6 @@ package broadcasts
 import (
 	"context"
 	"errors"
-	"fmt"
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -21,30 +20,17 @@ const inProgressRetryDelay = 30 * time.Second
 // was queued stays one. A delayed job whose schedule was superseded, and a stale job, whose
 // Broadcast is past its plan or back in draft, are done with nothing planned.
 func (d *Delivery) RunQueued(ctx context.Context, s *ent.Scoped, args SendArgs) jobrun.Outcome {
-	if bound, err := boundToSchedule(ctx, s, args.BroadcastID, args.ScheduledAt); err != nil || !bound {
-		return outcomeOf(err)
+	c := change{trigger: triggerResume}
+	if args.ScheduledAt != nil {
+		// Postgres keeps microseconds; the job payload keeps nanoseconds.
+		at := args.ScheduledAt.Truncate(time.Microsecond)
+		c.scheduledAt = &at
 	}
-	err := d.run(ctx, s, args.BroadcastID, triggerResume)
+	err := d.run(ctx, s, args.BroadcastID, c)
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
 		return jobrun.Outcome{} // stale: unscheduled, sent or failed since the job was queued
 	}
 	return outcomeOf(err)
-}
-
-// boundToSchedule reports whether a queued plan job still answers the Broadcast's schedule. A job
-// to send now (jobScheduledAt nil) always does. A delayed job is bound to the schedule it was
-// enqueued for: unscheduling leaves it queued, so after a reschedule the Broadcast carries a
-// different scheduled_at (or none, once sent now) and the superseded job must not send it early.
-func boundToSchedule(ctx context.Context, s *ent.Scoped, id int64, jobScheduledAt *time.Time) (bool, error) {
-	if jobScheduledAt == nil {
-		return true, nil
-	}
-	b, err := s.Broadcast().Get(ctx, id)
-	if err != nil {
-		return false, fmt.Errorf("load broadcast %d: %w", id, err)
-	}
-	// Postgres keeps microseconds; the job payload keeps nanoseconds.
-	return b.ScheduledAt != nil && b.ScheduledAt.Equal(jobScheduledAt.Truncate(time.Microsecond)), nil
 }
 
 // DeliverRecipient runs one attempt at a recipient's send job. A failed send spends the attempt,

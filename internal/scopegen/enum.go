@@ -105,6 +105,18 @@ var SystemEventActions = Table{
 	}.Decls,
 }
 
+// InstanceActivityActions is the Event read vocabulary of the Instance activity projection.
+var InstanceActivityActions = Table{
+	Spec:    siteSpec,
+	Out:     "internal/infra/events/instance_activity_gen.go",
+	Package: "events",
+	Decls: Enum{
+		Schema: "InstanceActivityAction",
+		Type:   "ActivityKind",
+		Doc:    []string{"ActivityKind is a fact that the Instance activity projection records (ADR 0225)."},
+	}.Decls,
+}
+
 // ProblemCodes is the codes a refusal may carry in the kernel package validation, from the
 // contract's ProblemCode enum: a module marks a refusal with one (RefusalError.Coded) so the client
 // tells it from the other answers of its status, and the problem package copies it to the answer.

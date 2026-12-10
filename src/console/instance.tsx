@@ -13,6 +13,7 @@ import {
 import { StaffInstanceTelemetryLock } from '../generated/staff/types.gen.ts'
 import type { StaffInstanceState } from '../generated/staff/types.gen.ts'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
+import { ActivityDestinationCard } from './ActivityDestinationCard.tsx'
 import { DefaultSendCapCard, NoDefaultSendCapAlert } from './DefaultSendCapCard.tsx'
 import { formatLongDate } from './format.ts'
 import { InstanceAuditLogCard } from './InstanceAuditLogCard.tsx'
@@ -87,6 +88,7 @@ function InstanceState() {
     <>
       <InstanceAlerts state={state} />
       {state.defaultSendCap ? <DefaultSendCapCard defaultSendCap={state.defaultSendCap} /> : null}
+      <ActivityDestinationCard current={state.activityWorkspace} />
       <TelemetrySection state={state} />
     </>
   )

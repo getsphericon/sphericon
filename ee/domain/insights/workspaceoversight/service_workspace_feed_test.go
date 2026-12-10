@@ -12,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	entmembership "github.com/getsphericon/sphericon/ent/membership"
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
-	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -258,9 +257,9 @@ func TestAMalformedCursorIsRefused(t *testing.T) {
 }
 
 func TestDeletingAndRestoringAWorkspaceEachPutItBackInTheFeedInOrder(t *testing.T) {
-	h := newHarness(t)
-	c := h.env.ServiceClient(t, primary)
 	now := time.Now().UTC().Truncate(time.Second)
+	h := newHarness(t, testhelper.WithClock(func() time.Time { return now }))
+	c := h.env.ServiceClient(t, primary)
 	actor := events.Actor{Kind: events.ActorUser}
 	initech := h.env.DB.Scoped(fixtures.InitechID)
 	ws, err := initech.Workspace(t.Context())
@@ -270,7 +269,7 @@ func TestDeletingAndRestoringAWorkspaceEachPutItBackInTheFeedInOrder(t *testing.
 	assert.True(t, live.DiscardedAt.IsNull())
 	assert.True(t, live.ErasedAt.IsNull())
 
-	_, err = workspaces.New(h.env.DB, h.env.Bus, func() time.Time { return now }).Delete(t.Context(), initech, actor, ws.Name)
+	_, err = testhelper.Module[*workspaceview.UseCase](h.env).Delete(t.Context(), initech, actor, ws.Name)
 	require.NoError(t, err)
 	got, afterDelete := feedFrom(t, c, saved)
 	require.Equal(t, []int64{fixtures.InitechID}, feedIDs(got))

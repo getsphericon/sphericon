@@ -20,6 +20,8 @@ import (
 	"strings"
 	"time"
 
+	"entgo.io/ent/dialect/sql"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -114,6 +116,48 @@ func (m *Module) ApplyEdit(ctx context.Context, l *ent.WorkspaceLocked, e *Edit)
 	return upd.Save(ctx)
 }
 
+// Deletion is an opened deletion of a Workspace. The transaction holds its row against a
+// concurrent selection of that Workspace as the Instance activity destination.
+type Deletion struct {
+	workspace *ent.Workspace
+}
+
+// DeletionIn opens a deletion after matching the typed name. Non-key updates such as discard
+// remain compatible with foreign-key checks for Event writes.
+func (*Module) DeletionIn(ctx context.Context, tx *ent.Client, id int64, typedName string) (*Deletion, error) {
+	ws, err := tx.Workspace.Query().Where(workspace.ID(id)).
+		ForUpdate(func(o *sql.LockOptions) { o.Strength = sql.LockNoKeyUpdate }).Only(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if typedName != ws.Name {
+		return nil, workspaces.ErrNameMismatch
+	}
+	return &Deletion{workspace: ws}, nil
+}
+
+// ApplyDeletion moves the Workspace into pending deletion and records its Audit entry. A repeated
+// deletion leaves its original discard time intact.
+func (m *Module) ApplyDeletion(ctx context.Context, tx *ent.Client, d *Deletion, actor events.Actor) (*ent.Workspace, error) {
+	ws := d.workspace
+	now := m.now()
+	if err := workspaces.DeletionCycle(ws, now, cycleStorage(tx, ws.ID, now)).FireCtx(ctx, workspaces.TriggerDelete); err != nil {
+		return nil, err
+	}
+	if workspaces.DeletionStateOf(ws) != workspaces.StateActive {
+		return ws, nil
+	}
+	deleted, err := tx.Workspace.Get(ctx, ws.ID)
+	if err != nil {
+		return nil, err
+	}
+	diff := map[string]any{workspaces.DiffDeleted: events.Change(false, true)}
+	if err := m.bus.RecordAuditIn(ctx, tx, events.WorkspaceAudit(ws, actor, events.ActionWorkspaceDelete, diff)); err != nil {
+		return nil, err
+	}
+	return deleted, nil
+}
+
 // RestoreIn moves the Workspace id from pending deletion back to active inside tx, a transaction
 // of the bus, only while it is inside its deletion window now, records it as the `workspace.restore`
 // Audit entry of actor, the restoring User, and returns the Workspace as it now reads. One past
@@ -171,7 +215,7 @@ func (m *Module) TombstoneIn(ctx context.Context, tx *ent.Client, id int64) (boo
 	}
 }
 
-// cycleStorage is the cycle's storage of the restore and the erase over c for Workspace id at now:
+// cycleStorage is the cycle's storage over c for Workspace id at now:
 // one conditional UPDATE whose WHERE is the state read and the window, which fences a race between
 // the restore and the erase job.
 func cycleStorage(c *ent.Client, id int64, now time.Time) lifecycle.Storage[workspaces.DeletionState] {
@@ -179,6 +223,8 @@ func cycleStorage(c *ent.Client, id int64, now time.Time) lifecycle.Storage[work
 		Write: func(ctx context.Context, was, to workspaces.DeletionState) (bool, error) {
 			u := c.Workspace.Update().Where(workspace.ID(id), workspaces.InDeletionState(was))
 			switch {
+			case was == workspaces.StateActive && to == workspaces.StatePendingDeletion:
+				u.SetDiscardedAt(now)
 			case was == workspaces.StatePendingDeletion && to == workspaces.StateActive:
 				u.Where(workspaces.InsideDeletionWindow(now)).ClearDiscardedAt()
 			case was == workspaces.StatePendingDeletion && to == workspaces.StateErased:

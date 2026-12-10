@@ -9182,6 +9182,22 @@ func (c *InstanceStateClient) GetX(ctx context.Context, id int64) *InstanceState
 	return obj
 }
 
+// QueryActivityWorkspace queries the activity_workspace edge of a InstanceState.
+func (c *InstanceStateClient) QueryActivityWorkspace(_m *InstanceState) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(instancestate.Table, instancestate.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, instancestate.ActivityWorkspaceTable, instancestate.ActivityWorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *InstanceStateClient) Hooks() []Hook {
 	return c.hooks.InstanceState

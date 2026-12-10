@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/instancestate"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // InstanceStateUpdate is the builder for updating InstanceState entities.
@@ -32,6 +33,26 @@ func (_u *InstanceStateUpdate) Where(ps ...predicate.InstanceState) *InstanceSta
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *InstanceStateUpdate) SetUpdatedAt(v time.Time) *InstanceStateUpdate {
 	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
+// SetActivityWorkspaceID sets the "activity_workspace_id" field.
+func (_u *InstanceStateUpdate) SetActivityWorkspaceID(v int64) *InstanceStateUpdate {
+	_u.mutation.SetActivityWorkspaceID(v)
+	return _u
+}
+
+// SetNillableActivityWorkspaceID sets the "activity_workspace_id" field if the given value is not nil.
+func (_u *InstanceStateUpdate) SetNillableActivityWorkspaceID(v *int64) *InstanceStateUpdate {
+	if v != nil {
+		_u.SetActivityWorkspaceID(*v)
+	}
+	return _u
+}
+
+// ClearActivityWorkspaceID clears the value of the "activity_workspace_id" field.
+func (_u *InstanceStateUpdate) ClearActivityWorkspaceID() *InstanceStateUpdate {
+	_u.mutation.ClearActivityWorkspaceID()
 	return _u
 }
 
@@ -129,9 +150,20 @@ func (_u *InstanceStateUpdate) ClearLatestReleaseCheckedAt() *InstanceStateUpdat
 	return _u
 }
 
+// SetActivityWorkspace sets the "activity_workspace" edge to the Workspace entity.
+func (_u *InstanceStateUpdate) SetActivityWorkspace(v *Workspace) *InstanceStateUpdate {
+	return _u.SetActivityWorkspaceID(v.ID)
+}
+
 // Mutation returns the InstanceStateMutation object of the builder.
 func (_u *InstanceStateUpdate) Mutation() *InstanceStateMutation {
 	return _u.mutation
+}
+
+// ClearActivityWorkspace clears the "activity_workspace" edge to the Workspace entity.
+func (_u *InstanceStateUpdate) ClearActivityWorkspace() *InstanceStateUpdate {
+	_u.mutation.ClearActivityWorkspace()
+	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -215,6 +247,35 @@ func (_u *InstanceStateUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	if _u.mutation.LatestReleaseCheckedAtCleared() {
 		_spec.ClearField(instancestate.FieldLatestReleaseCheckedAt, field.TypeTime)
 	}
+	if _u.mutation.ActivityWorkspaceCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   instancestate.ActivityWorkspaceTable,
+			Columns: []string{instancestate.ActivityWorkspaceColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ActivityWorkspaceIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   instancestate.ActivityWorkspaceTable,
+			Columns: []string{instancestate.ActivityWorkspaceColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -240,6 +301,26 @@ type InstanceStateUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *InstanceStateUpdateOne) SetUpdatedAt(v time.Time) *InstanceStateUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
+// SetActivityWorkspaceID sets the "activity_workspace_id" field.
+func (_u *InstanceStateUpdateOne) SetActivityWorkspaceID(v int64) *InstanceStateUpdateOne {
+	_u.mutation.SetActivityWorkspaceID(v)
+	return _u
+}
+
+// SetNillableActivityWorkspaceID sets the "activity_workspace_id" field if the given value is not nil.
+func (_u *InstanceStateUpdateOne) SetNillableActivityWorkspaceID(v *int64) *InstanceStateUpdateOne {
+	if v != nil {
+		_u.SetActivityWorkspaceID(*v)
+	}
+	return _u
+}
+
+// ClearActivityWorkspaceID clears the value of the "activity_workspace_id" field.
+func (_u *InstanceStateUpdateOne) ClearActivityWorkspaceID() *InstanceStateUpdateOne {
+	_u.mutation.ClearActivityWorkspaceID()
 	return _u
 }
 
@@ -337,9 +418,20 @@ func (_u *InstanceStateUpdateOne) ClearLatestReleaseCheckedAt() *InstanceStateUp
 	return _u
 }
 
+// SetActivityWorkspace sets the "activity_workspace" edge to the Workspace entity.
+func (_u *InstanceStateUpdateOne) SetActivityWorkspace(v *Workspace) *InstanceStateUpdateOne {
+	return _u.SetActivityWorkspaceID(v.ID)
+}
+
 // Mutation returns the InstanceStateMutation object of the builder.
 func (_u *InstanceStateUpdateOne) Mutation() *InstanceStateMutation {
 	return _u.mutation
+}
+
+// ClearActivityWorkspace clears the "activity_workspace" edge to the Workspace entity.
+func (_u *InstanceStateUpdateOne) ClearActivityWorkspace() *InstanceStateUpdateOne {
+	_u.mutation.ClearActivityWorkspace()
+	return _u
 }
 
 // Where appends a list predicates to the InstanceStateUpdate builder.
@@ -452,6 +544,35 @@ func (_u *InstanceStateUpdateOne) sqlSave(ctx context.Context) (_node *InstanceS
 	}
 	if _u.mutation.LatestReleaseCheckedAtCleared() {
 		_spec.ClearField(instancestate.FieldLatestReleaseCheckedAt, field.TypeTime)
+	}
+	if _u.mutation.ActivityWorkspaceCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   instancestate.ActivityWorkspaceTable,
+			Columns: []string{instancestate.ActivityWorkspaceColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ActivityWorkspaceIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   instancestate.ActivityWorkspaceTable,
+			Columns: []string{instancestate.ActivityWorkspaceColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &InstanceState{config: _u.config}

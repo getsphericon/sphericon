@@ -5,8 +5,8 @@ import * as z from 'zod';
 
 import { client } from './client.gen.ts';
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client/index.ts';
-import type { StaffAuthLoginData, StaffAuthLoginErrors, StaffAuthLoginResponses, StaffAuthLogoutData, StaffAuthLogoutErrors, StaffAuthLogoutResponses, StaffAuthSecondFactorData, StaffAuthSecondFactorErrors, StaffAuthSecondFactorResponses, StaffInstanceAcknowledgeNoticeData, StaffInstanceAcknowledgeNoticeErrors, StaffInstanceAcknowledgeNoticeResponses, StaffInstanceClearDefaultSendCapData, StaffInstanceClearDefaultSendCapErrors, StaffInstanceClearDefaultSendCapResponses, StaffInstanceGetStateData, StaffInstanceGetStateErrors, StaffInstanceGetStateResponses, StaffInstanceListAuditEntriesData, StaffInstanceListAuditEntriesErrors, StaffInstanceListAuditEntriesResponses, StaffInstancePreviewTelemetryReportData, StaffInstancePreviewTelemetryReportErrors, StaffInstancePreviewTelemetryReportResponses, StaffInstanceSetDefaultSendCapData, StaffInstanceSetDefaultSendCapErrors, StaffInstanceSetDefaultSendCapResponses, StaffInstanceSetTelemetryData, StaffInstanceSetTelemetryErrors, StaffInstanceSetTelemetryResponses, StaffMeGetData, StaffMeGetErrors, StaffMeGetResponses, StaffSignupItemsCreateData, StaffSignupItemsCreateErrors, StaffSignupItemsCreateResponses, StaffSignupItemsDeleteData, StaffSignupItemsDeleteErrors, StaffSignupItemsDeleteResponses, StaffSignupItemsGetData, StaffSignupItemsGetErrors, StaffSignupItemsGetResponses, StaffSignupItemsListData, StaffSignupItemsListErrors, StaffSignupItemsListResponses, StaffSignupItemsListVersionsData, StaffSignupItemsListVersionsErrors, StaffSignupItemsListVersionsResponses, StaffSignupItemsPublishData, StaffSignupItemsPublishErrors, StaffSignupItemsPublishResponses, StaffSignupItemsReorderData, StaffSignupItemsReorderErrors, StaffSignupItemsReorderResponses, StaffSignupItemsSaveDraftData, StaffSignupItemsSaveDraftErrors, StaffSignupItemsSaveDraftResponses, StaffSignupItemsUpdateData, StaffSignupItemsUpdateErrors, StaffSignupItemsUpdateResponses } from './types.gen.ts';
-import { zStaffAuthLoginBody, zStaffAuthSecondFactorBody, zStaffInstanceListAuditEntriesQuery, zStaffInstanceSetDefaultSendCapBody, zStaffInstanceSetTelemetryBody, zStaffSignupItemsCreateBody, zStaffSignupItemsDeletePath, zStaffSignupItemsGetPath, zStaffSignupItemsListVersionsPath, zStaffSignupItemsPublishBody, zStaffSignupItemsPublishPath, zStaffSignupItemsReorderBody, zStaffSignupItemsSaveDraftBody, zStaffSignupItemsSaveDraftPath, zStaffSignupItemsUpdateBody, zStaffSignupItemsUpdatePath } from './zod.gen.ts';
+import type { StaffAuthLoginData, StaffAuthLoginErrors, StaffAuthLoginResponses, StaffAuthLogoutData, StaffAuthLogoutErrors, StaffAuthLogoutResponses, StaffAuthSecondFactorData, StaffAuthSecondFactorErrors, StaffAuthSecondFactorResponses, StaffInstanceAcknowledgeNoticeData, StaffInstanceAcknowledgeNoticeErrors, StaffInstanceAcknowledgeNoticeResponses, StaffInstanceClearActivityDestinationData, StaffInstanceClearActivityDestinationErrors, StaffInstanceClearActivityDestinationResponses, StaffInstanceClearDefaultSendCapData, StaffInstanceClearDefaultSendCapErrors, StaffInstanceClearDefaultSendCapResponses, StaffInstanceGetStateData, StaffInstanceGetStateErrors, StaffInstanceGetStateResponses, StaffInstanceListActivityWorkspacesData, StaffInstanceListActivityWorkspacesErrors, StaffInstanceListActivityWorkspacesResponses, StaffInstanceListAuditEntriesData, StaffInstanceListAuditEntriesErrors, StaffInstanceListAuditEntriesResponses, StaffInstancePreviewTelemetryReportData, StaffInstancePreviewTelemetryReportErrors, StaffInstancePreviewTelemetryReportResponses, StaffInstanceSetActivityDestinationData, StaffInstanceSetActivityDestinationErrors, StaffInstanceSetActivityDestinationResponses, StaffInstanceSetDefaultSendCapData, StaffInstanceSetDefaultSendCapErrors, StaffInstanceSetDefaultSendCapResponses, StaffInstanceSetTelemetryData, StaffInstanceSetTelemetryErrors, StaffInstanceSetTelemetryResponses, StaffMeGetData, StaffMeGetErrors, StaffMeGetResponses, StaffSignupItemsCreateData, StaffSignupItemsCreateErrors, StaffSignupItemsCreateResponses, StaffSignupItemsDeleteData, StaffSignupItemsDeleteErrors, StaffSignupItemsDeleteResponses, StaffSignupItemsGetData, StaffSignupItemsGetErrors, StaffSignupItemsGetResponses, StaffSignupItemsListData, StaffSignupItemsListErrors, StaffSignupItemsListResponses, StaffSignupItemsListVersionsData, StaffSignupItemsListVersionsErrors, StaffSignupItemsListVersionsResponses, StaffSignupItemsPublishData, StaffSignupItemsPublishErrors, StaffSignupItemsPublishResponses, StaffSignupItemsReorderData, StaffSignupItemsReorderErrors, StaffSignupItemsReorderResponses, StaffSignupItemsSaveDraftData, StaffSignupItemsSaveDraftErrors, StaffSignupItemsSaveDraftResponses, StaffSignupItemsUpdateData, StaffSignupItemsUpdateErrors, StaffSignupItemsUpdateResponses } from './types.gen.ts';
+import { zStaffAuthLoginBody, zStaffAuthSecondFactorBody, zStaffInstanceListActivityWorkspacesQuery, zStaffInstanceListAuditEntriesQuery, zStaffInstanceSetActivityDestinationBody, zStaffInstanceSetDefaultSendCapBody, zStaffInstanceSetTelemetryBody, zStaffSignupItemsCreateBody, zStaffSignupItemsDeletePath, zStaffSignupItemsGetPath, zStaffSignupItemsListVersionsPath, zStaffSignupItemsPublishBody, zStaffSignupItemsPublishPath, zStaffSignupItemsReorderBody, zStaffSignupItemsSaveDraftBody, zStaffSignupItemsSaveDraftPath, zStaffSignupItemsUpdateBody, zStaffSignupItemsUpdatePath } from './zod.gen.ts';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
   /**
@@ -94,6 +94,64 @@ export const staffInstanceGetState = <ThrowOnError extends boolean = false>(opti
       type: 'apiKey'
     }],
   url: '/instance',
+  ...options
+});
+
+/**
+ * Stop recording Instance activity Events. Events already recorded stay in their Workspace.
+ */
+export const staffInstanceClearActivityDestination = <ThrowOnError extends boolean = false>(options?: Options<StaffInstanceClearActivityDestinationData, ThrowOnError>): RequestResult<StaffInstanceClearActivityDestinationResponses, StaffInstanceClearActivityDestinationErrors, ThrowOnError> => (options?.client ?? client).delete<StaffInstanceClearActivityDestinationResponses, StaffInstanceClearActivityDestinationErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: z.never().optional(),
+    path: z.never().optional(),
+    query: z.never().optional()
+  }).parseAsync(data),
+  security: [{
+      in: 'cookie',
+      name: 'STAFF_JWT',
+      type: 'apiKey'
+    }],
+  url: '/instance/activity-destination',
+  ...options
+});
+
+/**
+ * Record new Instance activity Events in the selected live Workspace.
+ */
+export const staffInstanceSetActivityDestination = <ThrowOnError extends boolean = false>(options: Options<StaffInstanceSetActivityDestinationData, ThrowOnError>): RequestResult<StaffInstanceSetActivityDestinationResponses, StaffInstanceSetActivityDestinationErrors, ThrowOnError> => (options.client ?? client).put<StaffInstanceSetActivityDestinationResponses, StaffInstanceSetActivityDestinationErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: zStaffInstanceSetActivityDestinationBody,
+    path: z.never().optional(),
+    query: z.never().optional()
+  }).parseAsync(data),
+  security: [{
+      in: 'cookie',
+      name: 'STAFF_JWT',
+      type: 'apiKey'
+    }],
+  url: '/instance/activity-destination',
+  ...options,
+  headers: {
+    'Content-Type': 'application/json',
+    ...options.headers
+  }
+});
+
+/**
+ * Find live Workspaces by name or identifier for the Instance activity setting.
+ */
+export const staffInstanceListActivityWorkspaces = <ThrowOnError extends boolean = false>(options?: Options<StaffInstanceListActivityWorkspacesData, ThrowOnError>): RequestResult<StaffInstanceListActivityWorkspacesResponses, StaffInstanceListActivityWorkspacesErrors, ThrowOnError> => (options?.client ?? client).get<StaffInstanceListActivityWorkspacesResponses, StaffInstanceListActivityWorkspacesErrors, ThrowOnError>({
+  requestValidator: async (data) => await z.object({
+    body: z.never().optional(),
+    path: z.never().optional(),
+    query: zStaffInstanceListActivityWorkspacesQuery.optional()
+  }).parseAsync(data),
+  security: [{
+      in: 'cookie',
+      name: 'STAFF_JWT',
+      type: 'apiKey'
+    }],
+  url: '/instance/activity-workspaces',
   ...options
 });
 

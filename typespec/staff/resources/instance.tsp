@@ -49,6 +49,9 @@ model StaffInstanceState {
 
   /** The Send cap every new Workspace starts with; absent on an Instance that has no Send caps */
   defaultSendCap?: StaffDefaultSendCap;
+
+  /** The Workspace receiving Instance activity Events, absent while collection is off */
+  activityWorkspace?: StaffActivityWorkspace;
 }
 
 /** The default Send cap (ADR 0067): copied onto every Workspace created from now on. Changing it
@@ -71,10 +74,29 @@ model StaffDefaultSendCapChange {
   defaultSendCap: StaffDefaultSendCap;
 }
 
+/** A live Workspace that can receive Instance activity Events */
+model StaffActivityWorkspace {
+  id: EntityId;
+  name: string;
+}
+
+/** A Staff member's choice of Workspace */
+model StaffActivityDestinationInput {
+  workspaceId: EntityId;
+}
+
+/** Live Workspaces matching a search */
+model StaffActivityWorkspaceList {
+  items: StaffActivityWorkspace[];
+}
+
 /** What an entry of the Instance audit log says was changed, as `instance.<what>_<verb>` */
 enum InstanceAuditAction {
   /** Changed the default Send cap of new workspaces */
   defaultSendCapChange: "instance.default_send_cap_change",
+
+  /** Changed where the Instance records activity Events */
+  activityDestinationChange: "instance.activity_destination_change",
 
   /** Added a Sign-up item */
   signupItemAdd: "instance.signup_item_add",
@@ -166,6 +188,25 @@ namespace StaffInstance {
   @delete
   @route("/default-send-cap")
   op clearDefaultSendCap(): StaffDefaultSendCapChange | Problem;
+
+  /** Find live Workspaces by name or identifier for the Instance activity setting. */
+  @get
+  @route("/activity-workspaces")
+  op listActivityWorkspaces(@query search?: string):
+    | StaffActivityWorkspaceList
+    | Problem;
+
+  /** Record new Instance activity Events in the selected live Workspace. */
+  @put
+  @route("/activity-destination")
+  op setActivityDestination(@body body: StaffActivityDestinationInput):
+    | NoContentResponse
+    | Problem;
+
+  /** Stop recording Instance activity Events. Events already recorded stay in their Workspace. */
+  @delete
+  @route("/activity-destination")
+  op clearActivityDestination(): NoContentResponse | Problem;
 
   /** The Instance audit log (ADR 0070), newest first: the changes Staff members made to the
    * Instance's own settings */

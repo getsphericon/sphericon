@@ -3167,6 +3167,8 @@ const (
 const (
 	TypeOf_InstanceState             = TypeEntity
 	TypeOf_InstanceStates            = TypeOther
+	TypeOf_InstanceStateEdges        = TypeOther
+	EntityOf_InstanceStateEdges      = "InstanceState"
 	TypeOf_InstanceStateMutation     = TypeOther
 	TypeOf_InstanceStateClient       = TypeClient
 	TypeOf_InstanceStateQuery        = TypeQuery
@@ -3201,23 +3203,26 @@ const (
 
 // The reads and the writes ent's methods for InstanceState start.
 const (
-	RoleOf_InstanceStateClient_Create                = RoleStart
-	RoleOf_InstanceStateClient_CreateBulk            = RoleStart
-	RoleOf_InstanceStateClient_MapCreateBulk         = RoleStart
-	RoleOf_InstanceStateClient_Update                = RoleStart
-	RoleOf_InstanceStateClient_UpdateOne             = RoleStart
-	RoleOf_InstanceStateClient_Delete                = RoleStart
-	RoleOf_InstanceStateClient_Query                 = RoleRead
-	RoleOf_InstanceStateClient_UpdateOneID           = RoleStart
-	RoleOf_InstanceStateClient_DeleteOne             = RoleStart
-	RoleOf_InstanceStateClient_DeleteOneID           = RoleStart
-	RoleOf_InstanceStateClient_Get                   = RoleRead
-	RoleOf_InstanceStateClient_GetX                  = RoleRead
-	RoleOf_InstanceState_Update                      = RoleStart
-	RoleOf_InstanceStateCreate_OnConflict            = RoleStart
-	RoleOf_InstanceStateCreate_OnConflictColumns     = RoleStart
-	RoleOf_InstanceStateCreateBulk_OnConflict        = RoleStart
-	RoleOf_InstanceStateCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_InstanceStateClient_Create                 = RoleStart
+	RoleOf_InstanceStateClient_CreateBulk             = RoleStart
+	RoleOf_InstanceStateClient_MapCreateBulk          = RoleStart
+	RoleOf_InstanceStateClient_Update                 = RoleStart
+	RoleOf_InstanceStateClient_UpdateOne              = RoleStart
+	RoleOf_InstanceStateClient_Delete                 = RoleStart
+	RoleOf_InstanceStateClient_Query                  = RoleRead
+	RoleOf_InstanceStateClient_UpdateOneID            = RoleStart
+	RoleOf_InstanceStateClient_DeleteOne              = RoleStart
+	RoleOf_InstanceStateClient_DeleteOneID            = RoleStart
+	RoleOf_InstanceStateClient_Get                    = RoleRead
+	RoleOf_InstanceStateClient_GetX                   = RoleRead
+	RoleOf_InstanceStateClient_QueryActivityWorkspace = RoleRead
+	RoleOf_InstanceState_QueryActivityWorkspace       = RoleRead
+	RoleOf_InstanceStateQuery_QueryActivityWorkspace  = RoleRead
+	RoleOf_InstanceState_Update                       = RoleStart
+	RoleOf_InstanceStateCreate_OnConflict             = RoleStart
+	RoleOf_InstanceStateCreate_OnConflictColumns      = RoleStart
+	RoleOf_InstanceStateCreateBulk_OnConflict         = RoleStart
+	RoleOf_InstanceStateCreateBulk_OnConflictColumns  = RoleStart
 )
 
 // The types ent generates for Integration.

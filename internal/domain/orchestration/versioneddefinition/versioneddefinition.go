@@ -85,14 +85,12 @@ type Archiving[O, V, E, B any] interface {
 	Archivable(ctx context.Context, l *ent.WorkspaceLocked, row *O) error
 }
 
-// Activating is a Definition whose kind keeps what its live version began to act with (an
-// Automation's date Trigger, its active span): it is told of every version a Publish makes the live
-// and active one. A kind that keeps nothing is a plain Definition; New tells the two apart.
+// Activating is a Definition that reacts when Publish makes a version live and active.
 type Activating[O, V, E, B any] interface {
 	Definition[O, V, E, B]
-	// Published runs in the transaction of a Publish that made version the live and active one,
-	// after the move.
-	Published(ctx context.Context, l *ent.WorkspaceLocked, version *V) error
+	// Published runs after the move in the Publish transaction. wasActive is the object's state
+	// before the move.
+	Published(ctx context.Context, l *ent.WorkspaceLocked, version *V, wasActive bool) error
 }
 
 // Lifecycle runs the moves of one kind of Versioned definition.
@@ -309,7 +307,7 @@ func (l *Lifecycle[O, V, E, B]) publish(ctx context.Context, wl *ent.WorkspaceLo
 		return err
 	}
 	if a, ok := l.def.(Activating[O, V, E, B]); ok {
-		return a.Published(ctx, wl, version)
+		return a.Published(ctx, wl, version, st.Active)
 	}
 	return nil
 }

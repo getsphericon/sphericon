@@ -6,7 +6,9 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
+	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
+	"entgo.io/ent/schema/index"
 )
 
 // InstanceState is the one row an Instance keeps about itself (ADR 0032): its random
@@ -32,6 +34,8 @@ func (InstanceState) Mixin() []ent.Mixin {
 func (InstanceState) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int64("id").Immutable(),
+		// ActivityWorkspaceID is Staff's choice of destination for Instance activity (ADR 0225).
+		field.Int64("activity_workspace_id").Optional().Nillable(),
 		// InstanceID is derived from nothing: random bytes, generated once.
 		field.String("instance_id").
 			Immutable().
@@ -61,4 +65,17 @@ func (InstanceState) Fields() []ent.Field {
 			Optional().
 			Nillable(),
 	}
+}
+
+func (InstanceState) Edges() []ent.Edge {
+	return []ent.Edge{
+		edge.To("activity_workspace", Workspace.Type).
+			Field("activity_workspace_id").
+			Unique().
+			Annotations(entsql.OnDelete(entsql.SetNull)),
+	}
+}
+
+func (InstanceState) Indexes() []ent.Index {
+	return []ent.Index{index.Fields("activity_workspace_id")}
 }

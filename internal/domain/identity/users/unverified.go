@@ -24,18 +24,20 @@ func (a *Module) PruneUnverified(ctx context.Context, retention time.Duration, b
 		return []predicate.User{user.EmailVerifiedAtIsNil(), user.Not(user.HasMemberships()), extra}
 	}
 	total, err := drain.Batches(batch, func() (int, error) {
-		ids, err := a.ent.User.Query().
-			Where(stale(user.CreatedAtLT(cutoff))...).
-			Order(user.ByID()).
-			Limit(batch).
-			IDs(ctx)
-		if err != nil || len(ids) == 0 {
-			return 0, err
-		}
-		// The deletion leaves a tombstone in the service feed of Users in its own transaction.
 		var n int
-		err = a.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
-			n, err = tx.User.Delete().Where(stale(user.IDIn(ids...))...).Exec(ctx)
+		err := a.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+			// Recheck the stale predicates under the User lock, so verification and
+			// pruning agree on which Users are deleted and receive tombstones.
+			ids, err := tx.User.Query().
+				Where(stale(user.CreatedAtLT(cutoff))...).
+				Order(user.ByID()).
+				Limit(batch).
+				ForUpdate().
+				IDs(ctx)
+			if err != nil || len(ids) == 0 {
+				return err
+			}
+			n, err = tx.User.Delete().Where(user.IDIn(ids...)).Exec(ctx)
 			return err
 		})
 		return n, err

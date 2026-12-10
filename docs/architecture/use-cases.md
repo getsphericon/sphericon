@@ -67,14 +67,14 @@ Such use cases are the deletion cycle of a Workspace
 table at a time, each batch of listed ids deleted by itself through `*ent.Scoped`, the Enterprise Edition's tables included (ADR 0110: the one writer of a Workspace-owned table besides its owner,
 [Table ownership](modules.md#table-ownership)), and moves the
 Workspace row on through
-`TombstoneIn` (deleting one checks only its typed name, so it is `workspaces.Module.Delete`,
-ADR 0110, which `memberships.Module.DeleteWorkspace` answers with whether its Owner is the only one, as
-`memberships.Module.Deleted` lists the deleted Workspaces an Owner may restore; the table of the cycle's moves is `workspaces.DeletionCycle`), with every
+`TombstoneIn` (the table of the cycle's moves is `workspaces.DeletionCycle`), with every
 job of the Workspace left in the queue by the bus (`events.Bus.WithinWorkspacePurgeTx`, [Async jobs](events-and-jobs.md#async-jobs)) in the tombstone's transaction; the
 Workspace view (`internal/usecase/workspaceview`), the operations of the Workspace screens, each answering with the Workspace summary as the caller sees it (ADR 0111, amended by #1218): it creates a Workspace for a Verified User
 through `memberships.Module.CreateWorkspaceIn`, which writes it with its Owner Membership, the Send cap it
 starts with (which the use case reads in the same transaction, `suspension.DefaultSendCap.StartingIn`,
-ADR 0067, ADR 0146) and its `workspace.create` Audit entry, moves a deleted one back through
+ADR 0067, ADR 0146) and its `workspace.create` Audit entry, discards one through `workspacesunchecked.Module.DeletionIn` and
+`ApplyDeletion`, checking the Instance activity destination under the Workspace row lock (ADR 0225)
+and answering with whether its Owner is the only one, moves a deleted one back through
 `workspacesunchecked.Module.RestoreIn`, which records its `workspace.restore` Audit entry, and renames one or changes its postal address through
 `workspacesunchecked.Module.EditIn`, which it applies (`ApplyEdit`) after the Removal check under the Workspace lock when
 the edit takes away an address that marketing email still to send needs (ADR 0156); and User deletion
@@ -118,8 +118,11 @@ the others; whether the refusal stands is the use case's to know. One unchecked 
 calls another is named in that one's component's `allow_importers` (`infra-unchecked` names
 `domain-orchestration-unchecked`): a use case is still the only caller that reaches either, so the
 fence holds, and the first does the check the second leaves to its caller (the reach-back deletes
-only the Events of the messages it withdrew in the same transaction). No `forbid_symbol`
-names an unchecked operation: that list holds only what the program's builders use (the raw
+only the Events of the messages it withdrew in the same transaction). The User deletion hook calls `internal/usecase/useractivityerasure` with its transaction. The use
+case locks the projection-owned Contacts against new Event references, runs the Event and queue
+steps of Contact Erasure, removes the Contacts, and keeps the activity facts without User identity
+(ADR 0225).
+No `forbid_symbol` names an unchecked operation: that list holds only what the program's builders use (the raw
 client, the ent hooks and guards, the upgrade boundaries, river's workers). They are the Live
 use writes behind the Removal check (`tagsunchecked.Deletion`, the edit
 `contactsunchecked.CustomFieldUpdate`, `integrationsunchecked.Deletion` and

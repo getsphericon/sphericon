@@ -24,10 +24,13 @@ import (
 // (ADR 0067).
 const ActionDefaultSendCapChange = "instance.default_send_cap_change"
 
+// ActionActivityDestinationChange records a change to the Instance activity destination.
+const ActionActivityDestinationChange = "instance.activity_destination_change"
+
 // Actions is every action the log records, which the Staff contract declares: its own, and those
 // a module below the Instance names and records through Log.RecordSignupItem handed to it (the
 // Sign-up items).
-var Actions = append([]string{ActionDefaultSendCapChange}, signupitems.AuditActions...)
+var Actions = append([]string{ActionDefaultSendCapChange, ActionActivityDestinationChange}, signupitems.AuditActions...)
 
 // Log is the Instance audit log, read over the raw client.
 type Log struct {

@@ -54,6 +54,15 @@ func (UnimplementedHandler) StaffInstanceAcknowledgeNotice(ctx context.Context) 
 	return r, ht.ErrNotImplemented
 }
 
+// StaffInstanceClearActivityDestination implements StaffInstance_clearActivityDestination operation.
+//
+// Stop recording Instance activity Events. Events already recorded stay in their Workspace.
+//
+// DELETE /instance/activity-destination
+func (UnimplementedHandler) StaffInstanceClearActivityDestination(ctx context.Context) error {
+	return ht.ErrNotImplemented
+}
+
 // StaffInstanceClearDefaultSendCap implements StaffInstance_clearDefaultSendCap operation.
 //
 // Remove the default Send cap: Workspaces created from now on get no Send cap; existing Workspaces
@@ -71,6 +80,15 @@ func (UnimplementedHandler) StaffInstanceClearDefaultSendCap(ctx context.Context
 //
 // GET /instance
 func (UnimplementedHandler) StaffInstanceGetState(ctx context.Context) (r *StaffInstanceState, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// StaffInstanceListActivityWorkspaces implements StaffInstance_listActivityWorkspaces operation.
+//
+// Find live Workspaces by name or identifier for the Instance activity setting.
+//
+// GET /instance/activity-workspaces
+func (UnimplementedHandler) StaffInstanceListActivityWorkspaces(ctx context.Context, params StaffInstanceListActivityWorkspacesParams) (r *StaffActivityWorkspaceList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -92,6 +110,15 @@ func (UnimplementedHandler) StaffInstanceListAuditEntries(ctx context.Context, p
 // GET /instance/telemetry/preview
 func (UnimplementedHandler) StaffInstancePreviewTelemetryReport(ctx context.Context) (r JsonObject, _ error) {
 	return r, ht.ErrNotImplemented
+}
+
+// StaffInstanceSetActivityDestination implements StaffInstance_setActivityDestination operation.
+//
+// Record new Instance activity Events in the selected live Workspace.
+//
+// PUT /instance/activity-destination
+func (UnimplementedHandler) StaffInstanceSetActivityDestination(ctx context.Context, req *StaffActivityDestinationInput) error {
+	return ht.ErrNotImplemented
 }
 
 // StaffInstanceSetDefaultSendCap implements StaffInstance_setDefaultSendCap operation.

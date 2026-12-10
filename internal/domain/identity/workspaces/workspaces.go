@@ -15,6 +15,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strconv"
 	"time"
 
 	"github.com/samber/lo"
@@ -377,6 +378,16 @@ func (m *Module) Exists(ctx context.Context, id int64) error {
 // deleted Workspace (its Members' scope, the lists, the Instance-wide readers) uses it, so
 // "live" is stated once.
 func Live() predicate.Workspace { return workspace.DiscardedAtIsNil() }
+
+// NameOrID matches a name substring without regard to case or an exact numeric Workspace ID.
+func NameOrID(search string) predicate.Workspace {
+	name := workspace.NameContainsFold(search)
+	id, err := strconv.ParseInt(search, 10, 64)
+	if err != nil {
+		return name
+	}
+	return workspace.Or(name, workspace.ID(id))
+}
 
 // LiveIn loads, on the transaction tx, the Workspaces among ids that are Live, in ascending id
 // order.

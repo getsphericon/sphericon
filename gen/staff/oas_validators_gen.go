@@ -33,6 +33,8 @@ func (s InstanceAuditAction) Validate() error {
 	switch s {
 	case "instance.default_send_cap_change":
 		return nil
+	case "instance.activity_destination_change":
+		return nil
 	case "instance.signup_item_add":
 		return nil
 	case "instance.signup_item_change":
@@ -296,6 +298,29 @@ func (s SignupItemTitle) Validate() error {
 		MaxNumericSet: false,
 	}).Validate(string(alias)); err != nil {
 		return errors.Wrap(err, "string")
+	}
+	return nil
+}
+
+func (s *StaffActivityWorkspaceList) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if s.Items == nil {
+			return errors.New("nil is invalid value")
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "items",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
 	}
 	return nil
 }

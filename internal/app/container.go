@@ -419,6 +419,8 @@ var infraPackage = do.Package(
 		clock := do.MustInvoke[Clock](i)
 		bus := events.New(database.DB, do.MustInvoke[entclient.Clients](i).NewTx, clock)
 		bus.UseJobs(do.MustInvoke[*river.Client[*sql.Tx]](i))
+		bus.UseActivityDestination(do.MustInvoke[*instancestates.Module](i))
+		bus.UseActivityContact(resolveActivityContact)
 		unsubs := unsubscribes.New()
 		confs := confirmations.New(bus, unsubs, clock)
 		stops := channelstop.New(bus, confs, unsubs, clock)
@@ -1101,7 +1103,7 @@ var orchestrationPackage = do.Package(
 	// The delivery plans, paces and sends a Broadcast through Outbound send; it hands the sends to the
 	// job queue, one recipient job each.
 	do.Lazy(func(i do.Injector) (*broadcasts.Delivery, error) {
-		return broadcasts.NewDelivery(do.MustInvoke[*outboundmessages.Module](i), jobs.RecipientJobs{}), nil
+		return broadcasts.NewDelivery(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), jobs.RecipientJobs{}), nil
 	}),
 )
 
@@ -1223,6 +1225,7 @@ var usecasePackage = do.Package(
 		return workspaceview.New(do.MustInvoke[*events.Bus](i), workspaceview.Modules{
 			Users: do.MustInvoke[*users.Module](i), Workspaces: do.MustInvoke[*workspaces.Module](i), Memberships: do.MustInvoke[*memberships.Module](i),
 			DefaultSendCap: do.MustInvoke[*suspension.DefaultSendCap](i),
+			Instance:       do.MustInvoke[*instancestates.Module](i),
 			SecondFactors:  do.MustInvoke[*secondfactors.Module](i), Holds: do.MustInvoke[*holds.Holds](i),
 			Outbound: do.MustInvoke[*outboundmessages.Module](i), TrackingDomains: do.MustInvoke[*trackingdomains.Module](i),
 			RemovalCheck: do.MustInvoke[*removalcheck.Module](i), Confirmations: do.MustInvoke[*confirmations.Module](i),

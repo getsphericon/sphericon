@@ -14,6 +14,70 @@ import (
 	"github.com/ogen-go/ogen/validate"
 )
 
+// StaffInstanceListActivityWorkspacesParams is parameters of StaffInstance_listActivityWorkspaces operation.
+type StaffInstanceListActivityWorkspacesParams struct {
+	Search OptString `json:",omitempty,omitzero"`
+}
+
+func unpackStaffInstanceListActivityWorkspacesParams(packed middleware.Parameters) (params StaffInstanceListActivityWorkspacesParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "search",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Search = v.(OptString)
+		}
+	}
+	return params
+}
+
+func decodeStaffInstanceListActivityWorkspacesParams(args [0]string, argsEscaped bool, r *http.Request) (params StaffInstanceListActivityWorkspacesParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode query: search.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "search",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotSearchVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotSearchVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Search.SetTo(paramsDotSearchVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "search",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // StaffInstanceListAuditEntriesParams is parameters of StaffInstance_listAuditEntries operation.
 type StaffInstanceListAuditEntriesParams struct {
 	// Cursor from a previous page.

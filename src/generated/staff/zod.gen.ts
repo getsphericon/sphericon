@@ -30,6 +30,7 @@ export const zImageUrl = z.string().max(2048).regex(/^https:\/\/\S+$/);
  */
 export const zInstanceAuditAction = z.enum([
   'instance.default_send_cap_change',
+  'instance.activity_destination_change',
   'instance.signup_item_add',
   'instance.signup_item_change',
   'instance.signup_item_delete',
@@ -145,6 +146,28 @@ export const zSignupItemTitle = z.string().min(1).max(200);
 export const zSoleOwnedWorkspace = z.object({
   id: zEntityId,
   name: z.string()
+});
+
+/**
+ * A Staff member's choice of Workspace
+ */
+export const zStaffActivityDestinationInput = z.strictObject({
+  workspaceId: zEntityId
+});
+
+/**
+ * A live Workspace that can receive Instance activity Events
+ */
+export const zStaffActivityWorkspace = z.object({
+  id: zEntityId,
+  name: z.string()
+});
+
+/**
+ * Live Workspaces matching a search
+ */
+export const zStaffActivityWorkspaceList = z.object({
+  items: z.array(zStaffActivityWorkspace)
 });
 
 /**
@@ -314,7 +337,8 @@ export const zStaffInstanceState = z.object({
   latestRelease: z.string().exactOptional(),
   licenseExpiredAt: zTimestamp.exactOptional(),
   telemetrySchemaUrl: z.string(),
-  defaultSendCap: zStaffDefaultSendCap.exactOptional()
+  defaultSendCap: zStaffDefaultSendCap.exactOptional(),
+  activityWorkspace: zStaffActivityWorkspace.exactOptional()
 });
 
 /**
@@ -422,6 +446,27 @@ export const zStaffAuthSecondFactorResponse = zStaffResource;
  * The request has succeeded.
  */
 export const zStaffInstanceGetStateResponse = zStaffInstanceState;
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zStaffInstanceClearActivityDestinationResponse = z.void();
+
+export const zStaffInstanceSetActivityDestinationBody = zStaffActivityDestinationInput;
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zStaffInstanceSetActivityDestinationResponse = z.void();
+
+export const zStaffInstanceListActivityWorkspacesQuery = z.object({
+  search: z.string().exactOptional()
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zStaffInstanceListActivityWorkspacesResponse = zStaffActivityWorkspaceList;
 
 export const zStaffInstanceListAuditEntriesQuery = z.object({
   cursor: z.string().exactOptional(),

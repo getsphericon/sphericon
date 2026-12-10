@@ -23,7 +23,7 @@ model SiteEventResource {
   /** Email associated with the event, if known */
   email: string | null;
 
-  /** Event action: a System event's (`SystemEventAction`) or the customer's own */
+  /** Event action: a System event (`SystemEventAction`), an Instance activity Event (`InstanceActivityAction`), or the customer's own */
   action: string;
 
   /** Arbitrary event properties */

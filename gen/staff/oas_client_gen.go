@@ -58,6 +58,12 @@ type Invoker interface {
 	//
 	// POST /instance/notice/acknowledge
 	StaffInstanceAcknowledgeNotice(ctx context.Context) (*StaffInstanceState, error)
+	// StaffInstanceClearActivityDestination invokes StaffInstance_clearActivityDestination operation.
+	//
+	// Stop recording Instance activity Events. Events already recorded stay in their Workspace.
+	//
+	// DELETE /instance/activity-destination
+	StaffInstanceClearActivityDestination(ctx context.Context) error
 	// StaffInstanceClearDefaultSendCap invokes StaffInstance_clearDefaultSendCap operation.
 	//
 	// Remove the default Send cap: Workspaces created from now on get no Send cap; existing Workspaces
@@ -72,6 +78,12 @@ type Invoker interface {
 	//
 	// GET /instance
 	StaffInstanceGetState(ctx context.Context) (*StaffInstanceState, error)
+	// StaffInstanceListActivityWorkspaces invokes StaffInstance_listActivityWorkspaces operation.
+	//
+	// Find live Workspaces by name or identifier for the Instance activity setting.
+	//
+	// GET /instance/activity-workspaces
+	StaffInstanceListActivityWorkspaces(ctx context.Context, params StaffInstanceListActivityWorkspacesParams) (*StaffActivityWorkspaceList, error)
 	// StaffInstanceListAuditEntries invokes StaffInstance_listAuditEntries operation.
 	//
 	// The Instance audit log (ADR 0070), newest first: the changes Staff members made to the Instance's
@@ -86,6 +98,12 @@ type Invoker interface {
 	//
 	// GET /instance/telemetry/preview
 	StaffInstancePreviewTelemetryReport(ctx context.Context) (JsonObject, error)
+	// StaffInstanceSetActivityDestination invokes StaffInstance_setActivityDestination operation.
+	//
+	// Record new Instance activity Events in the selected live Workspace.
+	//
+	// PUT /instance/activity-destination
+	StaffInstanceSetActivityDestination(ctx context.Context, request *StaffActivityDestinationInput) error
 	// StaffInstanceSetDefaultSendCap invokes StaffInstance_setDefaultSendCap operation.
 	//
 	// Set the default Send cap (ADR 0067) as the signed-in Staff member: every Workspace created from now
@@ -610,6 +628,119 @@ func (c *Client) sendStaffInstanceAcknowledgeNotice(ctx context.Context) (res *S
 	return result, nil
 }
 
+// StaffInstanceClearActivityDestination invokes StaffInstance_clearActivityDestination operation.
+//
+// Stop recording Instance activity Events. Events already recorded stay in their Workspace.
+//
+// DELETE /instance/activity-destination
+func (c *Client) StaffInstanceClearActivityDestination(ctx context.Context) error {
+	_, err := c.sendStaffInstanceClearActivityDestination(ctx)
+	return err
+}
+
+func (c *Client) sendStaffInstanceClearActivityDestination(ctx context.Context) (res *StaffInstanceClearActivityDestinationNoContent, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("StaffInstance_clearActivityDestination"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.URLTemplateKey.String("/instance/activity-destination"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, StaffInstanceClearActivityDestinationOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/instance/activity-destination"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "DELETE", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, StaffInstanceClearActivityDestinationOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeStaffInstanceClearActivityDestinationResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // StaffInstanceClearDefaultSendCap invokes StaffInstance_clearDefaultSendCap operation.
 //
 // Remove the default Send cap: Workspaces created from now on get no Send cap; existing Workspaces
@@ -831,6 +962,140 @@ func (c *Client) sendStaffInstanceGetState(ctx context.Context) (res *StaffInsta
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffInstanceGetStateResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// StaffInstanceListActivityWorkspaces invokes StaffInstance_listActivityWorkspaces operation.
+//
+// Find live Workspaces by name or identifier for the Instance activity setting.
+//
+// GET /instance/activity-workspaces
+func (c *Client) StaffInstanceListActivityWorkspaces(ctx context.Context, params StaffInstanceListActivityWorkspacesParams) (*StaffActivityWorkspaceList, error) {
+	res, err := c.sendStaffInstanceListActivityWorkspaces(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendStaffInstanceListActivityWorkspaces(ctx context.Context, params StaffInstanceListActivityWorkspacesParams) (res *StaffActivityWorkspaceList, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("StaffInstance_listActivityWorkspaces"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/instance/activity-workspaces"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, StaffInstanceListActivityWorkspacesOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/instance/activity-workspaces"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "search" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "search",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Search.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, StaffInstanceListActivityWorkspacesOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeStaffInstanceListActivityWorkspacesResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -1114,6 +1379,122 @@ func (c *Client) sendStaffInstancePreviewTelemetryReport(ctx context.Context) (r
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffInstancePreviewTelemetryReportResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// StaffInstanceSetActivityDestination invokes StaffInstance_setActivityDestination operation.
+//
+// Record new Instance activity Events in the selected live Workspace.
+//
+// PUT /instance/activity-destination
+func (c *Client) StaffInstanceSetActivityDestination(ctx context.Context, request *StaffActivityDestinationInput) error {
+	_, err := c.sendStaffInstanceSetActivityDestination(ctx, request)
+	return err
+}
+
+func (c *Client) sendStaffInstanceSetActivityDestination(ctx context.Context, request *StaffActivityDestinationInput) (res *StaffInstanceSetActivityDestinationNoContent, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("StaffInstance_setActivityDestination"),
+		semconv.HTTPRequestMethodKey.String("PUT"),
+		semconv.URLTemplateKey.String("/instance/activity-destination"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, StaffInstanceSetActivityDestinationOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/instance/activity-destination"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "PUT", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeStaffInstanceSetActivityDestinationRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, StaffInstanceSetActivityDestinationOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeStaffInstanceSetActivityDestinationResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

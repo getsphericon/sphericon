@@ -61,7 +61,7 @@ func (m *Module) checkDKIM(ctx context.Context, s *ent.Scoped, dom *ent.SendingD
 	var lost bool
 	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
 		var err error
-		lost, err = recordDKIM(ctx, ts, pub, dom, verified, m.now())
+		lost, err = m.recordDKIM(ctx, ts, pub, dom, verified, m.now())
 		return err
 	})
 	if err != nil {
@@ -98,7 +98,8 @@ func (m *Module) checkDMARC(ctx context.Context, s *ent.Scoped, dom *ent.Sending
 // events.SendingDomainVerificationLost on pub, so the Owners are told once per loss (ADR 0046,
 // ADR 0105): s and pub are the transaction's. A check's outcome is not an edit by whoever asked
 // for it: the write is left out of the Audit log (events.Unaudited), as is recordDMARC's.
-func recordDKIM(ctx context.Context, s *ent.Scoped, pub events.Publisher, dom *ent.SendingDomain, verified bool, now time.Time) (lost bool, err error) {
+func (m *Module) recordDKIM(ctx context.Context, s *ent.Scoped, pub events.Publisher, dom *ent.SendingDomain, verified bool, now time.Time) (lost bool, err error) {
+	actor := s.Actor()
 	s = events.Unaudited(s)
 	trigger := DKIMMissing
 	if verified {
@@ -119,8 +120,11 @@ func recordDKIM(ctx context.Context, s *ent.Scoped, pub events.Publisher, dom *e
 		_, err := s.SendingDomain().Update().Where(asJudged(dom)...).SetLastCheckedAt(now).Save(ctx)
 		return false, err
 	}
-	if DKIMStateOf(dom) != DKIMVerified {
-		return false, nil
+	if verified {
+		return false, m.bus.RecordActivityIn(ctx, s, events.Activity{
+			Kind: events.InstanceActivitySendingDomainVerified, OccurredAt: now,
+			WorkspaceID: dom.WorkspaceID, ObjectID: dom.ID,
+		}.WithActor(actor))
 	}
 	return true, pub.Publish(ctx, &events.SendingDomainVerificationLost{
 		WorkspaceID: dom.WorkspaceID, SendingDomainID: dom.ID, Domain: dom.Domain,

@@ -1,0 +1,138 @@
+import { Button, Card, Group, Stack, Text, Title } from '@mantine/core'
+import { useDebouncedValue } from '@mantine/hooks'
+import { useSelector } from '@tanstack/react-form'
+import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import { ApiErrorAlert } from '../components/ApiErrorAlert.tsx'
+import { LeaveDialog } from '../components/LeaveDialog.tsx'
+import { SaveForm } from '../forms/SaveForm.tsx'
+import { useAppForm } from '../forms/useAppForm.ts'
+import {
+  staffInstanceClearActivityDestinationMutation,
+  staffInstanceListActivityWorkspacesOptions,
+  staffInstanceSetActivityDestinationMutation,
+} from '../generated/staff/@tanstack/react-query.gen.ts'
+import type {
+  StaffActivityDestinationInput,
+  StaffActivityWorkspace,
+} from '../generated/staff/types.gen.ts'
+import { zStaffActivityDestinationInput } from '../generated/staff/zod.gen.ts'
+import { useResourceMutation } from '../hooks/useResourceMutation.ts'
+
+export function ActivityDestinationCard({
+  current,
+}: {
+  current: StaffActivityWorkspace | undefined
+}) {
+  const { t } = useTranslation()
+  const [selected, setSelected] = useState<StaffActivityWorkspace | undefined>(current)
+  const [search, setSearch] = useState('')
+  const [opened, setOpened] = useState(false)
+  const [term] = useDebouncedValue(search.trim(), 250)
+  const workspaces = useQuery({
+    ...staffInstanceListActivityWorkspacesOptions({ query: { search: term } }),
+    enabled: opened,
+  })
+  const form = useAppForm({
+    defaultValues: { workspaceId: current?.id ?? '' },
+    validators: { onBlur: zStaffActivityDestinationInput },
+    onSubmit: ({ value }) => submit(value),
+  })
+  const workspaceId = useSelector(form.store, (state) => state.values.workspaceId)
+  const dirty = useSelector(form.store, (state) => state.isDirty)
+  const save = useResourceMutation({
+    mutation: staffInstanceSetActivityDestinationMutation(),
+    successMessage: t(($) => $.console.instance.activity.saved),
+    errorTitle: t(($) => $.console.instance.activity.error),
+    form,
+    onDone: (_, { body }) => form.reset(body),
+  })
+  const clear = useResourceMutation({
+    mutation: staffInstanceClearActivityDestinationMutation(),
+    successMessage: t(($) => $.console.instance.activity.cleared),
+    errorTitle: t(($) => $.console.instance.activity.error),
+    onDone: () => {
+      form.reset({ workspaceId: '' })
+      setSelected(undefined)
+      setSearch('')
+    },
+  })
+
+  function submit(body: StaffActivityDestinationInput) {
+    save.mutate({ body })
+  }
+
+  const items = workspaces.data?.items ?? []
+  const label = (item: StaffActivityWorkspace) =>
+    t(($) => $.console.instance.activity.workspace, { name: item.name, id: item.id })
+  const options =
+    selected && !items.some((item) => item.id === selected.id) ? [selected, ...items] : items
+  const data = options.map((item) => ({ value: item.id, label: label(item) }))
+  const pending = save.isPending || clear.isPending
+  const changed = workspaceId !== (current?.id ?? '')
+  const currentLabel = current
+    ? t(($) => $.console.instance.activity.current, { workspace: label(current) })
+    : t(($) => $.console.instance.activity.disabled)
+
+  return (
+    <Card withBorder>
+      <LeaveDialog dirty={dirty && changed && !pending} message={t(($) => $.leave.message)} />
+      <SaveForm form={form} pending={pending}>
+        <Stack gap="sm">
+          <Title order={4}>{t(($) => $.console.instance.activity.title)}</Title>
+          <Text size="sm" c="dimmed">
+            {t(($) => $.console.instance.activity.description)}
+          </Text>
+          <Text size="sm">{currentLabel}</Text>
+          <form.AppField name="workspaceId">
+            {(field) => (
+              <field.SelectOfField<string>
+                label={t(($) => $.console.instance.activity.destination)}
+                placeholder={t(($) => $.console.instance.activity.search)}
+                searchable
+                data={data}
+                toOption={(id) => id || null}
+                fromOption={(id) => {
+                  setSelected(options.find((item) => item.id === id))
+                  return id ?? ''
+                }}
+                searchValue={search}
+                onSearchChange={setSearch}
+                onDropdownOpen={() => setOpened(true)}
+                onDropdownClose={() => setOpened(false)}
+                nothingFoundMessage={
+                  workspaces.isFetching
+                    ? t(($) => $.console.instance.activity.loading)
+                    : t(($) => $.table.noSearchResults)
+                }
+              />
+            )}
+          </form.AppField>
+          {workspaces.isError ? (
+            <Stack gap="xs" align="flex-start">
+              <ApiErrorAlert
+                error={workspaces.error}
+                title={t(($) => $.console.instance.activity.loadError)}
+              />
+              <Button variant="default" onClick={() => void workspaces.refetch()}>
+                {t(($) => $.actions.retry)}
+              </Button>
+            </Stack>
+          ) : null}
+          <Group>
+            <Button type="submit" loading={save.isPending} disabled={!workspaceId || !changed}>
+              {t(($) => $.console.instance.activity.save)}
+            </Button>
+            {current ? (
+              <Button variant="default" loading={clear.isPending} onClick={() => clear.mutate({})}>
+                {t(($) => $.console.instance.activity.clear)}
+              </Button>
+            ) : null}
+          </Group>
+        </Stack>
+      </SaveForm>
+    </Card>
+  )
+}

@@ -217,7 +217,7 @@ func (env *TestEnv) TryDeliverQueuedBroadcasts(t *testing.T) error {
 // (ErrBroadcastWaits) and at a plan job's error.
 func (env *TestEnv) DeliverQueuedBroadcastsThrough(t *testing.T, mod *outboundmessages.Module) error {
 	t.Helper()
-	del := broadcasts.NewDelivery(mod, jobs.RecipientJobs{})
+	del := broadcasts.NewDelivery(env.Bus, mod, jobs.RecipientJobs{})
 	ws := Module[*workspaces.Module](env)
 	workers := performers{}
 	add(t, workers, env.SQLDB, ws, jobs.NewSendBroadcastWorker(env.DB, del))

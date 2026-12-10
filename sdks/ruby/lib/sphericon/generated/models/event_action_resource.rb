@@ -11,7 +11,7 @@ module Sphericon
         include MicrosoftKiotaAbstractions::BackedModel
         include MicrosoftKiotaAbstractions::AdditionalDataHolder
 
-        # Event action
+        # Event action: a System event (`SystemEventAction`), an Instance activity Event (`InstanceActivityAction`), or the customer's own
         def action
           @backing_store.get("action")
         end

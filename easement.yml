@@ -52,6 +52,7 @@ forbid_symbol:
       ]
     allow_in:
       - internal/domain/contacts/bindings/*.go
+      - internal/domain/contacts/contacts/activity.go
       - internal/domain/contacts/contactimports/*.go
       - internal/domain/identity/apitokens/*.go
       - internal/domain/identity/consentrecords/*.go
@@ -85,6 +86,7 @@ forbid_symbol:
       - internal/domain/orchestration/webhookendpoints/*.go
       - internal/domain/instance/instancestates/*.go
       - internal/domain/instance/instanceauditentries/*.go
+      - internal/usecase/useractivityerasure/*.go
       - internal/usecase/userdeletion/*.go
       - internal/usecase/workspacedeletion/*.go
       - internal/usecase/workspaceview/*.go

@@ -86,12 +86,12 @@ func TestBroadcastThroughALimitedIntegrationLosesNoRecipient(t *testing.T) {
 		mod := outboundmessages.New(e.Bus, testhelper.Module[*holds.Holds](e.TestEnv), resolvingTo(e.sender), messagetoken.New("test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](e.TestEnv), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
 		e.DB.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerSecond(2).ExecX(ctx)
 
-		ids, err := planAudience(ctx, e.DB, mod, fixtures.BroadcastDraftID)
+		ids, err := planAudience(ctx, e.TestEnv, mod, fixtures.BroadcastDraftID)
 		require.NoError(t, err)
 		audience := recipientContacts(t, e.TestEnv, ids)
 		require.Subset(t, audience, []int64{fixtures.ContactAliceID, fixtures.ContactCarolID, fixtures.ContactLiamID},
 			"the fixture audience must outgrow one second of capacity")
-		w := jobs.NewSendRecipientWorker(e.DB, deliveryOf(mod))
+		w := jobs.NewSendRecipientWorker(e.DB, deliveryOf(e.TestEnv, mod))
 
 		start := now
 		now = driveRecipients(t, e, w, ids, now)
@@ -119,7 +119,7 @@ func TestBroadcastLargerThanTheSendCapStaysSendingAndFinishesAsTheWindowFreesUp(
 		now := time.Now()
 		mod := outboundmessages.New(e.Bus, testhelper.Module[*holds.Holds](e.TestEnv), resolvingTo(e.sender), messagetoken.New("test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](e.TestEnv), outboundmessages.Deps{}, outboundmessages.Config{SendCaps: true}, time.Now)
 
-		ids, err := planAudience(ctx, e.DB, mod, fixtures.BroadcastDraftID)
+		ids, err := planAudience(ctx, e.TestEnv, mod, fixtures.BroadcastDraftID)
 		require.NoError(t, err)
 		audience := recipientContacts(t, e.TestEnv, ids)
 		require.Subset(t, audience, []int64{fixtures.ContactAliceID, fixtures.ContactCarolID, fixtures.ContactLiamID},
@@ -136,7 +136,7 @@ func TestBroadcastLargerThanTheSendCapStaysSendingAndFinishesAsTheWindowFreesUp(
 		require.NotNil(t, detail.Progress.EstimatedCompletion)
 		assert.WithinDuration(t, now.Add(perToken), *detail.Progress.EstimatedCompletion, time.Second, "the one beyond the bucket waits a token")
 
-		w := jobs.NewSendRecipientWorker(e.DB, deliveryOf(mod))
+		w := jobs.NewSendRecipientWorker(e.DB, deliveryOf(e.TestEnv, mod))
 		start := now
 		now = driveRecipients(t, e, w, ids, now)
 
@@ -323,9 +323,9 @@ func TestAutomationStepAndBroadcastRecipientShareTheLimit(t *testing.T) {
 		require.Equal(t, automationrun.StatusCompleted, e.DB.AutomationRun.GetX(ctx, runID).Status, "the first send takes the only token and the Enrollment moves on")
 		require.Equal(t, []string{fixtures.ContactHoldDemoEmail}, e.sender.recipients())
 
-		ids, err := planAudience(ctx, e.DB, mod, fixtures.BroadcastDraftID)
+		ids, err := planAudience(ctx, e.TestEnv, mod, fixtures.BroadcastDraftID)
 		require.NoError(t, err)
-		w := jobs.NewSendRecipientWorker(e.DB, deliveryOf(mod))
+		w := jobs.NewSendRecipientWorker(e.DB, deliveryOf(e.TestEnv, mod))
 		err = w.Work(ctx, job(jobs.SendRecipientArgs{RecipientID: ids[0], BroadcastID: fixtures.BroadcastDraftID}))
 		var snooze *river.JobSnoozeError
 		require.ErrorAs(t, err, &snooze, "the Broadcast recipient finds the Automation's spend")

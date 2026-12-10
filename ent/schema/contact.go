@@ -34,6 +34,13 @@ func (Contact) Fields() []ent.Field {
 		field.String("subject_id").
 			Optional().
 			Nillable(),
+		// The User whose activity created this Contact (ADR 0225). Its subject_id is
+		// the User ID, in a separate namespace from customer-assigned aliases.
+		field.Int64("activity_user_id").
+			Optional().
+			Nillable().
+			Immutable().
+			Annotations(ScopedRef{Unchecked: true, Reason: "User ID snapshot that identifies the projection-owned Contact for cleanup after User deletion (ADR 0225)"}),
 		field.String("email").
 			Optional().
 			Nillable(),
@@ -111,11 +118,15 @@ func (Contact) Edges() []ent.Edge {
 
 func (Contact) Indexes() []ent.Index {
 	return []ent.Index{
-		// Each alias key is unique per workspace; all three are nullable and Postgres
+		// Customer alias keys are unique per Workspace; all three are nullable and Postgres
 		// treats nulls as distinct, so any may be absent without colliding.
 		index.Fields("email", "workspace_id").Unique().StorageKey("contacts_email_workspace_id"),
-		index.Fields("subject_id", "workspace_id").Unique().StorageKey("contacts_subject_id_workspace_id"),
+		index.Fields("subject_id", "workspace_id").Unique().StorageKey("contacts_subject_id_workspace_id").
+			Annotations(entsql.IndexWhere("activity_user_id IS NULL")),
 		index.Fields("phone", "workspace_id").Unique().StorageKey("contacts_phone_workspace_id"),
+		index.Fields("activity_user_id", "workspace_id").Unique().
+			StorageKey("contacts_activity_user_id_workspace_id").
+			Annotations(entsql.IndexWhere("activity_user_id IS NOT NULL")),
 		// The identified Contacts of a Workspace: the usage peak counts them on every
 		// mutation that can move the count, and this keeps that an index-only scan of the
 		// Workspace's own rows instead of a scan of the whole table.

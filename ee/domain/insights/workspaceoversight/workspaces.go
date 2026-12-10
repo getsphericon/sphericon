@@ -2,13 +2,12 @@ package workspaceoversight
 
 import (
 	"context"
-	"strconv"
 
 	"github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/predicate"
 	entworkspace "github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -119,11 +118,7 @@ func (m *Module) ListWorkspaces(ctx context.Context, in ListWorkspacesInput, p p
 	}
 	q := m.ent.Workspace.Query().WithStanding()
 	if in.Search != "" {
-		match := []predicate.Workspace{entworkspace.NameContainsFold(in.Search)}
-		if id, err := strconv.ParseInt(in.Search, 10, 64); err == nil {
-			match = append(match, entworkspace.ID(id))
-		}
-		q = q.Where(entworkspace.Or(match...))
+		q.Where(workspaces.NameOrID(in.Search))
 	}
 	return pagination.List(ctx, p, q.Where(abusedetector.Reviews(in.Reviews)).Order(ent.Desc(entworkspace.FieldID)))
 }

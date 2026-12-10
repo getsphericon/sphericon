@@ -93,6 +93,12 @@ func encodeStaffInstanceAcknowledgeNoticeResponse(response *StaffInstanceState, 
 	return nil
 }
 
+func encodeStaffInstanceClearActivityDestinationResponse(response *StaffInstanceClearActivityDestinationNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(204)
+
+	return nil
+}
+
 func encodeStaffInstanceClearDefaultSendCapResponse(response *StaffDefaultSendCapChange, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -107,6 +113,19 @@ func encodeStaffInstanceClearDefaultSendCapResponse(response *StaffDefaultSendCa
 }
 
 func encodeStaffInstanceGetStateResponse(response *StaffInstanceState, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeStaffInstanceListActivityWorkspacesResponse(response *StaffActivityWorkspaceList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -141,6 +160,12 @@ func encodeStaffInstancePreviewTelemetryReportResponse(response JsonObject, w ht
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
+
+	return nil
+}
+
+func encodeStaffInstanceSetActivityDestinationResponse(response *StaffInstanceSetActivityDestinationNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(204)
 
 	return nil
 }

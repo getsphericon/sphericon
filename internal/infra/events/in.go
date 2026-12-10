@@ -76,12 +76,20 @@ func (b *Bus) PurgeJobsIn(ctx context.Context, s *ent.Scoped, key jobkind.Key, i
 
 // publisherOf recovers the publisher Bus.within built for the transaction in is bound to.
 func (b *Bus) publisherOf(in InTx) (*txPublisher, error) {
+	p, err := transactionPublisher(in)
+	if err != nil || p.bus != b {
+		return nil, ErrNotInBusTx
+	}
+	return p, nil
+}
+
+func transactionPublisher(in InTx) (*txPublisher, error) {
 	d, ok := in.TxDriver()
 	if !ok {
 		return nil, ErrNotInBusTx
 	}
 	drv, ok := d.(*txDriver)
-	if !ok || drv.pub == nil || drv.pub.bus != b {
+	if !ok || drv.pub == nil {
 		return nil, ErrNotInBusTx
 	}
 	return drv.pub, nil

@@ -43,10 +43,10 @@ func TestAnStaffHoldMidBroadcastPausesRecipientsAndResumesOnItsOwn(t *testing.T)
 		env.PlaceRecipient(ctx, fixtures.BroadcastSendingID, fixtures.ContactAliceID),
 		env.PlaceRecipient(ctx, fixtures.BroadcastSendingID, fixtures.ContactCarolID),
 	}
-	require.NoError(t, deliverRecipient(ctx, env.DB, mod, ids[0]))
+	require.NoError(t, deliverRecipient(ctx, env, mod, ids[0]))
 
 	setHold(t, env, clock.Now().Add(time.Hour))
-	err := deliverRecipient(ctx, env.DB, mod, ids[1])
+	err := deliverRecipient(ctx, env, mod, ids[1])
 	var held *broadcasts.HeldError
 	require.ErrorAs(t, err, &held)
 	assert.Equal(t, holdreason.StaffHold, held.Reason)
@@ -56,7 +56,7 @@ func TestAnStaffHoldMidBroadcastPausesRecipientsAndResumesOnItsOwn(t *testing.T)
 	assert.Equal(t, []string{fixtures.ContactAliceEmail}, sentBeforeTheHold)
 
 	clock.Advance(2 * time.Hour)
-	retryErr := deliverRecipient(ctx, env.DB, mod, ids[1])
+	retryErr := deliverRecipient(ctx, env, mod, ids[1])
 	require.NoError(t, retryErr, "the retry goes through with no one clearing anything")
 	pending = stillPending(ctx, env.DB, ids[1])
 	assert.False(t, pending)

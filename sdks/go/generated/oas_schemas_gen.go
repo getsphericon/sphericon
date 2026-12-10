@@ -17808,7 +17808,8 @@ func (s *EntryPolicy) UnmarshalText(data []byte) error {
 // Distinct event action.
 // Ref: #/components/schemas/EventActionResource
 type EventActionResource struct {
-	// Event action.
+	// Event action: a System event (`SystemEventAction`), an Instance activity Event
+	// (`InstanceActivityAction`), or the customer's own.
 	Action string `json:"action"`
 }
 
@@ -18418,7 +18419,7 @@ func NewSentByLeafEventFilterNodeSum(v SentByLeaf) EventFilterNodeSum {
 type EventInput struct {
 	// Canonical subject identifier.
 	SubjectId string `json:"subjectId"`
-	// Event action.
+	// Customer Event action. System events and Instance activity actions are reserved.
 	Action string `json:"action"`
 	// Email address associated with the event.
 	Email OptNilEmailAddress `json:"email"`

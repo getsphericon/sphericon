@@ -385,6 +385,7 @@
     "identitySecretCreate": "Generated the identity secret",
     "identitySecretDelete": "Deleted the identity secret",
     "identitySecretUpdate": "Regenerated the identity secret",
+    "instanceActivityDestinationChange": "Changed the Instance activity destination",
     "instanceDefaultSendCapChange": "Changed the default Send cap",
     "instanceLegalDocumentPublish": "Published a Legal document",
     "instanceSignupItemAdd": "Added a Sign-up item",
@@ -1259,6 +1260,22 @@
       "title": "Staff console"
     },
     "instance": {
+      "activity": {
+        "clear": "Stop collecting",
+        "cleared": "Instance activity collection stopped",
+        "current": "Recording in {{workspace}}",
+        "description": "The instance records selected actions as Events in this workspace. Anyone with permission to read its Events can see this activity. Existing Events stay in their workspace when you change the destination or stop collecting.",
+        "destination": "Destination workspace",
+        "disabled": "Activity collection is off",
+        "error": "Could not change the Instance activity destination",
+        "loadError": "Could not load workspaces",
+        "loading": "Loading workspaces…",
+        "save": "Save destination",
+        "saved": "Instance activity destination saved",
+        "search": "Search by name or ID",
+        "title": "Instance activity",
+        "workspace": "{{name}} ({{id}})"
+      },
       "auditLog": {
         "action": "Action",
         "actor": "By",

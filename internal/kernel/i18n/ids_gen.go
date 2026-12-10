@@ -115,6 +115,7 @@ var (
 	EmailWorkspaceSuspendedBody                           = ID{key: "email.workspace_suspended.body"}
 	EmailWorkspaceSuspendedSubject                        = ID{key: "email.workspace_suspended.subject"}
 	ErrorsAccountLinkNotConfigured                        = ID{key: "errors.account_link_not_configured"}
+	ErrorsActivitySubjectId                               = ID{key: "errors.activity_subject_id"}
 	ErrorsAgentConnectionNotFound                         = ID{key: "errors.agent_connection_not_found"}
 	ErrorsAlreadyMember                                   = ID{key: "errors.already_member"}
 	ErrorsAuditCursorInvalid                              = ID{key: "errors.audit_cursor_invalid"}
@@ -482,6 +483,7 @@ var (
 	ErrorsWebhookNotFound                                 = ID{key: "errors.webhook_not_found"}
 	ErrorsWebhookRevisionChanged                          = ID{key: "errors.webhook_revision_changed"}
 	ErrorsWebhookUrlInvalid                               = ID{key: "errors.webhook_url_invalid"}
+	ErrorsWorkspaceActivityDestination                    = ID{key: "errors.workspace_activity_destination"}
 	ErrorsWorkspaceNameMismatch                           = ID{key: "errors.workspace_name_mismatch"}
 	ErrorsWorkspaceNotFound                               = ID{key: "errors.workspace_not_found"}
 	ErrorsWorkspaceNotRestorable                          = ID{key: "errors.workspace_not_restorable"}

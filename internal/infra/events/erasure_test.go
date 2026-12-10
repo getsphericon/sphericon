@@ -33,3 +33,13 @@ func TestEveryEventSaysWhetherErasureKeepsIt(t *testing.T) {
 		"each event with an Event row is keptOnErasure or listed in deletedOnErasure, never both")
 	assert.False(t, events.KeptOnErasure("purchase"), "a customer's own action is deleted")
 }
+
+func TestInstanceActivityFactsAreKeptAnonymousOnContactErasure(t *testing.T) {
+	for _, fact := range []events.ActivityKind{
+		events.InstanceActivitySignupStarted, events.InstanceActivityEmailConfirmed, events.InstanceActivityWorkspaceCreated,
+		events.InstanceActivitySendingDomainVerified, events.InstanceActivityAutomationCreated, events.InstanceActivityAutomationPublished,
+		events.InstanceActivityBroadcastCreated, events.InstanceActivityBroadcastSendingStarted,
+	} {
+		assert.True(t, events.KeptOnErasure(string(fact)), "%s survives Contact erasure", fact)
+	}
+}

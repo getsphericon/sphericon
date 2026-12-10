@@ -25,6 +25,8 @@ const (
 	FieldRevision = "revision"
 	// FieldSubjectID holds the string denoting the subject_id field in the database.
 	FieldSubjectID = "subject_id"
+	// FieldActivityUserID holds the string denoting the activity_user_id field in the database.
+	FieldActivityUserID = "activity_user_id"
 	// FieldEmail holds the string denoting the email field in the database.
 	FieldEmail = "email"
 	// FieldPhone holds the string denoting the phone field in the database.
@@ -140,6 +142,7 @@ var Columns = []string{
 	FieldWorkspaceID,
 	FieldRevision,
 	FieldSubjectID,
+	FieldActivityUserID,
 	FieldEmail,
 	FieldPhone,
 	FieldFirstName,
@@ -239,6 +242,11 @@ func ByRevision(opts ...sql.OrderTermOption) OrderOption {
 // BySubjectID orders the results by the subject_id field.
 func BySubjectID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSubjectID, opts...).ToFunc()
+}
+
+// ByActivityUserID orders the results by the activity_user_id field.
+func ByActivityUserID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldActivityUserID, opts...).ToFunc()
 }
 
 // ByEmail orders the results by the email field.

@@ -162,6 +162,8 @@ type Target struct {
 	// its sphericon id when it has none); only the contact.erased delivery carries it.
 	// Empty for an address alone: the address is never echoed into the message.
 	SubjectID string
+	// ActivityContact identifies a projected Contact whose subject is outside ordinary aliases.
+	ActivityContact bool
 	// IdentifierKind is what the Identifier was.
 	IdentifierKind string
 	// Requester is who asked.
@@ -316,9 +318,13 @@ func (u *UseCase) steps() []step {
 		// The bus, which stores the Events, deletes the subject's customer-tracked Events and
 		// anonymizes its system Events in place.
 		func(ctx context.Context, s *ent.Scoped, t *Target, _ events.PurgingPublisher) error {
-			return u.events.EraseSubject(ctx, s, eventsunchecked.Subject{
-				ContactID: t.ContactID, SubjectID: t.SubjectID, Phone: t.Phone, Addresses: t.addresses(), VisitorIDs: t.VisitorIDs,
-			})
+			subject := eventsunchecked.Subject{
+				ContactID: t.ContactID, Phone: t.Phone, Addresses: t.addresses(), VisitorIDs: t.VisitorIDs,
+			}
+			if !t.ActivityContact {
+				subject.SubjectID = t.SubjectID
+			}
+			return u.events.EraseSubject(ctx, s, subject)
 		},
 		// The Visitors, and with them their Bindings and Start tokens. Telegram opt-outs are not
 		// here: they are keyed by the user id and stay.
@@ -355,7 +361,8 @@ func (u *UseCase) resolve(ctx context.Context, s *ent.Scoped, id subject) (*Targ
 		return resolveContactless(ctx, s, id)
 	}
 	t := &Target{ContactID: c.ID, IdentifierKind: id.kind(), SubjectID: strconv.FormatInt(c.ID, 10), Phone: lo.FromPtr(c.Phone)}
-	if c.SubjectID != nil && *c.SubjectID != "" {
+	t.ActivityContact = c.ActivityUserID != nil
+	if !t.ActivityContact && c.SubjectID != nil && *c.SubjectID != "" {
 		t.SubjectID = *c.SubjectID
 	}
 	if c.Email != nil {

@@ -1,8 +1,8 @@
 // Package memberships owns the Membership of a User in a Workspace (ADR 0061, ADR 0102): the
 // lookup that turns a /w/{id} into the Workspace's scope, the Roles and the Permissions they
 // hold, the Owners of a Workspace with the one notice to them, the creation of a Workspace with
-// its creator as Owner (CreateWorkspaceIn), the deleted Workspaces an Owner may restore and the
-// deletion of one, each with whether its Owner is the only one (Deleted, DeleteWorkspace), and the
+// its creator as Owner (CreateWorkspaceIn), the deleted Workspaces an Owner may restore,
+// each with whether its Owner is the only one (Deleted, DescribeDeletion), and the
 // changes of a Role, removal and Leaving under the Owner invariant. It sits low in identity, above workspaces, so
 // every module can ask a Permission or tell the Owners something.
 //
@@ -115,14 +115,9 @@ func (ms *Module) Deleted(ctx context.Context, userID int64) ([]DeletedWorkspace
 	return ms.withSoleOwnership(ctx, lo.Map(held, func(m *ent.Membership, _ int) *ent.Workspace { return m.Edges.Workspace }))
 }
 
-// DeleteWorkspace deletes the Workspace of s once typedName matches its name
-// (workspaces.Module.Delete) and answers it with whether its Owner is its only one.
-func (ms *Module) DeleteWorkspace(ctx context.Context, s *ent.Scoped, actor events.Actor, typedName string) (DeletedWorkspace, error) {
-	w, err := ms.workspaces.Delete(ctx, s, actor, typedName)
-	if err != nil {
-		return DeletedWorkspace{}, err
-	}
-	deleted, err := ms.withSoleOwnership(ctx, []*ent.Workspace{w})
+// DescribeDeletion pairs a deleted Workspace with whether it has exactly one Owner.
+func (ms *Module) DescribeDeletion(ctx context.Context, ws *ent.Workspace) (DeletedWorkspace, error) {
+	deleted, err := ms.withSoleOwnership(ctx, []*ent.Workspace{ws})
 	if err != nil {
 		return DeletedWorkspace{}, err
 	}

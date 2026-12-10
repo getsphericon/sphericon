@@ -1453,6 +1453,9 @@ func ScopedEntities() []*ScopedEntity {
 				if src.SubjectID != nil {
 					b.SetSubjectID(*src.SubjectID)
 				}
+				if src.ActivityUserID != nil {
+					b.SetActivityUserID(*src.ActivityUserID)
+				}
 				if src.Email != nil {
 					b.SetEmail(*src.Email)
 				}

@@ -221,7 +221,7 @@ func checkWritten(b *ent.Broadcast) error {
 // delayed job stays queued; when it fires it finds a draft and does nothing. Anything but a
 // scheduled Broadcast is ErrNotScheduled.
 func (m *Module) Unschedule(ctx context.Context, s *ent.Scoped, id int64) (*ent.Broadcast, error) {
-	err := fire(ctx, s, id, change{trigger: triggerUnschedule}, m.out.Now(), func(u *ent.BroadcastScopedUpdate) { u.ClearScheduledAt() })
+	err := fire(ctx, s, m.bus, id, change{trigger: triggerUnschedule}, m.out.Now(), func(u *ent.BroadcastScopedUpdate) { u.ClearScheduledAt() })
 	if err != nil {
 		return nil, err
 	}
@@ -246,7 +246,7 @@ type Cancelled struct {
 // written before it is not in it, and neither are the rows of a plan the move overtook. The
 // report's cancelled figure, derived from the rows, counts every one that ends unsent.
 func (m *Module) Cancel(ctx context.Context, s *ent.Scoped, id int64) (Cancelled, error) {
-	err := fire(ctx, s, id, change{trigger: triggerCancel}, m.out.Now(), func(u *ent.BroadcastScopedUpdate) {
+	err := fire(ctx, s, m.bus, id, change{trigger: triggerCancel}, m.out.Now(), func(u *ent.BroadcastScopedUpdate) {
 		u.SetCancelledAt(m.out.Now()).ClearHoldReason()
 	})
 	if err != nil {
@@ -326,7 +326,7 @@ func (m *Module) arm(ctx context.Context, wl *ent.WorkspaceLocked, id, revision 
 			set(u)
 		}
 	}
-	return fire(ctx, wl.Scope(), id, change{trigger: t, revision: &revision}, m.out.Now(), fenced)
+	return fire(ctx, wl.Scope(), m.bus, id, change{trigger: t, revision: &revision}, m.out.Now(), fenced)
 }
 
 // --- Authoring (ADR 0016): drafts, Segment, report ---
@@ -463,15 +463,30 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, f CreateInput) (*ent
 	if err := m.checkRefs(ctx, s, channel, f.SegmentID, f.IntegrationID); err != nil {
 		return nil, err
 	}
-	q := s.Broadcast().Create().
-		SetChannel(channel).
-		SetName(name).
-		SetNillableSegmentID(f.SegmentID).
-		SetNillableIntegrationID(f.IntegrationID)
-	if err := f.Content.create(ctx, m, s, q); err != nil {
+	var created *ent.Broadcast
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		q := ts.Broadcast().Create().
+			SetChannel(channel).
+			SetName(name).
+			SetNillableSegmentID(f.SegmentID).
+			SetNillableIntegrationID(f.IntegrationID)
+		if err := f.Content.create(ctx, m, ts, q); err != nil {
+			return err
+		}
+		var err error
+		created, err = q.Save(ctx)
+		if err != nil {
+			return err
+		}
+		return m.bus.RecordActivityIn(ctx, ts, events.Activity{
+			Kind: events.InstanceActivityBroadcastCreated, OccurredAt: created.CreatedAt,
+			WorkspaceID: created.WorkspaceID, ObjectID: created.ID,
+		}.WithActor(ts.Actor()))
+	})
+	if err != nil {
 		return nil, err
 	}
-	return q.Save(ctx)
+	return created, nil
 }
 
 // checkRefs refuses a Segment or Integration that is missing or archived: an archived row leaves

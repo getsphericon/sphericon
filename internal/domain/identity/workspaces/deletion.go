@@ -2,7 +2,6 @@ package workspaces
 
 import (
 	"context"
-	"fmt"
 	"time"
 
 	"github.com/qmuntal/stateless"
@@ -10,7 +9,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/workspace"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
@@ -18,14 +16,10 @@ import (
 )
 
 // The deletion cycle of a Workspace (ADR 0043) is a lifecycle table (ADR 0046): active,
-// pending_deletion, erased. Deleting is this module's operation, checked by the typed name (Delete);
-// restoring needs a Membership that holds the delete Permission and erasing every owner's rows, so
-// those two moves are unchecked operations of internal/domain/identity/workspaces/workspacesunchecked
-// (RestoreIn and TombstoneIn, ADR 0110): the Workspace view (internal/usecase/workspaceview)
-// restores, the deletion cycle (internal/usecase/workspacedeletion) erases.
-// The table of legal moves is declared here once (DeletionCycle), and each package writes only its
-// own moves: a storage's Write is the compare-and-swap of its moves, and the Workspace table is
-// written only in this module and its subpackage.
+// pending_deletion, erased. The table of legal moves is declared here (DeletionCycle);
+// workspacesunchecked implements the moves and their row-level checks. The Workspace view checks
+// that deletion leaves the Instance activity destination intact and authorizes restoration.
+// The deletion cycle use case removes all Workspace-owned rows before writing its tombstone.
 //
 // The state is derived from two columns, so no column is added: active is a Workspace with no
 // discarded_at, pending_deletion has discarded_at and no erased_at, erased has erased_at. The
@@ -156,57 +150,8 @@ func DeletionCycle(ws *ent.Workspace, now time.Time, storage lifecycle.Storage[D
 	return sm
 }
 
-// deleteStorage is the cycle's storage of this module's one move, the delete, over c for Workspace
-// id: one conditional UPDATE whose WHERE is the state read. It reports the move through deleted.
-func deleteStorage(c *ent.Client, id int64, now time.Time, deleted *bool) lifecycle.Storage[DeletionState] {
-	return lifecycle.Storage[DeletionState]{
-		Write: func(ctx context.Context, was, to DeletionState) (bool, error) {
-			if was != StateActive || to != StatePendingDeletion {
-				return false, fmt.Errorf("workspaces: no move from %s to %s", was, to)
-			}
-			n, err := c.Workspace.Update().Where(workspace.ID(id), InDeletionState(was)).SetDiscardedAt(now).Save(ctx)
-			*deleted = n == 1
-			return *deleted, err
-		},
-	}
-}
-
 // ErrNameMismatch refuses deleting a Workspace whose typed name differs from the stored one.
 var ErrNameMismatch = validation.RefuseField(fieldname.Name, "workspaces: the typed name does not match the workspace name", i18n.ErrorsWorkspaceNameMismatch)
-
-// Delete deletes the scoped Workspace (ADR 0043): it moves it from active to pending deletion,
-// setting discarded_at, which the send path reads as the pending-deletion Hold and the lookups
-// read as "not found". The typed name must equal the stored name (ErrNameMismatch otherwise).
-// Deleting an already deleted Workspace keeps its first discarded_at, so its window does not
-// restart. The caller has checked the Owner role. Recorded as `workspace.delete` in the same
-// transaction. It returns the deleted Workspace.
-func (m *Module) Delete(ctx context.Context, s *ent.Scoped, actor events.Actor, typedName string) (*ent.Workspace, error) {
-	now := m.now()
-	var deleted *ent.Workspace
-	err := m.bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
-		ws, err := tx.Workspace.Get(ctx, s.WorkspaceID())
-		if err != nil {
-			return err
-		}
-		if typedName != ws.Name {
-			return ErrNameMismatch
-		}
-		moved := false
-		if err := DeletionCycle(ws, now, deleteStorage(tx, ws.ID, now, &moved)).FireCtx(ctx, TriggerDelete); err != nil {
-			return err
-		}
-		if !moved {
-			deleted = ws
-			return nil
-		}
-		if deleted, err = tx.Workspace.Get(ctx, ws.ID); err != nil {
-			return err
-		}
-		diff := map[string]any{DiffDeleted: events.Change(false, true)}
-		return events.RecordAudit(ctx, pub, events.WorkspaceAudit(ws, actor, events.ActionWorkspaceDelete, diff))
-	})
-	return deleted, err
-}
 
 // Erased reports whether the Workspace id is erased: its row is a tombstone, or there is none. A
 // job of such a Workspace has nothing left to work on and must write nothing into it.

@@ -21062,6 +21062,20 @@
         "description": "The Test inbox takes no credentials: a Workspace has at most one",
         "additionalProperties": false
       },
+      "InstanceActivityAction": {
+        "type": "string",
+        "enum": [
+          "instance_activity.signup_started",
+          "instance_activity.email_confirmed",
+          "instance_activity.workspace_created",
+          "instance_activity.sending_domain_verified",
+          "instance_activity.automation_created",
+          "instance_activity.automation_published",
+          "instance_activity.broadcast_created",
+          "instance_activity.broadcast_sending_started"
+        ],
+        "description": "Instance activity actions recorded in the Workspace selected by Staff.\nThese actions are available for Event reads. They cannot be submitted as Events and do not\nrun Rules or Automations or send Webhooks."
+      },
       "IntegrationChannel": {
         "type": "string",
         "enum": ["email", "sms", "telegram"],
@@ -29459,7 +29473,7 @@
           },
           "action": {
             "type": "string",
-            "description": "Event action: a System event's (`SystemEventAction`) or the customer's own"
+            "description": "Event action: a System event (`SystemEventAction`), an Instance activity Event (`InstanceActivityAction`), or the customer's own"
           },
           "properties": {
             "type": "object",

@@ -80,6 +80,11 @@ func SubjectID(v string) predicate.Contact {
 	return predicate.Contact(sql.FieldEQ(FieldSubjectID, v))
 }
 
+// ActivityUserID applies equality check predicate on the "activity_user_id" field. It's identical to ActivityUserIDEQ.
+func ActivityUserID(v int64) predicate.Contact {
+	return predicate.Contact(sql.FieldEQ(FieldActivityUserID, v))
+}
+
 // Email applies equality check predicate on the "email" field. It's identical to EmailEQ.
 func Email(v string) predicate.Contact {
 	return predicate.Contact(sql.FieldEQ(FieldEmail, v))
@@ -343,6 +348,56 @@ func SubjectIDEqualFold(v string) predicate.Contact {
 // SubjectIDContainsFold applies the ContainsFold predicate on the "subject_id" field.
 func SubjectIDContainsFold(v string) predicate.Contact {
 	return predicate.Contact(sql.FieldContainsFold(FieldSubjectID, v))
+}
+
+// ActivityUserIDEQ applies the EQ predicate on the "activity_user_id" field.
+func ActivityUserIDEQ(v int64) predicate.Contact {
+	return predicate.Contact(sql.FieldEQ(FieldActivityUserID, v))
+}
+
+// ActivityUserIDNEQ applies the NEQ predicate on the "activity_user_id" field.
+func ActivityUserIDNEQ(v int64) predicate.Contact {
+	return predicate.Contact(sql.FieldNEQ(FieldActivityUserID, v))
+}
+
+// ActivityUserIDIn applies the In predicate on the "activity_user_id" field.
+func ActivityUserIDIn(vs ...int64) predicate.Contact {
+	return predicate.Contact(sql.FieldIn(FieldActivityUserID, vs...))
+}
+
+// ActivityUserIDNotIn applies the NotIn predicate on the "activity_user_id" field.
+func ActivityUserIDNotIn(vs ...int64) predicate.Contact {
+	return predicate.Contact(sql.FieldNotIn(FieldActivityUserID, vs...))
+}
+
+// ActivityUserIDGT applies the GT predicate on the "activity_user_id" field.
+func ActivityUserIDGT(v int64) predicate.Contact {
+	return predicate.Contact(sql.FieldGT(FieldActivityUserID, v))
+}
+
+// ActivityUserIDGTE applies the GTE predicate on the "activity_user_id" field.
+func ActivityUserIDGTE(v int64) predicate.Contact {
+	return predicate.Contact(sql.FieldGTE(FieldActivityUserID, v))
+}
+
+// ActivityUserIDLT applies the LT predicate on the "activity_user_id" field.
+func ActivityUserIDLT(v int64) predicate.Contact {
+	return predicate.Contact(sql.FieldLT(FieldActivityUserID, v))
+}
+
+// ActivityUserIDLTE applies the LTE predicate on the "activity_user_id" field.
+func ActivityUserIDLTE(v int64) predicate.Contact {
+	return predicate.Contact(sql.FieldLTE(FieldActivityUserID, v))
+}
+
+// ActivityUserIDIsNil applies the IsNil predicate on the "activity_user_id" field.
+func ActivityUserIDIsNil() predicate.Contact {
+	return predicate.Contact(sql.FieldIsNull(FieldActivityUserID))
+}
+
+// ActivityUserIDNotNil applies the NotNil predicate on the "activity_user_id" field.
+func ActivityUserIDNotNil() predicate.Contact {
+	return predicate.Contact(sql.FieldNotNull(FieldActivityUserID))
 }
 
 // EmailEQ applies the EQ predicate on the "email" field.

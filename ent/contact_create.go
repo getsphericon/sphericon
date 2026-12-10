@@ -92,6 +92,20 @@ func (_c *ContactCreate) SetNillableSubjectID(v *string) *ContactCreate {
 	return _c
 }
 
+// SetActivityUserID sets the "activity_user_id" field.
+func (_c *ContactCreate) SetActivityUserID(v int64) *ContactCreate {
+	_c.mutation.SetActivityUserID(v)
+	return _c
+}
+
+// SetNillableActivityUserID sets the "activity_user_id" field if the given value is not nil.
+func (_c *ContactCreate) SetNillableActivityUserID(v *int64) *ContactCreate {
+	if v != nil {
+		_c.SetActivityUserID(*v)
+	}
+	return _c
+}
+
 // SetEmail sets the "email" field.
 func (_c *ContactCreate) SetEmail(v string) *ContactCreate {
 	_c.mutation.SetEmail(v)
@@ -487,6 +501,10 @@ func (_c *ContactCreate) createSpec() (*Contact, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.SubjectID(); ok {
 		_spec.SetField(contact.FieldSubjectID, field.TypeString, value)
 		_node.SubjectID = &value
+	}
+	if value, ok := _c.mutation.ActivityUserID(); ok {
+		_spec.SetField(contact.FieldActivityUserID, field.TypeInt64, value)
+		_node.ActivityUserID = &value
 	}
 	if value, ok := _c.mutation.Email(); ok {
 		_spec.SetField(contact.FieldEmail, field.TypeString, value)
@@ -994,6 +1012,9 @@ func (u *ContactUpsertOne) UpdateNewValues() *ContactUpsertOne {
 		}
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(contact.FieldCreatedAt)
+		}
+		if _, exists := u.create.mutation.ActivityUserID(); exists {
+			s.SetIgnore(contact.FieldActivityUserID)
 		}
 		if _, exists := u.create.mutation.Source(); exists {
 			s.SetIgnore(contact.FieldSource)
@@ -1514,6 +1535,9 @@ func (u *ContactUpsertBulk) UpdateNewValues() *ContactUpsertBulk {
 			}
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(contact.FieldCreatedAt)
+			}
+			if _, exists := b.mutation.ActivityUserID(); exists {
+				s.SetIgnore(contact.FieldActivityUserID)
 			}
 			if _, exists := b.mutation.Source(); exists {
 				s.SetIgnore(contact.FieldSource)

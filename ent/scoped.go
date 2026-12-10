@@ -26526,6 +26526,24 @@ func (x *ContactScopedCreate) SetNillableSubjectID(v *string) *ContactScopedCrea
 
 const RoleOf_ContactScopedCreate_SetNillableSubjectID = RoleStep
 
+// SetActivityUserID sets the "activity_user_id" field.
+func (x *ContactScopedCreate) SetActivityUserID(v int64) *ContactScopedCreate {
+	x.set = append(x.set, func(b *ContactCreate) { b.SetActivityUserID(v) })
+	return x
+}
+
+const RoleOf_ContactScopedCreate_SetActivityUserID = RoleStep
+
+// SetNillableActivityUserID sets the "activity_user_id" field if the given value is not nil.
+func (x *ContactScopedCreate) SetNillableActivityUserID(v *int64) *ContactScopedCreate {
+	if v != nil {
+		x.SetActivityUserID(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactScopedCreate_SetNillableActivityUserID = RoleStep
+
 // SetEmail sets the "email" field.
 func (x *ContactScopedCreate) SetEmail(v string) *ContactScopedCreate {
 	x.set = append(x.set, func(b *ContactCreate) { b.SetEmail(v) })

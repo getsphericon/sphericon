@@ -32,6 +32,7 @@ export type ImageUrl = string;
  */
 export const InstanceAuditAction = {
   INSTANCE_DEFAULT_SEND_CAP_CHANGE: 'instance.default_send_cap_change',
+  INSTANCE_ACTIVITY_DESTINATION_CHANGE: 'instance.activity_destination_change',
   INSTANCE_SIGNUP_ITEM_ADD: 'instance.signup_item_add',
   INSTANCE_SIGNUP_ITEM_CHANGE: 'instance.signup_item_change',
   INSTANCE_SIGNUP_ITEM_DELETE: 'instance.signup_item_delete',
@@ -255,6 +256,28 @@ export type SoleOwnedWorkspace = {
 };
 
 /**
+ * A Staff member's choice of Workspace
+ */
+export type StaffActivityDestinationInput = {
+  workspaceId: EntityId;
+};
+
+/**
+ * A live Workspace that can receive Instance activity Events
+ */
+export type StaffActivityWorkspace = {
+  id: EntityId;
+  name: string;
+};
+
+/**
+ * Live Workspaces matching a search
+ */
+export type StaffActivityWorkspaceList = {
+  items: Array<StaffActivityWorkspace>;
+};
+
+/**
  * The default Send cap (ADR 0067): copied onto every Workspace created from now on. Changing it
  * leaves the Send caps of existing Workspaces as they are.
  */
@@ -370,6 +393,10 @@ export type StaffInstanceState = {
    * The Send cap every new Workspace starts with; absent on an Instance that has no Send caps
    */
   defaultSendCap?: StaffDefaultSendCap;
+  /**
+   * The Workspace receiving Instance activity Events, absent while collection is off
+   */
+  activityWorkspace?: StaffActivityWorkspace;
 };
 
 /**
@@ -782,6 +809,98 @@ export type StaffInstanceGetStateResponses = {
 };
 
 export type StaffInstanceGetStateResponse = StaffInstanceGetStateResponses[keyof StaffInstanceGetStateResponses];
+
+export type StaffInstanceClearActivityDestinationData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/instance/activity-destination';
+};
+
+export type StaffInstanceClearActivityDestinationErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type StaffInstanceClearActivityDestinationError = StaffInstanceClearActivityDestinationErrors[keyof StaffInstanceClearActivityDestinationErrors];
+
+export type StaffInstanceClearActivityDestinationResponses = {
+  /**
+   * There is no content to send for this request, but the headers may be useful.
+   */
+  204: void;
+};
+
+export type StaffInstanceClearActivityDestinationResponse = StaffInstanceClearActivityDestinationResponses[keyof StaffInstanceClearActivityDestinationResponses];
+
+export type StaffInstanceSetActivityDestinationData = {
+  body: StaffActivityDestinationInput;
+  path?: never;
+  query?: never;
+  url: '/instance/activity-destination';
+};
+
+export type StaffInstanceSetActivityDestinationErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type StaffInstanceSetActivityDestinationError = StaffInstanceSetActivityDestinationErrors[keyof StaffInstanceSetActivityDestinationErrors];
+
+export type StaffInstanceSetActivityDestinationResponses = {
+  /**
+   * There is no content to send for this request, but the headers may be useful.
+   */
+  204: void;
+};
+
+export type StaffInstanceSetActivityDestinationResponse = StaffInstanceSetActivityDestinationResponses[keyof StaffInstanceSetActivityDestinationResponses];
+
+export type StaffInstanceListActivityWorkspacesData = {
+  body?: never;
+  path?: never;
+  query?: {
+    search?: string;
+  };
+  url: '/instance/activity-workspaces';
+};
+
+export type StaffInstanceListActivityWorkspacesErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type StaffInstanceListActivityWorkspacesError = StaffInstanceListActivityWorkspacesErrors[keyof StaffInstanceListActivityWorkspacesErrors];
+
+export type StaffInstanceListActivityWorkspacesResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: StaffActivityWorkspaceList;
+};
+
+export type StaffInstanceListActivityWorkspacesResponse = StaffInstanceListActivityWorkspacesResponses[keyof StaffInstanceListActivityWorkspacesResponses];
 
 export type StaffInstanceListAuditEntriesData = {
   body?: never;
