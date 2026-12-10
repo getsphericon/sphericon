@@ -29,6 +29,11 @@ func Console() applink.Link {
 	return applink.NewEndpoint("/console").Link()
 }
 
+// ConsoleAccount is the link of the app's page /console/account.
+func ConsoleAccount() applink.Link {
+	return applink.NewEndpoint("/console/account").Link()
+}
+
 // ConsoleInstance is the link of the app's page /console/instance.
 func ConsoleInstance() applink.Link {
 	return applink.NewEndpoint("/console/instance").Link()
