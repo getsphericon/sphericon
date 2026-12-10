@@ -19,8 +19,8 @@ maintainer rules further down (worktrees, `mise run land`, merging, closing tick
 - A commit written with an agent may end with `Co-Authored-By:` or `Assisted-by:` naming the tool;
   both are accepted. The CLA and any `Signed-off-by` are the human's, never the agent's.
 - Before you push: `mise run generate` after a TypeSpec or `ent/schema` change, then the checks and
-  tests that cover your change ("Run only what the change touches" below); CI runs the full suite on
-  the pull request. The pull request title is a Conventional Commit.
+  tests that cover your change ("Run only what the change touches" below); CI runs the checks and the
+  test suites of every side the pull request changes (Go, frontend or both). The pull request title is a Conventional Commit.
 - A generated file is never edited by hand: the list is `.gitattributes` (`linguist-generated`), see
   "Codegen pipeline".
 

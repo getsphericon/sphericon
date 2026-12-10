@@ -30,8 +30,8 @@ Project Owner.
   [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, ...);
   release notes are generated from them, and the `pull-request` check fails a title that does not parse.
 - Before you push, run the checks and tests that cover your change (`mise run check:fe` or
-  `check:be`, `mise run test -- ./internal/<package>/...`); CI runs the full `mise run check` and
-  `mise run test` on the pull request.
+  `check:be`, `mise run test -- ./internal/<package>/...`); CI runs the full `mise run check` on the
+  pull request, and the Go and frontend test suites of the sides it changes.
 - Generated files are never edited by hand; run `mise run generate` instead.
 - A feature or a larger change starts from an issue a maintainer has accepted (label
   `ready-for-agent` or `ready-for-human`); name it in the pull request.
