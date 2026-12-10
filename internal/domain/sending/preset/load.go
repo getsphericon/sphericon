@@ -44,7 +44,7 @@ type file struct {
 
 // reportsDecl is a Preset's `reports`: a fixed list of kinds, or the name of a param of the Preset
 // through which the source declares complaints and deliveries (ADR 0232). Bounces are always
-// reported.
+// reported, so the param form lists no kind but them.
 type reportsDecl struct {
 	Kinds []Kind
 	Param string
@@ -202,19 +202,22 @@ func (f *file) declarable() ([]Kind, error) {
 	if !ok {
 		return nil, fmt.Errorf("reports names the param %q, which the params do not have", name)
 	}
+	refusal := fmt.Errorf("the param %q that reports names must be a list whose items are drawn from complaint and delivery", name)
+	if def["type"] != "array" {
+		return nil, refusal
+	}
 	items, _ := def["items"].(map[string]any)
 	values, _ := items["enum"].([]any)
+	if len(values) == 0 {
+		return nil, refusal
+	}
 	var kinds []Kind
 	for _, v := range values {
-		kind, _ := v.(string)
-		if def["type"] != "array" || (Kind(kind) != Complaint && Kind(kind) != Delivery) {
-			kinds = nil
-			break
+		kind := Kind(fmt.Sprint(v))
+		if kind != Complaint && kind != Delivery {
+			return nil, refusal
 		}
-		kinds = append(kinds, Kind(kind))
-	}
-	if len(kinds) == 0 || len(kinds) != len(values) {
-		return nil, fmt.Errorf("the param %q that reports names must be a list whose items are drawn from complaint and delivery", name)
+		kinds = append(kinds, kind)
 	}
 	return kinds, nil
 }

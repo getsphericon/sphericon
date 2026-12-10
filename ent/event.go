@@ -50,8 +50,8 @@ type Event struct {
 	OccurredAt time.Time `json:"occurred_at,omitempty"`
 	// EmailRunAt holds the value of the "email_run_at" field.
 	EmailRunAt *time.Time `json:"email_run_at,omitempty"`
-	// EmailComplaintsReported holds the value of the "email_complaints_reported" field.
-	EmailComplaintsReported bool `json:"email_complaints_reported,omitempty"`
+	// EmailInComplaintRate holds the value of the "email_in_complaint_rate" field.
+	EmailInComplaintRate bool `json:"email_in_complaint_rate,omitempty"`
 	// Machine holds the value of the "machine" field.
 	Machine bool `json:"machine,omitempty"`
 	// Captured holds the value of the "captured" field.
@@ -157,7 +157,7 @@ func (*Event) scanValues(columns []string) ([]any, error) {
 			values[i] = &sql.NullScanner{S: new(automationstep.ID)}
 		case event.FieldProperties:
 			values[i] = new([]byte)
-		case event.FieldEmailComplaintsReported, event.FieldMachine, event.FieldCaptured, event.FieldBackfill, event.FieldSendLocked:
+		case event.FieldEmailInComplaintRate, event.FieldMachine, event.FieldCaptured, event.FieldBackfill, event.FieldSendLocked:
 			values[i] = new(sql.NullBool)
 		case event.FieldID, event.FieldWorkspaceID, event.FieldContactID, event.FieldBroadcastID, event.FieldAutomationID, event.FieldAutomationVersionID:
 			values[i] = new(sql.NullInt64)
@@ -272,11 +272,11 @@ func (_m *Event) assignValues(columns []string, values []any) error {
 				_m.EmailRunAt = new(time.Time)
 				*_m.EmailRunAt = value.Time
 			}
-		case event.FieldEmailComplaintsReported:
+		case event.FieldEmailInComplaintRate:
 			if value, ok := values[i].(*sql.NullBool); !ok {
-				return fmt.Errorf("unexpected type %T for field email_complaints_reported", values[i])
+				return fmt.Errorf("unexpected type %T for field email_in_complaint_rate", values[i])
 			} else if value.Valid {
-				_m.EmailComplaintsReported = value.Bool
+				_m.EmailInComplaintRate = value.Bool
 			}
 		case event.FieldMachine:
 			if value, ok := values[i].(*sql.NullBool); !ok {
@@ -449,8 +449,8 @@ func (_m *Event) String() string {
 		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteString(", ")
-	builder.WriteString("email_complaints_reported=")
-	builder.WriteString(fmt.Sprintf("%v", _m.EmailComplaintsReported))
+	builder.WriteString("email_in_complaint_rate=")
+	builder.WriteString(fmt.Sprintf("%v", _m.EmailInComplaintRate))
 	builder.WriteString(", ")
 	builder.WriteString("machine=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Machine))

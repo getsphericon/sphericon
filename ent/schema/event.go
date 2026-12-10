@@ -96,11 +96,11 @@ func (Event) Fields() []ent.Field {
 			Optional().
 			Nillable().
 			Immutable(),
-		// Whether the Delivery notice an email.delivered or email.complained Event was written from
-		// came through a source that reported complaints when the notice arrived (ADR 0232): the
-		// mail the Complaint rate counts. Decided once, so a later change of a Preset changes no
-		// past figure.
-		field.Bool("email_complaints_reported").
+		// Whether the Complaint rate counts an email.delivered or email.complained Event (ADR 0232):
+		// its notice came through a source that reported both complaints and deliveries when the
+		// notice arrived, so the same mail is on both sides of the rate. False on every other
+		// kind. Decided once, so a later change of a Preset changes no past figure.
+		field.Bool("email_in_complaint_rate").
 			Annotations(Attribute(reasonFact)).
 			Default(false).
 			Immutable(),

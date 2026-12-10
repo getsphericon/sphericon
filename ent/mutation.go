@@ -42995,7 +42995,7 @@ type EventMutation struct {
 	properties                *map[string]interface{}
 	occurred_at               *time.Time
 	email_run_at              *time.Time
-	email_complaints_reported *bool
+	email_in_complaint_rate   *bool
 	machine                   *bool
 	captured                  *bool
 	automation_step_id        *automationstep.ID
@@ -43694,40 +43694,40 @@ func (m *EventMutation) ResetEmailRunAt() {
 	delete(m.clearedFields, event.FieldEmailRunAt)
 }
 
-// SetEmailComplaintsReported sets the "email_complaints_reported" field.
-func (m *EventMutation) SetEmailComplaintsReported(b bool) {
-	m.email_complaints_reported = &b
+// SetEmailInComplaintRate sets the "email_in_complaint_rate" field.
+func (m *EventMutation) SetEmailInComplaintRate(b bool) {
+	m.email_in_complaint_rate = &b
 }
 
-// EmailComplaintsReported returns the value of the "email_complaints_reported" field in the mutation.
-func (m *EventMutation) EmailComplaintsReported() (r bool, exists bool) {
-	v := m.email_complaints_reported
+// EmailInComplaintRate returns the value of the "email_in_complaint_rate" field in the mutation.
+func (m *EventMutation) EmailInComplaintRate() (r bool, exists bool) {
+	v := m.email_in_complaint_rate
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldEmailComplaintsReported returns the old "email_complaints_reported" field's value of the Event entity.
+// OldEmailInComplaintRate returns the old "email_in_complaint_rate" field's value of the Event entity.
 // If the Event object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *EventMutation) OldEmailComplaintsReported(ctx context.Context) (v bool, err error) {
+func (m *EventMutation) OldEmailInComplaintRate(ctx context.Context) (v bool, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldEmailComplaintsReported is only allowed on UpdateOne operations")
+		return v, errors.New("OldEmailInComplaintRate is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldEmailComplaintsReported requires an ID field in the mutation")
+		return v, errors.New("OldEmailInComplaintRate requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldEmailComplaintsReported: %w", err)
+		return v, fmt.Errorf("querying old value for OldEmailInComplaintRate: %w", err)
 	}
-	return oldValue.EmailComplaintsReported, nil
+	return oldValue.EmailInComplaintRate, nil
 }
 
-// ResetEmailComplaintsReported resets all changes to the "email_complaints_reported" field.
-func (m *EventMutation) ResetEmailComplaintsReported() {
-	m.email_complaints_reported = nil
+// ResetEmailInComplaintRate resets all changes to the "email_in_complaint_rate" field.
+func (m *EventMutation) ResetEmailInComplaintRate() {
+	m.email_in_complaint_rate = nil
 }
 
 // SetMachine sets the "machine" field.
@@ -44328,8 +44328,8 @@ func (m *EventMutation) Fields() []string {
 	if m.email_run_at != nil {
 		fields = append(fields, event.FieldEmailRunAt)
 	}
-	if m.email_complaints_reported != nil {
-		fields = append(fields, event.FieldEmailComplaintsReported)
+	if m.email_in_complaint_rate != nil {
+		fields = append(fields, event.FieldEmailInComplaintRate)
 	}
 	if m.machine != nil {
 		fields = append(fields, event.FieldMachine)
@@ -44392,8 +44392,8 @@ func (m *EventMutation) Field(name string) (ent.Value, bool) {
 		return m.OccurredAt()
 	case event.FieldEmailRunAt:
 		return m.EmailRunAt()
-	case event.FieldEmailComplaintsReported:
-		return m.EmailComplaintsReported()
+	case event.FieldEmailInComplaintRate:
+		return m.EmailInComplaintRate()
 	case event.FieldMachine:
 		return m.Machine()
 	case event.FieldCaptured:
@@ -44447,8 +44447,8 @@ func (m *EventMutation) OldField(ctx context.Context, name string) (ent.Value, e
 		return m.OldOccurredAt(ctx)
 	case event.FieldEmailRunAt:
 		return m.OldEmailRunAt(ctx)
-	case event.FieldEmailComplaintsReported:
-		return m.OldEmailComplaintsReported(ctx)
+	case event.FieldEmailInComplaintRate:
+		return m.OldEmailInComplaintRate(ctx)
 	case event.FieldMachine:
 		return m.OldMachine(ctx)
 	case event.FieldCaptured:
@@ -44567,12 +44567,12 @@ func (m *EventMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetEmailRunAt(v)
 		return nil
-	case event.FieldEmailComplaintsReported:
+	case event.FieldEmailInComplaintRate:
 		v, ok := value.(bool)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetEmailComplaintsReported(v)
+		m.SetEmailInComplaintRate(v)
 		return nil
 	case event.FieldMachine:
 		v, ok := value.(bool)
@@ -44809,8 +44809,8 @@ func (m *EventMutation) ResetField(name string) error {
 	case event.FieldEmailRunAt:
 		m.ResetEmailRunAt()
 		return nil
-	case event.FieldEmailComplaintsReported:
-		m.ResetEmailComplaintsReported()
+	case event.FieldEmailInComplaintRate:
+		m.ResetEmailInComplaintRate()
 		return nil
 	case event.FieldMachine:
 		m.ResetMachine()

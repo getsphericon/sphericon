@@ -39,7 +39,6 @@
   channel: email
   provider: ses
   config_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIANOPRESET\",\"from\":\"hello@codebasics.dev\"}" }}'
-  params_encrypted: '{{ encrypt "{\"topic_arn\":\"arn:aws:sns:eu-west-1:123456789012:acme-ses-events\"}" }}'
   enabled: false
   is_default: false
   workspace_id: 1

@@ -140,15 +140,15 @@ func (e Envelope) SourceID() string {
 // being flattened by producers.
 type Projection struct {
 	EmailRunAt time.Time // order of a delivery or a counting soft bounce (ADR 0186)
-	// EmailComplaintsReported → events.email_complaints_reported: the notice's source reported
-	// complaints when it arrived (ADR 0232).
-	EmailComplaintsReported bool
-	Subject                 string         // → events.subject_id snapshot; "" ⇒ anonymous
-	Action                  string         // → events.action; also the automation trigger key
-	Email                   string         // "" ⇒ unset
-	Phone                   string         // "" ⇒ unset
-	Properties              map[string]any // → events.properties (opaque for customer events)
-	OccurredAt              time.Time      // zero ⇒ publish time
+	// EmailInComplaintRate → events.email_in_complaint_rate: the Complaint rate counts the Event
+	// (ADR 0232).
+	EmailInComplaintRate bool
+	Subject              string         // → events.subject_id snapshot; "" ⇒ anonymous
+	Action               string         // → events.action; also the automation trigger key
+	Email                string         // "" ⇒ unset
+	Phone                string         // "" ⇒ unset
+	Properties           map[string]any // → events.properties (opaque for customer events)
+	OccurredAt           time.Time      // zero ⇒ publish time
 	// ContactID is the authoritative Contact link (→ events.contact_id) AND the
 	// automations enroll target; 0 ⇒ none (anonymous, pre-Identify).
 	ContactID int64
@@ -524,17 +524,18 @@ func (e *EmailEngagement) Project() Projection {
 // message or none matched, and the Event then stays at the level of the address.
 type EmailDelivery struct {
 	EmailRunAt time.Time `json:"emailRunAt,omitzero"`
-	// ComplaintsReported says whether the source reported complaints when the notice arrived,
-	// read from the Integration's Preset; the Complaint rate counts the Event by it (ADR 0232).
-	ComplaintsReported bool      `json:"complaintsReported,omitempty"`
-	ObservedAt         time.Time `json:"observedAt,omitzero"`
-	Action             string    `json:"action"` // email.delivered|email.delayed|email.dropped|email.bounced|email.complained
-	WorkspaceID        int64     `json:"workspaceId"`
-	ContactID          int64     `json:"contactId,omitempty"`
-	Email              string    `json:"email"`
-	StatusCode         string    `json:"statusCode,omitempty"` // RFC 3463 (bounces only)
-	BounceKind         string    `json:"bounceKind,omitempty"` // hard|soft (bounces only)
-	Provider           string    `json:"provider,omitempty"`   // ses, ...
+	// InComplaintRate says whether the Complaint rate counts the Event: its source reported both
+	// complaints and deliveries when the notice arrived (ADR 0232). Only a delivery or a
+	// complaint is ever counted.
+	InComplaintRate bool      `json:"inComplaintRate,omitempty"`
+	ObservedAt      time.Time `json:"observedAt,omitzero"`
+	Action          string    `json:"action"` // email.delivered|email.delayed|email.dropped|email.bounced|email.complained
+	WorkspaceID     int64     `json:"workspaceId"`
+	ContactID       int64     `json:"contactId,omitempty"`
+	Email           string    `json:"email"`
+	StatusCode      string    `json:"statusCode,omitempty"` // RFC 3463 (bounces only)
+	BounceKind      string    `json:"bounceKind,omitempty"` // hard|soft (bounces only)
+	Provider        string    `json:"provider,omitempty"`   // ses, ...
 	// SendingDomain is the domain the failed message was sent from (ADR 0011), so the
 	// complaint/bounce rate can be grained per Sending domain.
 	SendingDomain string `json:"sendingDomain,omitempty"`
@@ -578,7 +579,7 @@ func (e *EmailDelivery) Project() Projection {
 	// A notice of delivery is never a trigger nor an end of an Automation (ADR 0053), so its
 	// AutomationID only marks whose email it was.
 	return Projection{
-		EmailRunAt: e.EmailRunAt, EmailComplaintsReported: e.ComplaintsReported,
+		EmailRunAt: e.EmailRunAt, EmailInComplaintRate: e.InComplaintRate,
 		OccurredAt: e.ObservedAt,
 		Subject:    e.Email, Action: e.Action, Email: e.Email, Properties: props, ContactID: e.ContactID,
 		AutomationID: e.AutomationID, BroadcastID: e.BroadcastID, Captured: e.Captured,

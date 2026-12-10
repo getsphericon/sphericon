@@ -256,34 +256,29 @@ func (p *Preset) Description() string { return p.description }
 // Reports says whether this provider reports Delivery notices of kind.
 func (p *Preset) Reports(kind Kind) bool { return slices.Contains(p.reports, kind) }
 
-// ReportsEmailDelivery says whether a verified Preset case produces an email delivery.
-func (p *Preset) ReportsEmailDelivery() bool { return p.reportsEmailDelivery }
-
-// ReportsComplaints says whether the source behind params reports complaints: the Preset's list,
-// or the source's own declaration when `reports` names a param (ADR 0232).
-func (p *Preset) ReportsComplaints(params Params) bool {
-	if p.reportsParam == "" {
-		return p.Reports(Complaint)
-	}
-	return p.declares(params, Complaint)
+// Reporting is what the source behind a Preset reports besides bounces (ADR 0232).
+type Reporting struct {
+	// Deliveries: it reports deliveries of email.
+	Deliveries bool
+	// Complaints: it reports complaints.
+	Complaints bool
 }
 
-// ReportsDeliveries says whether the source behind params reports deliveries of email, as
-// ReportsComplaints reads complaints.
-func (p *Preset) ReportsDeliveries(params Params) bool {
+// InComplaintRate says whether mail through the source counts in the Complaint rate: it reports
+// both sides, so a complaint is over the deliveries it could have come from.
+func (r Reporting) InComplaintRate() bool { return r.Deliveries && r.Complaints }
+
+// Reporting is what the source behind params reports: the Preset's list, or the source's own
+// declaration when `reports` names a param.
+func (p *Preset) Reporting(params Params) Reporting {
 	if p.reportsParam == "" {
-		return p.reportsEmailDelivery
+		return Reporting{Deliveries: p.reportsEmailDelivery, Complaints: p.Reports(Complaint)}
 	}
-	return p.declares(params, Delivery)
-}
-
-// DeclaresReports says whether `reports` names a param, so that ReportsComplaints and
-// ReportsDeliveries read the Integration's params.
-func (p *Preset) DeclaresReports() bool { return p.reportsParam != "" }
-
-func (p *Preset) declares(params Params, kind Kind) bool {
-	list, _ := params[p.reportsParam].([]any)
-	return slices.Contains(list, any(string(kind)))
+	declared, _ := params[p.reportsParam].([]any)
+	return Reporting{
+		Deliveries: slices.Contains(declared, any(string(Delivery))),
+		Complaints: slices.Contains(declared, any(string(Complaint))),
+	}
 }
 
 // ParamsSchema is the JSON Schema of the params, as the Preset file wrote it.

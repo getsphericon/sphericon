@@ -977,10 +977,10 @@ func init() {
 	eventDescOccurredAt := eventFields[9].Descriptor()
 	// event.DefaultOccurredAt holds the default value on creation for the occurred_at field.
 	event.DefaultOccurredAt = eventDescOccurredAt.Default.(func() time.Time)
-	// eventDescEmailComplaintsReported is the schema descriptor for email_complaints_reported field.
-	eventDescEmailComplaintsReported := eventFields[11].Descriptor()
-	// event.DefaultEmailComplaintsReported holds the default value on creation for the email_complaints_reported field.
-	event.DefaultEmailComplaintsReported = eventDescEmailComplaintsReported.Default.(bool)
+	// eventDescEmailInComplaintRate is the schema descriptor for email_in_complaint_rate field.
+	eventDescEmailInComplaintRate := eventFields[11].Descriptor()
+	// event.DefaultEmailInComplaintRate holds the default value on creation for the email_in_complaint_rate field.
+	event.DefaultEmailInComplaintRate = eventDescEmailInComplaintRate.Default.(bool)
 	// eventDescMachine is the schema descriptor for machine field.
 	eventDescMachine := eventFields[12].Descriptor()
 	// event.DefaultMachine holds the default value on creation for the machine field.

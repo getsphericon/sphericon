@@ -40,8 +40,8 @@ const (
 	FieldOccurredAt = "occurred_at"
 	// FieldEmailRunAt holds the string denoting the email_run_at field in the database.
 	FieldEmailRunAt = "email_run_at"
-	// FieldEmailComplaintsReported holds the string denoting the email_complaints_reported field in the database.
-	FieldEmailComplaintsReported = "email_complaints_reported"
+	// FieldEmailInComplaintRate holds the string denoting the email_in_complaint_rate field in the database.
+	FieldEmailInComplaintRate = "email_in_complaint_rate"
 	// FieldMachine holds the string denoting the machine field in the database.
 	FieldMachine = "machine"
 	// FieldCaptured holds the string denoting the captured field in the database.
@@ -125,7 +125,7 @@ var Columns = []string{
 	FieldProperties,
 	FieldOccurredAt,
 	FieldEmailRunAt,
-	FieldEmailComplaintsReported,
+	FieldEmailInComplaintRate,
 	FieldMachine,
 	FieldCaptured,
 	FieldBroadcastID,
@@ -158,8 +158,8 @@ var (
 	ActionValidator func(string) error
 	// DefaultOccurredAt holds the default value on creation for the "occurred_at" field.
 	DefaultOccurredAt func() time.Time
-	// DefaultEmailComplaintsReported holds the default value on creation for the "email_complaints_reported" field.
-	DefaultEmailComplaintsReported bool
+	// DefaultEmailInComplaintRate holds the default value on creation for the "email_in_complaint_rate" field.
+	DefaultEmailInComplaintRate bool
 	// DefaultMachine holds the default value on creation for the "machine" field.
 	DefaultMachine bool
 	// DefaultCaptured holds the default value on creation for the "captured" field.
@@ -238,9 +238,9 @@ func ByEmailRunAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldEmailRunAt, opts...).ToFunc()
 }
 
-// ByEmailComplaintsReported orders the results by the email_complaints_reported field.
-func ByEmailComplaintsReported(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldEmailComplaintsReported, opts...).ToFunc()
+// ByEmailInComplaintRate orders the results by the email_in_complaint_rate field.
+func ByEmailInComplaintRate(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldEmailInComplaintRate, opts...).ToFunc()
 }
 
 // ByMachine orders the results by the machine field.

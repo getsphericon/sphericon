@@ -48,8 +48,9 @@ func newRate(numerator, denominator, floor int) Rate {
 type DomainRates struct {
 	Domain *ent.SendingDomain
 	// Complaint is complaints over deliveries, both to Mailbox providers that report complaints
-	// and through sources that reported them when the notice arrived (ADR 0185, 0232): the same mail on both sides, so it stays in
-	// [0, 1]. Undefined while those deliveries are under the volume floor.
+	// and through sources that reported both when the notice arrived (ADR 0185, 0232): the same
+	// mail on both sides, so it stays in [0, 1]. Undefined while those deliveries are under the
+	// volume floor.
 	Complaint Rate
 	// ComplaintCoverage is the share of the window's deliveries the Complaint rate counts: its
 	// denominator over every delivery. Undefined with no delivery.
@@ -160,11 +161,11 @@ type domainCount struct {
 }
 
 // counted selects the mail the Complaint rate counts (ADR 0185): to a recipient domain recorded
-// at a Mailbox provider that reports complaints, through a source that reported them when the
-// notice arrived. Mail through a source that did not, or through no Preset, could never bring a
-// complaint back.
+// at a Mailbox provider that reports complaints, through a source that reported both
+// complaints and deliveries when the notice arrived. Mail through a source that did not, or
+// through no Preset, could never bring a complaint back.
 func (m *Module) counted() []predicate.Event {
-	return []predicate.Event{mailboxproviders.Reporting(), complaintsReported()}
+	return []predicate.Event{mailboxproviders.Reporting(), event.EmailInComplaintRate(true)}
 }
 
 // inWindow selects Events by when they happened.
@@ -193,10 +194,6 @@ func sendingDomainOf(sel *sql.Selector) string {
 	b.SetDialect(sel.Dialect())
 	return b.Join(sqljson.ValuePath(sel.C(event.FieldProperties), sqljson.Path(sendingDomainProperty), sqljson.Unquote(true))).String()
 }
-
-// complaintsReported selects the Events whose Delivery notice came through a source that reported
-// complaints when it arrived (ADR 0232).
-func complaintsReported() predicate.Event { return event.EmailComplaintsReported(true) }
 
 func hardBounce() predicate.Event {
 	return func(s *sql.Selector) {

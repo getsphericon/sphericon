@@ -1995,7 +1995,7 @@ var (
 		{Name: "properties", Type: field.TypeJSON, Nullable: true},
 		{Name: "occurred_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "email_run_at", Type: field.TypeTime, Nullable: true},
-		{Name: "email_complaints_reported", Type: field.TypeBool, Default: false},
+		{Name: "email_in_complaint_rate", Type: field.TypeBool, Default: false},
 		{Name: "machine", Type: field.TypeBool, Default: false},
 		{Name: "captured", Type: field.TypeBool, Default: false},
 		{Name: "automation_step_id", Type: field.TypeUUID, Nullable: true},
