@@ -226,14 +226,15 @@ func codesOf(tb testing.TB, v any) []string {
 // activation.
 func (a *Agent) SaveBroadcast(d Draft) externalapi.EntityId {
 	a.w.t.Helper()
-	out := a.mustCall("broadcasts_email_create", map[string]any{
+	out := a.mustCall("broadcasts_create", map[string]any{"body": map[string]any{
+		"channel": "email",
 		// The audience is chosen later (ADR 0202): the person's activation sets it.
 		"name": "e2e agent draft " + uniq(),
 		"content": map[string]any{
 			"channel": "email", "subject": d.Subject, "style": d.Style, "doc": d.Doc,
 			"fromName": a.w.FromName, "fromEmail": a.w.FromEmail,
 		},
-	})
+	}})
 	require.Equal(a.w.t, "draft", out["status"])
 	id, err := strconv.ParseInt(jsonID(out["id"]), 10, 64)
 	require.NoError(a.w.t, err)

@@ -25,7 +25,7 @@ func (w *Workspace) CreateMailpitIntegration() {
 		IsDefault: externalapi.NewOptBool(true),
 		Config:    externalapi.IntegrationConfigInput{OneOf: externalapi.NewSmtpConfigInputIntegrationConfigInputSum(cfg)},
 	}, externalapi.IntegrationsCreateParams{})
-	ok[externalapi.IntegrationResource](w.t, "create integration", res, err)
+	ok[externalapi.IntegrationResourceHeaders](w.t, "create integration", res, err)
 }
 
 // AddVerifiedSendingDomain creates the unique Sending domain, publishes the DKIM and DMARC
