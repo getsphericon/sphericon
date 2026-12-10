@@ -111,10 +111,10 @@ func NewestPageOf[T any](rows []T, limit int, positionOf func(T) Newest) NewestP
 // answer the query itself, and All reads the rows. P is the entity's predicate and O its order
 // option, both `func(*sql.Selector)`; every generated query has these methods.
 type NewestQuery[Q any, P ~func(*sql.Selector), O ~func(*sql.Selector), T any] interface {
-	Where(...P) Q
-	Order(...O) Q
-	Limit(int) Q
-	All(context.Context) ([]T, error)
+	Where(predicates ...P) Q
+	Order(options ...O) Q
+	Limit(n int) Q
+	All(ctx context.Context) ([]T, error)
 }
 
 // ReadNewest is the page p names of the rows q selects, newest first (ADR 0222): the rows after the

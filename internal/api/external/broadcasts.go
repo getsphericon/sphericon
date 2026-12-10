@@ -9,7 +9,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
-	"github.com/getsphericon/sphericon/internal/kernel/etag"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -38,7 +37,8 @@ func summarized(v broadcasts.View, err error) (*externalapi.BroadcastSummaryHead
 	if err != nil {
 		return nil, err
 	}
-	return &externalapi.BroadcastSummaryHeaders{ETag: etag.Of(v.Broadcast.Revision), Response: broadcastSummary(v)}, nil
+	res := mapper.BroadcastSummarized(broadcastSummary(v))
+	return &res, nil
 }
 
 func (h *Handlers) BroadcastsList(ctx context.Context, params externalapi.BroadcastsListParams) (*externalapi.BroadcastListHeaders, error) {

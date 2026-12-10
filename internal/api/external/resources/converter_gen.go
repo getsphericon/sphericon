@@ -794,6 +794,15 @@ func (c *ConverterImpl) BroadcastStatusToResource(source broadcast.Status) exter
 	}
 	return externalapiBroadcastStatus
 }
+func (c *ConverterImpl) BroadcastSummarized(source external.BroadcastSummary) external.BroadcastSummaryHeaders {
+	var externalapiBroadcastSummaryHeaders external.BroadcastSummaryHeaders
+	externalapiBroadcastSummaryHeaders.ETag = revisionETag(source.Revision)
+	// externalapiBroadcastSummaryHeaders.IdempotentReplayed: ignore
+	// externalapiBroadcastSummaryHeaders.RateLimit: ignore
+	// externalapiBroadcastSummaryHeaders.RateLimitPolicy: ignore
+	externalapiBroadcastSummaryHeaders.Response = keepSummary(source)
+	return externalapiBroadcastSummaryHeaders
+}
 func (c *ConverterImpl) BroadcastToSummary(source *ent.Broadcast) external.BroadcastSummary {
 	var externalapiBroadcastSummary external.BroadcastSummary
 	if source != nil {

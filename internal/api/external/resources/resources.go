@@ -66,6 +66,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
 	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
+	"github.com/getsphericon/sphericon/internal/kernel/etag"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/httpspec"
@@ -498,6 +499,11 @@ type Converter interface {
 	// goverter:map . Response | broadcastResource
 	// goverter:ignore RateLimit RateLimitPolicy IdempotentReplayed
 	BroadcastETagged(source *ent.Broadcast) externalapi.BroadcastsGetOKHeaders
+	// A Broadcast summary a write answers: its Revision is the ETag a later write names (ADR 0222).
+	// goverter:map Revision ETag | revisionETag
+	// goverter:map . Response | keepSummary
+	// goverter:ignore RateLimit RateLimitPolicy IdempotentReplayed
+	BroadcastSummarized(source externalapi.BroadcastSummary) externalapi.BroadcastSummaryHeaders
 	// A Broadcast a create answers: where it is read and its Revision as the ETag.
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map . Location | broadcastLocation
@@ -1744,6 +1750,12 @@ func nilSendCap(c Converter, v *providerlimit.SendCapStatus) externalapi.NilSend
 func contactLocation(c *ent.Contact) string {
 	return apilinks.ContactsGet(strconv.FormatInt(c.ID, 10)).String()
 }
+
+// keepSummary hands the summary on as the answer: goverter would copy its time fields one by one.
+func keepSummary(s externalapi.BroadcastSummary) externalapi.BroadcastSummary { return s }
+
+// revisionETag is the ETag of the Revision a contract resource carries.
+func revisionETag(r externalapi.Revision) string { return etag.Of(int64(r)) }
 
 func revision(v int64) externalapi.Revision {
 	return externalapi.Revision(v)

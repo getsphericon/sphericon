@@ -18,11 +18,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func setup(t *testing.T) (*testhelper.TestEnv, *testhelper.Clock, *idempotencykeys.Module, *ent.Scoped) {
+func setup(t *testing.T) (*testhelper.Clock, *idempotencykeys.Module, *ent.Scoped) {
 	t.Helper()
 	clock := testhelper.NewClock(time.Date(2027, 3, 1, 12, 0, 0, 0, time.UTC))
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	return env, clock, testhelper.Module[*idempotencykeys.Module](env), env.DB.Scoped(fixtures.AcmeID)
+	return clock, testhelper.Module[*idempotencykeys.Module](env), env.DB.Scoped(fixtures.AcmeID)
 }
 
 // The answers of the requests below: the first request of a key gives answer, and the request of
@@ -38,7 +38,7 @@ func answers(a idempotencykeys.Answer) func(context.Context) (idempotencykeys.An
 }
 
 func TestTheFirstRequestOfAKeyRunsAndItsRepeatGetsTheStoredAnswer(t *testing.T) {
-	_, _, keys, s := setup(t)
+	_, keys, s := setup(t)
 	req := idempotencykeys.Request{TokenID: fixtures.ProductionTokenID, Key: "k1", Hash: "h1"}
 
 	first, err := keys.Run(t.Context(), s, req, answers(answer))
@@ -51,7 +51,7 @@ func TestTheFirstRequestOfAKeyRunsAndItsRepeatGetsTheStoredAnswer(t *testing.T) 
 }
 
 func TestARepeatWithAnotherRequestIsRefusedWithItsCodeOnceTheFirstHasFinished(t *testing.T) {
-	_, _, keys, s := setup(t)
+	_, keys, s := setup(t)
 	req := idempotencykeys.Request{TokenID: fixtures.ProductionTokenID, Key: "k1", Hash: "h1"}
 	_, err := keys.Run(t.Context(), s, req, answers(answer))
 	require.NoError(t, err)
@@ -69,7 +69,7 @@ func TestARepeatWithAnotherRequestIsRefusedWithItsCodeOnceTheFirstHasFinished(t 
 // While the first request runs, a repeat of it is a conflict, and a request that is not the same is
 // refused as it is once the first has finished.
 func TestARepeatWhileTheFirstRequestRunsIsRefused(t *testing.T) {
-	_, _, keys, s := setup(t)
+	_, keys, s := setup(t)
 	req := idempotencykeys.Request{TokenID: fixtures.ProductionTokenID, Key: "k1", Hash: "h1"}
 	var same, other error
 
@@ -89,7 +89,7 @@ func TestARepeatWhileTheFirstRequestRunsIsRefused(t *testing.T) {
 }
 
 func TestTwoTokensUseTheSameKeyIndependently(t *testing.T) {
-	_, _, keys, s := setup(t)
+	_, keys, s := setup(t)
 	a := idempotencykeys.Request{TokenID: fixtures.ProductionTokenID, Key: "shared", Hash: "h1"}
 	b := idempotencykeys.Request{TokenID: fixtures.ContractTokenID, Key: "shared", Hash: "h2"}
 
@@ -102,7 +102,7 @@ func TestTwoTokensUseTheSameKeyIndependently(t *testing.T) {
 }
 
 func TestAKeyOlderThan24HoursIsForgotten(t *testing.T) {
-	_, clock, keys, s := setup(t)
+	clock, keys, s := setup(t)
 	req := idempotencykeys.Request{TokenID: fixtures.ProductionTokenID, Key: "k1", Hash: "h1"}
 	_, err := keys.Run(t.Context(), s, req, answers(answer))
 	require.NoError(t, err)
@@ -120,7 +120,7 @@ func TestAKeyOlderThan24HoursIsForgotten(t *testing.T) {
 }
 
 func TestAClaimWhoseRequestIsGoneFreesItself(t *testing.T) {
-	_, clock, keys, s := setup(t)
+	clock, keys, s := setup(t)
 	req := idempotencykeys.Request{TokenID: fixtures.ProductionTokenID, Key: "k1", Hash: "h1"}
 	var retried idempotencykeys.Outcome
 	var retryErr error
@@ -137,7 +137,7 @@ func TestAClaimWhoseRequestIsGoneFreesItself(t *testing.T) {
 }
 
 func TestAnAnswerNotWorthKeepingFreesTheKey(t *testing.T) {
-	_, _, keys, s := setup(t)
+	_, keys, s := setup(t)
 	req := idempotencykeys.Request{TokenID: fixtures.ProductionTokenID, Key: "k1", Hash: "h1"}
 	serverFault := func(context.Context) (idempotencykeys.Answer, bool) {
 		return idempotencykeys.Answer{Status: 500}, false
@@ -152,7 +152,7 @@ func TestAnAnswerNotWorthKeepingFreesTheKey(t *testing.T) {
 }
 
 func TestARequestThatPanicsFreesItsKey(t *testing.T) {
-	_, _, keys, s := setup(t)
+	_, keys, s := setup(t)
 	req := idempotencykeys.Request{TokenID: fixtures.ProductionTokenID, Key: "k1", Hash: "h1"}
 
 	assert.Panics(t, func() {
@@ -166,7 +166,7 @@ func TestARequestThatPanicsFreesItsKey(t *testing.T) {
 }
 
 func TestAnEmptyOrTooLongKeyIsRefusedAndTheLongestKeyIsTaken(t *testing.T) {
-	_, _, keys, s := setup(t)
+	_, keys, s := setup(t)
 
 	_, empty := keys.Run(t.Context(), s, idempotencykeys.Request{TokenID: fixtures.ProductionTokenID, Key: "", Hash: "h"}, answers(answer))
 	_, long := keys.Run(t.Context(), s, idempotencykeys.Request{TokenID: fixtures.ProductionTokenID, Key: strings.Repeat("k", 256), Hash: "h"}, answers(answer))
@@ -179,7 +179,7 @@ func TestAnEmptyOrTooLongKeyIsRefusedAndTheLongestKeyIsTaken(t *testing.T) {
 }
 
 func TestPruneDeletesTheKeysPastTheirLifetime(t *testing.T) {
-	_, clock, keys, s := setup(t)
+	clock, keys, s := setup(t)
 	ctx := t.Context()
 	for _, k := range []string{"old1", "old2"} {
 		_, err := keys.Run(ctx, s, idempotencykeys.Request{TokenID: fixtures.ProductionTokenID, Key: k, Hash: "h"}, answers(answer))
