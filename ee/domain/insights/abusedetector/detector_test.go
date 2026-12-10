@@ -18,7 +18,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
-	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -85,7 +84,7 @@ func newDetector(env *testhelper.TestEnv, lic *licensekey.License, limits abused
 // rates are the Instance's rates with the Complaint rate's floor scaled down to the tests' volume
 // floor.
 func rates(env *testhelper.TestEnv, limits abusedetector.Limits) *reputation.Module {
-	return reputation.New(limits.VolumeFloor, testhelper.Module[*preset.Registry](env))
+	return reputation.New(limits.VolumeFloor)
 }
 
 // watchAt is the staff-licensed Watch over limits, on a clock stopped at when.

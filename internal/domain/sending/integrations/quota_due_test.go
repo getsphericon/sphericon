@@ -36,5 +36,5 @@ func TestIntegrationsDueForQuotaRefreshLeaveADeletedIntegrationOut(t *testing.T)
 	require.NoError(t, err)
 	ids := lo.Map(due, func(i *ent.Integration, _ int) int64 { return i.ID })
 	assert.NotContains(t, ids, int64(fixtures.IntegrationAcmeSesID))
-	assert.Contains(t, ids, int64(fixtures.IntegrationAcmeSesImpliedID))
+	assert.Contains(t, ids, int64(fixtures.IntegrationAcmeSesNoPresetID))
 }

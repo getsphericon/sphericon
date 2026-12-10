@@ -32,13 +32,13 @@
   workspace_id: 1
   created_at: '{{daysAgo 40}}'
   updated_at: '{{daysAgo 40}}'
-- id: 5 # fixture: IntegrationAcmeSesImplied
+- id: 5 # fixture: IntegrationAcmeSesNoPreset
   revision: 1
-  ingest_key: omik_test_integrationacmesesimplied
+  ingest_key: omik_test_integrationacmesesnopreset
   name: Amazon SES (names no Preset)
   channel: email
   provider: ses
-  config_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAIMPLIED\",\"from\":\"hello@codebasics.dev\"}" }}'
+  config_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIANOPRESET\",\"from\":\"hello@codebasics.dev\"}" }}'
   params_encrypted: '{{ encrypt "{\"topic_arn\":\"arn:aws:sns:eu-west-1:123456789012:acme-ses-events\"}" }}'
   enabled: false
   is_default: false
