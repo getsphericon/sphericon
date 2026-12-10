@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -62,6 +63,29 @@ func TestEveryMemberReadsWhatNeedsAttention(t *testing.T) {
 	assert.False(t, lost.Since.Null, "the moment the record was found gone")
 	assert.True(t, lost.HoldReason.Null)
 	assert.True(t, lost.EstimatedCompletionAt.Null)
+}
+
+// Fixtures: Acme's default Integration is an enabled SMTP one that names no Preset. A member sets
+// one on the Integration as the Preset form does, and the item is gone (ADR 0232).
+func TestAnIntegrationWithoutAPresetNeedsAttentionUntilAMemberSetsOne(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+
+	items := attentionOf(t, c, fixtures.AcmeID)
+
+	item, ok := testhelper.AttentionItemAbout(items, siteapi.AttentionKindIntegrationNoPreset, fixtures.IntegrationAcmeDefaultID)
+	require.True(t, ok)
+	assert.Equal(t, siteapi.AttentionSeverityDegraded, item.Severity)
+
+	_, err := c.SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{
+		Preset: siteapi.NewOptNilString("generic"),
+		Params: siteapi.NewOptJsonObject(siteapi.JsonObject{"secret": jx.Raw(`"whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LTAxMjM0NTY3ODk="`)}),
+	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: fixtures.IntegrationAcmeDefaultID})
+	require.NoError(t, err)
+
+	items = attentionOf(t, c, fixtures.AcmeID)
+	_, ok = testhelper.AttentionItemAbout(items, siteapi.AttentionKindIntegrationNoPreset, fixtures.IntegrationAcmeDefaultID)
+	assert.False(t, ok)
 }
 
 // A User who is no member of the Workspace finds no report there.
@@ -148,7 +172,8 @@ func TestABroadcastOverTheSendCapReadsWithItsAudienceAndItsFinish(t *testing.T) 
 // Severity is what happens to sending now (ADR 0209): a Workspace without a postal address sends no
 // marketing email, so its item is blocked; a Sending domain without DMARC has its bulk mail rejected
 // or spam-foldered, so its item is degraded. Fixtures: Acme's Sending domain lost.acme.com lost its
-// DKIM record and two of its Webhook endpoints disabled themselves; its address and the DMARC record
+// DKIM record, two of its enabled Integrations name no Preset (ADR 0232) and two of its Webhook
+// endpoints disabled themselves; its address and the DMARC record
 // of mail.acme.com are cleared here.
 func TestAMissingPostalAddressBlocksAndADomainWithoutDMARCDegrades(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -166,6 +191,8 @@ func TestAMissingPostalAddressBlocksAndADomainWithoutDMARCDegrades(t *testing.T)
 	assert.Equal(t, []graded{
 		{siteapi.AttentionKindSendingDomainVerificationLost, siteapi.AttentionSeverityBlocked},
 		{siteapi.AttentionKindPostalAddressMissing, siteapi.AttentionSeverityBlocked},
+		{siteapi.AttentionKindIntegrationNoPreset, siteapi.AttentionSeverityDegraded},
+		{siteapi.AttentionKindIntegrationNoPreset, siteapi.AttentionSeverityDegraded},
 		{siteapi.AttentionKindSendingDomainNotBulkReady, siteapi.AttentionSeverityDegraded},
 		{siteapi.AttentionKindWebhookDisabled, siteapi.AttentionSeverityNotice},
 		{siteapi.AttentionKindWebhookDisabled, siteapi.AttentionSeverityNotice},

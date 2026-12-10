@@ -47,11 +47,25 @@ func TestGenericReportsWhatItsIntegrationDeclares(t *testing.T) {
 	require.True(t, ok)
 
 	none := preset.Params{"secret": "whsec_x"}
-	assert.False(t, p.ReportsComplaints(none))
-	assert.False(t, p.ReportsDeliveries(none))
 	both := preset.Params{"secret": "whsec_x", "reports": []any{"complaint", "delivery"}}
-	assert.True(t, p.ReportsComplaints(both))
-	assert.True(t, p.ReportsDeliveries(both))
-	require.NoError(t, p.ValidateParams(both))
-	assert.Error(t, p.ValidateParams(preset.Params{"secret": "whsec_x", "reports": []any{"bounce"}}))
+	bounce := preset.Params{"secret": "whsec_x", "reports": []any{"bounce"}}
+	reportingNone := p.Reporting(none)
+	reportingBoth := p.Reporting(both)
+	errBoth := p.ValidateParams(both)
+	errBounce := p.ValidateParams(bounce)
+	assert.Equal(t, preset.Reporting{}, reportingNone)
+	assert.Equal(t, preset.Reporting{Deliveries: true, Complaints: true}, reportingBoth)
+	require.NoError(t, errBoth)
+	assert.Error(t, errBounce)
+}
+
+func TestBuiltinPresetsOfFixedListsReportBothSidesOfTheComplaintRate(t *testing.T) {
+	registry, err := preset.Load(nil)
+	require.NoError(t, err)
+	for _, name := range []string{preset.BuiltinSES, "postmark", "mailgun"} {
+		p, ok := registry.Get(name)
+		require.True(t, ok, name)
+		reporting := p.Reporting(nil)
+		assert.True(t, reporting.InComplaintRate(), name)
+	}
 }

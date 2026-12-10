@@ -153,7 +153,8 @@ tests:
 	p, ok := registry.Get("mixed")
 	require.True(t, ok)
 	require.True(t, p.Reports(preset.Delivery))
-	require.False(t, p.ReportsEmailDelivery())
+	mixed := p.Reporting(nil)
+	require.False(t, mixed.Deliveries)
 }
 
 // declared is a Preset whose `reports` names a param, with its params schema and its tests filled
@@ -188,10 +189,12 @@ func TestLoadReadsWhatASourceDeclaresFromAParamOfThePreset(t *testing.T) {
 	p, ok := registry.Get("declared")
 	require.True(t, ok)
 
-	require.True(t, p.ReportsComplaints(preset.Params{"sends": []any{"complaint"}}))
-	require.False(t, p.ReportsComplaints(preset.Params{"sends": []any{}}))
-	require.False(t, p.ReportsComplaints(preset.Params{}), "nothing is declared by default")
-	require.False(t, p.ReportsDeliveries(preset.Params{"sends": []any{"complaint"}}))
+	complaintsOnly := p.Reporting(preset.Params{"sends": []any{"complaint"}})
+	declaredNone := p.Reporting(preset.Params{"sends": []any{}})
+	byDefault := p.Reporting(preset.Params{})
+	require.Equal(t, preset.Reporting{Complaints: true}, complaintsOnly)
+	require.Equal(t, preset.Reporting{}, declaredNone)
+	require.Equal(t, preset.Reporting{}, byDefault, "nothing is declared by default")
 }
 
 func TestLoadRefusesAReportsParamThatIsNotAListOfComplaintsAndDeliveries(t *testing.T) {

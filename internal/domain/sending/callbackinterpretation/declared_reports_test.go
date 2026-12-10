@@ -29,7 +29,7 @@ func (r *bounceRun) declare(t *testing.T, kinds string) {
 
 func newGenericRun(t *testing.T, address string) *bounceRun {
 	t.Helper()
-	r := newBounceRun(t, address)
+	r := newRateRun(t, address)
 	r.preset = "generic"
 	row, err := r.scope.Integration().Get(t.Context(), fixtures.IntegrationAcmeGenericAID)
 	require.NoError(t, err)
@@ -38,24 +38,34 @@ func newGenericRun(t *testing.T, address string) *bounceRun {
 }
 
 func TestGenericCountsInTheComplaintRateOnlyWhatItsIntegrationDeclared(t *testing.T) {
-	r := newGenericRun(t, "someone@yahoo-hosted.test")
+	for name, tc := range map[string]struct {
+		declared   string
+		complaints int
+		counted    int
+	}{
+		"nothing declared":    {declared: `[]`},
+		"complaints only":     {declared: `["complaint"]`},
+		"deliveries only":     {declared: `["delivery"]`},
+		"both, in any order":  {declared: `["delivery","complaint"]`, complaints: 1, counted: 1},
+		"both, complaint 1st": {declared: `["complaint","delivery"]`, complaints: 1, counted: 1},
+	} {
+		t.Run(name, func(t *testing.T) {
+			r := newGenericRun(t, "someone@yahoo-hosted.test")
+			r.declare(t, tc.declared)
+			r.reportMail(t, "declared")
+			complaints, counted := r.complaintRate(t)
+			require.Equal(t, tc.complaints, complaints)
+			require.Equal(t, tc.counted, counted)
+		})
+	}
+}
 
+func TestGenericCountsNothingBeforeItsIntegrationDeclaresAnything(t *testing.T) {
+	r := newGenericRun(t, "someone@yahoo-hosted.test")
 	r.reportMail(t, "undeclared")
 	complaints, counted := r.complaintRate(t)
 	require.Zero(t, complaints, "neither is declared by default")
 	require.Zero(t, counted)
-
-	r.declare(t, `["complaint","delivery"]`)
-	r.reportMail(t, "declared")
-	complaints, counted = r.complaintRate(t)
-	require.Equal(t, 1, complaints, "a notice that arrives after the declaration counts")
-	require.Equal(t, 1, counted, "and the ones before it do not")
-
-	r.declare(t, `[]`)
-	r.reportMail(t, "withdrawn")
-	complaints, counted = r.complaintRate(t)
-	require.Equal(t, 1, complaints, "turning it off keeps the figure of what arrived while it was on")
-	require.Equal(t, 1, counted)
 }
 
 func TestGenericDeclaringDeliveriesLetsSoftBouncesFormARun(t *testing.T) {
@@ -76,19 +86,19 @@ func TestGenericDeclaringDeliveriesLetsSoftBouncesFormARun(t *testing.T) {
 				require.NoError(t, bounced)
 			}
 			entry := r.entry(t)
-			require.Equal(t, tc.suppressed, entry != nil)
+			got := entry != nil
+			require.Equal(t, tc.suppressed, got)
 		})
 	}
 }
 
 func TestGenericStoresANoticeItsIntegrationDidNotDeclare(t *testing.T) {
 	r := newGenericRun(t, "someone@yahoo-hosted.test")
-	complained := func() int {
-		n, err := r.scope.Event().Query().Where(event.Action("email.complained"), event.EmailEQ(r.address)).Count(t.Context())
-		require.NoError(t, err)
-		return n
-	}
-	before := complained()
-	r.reportMail(t, "stored")
-	require.Equal(t, before+1, complained())
+	r.reportKinds(t, "stored", preset.Complaint)
+	// The Event is stored under the notice's id and the address it is about.
+	stored, err := r.scope.Event().Query().Where(event.SourceIDHasSuffix(":storedcomplaint/" + r.address)).Only(t.Context())
+	require.NoError(t, err)
+	require.Equal(t, "email.complained", stored.Action)
+	require.Equal(t, &r.address, stored.Email)
+	require.False(t, stored.EmailInComplaintRate)
 }

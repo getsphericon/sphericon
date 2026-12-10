@@ -83,7 +83,7 @@ func newDetector(env *testhelper.TestEnv, lic *licensekey.License, limits abused
 
 // rates are the Instance's rates with the Complaint rate's floor scaled down to the tests' volume
 // floor.
-func rates(env *testhelper.TestEnv, limits abusedetector.Limits) *reputation.Module {
+func rates(_ *testhelper.TestEnv, limits abusedetector.Limits) *reputation.Module {
 	return reputation.New(limits.VolumeFloor)
 }
 
