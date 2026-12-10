@@ -88,17 +88,19 @@ export function UserMenu({ workspaceId }: { workspaceId?: string }) {
             />
           )}
         </MenuItemLink>
-        <Menu.Divider />
         {workspaceId ? (
-          <MenuItemLink
-            to={settingsRoute.to}
-            params={{ workspaceId }}
-            leftSection={<IconSettings size={16} />}
-          >
-            {t(($) => $.userMenu.workspaceSettings)}
-          </MenuItemLink>
+          <>
+            <Menu.Divider />
+            <MenuItemLink
+              to={settingsRoute.to}
+              params={{ workspaceId }}
+              leftSection={<IconSettings size={16} />}
+            >
+              {t(($) => $.userMenu.workspaceSettings)}
+            </MenuItemLink>
+            <AccountLinkItem workspaceId={workspaceId} />
+          </>
         ) : null}
-        {workspaceId ? <AccountLinkItem workspaceId={workspaceId} /> : null}
         <DeletedWorkspacesMenuSection />
         <Menu.Divider />
         <Menu.Item leftSection={<IconLogout size={16} />} onClick={() => logoutMutation.mutate({})}>

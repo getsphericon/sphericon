@@ -63,6 +63,18 @@ test('shows workspace settings only when a workspace is active', async () => {
   expect(screen.container.textContent).not.toContain('Workspace settings')
 })
 
+// Each group of items opens with its own divider, so a group that is absent leaves no
+// divider behind.
+test('without a workspace one divider stands between the profile and logout', async () => {
+  const { screen } = await renderWithRouter(<UserMenu />)
+  await screen.getByRole('button').click()
+
+  await expect.element(screen.getByText('Sign out')).toBeInTheDocument()
+  const divider = document.querySelector('.mantine-Menu-divider')
+  expect(divider?.previousElementSibling?.getAttribute('href')).toBe('/account')
+  expect(divider?.nextElementSibling?.textContent).toBe('Sign out')
+})
+
 test('a failed logout shows an error and stays put', async () => {
   worker.use(handleSiteAuthLogout(() => HttpResponse.error()))
   const { screen, router } = await renderWithRouter(<UserMenu workspaceId="1" />)
