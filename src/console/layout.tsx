@@ -44,12 +44,6 @@ function ConsoleNavbar() {
         label={t(($) => $.console.nav.instance)}
         leftSection={<IconServer size={18} />}
       />
-      {/* The job queue's UI is River UI's own pages, served by the server under /staff/jobs. */}
-      <NavLink
-        href="/staff/jobs/"
-        label={t(($) => $.console.nav.jobs)}
-        leftSection={<IconStack2 size={18} />}
-      />
       {enterprise && (
         <NavLinkLink
           to={consoleWorkspacesRoute.to}
@@ -101,9 +95,19 @@ function StaffMenu() {
 }
 
 export function ConsoleLayout() {
+  const { t } = useTranslation()
+
   return (
     <DashboardShell
       sidebar={<ConsoleNavbar />}
+      sidebarBottom={
+        // River UI serves its own pages under /staff/jobs.
+        <NavLink
+          href="/staff/jobs/"
+          label={t(($) => $.console.nav.jobs)}
+          leftSection={<IconStack2 size={18} />}
+        />
+      }
       headerRight={<StaffMenu />}
       banner={<InstanceNotice />}
     />
