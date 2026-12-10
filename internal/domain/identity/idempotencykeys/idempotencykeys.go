@@ -8,13 +8,14 @@ package idempotencykeys
 import (
 	"context"
 	"log/slog"
-	"strings"
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/idempotencykey"
 	"github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -29,12 +30,7 @@ const Lifetime = 24 * time.Hour
 // itself and a retry is not stuck for 24 hours behind it.
 const Lease = time.Minute
 
-// MaxKeyLength is the longest key the API takes.
-const MaxKeyLength = 255
-
 var (
-	// ErrInvalidKey: the key is empty or longer than MaxKeyLength.
-	ErrInvalidKey = validation.Refuse("idempotency keys: the key is empty or longer than 255 characters", i18n.ErrorsIdempotencyKeyInvalid)
 	// ErrReused: the key was used for another request: another operation or another body.
 	ErrReused = validation.Unprocessable("idempotency keys: the key was used for a different request", i18n.ErrorsIdempotencyKeyReused).
 			Coded(validation.CodeIdempotencyKeyReused)
@@ -92,7 +88,8 @@ type Outcome struct {
 //
 // A repeat of a key whose first request finished with the same request is Replayed: run is not
 // called, and the stored answer is the Outcome's. A key kept for another request is ErrReused; a
-// key whose first request still runs is ErrInUse. An empty or too long key is ErrInvalidKey.
+// key whose first request still runs is ErrInUse. A key outside the contract's length is refused as any
+// length is (validation.ErrTooShort, validation.ErrTooLong).
 func (m *Module) Run(ctx context.Context, s *ent.Scoped, req Request, run func(context.Context) (Answer, bool)) (Outcome, error) {
 	stored, err := m.begin(ctx, s, req)
 	if err != nil {
@@ -129,8 +126,8 @@ func (m *Module) Run(ctx context.Context, s *ent.Scoped, req Request, run func(c
 // begin claims the key for the request. It answers nil when the request is the first one with the
 // key, and the stored Answer when the key's first request finished with the same request.
 func (m *Module) begin(ctx context.Context, s *ent.Scoped, req Request) (*Answer, error) {
-	if strings.TrimSpace(req.Key) == "" || len(req.Key) > MaxKeyLength {
-		return nil, ErrInvalidKey
+	if err := validation.Length(fieldname.IdempotencyKey, req.Key, bounds.IdempotencyKeyMinLength, bounds.IdempotencyKeyMaxLength); err != nil {
+		return nil, err
 	}
 	now := m.now()
 	// A key past its lifetime, and a claim whose request is gone, are forgotten.

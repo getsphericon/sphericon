@@ -327,6 +327,13 @@ const (
 	ClientEventIDMaxLength = 255
 )
 
+// IdempotencyKey is a client's own key of a request that creates or acts, which makes a retry of it a no-op.
+// From external parameter IdempotencyKeyHeader.
+const (
+	IdempotencyKeyMinLength = 1
+	IdempotencyKeyMaxLength = 255
+)
+
 // EventBatch are the Events one request of the external API records.
 // From external RecordEventsInput.events.
 const (
@@ -648,6 +655,8 @@ var Owners = map[string][]string{
 	"CollectEventActionMaxLength":           {"internal/domain/contacts/visitors"},
 	"ClientEventIDMinLength":                {"internal/domain/contacts/visitors", "internal/domain/contacts/eventrecording"},
 	"ClientEventIDMaxLength":                {"internal/domain/contacts/visitors", "internal/domain/contacts/eventrecording"},
+	"IdempotencyKeyMinLength":               {"internal/domain/identity/idempotencykeys"},
+	"IdempotencyKeyMaxLength":               {"internal/domain/identity/idempotencykeys"},
 	"EventBatchMinItems":                    {"internal/domain/contacts/eventrecording"},
 	"EventBatchMaxItems":                    {"internal/domain/contacts/eventrecording"},
 	"ContactBatchMinItems":                  {"Contact"},

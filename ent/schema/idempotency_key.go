@@ -28,11 +28,12 @@ func (IdempotencyKey) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int64("id").Immutable(),
 		field.Int64("api_token_id").Immutable(),
-		// The value the client chose, at most 255 characters.
+		// The value the client chose; its length is the contract's bound (bounds.IdempotencyKey).
 		field.String("key").
 			NotEmpty().
 			Immutable(),
-		// The SHA-256 of the request: its operation and its body. A repeat with another hash is refused.
+		// The SHA-256 of the request: its operation, its path and query and its body. A repeat with another
+		// hash is refused.
 		field.String("request_hash").
 			NotEmpty().
 			Immutable(),

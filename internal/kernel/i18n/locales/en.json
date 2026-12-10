@@ -496,7 +496,6 @@
   "errors.contact_email_missing": "the contact has no email",
   "errors.contact_phone_missing": "the contact has no phone",
   "errors.variables_invalid": "invalid variables",
-  "errors.idempotency_key_invalid": "the Idempotency-Key is empty or longer than 255 characters",
   "errors.idempotency_key_reused": "this Idempotency-Key was used for a different request; send it under a new key",
   "errors.idempotency_key_in_use": "a request with this Idempotency-Key is still running; send it again once it has finished",
   "errors.event_rejected": "the event was refused",

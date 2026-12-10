@@ -17,7 +17,9 @@ func TestGenerateFieldNamesNamesEveryRequestFieldOfEveryDocument(t *testing.T) {
 	  "Limits":{"type":"object","properties":{"maxPerSecond":{"type":"integer"}}},
 	  "IntegrationResource":{"type":"object","properties":{"createdAt":{"type":"string"}}}}}}`)
 	external := []byte(`{"paths":{"/contacts":{"post":{"operationId":"Contacts_create",
-	  "requestBody":{"content":{"application/json":{"schema":{"type":"object","properties":{"perDay":{"type":"integer"},"redirect_uris":{"type":"array"}}}}}}}}}}`)
+	  "parameters":[{"$ref":"#/components/parameters/IdempotencyKeyHeader"}],
+	  "requestBody":{"content":{"application/json":{"schema":{"type":"object","properties":{"perDay":{"type":"integer"},"redirect_uris":{"type":"array"}}}}}}}}},
+	 "components":{"parameters":{"IdempotencyKeyHeader":{"name":"Idempotency-Key","in":"header"}}}}`)
 
 	src, err := scopegen.FieldNames.Generate(map[string][]byte{"site": site, "external": external})
 	require.NoError(t, err)
@@ -28,6 +30,7 @@ func TestGenerateFieldNamesNamesEveryRequestFieldOfEveryDocument(t *testing.T) {
 	require.Regexp(t, `MaxPerSecond\s+= "maxPerSecond"`, out)
 	require.Regexp(t, `ID\s+= "id"`, out)
 	require.Regexp(t, `RedirectURIs\s+= "redirect_uris"`, out)
+	require.Regexp(t, `IdempotencyKey\s+= "Idempotency-Key"`, out, "a parameter the document shares")
 	require.NotContains(t, out, "createdAt", "a response's field is no request field")
 }
 

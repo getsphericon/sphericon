@@ -265,6 +265,10 @@ var Bounds = []Bound{
 		Owners: []string{"internal/domain/contacts/visitors", "internal/domain/contacts/eventrecording"},
 	},
 	{
+		Name: "IdempotencyKey", Doc: "is a client's own key of a request that creates or acts, which makes a retry of it a no-op.",
+		Spec: external, Parameter: "IdempotencyKeyHeader", Owners: []string{"internal/domain/identity/idempotencykeys"},
+	},
+	{
 		Name: "EventBatch", Doc: "are the Events one request of the external API records.",
 		Spec: external, Schema: "RecordEventsInput", Property: "events",
 		Owners: []string{"internal/domain/contacts/eventrecording"},

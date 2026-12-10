@@ -253,7 +253,6 @@ var (
 	ErrorsHoldExpiryInPast                                = ID{key: "errors.hold_expiry_in_past"}
 	ErrorsHoldTooLong                                     = ID{key: "errors.hold_too_long"}
 	ErrorsIdempotencyKeyInUse                             = ID{key: "errors.idempotency_key_in_use"}
-	ErrorsIdempotencyKeyInvalid                           = ID{key: "errors.idempotency_key_invalid"}
 	ErrorsIdempotencyKeyReused                            = ID{key: "errors.idempotency_key_reused"}
 	ErrorsIdentityInUse                                   = ID{key: "errors.identity_in_use"}
 	ErrorsIdentityProofRequired                           = ID{key: "errors.identity_proof_required"}

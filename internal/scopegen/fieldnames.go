@@ -76,7 +76,10 @@ func requestFields(raw []byte, names map[string]bool) error {
 	var doc struct {
 		Paths      map[string]map[string]json.RawMessage `json:"paths"`
 		Components struct {
-			Schemas map[string]schema `json:"schemas"`
+			Schemas    map[string]schema `json:"schemas"`
+			Parameters map[string]struct {
+				Name string `json:"name"`
+			} `json:"parameters"`
 		} `json:"components"`
 	}
 	if err := json.Unmarshal(raw, &doc); err != nil {
@@ -114,6 +117,7 @@ func requestFields(raw []byte, names map[string]bool) error {
 			var op struct {
 				Parameters []struct {
 					Name string `json:"name"`
+					Ref  string `json:"$ref"`
 				} `json:"parameters"`
 				RequestBody struct {
 					Content map[string]struct {
@@ -125,8 +129,13 @@ func requestFields(raw []byte, names map[string]bool) error {
 				continue // a path-level member that is not an operation
 			}
 			for _, p := range op.Parameters {
-				if p.Name != "" {
-					names[p.Name] = true
+				// A parameter the document shares is a reference to components.parameters.
+				name := p.Name
+				if p.Ref != "" {
+					name = doc.Components.Parameters[p.Ref[strings.LastIndex(p.Ref, "/")+1:]].Name
+				}
+				if name != "" {
+					names[name] = true
 				}
 			}
 			for _, c := range op.RequestBody.Content {

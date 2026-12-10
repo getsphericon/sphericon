@@ -190,7 +190,7 @@ func TestAnEmptyOrTooLongKeyIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	bearer := env.ScopedBearer(t, apitokens.ScopeContactsWrite)
 
-	for name, key := range map[string]string{"empty": "", "blank": " ", "too long": strings.Repeat("k", 256)} {
+	for name, key := range map[string]string{"empty": "", "too long": strings.Repeat("k", 256)} {
 		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/v1/contacts", strings.NewReader(`{"email":"never@example.com"}`))
 		req.Header.Set("Authorization", "Bearer "+bearer)
 		req.Header.Set("Content-Type", "application/json")
@@ -199,18 +199,19 @@ func TestAnEmptyOrTooLongKeyIsRefused(t *testing.T) {
 
 		assert.Equal(t, http.StatusBadRequest, rec.Code, name)
 	}
-	found7 := contactsWith(t, env, "never@example.com")
-	assert.Empty(t, found7)
+	found := contactsWith(t, env, "never@example.com")
+	assert.Empty(t, found)
 }
 
 func TestARefusedCredentialHoldsNoKey(t *testing.T) {
 	env := testhelper.Setup(t)
 	bearer := env.ScopedBearer(t, apitokens.ScopeContactsRead)
 
-	for _, who := range []string{"not-a-token", bearer} {
-		rec := postContact(t.Context(), t, env, who, "denied-1", `{"email":"denied@example.com"}`)
-		assert.Contains(t, []int{http.StatusUnauthorized, http.StatusForbidden}, rec.Code)
-	}
+	unknown := postContact(t.Context(), t, env, "not-a-token", "denied-1", `{"email":"denied@example.com"}`)
+	withoutScope := postContact(t.Context(), t, env, bearer, "denied-1", `{"email":"denied@example.com"}`)
+
+	assert.Equal(t, http.StatusUnauthorized, unknown.Code, "a token the server does not know")
+	assert.Equal(t, http.StatusForbidden, withoutScope.Code, "a token without the scope the operation needs")
 	stored := keysNamed(t, env, "denied-1")
 	assert.Empty(t, stored, "a request refused before it ran keeps nothing")
 }
@@ -224,7 +225,9 @@ func TestAPostThatOnlyReadsTakesNoKey(t *testing.T) {
 		req.Header.Set("Authorization", "Bearer "+bearer)
 		req.Header.Set("Content-Type", "application/json")
 		req.Header.Set("Idempotency-Key", "lint-1")
-		assert.Equal(t, http.StatusOK, env.Serve(req).Code, "the same key with another body is no refusal on a read")
+		rec := env.Serve(req)
+
+		assert.Equal(t, http.StatusOK, rec.Code, "the same key with another body is no refusal on a read")
 	}
 	stored := keysNamed(t, env, "lint-1")
 	assert.Empty(t, stored)
