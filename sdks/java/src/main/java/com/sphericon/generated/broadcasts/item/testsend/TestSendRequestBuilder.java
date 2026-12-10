@@ -37,7 +37,7 @@ public class TestSendRequestBuilder extends BaseRequestBuilder {
         super(requestAdapter, "{+baseurl}/broadcasts/{id}/test-send", rawUrl);
     }
     /**
-     * Send a rendered preview of a broadcast with sample merge data to the address or phone number given, through the broadcast&apos;s Integration. Never sends to the audience, and leaves no message and no figure. Email answers the From address the preview went out from, and whether a Test inbox captured it; SMS answers 204. Telegram has no Test send. Through an Agent connection without mcp:send, only to the email address of the User the Agent connection acts for: another address, and any phone number, is refused with 422 (ADR 0132).
+     * Send a rendered preview of a broadcast with sample merge data to the address or phone number given, through the broadcast&apos;s Integration. Never sends to the audience, and leaves no message and no figure. Email answers the From address the preview went out from, and whether a Test inbox captured it; SMS answers 204. Telegram has no Test send. Through an Agent connection without mcp:send, only to the email address of the User the Agent connection acts for: another address, and any phone number, is refused with 400 (ADR 0132).
      * @param body Request body for a Test send, by the broadcast&apos;s `channel`. Telegram has no Test send: the author would need a Binding of their own (ADR 0080).
      * @return a {@link TestSendEmailBroadcastResult}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -47,7 +47,7 @@ public class TestSendRequestBuilder extends BaseRequestBuilder {
         return post(body, null);
     }
     /**
-     * Send a rendered preview of a broadcast with sample merge data to the address or phone number given, through the broadcast&apos;s Integration. Never sends to the audience, and leaves no message and no figure. Email answers the From address the preview went out from, and whether a Test inbox captured it; SMS answers 204. Telegram has no Test send. Through an Agent connection without mcp:send, only to the email address of the User the Agent connection acts for: another address, and any phone number, is refused with 422 (ADR 0132).
+     * Send a rendered preview of a broadcast with sample merge data to the address or phone number given, through the broadcast&apos;s Integration. Never sends to the audience, and leaves no message and no figure. Email answers the From address the preview went out from, and whether a Test inbox captured it; SMS answers 204. Telegram has no Test send. Through an Agent connection without mcp:send, only to the email address of the User the Agent connection acts for: another address, and any phone number, is refused with 400 (ADR 0132).
      * @param body Request body for a Test send, by the broadcast&apos;s `channel`. Telegram has no Test send: the author would need a Binding of their own (ADR 0080).
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link TestSendEmailBroadcastResult}
@@ -62,7 +62,7 @@ public class TestSendRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, TestSendEmailBroadcastResult::createFromDiscriminatorValue);
     }
     /**
-     * Send a rendered preview of a broadcast with sample merge data to the address or phone number given, through the broadcast&apos;s Integration. Never sends to the audience, and leaves no message and no figure. Email answers the From address the preview went out from, and whether a Test inbox captured it; SMS answers 204. Telegram has no Test send. Through an Agent connection without mcp:send, only to the email address of the User the Agent connection acts for: another address, and any phone number, is refused with 422 (ADR 0132).
+     * Send a rendered preview of a broadcast with sample merge data to the address or phone number given, through the broadcast&apos;s Integration. Never sends to the audience, and leaves no message and no figure. Email answers the From address the preview went out from, and whether a Test inbox captured it; SMS answers 204. Telegram has no Test send. Through an Agent connection without mcp:send, only to the email address of the User the Agent connection acts for: another address, and any phone number, is refused with 400 (ADR 0132).
      * @param body Request body for a Test send, by the broadcast&apos;s `channel`. Telegram has no Test send: the author would need a Binding of their own (ADR 0080).
      * @return a {@link RequestInformation}
      */
@@ -71,7 +71,7 @@ public class TestSendRequestBuilder extends BaseRequestBuilder {
         return toPostRequestInformation(body, null);
     }
     /**
-     * Send a rendered preview of a broadcast with sample merge data to the address or phone number given, through the broadcast&apos;s Integration. Never sends to the audience, and leaves no message and no figure. Email answers the From address the preview went out from, and whether a Test inbox captured it; SMS answers 204. Telegram has no Test send. Through an Agent connection without mcp:send, only to the email address of the User the Agent connection acts for: another address, and any phone number, is refused with 422 (ADR 0132).
+     * Send a rendered preview of a broadcast with sample merge data to the address or phone number given, through the broadcast&apos;s Integration. Never sends to the audience, and leaves no message and no figure. Email answers the From address the preview went out from, and whether a Test inbox captured it; SMS answers 204. Telegram has no Test send. Through an Agent connection without mcp:send, only to the email address of the User the Agent connection acts for: another address, and any phone number, is refused with 400 (ADR 0132).
      * @param body Request body for a Test send, by the broadcast&apos;s `channel`. Telegram has no Test send: the author would need a Binding of their own (ADR 0080).
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}

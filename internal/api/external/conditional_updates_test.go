@@ -25,19 +25,17 @@ type conditionalResource struct {
 	scopes []apitokens.Scope
 	patch  string // a valid merge patch that changes something
 	kept   string // a field the patch leaves out and the answer keeps
-	// readAt is where the ETag is read: the resource itself, or its list when it has no read.
-	list bool
 }
 
 func conditionalResources() []conditionalResource {
 	return []conditionalResource{
-		{"template", "templates", fixtures.TemplateWelcomeID, []apitokens.Scope{apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite}, `{"subject":"Patched"}`, "name", false},
-		{"segment", "segments", fixtures.SegmentActiveID, []apitokens.Scope{apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite}, `{"name":"Patched"}`, "condition", false},
-		{"rule", "rules", fixtures.RuleTagClickedID, []apitokens.Scope{apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite}, `{"name":"Patched"}`, "status", false},
-		{"automation", "automations", fixtures.AutomationWelcomeSeriesID, []apitokens.Scope{apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite}, `{"name":"Patched"}`, "status", false},
-		{"integration", "integrations", fixtures.IntegrationAcmeGenericAID, []apitokens.Scope{apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite}, `{"name":"Patched"}`, "enabled", false},
-		{"webhook", "webhooks", fixtures.WebhookCodebasicsID, []apitokens.Scope{apitokens.ScopeWebhooksRead, apitokens.ScopeWebhooksWrite}, `{"enabled":false}`, "url", false},
-		{"custom field", "custom-fields", fixtures.CustomFieldAcmePlanID, []apitokens.Scope{apitokens.ScopeCustomFieldsRead, apitokens.ScopeCustomFieldsWrite}, `{"name":"Patched"}`, "key", true},
+		{"template", "templates", fixtures.TemplateWelcomeID, []apitokens.Scope{apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite}, `{"subject":"Patched"}`, "name"},
+		{"segment", "segments", fixtures.SegmentActiveID, []apitokens.Scope{apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite}, `{"name":"Patched"}`, "condition"},
+		{"rule", "rules", fixtures.RuleTagClickedID, []apitokens.Scope{apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite}, `{"name":"Patched"}`, "status"},
+		{"automation", "automations", fixtures.AutomationWelcomeSeriesID, []apitokens.Scope{apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite}, `{"name":"Patched"}`, "status"},
+		{"integration", "integrations", fixtures.IntegrationAcmeGenericAID, []apitokens.Scope{apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite}, `{"name":"Patched"}`, "enabled"},
+		{"webhook", "webhooks", fixtures.WebhookCodebasicsID, []apitokens.Scope{apitokens.ScopeWebhooksRead, apitokens.ScopeWebhooksWrite}, `{"enabled":false}`, "url"},
+		{"custom field", "custom-fields", fixtures.CustomFieldAcmePlanID, []apitokens.Scope{apitokens.ScopeCustomFieldsRead, apitokens.ScopeCustomFieldsWrite}, `{"name":"Patched"}`, "key"},
 	}
 }
 
@@ -59,28 +57,15 @@ func bodyOf(t *testing.T, rec *httptest.ResponseRecorder) map[string]any {
 	return body
 }
 
-// readETag is the ETag the resource is read with. A resource with no read of its own is read in its
-// list, whose items carry the revision.
+// readETag is the ETag the resource is read with.
 func (r conditionalResource) readETag(t *testing.T, env *testhelper.TestEnv, bearer string) (etag string, body map[string]any) {
 	t.Helper()
 	id := strconv.FormatInt(r.id, 10)
-	if !r.list {
-		rec := send(t, env, bearer, http.MethodGet, "/api/v1/"+r.path+"/"+id, "", nil)
-		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
-		etag = rec.Header().Get("ETag")
-		require.NotEmpty(t, etag, "a read answers the resource's ETag")
-		return etag, bodyOf(t, rec)
-	}
-	rec := send(t, env, bearer, http.MethodGet, "/api/v1/"+r.path, "", nil)
+	rec := send(t, env, bearer, http.MethodGet, "/api/v1/"+r.path+"/"+id, "", nil)
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
-	for _, item := range bodyOf(t, rec)["items"].([]any) {
-		item := item.(map[string]any)
-		if item["id"] == id {
-			return testhelper.ETag(int64(item["revision"].(float64))), item
-		}
-	}
-	require.Failf(t, "not listed", "%s %s", r.name, id)
-	return "", nil
+	etag = rec.Header().Get("ETag")
+	require.NotEmpty(t, etag, "a read answers the resource's ETag")
+	return etag, bodyOf(t, rec)
 }
 
 func (r conditionalResource) patchHeaders(etag string) map[string]string {

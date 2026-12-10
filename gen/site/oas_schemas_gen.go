@@ -15646,7 +15646,7 @@ type EmailAddress string
 
 // One Email block of a message's document (ADR 0218): an object as the editor (BlockNote) stores it,
 // `{ id, type, props, content, children }`, which the server checks against the schema of the Email
-// blocks: an invalid block is a 422 with every reason, never repaired. A document is its Email blocks
+// blocks: an invalid block is a 400 with every reason, never repaired. A document is its Email blocks
 // in order, BlockNote's `Block[]` stored as the editor gives it.
 // Ref: #/components/schemas/EmailBlock
 type EmailBlock map[string]jx.Raw
@@ -15678,12 +15678,12 @@ type EmailBroadcastContentInput struct {
 	// back to it.
 	FromName OptNilString `json:"fromName"`
 	// Sender email address: a new value must be on a verified Sending domain of the workspace, or the
-	// write is a 422. An unchanged one is not re-checked, so a draft whose domain lost verification stays
+	// write is a 400. An unchanged one is not re-checked, so a draft whose domain lost verification stays
 	// editable. Null or omitted on create means the integration's default, null on update goes back to it.
 	FromEmail OptNilEmailAddress `json:"fromEmail"`
 	// The message's document of Email blocks (ADR 0218). The server checks it and the style and renders
 	// the body from them, the subject and the preview text in the same save; an invalid document or style
-	// is a 422 with every reason and nothing is stored. Omitted on update keeps the stored one.
+	// is a 400 with every reason and nothing is stored. Omitted on update keeps the stored one.
 	Doc []EmailBlock `json:"doc"`
 }
 
@@ -20073,7 +20073,7 @@ func (s *IntegrationProvider) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/IssueTelegramStartLinkInput
 type IssueTelegramStartLinkInput struct {
 	// The Telegram bot the link is for; null or omitted means the workspace's default Telegram
-	// integration. A disabled or archived bot, or an integration of another channel, is refused with 422.
+	// integration. A disabled or archived bot, or an integration of another channel, is refused with 400.
 	IntegrationId OptNilEntityId `json:"integrationId"`
 }
 
@@ -28587,71 +28587,6 @@ func (o OptProblemDebug) Ptr() *ProblemDebug {
 	return &v
 }
 
-// NewOptProblemDetailsFields returns new OptProblemDetailsFields with value set to v.
-func NewOptProblemDetailsFields(v ProblemDetailsFields) OptProblemDetailsFields {
-	return OptProblemDetailsFields{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptProblemDetailsFields is optional ProblemDetailsFields.
-type OptProblemDetailsFields struct {
-	Value ProblemDetailsFields
-	Set   bool
-}
-
-// IsSet returns true if OptProblemDetailsFields was set.
-func (o OptProblemDetailsFields) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptProblemDetailsFields) Reset() {
-	var v ProblemDetailsFields
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptProblemDetailsFields) SetTo(v ProblemDetailsFields) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptProblemDetailsFields) Get() (v ProblemDetailsFields, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptProblemDetailsFields) Or(d ProblemDetailsFields) ProblemDetailsFields {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptProblemDetailsFieldsFromPtr returns new OptProblemDetailsFields with value set to *v.
-//
-// A nil v is not set.
-func NewOptProblemDetailsFieldsFromPtr(v *ProblemDetailsFields) OptProblemDetailsFields {
-	if v == nil {
-		return OptProblemDetailsFields{}
-	}
-	return NewOptProblemDetailsFields(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptProblemDetailsFields) Ptr() *ProblemDetailsFields {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // NewOptRuleConditionInput returns new OptRuleConditionInput with value set to v.
 func NewOptRuleConditionInput(v RuleConditionInput) OptRuleConditionInput {
 	return OptRuleConditionInput{
@@ -32493,10 +32428,6 @@ type ProblemDetails struct {
 	// Each field of the request body the problem is about, with why; empty or absent when the problem is
 	// about no field.
 	Errors []FieldProblem `json:"errors"`
-	// Form-level validation error.
-	Form OptString `json:"form"`
-	// Field validation errors.
-	Fields OptProblemDetailsFields `json:"fields"`
 	// Seconds to wait before retrying; set on a 429 so a client that only sees the body can show the wait.
 	RetryAfter OptInt32 `json:"retryAfter"`
 	// Why a 500 happened, sent only by a development server (`SPHERICON_ENV=development`).
@@ -32542,16 +32473,6 @@ func (s *ProblemDetails) GetInstance() OptString {
 // GetErrors returns the value of Errors.
 func (s *ProblemDetails) GetErrors() []FieldProblem {
 	return s.Errors
-}
-
-// GetForm returns the value of Form.
-func (s *ProblemDetails) GetForm() OptString {
-	return s.Form
-}
-
-// GetFields returns the value of Fields.
-func (s *ProblemDetails) GetFields() OptProblemDetailsFields {
-	return s.Fields
 }
 
 // GetRetryAfter returns the value of RetryAfter.
@@ -32609,16 +32530,6 @@ func (s *ProblemDetails) SetErrors(val []FieldProblem) {
 	s.Errors = val
 }
 
-// SetForm sets the value of Form.
-func (s *ProblemDetails) SetForm(val OptString) {
-	s.Form = val
-}
-
-// SetFields sets the value of Fields.
-func (s *ProblemDetails) SetFields(val OptProblemDetailsFields) {
-	s.Fields = val
-}
-
 // SetRetryAfter sets the value of RetryAfter.
 func (s *ProblemDetails) SetRetryAfter(val OptInt32) {
 	s.RetryAfter = val
@@ -32639,24 +32550,24 @@ func (s *ProblemDetails) SetWorkspaces(val []SoleOwnedWorkspace) {
 	s.Workspaces = val
 }
 
-// Field validation errors.
-type ProblemDetailsFields map[string]string
-
-func (s *ProblemDetailsFields) init() ProblemDetailsFields {
-	m := *s
-	if m == nil {
-		m = map[string]string{}
-		*s = m
-	}
-	return m
-}
-
 // ProblemDetailsHeaders wraps ProblemDetails with response headers.
 type ProblemDetailsHeaders struct {
+	RateLimit                 OptString
+	RateLimitPolicy           OptString
 	RetryAfter                OptInt32
 	VerificationNextRequestAt OptString
 	VerificationWait          OptString
 	Response                  ProblemDetails
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ProblemDetailsHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ProblemDetailsHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
 // GetRetryAfter returns the value of RetryAfter.
@@ -32677,6 +32588,16 @@ func (s *ProblemDetailsHeaders) GetVerificationWait() OptString {
 // GetResponse returns the value of Response.
 func (s *ProblemDetailsHeaders) GetResponse() ProblemDetails {
 	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ProblemDetailsHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ProblemDetailsHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
 }
 
 // SetRetryAfter sets the value of RetryAfter.
@@ -32704,14 +32625,26 @@ func (*ProblemDetailsHeaders) siteAuthSignUpRes()             {}
 
 // ProblemDetailsStatusCodeWithHeaders wraps ProblemDetails with status code and response headers.
 type ProblemDetailsStatusCodeWithHeaders struct {
-	StatusCode int
-	RetryAfter OptInt32
-	Response   ProblemDetails
+	StatusCode      int
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	RetryAfter      OptInt32
+	Response        ProblemDetails
 }
 
 // GetStatusCode returns the value of StatusCode.
 func (s *ProblemDetailsStatusCodeWithHeaders) GetStatusCode() int {
 	return s.StatusCode
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ProblemDetailsStatusCodeWithHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ProblemDetailsStatusCodeWithHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
 // GetRetryAfter returns the value of RetryAfter.
@@ -32727,6 +32660,16 @@ func (s *ProblemDetailsStatusCodeWithHeaders) GetResponse() ProblemDetails {
 // SetStatusCode sets the value of StatusCode.
 func (s *ProblemDetailsStatusCodeWithHeaders) SetStatusCode(val int) {
 	s.StatusCode = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ProblemDetailsStatusCodeWithHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ProblemDetailsStatusCodeWithHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
 }
 
 // SetRetryAfter sets the value of RetryAfter.
@@ -37160,7 +37103,7 @@ func (s *SignupSource) UnmarshalText(data []byte) error {
 }
 
 // Accept an invite. For an address with no User or an Unverified User, name + password are required
-// (422 otherwise), and the Sign-up items are answered as on the sign-up form. For a Verified User the
+// (400 otherwise), and the Sign-up items are answered as on the sign-up form. For a Verified User the
 // body is not read: the session of that same User is the proof, and consent follows the User, so
 // nothing is asked again (ADR 0062).
 // Ref: #/components/schemas/SiteAcceptInvitationInput
@@ -43609,11 +43552,11 @@ type SiteCreateEmailBroadcastInput struct {
 	// Internal broadcast name.
 	Name Name `json:"name"`
 	// The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted
-	// leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until
-	// an update names one. An archived segment is refused with 422.
+	// leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until
+	// an update names one. An archived segment is refused with 400.
 	SegmentId OptEntityId `json:"segmentId"`
 	// Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An
-	// archived integration, or one of another Channel, is refused with 422.
+	// archived integration, or one of another Channel, is refused with 400.
 	IntegrationId OptNilEntityId `json:"integrationId"`
 	// What the broadcast says; omitted is an empty subject and body from the integration's default sender.
 	Content OptEmailBroadcastContentInput `json:"content"`
@@ -43662,8 +43605,8 @@ func (s *SiteCreateEmailBroadcastInput) SetContent(val OptEmailBroadcastContentI
 // Connect a provider from the console. The provider and channel are derived from `config.kind`. A Test
 // inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is
 // refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before
-// the save; a refusal is a 422. A Twilio account (`twilio`) is checked with Twilio and its sender's
-// callbacks set before the save; a refusal is a 422.
+// the save; a refusal is a 400. A Twilio account (`twilio`) is checked with Twilio and its sender's
+// callbacks set before the save; a refusal is a 400.
 // Ref: #/components/schemas/SiteCreateIntegrationInput
 type SiteCreateIntegrationInput struct {
 	// Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender.
@@ -43775,7 +43718,7 @@ func (s *SiteCreateIntegrationInput) SetParams(val OptJsonObject) {
 // Ref: #/components/schemas/SiteCreateInvitationInput
 type SiteCreateInvitationInput struct {
 	// The address to invite, as typed. The schema checks no format: the server trims and lowercases it,
-	// and refuses it (422) unless it is a single plain address.
+	// and refuses it (400) unless it is a single plain address.
 	Email string            `json:"email"`
 	Role  SiteInvitableRole `json:"role"`
 }
@@ -43952,17 +43895,17 @@ func (s *SiteCreateRuleInput) SetActions(val []SiteRuleActionInput) {
 }
 
 // Request body for creating an SMS broadcast: an omitted field takes its default. A Workspace with no
-// SMS integration is refused with 422.
+// SMS integration is refused with 400.
 // Ref: #/components/schemas/SiteCreateSmsBroadcastInput
 type SiteCreateSmsBroadcastInput struct {
 	// Internal broadcast name.
 	Name Name `json:"name"`
 	// The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted
-	// leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until
-	// an update names one. An archived segment is refused with 422.
+	// leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until
+	// an update names one. An archived segment is refused with 400.
 	SegmentId OptEntityId `json:"segmentId"`
 	// Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An
-	// archived integration, or one of another Channel, is refused with 422.
+	// archived integration, or one of another Channel, is refused with 400.
 	IntegrationId OptNilEntityId `json:"integrationId"`
 	// What the broadcast says; omitted is an empty text with link tracking on.
 	Content OptSmsBroadcastContentInput `json:"content"`
@@ -44039,17 +43982,17 @@ func (s *SiteCreateSuppressionInput) SetDestination(val string) {
 }
 
 // Request body for creating a Telegram broadcast: an omitted field takes its default. A Workspace with
-// no Telegram integration is refused with 422.
+// no Telegram integration is refused with 400.
 // Ref: #/components/schemas/SiteCreateTelegramBroadcastInput
 type SiteCreateTelegramBroadcastInput struct {
 	// Internal broadcast name.
 	Name Name `json:"name"`
 	// The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted
-	// leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until
-	// an update names one. An archived segment is refused with 422.
+	// leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until
+	// an update names one. An archived segment is refused with 400.
 	SegmentId OptEntityId `json:"segmentId"`
 	// Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An
-	// archived integration, or one of another Channel, is refused with 422.
+	// archived integration, or one of another Channel, is refused with 400.
 	IntegrationId OptNilEntityId `json:"integrationId"`
 	// What the broadcast says; omitted is an empty text with no image, no buttons, the link preview on and
 	// no unsubscribe button.
@@ -44111,7 +44054,7 @@ type SiteCreateTemplateInput struct {
 	Style OptMessageStyleInput `json:"style"`
 	// The message's document of Email blocks (ADR 0218). The server checks it and the style and renders
 	// the body from them, the subject and the preview text in the same save; an invalid document or style
-	// is a 422 with every reason and nothing is stored. Null is as omitted: a template made without one is
+	// is a 400 with every reason and nothing is stored. Null is as omitted: a template made without one is
 	// empty.
 	Doc OptNilEmailBlockArray `json:"doc"`
 }
@@ -44617,7 +44560,7 @@ type SiteEmailBroadcastContent struct {
 	// Sender display name; empty for the integration's default.
 	FromName string `json:"fromName"`
 	// Sender email address; empty for the integration's default. A new value must be an address on a
-	// verified Sending domain of the workspace, or the write is a 422; an unchanged one is not checked
+	// verified Sending domain of the workspace, or the write is a 400; an unchanged one is not checked
 	// again, so a draft whose domain lost verification stays editable.
 	FromEmail string `json:"fromEmail"`
 	// HTML body with Liquid merge tags: the server's render of `doc` in `style` with `previewText` as its
@@ -44758,12 +44701,12 @@ type SiteEmailBroadcastContentInput struct {
 	// Sender display name; empty for the integration's default.
 	FromName string `json:"fromName"`
 	// Sender email address; empty for the integration's default. A new value must be an address on a
-	// verified Sending domain of the workspace, or the write is a 422; an unchanged one is not checked
+	// verified Sending domain of the workspace, or the write is a 400; an unchanged one is not checked
 	// again, so a draft whose domain lost verification stays editable.
 	FromEmail string `json:"fromEmail"`
 	// The message's document of Email blocks (ADR 0218). The server checks it and the style and renders
 	// the body from them, the subject and the preview text in the same save; an invalid document or style
-	// is a 422 with every reason and nothing is stored. Null is as omitted: the stored one stays.
+	// is a 400 with every reason and nothing is stored. Null is as omitted: the stored one stays.
 	Doc OptNilEmailBlockArray `json:"doc"`
 	// The resource's `body` as read: taken and ignored.
 	Body jx.Raw `json:"body"`
@@ -45247,10 +45190,10 @@ type SiteEmailBroadcastResource struct {
 	// The segment the broadcast goes to; null while its audience is not chosen, which Send, Schedule and
 	// the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's
 	// condition taken then, and this names the segment only as where its audience came from. A change to
-	// an archived segment is refused with 422; the stored one written again is kept, archived or not.
+	// an archived segment is refused with 400; the stored one written again is kept, archived or not.
 	SegmentId NilEntityId `json:"segmentId"`
 	// Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an
-	// archived integration, or to one of another Channel, is refused with 422; the stored one written
+	// archived integration, or to one of another Channel, is refused with 400; the stored one written
 	// again is kept.
 	IntegrationId NilEntityId `json:"integrationId"`
 	// What the broadcast says, in the shape of its Channel.
@@ -53717,11 +53660,11 @@ func (s *SiteSetEngagementTrackingDefaultInput) SetRevision(val jx.Raw) {
 // Ref: #/components/schemas/SiteSetLinkIdentityInput
 type SiteSetLinkIdentityInput struct {
 	// On: the click of a tracked link adds the recipient's Link identity token to an `https` destination
-	// on one of `linkIdentityHosts`. It cannot be on with no host listed (422).
+	// on one of `linkIdentityHosts`. It cannot be on with no host listed (400).
 	LinkIdentityEnabled bool `json:"linkIdentityEnabled"`
 	// The hostnames of the Workspace's own sites, such as `shop.example.com`: each is normalized as a
 	// Sending domain is (lower case, IDN as punycode, no trailing dot), and one that is not a domain name
-	// is refused with 422. The list replaces the one stored.
+	// is refused with 400. The list replaces the one stored.
 	LinkIdentityHosts []LinkIdentityHost `json:"linkIdentityHosts"`
 	// The resource's `id` as read: taken and ignored.
 	ID jx.Raw `json:"id"`
@@ -55062,10 +55005,10 @@ type SiteSmsBroadcastResource struct {
 	// The segment the broadcast goes to; null while its audience is not chosen, which Send, Schedule and
 	// the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's
 	// condition taken then, and this names the segment only as where its audience came from. A change to
-	// an archived segment is refused with 422; the stored one written again is kept, archived or not.
+	// an archived segment is refused with 400; the stored one written again is kept, archived or not.
 	SegmentId NilEntityId `json:"segmentId"`
 	// Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an
-	// archived integration, or to one of another Channel, is refused with 422; the stored one written
+	// archived integration, or to one of another Channel, is refused with 400; the stored one written
 	// again is kept.
 	IntegrationId NilEntityId `json:"integrationId"`
 	// What the broadcast says, in the shape of its Channel.
@@ -56320,10 +56263,10 @@ type SiteTelegramBroadcastResource struct {
 	// The segment the broadcast goes to; null while its audience is not chosen, which Send, Schedule and
 	// the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's
 	// condition taken then, and this names the segment only as where its audience came from. A change to
-	// an archived segment is refused with 422; the stored one written again is kept, archived or not.
+	// an archived segment is refused with 400; the stored one written again is kept, archived or not.
 	SegmentId NilEntityId `json:"segmentId"`
 	// Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an
-	// archived integration, or to one of another Channel, is refused with 422; the stored one written
+	// archived integration, or to one of another Channel, is refused with 400; the stored one written
 	// again is kept.
 	IntegrationId NilEntityId `json:"integrationId"`
 	// What the broadcast says, in the shape of its Channel.
@@ -56752,7 +56695,7 @@ func (s *SiteTestSendEmailBroadcastInput) SetEmail(val EmailAddress) {
 // Ref: #/components/schemas/SiteTestSendSmsBroadcastInput
 type SiteTestSendSmsBroadcastInput struct {
 	// Phone number to send the rendered text to, in international format with its country code
-	// (+14155550100); a value that is no such number is a 422.
+	// (+14155550100); a value that is no such number is a 400.
 	Phone string `json:"phone"`
 }
 
@@ -57366,7 +57309,7 @@ func (s *SiteTwilioConfig) SetCallbacksSet(val bool) {
 }
 
 // A Twilio account as the console writes it. Saving it reads the sender with the credentials (a wrong
-// or revoked key is a 422) and points the sender's inbound messages, and a Messaging Service's
+// or revoked key is a 400) and points the sender's inbound messages, and a Messaging Service's
 // delivery reports, at the integration's hook.
 // Ref: #/components/schemas/SiteTwilioConfigInput
 type SiteTwilioConfigInput struct {
@@ -57731,7 +57674,7 @@ func (s *SiteUpdateAutomationInput) SetUpdatedAt(val jx.Raw) {
 // Set up the confirmation email.
 // Ref: #/components/schemas/SiteUpdateConfirmationEmailInput
 type SiteUpdateConfirmationEmailInput struct {
-	// The From address: 422 unless its domain is a verified Sending domain of the Workspace.
+	// The From address: 400 unless its domain is a verified Sending domain of the Workspace.
 	FromEmail EmailAddress `json:"fromEmail"`
 	// The From name, trimmed; omitted or blank, the default.
 	FromName OptString `json:"fromName"`
@@ -58198,10 +58141,10 @@ type SiteUpdateEmailBroadcastInput struct {
 	// The segment the broadcast goes to; null while its audience is not chosen, which Send, Schedule and
 	// the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's
 	// condition taken then, and this names the segment only as where its audience came from. A change to
-	// an archived segment is refused with 422; the stored one written again is kept, archived or not.
+	// an archived segment is refused with 400; the stored one written again is kept, archived or not.
 	SegmentId NilEntityId `json:"segmentId"`
 	// Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an
-	// archived integration, or to one of another Channel, is refused with 422; the stored one written
+	// archived integration, or to one of another Channel, is refused with 400; the stored one written
 	// again is kept.
 	IntegrationId NilEntityId `json:"integrationId"`
 	// What the broadcast says, in the shape of its Channel.
@@ -58660,10 +58603,10 @@ func (s *SiteUpdateIntegrationInput) SetUpdatedAt(val jx.Raw) {
 type SiteUpdateMeInput struct {
 	// New display name.
 	Name OptUserName `json:"name"`
-	// New User time zone, an IANA name (422 when the zone database does not know it); null clears it, so
+	// New User time zone, an IANA name (400 when the zone database does not know it); null clears it, so
 	// the app follows the browser again.
 	Timezone OptNilTimeZoneName `json:"timezone"`
-	// New Regional format, a well-formed BCP 47 tag (422 when it is malformed; it is stored in its
+	// New Regional format, a well-formed BCP 47 tag (400 when it is malformed; it is stored in its
 	// canonical spelling); null clears it, so the app follows the Instance's language again.
 	RegionalFormat OptNilRegionalFormat `json:"regionalFormat"`
 	// Current password — required when changing the password.
@@ -59188,10 +59131,10 @@ type SiteUpdateSmsBroadcastInput struct {
 	// The segment the broadcast goes to; null while its audience is not chosen, which Send, Schedule and
 	// the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's
 	// condition taken then, and this names the segment only as where its audience came from. A change to
-	// an archived segment is refused with 422; the stored one written again is kept, archived or not.
+	// an archived segment is refused with 400; the stored one written again is kept, archived or not.
 	SegmentId NilEntityId `json:"segmentId"`
 	// Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an
-	// archived integration, or to one of another Channel, is refused with 422; the stored one written
+	// archived integration, or to one of another Channel, is refused with 400; the stored one written
 	// again is kept.
 	IntegrationId NilEntityId `json:"integrationId"`
 	// What the broadcast says, in the shape of its Channel.
@@ -59391,10 +59334,10 @@ type SiteUpdateTelegramBroadcastInput struct {
 	// The segment the broadcast goes to; null while its audience is not chosen, which Send, Schedule and
 	// the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's
 	// condition taken then, and this names the segment only as where its audience came from. A change to
-	// an archived segment is refused with 422; the stored one written again is kept, archived or not.
+	// an archived segment is refused with 400; the stored one written again is kept, archived or not.
 	SegmentId NilEntityId `json:"segmentId"`
 	// Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an
-	// archived integration, or to one of another Channel, is refused with 422; the stored one written
+	// archived integration, or to one of another Channel, is refused with 400; the stored one written
 	// again is kept.
 	IntegrationId NilEntityId `json:"integrationId"`
 	// What the broadcast says, in the shape of its Channel.
@@ -59600,7 +59543,7 @@ type SiteUpdateTemplateInput struct {
 	Style OptMessageStyleInput `json:"style"`
 	// The message's document of Email blocks (ADR 0218). The server checks it and the style and renders
 	// the body from them, the subject and the preview text in the same save; an invalid document or style
-	// is a 422 with every reason and nothing is stored. Null is as omitted: the stored one stays.
+	// is a 400 with every reason and nothing is stored. Null is as omitted: the stored one stays.
 	Doc OptNilEmailBlockArray `json:"doc"`
 	// The resource's `id` as read: taken and ignored.
 	ID jx.Raw `json:"id"`

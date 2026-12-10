@@ -74,7 +74,7 @@ public class CreateTelegramBroadcastInput implements BackedModel, Parsable {
         return deserializerMap;
     }
     /**
-     * Gets the integrationId property value. Sending integration, of the broadcast&apos;s Channel; null or omitted means the Channel&apos;s default. An archived integration, or one of another Channel, is refused with 422.
+     * Gets the integrationId property value. Sending integration, of the broadcast&apos;s Channel; null or omitted means the Channel&apos;s default. An archived integration, or one of another Channel, is refused with 400.
      * @return a {@link EntityId}
      */
     @jakarta.annotation.Nullable
@@ -90,7 +90,7 @@ public class CreateTelegramBroadcastInput implements BackedModel, Parsable {
         return this.backingStore.get("name");
     }
     /**
-     * Gets the segmentId property value. The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until an update or a change of its segment names one. An archived segment is refused with 422.
+     * Gets the segmentId property value. The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update or a change of its segment names one. An archived segment is refused with 400.
      * @return a {@link String}
      */
     @jakarta.annotation.Nullable
@@ -132,7 +132,7 @@ public class CreateTelegramBroadcastInput implements BackedModel, Parsable {
         this.backingStore.set("content", value);
     }
     /**
-     * Sets the integrationId property value. Sending integration, of the broadcast&apos;s Channel; null or omitted means the Channel&apos;s default. An archived integration, or one of another Channel, is refused with 422.
+     * Sets the integrationId property value. Sending integration, of the broadcast&apos;s Channel; null or omitted means the Channel&apos;s default. An archived integration, or one of another Channel, is refused with 400.
      * @param value Value to set for the integrationId property.
      */
     public void setIntegrationId(@jakarta.annotation.Nullable final EntityId value) {
@@ -146,7 +146,7 @@ public class CreateTelegramBroadcastInput implements BackedModel, Parsable {
         this.backingStore.set("name", value);
     }
     /**
-     * Sets the segmentId property value. The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until an update or a change of its segment names one. An archived segment is refused with 422.
+     * Sets the segmentId property value. The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update or a change of its segment names one. An archived segment is refused with 400.
      * @param value Value to set for the segmentId property.
      */
     public void setSegmentId(@jakarta.annotation.Nullable final String value) {

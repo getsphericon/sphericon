@@ -159,10 +159,11 @@ var (
 	rn132AllowedHeaders = map[string]string{
 		"POST": "Authorization,Content-Type,Idempotency-Key",
 	}
-	rn63AllowedHeaders = map[string]string{
+	rn65AllowedHeaders = map[string]string{
 		"GET": "Authorization",
 	}
-	rn65AllowedHeaders = map[string]string{
+	rn64AllowedHeaders = map[string]string{
+		"GET":   "Authorization",
 		"PATCH": "Authorization,Content-Type,If-Match",
 	}
 	rn66AllowedHeaders = map[string]string{
@@ -277,7 +278,7 @@ var (
 	rn117AllowedHeaders = map[string]string{
 		"DELETE": "Authorization",
 		"GET":    "Authorization",
-		"PUT":    "Authorization,Content-Type",
+		"PATCH":  "Authorization,Content-Type",
 	}
 	rn118AllowedHeaders = map[string]string{
 		"POST": "Authorization,Idempotency-Key",
@@ -1990,7 +1991,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						default:
 							s.notAllowed(w, r, notAllowedParams{
 								allowedMethods: "GET",
-								allowedHeaders: rn63AllowedHeaders,
+								allowedHeaders: rn65AllowedHeaders,
 								acceptPost:     "",
 								acceptPatch:    "",
 							})
@@ -2019,14 +2020,18 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						if len(elem) == 0 {
 							// Leaf node.
 							switch r.Method {
+							case "GET":
+								s.handleCustomFieldsGetRequest([1]string{
+									args[0],
+								}, elemIsEscaped, w, r)
 							case "PATCH":
 								s.handleCustomFieldsUpdateRequest([1]string{
 									args[0],
 								}, elemIsEscaped, w, r)
 							default:
 								s.notAllowed(w, r, notAllowedParams{
-									allowedMethods: "PATCH",
-									allowedHeaders: rn65AllowedHeaders,
+									allowedMethods: "GET,PATCH",
+									allowedHeaders: rn64AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "application/merge-patch+json",
 								})
@@ -3150,16 +3155,16 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									s.handleSendingDomainsGetRequest([1]string{
 										args[0],
 									}, elemIsEscaped, w, r)
-								case "PUT":
+								case "PATCH":
 									s.handleSendingDomainsUpdateRequest([1]string{
 										args[0],
 									}, elemIsEscaped, w, r)
 								default:
 									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "DELETE,GET,PUT",
+										allowedMethods: "DELETE,GET,PATCH",
 										allowedHeaders: rn117AllowedHeaders,
 										acceptPost:     "",
-										acceptPatch:    "",
+										acceptPatch:    "application/merge-patch+json",
 									})
 								}
 
@@ -5517,6 +5522,15 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						if len(elem) == 0 {
 							// Leaf node.
 							switch method {
+							case "GET":
+								r.name = CustomFieldsGetOperation
+								r.summary = ""
+								r.operationID = "CustomFields_get"
+								r.operationGroup = ""
+								r.pathPattern = "/custom-fields/{id}"
+								r.args = args
+								r.count = 1
+								return r, true
 							case "PATCH":
 								r.name = CustomFieldsUpdateOperation
 								r.summary = ""
@@ -6688,7 +6702,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									r.args = args
 									r.count = 1
 									return r, true
-								case "PUT":
+								case "PATCH":
 									r.name = SendingDomainsUpdateOperation
 									r.summary = ""
 									r.operationID = "SendingDomains_update"

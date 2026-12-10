@@ -54,7 +54,7 @@ public class EmailBroadcastContentInput implements BackedModel, Parsable {
         return this.backingStore.get("channel");
     }
     /**
-     * Gets the doc property value. The message&apos;s document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Omitted on update keeps the stored one.
+     * Gets the doc property value. The message&apos;s document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored. Omitted on update keeps the stored one.
      * @return a {@link java.util.List<EmailBlock>}
      */
     @jakarta.annotation.Nullable
@@ -78,7 +78,7 @@ public class EmailBroadcastContentInput implements BackedModel, Parsable {
         return deserializerMap;
     }
     /**
-     * Gets the fromEmail property value. Sender email address: a new value must be on a verified Sending domain of the workspace, or the write is a 422. An unchanged one is not re-checked, so a draft whose domain lost verification stays editable. Null or omitted on create means the integration&apos;s default, null on update goes back to it.
+     * Gets the fromEmail property value. Sender email address: a new value must be on a verified Sending domain of the workspace, or the write is a 400. An unchanged one is not re-checked, so a draft whose domain lost verification stays editable. Null or omitted on create means the integration&apos;s default, null on update goes back to it.
      * @return a {@link EmailAddress}
      */
     @jakarta.annotation.Nullable
@@ -147,14 +147,14 @@ public class EmailBroadcastContentInput implements BackedModel, Parsable {
         this.backingStore.set("channel", value);
     }
     /**
-     * Sets the doc property value. The message&apos;s document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Omitted on update keeps the stored one.
+     * Sets the doc property value. The message&apos;s document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored. Omitted on update keeps the stored one.
      * @param value Value to set for the doc property.
      */
     public void setDoc(@jakarta.annotation.Nullable final java.util.List<EmailBlock> value) {
         this.backingStore.set("doc", value);
     }
     /**
-     * Sets the fromEmail property value. Sender email address: a new value must be on a verified Sending domain of the workspace, or the write is a 422. An unchanged one is not re-checked, so a draft whose domain lost verification stays editable. Null or omitted on create means the integration&apos;s default, null on update goes back to it.
+     * Sets the fromEmail property value. Sender email address: a new value must be on a verified Sending domain of the workspace, or the write is a 400. An unchanged one is not re-checked, so a draft whose domain lost verification stays editable. Null or omitted on create means the integration&apos;s default, null on update goes back to it.
      * @param value Value to set for the fromEmail property.
      */
     public void setFromEmail(@jakarta.annotation.Nullable final EmailAddress value) {

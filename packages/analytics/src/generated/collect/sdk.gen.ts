@@ -57,7 +57,7 @@ export const collectLinkIdentitiesCreate = <ThrowOnError extends boolean = false
 });
 
 /**
- * Issues a start link on the workspace's default Telegram integration. It is refused with 422 when the workspace has no enabled default one.
+ * Issues a start link on the workspace's default Telegram integration. It is refused with 400 when the workspace has no enabled default one.
  */
 export const collectTelegramStartLinksCreate = <ThrowOnError extends boolean = false>(options: Options<CollectTelegramStartLinksCreateData, ThrowOnError>): RequestResult<CollectTelegramStartLinksCreateResponses, CollectTelegramStartLinksCreateErrors, ThrowOnError> => (options.client ?? client).post<CollectTelegramStartLinksCreateResponses, CollectTelegramStartLinksCreateErrors, ThrowOnError>({
   security: [{ name: 'x-collect-key', type: 'apiKey' }],

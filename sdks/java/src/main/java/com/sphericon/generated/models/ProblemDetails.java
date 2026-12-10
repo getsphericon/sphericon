@@ -97,13 +97,11 @@ public class ProblemDetails extends ApiException implements AdditionalDataHolder
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(13);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(11);
         deserializerMap.put("code", (n) -> { this.setCode(n.getEnumValue(ProblemCode::forValue)); });
         deserializerMap.put("debug", (n) -> { this.setDebug(n.getObjectValue(ProblemDebug::createFromDiscriminatorValue)); });
         deserializerMap.put("detail", (n) -> { this.setDetail(n.getStringValue()); });
         deserializerMap.put("errors", (n) -> { this.setErrors(n.getCollectionOfObjectValues(FieldProblem::createFromDiscriminatorValue)); });
-        deserializerMap.put("fields", (n) -> { this.setFields(n.getObjectValue(ProblemDetailsFields::createFromDiscriminatorValue)); });
-        deserializerMap.put("form", (n) -> { this.setForm(n.getStringValue()); });
         deserializerMap.put("instance", (n) -> { this.setInstance(n.getStringValue()); });
         deserializerMap.put("retryAfter", (n) -> { this.setRetryAfter(n.getIntegerValue()); });
         deserializerMap.put("status", (n) -> { this.setStatus(n.getIntegerValue()); });
@@ -112,22 +110,6 @@ public class ProblemDetails extends ApiException implements AdditionalDataHolder
         deserializerMap.put("usedBy", (n) -> { this.setUsedBy(n.getCollectionOfObjectValues(UsedBy::createFromDiscriminatorValue)); });
         deserializerMap.put("workspaces", (n) -> { this.setWorkspaces(n.getCollectionOfObjectValues(SoleOwnedWorkspace::createFromDiscriminatorValue)); });
         return deserializerMap;
-    }
-    /**
-     * Gets the fields property value. Field validation errors
-     * @return a {@link ProblemDetailsFields}
-     */
-    @jakarta.annotation.Nullable
-    public ProblemDetailsFields getFields() {
-        return this.backingStore.get("fields");
-    }
-    /**
-     * Gets the form property value. Form-level validation error
-     * @return a {@link String}
-     */
-    @jakarta.annotation.Nullable
-    public String getForm() {
-        return this.backingStore.get("form");
     }
     /**
      * Gets the instance property value. A URI reference that identifies the specific occurrence
@@ -204,8 +186,6 @@ public class ProblemDetails extends ApiException implements AdditionalDataHolder
         writer.writeObjectValue("debug", this.getDebug());
         writer.writeStringValue("detail", this.getDetail());
         writer.writeCollectionOfObjectValues("errors", this.getErrors());
-        writer.writeObjectValue("fields", this.getFields());
-        writer.writeStringValue("form", this.getForm());
         writer.writeStringValue("instance", this.getInstance());
         writer.writeIntegerValue("retryAfter", this.getRetryAfter());
         writer.writeIntegerValue("status", this.getStatus());
@@ -257,20 +237,6 @@ public class ProblemDetails extends ApiException implements AdditionalDataHolder
      */
     public void setErrors(@jakarta.annotation.Nullable final java.util.List<FieldProblem> value) {
         this.backingStore.set("errors", value);
-    }
-    /**
-     * Sets the fields property value. Field validation errors
-     * @param value Value to set for the fields property.
-     */
-    public void setFields(@jakarta.annotation.Nullable final ProblemDetailsFields value) {
-        this.backingStore.set("fields", value);
-    }
-    /**
-     * Sets the form property value. Form-level validation error
-     * @param value Value to set for the form property.
-     */
-    public void setForm(@jakarta.annotation.Nullable final String value) {
-        this.backingStore.set("form", value);
     }
     /**
      * Sets the instance property value. A URI reference that identifies the specific occurrence

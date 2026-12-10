@@ -10,6 +10,7 @@ use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\SetTrackingDomainInput;
+use Sphericon\Generated\Models\TrackingDomainList;
 use Sphericon\Generated\Models\TrackingDomainResource;
 use Sphericon\Generated\TrackingDomains\Item\TrackingDomainsItemRequestBuilder;
 
@@ -44,9 +45,9 @@ class TrackingDomainsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List the Workspace's Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none.
+     * List the Workspace's Tracking domains: the current one, the replacement, then the retired ones, every one in one response (ADR 0222). Empty while the Instance offers none.
      * @param TrackingDomainsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return Promise<array<TrackingDomainResource>|null>
+     * @return Promise<TrackingDomainList|null>
      * @throws Exception
     */
     public function get(?TrackingDomainsRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
@@ -54,7 +55,7 @@ class TrackingDomainsRequestBuilder extends BaseRequestBuilder
         $errorMappings = [
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
-        return $this->requestAdapter->sendCollectionAsync($requestInfo, [TrackingDomainResource::class, 'createFromDiscriminatorValue'], $errorMappings);
+        return $this->requestAdapter->sendAsync($requestInfo, [TrackingDomainList::class, 'createFromDiscriminatorValue'], $errorMappings);
     }
 
     /**
@@ -73,7 +74,7 @@ class TrackingDomainsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List the Workspace's Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none.
+     * List the Workspace's Tracking domains: the current one, the replacement, then the retired ones, every one in one response (ADR 0222). Empty while the Instance offers none.
      * @param TrackingDomainsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */

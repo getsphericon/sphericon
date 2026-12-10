@@ -100,7 +100,7 @@ model StaffLegalDocumentDraftInput {
 /** Publish the draft as a new version */
 model StaffLegalDocumentPublishInput {
   /** Unique among the item's versions. Surrounding spaces are trimmed, and a label that is empty
-   * then is refused (422). */
+   * then is refused (400). */
   label: LegalDocumentLabel;
 }
 
@@ -122,7 +122,7 @@ namespace StaffSignupItems {
     | Problem;
 
   /** Put the Sign-up items in a new order, the order the sign-up form asks them in. A list that
-   * is not the id of every item that is not deleted, exactly once, is refused (422). */
+   * is not the id of every item that is not deleted, exactly once, is refused (400). */
   @put
   @route("/order")
   op reorder(@body body: StaffSignupItemOrder): StaffSignupItemList | Problem;
@@ -133,7 +133,7 @@ namespace StaffSignupItems {
   op get(@path id: EntityId): StaffSignupItemResource | Problem;
 
   /** Change a Sign-up item. A blank title and a mailings consent on an item that is not an
-   * optional consent are refused (422), a second mailings consent (409); a deleted item is not
+   * optional consent are refused (400), a second mailings consent (409); a deleted item is not
    * found. */
   @patch
   @route("/{id}")
@@ -143,7 +143,7 @@ namespace StaffSignupItems {
 
   /** Delete the Sign-up item: it leaves the sign-up form, its public page and this list at once,
    * and is never restored; its published versions and Users' answers stay. Deleting a deleted item
-   * changes nothing. The item that stands for consent to the operator's mailings is refused (422)
+   * changes nothing. The item that stands for consent to the operator's mailings is refused (400)
    * until it is unmarked. */
   @delete
   @route("/{id}")
@@ -164,7 +164,7 @@ namespace StaffSignupItems {
     | Problem;
 
   /** Publish the draft as a new version under a label: sign-up asks for it at once, Users who
-   * signed up before are asked nothing, and it is never changed or removed afterwards. An item whose draft is blank is refused (422), a label the item
+   * signed up before are asked nothing, and it is never changed or removed afterwards. An item whose draft is blank is refused (400), a label the item
    * already has (409); a deleted item is not found. */
   @post
   @route("/{id}/versions")

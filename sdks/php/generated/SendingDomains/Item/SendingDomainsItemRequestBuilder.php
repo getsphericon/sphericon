@@ -68,14 +68,14 @@ class SendingDomainsItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Update a Sending domain; a deleted one is read-only and answers 404
+     * Update a Sending domain by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. A deleted one is read-only and answers 404. A Sending domain has no Revision, so the update names none and the answer carries no `ETag`
      * @param UpdateSendingDomainInput $body Change a Sending domain. The domain name is immutable; changing the selector moves the DKIMrecord, so the domain becomes unverified until the new record is published. The app has nosuch edit yet, so this body is /api's own.
-     * @param SendingDomainsItemRequestBuilderPutRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @param SendingDomainsItemRequestBuilderPatchRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<SendingDomainResource|null>
      * @throws Exception
     */
-    public function put(UpdateSendingDomainInput $body, ?SendingDomainsItemRequestBuilderPutRequestConfiguration $requestConfiguration = null): Promise {
-        $requestInfo = $this->toPutRequestInformation($body, $requestConfiguration);
+    public function patch(UpdateSendingDomainInput $body, ?SendingDomainsItemRequestBuilderPatchRequestConfiguration $requestConfiguration = null): Promise {
+        $requestInfo = $this->toPatchRequestInformation($body, $requestConfiguration);
         $errorMappings = [
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
@@ -119,22 +119,22 @@ class SendingDomainsItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Update a Sending domain; a deleted one is read-only and answers 404
+     * Update a Sending domain by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. A deleted one is read-only and answers 404. A Sending domain has no Revision, so the update names none and the answer carries no `ETag`
      * @param UpdateSendingDomainInput $body Change a Sending domain. The domain name is immutable; changing the selector moves the DKIMrecord, so the domain becomes unverified until the new record is published. The app has nosuch edit yet, so this body is /api's own.
-     * @param SendingDomainsItemRequestBuilderPutRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @param SendingDomainsItemRequestBuilderPatchRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */
-    public function toPutRequestInformation(UpdateSendingDomainInput $body, ?SendingDomainsItemRequestBuilderPutRequestConfiguration $requestConfiguration = null): RequestInformation {
+    public function toPatchRequestInformation(UpdateSendingDomainInput $body, ?SendingDomainsItemRequestBuilderPatchRequestConfiguration $requestConfiguration = null): RequestInformation {
         $requestInfo = new RequestInformation();
         $requestInfo->urlTemplate = $this->urlTemplate;
         $requestInfo->pathParameters = $this->pathParameters;
-        $requestInfo->httpMethod = HttpMethod::PUT;
+        $requestInfo->httpMethod = HttpMethod::PATCH;
         if ($requestConfiguration !== null) {
             $requestInfo->addHeaders($requestConfiguration->headers);
             $requestInfo->addRequestOptions(...$requestConfiguration->options);
         }
         $requestInfo->tryAddHeader('Accept', "application/json");
-        $requestInfo->setContentFromParsable($this->requestAdapter, "application/json", $body);
+        $requestInfo->setContentFromParsable($this->requestAdapter, "application/merge-patch+json", $body);
         return $requestInfo;
     }
 

@@ -21,7 +21,7 @@ model CreateTemplateInput {
   /** The message's style; without one the template takes the Workspace's Brand kit */
   style?: MessageStyleInput;
 
-  /** The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. */
+  /** The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored. */
   doc?: EmailBlock[];
 }
 
@@ -40,6 +40,6 @@ model UpdateTemplateInput {
   /** The message's style; left out, the stored style stays */
   style?: MessageStyleInput;
 
-  /** The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. */
+  /** The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored. */
   doc?: EmailBlock[];
 }

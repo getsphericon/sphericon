@@ -3657,7 +3657,7 @@ export type CreateContactInput = {
 };
 
 /**
- * Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 422. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 422
+ * Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 400
  */
 export type CreateIntegrationInput = {
   /**
@@ -3753,7 +3753,7 @@ export type CreateTemplateInput = {
    */
   style?: MessageStyleInput;
   /**
-   * The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored.
+   * The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored.
    */
   doc?: Array<EmailBlock>;
 };
@@ -4220,7 +4220,7 @@ export type EmailAddress = string;
 /**
  * One Email block of a message's document (ADR 0218): an object as the editor (BlockNote) stores it,
  * `{ id, type, props, content, children }`, which the server checks against the schema of the Email
- * blocks: an invalid block is a 422 with every reason, never repaired. A document is its Email blocks
+ * blocks: an invalid block is a 400 with every reason, never repaired. A document is its Email blocks
  * in order, BlockNote's `Block[]` stored as the editor gives it.
  */
 export type EmailBlock = {
@@ -4291,11 +4291,11 @@ export type EmailBroadcastContentInput = {
    */
   fromName?: string | null;
   /**
-   * Sender email address: a new value must be on a verified Sending domain of the workspace, or the write is a 422. An unchanged one is not re-checked, so a draft whose domain lost verification stays editable. Null or omitted on create means the integration's default, null on update goes back to it.
+   * Sender email address: a new value must be on a verified Sending domain of the workspace, or the write is a 400. An unchanged one is not re-checked, so a draft whose domain lost verification stays editable. Null or omitted on create means the integration's default, null on update goes back to it.
    */
   fromEmail?: EmailAddress | null;
   /**
-   * The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Omitted on update keeps the stored one.
+   * The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored. Omitted on update keeps the stored one.
    */
   doc?: Array<EmailBlock>;
 };
@@ -5388,6 +5388,15 @@ export type HttpStepInput = {
 };
 
 /**
+ * The header of an answer that is a repeat (ADR 0222): a request that carried an `Idempotency-Key`
+ * the server has already answered gets the stored answer again, success or refusal, and this
+ * header says so. Only the operations that take the key can answer it; no other answer carries it.
+ */
+export type IdempotentReplayHeader = {
+  [key: string]: unknown;
+};
+
+/**
  * The type of an Image's file, read from its bytes
  */
 export const ImageType = {
@@ -5508,7 +5517,7 @@ export type IntegrationProvider = typeof IntegrationProvider[keyof typeof Integr
  */
 export type IssueTelegramStartLinkInput = {
   /**
-   * The Telegram bot the link is for; null or omitted means the workspace's default Telegram integration. A disabled or archived bot, or an integration of another channel, is refused with 422.
+   * The Telegram bot the link is for; null or omitted means the workspace's default Telegram integration. A disabled or archived bot, or an integration of another channel, is refused with 400.
    */
   integrationId?: EntityId | null;
 };
@@ -5932,7 +5941,7 @@ export type MxFailureBehavior = typeof MxFailureBehavior[keyof typeof MxFailureB
 /**
  * What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, a
  * Broadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surrounding
- * spaces are trimmed before the name is stored, and a name that is empty then is refused (422).
+ * spaces are trimmed before the name is stored, and a name that is empty then is refused (400).
  */
 export type Name = string;
 
@@ -6510,16 +6519,6 @@ export type ProblemDetails = {
    */
   errors?: Array<FieldProblem>;
   /**
-   * Form-level validation error
-   */
-  form?: string;
-  /**
-   * Field validation errors
-   */
-  fields?: {
-    [key: string]: string;
-  };
-  /**
    * Seconds to wait before retrying; set on a 429 so a client that only sees the body can show the wait
    */
   retryAfter?: number;
@@ -6660,7 +6659,7 @@ export type RateTriple = {
 
 /**
  * A BCP 47 tag, with its region, that a User picks for how the app shows dates, times and
- * numbers (`en-GB`, `de-DE`). A malformed tag is refused by the handler (422).
+ * numbers (`en-GB`, `de-DE`). A malformed tag is refused by the handler (400).
  */
 export type RegionalFormat = string;
 
@@ -7864,7 +7863,7 @@ export type SignupSource = typeof SignupSource[keyof typeof SignupSource];
 
 /**
  * Accept an invite. For an address with no User or an Unverified User, name + password
- * are required (422 otherwise), and the Sign-up items are answered as on the sign-up form. For a
+ * are required (400 otherwise), and the Sign-up items are answered as on the sign-up form. For a
  * Verified User the body is not read: the session of that same User is the proof, and consent
  * follows the User, so nothing is asked again (ADR 0062).
  */
@@ -9156,12 +9155,12 @@ export type SiteBroadcastFields = {
    * The segment the broadcast goes to; null while its audience is not chosen, which Send,
    * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of
    * the segment's condition taken then, and this names the segment only as where its audience
-   * came from. A change to an archived segment is refused with 422; the stored one written again
+   * came from. A change to an archived segment is refused with 400; the stored one written again
    * is kept, archived or not.
    */
   segmentId: EntityId | null;
   /**
-   * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
+   * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.
    */
   integrationId: EntityId | null;
 };
@@ -10243,11 +10242,11 @@ export type SiteCreateBroadcastFields = {
    */
   name: Name;
   /**
-   * The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until an update names one. An archived segment is refused with 422.
+   * The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400.
    */
   segmentId?: EntityId;
   /**
-   * Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 422.
+   * Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400.
    */
   integrationId?: EntityId | null;
 };
@@ -10314,11 +10313,11 @@ export type SiteCreateEmailBroadcastInput = {
    */
   name: Name;
   /**
-   * The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until an update names one. An archived segment is refused with 422.
+   * The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400.
    */
   segmentId?: EntityId;
   /**
-   * Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 422.
+   * Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400.
    */
   integrationId?: EntityId | null;
   /**
@@ -10328,7 +10327,7 @@ export type SiteCreateEmailBroadcastInput = {
 };
 
 /**
- * Connect a provider from the console. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 422. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 422
+ * Connect a provider from the console. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 400
  */
 export type SiteCreateIntegrationInput = {
   /**
@@ -10368,7 +10367,7 @@ export type SiteCreateIntegrationInput = {
 export type SiteCreateInvitationInput = {
   /**
    * The address to invite, as typed. The schema checks no format: the server trims and lowercases
-   * it, and refuses it (422) unless it is a single plain address.
+   * it, and refuses it (400) unless it is a single plain address.
    */
   email: string;
   role: SiteInvitableRole;
@@ -10430,7 +10429,7 @@ export type SiteCreateRuleInput = {
 };
 
 /**
- * Request body for creating an SMS broadcast: an omitted field takes its default. A Workspace with no SMS integration is refused with 422.
+ * Request body for creating an SMS broadcast: an omitted field takes its default. A Workspace with no SMS integration is refused with 400.
  */
 export type SiteCreateSmsBroadcastInput = {
   /**
@@ -10438,11 +10437,11 @@ export type SiteCreateSmsBroadcastInput = {
    */
   name: Name;
   /**
-   * The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until an update names one. An archived segment is refused with 422.
+   * The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400.
    */
   segmentId?: EntityId;
   /**
-   * Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 422.
+   * Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400.
    */
   integrationId?: EntityId | null;
   /**
@@ -10466,7 +10465,7 @@ export type SiteCreateSuppressionInput = {
 };
 
 /**
- * Request body for creating a Telegram broadcast: an omitted field takes its default. A Workspace with no Telegram integration is refused with 422.
+ * Request body for creating a Telegram broadcast: an omitted field takes its default. A Workspace with no Telegram integration is refused with 400.
  */
 export type SiteCreateTelegramBroadcastInput = {
   /**
@@ -10474,11 +10473,11 @@ export type SiteCreateTelegramBroadcastInput = {
    */
   name: Name;
   /**
-   * The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until an update names one. An archived segment is refused with 422.
+   * The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400.
    */
   segmentId?: EntityId;
   /**
-   * Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 422.
+   * Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400.
    */
   integrationId?: EntityId | null;
   /**
@@ -10510,7 +10509,7 @@ export type SiteCreateTemplateInput = {
    */
   style?: MessageStyleInput;
   /**
-   * The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Null is as omitted: a template made without one is empty.
+   * The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored. Null is as omitted: a template made without one is empty.
    */
   doc?: Array<EmailBlock> | null;
 };
@@ -10694,7 +10693,7 @@ export type SiteEmailBroadcastContent = {
    */
   fromName: string;
   /**
-   * Sender email address; empty for the integration's default. A new value must be an address on a verified Sending domain of the workspace, or the write is a 422; an unchanged one is not checked again, so a draft whose domain lost verification stays editable.
+   * Sender email address; empty for the integration's default. A new value must be an address on a verified Sending domain of the workspace, or the write is a 400; an unchanged one is not checked again, so a draft whose domain lost verification stays editable.
    */
   fromEmail: string;
   /**
@@ -10733,11 +10732,11 @@ export type SiteEmailBroadcastContentInput = {
    */
   fromName: string;
   /**
-   * Sender email address; empty for the integration's default. A new value must be an address on a verified Sending domain of the workspace, or the write is a 422; an unchanged one is not checked again, so a draft whose domain lost verification stays editable.
+   * Sender email address; empty for the integration's default. A new value must be an address on a verified Sending domain of the workspace, or the write is a 400; an unchanged one is not checked again, so a draft whose domain lost verification stays editable.
    */
   fromEmail: string;
   /**
-   * The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Null is as omitted: the stored one stays.
+   * The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored. Null is as omitted: the stored one stays.
    */
   doc?: Array<EmailBlock> | null;
   /**
@@ -10918,12 +10917,12 @@ export type SiteEmailBroadcastResource = {
    * The segment the broadcast goes to; null while its audience is not chosen, which Send,
    * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of
    * the segment's condition taken then, and this names the segment only as where its audience
-   * came from. A change to an archived segment is refused with 422; the stored one written again
+   * came from. A change to an archived segment is refused with 400; the stored one written again
    * is kept, archived or not.
    */
   segmentId: EntityId | null;
   /**
-   * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
+   * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.
    */
   integrationId: EntityId | null;
   /**
@@ -13633,13 +13632,13 @@ export type SiteSetEngagementTrackingDefaultInput = {
 export type SiteSetLinkIdentityInput = {
   /**
    * On: the click of a tracked link adds the recipient's Link identity token to an `https`
-   * destination on one of `linkIdentityHosts`. It cannot be on with no host listed (422).
+   * destination on one of `linkIdentityHosts`. It cannot be on with no host listed (400).
    */
   linkIdentityEnabled: boolean;
   /**
    * The hostnames of the Workspace's own sites, such as `shop.example.com`: each is normalized as
    * a Sending domain is (lower case, IDN as punycode, no trailing dot), and one that is not a
-   * domain name is refused with 422. The list replaces the one stored.
+   * domain name is refused with 400. The list replaces the one stored.
    */
   linkIdentityHosts: Array<LinkIdentityHost>;
   /**
@@ -14153,12 +14152,12 @@ export type SiteSmsBroadcastResource = {
    * The segment the broadcast goes to; null while its audience is not chosen, which Send,
    * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of
    * the segment's condition taken then, and this names the segment only as where its audience
-   * came from. A change to an archived segment is refused with 422; the stored one written again
+   * came from. A change to an archived segment is refused with 400; the stored one written again
    * is kept, archived or not.
    */
   segmentId: EntityId | null;
   /**
-   * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
+   * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.
    */
   integrationId: EntityId | null;
   /**
@@ -14490,12 +14489,12 @@ export type SiteTelegramBroadcastResource = {
    * The segment the broadcast goes to; null while its audience is not chosen, which Send,
    * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of
    * the segment's condition taken then, and this names the segment only as where its audience
-   * came from. A change to an archived segment is refused with 422; the stored one written again
+   * came from. A change to an archived segment is refused with 400; the stored one written again
    * is kept, archived or not.
    */
   segmentId: EntityId | null;
   /**
-   * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
+   * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.
    */
   integrationId: EntityId | null;
   /**
@@ -14557,7 +14556,7 @@ export type SiteTestSendEmailBroadcastInput = {
  */
 export type SiteTestSendSmsBroadcastInput = {
   /**
-   * Phone number to send the rendered text to, in international format with its country code (+14155550100); a value that is no such number is a 422
+   * Phone number to send the rendered text to, in international format with its country code (+14155550100); a value that is no such number is a 400
    */
   phone: string;
 };
@@ -14698,7 +14697,7 @@ export type SiteTwilioConfig = {
 };
 
 /**
- * A Twilio account as the console writes it. Saving it reads the sender with the credentials (a wrong or revoked key is a 422) and points the sender's inbound messages, and a Messaging Service's delivery reports, at the integration's hook
+ * A Twilio account as the console writes it. Saving it reads the sender with the credentials (a wrong or revoked key is a 400) and points the sender's inbound messages, and a Messaging Service's delivery reports, at the integration's hook
  */
 export type SiteTwilioConfigInput = {
   kind: 'twilio';
@@ -14805,7 +14804,7 @@ export type SiteUpdateAutomationInput = {
  */
 export type SiteUpdateConfirmationEmailInput = {
   /**
-   * The From address: 422 unless its domain is a verified Sending domain of the Workspace
+   * The From address: 400 unless its domain is a verified Sending domain of the Workspace
    */
   fromEmail: EmailAddress;
   /**
@@ -14987,12 +14986,12 @@ export type SiteUpdateEmailBroadcastInput = {
    * The segment the broadcast goes to; null while its audience is not chosen, which Send,
    * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of
    * the segment's condition taken then, and this names the segment only as where its audience
-   * came from. A change to an archived segment is refused with 422; the stored one written again
+   * came from. A change to an archived segment is refused with 400; the stored one written again
    * is kept, archived or not.
    */
   segmentId: EntityId | null;
   /**
-   * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
+   * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.
    */
   integrationId: EntityId | null;
   /**
@@ -15140,12 +15139,12 @@ export type SiteUpdateMeInput = {
    */
   name?: UserName;
   /**
-   * New User time zone, an IANA name (422 when the zone database does not know it); null
+   * New User time zone, an IANA name (400 when the zone database does not know it); null
    * clears it, so the app follows the browser again
    */
   timezone?: TimeZoneName | null;
   /**
-   * New Regional format, a well-formed BCP 47 tag (422 when it is malformed; it is stored in
+   * New Regional format, a well-formed BCP 47 tag (400 when it is malformed; it is stored in
    * its canonical spelling); null clears it, so the app follows the Instance's language again
    */
   regionalFormat?: RegionalFormat | null;
@@ -15337,12 +15336,12 @@ export type SiteUpdateSmsBroadcastInput = {
    * The segment the broadcast goes to; null while its audience is not chosen, which Send,
    * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of
    * the segment's condition taken then, and this names the segment only as where its audience
-   * came from. A change to an archived segment is refused with 422; the stored one written again
+   * came from. A change to an archived segment is refused with 400; the stored one written again
    * is kept, archived or not.
    */
   segmentId: EntityId | null;
   /**
-   * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
+   * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.
    */
   integrationId: EntityId | null;
   /**
@@ -15411,12 +15410,12 @@ export type SiteUpdateTelegramBroadcastInput = {
    * The segment the broadcast goes to; null while its audience is not chosen, which Send,
    * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of
    * the segment's condition taken then, and this names the segment only as where its audience
-   * came from. A change to an archived segment is refused with 422; the stored one written again
+   * came from. A change to an archived segment is refused with 400; the stored one written again
    * is kept, archived or not.
    */
   segmentId: EntityId | null;
   /**
-   * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
+   * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.
    */
   integrationId: EntityId | null;
   /**
@@ -15496,7 +15495,7 @@ export type SiteUpdateTemplateInput = {
    */
   style?: MessageStyleInput;
   /**
-   * The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Null is as omitted: the stored one stays.
+   * The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored. Null is as omitted: the stored one stays.
    */
   doc?: Array<EmailBlock> | null;
   /**
@@ -17316,7 +17315,7 @@ export type TwilioConfig = {
 };
 
 /**
- * A Workspace's own Twilio account on the `sms` channel. Saving it reads the sender with the credentials (a wrong or revoked key is a 422) and points the sender's inbound messages, and a Messaging Service's delivery reports, at the integration's hook. The Auth Token that signs Twilio's callbacks is the `twilio` Preset's `auth_token` param, kept and rotated apart from these credentials
+ * A Workspace's own Twilio account on the `sms` channel. Saving it reads the sender with the credentials (a wrong or revoked key is a 400) and points the sender's inbound messages, and a Messaging Service's delivery reports, at the integration's hook. The Auth Token that signs Twilio's callbacks is the `twilio` Preset's `auth_token` param, kept and rotated apart from these credentials
  */
 export type TwilioConfigInput = {
   kind: 'twilio';
@@ -17530,7 +17529,7 @@ export type UpdateTemplateInput = {
    */
   style?: MessageStyleInput;
   /**
-   * The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored.
+   * The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored.
    */
   doc?: Array<EmailBlock>;
 };
@@ -17599,7 +17598,7 @@ export type UsedByKind = typeof UsedByKind[keyof typeof UsedByKind];
 /**
  * What a User is called, as a person sets it: at most 100 characters. Surrounding spaces are
  * trimmed; an empty name, or one with a control, line-breaking or invisible character, is refused
- * by the handler (422), which applies the same limit to a Sign-in provider's name.
+ * by the handler (400), which applies the same limit to a Sign-in provider's name.
  */
 export type UserName = string;
 
@@ -23821,7 +23820,7 @@ export type SiteContactsEraseData = {
   query: {
     /**
      * The email address to erase, as typed. The schema checks no format: the server trims and
-     * lowercases it, and refuses it (422) unless it is a single plain address.
+     * lowercases it, and refuses it (400) unless it is a single plain address.
      */
     email: string;
   };
@@ -23909,7 +23908,7 @@ export type SiteContactsLookupData = {
     /**
      * The email address or the phone number, as typed. The schema checks no format: the server
      * reads a value with an `@` as an email address, trimmed and lowercased, and any other as a
-     * phone number with its country code, and refuses it (422) unless it is a single plain address
+     * phone number with its country code, and refuses it (400) unless it is a single plain address
      * or a valid number.
      */
     address: string;

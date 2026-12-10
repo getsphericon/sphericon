@@ -62,7 +62,7 @@ model SiteEmailBroadcastContent {
   @untrusted
   fromName: string;
 
-  /** Sender email address; empty for the integration's default. A new value must be an address on a verified Sending domain of the workspace, or the write is a 422; an unchanged one is not checked again, so a draft whose domain lost verification stays editable. */
+  /** Sender email address; empty for the integration's default. A new value must be an address on a verified Sending domain of the workspace, or the write is a 400; an unchanged one is not checked again, so a draft whose domain lost verification stays editable. */
   @maxLength(320)
   fromEmail: string;
 
@@ -96,11 +96,11 @@ model SiteEmailBroadcastContentInput {
   /** Sender display name; empty for the integration's default */
   fromName: string;
 
-  /** Sender email address; empty for the integration's default. A new value must be an address on a verified Sending domain of the workspace, or the write is a 422; an unchanged one is not checked again, so a draft whose domain lost verification stays editable. */
+  /** Sender email address; empty for the integration's default. A new value must be an address on a verified Sending domain of the workspace, or the write is a 400; an unchanged one is not checked again, so a draft whose domain lost verification stays editable. */
   @maxLength(320)
   fromEmail: string;
 
-  /** The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Null is as omitted: the stored one stays. */
+  /** The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored. Null is as omitted: the stored one stays. */
   doc?: EmailBlock[] | null;
 }
 
@@ -159,12 +159,12 @@ model SiteBroadcastFields {
    * The segment the broadcast goes to; null while its audience is not chosen, which Send,
    * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of
    * the segment's condition taken then, and this names the segment only as where its audience
-   * came from. A change to an archived segment is refused with 422; the stored one written again
+   * came from. A change to an archived segment is refused with 400; the stored one written again
    * is kept, archived or not.
    */
   segmentId: EntityId | null;
 
-  /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept. */
+  /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept. */
   integrationId: EntityId | null;
 }
 
@@ -279,10 +279,10 @@ model SiteCreateBroadcastFields {
   /** Internal broadcast name */
   name: Name;
 
-  /** The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until an update names one. An archived segment is refused with 422. */
+  /** The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400. */
   segmentId?: EntityId;
 
-  /** Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 422. */
+  /** Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400. */
   integrationId?: EntityId | null;
 }
 
@@ -441,7 +441,7 @@ interface SiteBroadcasts {
    * `scheduledAt` (ADR 0134): how many of the recipients the segment preview counts for the Channel
    * and Integration would wait for their window, judged in every zone their number may be in and
    * their own time zone, and when the last of them is reached. A condition that does not compile is
-   * a 422.
+   * a 400.
    */
   @collectionAction(SiteBroadcastSummary, "outside-window")
   @autoRoute
@@ -455,7 +455,7 @@ interface SiteBroadcasts {
    * What sending or scheduling the broadcast would approve (ADR 0132): every author of a change to
    * it since it was last scheduled or sent, and the revision that was read on. It warns and never
    * blocks: Send and Schedule do not need it read. A draft whose audience is not chosen has no
-   * review: it is a 422 naming `segmentId`, as Send and Schedule would be (ADR 0203).
+   * review: it is a 400 naming `segmentId`, as Send and Schedule would be (ADR 0203).
    */
   @action("review")
   @get

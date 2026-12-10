@@ -11,7 +11,7 @@ namespace SiteTrackingDomains {
   @requiresPermissions(#[])
   op list(@path workspaceId: EntityId): TrackingDomainResource[] | Problem;
 
-  /** Set the Workspace's Tracking domain (owner and admin only). With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance's own is 422; 404 when the Instance offers no Tracking domains. */
+  /** Set the Workspace's Tracking domain (owner and admin only). With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance's own is 400; 404 when the Instance offers no Tracking domains. */
   @post
   @requiresPermissions(#[Permission.trackingDomainsManage])
   op set(@path workspaceId: EntityId, @body body: SetTrackingDomainInput):

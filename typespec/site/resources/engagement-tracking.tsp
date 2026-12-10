@@ -26,7 +26,7 @@ namespace SiteEngagementTracking {
    * Record a refusal or a grant of tracking the person made to you (by phone, by reply) for one of
    * the contact's Destinations, as `manual`, now. A `denied` always applies and is kept in the
    * immutable `<channel>.engagement_tracking_denied` event; a `granted` is refused with a conflict over
-   * a standing `denied`: only the person can lift a refusal. 422 when the Destination is not the
+   * a standing `denied`: only the person can lift a refusal. 400 when the Destination is not the
    * contact's.
    */
   @post

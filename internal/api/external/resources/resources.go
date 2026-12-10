@@ -11,20 +11,6 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
-	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
-	"github.com/getsphericon/sphericon/internal/kernel/apilinks"
-	"github.com/getsphericon/sphericon/internal/kernel/closedset"
-	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
-	"github.com/getsphericon/sphericon/internal/kernel/datetrigger"
-	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
-	"github.com/getsphericon/sphericon/internal/kernel/httpspec"
-	"github.com/getsphericon/sphericon/internal/kernel/localcalendar"
-	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
-	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
-	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
-
 	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 
@@ -39,7 +25,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
@@ -53,32 +38,45 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
+	"github.com/getsphericon/sphericon/internal/kernel/apilinks"
 	"github.com/getsphericon/sphericon/internal/kernel/authorkind"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/closedset"
+	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 	"github.com/getsphericon/sphericon/internal/kernel/contenthosts"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
+	"github.com/getsphericon/sphericon/internal/kernel/datetrigger"
+	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
 	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
+	"github.com/getsphericon/sphericon/internal/kernel/httpspec"
+	"github.com/getsphericon/sphericon/internal/kernel/localcalendar"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
+	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
+	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
+	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	"github.com/getsphericon/sphericon/internal/kernel/timezone"
 	"github.com/getsphericon/sphericon/internal/usecase/consentview"
@@ -435,23 +433,26 @@ type Converter interface {
 	AttentionAutomationObjectToResource(source needsattentionreport.Subject) externalapi.AttentionAutomationObject
 	AttentionWebhookEndpointObjectToResource(source needsattentionreport.Subject) externalapi.AttentionWebhookEndpointObject
 	// goverter:enum:transform value
+	DeliveryStatusToResource(source outboundmessages.DeliveryStatus) externalapi.MessageStatus
+	// goverter:enum:transform value
 	AttentionKindToResource(source needsattentionreport.Kind) externalapi.AttentionKind
 	// goverter:enum:transform value
 	AttentionSeverityToResource(source needsattentionreport.Severity) externalapi.AttentionSeverity
 
 	ContactToResource(source *ent.Contact) externalapi.ContactResource
 	// A Contact a read or an update answers: its Revision is the ETag (ADR 0222). Every wrapper of an
-	// answer ignores RateLimit and RateLimitPolicy: the rate-limit middleware writes them before the
-	// handler runs and is their one writer, so a handler leaves them unset.
-	// goverter:map Revision ETag | etagOf
+	// answer ignores RateLimit and RateLimitPolicy, which the rate-limit middleware writes before the
+	// handler runs, and IdempotentReplayed, which only the Idempotency-Key replay writes: each has one
+	// writer, so a handler leaves them unset.
+	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map . Response
-	// goverter:ignore RateLimit RateLimitPolicy
+	// goverter:ignore RateLimit RateLimitPolicy IdempotentReplayed
 	ContactETagged(source *ent.Contact) externalapi.ContactsGetOKHeaders
 	// A Contact a create answers: where it is read and its Revision as the ETag.
-	// goverter:map Revision ETag | etagOf
+	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map . Location | contactLocation
 	// goverter:map . Response
-	// goverter:ignore RateLimit RateLimitPolicy
+	// goverter:ignore RateLimit RateLimitPolicy IdempotentReplayed
 	ContactCreated(source *ent.Contact) externalapi.ContactResourceHeaders
 	// goverter:useEmptyOnNil:slice
 	ContactsToResources(source []*ent.Contact) []externalapi.ContactResource
@@ -493,15 +494,15 @@ type Converter interface {
 	// goverter:map . Content
 	TelegramBroadcastToResource(source *ent.Broadcast) externalapi.TelegramBroadcastResource
 	// A Broadcast a read or an update answers: its Revision is the ETag (ADR 0222).
-	// goverter:map Revision ETag | etagOf
+	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map . Response | broadcastResource
-	// goverter:ignore RateLimit RateLimitPolicy
+	// goverter:ignore RateLimit RateLimitPolicy IdempotentReplayed
 	BroadcastETagged(source *ent.Broadcast) externalapi.BroadcastsGetOKHeaders
 	// A Broadcast a create answers: where it is read and its Revision as the ETag.
-	// goverter:map Revision ETag | etagOf
+	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map . Location | broadcastLocation
 	// goverter:map . Response | broadcastResource
-	// goverter:ignore RateLimit RateLimitPolicy
+	// goverter:ignore RateLimit RateLimitPolicy IdempotentReplayed
 	BroadcastCreated(source *ent.Broadcast) externalapi.BroadcastResourceHeaders
 
 	// The figures are the report's Figures, as the Broadcast's Channel reports them: one it does not
@@ -1300,6 +1301,8 @@ func broadcastResource(c Converter, b *ent.Broadcast) externalapi.BroadcastResou
 	case channels.Telegram:
 		return externalapi.BroadcastResource{OneOf: externalapi.NewTelegramBroadcastResourceBroadcastResourceSum(c.TelegramBroadcastToResource(b))}
 	case channels.Email:
+		// An email Broadcast is the resource below: it is the one every Channel's switch ends on, so
+		// the cases above are the exceptions.
 	}
 	return externalapi.BroadcastResource{OneOf: externalapi.NewEmailBroadcastResourceBroadcastResourceSum(c.EmailBroadcastToResource(b))}
 }
@@ -1495,23 +1498,9 @@ func nilMailboxProviderRate(c Converter, v *mailboxproviders.Rate) externalapi.N
 	return convert.NilVia[externalapi.NilRateTriple](v, c.MailboxProviderRateToResource)
 }
 
-// messageStatus is where the message is in its delivery: what the send decided (pending, skipped,
-// failed), and for a sent one what the provider reported since. A bounce is final, so it wins over a
-// delivery report that came first.
-func messageStatus(m *ent.OutboundMessage) externalapi.MessageStatus {
-	switch {
-	case m.Status == outboundmessage.StatusPending:
-		return externalapi.MessageStatusPending
-	case m.Status == outboundmessage.StatusSkipped:
-		return externalapi.MessageStatusSkipped
-	case m.Status == outboundmessage.StatusFailed:
-		return externalapi.MessageStatusFailed
-	case m.BouncedAt != nil:
-		return externalapi.MessageStatusBounced
-	case m.DeliveredAt != nil:
-		return externalapi.MessageStatusDelivered
-	}
-	return externalapi.MessageStatusSent
+// messageStatus is where the message is in its delivery, which the Outbound messages module decides.
+func messageStatus(c Converter, m *ent.OutboundMessage) externalapi.MessageStatus {
+	return c.DeliveryStatusToResource(outboundmessages.DeliveryStatusOf(m))
 }
 
 // messageDestination is null once an Erasure cleared the destination.
@@ -1750,10 +1739,6 @@ func nilSendCap(c Converter, v *providerlimit.SendCapStatus) externalapi.NilSend
 }
 
 // revision is a row's revision (ADR 0119) as the contract carries it.
-// etagOf is the ETag of a resource at revision (ADR 0222): the Revision in double quotes.
-func etagOf(revision int64) string {
-	return `"` + strconv.FormatInt(revision, 10) + `"`
-}
 
 // contactLocation is where the Contact is read.
 func contactLocation(c *ent.Contact) string {

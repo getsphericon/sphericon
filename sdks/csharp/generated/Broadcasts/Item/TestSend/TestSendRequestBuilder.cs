@@ -34,7 +34,7 @@ namespace Sphericon.Generated.Broadcasts.Item.TestSend
         {
         }
         /// <summary>
-        /// Send a rendered preview of a broadcast with sample merge data to the address or phone number given, through the broadcast&apos;s Integration. Never sends to the audience, and leaves no message and no figure. Email answers the From address the preview went out from, and whether a Test inbox captured it; SMS answers 204. Telegram has no Test send. Through an Agent connection without mcp:send, only to the email address of the User the Agent connection acts for: another address, and any phone number, is refused with 422 (ADR 0132).
+        /// Send a rendered preview of a broadcast with sample merge data to the address or phone number given, through the broadcast&apos;s Integration. Never sends to the audience, and leaves no message and no figure. Email answers the From address the preview went out from, and whether a Test inbox captured it; SMS answers 204. Telegram has no Test send. Through an Agent connection without mcp:send, only to the email address of the User the Agent connection acts for: another address, and any phone number, is refused with 400 (ADR 0132).
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.TestSendEmailBroadcastResult"/></returns>
         /// <param name="body">Request body for a Test send, by the broadcast&apos;s `channel`. Telegram has no Test send: the author would need a Binding of their own (ADR 0080).</param>
@@ -59,7 +59,7 @@ namespace Sphericon.Generated.Broadcasts.Item.TestSend
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.TestSendEmailBroadcastResult>(requestInfo, global::Sphericon.Generated.Models.TestSendEmailBroadcastResult.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Send a rendered preview of a broadcast with sample merge data to the address or phone number given, through the broadcast&apos;s Integration. Never sends to the audience, and leaves no message and no figure. Email answers the From address the preview went out from, and whether a Test inbox captured it; SMS answers 204. Telegram has no Test send. Through an Agent connection without mcp:send, only to the email address of the User the Agent connection acts for: another address, and any phone number, is refused with 422 (ADR 0132).
+        /// Send a rendered preview of a broadcast with sample merge data to the address or phone number given, through the broadcast&apos;s Integration. Never sends to the audience, and leaves no message and no figure. Email answers the From address the preview went out from, and whether a Test inbox captured it; SMS answers 204. Telegram has no Test send. Through an Agent connection without mcp:send, only to the email address of the User the Agent connection acts for: another address, and any phone number, is refused with 400 (ADR 0132).
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">Request body for a Test send, by the broadcast&apos;s `channel`. Telegram has no Test send: the author would need a Binding of their own (ADR 0080).</param>

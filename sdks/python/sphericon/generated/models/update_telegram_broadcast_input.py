@@ -22,11 +22,11 @@ class UpdateTelegramBroadcastInput(BackedModel, Parsable):
     channel: Optional[UpdateTelegramBroadcastInput_channel] = None
     # What the broadcast says; an omitted field of it keeps its value. Omitted keeps the content.
     content: Optional[TelegramBroadcastContentInput] = None
-    # Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
+    # Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.
     integration_id: Optional[EntityId] = None
     # Internal broadcast name
     name: Optional[str] = None
-    # The segment the broadcast goes to. A change to an archived segment is refused with 422; the stored one written again is kept, archived or not.
+    # The segment the broadcast goes to. A change to an archived segment is refused with 400; the stored one written again is kept, archived or not.
     segment_id: Optional[str] = None
     
     @staticmethod

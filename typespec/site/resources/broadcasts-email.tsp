@@ -119,7 +119,7 @@ interface SiteEmailBroadcasts {
    * broadcast's Integration, with sample merge data. It skips Send-eligibility and leaves no message
    * and no figure. While the Workspace has no verified Sending domain the preview goes from the
    * System sender and only to the asking User's own address (ADR 0041): another address is refused
-   * with 422, the System sender's caps answer 429.
+   * with 400, the System sender's caps answer 429.
    */
   @post
   @route("/{id}/test-send")

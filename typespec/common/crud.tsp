@@ -1,6 +1,7 @@
 import "@typespec/http";
 import "@typespec/rest";
 import "@typespec/openapi";
+import "./archived-filter.tsp";
 
 using TypeSpec.Http;
 using TypeSpec.Rest;
@@ -103,12 +104,6 @@ interface WorkspaceCrudArchivable<
   @autoRoute
   @requiresPermissions(WritePermissions)
   unarchive(...ResourceParameters<Resource>): Resource | Problem;
-}
-
-/** Filter of a list of archivable resources */
-model ArchivedFilter {
-  /** true lists the archived resources instead of the kept ones; the default hides them */
-  @query archived?: boolean;
 }
 
 /** Workspace-scoped CRUD with a delete, which needs `DeletePermissions`. */

@@ -87,7 +87,7 @@ namespace Workspace {
    * rules. */
   @get
   @requiresScopes(#[])
-  op get(): RateLimited<WorkspaceResource> | Problem;
+  op get(): ETagged<WorkspaceResource> | Problem;
 
   /** Read the Control group report (ADR 0163): per period, the Contacts held back from every
    * marketing message and the rest, their net revenue per Contact, the share of them that ordered

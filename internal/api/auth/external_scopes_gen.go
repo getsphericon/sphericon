@@ -62,6 +62,7 @@ var ExternalOperationScopes = map[externalapi.OperationName][]apitokens.Scope{
 	externalapi.ContactsGetOperation:                 {apitokens.ScopeContactsRead},
 	externalapi.ContactsListOperation:                {apitokens.ScopeContactsRead},
 	externalapi.ContactsUpdateOperation:              {apitokens.ScopeContactsWrite},
+	externalapi.CustomFieldsGetOperation:             {apitokens.ScopeCustomFieldsRead},
 	externalapi.CustomFieldsListOperation:            {apitokens.ScopeCustomFieldsRead},
 	externalapi.CustomFieldsUpdateOperation:          {apitokens.ScopeCustomFieldsWrite},
 	externalapi.DestinationsLookupOperation:          {apitokens.ScopeContactsRead},

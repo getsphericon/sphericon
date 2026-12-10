@@ -626,71 +626,6 @@ func (o OptProblemDebug) Ptr() *ProblemDebug {
 	return &v
 }
 
-// NewOptProblemDetailsFields returns new OptProblemDetailsFields with value set to v.
-func NewOptProblemDetailsFields(v ProblemDetailsFields) OptProblemDetailsFields {
-	return OptProblemDetailsFields{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptProblemDetailsFields is optional ProblemDetailsFields.
-type OptProblemDetailsFields struct {
-	Value ProblemDetailsFields
-	Set   bool
-}
-
-// IsSet returns true if OptProblemDetailsFields was set.
-func (o OptProblemDetailsFields) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptProblemDetailsFields) Reset() {
-	var v ProblemDetailsFields
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptProblemDetailsFields) SetTo(v ProblemDetailsFields) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptProblemDetailsFields) Get() (v ProblemDetailsFields, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptProblemDetailsFields) Or(d ProblemDetailsFields) ProblemDetailsFields {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptProblemDetailsFieldsFromPtr returns new OptProblemDetailsFields with value set to *v.
-//
-// A nil v is not set.
-func NewOptProblemDetailsFieldsFromPtr(v *ProblemDetailsFields) OptProblemDetailsFields {
-	if v == nil {
-		return OptProblemDetailsFields{}
-	}
-	return NewOptProblemDetailsFields(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptProblemDetailsFields) Ptr() *ProblemDetailsFields {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // NewOptSignupItemTitle returns new OptSignupItemTitle with value set to v.
 func NewOptSignupItemTitle(v SignupItemTitle) OptSignupItemTitle {
 	return OptSignupItemTitle{
@@ -1551,10 +1486,6 @@ type ProblemDetails struct {
 	// Each field of the request body the problem is about, with why; empty or absent when the problem is
 	// about no field.
 	Errors []FieldProblem `json:"errors"`
-	// Form-level validation error.
-	Form OptString `json:"form"`
-	// Field validation errors.
-	Fields OptProblemDetailsFields `json:"fields"`
 	// Seconds to wait before retrying; set on a 429 so a client that only sees the body can show the wait.
 	RetryAfter OptInt32 `json:"retryAfter"`
 	// Why a 500 happened, sent only by a development server (`SPHERICON_ENV=development`).
@@ -1600,16 +1531,6 @@ func (s *ProblemDetails) GetInstance() OptString {
 // GetErrors returns the value of Errors.
 func (s *ProblemDetails) GetErrors() []FieldProblem {
 	return s.Errors
-}
-
-// GetForm returns the value of Form.
-func (s *ProblemDetails) GetForm() OptString {
-	return s.Form
-}
-
-// GetFields returns the value of Fields.
-func (s *ProblemDetails) GetFields() OptProblemDetailsFields {
-	return s.Fields
 }
 
 // GetRetryAfter returns the value of RetryAfter.
@@ -1667,16 +1588,6 @@ func (s *ProblemDetails) SetErrors(val []FieldProblem) {
 	s.Errors = val
 }
 
-// SetForm sets the value of Form.
-func (s *ProblemDetails) SetForm(val OptString) {
-	s.Form = val
-}
-
-// SetFields sets the value of Fields.
-func (s *ProblemDetails) SetFields(val OptProblemDetailsFields) {
-	s.Fields = val
-}
-
 // SetRetryAfter sets the value of RetryAfter.
 func (s *ProblemDetails) SetRetryAfter(val OptInt32) {
 	s.RetryAfter = val
@@ -1697,28 +1608,28 @@ func (s *ProblemDetails) SetWorkspaces(val []SoleOwnedWorkspace) {
 	s.Workspaces = val
 }
 
-// Field validation errors.
-type ProblemDetailsFields map[string]string
-
-func (s *ProblemDetailsFields) init() ProblemDetailsFields {
-	m := *s
-	if m == nil {
-		m = map[string]string{}
-		*s = m
-	}
-	return m
-}
-
 // ProblemDetailsStatusCodeWithHeaders wraps ProblemDetails with status code and response headers.
 type ProblemDetailsStatusCodeWithHeaders struct {
-	StatusCode int
-	RetryAfter OptInt32
-	Response   ProblemDetails
+	StatusCode      int
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	RetryAfter      OptInt32
+	Response        ProblemDetails
 }
 
 // GetStatusCode returns the value of StatusCode.
 func (s *ProblemDetailsStatusCodeWithHeaders) GetStatusCode() int {
 	return s.StatusCode
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ProblemDetailsStatusCodeWithHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ProblemDetailsStatusCodeWithHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
 }
 
 // GetRetryAfter returns the value of RetryAfter.
@@ -1734,6 +1645,16 @@ func (s *ProblemDetailsStatusCodeWithHeaders) GetResponse() ProblemDetails {
 // SetStatusCode sets the value of StatusCode.
 func (s *ProblemDetailsStatusCodeWithHeaders) SetStatusCode(val int) {
 	s.StatusCode = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ProblemDetailsStatusCodeWithHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ProblemDetailsStatusCodeWithHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
 }
 
 // SetRetryAfter sets the value of RetryAfter.
@@ -3070,7 +2991,7 @@ func (s *StaffLegalDocumentDraftInput) SetDraft(val LegalDocumentMarkdown) {
 // Ref: #/components/schemas/StaffLegalDocumentPublishInput
 type StaffLegalDocumentPublishInput struct {
 	// Unique among the item's versions. Surrounding spaces are trimmed, and a label that is empty then is
-	// refused (422).
+	// refused (400).
 	Label LegalDocumentLabel `json:"label"`
 }
 

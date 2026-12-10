@@ -34,7 +34,7 @@ model SiteSmsBroadcastResource {
   ...SiteBroadcastFieldsOf<SiteSmsBroadcastContent>;
 }
 
-/** Request body for creating an SMS broadcast: an omitted field takes its default. A Workspace with no SMS integration is refused with 422. */
+/** Request body for creating an SMS broadcast: an omitted field takes its default. A Workspace with no SMS integration is refused with 400. */
 model SiteCreateSmsBroadcastInput {
   ...SiteCreateBroadcastFields;
 
@@ -50,7 +50,7 @@ model SiteUpdateSmsBroadcastInput {
 
 /** Request body for the Test send of an SMS broadcast */
 model SiteTestSendSmsBroadcastInput {
-  /** Phone number to send the rendered text to, in international format with its country code (+14155550100); a value that is no such number is a 422 */
+  /** Phone number to send the rendered text to, in international format with its country code (+14155550100); a value that is no such number is a 400 */
   phone: string;
 }
 

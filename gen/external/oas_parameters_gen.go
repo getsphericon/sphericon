@@ -734,8 +734,7 @@ func decodeAuthTokensBootstrapParams(args [0]string, argsEscaped bool, r *http.R
 
 // AuthTokensCreateParams is parameters of Auth_tokensCreate operation.
 type AuthTokensCreateParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -782,6 +781,33 @@ func decodeAuthTokensCreateParams(args [0]string, argsEscaped bool, r *http.Requ
 				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
 				return nil
 			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
 				return err
 			}
 		}
@@ -1091,8 +1117,7 @@ func decodeAuthTokensListParams(args [0]string, argsEscaped bool, r *http.Reques
 
 // AutomationsArchiveParams is parameters of Automations_archive operation.
 type AutomationsArchiveParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
@@ -1148,6 +1173,33 @@ func decodeAutomationsArchiveParams(args [1]string, argsEscaped bool, r *http.Re
 				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
 				return nil
 			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
 				return err
 			}
 		}
@@ -1216,8 +1268,7 @@ func decodeAutomationsArchiveParams(args [1]string, argsEscaped bool, r *http.Re
 
 // AutomationsCreateParams is parameters of Automations_create operation.
 type AutomationsCreateParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -1266,6 +1317,33 @@ func decodeAutomationsCreateParams(args [0]string, argsEscaped bool, r *http.Req
 			}); err != nil {
 				return err
 			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
 		}
 		return nil
 	}(); err != nil {
@@ -1280,8 +1358,7 @@ func decodeAutomationsCreateParams(args [0]string, argsEscaped bool, r *http.Req
 
 // AutomationsDeactivateParams is parameters of Automations_deactivate operation.
 type AutomationsDeactivateParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
@@ -1337,6 +1414,33 @@ func decodeAutomationsDeactivateParams(args [1]string, argsEscaped bool, r *http
 				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
 				return nil
 			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
 				return err
 			}
 		}
@@ -1677,8 +1781,7 @@ func decodeAutomationsListParams(args [0]string, argsEscaped bool, r *http.Reque
 
 // AutomationsPublishParams is parameters of Automations_publish operation.
 type AutomationsPublishParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
@@ -1745,6 +1848,33 @@ func decodeAutomationsPublishParams(args [1]string, argsEscaped bool, r *http.Re
 				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
 				return nil
 			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
 				return err
 			}
 		}
@@ -1993,8 +2123,7 @@ func decodeAutomationsReportParams(args [1]string, argsEscaped bool, r *http.Req
 
 // AutomationsRevertParams is parameters of Automations_revert operation.
 type AutomationsRevertParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
@@ -2061,6 +2190,33 @@ func decodeAutomationsRevertParams(args [1]string, argsEscaped bool, r *http.Req
 				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
 				return nil
 			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
 				return err
 			}
 		}
@@ -2236,8 +2392,7 @@ func decodeAutomationsReviewParams(args [1]string, argsEscaped bool, r *http.Req
 
 // AutomationsUnarchiveParams is parameters of Automations_unarchive operation.
 type AutomationsUnarchiveParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
@@ -2293,6 +2448,33 @@ func decodeAutomationsUnarchiveParams(args [1]string, argsEscaped bool, r *http.
 				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
 				return nil
 			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
 				return err
 			}
 		}
@@ -2480,8 +2662,7 @@ func decodeAutomationsUpdateParams(args [1]string, argsEscaped bool, r *http.Req
 
 // BroadcastsArchiveParams is parameters of Broadcasts_archive operation.
 type BroadcastsArchiveParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
@@ -2537,6 +2718,33 @@ func decodeBroadcastsArchiveParams(args [1]string, argsEscaped bool, r *http.Req
 				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
 				return nil
 			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
 				return err
 			}
 		}
@@ -2605,8 +2813,7 @@ func decodeBroadcastsArchiveParams(args [1]string, argsEscaped bool, r *http.Req
 
 // BroadcastsCancelParams is parameters of Broadcasts_cancel operation.
 type BroadcastsCancelParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
@@ -2662,6 +2869,33 @@ func decodeBroadcastsCancelParams(args [1]string, argsEscaped bool, r *http.Requ
 				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
 				return nil
 			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
 				return err
 			}
 		}
@@ -2730,8 +2964,7 @@ func decodeBroadcastsCancelParams(args [1]string, argsEscaped bool, r *http.Requ
 
 // BroadcastsCreateParams is parameters of Broadcasts_create operation.
 type BroadcastsCreateParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -2778,6 +3011,33 @@ func decodeBroadcastsCreateParams(args [0]string, argsEscaped bool, r *http.Requ
 				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
 				return nil
 			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
 				return err
 			}
 		}
@@ -3279,8 +3539,7 @@ func decodeBroadcastsReviewParams(args [1]string, argsEscaped bool, r *http.Requ
 
 // BroadcastsScheduleParams is parameters of Broadcasts_schedule operation.
 type BroadcastsScheduleParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
@@ -3347,6 +3606,33 @@ func decodeBroadcastsScheduleParams(args [1]string, argsEscaped bool, r *http.Re
 				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
 				return nil
 			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
 				return err
 			}
 		}
@@ -3449,8 +3735,7 @@ func decodeBroadcastsScheduleParams(args [1]string, argsEscaped bool, r *http.Re
 
 // BroadcastsSetSegmentParams is parameters of Broadcasts_setSegment operation.
 type BroadcastsSetSegmentParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
@@ -3517,6 +3802,33 @@ func decodeBroadcastsSetSegmentParams(args [1]string, argsEscaped bool, r *http.
 				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
 				return nil
 			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
 				return err
 			}
 		}
@@ -3619,8 +3931,7 @@ func decodeBroadcastsSetSegmentParams(args [1]string, argsEscaped bool, r *http.
 
 // BroadcastsTestSendParams is parameters of Broadcasts_testSend operation.
 type BroadcastsTestSendParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
@@ -3676,6 +3987,33 @@ func decodeBroadcastsTestSendParams(args [1]string, argsEscaped bool, r *http.Re
 				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
 				return nil
 			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
 				return err
 			}
 		}
@@ -3744,8 +4082,7 @@ func decodeBroadcastsTestSendParams(args [1]string, argsEscaped bool, r *http.Re
 
 // BroadcastsUnarchiveParams is parameters of Broadcasts_unarchive operation.
 type BroadcastsUnarchiveParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
@@ -3801,6 +4138,33 @@ func decodeBroadcastsUnarchiveParams(args [1]string, argsEscaped bool, r *http.R
 				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
 				return nil
 			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
 				return err
 			}
 		}
@@ -3869,8 +4233,7 @@ func decodeBroadcastsUnarchiveParams(args [1]string, argsEscaped bool, r *http.R
 
 // BroadcastsUnscheduleParams is parameters of Broadcasts_unschedule operation.
 type BroadcastsUnscheduleParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
@@ -3926,6 +4289,33 @@ func decodeBroadcastsUnscheduleParams(args [1]string, argsEscaped bool, r *http.
 				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
 				return nil
 			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
 				return err
 			}
 		}
@@ -4406,8 +4796,7 @@ func decodeCapturedMessagesListParams(args [0]string, argsEscaped bool, r *http.
 
 // ConfirmationRequestsCreateParams is parameters of ConfirmationRequests_create operation.
 type ConfirmationRequestsCreateParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The id of the contact to send the confirmation email to.
 	ContactId EntityId
@@ -4463,6 +4852,33 @@ func decodeConfirmationRequestsCreateParams(args [1]string, argsEscaped bool, r 
 				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
 				return nil
 			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
 				return err
 			}
 		}
@@ -4531,8 +4947,7 @@ func decodeConfirmationRequestsCreateParams(args [1]string, argsEscaped bool, r 
 
 // ConfirmationsCreateParams is parameters of Confirmations_create operation.
 type ConfirmationsCreateParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -4579,6 +4994,33 @@ func decodeConfirmationsCreateParams(args [0]string, argsEscaped bool, r *http.R
 				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
 				return nil
 			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
 				return err
 			}
 		}
@@ -4888,8 +5330,7 @@ func decodeContactConsentsGetParams(args [1]string, argsEscaped bool, r *http.Re
 
 // ContactErasuresCreateParams is parameters of ContactErasures_create operation.
 type ContactErasuresCreateParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -4936,6 +5377,33 @@ func decodeContactErasuresCreateParams(args [0]string, argsEscaped bool, r *http
 				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
 				return nil
 			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
 				return err
 			}
 		}
@@ -4997,8 +5465,7 @@ func decodeContactExportsCreateParams(args [0]string, argsEscaped bool, r *http.
 
 // ContactsBatchUpsertParams is parameters of ContactsBatch_upsert operation.
 type ContactsBatchUpsertParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -5047,6 +5514,33 @@ func decodeContactsBatchUpsertParams(args [0]string, argsEscaped bool, r *http.R
 			}); err != nil {
 				return err
 			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
 		}
 		return nil
 	}(); err != nil {
@@ -5061,8 +5555,7 @@ func decodeContactsBatchUpsertParams(args [0]string, argsEscaped bool, r *http.R
 
 // ContactsCreateParams is parameters of Contacts_create operation.
 type ContactsCreateParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -5109,6 +5602,33 @@ func decodeContactsCreateParams(args [0]string, argsEscaped bool, r *http.Reques
 				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
 				return nil
 			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
 				return err
 			}
 		}
@@ -5535,6 +6055,79 @@ func decodeContactsUpdateParams(args [1]string, argsEscaped bool, r *http.Reques
 	return params, nil
 }
 
+// CustomFieldsGetParams is parameters of CustomFields_get operation.
+type CustomFieldsGetParams struct {
+	// The id of the custom field.
+	ID EntityId
+}
+
+func unpackCustomFieldsGetParams(packed middleware.Parameters) (params CustomFieldsGetParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "id",
+			In:   "path",
+		}
+		params.ID = packed[key].(EntityId)
+	}
+	return params
+}
+
+func decodeCustomFieldsGetParams(args [1]string, argsEscaped bool, r *http.Request) (params CustomFieldsGetParams, _ error) {
+	// Decode path: id.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotIDVal int64
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToStringInt64(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // CustomFieldsListParams is parameters of CustomFields_list operation.
 type CustomFieldsListParams struct {
 	// The `nextCursor` of the page before, opaque; absent for the first page.
@@ -5803,8 +6396,7 @@ func decodeCustomFieldsUpdateParams(args [1]string, argsEscaped bool, r *http.Re
 
 // EmailsSendParams is parameters of Emails_send operation.
 type EmailsSendParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -5853,6 +6445,33 @@ func decodeEmailsSendParams(args [0]string, argsEscaped bool, r *http.Request) (
 			}); err != nil {
 				return err
 			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
 		}
 		return nil
 	}(); err != nil {
@@ -5867,8 +6486,7 @@ func decodeEmailsSendParams(args [0]string, argsEscaped bool, r *http.Request) (
 
 // EngagementTrackingCreateParams is parameters of EngagementTracking_create operation.
 type EngagementTrackingCreateParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -5915,6 +6533,33 @@ func decodeEngagementTrackingCreateParams(args [0]string, argsEscaped bool, r *h
 				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
 				return nil
 			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
 				return err
 			}
 		}
@@ -6707,8 +7352,7 @@ func decodeEventActionsListParams(args [0]string, argsEscaped bool, r *http.Requ
 
 // EventsCreateParams is parameters of Events_create operation.
 type EventsCreateParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -6755,6 +7399,33 @@ func decodeEventsCreateParams(args [0]string, argsEscaped bool, r *http.Request)
 				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
 				return nil
 			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
 				return err
 			}
 		}
@@ -7506,8 +8177,7 @@ func decodeExportMessagesParams(args [0]string, argsEscaped bool, r *http.Reques
 
 // IntegrationsCreateParams is parameters of Integrations_create operation.
 type IntegrationsCreateParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -7554,6 +8224,33 @@ func decodeIntegrationsCreateParams(args [0]string, argsEscaped bool, r *http.Re
 				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
 				return nil
 			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
 				return err
 			}
 		}
@@ -7863,8 +8560,7 @@ func decodeIntegrationsListParams(args [0]string, argsEscaped bool, r *http.Requ
 
 // IntegrationsRegenerateKeyParams is parameters of Integrations_regenerateKey operation.
 type IntegrationsRegenerateKeyParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
@@ -7920,6 +8616,33 @@ func decodeIntegrationsRegenerateKeyParams(args [1]string, argsEscaped bool, r *
 				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
 				return nil
 			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
 				return err
 			}
 		}
@@ -8388,8 +9111,7 @@ func decodeRuleFiringsListParams(args [1]string, argsEscaped bool, r *http.Reque
 
 // RulesCreateParams is parameters of Rules_create operation.
 type RulesCreateParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -8438,6 +9160,33 @@ func decodeRulesCreateParams(args [0]string, argsEscaped bool, r *http.Request) 
 			}); err != nil {
 				return err
 			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
 		}
 		return nil
 	}(); err != nil {
@@ -8452,8 +9201,7 @@ func decodeRulesCreateParams(args [0]string, argsEscaped bool, r *http.Request) 
 
 // RulesDeactivateParams is parameters of Rules_deactivate operation.
 type RulesDeactivateParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
@@ -8509,6 +9257,33 @@ func decodeRulesDeactivateParams(args [1]string, argsEscaped bool, r *http.Reque
 				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
 				return nil
 			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
 				return err
 			}
 		}
@@ -8943,8 +9718,7 @@ func decodeRulesListParams(args [0]string, argsEscaped bool, r *http.Request) (p
 
 // RulesPublishParams is parameters of Rules_publish operation.
 type RulesPublishParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
@@ -9011,6 +9785,33 @@ func decodeRulesPublishParams(args [1]string, argsEscaped bool, r *http.Request)
 				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
 				return nil
 			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
 				return err
 			}
 		}
@@ -9113,8 +9914,7 @@ func decodeRulesPublishParams(args [1]string, argsEscaped bool, r *http.Request)
 
 // RulesRevertParams is parameters of Rules_revert operation.
 type RulesRevertParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
@@ -9181,6 +9981,33 @@ func decodeRulesRevertParams(args [1]string, argsEscaped bool, r *http.Request) 
 				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
 				return nil
 			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
 				return err
 			}
 		}
@@ -9475,8 +10302,7 @@ func decodeRulesUpdateParams(args [1]string, argsEscaped bool, r *http.Request) 
 
 // SegmentsArchiveParams is parameters of Segments_archive operation.
 type SegmentsArchiveParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
@@ -9532,6 +10358,33 @@ func decodeSegmentsArchiveParams(args [1]string, argsEscaped bool, r *http.Reque
 				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
 				return nil
 			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
 				return err
 			}
 		}
@@ -9600,8 +10453,7 @@ func decodeSegmentsArchiveParams(args [1]string, argsEscaped bool, r *http.Reque
 
 // SegmentsCreateParams is parameters of Segments_create operation.
 type SegmentsCreateParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -9648,6 +10500,33 @@ func decodeSegmentsCreateParams(args [0]string, argsEscaped bool, r *http.Reques
 				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
 				return nil
 			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
 				return err
 			}
 		}
@@ -9936,8 +10815,7 @@ func decodeSegmentsListParams(args [0]string, argsEscaped bool, r *http.Request)
 
 // SegmentsUnarchiveParams is parameters of Segments_unarchive operation.
 type SegmentsUnarchiveParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
@@ -9993,6 +10871,33 @@ func decodeSegmentsUnarchiveParams(args [1]string, argsEscaped bool, r *http.Req
 				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
 				return nil
 			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
 				return err
 			}
 		}
@@ -10275,8 +11180,7 @@ func decodeSendingDomainRatesListParams(args [0]string, argsEscaped bool, r *htt
 
 // SendingDomainsCreateParams is parameters of SendingDomains_create operation.
 type SendingDomainsCreateParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -10323,6 +11227,33 @@ func decodeSendingDomainsCreateParams(args [0]string, argsEscaped bool, r *http.
 				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
 				return nil
 			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
 				return err
 			}
 		}
@@ -10705,8 +11636,7 @@ func decodeSendingDomainsUpdateParams(args [1]string, argsEscaped bool, r *http.
 
 // SendingDomainsVerifyParams is parameters of SendingDomains_verify operation.
 type SendingDomainsVerifyParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
@@ -10762,6 +11692,33 @@ func decodeSendingDomainsVerifyParams(args [1]string, argsEscaped bool, r *http.
 				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
 				return nil
 			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
 				return err
 			}
 		}
@@ -11097,8 +12054,7 @@ func decodeSkippedEntriesListParams(args [1]string, argsEscaped bool, r *http.Re
 
 // SuppressionsCreateParams is parameters of Suppressions_create operation.
 type SuppressionsCreateParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -11145,6 +12101,33 @@ func decodeSuppressionsCreateParams(args [0]string, argsEscaped bool, r *http.Re
 				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
 				return nil
 			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
 				return err
 			}
 		}
@@ -11381,8 +12364,7 @@ func decodeSuppressionsListParams(args [0]string, argsEscaped bool, r *http.Requ
 
 // TagsApplyParams is parameters of Tags_apply operation.
 type TagsApplyParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The id of the contact.
 	ContactId EntityId
@@ -11438,6 +12420,33 @@ func decodeTagsApplyParams(args [1]string, argsEscaped bool, r *http.Request) (p
 				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
 				return nil
 			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
 				return err
 			}
 		}
@@ -12068,8 +13077,7 @@ func decodeTagsRemoveParams(args [2]string, argsEscaped bool, r *http.Request) (
 
 // TelegramStartLinksIssueParams is parameters of TelegramStartLinks_issue operation.
 type TelegramStartLinksIssueParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The id of the contact the link is issued for.
 	ContactId EntityId
@@ -12125,6 +13133,33 @@ func decodeTelegramStartLinksIssueParams(args [1]string, argsEscaped bool, r *ht
 				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
 				return nil
 			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
 				return err
 			}
 		}
@@ -12193,8 +13228,7 @@ func decodeTelegramStartLinksIssueParams(args [1]string, argsEscaped bool, r *ht
 
 // TemplatesCreateParams is parameters of Templates_create operation.
 type TemplatesCreateParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -12241,6 +13275,33 @@ func decodeTemplatesCreateParams(args [0]string, argsEscaped bool, r *http.Reque
 				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
 				return nil
 			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
 				return err
 			}
 		}
@@ -12669,8 +13730,7 @@ func decodeTemplatesUpdateParams(args [1]string, argsEscaped bool, r *http.Reque
 
 // TrackingDomainsCreateParams is parameters of TrackingDomains_create operation.
 type TrackingDomainsCreateParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -12717,6 +13777,33 @@ func decodeTrackingDomainsCreateParams(args [0]string, argsEscaped bool, r *http
 				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
 				return nil
 			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
 				return err
 			}
 		}
@@ -12879,8 +13966,7 @@ func decodeTrackingDomainsRemoveParams(args [1]string, argsEscaped bool, r *http
 
 // TrackingDomainsVerifyParams is parameters of TrackingDomains_verify operation.
 type TrackingDomainsVerifyParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The id of the Tracking domain to check.
 	ID EntityId
@@ -12936,6 +14022,33 @@ func decodeTrackingDomainsVerifyParams(args [1]string, argsEscaped bool, r *http
 				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
 				return nil
 			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
 				return err
 			}
 		}
@@ -13004,8 +14117,7 @@ func decodeTrackingDomainsVerifyParams(args [1]string, argsEscaped bool, r *http
 
 // UnsubscribesCreateParams is parameters of Unsubscribes_create operation.
 type UnsubscribesCreateParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -13052,6 +14164,33 @@ func decodeUnsubscribesCreateParams(args [0]string, argsEscaped bool, r *http.Re
 				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
 				return nil
 			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
 				return err
 			}
 		}
@@ -13288,8 +14427,7 @@ func decodeUnsubscribesListParams(args [0]string, argsEscaped bool, r *http.Requ
 
 // WebhooksCreateParams is parameters of Webhooks_create operation.
 type WebhooksCreateParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -13336,6 +14474,33 @@ func decodeWebhooksCreateParams(args [0]string, argsEscaped bool, r *http.Reques
 				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
 				return nil
 			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
 				return err
 			}
 		}
@@ -13645,8 +14810,7 @@ func decodeWebhooksListParams(args [0]string, argsEscaped bool, r *http.Request)
 
 // WebhooksRegenerateSecretParams is parameters of Webhooks_regenerateSecret operation.
 type WebhooksRegenerateSecretParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
@@ -13702,6 +14866,33 @@ func decodeWebhooksRegenerateSecretParams(args [1]string, argsEscaped bool, r *h
 				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
 				return nil
 			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
 				return err
 			}
 		}
@@ -13770,8 +14961,7 @@ func decodeWebhooksRegenerateSecretParams(args [1]string, argsEscaped bool, r *h
 
 // WebhooksTestParams is parameters of Webhooks_test operation.
 type WebhooksTestParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
@@ -13827,6 +15017,33 @@ func decodeWebhooksTestParams(args [1]string, argsEscaped bool, r *http.Request)
 				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
 				return nil
 			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
 				return err
 			}
 		}

@@ -38,7 +38,7 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("content", value); }
         }
 #endif
-        /// <summary>Sending integration, of the broadcast&apos;s Channel; null means the Channel&apos;s default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.</summary>
+        /// <summary>Sending integration, of the broadcast&apos;s Channel; null means the Channel&apos;s default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::Sphericon.Generated.Models.EntityId? IntegrationId
@@ -70,7 +70,7 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("name", value); }
         }
 #endif
-        /// <summary>The segment the broadcast goes to. A change to an archived segment is refused with 422; the stored one written again is kept, archived or not.</summary>
+        /// <summary>The segment the broadcast goes to. A change to an archived segment is refused with 400; the stored one written again is kept, archived or not.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? SegmentId

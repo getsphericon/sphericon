@@ -261,6 +261,15 @@ export type HoldInput = {
 };
 
 /**
+ * The header of an answer that is a repeat (ADR 0222): a request that carried an `Idempotency-Key`
+ * the server has already answered gets the stored answer again, success or refusal, and this
+ * header says so. Only the operations that take the key can answer it; no other answer carries it.
+ */
+export type IdempotentReplayHeader = {
+  [key: string]: unknown;
+};
+
+/**
  * The https URL of an image
  */
 export type ImageUrl = string;
@@ -287,7 +296,7 @@ export type MaxPerDay = number;
 /**
  * What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, a
  * Broadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surrounding
- * spaces are trimmed before the name is stored, and a name that is empty then is refused (422).
+ * spaces are trimmed before the name is stored, and a name that is empty then is refused (400).
  */
 export type Name = string;
 
@@ -407,16 +416,6 @@ export type ProblemDetails = {
    */
   errors?: Array<FieldProblem>;
   /**
-   * Form-level validation error
-   */
-  form?: string;
-  /**
-   * Field validation errors
-   */
-  fields?: {
-    [key: string]: string;
-  };
-  /**
    * Seconds to wait before retrying; set on a 429 so a client that only sees the body can show the wait
    */
   retryAfter?: number;
@@ -448,7 +447,7 @@ export type RateLimitHeaders = {
 
 /**
  * A BCP 47 tag, with its region, that a User picks for how the app shows dates, times and
- * numbers (`en-GB`, `de-DE`). A malformed tag is refused by the handler (422).
+ * numbers (`en-GB`, `de-DE`). A malformed tag is refused by the handler (400).
  */
 export type RegionalFormat = string;
 

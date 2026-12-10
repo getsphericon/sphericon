@@ -56,6 +56,21 @@ func TestExternalBroadcastsArchiveAndRestore(t *testing.T) {
 	testhelper.ExternalRefusal(t, err, http.StatusConflict)
 }
 
+// A write that answers a broadcast answers its new Revision as the ETag, the one a read of it then
+// answers, so the next conditional write names it without a read in between (ADR 0222).
+func TestExternalBroadcastWritesAnswerTheirNewRevisionAsTheETag(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, authorScopes...)
+	ctx := t.Context()
+
+	archived, err := c.BroadcastsArchive(ctx, externalapi.BroadcastsArchiveParams{ID: draftBroadcast})
+	require.NoError(t, err)
+	read, err := c.BroadcastsGet(ctx, externalapi.BroadcastsGetParams{ID: draftBroadcast})
+	require.NoError(t, err)
+
+	assert.Equal(t, read.ETag, archived.ETag)
+}
+
 // An archived draft is read-only through /api until it is unarchived: an edit and a change of
 // its Segment answer 409.
 func TestExternalAnArchivedDraftBroadcastIsReadOnly(t *testing.T) {

@@ -42,7 +42,7 @@ func (UnimplementedHandler) CollectLinkIdentitiesCreate(ctx context.Context, req
 
 // CollectTelegramStartLinksCreate implements CollectTelegramStartLinks_create operation.
 //
-// Issues a start link on the workspace's default Telegram integration. It is refused with 422 when the
+// Issues a start link on the workspace's default Telegram integration. It is refused with 400 when the
 // workspace has no enabled default one.
 //
 // POST /telegram-start-links

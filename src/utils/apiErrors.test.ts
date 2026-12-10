@@ -10,14 +10,11 @@ import {
 
 describe('getApiErrorMessage', () => {
   test('prefers detail over every other field', () => {
-    const error = { code: 'invalid_request', detail: 'detail', form: 'form', title: 'title' }
+    const error = { code: 'invalid_request', detail: 'detail', title: 'title' }
     expect(getApiErrorMessage(error, 'fallback')).toBe('detail')
   })
 
-  test('falls through detail → form → title → fallback', () => {
-    expect(
-      getApiErrorMessage({ code: 'invalid_request', form: 'form', title: 'title' }, 'fallback'),
-    ).toBe('form')
+  test('falls through detail → title → fallback', () => {
     expect(getApiErrorMessage({ code: 'invalid_request', title: 'title' }, 'fallback')).toBe(
       'title',
     )

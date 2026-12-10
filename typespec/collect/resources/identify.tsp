@@ -23,7 +23,7 @@ model CollectIdentifyInput {
 
   /** An identity token: a JWT the site's server signs with HS256 under the workspace's identity
    * secret, naming the signed-in person's keys (`sub` for the subjectId, `email`, `phone`) and an
-   * `exp` at most a day ahead. A token that does not verify refuses the call with 422. A key sent beside it must be the token's */
+   * `exp` at most a day ahead. A token that does not verify refuses the call with 400. A key sent beside it must be the token's */
   identityToken?: IdentityToken | null;
 
   /** Attributes of the contact; a trait named after a core attribute (`firstName`, `timeZone`,

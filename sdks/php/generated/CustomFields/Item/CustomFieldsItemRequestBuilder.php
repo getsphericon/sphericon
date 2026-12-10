@@ -32,6 +32,20 @@ class CustomFieldsItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
+     * Get a custom field by ID. The answer's `ETag` is its Revision
+     * @param CustomFieldsItemRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @return Promise<CustomFieldResource|null>
+     * @throws Exception
+    */
+    public function get(?CustomFieldsItemRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
+        $requestInfo = $this->toGetRequestInformation($requestConfiguration);
+        $errorMappings = [
+                'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
+        ];
+        return $this->requestAdapter->sendAsync($requestInfo, [CustomFieldResource::class, 'createFromDiscriminatorValue'], $errorMappings);
+    }
+
+    /**
      * Rename a custom field or change its type, by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision. Refused with 409 while a segment, a rule or a scheduled broadcast tests the field with an operator the new type does not take (`usedBy` names them).
      * @param UpdateCustomFieldInput $body Request body for updating a custom field: its key never changes
      * @param CustomFieldsItemRequestBuilderPatchRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
@@ -44,6 +58,24 @@ class CustomFieldsItemRequestBuilder extends BaseRequestBuilder
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [CustomFieldResource::class, 'createFromDiscriminatorValue'], $errorMappings);
+    }
+
+    /**
+     * Get a custom field by ID. The answer's `ETag` is its Revision
+     * @param CustomFieldsItemRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @return RequestInformation
+    */
+    public function toGetRequestInformation(?CustomFieldsItemRequestBuilderGetRequestConfiguration $requestConfiguration = null): RequestInformation {
+        $requestInfo = new RequestInformation();
+        $requestInfo->urlTemplate = $this->urlTemplate;
+        $requestInfo->pathParameters = $this->pathParameters;
+        $requestInfo->httpMethod = HttpMethod::GET;
+        if ($requestConfiguration !== null) {
+            $requestInfo->addHeaders($requestConfiguration->headers);
+            $requestInfo->addRequestOptions(...$requestConfiguration->options);
+        }
+        $requestInfo->tryAddHeader('Accept', "application/json");
+        return $requestInfo;
     }
 
     /**

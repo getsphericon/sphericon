@@ -180,7 +180,7 @@ type Handler interface {
 	SiteAuthResendVerification(ctx context.Context, req *SiteResendVerificationInput, params SiteAuthResendVerificationParams) (SiteAuthResendVerificationRes, error)
 	// SiteAuthResetPassword implements SiteAuth_resetPassword operation.
 	//
-	// Set a new password from a reset token. A password outside the length rule answers 422 with the field
+	// Set a new password from a reset token. A password outside the length rule answers 400 with the field
 	// error; an invalid or expired token answers 400.
 	//
 	// POST /auth/reset-password
@@ -203,7 +203,7 @@ type Handler interface {
 	// addresses (ADR 0031): the owner of a taken address gets a notice by mail instead. Acceptance sets
 	// the Sign-up browser cookie (httpOnly, SameSite=Strict, scoped to the auth prefix shared by verify
 	// and resend), which binds the link to this browser, so the header does not say whether the address is
-	// taken either. The password is required (422 otherwise). On an Instance that does not require email
+	// taken either. The password is required (400 otherwise). On an Instance that does not require email
 	// verification (the selfhosted Mode) there is no mail to carry that notice and no link: the request
 	// creates a Verified User with its first Workspace at once (202, no session and no cookie: the User
 	// signs in next), and a taken address answers 409. Sign-up is open on every Instance (ADR 0063).
@@ -255,8 +255,8 @@ type Handler interface {
 	// Complete a pending sign-up with the answers to the Sign-up items: creates the User with its Verified
 	// email, its Linked identity, its first Workspace (and the Membership of the Invitation the flow began
 	// from) and the Consent records (source `provider_screen`) in one transaction, and starts the session.
-	// A required acceptance not ticked answers 422 under the box of its answer (`signupItems[0].accepted`)
-	// and keeps the pending sign-up; an item not in effect or a stale version answers 422 under
+	// A required acceptance not ticked answers 400 under the box of its answer (`signupItems[0].accepted`)
+	// and keeps the pending sign-up; an item not in effect or a stale version answers 400 under
 	// `signupItems`. An expired, completed, declined or forged token answers 400, and so does one whose
 	// address or provider account was taken meanwhile.
 	//
@@ -292,7 +292,7 @@ type Handler interface {
 	// request carries the Sign-up browser cookie the link was minted for, the password from Sign-up stays;
 	// otherwise the request must carry a password, which replaces it, and without one the answer is 428
 	// and nothing changes, the link stays valid (a mail scanner consumes nothing); a password outside the
-	// length rule answers 422, and the link stays valid too. A link is single use and scoped to the
+	// length rule answers 400, and the link stays valid too. A link is single use and scoped to the
 	// address it was sent to. Rate limited like Sign-up.
 	//
 	// POST /auth/verify-email
@@ -401,7 +401,7 @@ type Handler interface {
 	// SiteBrandKitRecreateStarterTemplates implements SiteBrandKit_recreateStarterTemplates operation.
 	//
 	// Create the starter Templates again from the saved Brand kit (owner and admin only). It adds new
-	// Templates and never touches one that exists or a message already written. Answers 422 until the
+	// Templates and never touches one that exists or a message already written. Answers 400 until the
 	// Brand kit has been saved.
 	//
 	// POST /workspaces/{workspaceId}/brand-kit/starter-templates
@@ -458,7 +458,7 @@ type Handler interface {
 	// The share of a broadcast's audience its Sending window would hold if it were sent at `scheduledAt`
 	// (ADR 0134): how many of the recipients the segment preview counts for the Channel and Integration
 	// would wait for their window, judged in every zone their number may be in and their own time zone,
-	// and when the last of them is reached. A condition that does not compile is a 422.
+	// and when the last of them is reached. A condition that does not compile is a 400.
 	//
 	// POST /workspaces/{workspaceId}/broadcasts/outside-window
 	SiteBroadcastsOutsideWindow(ctx context.Context, req *SiteBroadcastOutsideWindowInput, params SiteBroadcastsOutsideWindowParams) (*SiteBroadcastOutsideWindowResult, error)
@@ -467,7 +467,7 @@ type Handler interface {
 	// What sending or scheduling the broadcast would approve (ADR 0132): every author of a change to it
 	// since it was last scheduled or sent, and the revision that was read on. It warns and never blocks:
 	// Send and Schedule do not need it read. A draft whose audience is not chosen has no review: it is a
-	// 422 naming `segmentId`, as Send and Schedule would be (ADR 0203).
+	// 400 naming `segmentId`, as Send and Schedule would be (ADR 0203).
 	//
 	// GET /workspaces/{workspaceId}/broadcasts/{id}/review
 	SiteBroadcastsReview(ctx context.Context, params SiteBroadcastsReviewParams) (*BroadcastReview, error)
@@ -548,7 +548,7 @@ type Handler interface {
 	// Ask for the CSV export of a segment's contacts, or of all of them, with the columns chosen. The
 	// answer is a one-time link the browser follows to download the file, which is written as it is read:
 	// no file is kept. The query takes the Contacts list's filter, which narrows the contacts, the
-	// segment's when one is named. An unknown segment is a 404, no column a 422. Owners and admins only.
+	// segment's when one is named. An unknown segment is a 404, no column a 400. Owners and admins only.
 	//
 	// POST /workspaces/{workspaceId}/contact-exports
 	SiteContactCsvExportsCreate(ctx context.Context, req *SiteContactCsvExportInput, params SiteContactCsvExportsCreateParams) (*SiteContactCsvExportLink, error)
@@ -629,7 +629,7 @@ type Handler interface {
 	// Record an opt-out the contact made by another route (a call, a reply) of its Destination on a
 	// Channel, by hand (`manual`), as the API's unsubscribe does: on `email` its address, and an opt-out
 	// of an Automation ends the contact's Enrollment in it; on `sms` its phone; on `telegram` the Telegram
-	// user of each of its chats. Idempotent. Only the person can undo it. 422 when the contact has no
+	// user of each of its chats. Idempotent. Only the person can undo it. 400 when the contact has no
 	// Destination on the Channel, for a source the Channel does not take, and for an Automation that is
 	// archived, sends no email or is not the Workspace's. Answers no body: the contact's consent is read
 	// after it.
@@ -742,7 +742,7 @@ type Handler interface {
 	// Send a one-off rendered preview of an email broadcast to the address given, through the broadcast's
 	// Integration, with sample merge data. It skips Send-eligibility and leaves no message and no figure.
 	// While the Workspace has no verified Sending domain the preview goes from the System sender and only
-	// to the asking User's own address (ADR 0041): another address is refused with 422, the System
+	// to the asking User's own address (ADR 0041): another address is refused with 400, the System
 	// sender's caps answer 429.
 	//
 	// POST /workspaces/{workspaceId}/broadcasts/email/{id}/test-send
@@ -758,7 +758,7 @@ type Handler interface {
 	//
 	// Render a message's content on email that is not saved, for its editor's Preview: the body a save of
 	// the same document, style and preview text would store, from the same render. It writes nothing. An
-	// invalid document or style is a 422 with every reason under its path, as a save's. Every Member who
+	// invalid document or style is a 400 with every reason under its path, as a save's. Every Member who
 	// may edit a message may preview it.
 	//
 	// POST /workspaces/{workspaceId}/email-preview
@@ -768,7 +768,7 @@ type Handler interface {
 	// Record a refusal or a grant of tracking the person made to you (by phone, by reply) for one of the
 	// contact's Destinations, as `manual`, now. A `denied` always applies and is kept in the immutable
 	// `<channel>.engagement_tracking_denied` event; a `granted` is refused with a conflict over a standing
-	// `denied`: only the person can lift a refusal. 422 when the Destination is not the contact's.
+	// `denied`: only the person can lift a refusal. 400 when the Destination is not the contact's.
 	//
 	// POST /workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking
 	SiteEngagementTrackingCreate(ctx context.Context, req *SiteRecordEngagementTrackingInput, params SiteEngagementTrackingCreateParams) (*EngagementTrackingObservationResult, error)
@@ -859,7 +859,7 @@ type Handler interface {
 	//
 	// Upload a picture to the Workspace's image library: the file's bytes as the body, stored as they are.
 	// Its type is read from the bytes, whatever the request or the file name says: a PNG, a JPEG or a GIF
-	// (an animated one included); anything else, an SVG or a WebP among them, is refused (422). A file
+	// (an animated one included); anything else, an SVG or a WebP among them, is refused (400). A file
 	// larger than the Instance's image limit is refused before it is stored (413). The answer is 409 with
 	// code `image_storage_not_configured` when the Instance has no storage for uploads. Every Member who
 	// may edit a message may upload.
@@ -903,7 +903,7 @@ type Handler interface {
 	// SiteIntegrationsRegenerateKey implements SiteIntegrations_regenerateKey operation.
 	//
 	// Replace the integration's hook key: the old hook URL stops working at once; an enabled Telegram
-	// integration's webhook follows it (Telegram's refusal is a 422); a deleted integration answers 404.
+	// integration's webhook follows it (Telegram's refusal is a 400); a deleted integration answers 404.
 	// Owners and admins only.
 	//
 	// POST /workspaces/{workspaceId}/integrations/{id}/regenerate-key
@@ -943,7 +943,7 @@ type Handler interface {
 	// SiteJoinDomainsAdd implements SiteJoinDomains_add operation.
 	//
 	// Add a Join domain (owner and admin only). It starts pending, with the TXT record to publish at
-	// `_sphericon-join.<domain>`. Another Workspace's claim never blocks it. An invalid hostname is 422, a
+	// `_sphericon-join.<domain>`. Another Workspace's claim never blocks it. An invalid hostname is 400, a
 	// domain the Workspace already has is 409.
 	//
 	// POST /workspaces/{workspaceId}/join-domains
@@ -964,7 +964,7 @@ type Handler interface {
 	//
 	// Check the TXT record now (owner and admin only) and verify the domain when it is published. A domain
 	// another Workspace has verified is re-checked at that Workspace first: 409 while its record is still
-	// published, otherwise the domain moves here. 422 when the record is not found, 409 when a concurrent
+	// published, otherwise the domain moves here. 400 when the record is not found, 409 when a concurrent
 	// check changed the domain first.
 	//
 	// POST /workspaces/{workspaceId}/join-domains/{id}/verify
@@ -1007,7 +1007,7 @@ type Handler interface {
 	// right in every other Workspace of the member: clears an active or pending factor, its Recovery codes
 	// and Passkeys, ends every session of theirs, records the reset in each of their Workspaces and mails
 	// them. The acting session is untouched. 409 when the member has neither an active or pending Second
-	// factor nor a Passkey; 422 when the member is the caller (who disables their own with a password and
+	// factor nor a Passkey; 400 when the member is the caller (who disables their own with a password and
 	// a code), or belongs to another Workspace where the caller may not reset it (the refusal names no
 	// Workspace).
 	//
@@ -1045,7 +1045,7 @@ type Handler interface {
 	//
 	// Give or withdraw an optional consent. Giving it records `accepted` on the current version,
 	// withdrawing a given one records `withdrawn`, both with the source account settings; a change that
-	// leaves the answer as it is records nothing. 404 for an item not in effect. 422 for a required
+	// leaves the answer as it is records nothing. 404 for an item not in effect. 400 for a required
 	// acceptance or a notice, which cannot be changed here, and for a version that is not the current one
 	// (field `version`).
 	//
@@ -1101,7 +1101,7 @@ type Handler interface {
 	// Finish registering a Passkey, proving the password (or a fresh provider login or Passkey check). The
 	// authenticator must have verified the user and the challenge must not have been used before. On
 	// success the owner is mailed; every session of the User goes on. 403 on a wrong password (it feeds
-	// the Login throttle: 429 while its delay runs), 422 when the ceremony fails: no ceremony cookie, an
+	// the Login throttle: 429 while its delay runs), 400 when the ceremony fails: no ceremony cookie, an
 	// expired or spent challenge, a response the library refuses, an authenticator that did not verify the
 	// user, or a credential already registered.
 	//
@@ -1125,7 +1125,7 @@ type Handler interface {
 	SitePasskeysRemove(ctx context.Context, req *SitePasskeyRemoveInput, params SitePasskeysRemoveParams) (*SitePasskeysRemoveNoContent, error)
 	// SitePasskeysRename implements SitePasskeys_rename operation.
 	//
-	// Rename a Passkey of the authenticated User. 404 for an unknown Passkey or another User's, 422 for a
+	// Rename a Passkey of the authenticated User. 404 for an unknown Passkey or another User's, 400 for a
 	// name that is empty or longer than 100 characters.
 	//
 	// PATCH /me/passkeys/{id}
@@ -1307,7 +1307,7 @@ type Handler interface {
 	// factor is active, every other session ends and the acting one continues under the cookie set here;
 	// the Recovery codes are returned once. 403 on a wrong password (or, for a User with no password, no
 	// provider sign-in or Passkey check in the last few minutes) (it feeds the Login throttle: 429 while
-	// its delay runs), 422 on a wrong code, 409 without a pending enrollment or when that enrollment was
+	// its delay runs), 400 on a wrong code, 409 without a pending enrollment or when that enrollment was
 	// replaced or reset.
 	//
 	// POST /me/second-factor/enrollment/confirm
@@ -1316,7 +1316,7 @@ type Handler interface {
 	//
 	// Disable the Second factor, proving the password and a current code. Every other session ends; the
 	// acting one continues under the cookie set here. 403 on a wrong password (it feeds the Login
-	// throttle: 429 while its delay runs), 422 on a wrong code, 409 without an active Second factor.
+	// throttle: 429 while its delay runs), 400 on a wrong code, 409 without an active Second factor.
 	//
 	// POST /me/second-factor/disable
 	SiteSecondFactorDisable(ctx context.Context, req *SiteSecondFactorDisableInput) (*SiteSecondFactorDisableNoContent, error)
@@ -1349,7 +1349,7 @@ type Handler interface {
 	//
 	// List the contacts a segment matches right now, evaluated live, ascending by id, read by a cursor on
 	// the contact id: a contact that joins while the pages are read neither shifts a page nor comes twice.
-	// A stored condition that no longer fits the contact schema is a 422; a cursor no page handed out is a
+	// A stored condition that no longer fits the contact schema is a 400; a cursor no page handed out is a
 	// 400.
 	//
 	// GET /workspaces/{workspaceId}/segments/{segmentId}/contacts
@@ -1484,7 +1484,7 @@ type Handler interface {
 	//
 	// Record consent the contact's phone gave outside sphericon, as an `imported` SMS Confirmation with
 	// its evidence (the same as `POST /api/confirmations`). A stronger Confirmation already on the number
-	// stays. It does not lift an opt-out. 422 when the contact has no phone.
+	// stays. It does not lift an opt-out. 400 when the contact has no phone.
 	//
 	// POST /workspaces/{workspaceId}/contacts/{contactId}/sms-confirmations
 	SiteSmsConsentsConfirm(ctx context.Context, req *ConsentEvidence, params SiteSmsConsentsConfirmParams) (*SmsConsent, error)
@@ -1644,7 +1644,7 @@ type Handler interface {
 	// While the current one serves it becomes the replacement (discarding a pending one) and takes over
 	// once it serves. When the current one does not serve, the new one replaces it at once. A host the
 	// Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one
-	// of the Instance's own is 422; 404 when the Instance offers no Tracking domains.
+	// of the Instance's own is 400; 404 when the Instance offers no Tracking domains.
 	//
 	// POST /workspaces/{workspaceId}/tracking-domains
 	SiteTrackingDomainsSet(ctx context.Context, req *SetTrackingDomainInput, params SiteTrackingDomainsSetParams) (*TrackingDomainResource, error)
@@ -1669,7 +1669,7 @@ type Handler interface {
 	// password, signed in only through a Sign-in provider, sends the token of the link mailed by
 	// `deleteUserLink` instead: 400 when it is expired, used, or was issued to another User) and, with a
 	// Second factor, a current code. 403 on a wrong password or code (both feed the Login throttle: 429
-	// while its delay runs). 422 when the typed email is not the User's, or while the User is the only
+	// while its delay runs). 400 when the typed email is not the User's, or while the User is the only
 	// Owner of a Workspace that is not in its deletion window: the Workspaces are listed and nothing is
 	// deleted. A Workspace in its deletion window does not block.
 	//
@@ -1679,7 +1679,7 @@ type Handler interface {
 	//
 	// Mail the one-time deletion link to a User with no password (ADR 0050): it goes to the User's
 	// Verified email, is bound to the User (not the address), expires after an hour and works once. 202
-	// whether or not a mail is due (a mail flood is throttled silently). 422 when the typed email is not
+	// whether or not a mail is due (a mail flood is throttled silently). 400 when the typed email is not
 	// the User's, or when the User has a password and confirms with it instead.
 	//
 	// POST /me/delete/link
@@ -1775,7 +1775,7 @@ type Handler interface {
 	SiteWorkspacesCreate(ctx context.Context, req *SiteCreateWorkspaceInput) (*SiteWorkspaceResource, error)
 	// SiteWorkspacesDelete implements SiteWorkspaces_delete operation.
 	//
-	// Delete a Workspace (Owner only). The typed name must equal the Workspace's name, else 422. The
+	// Delete a Workspace (Owner only). The typed name must equal the Workspace's name, else 400. The
 	// Workspace is frozen at once and hidden: it answers 404 on its paths and leaves every Member's list;
 	// an Owner restores it within 30 days. Recorded as an Audit entry.
 	//
@@ -1855,7 +1855,7 @@ type Handler interface {
 	// SiteWorkspacesReplaceSendingRules implements SiteWorkspaces_replaceSendingRules operation.
 	//
 	// Replace the Workspace's sending rules as a whole (Owner and Admin only): its Frequency caps and its
-	// Sending windows. Only a person changes them, here: neither `/api` nor MCP does. 422 for a window
+	// Sending windows. Only a person changes them, here: neither `/api` nor MCP does. 400 for a window
 	// that never opens in a week or closes on a day no later than it opens, a window on a Channel that has
 	// none, a country on a Channel other than a phone's, a cap with a maximum and no period or the
 	// reverse, or two caps or windows for one Channel and country. A change is recorded as an Audit entry;
@@ -1906,13 +1906,13 @@ type Handler interface {
 	//
 	// Set the Link identity token settings (Owner and Admin, ADR 0160): the switch and the hostnames of
 	// the Workspace's sites. Only a person changes them, here: neither `/api` nor MCP does. Turning it on
-	// with no host is refused with 422. A change is recorded as an Audit entry.
+	// with no host is refused with 400. A change is recorded as an Audit entry.
 	//
 	// PUT /workspaces/{workspaceId}/link-identity
 	SiteWorkspacesSetLinkIdentity(ctx context.Context, req *SiteSetLinkIdentityInput, params SiteWorkspacesSetLinkIdentityParams) (*SiteWorkspaceResource, error)
 	// SiteWorkspacesSetTimezone implements SiteWorkspaces_setTimezone operation.
 	//
-	// Set the Workspace time zone (Owner and Admin only), the zone of every Report day (ADR 0057). 422 for
+	// Set the Workspace time zone (Owner and Admin only), the zone of every Report day (ADR 0057). 400 for
 	// a name the zone database does not know. A change is recorded as an Audit entry and applies to all
 	// history at once.
 	//
@@ -1927,7 +1927,7 @@ type Handler interface {
 	// SiteWorkspacesUpdateConfirmationEmail implements SiteWorkspaces_updateConfirmationEmail operation.
 	//
 	// Set up the confirmation email (Owner and Admin, ADR 0013): its From, an address on a verified
-	// Sending domain of the Workspace (422 otherwise), its name, the subject and the introductory
+	// Sending domain of the Workspace (400 otherwise), its name, the subject and the introductory
 	// paragraph. A change is recorded as an Audit entry.
 	//
 	// PUT /workspaces/{workspaceId}/confirmation-email
@@ -1936,7 +1936,7 @@ type Handler interface {
 	//
 	// Turn the Control group on or off, change its share or reset it (Owner and Admin only, Permission
 	// `revenue:configure`). Turning it on, a new share and a reset start a new period with a new group;
-	// turning it off ends the period. The console advises a period of at least 30 days. 422 for a share
+	// turning it off ends the period. The console advises a period of at least 30 days. 400 for a share
 	// outside 1 to 20, or for a reset or a share in the change that turns the group off; 409 for a reset
 	// or a share of a group that is off and stays off. A change is recorded as an Audit entry; one that
 	// changes nothing records none.
@@ -1946,7 +1946,7 @@ type Handler interface {
 	// SiteWorkspacesUpdateRevenueSettings implements SiteWorkspaces_updateRevenueSettings operation.
 	//
 	// Change the Reporting currency and the Attribution window (Owner and Admin only, Permission
-	// `revenue:configure`, ADR 0061). 422 for a currency code that is not in ISO 4217 or a window outside
+	// `revenue:configure`, ADR 0061). 400 for a currency code that is not in ISO 4217 or a window outside
 	// its bounds. Every change is recorded as an Audit entry naming who changed what.
 	//
 	// PUT /workspaces/{workspaceId}/revenue-settings

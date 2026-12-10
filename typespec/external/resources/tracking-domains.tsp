@@ -3,13 +3,17 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
+/** The Workspace's Tracking domains by role: a bounded set (a current one, a replacement and the few it retired), so every one is in one response, with no cursor and no total. */
+@example(#{ items: #[ExampleTrackingDomain] })
+model TrackingDomainList is BoundedList<TrackingDomainResource>;
+
 @route("/tracking-domains")
 @tag("Tracking domains")
 namespace TrackingDomains {
-  /** List the Workspace's Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none. */
+  /** List the Workspace's Tracking domains: the current one, the replacement, then the retired ones, every one in one response (ADR 0222). Empty while the Instance offers none. */
   @get
   @requiresScopes(#[ApiTokenScope.trackingDomainsRead])
-  op list(): RateLimited<TrackingDomainResource[]> | Problem;
+  op list(): RateLimited<TrackingDomainList> | Problem;
 
   /** Create a Tracking domain of the Workspace. With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance's own is refused; 404 when the Instance offers no Tracking domains. */
   @post

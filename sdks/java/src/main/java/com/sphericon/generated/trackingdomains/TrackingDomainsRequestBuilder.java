@@ -10,6 +10,7 @@ import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
 import com.sphericon.generated.models.ProblemDetails;
 import com.sphericon.generated.models.SetTrackingDomainInput;
+import com.sphericon.generated.models.TrackingDomainList;
 import com.sphericon.generated.models.TrackingDomainResource;
 import com.sphericon.generated.trackingdomains.item.TrackingDomainsItemRequestBuilder;
 import java.util.Collection;
@@ -50,26 +51,26 @@ public class TrackingDomainsRequestBuilder extends BaseRequestBuilder {
         super(requestAdapter, "{+baseurl}/tracking-domains", rawUrl);
     }
     /**
-     * List the Workspace&apos;s Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none.
-     * @return a {@link java.util.List<TrackingDomainResource>}
+     * List the Workspace&apos;s Tracking domains: the current one, the replacement, then the retired ones, every one in one response (ADR 0222). Empty while the Instance offers none.
+     * @return a {@link TrackingDomainList}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public java.util.List<TrackingDomainResource> get() {
+    public TrackingDomainList get() {
         return get(null);
     }
     /**
-     * List the Workspace&apos;s Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none.
+     * List the Workspace&apos;s Tracking domains: the current one, the replacement, then the retired ones, every one in one response (ADR 0222). Empty while the Instance offers none.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return a {@link java.util.List<TrackingDomainResource>}
+     * @return a {@link TrackingDomainList}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public java.util.List<TrackingDomainResource> get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
+    public TrackingDomainList get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toGetRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
-        return this.requestAdapter.sendCollection(requestInfo, errorMapping, TrackingDomainResource::createFromDiscriminatorValue);
+        return this.requestAdapter.send(requestInfo, errorMapping, TrackingDomainList::createFromDiscriminatorValue);
     }
     /**
      * Create a Tracking domain of the Workspace. With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance&apos;s own is refused; 404 when the Instance offers no Tracking domains.
@@ -97,7 +98,7 @@ public class TrackingDomainsRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, TrackingDomainResource::createFromDiscriminatorValue);
     }
     /**
-     * List the Workspace&apos;s Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none.
+     * List the Workspace&apos;s Tracking domains: the current one, the replacement, then the retired ones, every one in one response (ADR 0222). Empty while the Instance offers none.
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -105,7 +106,7 @@ public class TrackingDomainsRequestBuilder extends BaseRequestBuilder {
         return toGetRequestInformation(null);
     }
     /**
-     * List the Workspace&apos;s Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none.
+     * List the Workspace&apos;s Tracking domains: the current one, the replacement, then the retired ones, every one in one response (ADR 0222). Empty while the Instance offers none.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */

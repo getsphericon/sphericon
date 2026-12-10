@@ -11,14 +11,13 @@ import "../common/audit.tsp";
 import "../common/system-events.tsp";
 import "../common/instance-activity.tsp";
 import "../common/money.tsp";
-import "../common/pagination.tsp";
 import "../common/cursor-pages.tsp";
 import "../common/errors.tsp";
 import "../common/versions.tsp";
 // scopes.tsp before crud.tsp: the external CRUD templates constrain their scope parameters to
 // ApiTokenScope, and a scope enum first checked through them loses its doc and extensions.
 import "../common/scopes.tsp";
-import "../common/crud.tsp";
+import "../common/archived-filter.tsp";
 import "../lib/effect.tsp";
 import "./crud.tsp";
 import "../common/contact-export.tsp";

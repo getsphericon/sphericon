@@ -59,24 +59,6 @@ module Sphericon
           @backing_store.set("errors", value)
         end
 
-        # Field validation errors
-        def fields
-          @backing_store.get("fields")
-        end
-
-        def fields=(value)
-          @backing_store.set("fields", value)
-        end
-
-        # Form-level validation error
-        def form
-          @backing_store.get("form")
-        end
-
-        def form=(value)
-          @backing_store.set("form", value)
-        end
-
         # A URI reference that identifies the specific occurrence
         def instance
           @backing_store.get("instance")
@@ -165,8 +147,6 @@ module Sphericon
             "debug" => ->(n) { @backing_store.set("debug", n.get_object_value(->(pn) { Sphericon::Generated::Models::ProblemDebug.create_from_discriminator_value(pn) })) },
             "detail" => ->(n) { @backing_store.set("detail", n.get_string_value) },
             "errors" => ->(n) { @backing_store.set("errors", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::FieldProblem.create_from_discriminator_value(pn) })) },
-            "fields" => ->(n) { @backing_store.set("fields", n.get_object_value(->(pn) { Sphericon::Generated::Models::ProblemDetailsFields.create_from_discriminator_value(pn) })) },
-            "form" => ->(n) { @backing_store.set("form", n.get_string_value) },
             "instance" => ->(n) { @backing_store.set("instance", n.get_string_value) },
             "retryAfter" => ->(n) { @backing_store.set("retryAfter", n.get_number_value) },
             "status" => ->(n) { @backing_store.set("status", n.get_number_value) },
@@ -188,8 +168,6 @@ module Sphericon
           writer.write_object_value("debug", @backing_store.get("debug"))
           writer.write_string_value("detail", @backing_store.get("detail"))
           writer.write_collection_of_object_values("errors", @backing_store.get("errors"))
-          writer.write_object_value("fields", @backing_store.get("fields"))
-          writer.write_string_value("form", @backing_store.get("form"))
           writer.write_string_value("instance", @backing_store.get("instance"))
           writer.write_number_value("retryAfter", @backing_store.get("retryAfter"))
           writer.write_number_value("status", @backing_store.get("status"))

@@ -48,7 +48,7 @@ namespace SiteSmsConsents {
   /**
    * Record consent the contact's phone gave outside sphericon, as an `imported` SMS Confirmation
    * with its evidence (the same as `POST /api/confirmations`). A stronger Confirmation already on
-   * the number stays. It does not lift an opt-out. 422 when the contact has no phone.
+   * the number stays. It does not lift an opt-out. 400 when the contact has no phone.
    */
   @route("/sms-confirmations")
   @post
@@ -95,7 +95,7 @@ namespace SiteContactOptOuts {
    * Record an opt-out the contact made by another route (a call, a reply) of its Destination on a
    * Channel, by hand (`manual`), as the API's unsubscribe does: on `email` its address, and an opt-out
    * of an Automation ends the contact's Enrollment in it; on `sms` its phone; on `telegram` the
-   * Telegram user of each of its chats. Idempotent. Only the person can undo it. 422 when the contact
+   * Telegram user of each of its chats. Idempotent. Only the person can undo it. 400 when the contact
    * has no Destination on the Channel, for a source the Channel does not take, and for an Automation
    * that is archived, sends no email or is not the Workspace's. Answers no body: the contact's
    * consent is read after it.

@@ -50,7 +50,8 @@ type Invoker interface {
 	// AuthTokensBootstrap invokes Auth_tokensBootstrap operation.
 	//
 	// Create the first API token of a Workspace from its one-time bootstrap token, without any other
-	// credential.
+	// credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with
+	// none.
 	//
 	// POST /auth/tokens/bootstrap
 	AuthTokensBootstrap(ctx context.Context, request *CreateApiTokenInput, params AuthTokensBootstrapParams) (*CreateApiTokenResponseHeaders, error)
@@ -229,7 +230,7 @@ type Invoker interface {
 	//
 	// Read what scheduling the broadcast would approve (ADR 0132): every author of a change to it since it
 	// was last scheduled or sent, and the revision that was read on. It warns and never blocks: Schedule
-	// does not need it read. A draft whose audience is not chosen has no review: it is a 422 naming
+	// does not need it read. A draft whose audience is not chosen has no review: it is a 400 naming
 	// `segmentId`, as Schedule would be. Not send-class: over MCP no mcp:send.
 	//
 	// GET /broadcasts/{id}/review
@@ -263,7 +264,7 @@ type Invoker interface {
 	// figure. Email answers the From address the preview went out from, and whether a Test inbox captured
 	// it; SMS answers 204. Telegram has no Test send. Through an Agent connection without mcp:send, only
 	// to the email address of the User the Agent connection acts for: another address, and any phone
-	// number, is refused with 422 (ADR 0132).
+	// number, is refused with 400 (ADR 0132).
 	//
 	// POST /broadcasts/{id}/test-send
 	BroadcastsTestSend(ctx context.Context, request *TestSendBroadcastInput, params BroadcastsTestSendParams) (BroadcastsTestSendRes, error)
@@ -322,7 +323,7 @@ type Invoker interface {
 	// no mail and the answer is `confirmed` (200). 409 `confirmation_email_required` while the Workspace
 	// has no confirmation email set up; 409 when the address opted out of everything or is suppressed,
 	// naming which: soliciting a person who left is itself a violation, and only the person returns,
-	// through a form or the Preference page. 422 when the contact has no email address. At most 3
+	// through a form or the Preference page. 400 when the contact has no email address. At most 3
 	// confirmation emails reach an address in 24 hours, whoever asks: a fourth is a 429 with
 	// `Retry-After`. It works whether or not the Workspace requires confirmed opt-in. Send-class: needs
 	// the confirmations:send scope, and mcp:send over MCP.
@@ -429,6 +430,12 @@ type Invoker interface {
 	//
 	// PATCH /contacts/{id}
 	ContactsUpdate(ctx context.Context, request *UpdateContactInput, params ContactsUpdateParams) (*ContactsGetOKHeaders, error)
+	// CustomFieldsGet invokes CustomFields_get operation.
+	//
+	// Get a custom field by ID. The answer's `ETag` is its Revision.
+	//
+	// GET /custom-fields/{id}
+	CustomFieldsGet(ctx context.Context, params CustomFieldsGetParams) (*CustomFieldResourceHeaders, error)
 	// CustomFieldsList invokes CustomFields_list operation.
 	//
 	// List the workspace's custom field definitions, newest first, a page at a time.
@@ -484,7 +491,7 @@ type Invoker interface {
 	//
 	// Supply an `Idempotency-Key` to make retries safe: a repeated key replays the original answer without
 	// sending a second email, a key whose first request is still in flight returns 409, and a key repeated
-	// with a different body returns 422.
+	// with a different body returns 400.
 	//
 	// POST /emails
 	EmailsSend(ctx context.Context, request *SendTransactionalEmailInput, params EmailsSendParams) (*MessageResourceHeaders, error)
@@ -607,7 +614,7 @@ type Invoker interface {
 	//
 	// Replace the Integration's hook key: the old hook URL stops working at once and the new one must be
 	// pasted into the provider; an enabled Telegram integration's webhook follows it (Telegram's refusal
-	// is a 422); a deleted integration answers 404. Needs a person: hidden from MCP.
+	// is a 400); a deleted integration answers 404. Needs a person: hidden from MCP.
 	//
 	// POST /integrations/{id}/regenerate-key
 	IntegrationsRegenerateKey(ctx context.Context, params IntegrationsRegenerateKeyParams) (*IntegrationsGetOKHeaders, error)
@@ -784,9 +791,11 @@ type Invoker interface {
 	SendingDomainsList(ctx context.Context, params SendingDomainsListParams) (*SendingDomainListHeaders, error)
 	// SendingDomainsUpdate invokes SendingDomains_update operation.
 	//
-	// Update a Sending domain; a deleted one is read-only and answers 404.
+	// Update a Sending domain by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value
+	// and `null` clears it. A deleted one is read-only and answers 404. A Sending domain has no Revision,
+	// so the update names none and the answer carries no `ETag`.
 	//
-	// PUT /sending-domains/{id}
+	// PATCH /sending-domains/{id}
 	SendingDomainsUpdate(ctx context.Context, request *UpdateSendingDomainInput, params SendingDomainsUpdateParams) (*SendingDomainsGetOKHeaders, error)
 	// SendingDomainsVerify invokes SendingDomains_verify operation.
 	//
@@ -912,11 +921,11 @@ type Invoker interface {
 	TrackingDomainsGet(ctx context.Context, params TrackingDomainsGetParams) (*TrackingDomainsGetOKHeaders, error)
 	// TrackingDomainsList invokes TrackingDomains_list operation.
 	//
-	// List the Workspace's Tracking domains: the current one, the replacement, then the retired ones.
-	// Empty while the Instance offers none.
+	// List the Workspace's Tracking domains: the current one, the replacement, then the retired ones,
+	// every one in one response (ADR 0222). Empty while the Instance offers none.
 	//
 	// GET /tracking-domains
-	TrackingDomainsList(ctx context.Context) (*TrackingDomainsListOKHeaders, error)
+	TrackingDomainsList(ctx context.Context) (*TrackingDomainListHeaders, error)
 	// TrackingDomainsRemove invokes TrackingDomains_remove operation.
 	//
 	// Remove a Tracking domain by its role. The current one stops being used: it is retired when it served
@@ -1607,7 +1616,8 @@ func (c *Client) sendAuthMeGet(ctx context.Context) (res *ApiTokenInfoHeaders, e
 // AuthTokensBootstrap invokes Auth_tokensBootstrap operation.
 //
 // Create the first API token of a Workspace from its one-time bootstrap token, without any other
-// credential.
+// credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with
+// none.
 //
 // POST /auth/tokens/bootstrap
 func (c *Client) AuthTokensBootstrap(ctx context.Context, request *CreateApiTokenInput, params AuthTokensBootstrapParams) (*CreateApiTokenResponseHeaders, error) {
@@ -5070,7 +5080,7 @@ func (c *Client) sendBroadcastsReport(ctx context.Context, params BroadcastsRepo
 //
 // Read what scheduling the broadcast would approve (ADR 0132): every author of a change to it since it
 // was last scheduled or sent, and the revision that was read on. It warns and never blocks: Schedule
-// does not need it read. A draft whose audience is not chosen has no review: it is a 422 naming
+// does not need it read. A draft whose audience is not chosen has no review: it is a 400 naming
 // `segmentId`, as Schedule would be. Not send-class: over MCP no mcp:send.
 //
 // GET /broadcasts/{id}/review
@@ -5553,7 +5563,7 @@ func (c *Client) sendBroadcastsSetSegment(ctx context.Context, request *SetBroad
 // figure. Email answers the From address the preview went out from, and whether a Test inbox captured
 // it; SMS answers 204. Telegram has no Test send. Through an Agent connection without mcp:send, only
 // to the email address of the User the Agent connection acts for: another address, and any phone
-// number, is refused with 422 (ADR 0132).
+// number, is refused with 400 (ADR 0132).
 //
 // POST /broadcasts/{id}/test-send
 func (c *Client) BroadcastsTestSend(ctx context.Context, request *TestSendBroadcastInput, params BroadcastsTestSendParams) (BroadcastsTestSendRes, error) {
@@ -6706,7 +6716,7 @@ func (c *Client) sendCapturedMessagesList(ctx context.Context, params CapturedMe
 // no mail and the answer is `confirmed` (200). 409 `confirmation_email_required` while the Workspace
 // has no confirmation email set up; 409 when the address opted out of everything or is suppressed,
 // naming which: soliciting a person who left is itself a violation, and only the person returns,
-// through a form or the Preference page. 422 when the contact has no email address. At most 3
+// through a form or the Preference page. 400 when the contact has no email address. At most 3
 // confirmation emails reach an address in 24 hours, whoever asks: a fourth is a 429 with
 // `Retry-After`. It works whether or not the Workspace requires confirmed opt-in. Send-class: needs
 // the confirmations:send scope, and mcp:send over MCP.
@@ -8539,6 +8549,140 @@ func (c *Client) sendContactsUpdate(ctx context.Context, request *UpdateContactI
 	return result, nil
 }
 
+// CustomFieldsGet invokes CustomFields_get operation.
+//
+// Get a custom field by ID. The answer's `ETag` is its Revision.
+//
+// GET /custom-fields/{id}
+func (c *Client) CustomFieldsGet(ctx context.Context, params CustomFieldsGetParams) (*CustomFieldResourceHeaders, error) {
+	res, err := c.sendCustomFieldsGet(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendCustomFieldsGet(ctx context.Context, params CustomFieldsGetParams) (res *CustomFieldResourceHeaders, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("CustomFields_get"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/custom-fields/{id}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, CustomFieldsGetOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [2]string
+	pathParts[0] = "/custom-fields/"
+	{
+		// Encode "id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := int64(params.ID); true {
+				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, CustomFieldsGetOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeCustomFieldsGetResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // CustomFieldsList invokes CustomFields_list operation.
 //
 // List the workspace's custom field definitions, newest first, a page at a time.
@@ -9211,7 +9355,7 @@ func (c *Client) sendEmailSchemaGet(ctx context.Context) (res *EmailSchemaResult
 //
 // Supply an `Idempotency-Key` to make retries safe: a repeated key replays the original answer without
 // sending a second email, a key whose first request is still in flight returns 409, and a key repeated
-// with a different body returns 422.
+// with a different body returns 400.
 //
 // POST /emails
 func (c *Client) EmailsSend(ctx context.Context, request *SendTransactionalEmailInput, params EmailsSendParams) (*MessageResourceHeaders, error) {
@@ -11720,7 +11864,7 @@ func (c *Client) sendIntegrationsList(ctx context.Context, params IntegrationsLi
 //
 // Replace the Integration's hook key: the old hook URL stops working at once and the new one must be
 // pasted into the provider; an enabled Telegram integration's webhook follows it (Telegram's refusal
-// is a 422); a deleted integration answers 404. Needs a person: hidden from MCP.
+// is a 400); a deleted integration answers 404. Needs a person: hidden from MCP.
 //
 // POST /integrations/{id}/regenerate-key
 func (c *Client) IntegrationsRegenerateKey(ctx context.Context, params IntegrationsRegenerateKeyParams) (*IntegrationsGetOKHeaders, error) {
@@ -15604,9 +15748,11 @@ func (c *Client) sendSendingDomainsList(ctx context.Context, params SendingDomai
 
 // SendingDomainsUpdate invokes SendingDomains_update operation.
 //
-// Update a Sending domain; a deleted one is read-only and answers 404.
+// Update a Sending domain by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value
+// and `null` clears it. A deleted one is read-only and answers 404. A Sending domain has no Revision,
+// so the update names none and the answer carries no `ETag`.
 //
-// PUT /sending-domains/{id}
+// PATCH /sending-domains/{id}
 func (c *Client) SendingDomainsUpdate(ctx context.Context, request *UpdateSendingDomainInput, params SendingDomainsUpdateParams) (*SendingDomainsGetOKHeaders, error) {
 	res, err := c.sendSendingDomainsUpdate(ctx, request, params)
 	return res, err
@@ -15615,7 +15761,7 @@ func (c *Client) SendingDomainsUpdate(ctx context.Context, request *UpdateSendin
 func (c *Client) sendSendingDomainsUpdate(ctx context.Context, request *UpdateSendingDomainInput, params SendingDomainsUpdateParams) (res *SendingDomainsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SendingDomains_update"),
-		semconv.HTTPRequestMethodKey.String("PUT"),
+		semconv.HTTPRequestMethodKey.String("PATCH"),
 		semconv.URLTemplateKey.String("/sending-domains/{id}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
@@ -15675,7 +15821,7 @@ func (c *Client) sendSendingDomainsUpdate(ctx context.Context, request *UpdateSe
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "PUT", u)
+	r, err := ht.NewRequest(ctx, "PATCH", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
@@ -18412,16 +18558,16 @@ func (c *Client) sendTrackingDomainsGet(ctx context.Context, params TrackingDoma
 
 // TrackingDomainsList invokes TrackingDomains_list operation.
 //
-// List the Workspace's Tracking domains: the current one, the replacement, then the retired ones.
-// Empty while the Instance offers none.
+// List the Workspace's Tracking domains: the current one, the replacement, then the retired ones,
+// every one in one response (ADR 0222). Empty while the Instance offers none.
 //
 // GET /tracking-domains
-func (c *Client) TrackingDomainsList(ctx context.Context) (*TrackingDomainsListOKHeaders, error) {
+func (c *Client) TrackingDomainsList(ctx context.Context) (*TrackingDomainListHeaders, error) {
 	res, err := c.sendTrackingDomainsList(ctx)
 	return res, err
 }
 
-func (c *Client) sendTrackingDomainsList(ctx context.Context) (res *TrackingDomainsListOKHeaders, err error) {
+func (c *Client) sendTrackingDomainsList(ctx context.Context) (res *TrackingDomainListHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("TrackingDomains_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),

@@ -22,7 +22,7 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.TestSendSmsBroadcastInput_channel?>("channel"); }
             set { BackingStore?.Set("channel", value); }
         }
-        /// <summary>Phone number to send the rendered text to, in international format with its country code (+14155550100); a value that is no such number is a 422</summary>
+        /// <summary>Phone number to send the rendered text to, in international format with its country code (+14155550100); a value that is no such number is a 400</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Phone

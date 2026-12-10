@@ -44,8 +44,7 @@ model CnameRecord {
   target: string;
 }
 
-/** A Tracking domain of the Workspace (ADR 0071): a host of its own on which the links of its mail and the first-party tracker are served */
-@example(#{
+const ExampleTrackingDomain: TrackingDomainResource = #{
   id: "5301",
   host: "t.example.com",
   role: TrackingDomainRole.current,
@@ -65,7 +64,10 @@ model CnameRecord {
   stateChangedAt: "2026-03-02T12:00:00Z",
   createdAt: "2026-03-01T10:00:00Z",
   updatedAt: "2026-03-14T09:30:00Z",
-})
+};
+
+/** A Tracking domain of the Workspace (ADR 0071): a host of its own on which the links of its mail and the first-party tracker are served */
+@example(ExampleTrackingDomain)
 model TrackingDomainResource {
   /** Unique identifier */
   id: EntityId;

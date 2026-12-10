@@ -721,47 +721,6 @@ func (s *OptProblemDebug) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes ProblemDetailsFields as json.
-func (o OptProblemDetailsFields) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	o.Value.Encode(e)
-}
-
-// Decode decodes ProblemDetailsFields from json.
-func (o *OptProblemDetailsFields) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptProblemDetailsFields to nil")
-	}
-	o.Set = true
-	o.Value = make(ProblemDetailsFields)
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptProblemDetailsFields) MarshalJSON() ([]byte, error) {
-	if !s.Set {
-		return []byte("null"), nil
-	}
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptProblemDetailsFields) UnmarshalJSON(data []byte) error {
-	if string(data) == "null" {
-		*s = OptProblemDetailsFields{}
-		return nil
-	}
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode encodes SignupItemTitle as json.
 func (o OptSignupItemTitle) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -1402,18 +1361,6 @@ func (s *ProblemDetails) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.Form.Set {
-			e.FieldStart("form")
-			s.Form.Encode(e)
-		}
-	}
-	{
-		if s.Fields.Set {
-			e.FieldStart("fields")
-			s.Fields.Encode(e)
-		}
-	}
-	{
 		if s.RetryAfter.Set {
 			e.FieldStart("retryAfter")
 			s.RetryAfter.Encode(e)
@@ -1447,7 +1394,7 @@ func (s *ProblemDetails) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfProblemDetails = [13]string{
+var jsonFieldsNameOfProblemDetails = [11]string{
 	0:  "code",
 	1:  "type",
 	2:  "title",
@@ -1455,12 +1402,10 @@ var jsonFieldsNameOfProblemDetails = [13]string{
 	4:  "detail",
 	5:  "instance",
 	6:  "errors",
-	7:  "form",
-	8:  "fields",
-	9:  "retryAfter",
-	10: "debug",
-	11: "usedBy",
-	12: "workspaces",
+	7:  "retryAfter",
+	8:  "debug",
+	9:  "usedBy",
+	10: "workspaces",
 }
 
 // Decode decodes ProblemDetails from json.
@@ -1548,26 +1493,6 @@ func (s *ProblemDetails) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"errors\"")
-			}
-		case "form":
-			if err := func() error {
-				s.Form.Reset()
-				if err := s.Form.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"form\"")
-			}
-		case "fields":
-			if err := func() error {
-				s.Fields.Reset()
-				if err := s.Fields.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"fields\"")
 			}
 		case "retryAfter":
 			if err := func() error {
@@ -1676,62 +1601,6 @@ func (s *ProblemDetails) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *ProblemDetails) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s ProblemDetailsFields) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields implements json.Marshaler.
-func (s ProblemDetailsFields) encodeFields(e *jx.Encoder) {
-	for k, elem := range s {
-		e.FieldStart(k)
-
-		e.Str(elem)
-	}
-}
-
-// Decode decodes ProblemDetailsFields from json.
-func (s *ProblemDetailsFields) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode ProblemDetailsFields to nil")
-	}
-	m := s.init()
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		var elem string
-		if err := func() error {
-			v, err := d.Str()
-			elem = string(v)
-			if err != nil {
-				return err
-			}
-			return nil
-		}(); err != nil {
-			return errors.Wrapf(err, "decode field %q", k)
-		}
-		m[string(k)] = elem
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode ProblemDetailsFields")
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s ProblemDetailsFields) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *ProblemDetailsFields) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

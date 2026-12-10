@@ -11194,7 +11194,7 @@ type SiteContactsEraseParams struct {
 	// (ADR 0043).
 	WorkspaceId EntityId
 	// The email address to erase, as typed. The schema checks no format: the server trims and lowercases
-	// it, and refuses it (422) unless it is a single plain address.
+	// it, and refuses it (400) unless it is a single plain address.
 	Email string
 }
 
@@ -12373,7 +12373,7 @@ type SiteContactsLookupParams struct {
 	WorkspaceId EntityId
 	// The email address or the phone number, as typed. The schema checks no format: the server reads a
 	// value with an `@` as an email address, trimmed and lowercased, and any other as a phone number with
-	// its country code, and refuses it (422) unless it is a single plain address or a valid number.
+	// its country code, and refuses it (400) unless it is a single plain address or a valid number.
 	Address string
 }
 

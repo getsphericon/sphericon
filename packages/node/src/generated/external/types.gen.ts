@@ -4266,11 +4266,11 @@ export type CreateBroadcastFields = {
    */
   name: Name;
   /**
-   * The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until an update or a change of its segment names one. An archived segment is refused with 422.
+   * The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update or a change of its segment names one. An archived segment is refused with 400.
    */
   segmentId?: EntityId;
   /**
-   * Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 422.
+   * Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400.
    */
   integrationId?: EntityId | null;
 };
@@ -4388,11 +4388,11 @@ export type CreateEmailBroadcastInput = {
    */
   name: Name;
   /**
-   * The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until an update or a change of its segment names one. An archived segment is refused with 422.
+   * The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update or a change of its segment names one. An archived segment is refused with 400.
    */
   segmentId?: EntityId;
   /**
-   * Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 422.
+   * Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400.
    */
   integrationId?: EntityId | null;
   /**
@@ -4402,7 +4402,7 @@ export type CreateEmailBroadcastInput = {
 };
 
 /**
- * Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 422. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 422
+ * Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 400
  */
 export type CreateIntegrationInput = {
   /**
@@ -4478,7 +4478,7 @@ export type CreateSendingDomainInput = {
 };
 
 /**
- * Request body for creating an SMS broadcast: an omitted field takes its default. A Workspace with no SMS integration is refused with 422.
+ * Request body for creating an SMS broadcast: an omitted field takes its default. A Workspace with no SMS integration is refused with 400.
  */
 export type CreateSmsBroadcastInput = {
   /**
@@ -4490,11 +4490,11 @@ export type CreateSmsBroadcastInput = {
    */
   name: Name;
   /**
-   * The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until an update or a change of its segment names one. An archived segment is refused with 422.
+   * The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update or a change of its segment names one. An archived segment is refused with 400.
    */
   segmentId?: EntityId;
   /**
-   * Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 422.
+   * Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400.
    */
   integrationId?: EntityId | null;
   /**
@@ -4530,11 +4530,11 @@ export type CreateTelegramBroadcastInput = {
    */
   name: Name;
   /**
-   * The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until an update or a change of its segment names one. An archived segment is refused with 422.
+   * The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update or a change of its segment names one. An archived segment is refused with 400.
    */
   segmentId?: EntityId;
   /**
-   * Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 422.
+   * Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400.
    */
   integrationId?: EntityId | null;
   /**
@@ -4564,7 +4564,7 @@ export type CreateTemplateInput = {
    */
   style?: MessageStyleInput;
   /**
-   * The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored.
+   * The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored.
    */
   doc?: Array<EmailBlock>;
 };
@@ -5168,7 +5168,9 @@ export type DryRunRuleInput = {
 };
 
 /**
- * What an operation does (ADR 0182).
+ * What an operation does (ADR 0182). It is the MCP hints' source, not the HTTP status: `create` is
+ * an operation that only adds (a Tag applied, an Event recorded), and only one that makes a resource
+ * with its own address answers `201` with `Location` (ADR 0222).
  */
 export const Effect = {
   READ: 'read',
@@ -5179,7 +5181,9 @@ export const Effect = {
 } as const;
 
 /**
- * What an operation does (ADR 0182).
+ * What an operation does (ADR 0182). It is the MCP hints' source, not the HTTP status: `create` is
+ * an operation that only adds (a Tag applied, an Event recorded), and only one that makes a resource
+ * with its own address answers `201` with `Location` (ADR 0222).
  */
 export type Effect = typeof Effect[keyof typeof Effect];
 
@@ -5188,7 +5192,7 @@ export type EmailAddress = string;
 /**
  * One Email block of a message's document (ADR 0218): an object as the editor (BlockNote) stores it,
  * `{ id, type, props, content, children }`, which the server checks against the schema of the Email
- * blocks: an invalid block is a 422 with every reason, never repaired. A document is its Email blocks
+ * blocks: an invalid block is a 400 with every reason, never repaired. A document is its Email blocks
  * in order, BlockNote's `Block[]` stored as the editor gives it.
  */
 export type EmailBlock = {
@@ -5293,11 +5297,11 @@ export type EmailBroadcastContentInput = {
    */
   fromName?: string | null;
   /**
-   * Sender email address: a new value must be on a verified Sending domain of the workspace, or the write is a 422. An unchanged one is not re-checked, so a draft whose domain lost verification stays editable. Null or omitted on create means the integration's default, null on update goes back to it.
+   * Sender email address: a new value must be on a verified Sending domain of the workspace, or the write is a 400. An unchanged one is not re-checked, so a draft whose domain lost verification stays editable. Null or omitted on create means the integration's default, null on update goes back to it.
    */
   fromEmail?: EmailAddress | null;
   /**
-   * The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Omitted on update keeps the stored one.
+   * The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored. Omitted on update keeps the stored one.
    */
   doc?: Array<EmailBlock>;
 };
@@ -7537,6 +7541,15 @@ export type HttpStepInput = {
 };
 
 /**
+ * The header of an answer that is a repeat (ADR 0222): a request that carried an `Idempotency-Key`
+ * the server has already answered gets the stored answer again, success or refusal, and this
+ * header says so. Only the operations that take the key can answer it; no other answer carries it.
+ */
+export type IdempotentReplayHeader = {
+  [key: string]: unknown;
+};
+
+/**
  * The https URL of an image
  */
 export type ImageUrl = string;
@@ -7754,7 +7767,7 @@ export type IntegrationResource = {
  */
 export type IssueTelegramStartLinkInput = {
   /**
-   * The Telegram bot the link is for; null or omitted means the workspace's default Telegram integration. A disabled or archived bot, or an integration of another channel, is refused with 422.
+   * The Telegram bot the link is for; null or omitted means the workspace's default Telegram integration. A disabled or archived bot, or an integration of another channel, is refused with 400.
    */
   integrationId?: EntityId | null;
 };
@@ -8399,7 +8412,7 @@ export type MxFailureBehavior = typeof MxFailureBehavior[keyof typeof MxFailureB
 /**
  * What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, a
  * Broadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surrounding
- * spaces are trimmed before the name is stored, and a name that is empty then is refused (422).
+ * spaces are trimmed before the name is stored, and a name that is empty then is refused (400).
  */
 export type Name = string;
 
@@ -8507,20 +8520,6 @@ export const OptOutVia = {
  * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported)
  */
 export type OptOutVia = typeof OptOutVia[keyof typeof OptOutVia];
-
-/**
- * Reusable pagination query parameters
- */
-export type PageQuery = {
-  /**
-   * Page number (1-based)
-   */
-  page?: number;
-  /**
-   * Page size
-   */
-  pageSize?: number;
-};
 
 /**
  * One Step of a Branch's listed path, by `type`: the arms of AutomationStep
@@ -8874,16 +8873,6 @@ export type ProblemDetails = {
    */
   errors?: Array<FieldProblem>;
   /**
-   * Form-level validation error
-   */
-  form?: string;
-  /**
-   * Field validation errors
-   */
-  fields?: {
-    [key: string]: string;
-  };
-  /**
    * Seconds to wait before retrying; set on a 429 so a client that only sees the body can show the wait
    */
   retryAfter?: number;
@@ -9090,7 +9079,7 @@ export type RecordedEngagementTrackingConsent = {
 
 /**
  * A BCP 47 tag, with its region, that a User picks for how the app shows dates, times and
- * numbers (`en-GB`, `de-DE`). A malformed tag is refused by the handler (422).
+ * numbers (`en-GB`, `de-DE`). A malformed tag is refused by the handler (400).
  */
 export type RegionalFormat = string;
 
@@ -12162,7 +12151,7 @@ export type TestSendSmsBroadcastInput = {
    */
   channel: 'sms';
   /**
-   * Phone number to send the rendered text to, in international format with its country code (+14155550100); a value that is no such number is a 422
+   * Phone number to send the rendered text to, in international format with its country code (+14155550100); a value that is no such number is a 400
    */
   phone: string;
 };
@@ -12247,6 +12236,16 @@ export const TokenOnlyScope = {
  * Scopes only an API token can hold, never an OAuth grant
  */
 export type TokenOnlyScope = typeof TokenOnlyScope[keyof typeof TokenOnlyScope];
+
+/**
+ * The Workspace's Tracking domains by role: a bounded set (a current one, a replacement and the few it retired), so every one is in one response, with no cursor and no total.
+ */
+export type TrackingDomainList = {
+  /**
+   * Every item of the set
+   */
+  items: Array<TrackingDomainResource>;
+};
 
 /**
  * A Tracking domain of the Workspace (ADR 0071): a host of its own on which the links of its mail and the first-party tracker are served
@@ -12387,7 +12386,7 @@ export type TwilioConfig = {
 };
 
 /**
- * A Workspace's own Twilio account on the `sms` channel. Saving it reads the sender with the credentials (a wrong or revoked key is a 422) and points the sender's inbound messages, and a Messaging Service's delivery reports, at the integration's hook. The Auth Token that signs Twilio's callbacks is the `twilio` Preset's `auth_token` param, kept and rotated apart from these credentials
+ * A Workspace's own Twilio account on the `sms` channel. Saving it reads the sender with the credentials (a wrong or revoked key is a 400) and points the sender's inbound messages, and a Messaging Service's delivery reports, at the integration's hook. The Auth Token that signs Twilio's callbacks is the `twilio` Preset's `auth_token` param, kept and rotated apart from these credentials
  */
 export type TwilioConfigInput = {
   kind: 'twilio';
@@ -12482,11 +12481,11 @@ export type UpdateBroadcastFields = {
    */
   name?: Name;
   /**
-   * The segment the broadcast goes to. A change to an archived segment is refused with 422; the stored one written again is kept, archived or not.
+   * The segment the broadcast goes to. A change to an archived segment is refused with 400; the stored one written again is kept, archived or not.
    */
   segmentId?: EntityId;
   /**
-   * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
+   * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.
    */
   integrationId?: EntityId | null;
 };
@@ -12589,11 +12588,11 @@ export type UpdateEmailBroadcastInput = {
    */
   name?: Name;
   /**
-   * The segment the broadcast goes to. A change to an archived segment is refused with 422; the stored one written again is kept, archived or not.
+   * The segment the broadcast goes to. A change to an archived segment is refused with 400; the stored one written again is kept, archived or not.
    */
   segmentId?: EntityId;
   /**
-   * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
+   * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.
    */
   integrationId?: EntityId | null;
   /**
@@ -12687,11 +12686,11 @@ export type UpdateSmsBroadcastInput = {
    */
   name?: Name;
   /**
-   * The segment the broadcast goes to. A change to an archived segment is refused with 422; the stored one written again is kept, archived or not.
+   * The segment the broadcast goes to. A change to an archived segment is refused with 400; the stored one written again is kept, archived or not.
    */
   segmentId?: EntityId;
   /**
-   * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
+   * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.
    */
   integrationId?: EntityId | null;
   /**
@@ -12713,11 +12712,11 @@ export type UpdateTelegramBroadcastInput = {
    */
   name?: Name;
   /**
-   * The segment the broadcast goes to. A change to an archived segment is refused with 422; the stored one written again is kept, archived or not.
+   * The segment the broadcast goes to. A change to an archived segment is refused with 400; the stored one written again is kept, archived or not.
    */
   segmentId?: EntityId;
   /**
-   * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
+   * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.
    */
   integrationId?: EntityId | null;
   /**
@@ -12747,7 +12746,7 @@ export type UpdateTemplateInput = {
    */
   style?: MessageStyleInput;
   /**
-   * The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored.
+   * The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored.
    */
   doc?: Array<EmailBlock>;
 };
@@ -13808,7 +13807,7 @@ export type ExportPageQueryCursor = string;
 export type ExportPageQueryLimit = number;
 
 /**
- * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+ * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
  */
 export type IdempotencyKeyHeader = string;
 
@@ -14032,7 +14031,7 @@ export type AuthTokensCreateData = {
   body: CreateApiTokenInput;
   headers?: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
   };
@@ -14217,7 +14216,7 @@ export type AutomationsCreateData = {
   body: CreateAutomationInput;
   headers?: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
   };
@@ -14499,7 +14498,7 @@ export type AutomationsArchiveData = {
   body?: never;
   headers?: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
   };
@@ -14541,7 +14540,7 @@ export type AutomationsDeactivateData = {
   body?: never;
   headers?: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
   };
@@ -14583,7 +14582,7 @@ export type AutomationsPublishData = {
   body?: never;
   headers: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
     /**
@@ -14671,7 +14670,7 @@ export type AutomationsRevertData = {
   body?: never;
   headers: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
     /**
@@ -14754,7 +14753,7 @@ export type AutomationsUnarchiveData = {
   body?: never;
   headers?: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
   };
@@ -14815,7 +14814,8 @@ export type BrandKitGetError = BrandKitGetErrors[keyof BrandKitGetErrors];
 
 export type BrandKitGetResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
+   * the Revision as its `ETag`.
    */
   200: BrandKitResource;
 };
@@ -14873,7 +14873,7 @@ export type BroadcastsCreateData = {
   body: CreateBroadcastInput;
   headers?: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
   };
@@ -14990,7 +14990,7 @@ export type BroadcastsArchiveData = {
   body?: never;
   headers?: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
   };
@@ -15020,7 +15020,8 @@ export type BroadcastsArchiveError = BroadcastsArchiveErrors[keyof BroadcastsArc
 
 export type BroadcastsArchiveResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
+   * the Revision as its `ETag`.
    */
   200: BroadcastSummary;
 };
@@ -15031,7 +15032,7 @@ export type BroadcastsCancelData = {
   body?: never;
   headers?: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
   };
@@ -15061,7 +15062,8 @@ export type BroadcastsCancelError = BroadcastsCancelErrors[keyof BroadcastsCance
 
 export type BroadcastsCancelResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
+   * the Revision as its `ETag`.
    */
   200: BroadcastSummary;
 };
@@ -15142,7 +15144,7 @@ export type BroadcastsScheduleData = {
   body: ScheduleBroadcastInput;
   headers: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
     /**
@@ -15178,7 +15180,8 @@ export type BroadcastsScheduleError = BroadcastsScheduleErrors[keyof BroadcastsS
 
 export type BroadcastsScheduleResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
+   * the Revision as its `ETag`.
    */
   200: BroadcastSummary;
 };
@@ -15189,7 +15192,7 @@ export type BroadcastsSetSegmentData = {
   body: SetBroadcastSegmentInput;
   headers: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
     /**
@@ -15225,7 +15228,8 @@ export type BroadcastsSetSegmentError = BroadcastsSetSegmentErrors[keyof Broadca
 
 export type BroadcastsSetSegmentResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
+   * the Revision as its `ETag`.
    */
   200: BroadcastSummary;
 };
@@ -15236,7 +15240,7 @@ export type BroadcastsTestSendData = {
   body: TestSendBroadcastInput;
   headers?: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
   };
@@ -15281,7 +15285,7 @@ export type BroadcastsUnarchiveData = {
   body?: never;
   headers?: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
   };
@@ -15311,7 +15315,8 @@ export type BroadcastsUnarchiveError = BroadcastsUnarchiveErrors[keyof Broadcast
 
 export type BroadcastsUnarchiveResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
+   * the Revision as its `ETag`.
    */
   200: BroadcastSummary;
 };
@@ -15322,7 +15327,7 @@ export type BroadcastsUnscheduleData = {
   body?: never;
   headers?: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
   };
@@ -15352,7 +15357,8 @@ export type BroadcastsUnscheduleError = BroadcastsUnscheduleErrors[keyof Broadca
 
 export type BroadcastsUnscheduleResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
+   * the Revision as its `ETag`.
    */
   200: BroadcastSummary;
 };
@@ -15541,7 +15547,7 @@ export type ConfirmationsCreateData = {
   body: CreateConfirmationInput;
   headers?: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
   };
@@ -15651,7 +15657,7 @@ export type ContactsCreateData = {
   body: CreateContactInput;
   headers?: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
   };
@@ -15688,7 +15694,7 @@ export type ContactsBatchUpsertData = {
   body: UpsertContactsInput;
   headers?: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
   };
@@ -15724,7 +15730,7 @@ export type ContactErasuresCreateData = {
   body: ContactErasureInput;
   headers?: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
   };
@@ -15790,7 +15796,7 @@ export type ConfirmationRequestsCreateData = {
   body?: never;
   headers?: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
   };
@@ -15914,7 +15920,7 @@ export type TagsApplyData = {
   body: ApplyTagInput;
   headers?: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
   };
@@ -15994,7 +16000,7 @@ export type TelegramStartLinksIssueData = {
   body: IssueTelegramStartLinkInput;
   headers?: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
   };
@@ -16185,6 +16191,42 @@ export type CustomFieldsListResponses = {
 
 export type CustomFieldsListResponse = CustomFieldsListResponses[keyof CustomFieldsListResponses];
 
+export type CustomFieldsGetData = {
+  body?: never;
+  path: {
+    /**
+     * The id of the custom field
+     */
+    id: EntityId;
+  };
+  query?: never;
+  url: '/custom-fields/{id}';
+};
+
+export type CustomFieldsGetErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type CustomFieldsGetError = CustomFieldsGetErrors[keyof CustomFieldsGetErrors];
+
+export type CustomFieldsGetResponses = {
+  /**
+   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
+   * the Revision as its `ETag`.
+   */
+  200: CustomFieldResource;
+};
+
+export type CustomFieldsGetResponse = CustomFieldsGetResponses[keyof CustomFieldsGetResponses];
+
 export type CustomFieldsUpdateData = {
   body: UpdateCustomFieldInput;
   headers: {
@@ -16263,7 +16305,7 @@ export type EmailsSendData = {
   body: SendTransactionalEmailInput;
   headers?: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
   };
@@ -16398,7 +16440,7 @@ export type EngagementTrackingCreateData = {
   body: RecordEngagementTrackingInput;
   headers?: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
   };
@@ -16469,7 +16511,7 @@ export type EventsCreateData = {
   body: RecordEventsInput;
   headers?: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
   };
@@ -16813,7 +16855,7 @@ export type IntegrationsCreateData = {
   body: CreateIntegrationInput;
   headers?: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
   };
@@ -16965,7 +17007,7 @@ export type IntegrationsRegenerateKeyData = {
   body?: never;
   headers?: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
   };
@@ -17111,7 +17153,7 @@ export type RulesCreateData = {
   body: CreateRuleInput;
   headers?: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
   };
@@ -17263,7 +17305,7 @@ export type RulesDeactivateData = {
   body?: never;
   headers?: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
   };
@@ -17340,7 +17382,7 @@ export type RulesPublishData = {
   body?: never;
   headers: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
     /**
@@ -17388,7 +17430,7 @@ export type RulesRevertData = {
   body?: never;
   headers: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
     /**
@@ -17558,7 +17600,7 @@ export type SegmentsCreateData = {
   body: CreateSegmentInput;
   headers?: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
   };
@@ -17705,7 +17747,7 @@ export type SegmentsArchiveData = {
   body?: never;
   headers?: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
   };
@@ -17747,7 +17789,7 @@ export type SegmentsUnarchiveData = {
   body?: never;
   headers?: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
   };
@@ -17828,7 +17870,7 @@ export type SendingDomainsCreateData = {
   body: CreateSendingDomainInput;
   headers?: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
   };
@@ -18004,7 +18046,7 @@ export type SendingDomainsVerifyData = {
   body?: never;
   headers?: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
   };
@@ -18084,7 +18126,7 @@ export type SuppressionsCreateData = {
   body: CreateSuppressionInput;
   headers?: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
   };
@@ -18268,7 +18310,7 @@ export type TemplatesCreateData = {
   body: CreateTemplateInput;
   headers?: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
   };
@@ -18441,7 +18483,7 @@ export type TrackingDomainsListResponses = {
   /**
    * A success response whose body is `Body` and which declares the rate limit headers: a `200`
    */
-  200: Array<TrackingDomainResource>;
+  200: TrackingDomainList;
 };
 
 export type TrackingDomainsListResponse = TrackingDomainsListResponses[keyof TrackingDomainsListResponses];
@@ -18450,7 +18492,7 @@ export type TrackingDomainsCreateData = {
   body: SetTrackingDomainInput;
   headers?: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
   };
@@ -18556,7 +18598,7 @@ export type TrackingDomainsVerifyData = {
   body?: never;
   headers?: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
   };
@@ -18636,7 +18678,7 @@ export type UnsubscribesCreateData = {
   body: CreateUnsubscribeInput;
   headers?: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
   };
@@ -18746,7 +18788,7 @@ export type WebhooksCreateData = {
   body: CreateWebhookInput;
   headers?: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
   };
@@ -18898,7 +18940,7 @@ export type WebhooksRegenerateSecretData = {
   body?: never;
   headers?: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
   };
@@ -18940,7 +18982,7 @@ export type WebhooksTestData = {
   body: TestWebhookInput;
   headers?: {
     /**
-     * A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400`
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
      */
     'Idempotency-Key'?: string;
   };
@@ -19000,7 +19042,8 @@ export type WorkspaceGetError = WorkspaceGetErrors[keyof WorkspaceGetErrors];
 
 export type WorkspaceGetResponses = {
   /**
-   * A success response whose body is `Body` and which declares the rate limit headers: a `200`
+   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
+   * the Revision as its `ETag`.
    */
   200: WorkspaceResource;
 };

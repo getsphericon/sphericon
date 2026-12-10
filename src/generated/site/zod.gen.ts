@@ -1101,7 +1101,7 @@ export const zEmailAddress = z.email().max(320);
 /**
  * One Email block of a message's document (ADR 0218): an object as the editor (BlockNote) stores it,
  * `{ id, type, props, content, children }`, which the server checks against the schema of the Email
- * blocks: an invalid block is a 422 with every reason, never repaired. A document is its Email blocks
+ * blocks: an invalid block is a 400 with every reason, never repaired. A document is its Email blocks
  * in order, BlockNote's `Block[]` stored as the editor gives it.
  */
 export const zEmailBlock = z.record(z.string(), z.unknown());
@@ -1389,6 +1389,13 @@ export const zHttpBodyDropped = z.enum([
   'not_object',
   'too_large'
 ]);
+
+/**
+ * The header of an answer that is a repeat (ADR 0222): a request that carried an `Idempotency-Key`
+ * the server has already answered gets the stored answer again, success or refusal, and this
+ * header says so. Only the operations that take the key can answer it; no other answer carries it.
+ */
+export const zIdempotentReplayHeader = z.record(z.string(), z.unknown());
 
 /**
  * The type of an Image's file, read from its bytes
@@ -1737,7 +1744,7 @@ export const zMxFailureBehavior = z.enum(['fall_back', 'reject']);
 /**
  * What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, a
  * Broadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surrounding
- * spaces are trimmed before the name is stored, and a name that is empty then is refused (422).
+ * spaces are trimmed before the name is stored, and a name that is empty then is refused (400).
  */
 export const zName = z.string().max(100);
 
@@ -2265,7 +2272,7 @@ export const zMailboxProviderFigures = z.object({
 
 /**
  * A BCP 47 tag, with its region, that a User picks for how the app shows dates, times and
- * numbers (`en-GB`, `de-DE`). A malformed tag is refused by the handler (422).
+ * numbers (`en-GB`, `de-DE`). A malformed tag is refused by the handler (400).
  */
 export const zRegionalFormat = z.string().max(35);
 
@@ -4898,7 +4905,7 @@ export const zSmsBroadcastContentInput = z.strictObject({
 });
 
 /**
- * Request body for creating an SMS broadcast: an omitted field takes its default. A Workspace with no SMS integration is refused with 422.
+ * Request body for creating an SMS broadcast: an omitted field takes its default. A Workspace with no SMS integration is refused with 400.
  */
 export const zSiteCreateSmsBroadcastInput = z.strictObject({
   name: zName,
@@ -5493,7 +5500,7 @@ export const zTelegramBroadcastContentInput = z.strictObject({
 });
 
 /**
- * Request body for creating a Telegram broadcast: an omitted field takes its default. A Workspace with no Telegram integration is refused with 422.
+ * Request body for creating a Telegram broadcast: an omitted field takes its default. A Workspace with no Telegram integration is refused with 400.
  */
 export const zSiteCreateTelegramBroadcastInput = z.strictObject({
   name: zName,
@@ -7547,7 +7554,7 @@ export const zIntegrationConfig = z.discriminatedUnion('kind', [
 ]);
 
 /**
- * A Workspace's own Twilio account on the `sms` channel. Saving it reads the sender with the credentials (a wrong or revoked key is a 422) and points the sender's inbound messages, and a Messaging Service's delivery reports, at the integration's hook. The Auth Token that signs Twilio's callbacks is the `twilio` Preset's `auth_token` param, kept and rotated apart from these credentials
+ * A Workspace's own Twilio account on the `sms` channel. Saving it reads the sender with the credentials (a wrong or revoked key is a 400) and points the sender's inbound messages, and a Messaging Service's delivery reports, at the integration's hook. The Auth Token that signs Twilio's callbacks is the `twilio` Preset's `auth_token` param, kept and rotated apart from these credentials
  */
 export const zTwilioConfigInput = z.object({
   kind: z.enum(['twilio']),
@@ -7569,7 +7576,7 @@ export const zIntegrationConfigInput = z.discriminatedUnion('kind', [
 ]);
 
 /**
- * Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 422. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 422
+ * Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 400
  */
 export const zCreateIntegrationInput = z.object({
   name: zName,
@@ -7638,7 +7645,7 @@ export const zSiteIntegrationResource = z.object({
 });
 
 /**
- * A Twilio account as the console writes it. Saving it reads the sender with the credentials (a wrong or revoked key is a 422) and points the sender's inbound messages, and a Messaging Service's delivery reports, at the integration's hook
+ * A Twilio account as the console writes it. Saving it reads the sender with the credentials (a wrong or revoked key is a 400) and points the sender's inbound messages, and a Messaging Service's delivery reports, at the integration's hook
  */
 export const zSiteTwilioConfigInput = z.strictObject({
   kind: z.enum(['twilio']),
@@ -7663,7 +7670,7 @@ export const zSiteIntegrationConfigInput = z.discriminatedUnion('kind', [
 ]);
 
 /**
- * Connect a provider from the console. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 422. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 422
+ * Connect a provider from the console. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 400
  */
 export const zSiteCreateIntegrationInput = z.strictObject({
   name: zName.exactOptional(),
@@ -7797,8 +7804,6 @@ export const zProblemDetails = z.object({
   detail: z.string().exactOptional(),
   instance: z.string().exactOptional(),
   errors: z.array(zFieldProblem).exactOptional(),
-  form: z.string().exactOptional(),
-  fields: z.record(z.string(), z.string()).exactOptional(),
   retryAfter: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
   debug: zProblemDebug.exactOptional(),
   usedBy: z.array(zUsedBy).exactOptional(),
@@ -7808,13 +7813,13 @@ export const zProblemDetails = z.object({
 /**
  * What a User is called, as a person sets it: at most 100 characters. Surrounding spaces are
  * trimmed; an empty name, or one with a control, line-breaking or invisible character, is refused
- * by the handler (422), which applies the same limit to a Sign-in provider's name.
+ * by the handler (400), which applies the same limit to a Sign-in provider's name.
  */
 export const zUserName = z.string().max(100);
 
 /**
  * Accept an invite. For an address with no User or an Unverified User, name + password
- * are required (422 otherwise), and the Sign-up items are answered as on the sign-up form. For a
+ * are required (400 otherwise), and the Sign-up items are answered as on the sign-up form. For a
  * Verified User the body is not read: the session of that same User is the proof, and consent
  * follows the User, so nothing is asked again (ADR 0062).
  */

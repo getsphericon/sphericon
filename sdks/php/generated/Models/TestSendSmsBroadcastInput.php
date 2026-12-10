@@ -68,7 +68,7 @@ class TestSendSmsBroadcastInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the phone property value. Phone number to send the rendered text to, in international format with its country code (+14155550100); a value that is no such number is a 422
+     * Gets the phone property value. Phone number to send the rendered text to, in international format with its country code (+14155550100); a value that is no such number is a 400
      * @return string|null
     */
     public function getPhone(): ?string {
@@ -105,7 +105,7 @@ class TestSendSmsBroadcastInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the phone property value. Phone number to send the rendered text to, in international format with its country code (+14155550100); a value that is no such number is a 422
+     * Sets the phone property value. Phone number to send the rendered text to, in international format with its country code (+14155550100); a value that is no such number is a 400
      * @param string|null $value Value to set for the phone property.
     */
     public function setPhone(?string $value): void {

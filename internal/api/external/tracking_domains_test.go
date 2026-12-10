@@ -33,7 +33,7 @@ func TestExternalTrackingDomainLifecycle(t *testing.T) {
 
 	list, err := c.TrackingDomainsList(ctx)
 	require.NoError(t, err)
-	hosts := lo.Map(list.Response, func(d externalapi.TrackingDomainResource, _ int) string { return d.Host })
+	hosts := lo.Map(list.Response.Items, func(d externalapi.TrackingDomainResource, _ int) string { return d.Host })
 	require.Equal(t, []string{"links.acme.com"}, hosts)
 
 	read, err := c.TrackingDomainsGet(ctx, externalapi.TrackingDomainsGetParams{ID: set.ID})

@@ -953,7 +953,7 @@ export const staffSignupItemsReorderMutationKey = (options?: Partial<Options<Sta
 
 /**
  * Put the Sign-up items in a new order, the order the sign-up form asks them in. A list that
- * is not the id of every item that is not deleted, exactly once, is refused (422).
+ * is not the id of every item that is not deleted, exactly once, is refused (400).
  */
 export const staffSignupItemsReorderMutation = (options?: Partial<Options<StaffSignupItemsReorderData>>): UseMutationOptions<StaffSignupItemsReorderResponse, StaffSignupItemsReorderError, Options<StaffSignupItemsReorderData>> => {
   const mutationOptions: UseMutationOptions<StaffSignupItemsReorderResponse, StaffSignupItemsReorderError, Options<StaffSignupItemsReorderData>> = {
@@ -975,7 +975,7 @@ export const staffSignupItemsDeleteMutationKey = (options?: Partial<Options<Staf
 /**
  * Delete the Sign-up item: it leaves the sign-up form, its public page and this list at once,
  * and is never restored; its published versions and Users' answers stay. Deleting a deleted item
- * changes nothing. The item that stands for consent to the operator's mailings is refused (422)
+ * changes nothing. The item that stands for consent to the operator's mailings is refused (400)
  * until it is unmarked.
  */
 export const staffSignupItemsDeleteMutation = (options?: Partial<Options<StaffSignupItemsDeleteData>>): UseMutationOptions<StaffSignupItemsDeleteResponse, StaffSignupItemsDeleteError, Options<StaffSignupItemsDeleteData>> => {
@@ -1015,7 +1015,7 @@ export const staffSignupItemsUpdateMutationKey = (options?: Partial<Options<Staf
 
 /**
  * Change a Sign-up item. A blank title and a mailings consent on an item that is not an
- * optional consent are refused (422), a second mailings consent (409); a deleted item is not
+ * optional consent are refused (400), a second mailings consent (409); a deleted item is not
  * found.
  */
 export const staffSignupItemsUpdateMutation = (options?: Partial<Options<StaffSignupItemsUpdateData>>): UseMutationOptions<StaffSignupItemsUpdateResponse, StaffSignupItemsUpdateError, Options<StaffSignupItemsUpdateData>> => {
@@ -1077,7 +1077,7 @@ export const staffSignupItemsPublishMutationKey = (options?: Partial<Options<Sta
 
 /**
  * Publish the draft as a new version under a label: sign-up asks for it at once, Users who
- * signed up before are asked nothing, and it is never changed or removed afterwards. An item whose draft is blank is refused (422), a label the item
+ * signed up before are asked nothing, and it is never changed or removed afterwards. An item whose draft is blank is refused (400), a label the item
  * already has (409); a deleted item is not found.
  */
 export const staffSignupItemsPublishMutation = (options?: Partial<Options<StaffSignupItemsPublishData>>): UseMutationOptions<StaffSignupItemsPublishResponse, StaffSignupItemsPublishError, Options<StaffSignupItemsPublishData>> => {

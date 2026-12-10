@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
+	"github.com/getsphericon/sphericon/internal/kernel/etag"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -31,17 +32,13 @@ func broadcastSummary(v broadcasts.View) externalapi.BroadcastSummary {
 	return res
 }
 
-// movedView is v and err with a refused Revision turned into a 412 (ADR 0222).
-func movedView(v broadcasts.View, err error) (broadcasts.View, error) {
-	return v, problem.Moved(err)
-}
-
-// summarized answers a write with the summary of the Broadcast it left.
+// summarized answers a write with the summary of the Broadcast it left, and its Revision as the ETag
+// a later write names (ADR 0222).
 func summarized(v broadcasts.View, err error) (*externalapi.BroadcastSummaryHeaders, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &externalapi.BroadcastSummaryHeaders{Response: broadcastSummary(v)}, nil
+	return &externalapi.BroadcastSummaryHeaders{ETag: etag.Of(v.Broadcast.Revision), Response: broadcastSummary(v)}, nil
 }
 
 func (h *Handlers) BroadcastsList(ctx context.Context, params externalapi.BroadcastsListParams) (*externalapi.BroadcastListHeaders, error) {
@@ -83,7 +80,7 @@ func (h *Handlers) BroadcastsUpdate(ctx context.Context, req *externalapi.Update
 	in.Revision = &revision
 	b, err := h.broadcasts.UpdateAs(ctx, auth.TokenScoped(ctx), broadcasts.OnChannel{Channel: channel, ID: int64(params.ID)}, in)
 	if err != nil {
-		return nil, problem.Moved(err)
+		return nil, err
 	}
 	read := mapper.BroadcastETagged(b)
 	return &read, nil
@@ -105,11 +102,11 @@ func (h *Handlers) BroadcastsTestSend(ctx context.Context, req *externalapi.Test
 		}
 		return &externalapi.BroadcastsTestSendNoContent{}, nil
 	case externalapi.TestSendEmailBroadcastInputTestSendBroadcastInputSum:
+		// An email Test send is what follows the switch: it answers a result, where the SMS one answers
+		// nothing.
 	}
 	to := inputs.EmailTestAddress(&req.OneOf.TestSendEmailBroadcastInput)
-	if a := auth.GetTokenAuth(ctx); auth.SendLocked(a) {
-		to.OnlyTo = a.Membership.Edges.User.Email
-	}
+	to.OnlyTo = auth.SendLockedTo(auth.GetTokenAuth(ctx))
 	res, err := h.broadcasts.SendEmailTest(ctx, auth.TokenScoped(ctx), int64(params.ID), to)
 	if err != nil {
 		return nil, err
@@ -135,7 +132,7 @@ func (h *Handlers) BroadcastsSetSegment(ctx context.Context, req *externalapi.Se
 	}
 	in := inputs.BroadcastSetSegment(req)
 	in.Revision = revision
-	return summarized(movedView(h.broadcastViews.SetSegment(ctx, auth.TokenScoped(ctx), int64(params.ID), in)))
+	return summarized(h.broadcastViews.SetSegment(ctx, auth.TokenScoped(ctx), int64(params.ID), in))
 }
 
 // BroadcastsSchedule and BroadcastsUnschedule are send-class (ADR 0016, "Send is a
@@ -148,7 +145,7 @@ func (h *Handlers) BroadcastsSchedule(ctx context.Context, req *externalapi.Sche
 	}
 	in := inputs.BroadcastSchedule(req)
 	in.Revision = revision
-	return summarized(movedView(h.broadcastViews.ScheduleAt(ctx, auth.TokenScoped(ctx), int64(params.ID), in)))
+	return summarized(h.broadcastViews.ScheduleAt(ctx, auth.TokenScoped(ctx), int64(params.ID), in))
 }
 
 func (h *Handlers) BroadcastsUnschedule(ctx context.Context, params externalapi.BroadcastsUnscheduleParams) (*externalapi.BroadcastSummaryHeaders, error) {

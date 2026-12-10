@@ -62,7 +62,7 @@ namespace SiteBrandKit {
     | Problem;
 
   /** Create the starter Templates again from the saved Brand kit (owner and admin only). It adds
-   * new Templates and never touches one that exists or a message already written. Answers 422
+   * new Templates and never touches one that exists or a message already written. Answers 400
    * until the Brand kit has been saved. */
   @post
   @route("/starter-templates")

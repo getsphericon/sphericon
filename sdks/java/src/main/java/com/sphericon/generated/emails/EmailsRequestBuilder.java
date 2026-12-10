@@ -55,7 +55,7 @@ public class EmailsRequestBuilder extends BaseRequestBuilder {
         super(requestAdapter, "{+baseurl}/emails", rawUrl);
     }
     /**
-     * Send a transactional email and answer `202` with the Message it queued, which`GET /messages/{id}` reads again as its delivery moves. The referenced Template&apos;s currentcontent is rendered with the supplied variables at send time. Respects the workspaceSuppression list (a suppressed destination answers a Message with status `skipped` and`skippedReason` `suppressed`) but not marketing Unsubscribe  transactional mail carries nosending source.Supply an `Idempotency-Key` to make retries safe: a repeated key replays theoriginal answer without sending a second email, a key whose first requestis still in flight returns 409, and a key repeated with a different bodyreturns 422.
+     * Send a transactional email and answer `202` with the Message it queued, which`GET /messages/{id}` reads again as its delivery moves. The referenced Template&apos;s currentcontent is rendered with the supplied variables at send time. Respects the workspaceSuppression list (a suppressed destination answers a Message with status `skipped` and`skippedReason` `suppressed`) but not marketing Unsubscribe  transactional mail carries nosending source.Supply an `Idempotency-Key` to make retries safe: a repeated key replays theoriginal answer without sending a second email, a key whose first requestis still in flight returns 409, and a key repeated with a different bodyreturns 400.
      * @param body Send a single transactional email by rendering a referenced template.
      * @return a {@link MessageResource}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -65,7 +65,7 @@ public class EmailsRequestBuilder extends BaseRequestBuilder {
         return post(body, null);
     }
     /**
-     * Send a transactional email and answer `202` with the Message it queued, which`GET /messages/{id}` reads again as its delivery moves. The referenced Template&apos;s currentcontent is rendered with the supplied variables at send time. Respects the workspaceSuppression list (a suppressed destination answers a Message with status `skipped` and`skippedReason` `suppressed`) but not marketing Unsubscribe  transactional mail carries nosending source.Supply an `Idempotency-Key` to make retries safe: a repeated key replays theoriginal answer without sending a second email, a key whose first requestis still in flight returns 409, and a key repeated with a different bodyreturns 422.
+     * Send a transactional email and answer `202` with the Message it queued, which`GET /messages/{id}` reads again as its delivery moves. The referenced Template&apos;s currentcontent is rendered with the supplied variables at send time. Respects the workspaceSuppression list (a suppressed destination answers a Message with status `skipped` and`skippedReason` `suppressed`) but not marketing Unsubscribe  transactional mail carries nosending source.Supply an `Idempotency-Key` to make retries safe: a repeated key replays theoriginal answer without sending a second email, a key whose first requestis still in flight returns 409, and a key repeated with a different bodyreturns 400.
      * @param body Send a single transactional email by rendering a referenced template.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link MessageResource}
@@ -80,7 +80,7 @@ public class EmailsRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, MessageResource::createFromDiscriminatorValue);
     }
     /**
-     * Send a transactional email and answer `202` with the Message it queued, which`GET /messages/{id}` reads again as its delivery moves. The referenced Template&apos;s currentcontent is rendered with the supplied variables at send time. Respects the workspaceSuppression list (a suppressed destination answers a Message with status `skipped` and`skippedReason` `suppressed`) but not marketing Unsubscribe  transactional mail carries nosending source.Supply an `Idempotency-Key` to make retries safe: a repeated key replays theoriginal answer without sending a second email, a key whose first requestis still in flight returns 409, and a key repeated with a different bodyreturns 422.
+     * Send a transactional email and answer `202` with the Message it queued, which`GET /messages/{id}` reads again as its delivery moves. The referenced Template&apos;s currentcontent is rendered with the supplied variables at send time. Respects the workspaceSuppression list (a suppressed destination answers a Message with status `skipped` and`skippedReason` `suppressed`) but not marketing Unsubscribe  transactional mail carries nosending source.Supply an `Idempotency-Key` to make retries safe: a repeated key replays theoriginal answer without sending a second email, a key whose first requestis still in flight returns 409, and a key repeated with a different bodyreturns 400.
      * @param body Send a single transactional email by rendering a referenced template.
      * @return a {@link RequestInformation}
      */
@@ -89,7 +89,7 @@ public class EmailsRequestBuilder extends BaseRequestBuilder {
         return toPostRequestInformation(body, null);
     }
     /**
-     * Send a transactional email and answer `202` with the Message it queued, which`GET /messages/{id}` reads again as its delivery moves. The referenced Template&apos;s currentcontent is rendered with the supplied variables at send time. Respects the workspaceSuppression list (a suppressed destination answers a Message with status `skipped` and`skippedReason` `suppressed`) but not marketing Unsubscribe  transactional mail carries nosending source.Supply an `Idempotency-Key` to make retries safe: a repeated key replays theoriginal answer without sending a second email, a key whose first requestis still in flight returns 409, and a key repeated with a different bodyreturns 422.
+     * Send a transactional email and answer `202` with the Message it queued, which`GET /messages/{id}` reads again as its delivery moves. The referenced Template&apos;s currentcontent is rendered with the supplied variables at send time. Respects the workspaceSuppression list (a suppressed destination answers a Message with status `skipped` and`skippedReason` `suppressed`) but not marketing Unsubscribe  transactional mail carries nosending source.Supply an `Idempotency-Key` to make retries safe: a repeated key replays theoriginal answer without sending a second email, a key whose first requestis still in flight returns 409, and a key repeated with a different bodyreturns 400.
      * @param body Send a single transactional email by rendering a referenced template.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}

@@ -91,7 +91,9 @@ namespace Auth {
   @requiresScopes(#[])
   op meGet(): RateLimited<ApiTokenInfo> | Problem;
 
-  /** Create the first API token of a Workspace from its one-time bootstrap token, without any other credential */
+  // It takes no Idempotency-Key, on purpose: a key is kept per API token and this call has none yet,
+  // since it is the call that makes the Workspace's first one (ADR 0222).
+  /** Create the first API token of a Workspace from its one-time bootstrap token, without any other credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with none */
   @post
   @route("/tokens/bootstrap")
   @useAuth([])

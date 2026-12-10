@@ -144,6 +144,13 @@ func decide(ctx context.Context, ex *exchange, err error) (int, *siteapi.Problem
 		p.Code = mapper.Code(validation.CodePreconditionRequired)
 		return http.StatusPreconditionRequired, p
 	}
+	// A Revision the resource has moved past, named by the request's If-Match, is a failed precondition
+	// (RFC 9110 section 13.1.1, ADR 0222). The same refusal named in a body (the console's edits, ADR
+	// 0119) stays the conflict its kind makes. The header decides, not the surface.
+	if refused, ok := errors.AsType[*validation.RefusalError](err); ok && refused.Code() == validation.CodeRevisionChanged &&
+		ex != nil && ex.r.Header.Get(ifMatch) != "" {
+		return http.StatusPreconditionFailed, Body(http.StatusPreconditionFailed, validation.Message(err))
+	}
 	// A refusal of a module that every surface answers alike (review rule 15).
 	if status, body, ok := refusal(err); ok {
 		return status, body

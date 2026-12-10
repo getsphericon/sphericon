@@ -253,7 +253,7 @@ type Handler interface {
 	//
 	// Delete the Sign-up item: it leaves the sign-up form, its public page and this list at once, and is
 	// never restored; its published versions and Users' answers stay. Deleting a deleted item changes
-	// nothing. The item that stands for consent to the operator's mailings is refused (422) until it is
+	// nothing. The item that stands for consent to the operator's mailings is refused (400) until it is
 	// unmarked.
 	//
 	// DELETE /signup-items/{id}
@@ -281,14 +281,14 @@ type Handler interface {
 	//
 	// Publish the draft as a new version under a label: sign-up asks for it at once, Users who signed up
 	// before are asked nothing, and it is never changed or removed afterwards. An item whose draft is
-	// blank is refused (422), a label the item already has (409); a deleted item is not found.
+	// blank is refused (400), a label the item already has (409); a deleted item is not found.
 	//
 	// POST /signup-items/{id}/versions
 	StaffSignupItemsPublish(ctx context.Context, req *StaffLegalDocumentPublishInput, params StaffSignupItemsPublishParams) (*StaffSignupItemResource, error)
 	// StaffSignupItemsReorder implements StaffSignupItems_reorder operation.
 	//
 	// Put the Sign-up items in a new order, the order the sign-up form asks them in. A list that is not
-	// the id of every item that is not deleted, exactly once, is refused (422).
+	// the id of every item that is not deleted, exactly once, is refused (400).
 	//
 	// PUT /signup-items/order
 	StaffSignupItemsReorder(ctx context.Context, req *StaffSignupItemOrder) (*StaffSignupItemList, error)
@@ -302,7 +302,7 @@ type Handler interface {
 	// StaffSignupItemsUpdate implements StaffSignupItems_update operation.
 	//
 	// Change a Sign-up item. A blank title and a mailings consent on an item that is not an optional
-	// consent are refused (422), a second mailings consent (409); a deleted item is not found.
+	// consent are refused (400), a second mailings consent (409); a deleted item is not found.
 	//
 	// PATCH /signup-items/{id}
 	StaffSignupItemsUpdate(ctx context.Context, req *StaffSignupItemUpdate, params StaffSignupItemsUpdateParams) (*StaffSignupItemResource, error)

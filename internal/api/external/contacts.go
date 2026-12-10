@@ -54,7 +54,7 @@ func (h *Handlers) ContactsUpdate(ctx context.Context, req *externalapi.UpdateCo
 	in.Revision = &revision
 	c, err := h.contacts.Update(ctx, auth.TokenScoped(ctx), id, in)
 	if err != nil {
-		return nil, problem.Moved(err)
+		return nil, err
 	}
 
 	read := mapper.ContactETagged(c)

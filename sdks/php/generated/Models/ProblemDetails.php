@@ -121,8 +121,6 @@ class ProblemDetails extends ApiException implements AdditionalDataHolder, Backe
             'debug' => fn(ParseNode $n) => $o->setDebug($n->getObjectValue([ProblemDebug::class, 'createFromDiscriminatorValue'])),
             'detail' => fn(ParseNode $n) => $o->setDetail($n->getStringValue()),
             'errors' => fn(ParseNode $n) => $o->setErrors($n->getCollectionOfObjectValues([FieldProblem::class, 'createFromDiscriminatorValue'])),
-            'fields' => fn(ParseNode $n) => $o->setFields($n->getObjectValue([ProblemDetails_fields::class, 'createFromDiscriminatorValue'])),
-            'form' => fn(ParseNode $n) => $o->setForm($n->getStringValue()),
             'instance' => fn(ParseNode $n) => $o->setInstance($n->getStringValue()),
             'retryAfter' => fn(ParseNode $n) => $o->setRetryAfter($n->getIntegerValue()),
             'status' => fn(ParseNode $n) => $o->setStatus($n->getIntegerValue()),
@@ -131,30 +129,6 @@ class ProblemDetails extends ApiException implements AdditionalDataHolder, Backe
             'usedBy' => fn(ParseNode $n) => $o->setUsedBy($n->getCollectionOfObjectValues([UsedBy::class, 'createFromDiscriminatorValue'])),
             'workspaces' => fn(ParseNode $n) => $o->setWorkspaces($n->getCollectionOfObjectValues([SoleOwnedWorkspace::class, 'createFromDiscriminatorValue'])),
         ];
-    }
-
-    /**
-     * Gets the fields property value. Field validation errors
-     * @return ProblemDetails_fields|null
-    */
-    public function getFields(): ?ProblemDetails_fields {
-        $val = $this->getBackingStore()->get('fields');
-        if (is_null($val) || $val instanceof ProblemDetails_fields) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'fields'");
-    }
-
-    /**
-     * Gets the form property value. Form-level validation error
-     * @return string|null
-    */
-    public function getForm(): ?string {
-        $val = $this->getBackingStore()->get('form');
-        if (is_null($val) || is_string($val)) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'form'");
     }
 
     /**
@@ -262,8 +236,6 @@ class ProblemDetails extends ApiException implements AdditionalDataHolder, Backe
         $writer->writeObjectValue('debug', $this->getDebug());
         $writer->writeStringValue('detail', $this->getDetail());
         $writer->writeCollectionOfObjectValues('errors', $this->getErrors());
-        $writer->writeObjectValue('fields', $this->getFields());
-        $writer->writeStringValue('form', $this->getForm());
         $writer->writeStringValue('instance', $this->getInstance());
         $writer->writeIntegerValue('retryAfter', $this->getRetryAfter());
         $writer->writeIntegerValue('status', $this->getStatus());
@@ -320,22 +292,6 @@ class ProblemDetails extends ApiException implements AdditionalDataHolder, Backe
     */
     public function setErrors(?array $value): void {
         $this->getBackingStore()->set('errors', $value);
-    }
-
-    /**
-     * Sets the fields property value. Field validation errors
-     * @param ProblemDetails_fields|null $value Value to set for the fields property.
-    */
-    public function setFields(?ProblemDetails_fields $value): void {
-        $this->getBackingStore()->set('fields', $value);
-    }
-
-    /**
-     * Sets the form property value. Form-level validation error
-     * @param string|null $value Value to set for the form property.
-    */
-    public function setForm(?string $value): void {
-        $this->getBackingStore()->set('form', $value);
     }
 
     /**

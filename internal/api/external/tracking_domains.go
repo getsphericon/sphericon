@@ -22,7 +22,7 @@ func (h *Handlers) trackingDomainResource(d *ent.TrackingDomain) externalapi.Tra
 }
 
 // TrackingDomainsList returns the Workspace's Tracking domains with the CNAME to publish.
-func (h *Handlers) TrackingDomainsList(ctx context.Context) (*externalapi.TrackingDomainsListOKHeaders, error) {
+func (h *Handlers) TrackingDomainsList(ctx context.Context) (*externalapi.TrackingDomainListHeaders, error) {
 	rows, err := h.trackingDomains.List(ctx, auth.TokenScoped(ctx))
 	if err != nil {
 		return nil, err
@@ -31,7 +31,7 @@ func (h *Handlers) TrackingDomainsList(ctx context.Context) (*externalapi.Tracki
 	for i, d := range rows {
 		items[i] = h.trackingDomainResource(d)
 	}
-	return &externalapi.TrackingDomainsListOKHeaders{Response: items}, nil
+	return &externalapi.TrackingDomainListHeaders{Response: externalapi.TrackingDomainList{Items: items}}, nil
 }
 
 // TrackingDomainsCreate creates a Tracking domain of the Workspace (the module's Set) and answers

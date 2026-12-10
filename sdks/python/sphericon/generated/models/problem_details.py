@@ -10,7 +10,6 @@ if TYPE_CHECKING:
     from .field_problem import FieldProblem
     from .problem_code import ProblemCode
     from .problem_debug import ProblemDebug
-    from .problem_details_fields import ProblemDetails_fields
     from .sole_owned_workspace import SoleOwnedWorkspace
     from .used_by import UsedBy
 
@@ -32,10 +31,6 @@ class ProblemDetails(APIError, AdditionalDataHolder, BackedModel, Parsable):
     detail: Optional[str] = None
     # Each field of the request body the problem is about, with why; empty or absent when the problem is about no field
     errors: Optional[list[FieldProblem]] = None
-    # Field validation errors
-    fields: Optional[ProblemDetails_fields] = None
-    # Form-level validation error
-    form: Optional[str] = None
     # A URI reference that identifies the specific occurrence
     instance: Optional[str] = None
     # Seconds to wait before retrying; set on a 429 so a client that only sees the body can show the wait
@@ -70,14 +65,12 @@ class ProblemDetails(APIError, AdditionalDataHolder, BackedModel, Parsable):
         from .field_problem import FieldProblem
         from .problem_code import ProblemCode
         from .problem_debug import ProblemDebug
-        from .problem_details_fields import ProblemDetails_fields
         from .sole_owned_workspace import SoleOwnedWorkspace
         from .used_by import UsedBy
 
         from .field_problem import FieldProblem
         from .problem_code import ProblemCode
         from .problem_debug import ProblemDebug
-        from .problem_details_fields import ProblemDetails_fields
         from .sole_owned_workspace import SoleOwnedWorkspace
         from .used_by import UsedBy
 
@@ -86,8 +79,6 @@ class ProblemDetails(APIError, AdditionalDataHolder, BackedModel, Parsable):
             "debug": lambda n : setattr(self, 'debug', n.get_object_value(ProblemDebug)),
             "detail": lambda n : setattr(self, 'detail', n.get_str_value()),
             "errors": lambda n : setattr(self, 'errors', n.get_collection_of_object_values(FieldProblem)),
-            "fields": lambda n : setattr(self, 'fields', n.get_object_value(ProblemDetails_fields)),
-            "form": lambda n : setattr(self, 'form', n.get_str_value()),
             "instance": lambda n : setattr(self, 'instance', n.get_str_value()),
             "retryAfter": lambda n : setattr(self, 'retry_after', n.get_int_value()),
             "status": lambda n : setattr(self, 'status', n.get_int_value()),
@@ -110,8 +101,6 @@ class ProblemDetails(APIError, AdditionalDataHolder, BackedModel, Parsable):
         writer.write_object_value("debug", self.debug)
         writer.write_str_value("detail", self.detail)
         writer.write_collection_of_object_values("errors", self.errors)
-        writer.write_object_value("fields", self.fields)
-        writer.write_str_value("form", self.form)
         writer.write_str_value("instance", self.instance)
         writer.write_int_value("retryAfter", self.retry_after)
         writer.write_int_value("status", self.status)

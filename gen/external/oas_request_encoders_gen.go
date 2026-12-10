@@ -448,7 +448,7 @@ func encodeSendingDomainsUpdateRequest(
 	req *UpdateSendingDomainInput,
 	r *http.Request,
 ) error {
-	const contentType = "application/json"
+	const contentType = "application/merge-patch+json"
 	e := new(jx.Encoder)
 	{
 		req.Encode(e)

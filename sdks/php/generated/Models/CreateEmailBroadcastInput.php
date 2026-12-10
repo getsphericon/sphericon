@@ -83,7 +83,7 @@ class CreateEmailBroadcastInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the integrationId property value. Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 422.
+     * Gets the integrationId property value. Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400.
      * @return EntityId|null
     */
     public function getIntegrationId(): ?EntityId {
@@ -107,7 +107,7 @@ class CreateEmailBroadcastInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the segmentId property value. The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until an update or a change of its segment names one. An archived segment is refused with 422.
+     * Gets the segmentId property value. The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update or a change of its segment names one. An archived segment is refused with 400.
      * @return string|null
     */
     public function getSegmentId(): ?string {
@@ -155,7 +155,7 @@ class CreateEmailBroadcastInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the integrationId property value. Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 422.
+     * Sets the integrationId property value. Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400.
      * @param EntityId|null $value Value to set for the integrationId property.
     */
     public function setIntegrationId(?EntityId $value): void {
@@ -171,7 +171,7 @@ class CreateEmailBroadcastInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the segmentId property value. The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until an update or a change of its segment names one. An archived segment is refused with 422.
+     * Sets the segmentId property value. The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update or a change of its segment names one. An archived segment is refused with 400.
      * @param string|null $value Value to set for the segmentId property.
     */
     public function setSegmentId(?string $value): void {

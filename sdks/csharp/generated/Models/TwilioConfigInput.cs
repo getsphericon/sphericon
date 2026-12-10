@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// A Workspace&apos;s own Twilio account on the `sms` channel. Saving it reads the sender with the credentials (a wrong or revoked key is a 422) and points the sender&apos;s inbound messages, and a Messaging Service&apos;s delivery reports, at the integration&apos;s hook. The Auth Token that signs Twilio&apos;s callbacks is the `twilio` Preset&apos;s `auth_token` param, kept and rotated apart from these credentials
+    /// A Workspace&apos;s own Twilio account on the `sms` channel. Saving it reads the sender with the credentials (a wrong or revoked key is a 400) and points the sender&apos;s inbound messages, and a Messaging Service&apos;s delivery reports, at the integration&apos;s hook. The Auth Token that signs Twilio&apos;s callbacks is the `twilio` Preset&apos;s `auth_token` param, kept and rotated apart from these credentials
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class TwilioConfigInput : IBackedModel, IParsable

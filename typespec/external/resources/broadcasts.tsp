@@ -128,10 +128,10 @@ model CreateBroadcastFields {
   /** Internal broadcast name */
   name: Name;
 
-  /** The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until an update or a change of its segment names one. An archived segment is refused with 422. */
+  /** The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update or a change of its segment names one. An archived segment is refused with 400. */
   segmentId?: EntityId;
 
-  /** Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 422. */
+  /** Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400. */
   integrationId?: EntityId | null;
 }
 
@@ -156,7 +156,7 @@ model CreateEmailBroadcastInput {
   content?: EmailBroadcastContentInput;
 }
 
-/** Request body for creating an SMS broadcast: an omitted field takes its default. A Workspace with no SMS integration is refused with 422. */
+/** Request body for creating an SMS broadcast: an omitted field takes its default. A Workspace with no SMS integration is refused with 400. */
 @example(#{
   channel: "sms",
   name: "Spring sale",
@@ -206,10 +206,10 @@ model UpdateBroadcastFields {
   /** Internal broadcast name */
   name?: Name;
 
-  /** The segment the broadcast goes to. A change to an archived segment is refused with 422; the stored one written again is kept, archived or not. */
+  /** The segment the broadcast goes to. A change to an archived segment is refused with 400; the stored one written again is kept, archived or not. */
   segmentId?: EntityId;
 
-  /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept. */
+  /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept. */
   integrationId?: EntityId | null;
 }
 
@@ -295,7 +295,7 @@ model TestSendSmsBroadcastInput {
   /** The Channel of the broadcast: SMS */
   channel: "sms";
 
-  /** Phone number to send the rendered text to, in international format with its country code (+14155550100); a value that is no such number is a 422 */
+  /** Phone number to send the rendered text to, in international format with its country code (+14155550100); a value that is no such number is a 400 */
   phone: string;
 }
 
@@ -497,7 +497,7 @@ interface Broadcasts {
     ...MergePatchBody<UpdateBroadcastInput>,
   ): ETagged<BroadcastResource> | Problem;
 
-  /** Send a rendered preview of a broadcast with sample merge data to the address or phone number given, through the broadcast's Integration. Never sends to the audience, and leaves no message and no figure. Email answers the From address the preview went out from, and whether a Test inbox captured it; SMS answers 204. Telegram has no Test send. Through an Agent connection without mcp:send, only to the email address of the User the Agent connection acts for: another address, and any phone number, is refused with 422 (ADR 0132). */
+  /** Send a rendered preview of a broadcast with sample merge data to the address or phone number given, through the broadcast's Integration. Never sends to the audience, and leaves no message and no figure. Email answers the From address the preview went out from, and whether a Test inbox captured it; SMS answers 204. Telegram has no Test send. Through an Agent connection without mcp:send, only to the email address of the User the Agent connection acts for: another address, and any phone number, is refused with 400 (ADR 0132). */
   @action("test-send")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.broadcastsWrite])
@@ -514,7 +514,7 @@ interface Broadcasts {
   @requiresScopes(#[ApiTokenScope.broadcastsWrite])
   @effect(Effect.change)
   archive(...IdempotencyKeyHeader, ...ResourceParameters<BroadcastSummary>):
-    | RateLimited<BroadcastSummary>
+    | ETagged<BroadcastSummary>
     | Problem;
 
   /** Bring an archived broadcast back to the list, in the status it had */
@@ -523,7 +523,7 @@ interface Broadcasts {
   @requiresScopes(#[ApiTokenScope.broadcastsWrite])
   @effect(Effect.change)
   unarchive(...IdempotencyKeyHeader, ...ResourceParameters<BroadcastSummary>):
-    | RateLimited<BroadcastSummary>
+    | ETagged<BroadcastSummary>
     | Problem;
 
   /** Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires `If-Match`. An archived broadcast is a 409. */
@@ -536,7 +536,7 @@ interface Broadcasts {
     ...ResourceParameters<BroadcastSummary>,
     ...IfMatch,
     @body body: SetBroadcastSegmentInput,
-  ): RateLimited<BroadcastSummary> | Problem;
+  ): ETagged<BroadcastSummary> | Problem;
 
   /** Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft copies its segment's condition: recipients are resolved at send time from that copy, so a later edit of the segment changes nothing for it, and rescheduling keeps it. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156). Send-class: needs the broadcasts:send scope, and mcp:send over MCP. */
   @action("schedule")
@@ -548,7 +548,7 @@ interface Broadcasts {
     ...ResourceParameters<BroadcastSummary>,
     ...IfMatch,
     @body body: ScheduleBroadcastInput,
-  ): RateLimited<BroadcastSummary> | Problem;
+  ): ETagged<BroadcastSummary> | Problem;
 
   /** Cancel a scheduled broadcast and return it to draft, dropping the copy of its segment's condition: scheduling again copies the segment's current one. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP. */
   @action("unschedule")
@@ -556,7 +556,7 @@ interface Broadcasts {
   @requiresScopes(#[ApiTokenScope.broadcastsSend])
   @effect(Effect.send)
   unschedule(...IdempotencyKeyHeader, ...ResourceParameters<BroadcastSummary>):
-    | RateLimited<BroadcastSummary>
+    | ETagged<BroadcastSummary>
     | Problem;
 
   /** Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final, and no recipient without a message gets one afterwards. A message already handed to the provider goes out, since a provider cannot be called back. The answer carries `unsent`, the recipients left unsent. A held broadcast is sending and is cancelled like any other. Anything but a sending broadcast is a 409. Not send-class: it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send. */
@@ -565,10 +565,10 @@ interface Broadcasts {
   @requiresScopes(#[ApiTokenScope.broadcastsWrite])
   @effect(Effect.change)
   cancel(...IdempotencyKeyHeader, ...ResourceParameters<BroadcastSummary>):
-    | RateLimited<BroadcastSummary>
+    | ETagged<BroadcastSummary>
     | Problem;
 
-  /** Read what scheduling the broadcast would approve (ADR 0132): every author of a change to it since it was last scheduled or sent, and the revision that was read on. It warns and never blocks: Schedule does not need it read. A draft whose audience is not chosen has no review: it is a 422 naming `segmentId`, as Schedule would be. Not send-class: over MCP no mcp:send. */
+  /** Read what scheduling the broadcast would approve (ADR 0132): every author of a change to it since it was last scheduled or sent, and the revision that was read on. It warns and never blocks: Schedule does not need it read. A draft whose audience is not chosen has no review: it is a 400 naming `segmentId`, as Schedule would be. Not send-class: over MCP no mcp:send. */
   @action("review")
   @get
   @autoRoute

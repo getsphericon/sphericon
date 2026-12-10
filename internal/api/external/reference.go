@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
+	"github.com/getsphericon/sphericon/internal/kernel/etag"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -18,6 +19,16 @@ func (h *Handlers) CustomFieldsList(ctx context.Context, params externalapi.Cust
 		return nil, err
 	}
 	return &externalapi.CustomFieldListHeaders{Response: *mapper.CustomFieldList(page)}, nil
+}
+
+// CustomFieldsGet reads a Custom field: its Revision is the ETag a later update names.
+func (h *Handlers) CustomFieldsGet(ctx context.Context, params externalapi.CustomFieldsGetParams) (*externalapi.CustomFieldResourceHeaders, error) {
+	field, err := h.contacts.CustomField(ctx, auth.TokenScoped(ctx), int64(params.ID))
+	if err != nil {
+		return nil, err
+	}
+	res := mapper.CustomFieldToResource(field)
+	return &externalapi.CustomFieldResourceHeaders{ETag: etag.Of(int64(res.Revision)), Response: res}, nil
 }
 
 // CustomFieldsUpdate renames a Custom field or changes its type through the Custom field retyping
@@ -31,10 +42,10 @@ func (h *Handlers) CustomFieldsUpdate(ctx context.Context, req *externalapi.Upda
 	in.Revision = &revision
 	field, err := h.customFieldRetyping.Update(ctx, auth.TokenScoped(ctx), int64(params.ID), in)
 	if err != nil {
-		return nil, problem.Moved(err)
+		return nil, err
 	}
 	res := mapper.CustomFieldToResource(field)
-	return &externalapi.CustomFieldResourceHeaders{ETag: etagOf(res.Revision), Response: res}, nil
+	return &externalapi.CustomFieldResourceHeaders{ETag: etag.Of(int64(res.Revision)), Response: res}, nil
 }
 
 // SendingDomainRatesList returns the (numerator, denominator, rate) triples of ADR 0011

@@ -659,7 +659,8 @@ func (s *Server) handleAuthMeGetRequest(args [0]string, argsEscaped bool, w http
 // handleAuthTokensBootstrapRequest handles Auth_tokensBootstrap operation.
 //
 // Create the first API token of a Workspace from its one-time bootstrap token, without any other
-// credential.
+// credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with
+// none.
 //
 // POST /auth/tokens/bootstrap
 func (s *Server) handleAuthTokensBootstrapRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -5700,7 +5701,7 @@ func (s *Server) handleBroadcastsReportRequest(args [1]string, argsEscaped bool,
 //
 // Read what scheduling the broadcast would approve (ADR 0132): every author of a change to it since it
 // was last scheduled or sent, and the revision that was read on. It warns and never blocks: Schedule
-// does not need it read. A draft whose audience is not chosen has no review: it is a 422 naming
+// does not need it read. A draft whose audience is not chosen has no review: it is a 400 naming
 // `segmentId`, as Schedule would be. Not send-class: over MCP no mcp:send.
 //
 // GET /broadcasts/{id}/review
@@ -6379,7 +6380,7 @@ func (s *Server) handleBroadcastsSetSegmentRequest(args [1]string, argsEscaped b
 // figure. Email answers the From address the preview went out from, and whether a Test inbox captured
 // it; SMS answers 204. Telegram has no Test send. Through an Agent connection without mcp:send, only
 // to the email address of the User the Agent connection acts for: another address, and any phone
-// number, is refused with 422 (ADR 0132).
+// number, is refused with 400 (ADR 0132).
 //
 // POST /broadcasts/{id}/test-send
 func (s *Server) handleBroadcastsTestSendRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -8066,7 +8067,7 @@ func (s *Server) handleCapturedMessagesListRequest(args [0]string, argsEscaped b
 // no mail and the answer is `confirmed` (200). 409 `confirmation_email_required` while the Workspace
 // has no confirmation email set up; 409 when the address opted out of everything or is suppressed,
 // naming which: soliciting a person who left is itself a violation, and only the person returns,
-// through a form or the Preference page. 422 when the contact has no email address. At most 3
+// through a form or the Preference page. 400 when the contact has no email address. At most 3
 // confirmation emails reach an address in 24 hours, whoever asks: a fourth is a 429 with
 // `Retry-After`. It works whether or not the Workspace requires confirmed opt-in. Send-class: needs
 // the confirmations:send scope, and mcp:send over MCP.
@@ -10872,6 +10873,211 @@ func (s *Server) handleContactsUpdateRequest(args [1]string, argsEscaped bool, w
 	}
 }
 
+// handleCustomFieldsGetRequest handles CustomFields_get operation.
+//
+// Get a custom field by ID. The answer's `ETag` is its Revision.
+//
+// GET /custom-fields/{id}
+func (s *Server) handleCustomFieldsGetRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/custom-fields/{id}"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("CustomFields_get"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.HTTPRouteKey.String("/custom-fields/{id}"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), CustomFieldsGetOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: CustomFieldsGetOperation,
+			ID:   "CustomFields_get",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityBearerAuth(ctx, CustomFieldsGetOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "BearerAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeCustomFieldsGetParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
+		return
+	}
+
+	var rawBody []byte
+
+	var response *CustomFieldResourceHeaders
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    CustomFieldsGetOperation,
+			OperationSummary: "",
+			OperationID:      "CustomFields_get",
+			Body:             nil,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "id",
+					In:   "path",
+				}: params.ID,
+			},
+			ParamsStruct: params,
+			Raw:          r,
+		}
+
+		type (
+			Request  = struct{}
+			Params   = CustomFieldsGetParams
+			Response = *CustomFieldResourceHeaders
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackCustomFieldsGetParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.CustomFieldsGet(ctx, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.CustomFieldsGet(ctx, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeCustomFieldsGetResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
 // handleCustomFieldsListRequest handles CustomFields_list operation.
 //
 // List the workspace's custom field definitions, newest first, a page at a time.
@@ -11930,7 +12136,7 @@ func (s *Server) handleEmailSchemaGetRequest(args [0]string, argsEscaped bool, w
 //
 // Supply an `Idempotency-Key` to make retries safe: a repeated key replays the original answer without
 // sending a second email, a key whose first request is still in flight returns 409, and a key repeated
-// with a different body returns 422.
+// with a different body returns 400.
 //
 // POST /emails
 func (s *Server) handleEmailsSendRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -15548,7 +15754,7 @@ func (s *Server) handleIntegrationsListRequest(args [0]string, argsEscaped bool,
 //
 // Replace the Integration's hook key: the old hook URL stops working at once and the new one must be
 // pasted into the provider; an enabled Telegram integration's webhook follows it (Telegram's refusal
-// is a 422); a deleted integration answers 404. Needs a person: hidden from MCP.
+// is a 400); a deleted integration answers 404. Needs a person: hidden from MCP.
 //
 // POST /integrations/{id}/regenerate-key
 func (s *Server) handleIntegrationsRegenerateKeyRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -21262,9 +21468,11 @@ func (s *Server) handleSendingDomainsListRequest(args [0]string, argsEscaped boo
 
 // handleSendingDomainsUpdateRequest handles SendingDomains_update operation.
 //
-// Update a Sending domain; a deleted one is read-only and answers 404.
+// Update a Sending domain by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value
+// and `null` clears it. A deleted one is read-only and answers 404. A Sending domain has no Revision,
+// so the update names none and the answer carries no `ETag`.
 //
-// PUT /sending-domains/{id}
+// PATCH /sending-domains/{id}
 func (s *Server) handleSendingDomainsUpdateRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
@@ -21273,7 +21481,7 @@ func (s *Server) handleSendingDomainsUpdateRequest(args [1]string, argsEscaped b
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SendingDomains_update"),
-		semconv.HTTPRequestMethodKey.String("PUT"),
+		semconv.HTTPRequestMethodKey.String("PATCH"),
 		semconv.HTTPRouteKey.String("/sending-domains/{id}"),
 	}
 	// Add attributes from config.
@@ -25335,8 +25543,8 @@ func (s *Server) handleTrackingDomainsGetRequest(args [1]string, argsEscaped boo
 
 // handleTrackingDomainsListRequest handles TrackingDomains_list operation.
 //
-// List the Workspace's Tracking domains: the current one, the replacement, then the retired ones.
-// Empty while the Instance offers none.
+// List the Workspace's Tracking domains: the current one, the replacement, then the retired ones,
+// every one in one response (ADR 0222). Empty while the Instance offers none.
 //
 // GET /tracking-domains
 func (s *Server) handleTrackingDomainsListRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -25462,7 +25670,7 @@ func (s *Server) handleTrackingDomainsListRequest(args [0]string, argsEscaped bo
 
 	var rawBody []byte
 
-	var response *TrackingDomainsListOKHeaders
+	var response *TrackingDomainListHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -25479,7 +25687,7 @@ func (s *Server) handleTrackingDomainsListRequest(args [0]string, argsEscaped bo
 		type (
 			Request  = struct{}
 			Params   = struct{}
-			Response = *TrackingDomainsListOKHeaders
+			Response = *TrackingDomainListHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,

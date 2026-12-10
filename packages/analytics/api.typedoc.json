@@ -95,7 +95,7 @@
 							},
 							{
 								"kind": "text",
-								"text": " at most a day ahead. A token that does not verify refuses the call with 422. A key sent beside it must be the token's"
+								"text": " at most a day ahead. A token that does not verify refuses the call with 400. A key sent beside it must be the token's"
 							}
 						]
 					},

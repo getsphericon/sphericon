@@ -9,11 +9,12 @@ use Microsoft\Kiota\Abstractions\Serialization\SerializationWriter;
 use Microsoft\Kiota\Abstractions\Store\BackedModel;
 use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
+use Microsoft\Kiota\Abstractions\Types\TypeUtils;
 
 /**
- * Field validation errors
+ * The Workspace's Tracking domains by role: a bounded set (a current one, a replacement and the few it retired), so every one is in one response, with no cursor and no total.
 */
-class ProblemDetails_fields implements AdditionalDataHolder, BackedModel, Parsable 
+class TrackingDomainList implements AdditionalDataHolder, BackedModel, Parsable 
 {
     /**
      * @var BackingStore $backingStore Stores model information.
@@ -21,7 +22,7 @@ class ProblemDetails_fields implements AdditionalDataHolder, BackedModel, Parsab
     private BackingStore $backingStore;
     
     /**
-     * Instantiates a new ProblemDetails_fields and sets the default values.
+     * Instantiates a new TrackingDomainList and sets the default values.
     */
     public function __construct() {
         $this->backingStore = BackingStoreFactorySingleton::getInstance()->createBackingStore();
@@ -31,10 +32,10 @@ class ProblemDetails_fields implements AdditionalDataHolder, BackedModel, Parsab
     /**
      * Creates a new instance of the appropriate class based on discriminator value
      * @param ParseNode $parseNode The parse node to use to read the discriminator value and create the object
-     * @return ProblemDetails_fields
+     * @return TrackingDomainList
     */
-    public static function createFromDiscriminatorValue(ParseNode $parseNode): ProblemDetails_fields {
-        return new ProblemDetails_fields();
+    public static function createFromDiscriminatorValue(ParseNode $parseNode): TrackingDomainList {
+        return new TrackingDomainList();
     }
 
     /**
@@ -65,7 +66,22 @@ class ProblemDetails_fields implements AdditionalDataHolder, BackedModel, Parsab
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
+            'items' => fn(ParseNode $n) => $o->setItems($n->getCollectionOfObjectValues([TrackingDomainResource::class, 'createFromDiscriminatorValue'])),
         ];
+    }
+
+    /**
+     * Gets the items property value. Every item of the set
+     * @return array<TrackingDomainResource>|null
+    */
+    public function getItems(): ?array {
+        $val = $this->getBackingStore()->get('items');
+        if (is_array($val) || is_null($val)) {
+            TypeUtils::validateCollectionValues($val, TrackingDomainResource::class);
+            /** @var array<TrackingDomainResource>|null $val */
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'items'");
     }
 
     /**
@@ -73,6 +89,7 @@ class ProblemDetails_fields implements AdditionalDataHolder, BackedModel, Parsab
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
+        $writer->writeCollectionOfObjectValues('items', $this->getItems());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -90,6 +107,14 @@ class ProblemDetails_fields implements AdditionalDataHolder, BackedModel, Parsab
     */
     public function setBackingStore(BackingStore $value): void {
         $this->backingStore = $value;
+    }
+
+    /**
+     * Sets the items property value. Every item of the set
+     * @param array<TrackingDomainResource>|null $value Value to set for the items property.
+    */
+    public function setItems(?array $value): void {
+        $this->getBackingStore()->set('items', $value);
     }
 
 }

@@ -80,7 +80,7 @@ export function getRateLimitWait(error: unknown) {
 // message, such as a network failure.
 export function getProblemMessage(error: unknown) {
   const problem = asProblem(error)
-  return problem?.detail ?? problem?.form ?? problem?.title
+  return problem?.detail ?? problem?.title
 }
 
 export function getApiErrorMessage(error: unknown, fallback: string) {

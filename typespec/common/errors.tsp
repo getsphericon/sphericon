@@ -2,8 +2,6 @@ using TypeSpec.Http;
 
 namespace Sphericon;
 
-alias FormValidationFields = Record<string>;
-
 /** The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the
  * HTTP status. Every problem carries one `code`, and so does each of its field errors. Within `v1`
  * the catalog only grows: a client treats a value it does not know as the generic code of the
@@ -195,12 +193,6 @@ model ProblemDetails {
   /** Each field of the request body the problem is about, with why; empty or absent when the problem is about no field */
   errors?: FieldProblem[];
 
-  /** Form-level validation error */
-  form?: string;
-
-  /** Field validation errors */
-  fields?: FormValidationFields;
-
   /** Seconds to wait before retrying; set on a 429 so a client that only sees the body can show the wait */
   retryAfter?: int32;
 
@@ -229,6 +221,7 @@ model Problem {
   /** Seconds to wait before sending the request again; sent with a 429 and a 503 */
   @header("Retry-After") retryAfter?: int32;
 
+  ...RateLimitHeaders;
   @body body: ProblemDetails;
 }
 
@@ -249,9 +242,21 @@ model RateLimitHeaders {
   @header("RateLimit-Policy") rateLimitPolicy?: string;
 }
 
+/**
+ * The header of an answer that is a repeat (ADR 0222): a request that carried an `Idempotency-Key`
+ * the server has already answered gets the stored answer again, success or refusal, and this
+ * header says so. Only the operations that take the key can answer it; no other answer carries it.
+ */
+model IdempotentReplayHeader {
+  /** `true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,
+   * sent again without doing the work twice; absent on a first answer */
+  @header("Idempotent-Replayed") idempotentReplayed?: boolean;
+}
+
 /** A success response whose body is `Body` and which declares the rate limit headers: a `200` */
 model RateLimited<Body> {
   ...RateLimitHeaders;
+  ...IdempotentReplayHeader;
   @body body: Body;
 }
 
@@ -259,6 +264,7 @@ model RateLimited<Body> {
 model NoContentRateLimited {
   @statusCode statusCode: 204;
   ...RateLimitHeaders;
+  ...IdempotentReplayHeader;
 }
 
 /** A Workspace the User is the only Owner of, which blocks User deletion */

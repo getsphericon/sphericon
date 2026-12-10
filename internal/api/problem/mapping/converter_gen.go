@@ -105,8 +105,6 @@ func (c *ConverterImpl) Collect(source *site.ProblemDetails) collect.ProblemDeta
 				collectapiProblemDetails.Errors[i] = c.siteapiFieldProblemToCollectapiFieldProblem((*source).Errors[i])
 			}
 		}
-		collectapiProblemDetails.Form = c.siteapiOptStringToCollectapiOptString((*source).Form)
-		collectapiProblemDetails.Fields = c.siteapiOptProblemDetailsFieldsToCollectapiOptProblemDetailsFields((*source).Fields)
 		collectapiProblemDetails.RetryAfter = c.siteapiOptInt32ToCollectapiOptInt32((*source).RetryAfter)
 		collectapiProblemDetails.Debug = c.siteapiOptProblemDebugToCollectapiOptProblemDebug((*source).Debug)
 		if (*source).UsedBy != nil {
@@ -229,8 +227,6 @@ func (c *ConverterImpl) External(source *site.ProblemDetails) external.ProblemDe
 				externalapiProblemDetails.Errors[i] = c.siteapiFieldProblemToExternalapiFieldProblem((*source).Errors[i])
 			}
 		}
-		externalapiProblemDetails.Form = c.siteapiOptStringToExternalapiOptString((*source).Form)
-		externalapiProblemDetails.Fields = c.siteapiOptProblemDetailsFieldsToExternalapiOptProblemDetailsFields((*source).Fields)
 		externalapiProblemDetails.RetryAfter = c.siteapiOptInt32ToExternalapiOptInt32((*source).RetryAfter)
 		externalapiProblemDetails.Debug = c.siteapiOptProblemDebugToExternalapiOptProblemDebug((*source).Debug)
 		if (*source).UsedBy != nil {
@@ -353,8 +349,6 @@ func (c *ConverterImpl) Service(source *site.ProblemDetails) service.ProblemDeta
 				serviceapiProblemDetails.Errors[i] = c.siteapiFieldProblemToServiceapiFieldProblem((*source).Errors[i])
 			}
 		}
-		serviceapiProblemDetails.Form = c.siteapiOptStringToServiceapiOptString((*source).Form)
-		serviceapiProblemDetails.Fields = c.siteapiOptProblemDetailsFieldsToServiceapiOptProblemDetailsFields((*source).Fields)
 		serviceapiProblemDetails.RetryAfter = c.siteapiOptInt32ToServiceapiOptInt32((*source).RetryAfter)
 		serviceapiProblemDetails.Debug = c.siteapiOptProblemDebugToServiceapiOptProblemDebug((*source).Debug)
 		if (*source).UsedBy != nil {
@@ -493,8 +487,6 @@ func (c *ConverterImpl) Staff(source *site.ProblemDetails) staff.ProblemDetails 
 				staffapiProblemDetails.Errors[i] = c.siteapiFieldProblemToStaffapiFieldProblem((*source).Errors[i])
 			}
 		}
-		staffapiProblemDetails.Form = c.siteapiOptStringToStaffapiOptString((*source).Form)
-		staffapiProblemDetails.Fields = c.siteapiOptProblemDetailsFieldsToStaffapiOptProblemDetailsFields((*source).Fields)
 		staffapiProblemDetails.RetryAfter = c.siteapiOptInt32ToStaffapiOptInt32((*source).RetryAfter)
 		staffapiProblemDetails.Debug = c.siteapiOptProblemDebugToStaffapiOptProblemDebug((*source).Debug)
 		if (*source).UsedBy != nil {
@@ -617,8 +609,6 @@ func (c *ConverterImpl) Staffee(source *site.ProblemDetails) staffee.ProblemDeta
 				staffeeapiProblemDetails.Errors[i] = c.siteapiFieldProblemToStaffeeapiFieldProblem((*source).Errors[i])
 			}
 		}
-		staffeeapiProblemDetails.Form = c.siteapiOptStringToStaffeeapiOptString((*source).Form)
-		staffeeapiProblemDetails.Fields = c.siteapiOptProblemDetailsFieldsToStaffeeapiOptProblemDetailsFields((*source).Fields)
 		staffeeapiProblemDetails.RetryAfter = c.siteapiOptInt32ToStaffeeapiOptInt32((*source).RetryAfter)
 		staffeeapiProblemDetails.Debug = c.siteapiOptProblemDebugToStaffeeapiOptProblemDebug((*source).Debug)
 		if (*source).UsedBy != nil {
@@ -839,36 +829,6 @@ func (c *ConverterImpl) siteapiOptProblemDebugToStaffeeapiOptProblemDebug(source
 	staffeeapiOptProblemDebug.Set = source.Set
 	return staffeeapiOptProblemDebug
 }
-func (c *ConverterImpl) siteapiOptProblemDetailsFieldsToCollectapiOptProblemDetailsFields(source site.OptProblemDetailsFields) collect.OptProblemDetailsFields {
-	var collectapiOptProblemDetailsFields collect.OptProblemDetailsFields
-	collectapiOptProblemDetailsFields.Value = c.siteapiProblemDetailsFieldsToCollectapiProblemDetailsFields(source.Value)
-	collectapiOptProblemDetailsFields.Set = source.Set
-	return collectapiOptProblemDetailsFields
-}
-func (c *ConverterImpl) siteapiOptProblemDetailsFieldsToExternalapiOptProblemDetailsFields(source site.OptProblemDetailsFields) external.OptProblemDetailsFields {
-	var externalapiOptProblemDetailsFields external.OptProblemDetailsFields
-	externalapiOptProblemDetailsFields.Value = c.siteapiProblemDetailsFieldsToExternalapiProblemDetailsFields(source.Value)
-	externalapiOptProblemDetailsFields.Set = source.Set
-	return externalapiOptProblemDetailsFields
-}
-func (c *ConverterImpl) siteapiOptProblemDetailsFieldsToServiceapiOptProblemDetailsFields(source site.OptProblemDetailsFields) service.OptProblemDetailsFields {
-	var serviceapiOptProblemDetailsFields service.OptProblemDetailsFields
-	serviceapiOptProblemDetailsFields.Value = c.siteapiProblemDetailsFieldsToServiceapiProblemDetailsFields(source.Value)
-	serviceapiOptProblemDetailsFields.Set = source.Set
-	return serviceapiOptProblemDetailsFields
-}
-func (c *ConverterImpl) siteapiOptProblemDetailsFieldsToStaffapiOptProblemDetailsFields(source site.OptProblemDetailsFields) staff.OptProblemDetailsFields {
-	var staffapiOptProblemDetailsFields staff.OptProblemDetailsFields
-	staffapiOptProblemDetailsFields.Value = c.siteapiProblemDetailsFieldsToStaffapiProblemDetailsFields(source.Value)
-	staffapiOptProblemDetailsFields.Set = source.Set
-	return staffapiOptProblemDetailsFields
-}
-func (c *ConverterImpl) siteapiOptProblemDetailsFieldsToStaffeeapiOptProblemDetailsFields(source site.OptProblemDetailsFields) staffee.OptProblemDetailsFields {
-	var staffeeapiOptProblemDetailsFields staffee.OptProblemDetailsFields
-	staffeeapiOptProblemDetailsFields.Value = c.siteapiProblemDetailsFieldsToStaffeeapiProblemDetailsFields(source.Value)
-	staffeeapiOptProblemDetailsFields.Set = source.Set
-	return staffeeapiOptProblemDetailsFields
-}
 func (c *ConverterImpl) siteapiOptStringToCollectapiOptString(source site.OptString) collect.OptString {
 	var collectapiOptString collect.OptString
 	collectapiOptString.Value = source.Value
@@ -943,56 +903,6 @@ func (c *ConverterImpl) siteapiProblemDebugToStaffeeapiProblemDebug(source site.
 	staffeeapiProblemDebug.Method = source.Method
 	staffeeapiProblemDebug.Path = source.Path
 	return staffeeapiProblemDebug
-}
-func (c *ConverterImpl) siteapiProblemDetailsFieldsToCollectapiProblemDetailsFields(source site.ProblemDetailsFields) collect.ProblemDetailsFields {
-	var collectapiProblemDetailsFields collect.ProblemDetailsFields
-	if source != nil {
-		collectapiProblemDetailsFields = make(collect.ProblemDetailsFields, len(source))
-		for key, value := range source {
-			collectapiProblemDetailsFields[key] = value
-		}
-	}
-	return collectapiProblemDetailsFields
-}
-func (c *ConverterImpl) siteapiProblemDetailsFieldsToExternalapiProblemDetailsFields(source site.ProblemDetailsFields) external.ProblemDetailsFields {
-	var externalapiProblemDetailsFields external.ProblemDetailsFields
-	if source != nil {
-		externalapiProblemDetailsFields = make(external.ProblemDetailsFields, len(source))
-		for key, value := range source {
-			externalapiProblemDetailsFields[key] = value
-		}
-	}
-	return externalapiProblemDetailsFields
-}
-func (c *ConverterImpl) siteapiProblemDetailsFieldsToServiceapiProblemDetailsFields(source site.ProblemDetailsFields) service.ProblemDetailsFields {
-	var serviceapiProblemDetailsFields service.ProblemDetailsFields
-	if source != nil {
-		serviceapiProblemDetailsFields = make(service.ProblemDetailsFields, len(source))
-		for key, value := range source {
-			serviceapiProblemDetailsFields[key] = value
-		}
-	}
-	return serviceapiProblemDetailsFields
-}
-func (c *ConverterImpl) siteapiProblemDetailsFieldsToStaffapiProblemDetailsFields(source site.ProblemDetailsFields) staff.ProblemDetailsFields {
-	var staffapiProblemDetailsFields staff.ProblemDetailsFields
-	if source != nil {
-		staffapiProblemDetailsFields = make(staff.ProblemDetailsFields, len(source))
-		for key, value := range source {
-			staffapiProblemDetailsFields[key] = value
-		}
-	}
-	return staffapiProblemDetailsFields
-}
-func (c *ConverterImpl) siteapiProblemDetailsFieldsToStaffeeapiProblemDetailsFields(source site.ProblemDetailsFields) staffee.ProblemDetailsFields {
-	var staffeeapiProblemDetailsFields staffee.ProblemDetailsFields
-	if source != nil {
-		staffeeapiProblemDetailsFields = make(staffee.ProblemDetailsFields, len(source))
-		for key, value := range source {
-			staffeeapiProblemDetailsFields[key] = value
-		}
-	}
-	return staffeeapiProblemDetailsFields
 }
 func (c *ConverterImpl) siteapiSoleOwnedWorkspaceToCollectapiSoleOwnedWorkspace(source site.SoleOwnedWorkspace) collect.SoleOwnedWorkspace {
 	var collectapiSoleOwnedWorkspace collect.SoleOwnedWorkspace

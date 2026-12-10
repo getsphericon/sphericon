@@ -16,7 +16,7 @@ namespace Sphericon.Generated.Models
     {
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
-        /// <summary>The Telegram bot the link is for; null or omitted means the workspace&apos;s default Telegram integration. A disabled or archived bot, or an integration of another channel, is refused with 422.</summary>
+        /// <summary>The Telegram bot the link is for; null or omitted means the workspace&apos;s default Telegram integration. A disabled or archived bot, or an integration of another channel, is refused with 400.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::Sphericon.Generated.Models.EntityId? IntegrationId

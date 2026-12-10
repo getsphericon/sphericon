@@ -83,7 +83,7 @@ class UpdateTelegramBroadcastInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the integrationId property value. Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
+     * Gets the integrationId property value. Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.
      * @return EntityId|null
     */
     public function getIntegrationId(): ?EntityId {
@@ -107,7 +107,7 @@ class UpdateTelegramBroadcastInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the segmentId property value. The segment the broadcast goes to. A change to an archived segment is refused with 422; the stored one written again is kept, archived or not.
+     * Gets the segmentId property value. The segment the broadcast goes to. A change to an archived segment is refused with 400; the stored one written again is kept, archived or not.
      * @return string|null
     */
     public function getSegmentId(): ?string {
@@ -155,7 +155,7 @@ class UpdateTelegramBroadcastInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the integrationId property value. Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
+     * Sets the integrationId property value. Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.
      * @param EntityId|null $value Value to set for the integrationId property.
     */
     public function setIntegrationId(?EntityId $value): void {
@@ -171,7 +171,7 @@ class UpdateTelegramBroadcastInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the segmentId property value. The segment the broadcast goes to. A change to an archived segment is refused with 422; the stored one written again is kept, archived or not.
+     * Sets the segmentId property value. The segment the broadcast goes to. A change to an archived segment is refused with 400; the stored one written again is kept, archived or not.
      * @param string|null $value Value to set for the segmentId property.
     */
     public function setSegmentId(?string $value): void {

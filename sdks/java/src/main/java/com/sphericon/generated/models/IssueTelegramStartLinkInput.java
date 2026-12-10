@@ -54,7 +54,7 @@ public class IssueTelegramStartLinkInput implements BackedModel, Parsable {
         return deserializerMap;
     }
     /**
-     * Gets the integrationId property value. The Telegram bot the link is for; null or omitted means the workspace&apos;s default Telegram integration. A disabled or archived bot, or an integration of another channel, is refused with 422.
+     * Gets the integrationId property value. The Telegram bot the link is for; null or omitted means the workspace&apos;s default Telegram integration. A disabled or archived bot, or an integration of another channel, is refused with 400.
      * @return a {@link EntityId}
      */
     @jakarta.annotation.Nullable
@@ -78,7 +78,7 @@ public class IssueTelegramStartLinkInput implements BackedModel, Parsable {
         this.backingStore = value;
     }
     /**
-     * Sets the integrationId property value. The Telegram bot the link is for; null or omitted means the workspace&apos;s default Telegram integration. A disabled or archived bot, or an integration of another channel, is refused with 422.
+     * Sets the integrationId property value. The Telegram bot the link is for; null or omitted means the workspace&apos;s default Telegram integration. A disabled or archived bot, or an integration of another channel, is refused with 400.
      * @param value Value to set for the integrationId property.
      */
     public void setIntegrationId(@jakarta.annotation.Nullable final EntityId value) {

@@ -21,7 +21,7 @@ model SiteTelegramBroadcastResource {
   ...SiteBroadcastFieldsOf<SiteTelegramBroadcastContent>;
 }
 
-/** Request body for creating a Telegram broadcast: an omitted field takes its default. A Workspace with no Telegram integration is refused with 422. */
+/** Request body for creating a Telegram broadcast: an omitted field takes its default. A Workspace with no Telegram integration is refused with 400. */
 model SiteCreateTelegramBroadcastInput {
   ...SiteCreateBroadcastFields;
 

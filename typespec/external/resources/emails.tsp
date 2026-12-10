@@ -147,7 +147,7 @@ namespace Emails {
    * Supply an `Idempotency-Key` to make retries safe: a repeated key replays the
    * original answer without sending a second email, a key whose first request
    * is still in flight returns 409, and a key repeated with a different body
-   * returns 422.
+   * returns 400.
    */
   @post
   @requiresScopes(#[ApiTokenScope.emailsSend])
@@ -155,6 +155,7 @@ namespace Emails {
   op send(...IdempotencyKeyHeader, @body body: SendTransactionalEmailInput):
     | {
         ...RateLimitHeaders;
+        ...IdempotentReplayHeader;
         @statusCode statusCode: 202;
         @body body: MessageResource;
       }

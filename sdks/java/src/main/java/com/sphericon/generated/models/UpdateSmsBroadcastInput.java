@@ -74,7 +74,7 @@ public class UpdateSmsBroadcastInput implements BackedModel, Parsable {
         return deserializerMap;
     }
     /**
-     * Gets the integrationId property value. Sending integration, of the broadcast&apos;s Channel; null means the Channel&apos;s default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
+     * Gets the integrationId property value. Sending integration, of the broadcast&apos;s Channel; null means the Channel&apos;s default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.
      * @return a {@link EntityId}
      */
     @jakarta.annotation.Nullable
@@ -90,7 +90,7 @@ public class UpdateSmsBroadcastInput implements BackedModel, Parsable {
         return this.backingStore.get("name");
     }
     /**
-     * Gets the segmentId property value. The segment the broadcast goes to. A change to an archived segment is refused with 422; the stored one written again is kept, archived or not.
+     * Gets the segmentId property value. The segment the broadcast goes to. A change to an archived segment is refused with 400; the stored one written again is kept, archived or not.
      * @return a {@link String}
      */
     @jakarta.annotation.Nullable
@@ -132,7 +132,7 @@ public class UpdateSmsBroadcastInput implements BackedModel, Parsable {
         this.backingStore.set("content", value);
     }
     /**
-     * Sets the integrationId property value. Sending integration, of the broadcast&apos;s Channel; null means the Channel&apos;s default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
+     * Sets the integrationId property value. Sending integration, of the broadcast&apos;s Channel; null means the Channel&apos;s default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.
      * @param value Value to set for the integrationId property.
      */
     public void setIntegrationId(@jakarta.annotation.Nullable final EntityId value) {
@@ -146,7 +146,7 @@ public class UpdateSmsBroadcastInput implements BackedModel, Parsable {
         this.backingStore.set("name", value);
     }
     /**
-     * Sets the segmentId property value. The segment the broadcast goes to. A change to an archived segment is refused with 422; the stored one written again is kept, archived or not.
+     * Sets the segmentId property value. The segment the broadcast goes to. A change to an archived segment is refused with 400; the stored one written again is kept, archived or not.
      * @param value Value to set for the segmentId property.
      */
     public void setSegmentId(@jakarta.annotation.Nullable final String value) {

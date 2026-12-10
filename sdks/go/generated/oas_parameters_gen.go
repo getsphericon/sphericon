@@ -41,8 +41,7 @@ type AuthTokensBootstrapParams struct {
 
 // AuthTokensCreateParams is parameters of Auth_tokensCreate operation.
 type AuthTokensCreateParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -68,8 +67,7 @@ type AuthTokensListParams struct {
 
 // AutomationsArchiveParams is parameters of Automations_archive operation.
 type AutomationsArchiveParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
@@ -77,15 +75,13 @@ type AutomationsArchiveParams struct {
 
 // AutomationsCreateParams is parameters of Automations_create operation.
 type AutomationsCreateParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
 // AutomationsDeactivateParams is parameters of Automations_deactivate operation.
 type AutomationsDeactivateParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
@@ -109,8 +105,7 @@ type AutomationsListParams struct {
 
 // AutomationsPublishParams is parameters of Automations_publish operation.
 type AutomationsPublishParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
@@ -130,8 +125,7 @@ type AutomationsReportParams struct {
 
 // AutomationsRevertParams is parameters of Automations_revert operation.
 type AutomationsRevertParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
@@ -149,8 +143,7 @@ type AutomationsReviewParams struct {
 
 // AutomationsUnarchiveParams is parameters of Automations_unarchive operation.
 type AutomationsUnarchiveParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
@@ -168,8 +161,7 @@ type AutomationsUpdateParams struct {
 
 // BroadcastsArchiveParams is parameters of Broadcasts_archive operation.
 type BroadcastsArchiveParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
@@ -177,8 +169,7 @@ type BroadcastsArchiveParams struct {
 
 // BroadcastsCancelParams is parameters of Broadcasts_cancel operation.
 type BroadcastsCancelParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
@@ -186,8 +177,7 @@ type BroadcastsCancelParams struct {
 
 // BroadcastsCreateParams is parameters of Broadcasts_create operation.
 type BroadcastsCreateParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -223,8 +213,7 @@ type BroadcastsReviewParams struct {
 
 // BroadcastsScheduleParams is parameters of Broadcasts_schedule operation.
 type BroadcastsScheduleParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
@@ -236,8 +225,7 @@ type BroadcastsScheduleParams struct {
 
 // BroadcastsSetSegmentParams is parameters of Broadcasts_setSegment operation.
 type BroadcastsSetSegmentParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
@@ -249,8 +237,7 @@ type BroadcastsSetSegmentParams struct {
 
 // BroadcastsTestSendParams is parameters of Broadcasts_testSend operation.
 type BroadcastsTestSendParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
@@ -258,8 +245,7 @@ type BroadcastsTestSendParams struct {
 
 // BroadcastsUnarchiveParams is parameters of Broadcasts_unarchive operation.
 type BroadcastsUnarchiveParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
@@ -267,8 +253,7 @@ type BroadcastsUnarchiveParams struct {
 
 // BroadcastsUnscheduleParams is parameters of Broadcasts_unschedule operation.
 type BroadcastsUnscheduleParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
@@ -306,8 +291,7 @@ type CapturedMessagesListParams struct {
 
 // ConfirmationRequestsCreateParams is parameters of ConfirmationRequests_create operation.
 type ConfirmationRequestsCreateParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The id of the contact to send the confirmation email to.
 	ContactId EntityId
@@ -315,8 +299,7 @@ type ConfirmationRequestsCreateParams struct {
 
 // ConfirmationsCreateParams is parameters of Confirmations_create operation.
 type ConfirmationsCreateParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -342,8 +325,7 @@ type ContactConsentsGetParams struct {
 
 // ContactErasuresCreateParams is parameters of ContactErasures_create operation.
 type ContactErasuresCreateParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -355,15 +337,13 @@ type ContactExportsCreateParams struct {
 
 // ContactsBatchUpsertParams is parameters of ContactsBatch_upsert operation.
 type ContactsBatchUpsertParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
 // ContactsCreateParams is parameters of Contacts_create operation.
 type ContactsCreateParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -397,6 +377,12 @@ type ContactsUpdateParams struct {
 	IfMatch string
 }
 
+// CustomFieldsGetParams is parameters of CustomFields_get operation.
+type CustomFieldsGetParams struct {
+	// The id of the custom field.
+	ID EntityId
+}
+
 // CustomFieldsListParams is parameters of CustomFields_list operation.
 type CustomFieldsListParams struct {
 	// The `nextCursor` of the page before, opaque; absent for the first page.
@@ -417,15 +403,13 @@ type CustomFieldsUpdateParams struct {
 
 // EmailsSendParams is parameters of Emails_send operation.
 type EmailsSendParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
 // EngagementTrackingCreateParams is parameters of EngagementTracking_create operation.
 type EngagementTrackingCreateParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -473,8 +457,7 @@ type EventActionsListParams struct {
 
 // EventsCreateParams is parameters of Events_create operation.
 type EventsCreateParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -520,8 +503,7 @@ type ExportMessagesParams struct {
 
 // IntegrationsCreateParams is parameters of Integrations_create operation.
 type IntegrationsCreateParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -547,8 +529,7 @@ type IntegrationsListParams struct {
 
 // IntegrationsRegenerateKeyParams is parameters of Integrations_regenerateKey operation.
 type IntegrationsRegenerateKeyParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
@@ -582,15 +563,13 @@ type RuleFiringsListParams struct {
 
 // RulesCreateParams is parameters of Rules_create operation.
 type RulesCreateParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
 // RulesDeactivateParams is parameters of Rules_deactivate operation.
 type RulesDeactivateParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
@@ -624,8 +603,7 @@ type RulesListParams struct {
 
 // RulesPublishParams is parameters of Rules_publish operation.
 type RulesPublishParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
@@ -637,8 +615,7 @@ type RulesPublishParams struct {
 
 // RulesRevertParams is parameters of Rules_revert operation.
 type RulesRevertParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
@@ -666,8 +643,7 @@ type RulesUpdateParams struct {
 
 // SegmentsArchiveParams is parameters of Segments_archive operation.
 type SegmentsArchiveParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
@@ -675,8 +651,7 @@ type SegmentsArchiveParams struct {
 
 // SegmentsCreateParams is parameters of Segments_create operation.
 type SegmentsCreateParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -698,8 +673,7 @@ type SegmentsListParams struct {
 
 // SegmentsUnarchiveParams is parameters of Segments_unarchive operation.
 type SegmentsUnarchiveParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
@@ -723,8 +697,7 @@ type SendingDomainRatesListParams struct {
 
 // SendingDomainsCreateParams is parameters of SendingDomains_create operation.
 type SendingDomainsCreateParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -756,8 +729,7 @@ type SendingDomainsUpdateParams struct {
 
 // SendingDomainsVerifyParams is parameters of SendingDomains_verify operation.
 type SendingDomainsVerifyParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
@@ -777,8 +749,7 @@ type SkippedEntriesListParams struct {
 
 // SuppressionsCreateParams is parameters of Suppressions_create operation.
 type SuppressionsCreateParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -798,8 +769,7 @@ type SuppressionsListParams struct {
 
 // TagsApplyParams is parameters of Tags_apply operation.
 type TagsApplyParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The id of the contact.
 	ContactId EntityId
@@ -839,8 +809,7 @@ type TagsRemoveParams struct {
 
 // TelegramStartLinksIssueParams is parameters of TelegramStartLinks_issue operation.
 type TelegramStartLinksIssueParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The id of the contact the link is issued for.
 	ContactId EntityId
@@ -848,8 +817,7 @@ type TelegramStartLinksIssueParams struct {
 
 // TemplatesCreateParams is parameters of Templates_create operation.
 type TemplatesCreateParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -885,8 +853,7 @@ type TemplatesUpdateParams struct {
 
 // TrackingDomainsCreateParams is parameters of TrackingDomains_create operation.
 type TrackingDomainsCreateParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -904,8 +871,7 @@ type TrackingDomainsRemoveParams struct {
 
 // TrackingDomainsVerifyParams is parameters of TrackingDomains_verify operation.
 type TrackingDomainsVerifyParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The id of the Tracking domain to check.
 	ID EntityId
@@ -913,8 +879,7 @@ type TrackingDomainsVerifyParams struct {
 
 // UnsubscribesCreateParams is parameters of Unsubscribes_create operation.
 type UnsubscribesCreateParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -934,8 +899,7 @@ type UnsubscribesListParams struct {
 
 // WebhooksCreateParams is parameters of Webhooks_create operation.
 type WebhooksCreateParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -961,8 +925,7 @@ type WebhooksListParams struct {
 
 // WebhooksRegenerateSecretParams is parameters of Webhooks_regenerateSecret operation.
 type WebhooksRegenerateSecretParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId
@@ -970,8 +933,7 @@ type WebhooksRegenerateSecretParams struct {
 
 // WebhooksTestParams is parameters of Webhooks_test operation.
 type WebhooksTestParams struct {
-	// A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is
-	// refused with `400`.
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	ID EntityId

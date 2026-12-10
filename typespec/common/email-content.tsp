@@ -6,7 +6,7 @@ namespace Sphericon;
 /**
  * One Email block of a message's document (ADR 0218): an object as the editor (BlockNote) stores it,
  * `{ id, type, props, content, children }`, which the server checks against the schema of the Email
- * blocks: an invalid block is a 422 with every reason, never repaired. A document is its Email blocks
+ * blocks: an invalid block is a 400 with every reason, never repaired. A document is its Email blocks
  * in order, BlockNote's `Block[]` stored as the editor gives it.
  */
 @openMap

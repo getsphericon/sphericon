@@ -57,7 +57,7 @@ class EmailBroadcastContentInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the doc property value. The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Omitted on update keeps the stored one.
+     * Gets the doc property value. The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored. Omitted on update keeps the stored one.
      * @return array<EmailBlock>|null
     */
     public function getDoc(): ?array {
@@ -88,7 +88,7 @@ class EmailBroadcastContentInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the fromEmail property value. Sender email address: a new value must be on a verified Sending domain of the workspace, or the write is a 422. An unchanged one is not re-checked, so a draft whose domain lost verification stays editable. Null or omitted on create means the integration's default, null on update goes back to it.
+     * Gets the fromEmail property value. Sender email address: a new value must be on a verified Sending domain of the workspace, or the write is a 400. An unchanged one is not re-checked, so a draft whose domain lost verification stays editable. Null or omitted on create means the integration's default, null on update goes back to it.
      * @return EmailAddress|null
     */
     public function getFromEmail(): ?EmailAddress {
@@ -178,7 +178,7 @@ class EmailBroadcastContentInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the doc property value. The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 422 with every reason and nothing is stored. Omitted on update keeps the stored one.
+     * Sets the doc property value. The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored. Omitted on update keeps the stored one.
      * @param array<EmailBlock>|null $value Value to set for the doc property.
     */
     public function setDoc(?array $value): void {
@@ -186,7 +186,7 @@ class EmailBroadcastContentInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the fromEmail property value. Sender email address: a new value must be on a verified Sending domain of the workspace, or the write is a 422. An unchanged one is not re-checked, so a draft whose domain lost verification stays editable. Null or omitted on create means the integration's default, null on update goes back to it.
+     * Sets the fromEmail property value. Sender email address: a new value must be on a verified Sending domain of the workspace, or the write is a 400. An unchanged one is not re-checked, so a draft whose domain lost verification stays editable. Null or omitted on create means the integration's default, null on update goes back to it.
      * @param EmailAddress|null $value Value to set for the fromEmail property.
     */
     public function setFromEmail(?EmailAddress $value): void {

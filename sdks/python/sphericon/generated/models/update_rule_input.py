@@ -21,7 +21,7 @@ class UpdateRuleInput(BackedModel, Parsable):
     actions: Optional[list[RuleActionInput]] = None
     # A Rule's Condition: the tree of tests the Contact and the Event that fired the Rule match
     condition: Optional[RuleConditionInput] = None
-    # What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (422).
+    # What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (400).
     name: Optional[str] = None
     # The Event actions that make the Rule fire; at least one
     trigger_events: Optional[list[str]] = None

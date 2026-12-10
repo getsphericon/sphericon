@@ -6,7 +6,7 @@ namespace Sphericon;
 /** Request body for issuing a Telegram start link */
 @example(#{ integrationId: "4410" })
 model IssueTelegramStartLinkInput {
-  /** The Telegram bot the link is for; null or omitted means the workspace's default Telegram integration. A disabled or archived bot, or an integration of another channel, is refused with 422. */
+  /** The Telegram bot the link is for; null or omitted means the workspace's default Telegram integration. A disabled or archived bot, or an integration of another channel, is refused with 400. */
   integrationId?: EntityId | null;
 }
 

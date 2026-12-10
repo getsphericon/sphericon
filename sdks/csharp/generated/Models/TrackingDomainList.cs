@@ -9,10 +9,10 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// Field validation errors
+    /// The Workspace&apos;s Tracking domains by role: a bounded set (a current one, a replacement and the few it retired), so every one is in one response, with no cursor and no total.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    public partial class ProblemDetails_fields : IAdditionalDataHolder, IBackedModel, IParsable
+    public partial class TrackingDomainList : IAdditionalDataHolder, IBackedModel, IParsable
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData
@@ -22,10 +22,26 @@ namespace Sphericon.Generated.Models
         }
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
+        /// <summary>Every item of the set</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<global::Sphericon.Generated.Models.TrackingDomainResource>? Items
+        {
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.TrackingDomainResource>?>("items"); }
+            set { BackingStore?.Set("items", value); }
+        }
+#nullable restore
+#else
+        public List<global::Sphericon.Generated.Models.TrackingDomainResource> Items
+        {
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.TrackingDomainResource>>("items"); }
+            set { BackingStore?.Set("items", value); }
+        }
+#endif
         /// <summary>
-        /// Instantiates a new <see cref="global::Sphericon.Generated.Models.ProblemDetails_fields"/> and sets the default values.
+        /// Instantiates a new <see cref="global::Sphericon.Generated.Models.TrackingDomainList"/> and sets the default values.
         /// </summary>
-        public ProblemDetails_fields()
+        public TrackingDomainList()
         {
             BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
             AdditionalData = new Dictionary<string, object>();
@@ -33,12 +49,12 @@ namespace Sphericon.Generated.Models
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
         /// </summary>
-        /// <returns>A <see cref="global::Sphericon.Generated.Models.ProblemDetails_fields"/></returns>
+        /// <returns>A <see cref="global::Sphericon.Generated.Models.TrackingDomainList"/></returns>
         /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
-        public static global::Sphericon.Generated.Models.ProblemDetails_fields CreateFromDiscriminatorValue(IParseNode parseNode)
+        public static global::Sphericon.Generated.Models.TrackingDomainList CreateFromDiscriminatorValue(IParseNode parseNode)
         {
             if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
-            return new global::Sphericon.Generated.Models.ProblemDetails_fields();
+            return new global::Sphericon.Generated.Models.TrackingDomainList();
         }
         /// <summary>
         /// The deserialization information for the current model
@@ -48,6 +64,7 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "items", n => { Items = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.TrackingDomainResource>(global::Sphericon.Generated.Models.TrackingDomainResource.CreateFromDiscriminatorValue)?.AsList(); } },
             };
         }
         /// <summary>
@@ -57,6 +74,7 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.TrackingDomainResource>("items", Items);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

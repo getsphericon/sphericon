@@ -77,38 +77,6 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("errors", value); }
         }
 #endif
-        /// <summary>Field validation errors</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Sphericon.Generated.Models.ProblemDetails_fields? Fields
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ProblemDetails_fields?>("fields"); }
-            set { BackingStore?.Set("fields", value); }
-        }
-#nullable restore
-#else
-        public global::Sphericon.Generated.Models.ProblemDetails_fields Fields
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ProblemDetails_fields>("fields"); }
-            set { BackingStore?.Set("fields", value); }
-        }
-#endif
-        /// <summary>Form-level validation error</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public string? Form
-        {
-            get { return BackingStore?.Get<string?>("form"); }
-            set { BackingStore?.Set("form", value); }
-        }
-#nullable restore
-#else
-        public string Form
-        {
-            get { return BackingStore?.Get<string>("form"); }
-            set { BackingStore?.Set("form", value); }
-        }
-#endif
         /// <summary>A URI reference that identifies the specific occurrence</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -233,8 +201,6 @@ namespace Sphericon.Generated.Models
                 { "debug", n => { Debug = n.GetObjectValue<global::Sphericon.Generated.Models.ProblemDebug>(global::Sphericon.Generated.Models.ProblemDebug.CreateFromDiscriminatorValue); } },
                 { "detail", n => { Detail = n.GetStringValue(); } },
                 { "errors", n => { Errors = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.FieldProblem>(global::Sphericon.Generated.Models.FieldProblem.CreateFromDiscriminatorValue)?.AsList(); } },
-                { "fields", n => { Fields = n.GetObjectValue<global::Sphericon.Generated.Models.ProblemDetails_fields>(global::Sphericon.Generated.Models.ProblemDetails_fields.CreateFromDiscriminatorValue); } },
-                { "form", n => { Form = n.GetStringValue(); } },
                 { "instance", n => { Instance = n.GetStringValue(); } },
                 { "retryAfter", n => { RetryAfter = n.GetIntValue(); } },
                 { "status", n => { Status = n.GetIntValue(); } },
@@ -255,8 +221,6 @@ namespace Sphericon.Generated.Models
             writer.WriteObjectValue<global::Sphericon.Generated.Models.ProblemDebug>("debug", Debug);
             writer.WriteStringValue("detail", Detail);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.FieldProblem>("errors", Errors);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.ProblemDetails_fields>("fields", Fields);
-            writer.WriteStringValue("form", Form);
             writer.WriteStringValue("instance", Instance);
             writer.WriteIntValue("retryAfter", RetryAfter);
             writer.WriteIntValue("status", Status);

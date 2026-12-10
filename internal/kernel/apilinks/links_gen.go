@@ -112,6 +112,11 @@ func ContactsList() applink.Link {
 	return applink.NewEndpoint(paths.API + "/contacts").Link()
 }
 
+// CustomFieldsGet is the link of GET /api/custom-fields/{id} (CustomFields_get).
+func CustomFieldsGet(id string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/custom-fields/{id}").Link(id)
+}
+
 // CustomFieldsList is the link of GET /api/custom-fields (CustomFields_list).
 func CustomFieldsList() applink.Link {
 	return applink.NewEndpoint(paths.API + "/custom-fields").Link()

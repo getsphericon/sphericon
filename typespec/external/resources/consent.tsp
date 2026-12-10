@@ -258,7 +258,7 @@ namespace ConfirmationRequests {
    * Confirmation gets no mail and the answer is `confirmed` (200). 409 `confirmation_email_required`
    * while the Workspace has no confirmation email set up; 409 when the address opted out of
    * everything or is suppressed, naming which: soliciting a person who left is itself a violation,
-   * and only the person returns, through a form or the Preference page. 422 when the contact has no
+   * and only the person returns, through a form or the Preference page. 400 when the contact has no
    * email address. At most 3 confirmation emails reach an address in 24 hours, whoever asks: a
    * fourth is a 429 with `Retry-After`. It works whether or not the Workspace requires confirmed
    * opt-in. Send-class: needs the confirmations:send scope, and mcp:send over MCP.
@@ -274,11 +274,13 @@ namespace ConfirmationRequests {
   ):
     | {
         ...RateLimitHeaders;
+        ...IdempotentReplayHeader;
         @statusCode statusCode: 202;
         @body body: ConfirmationRequestResult;
       }
     | {
         ...RateLimitHeaders;
+        ...IdempotentReplayHeader;
         @statusCode statusCode: 200;
         @body body: ConfirmationRequestResult;
       }

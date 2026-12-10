@@ -63,7 +63,7 @@ public class TestSendSmsBroadcastInput implements BackedModel, Parsable {
         return deserializerMap;
     }
     /**
-     * Gets the phone property value. Phone number to send the rendered text to, in international format with its country code (+14155550100); a value that is no such number is a 422
+     * Gets the phone property value. Phone number to send the rendered text to, in international format with its country code (+14155550100); a value that is no such number is a 400
      * @return a {@link String}
      */
     @jakarta.annotation.Nullable
@@ -95,7 +95,7 @@ public class TestSendSmsBroadcastInput implements BackedModel, Parsable {
         this.backingStore.set("channel", value);
     }
     /**
-     * Sets the phone property value. Phone number to send the rendered text to, in international format with its country code (+14155550100); a value that is no such number is a 422
+     * Sets the phone property value. Phone number to send the rendered text to, in international format with its country code (+14155550100); a value that is no such number is a 400
      * @param value Value to set for the phone property.
      */
     public void setPhone(@jakarta.annotation.Nullable final String value) {

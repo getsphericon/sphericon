@@ -55,7 +55,7 @@ class IssueTelegramStartLinkInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the integrationId property value. The Telegram bot the link is for; null or omitted means the workspace's default Telegram integration. A disabled or archived bot, or an integration of another channel, is refused with 422.
+     * Gets the integrationId property value. The Telegram bot the link is for; null or omitted means the workspace's default Telegram integration. A disabled or archived bot, or an integration of another channel, is refused with 400.
      * @return EntityId|null
     */
     public function getIntegrationId(): ?EntityId {
@@ -83,7 +83,7 @@ class IssueTelegramStartLinkInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the integrationId property value. The Telegram bot the link is for; null or omitted means the workspace's default Telegram integration. A disabled or archived bot, or an integration of another channel, is refused with 422.
+     * Sets the integrationId property value. The Telegram bot the link is for; null or omitted means the workspace's default Telegram integration. A disabled or archived bot, or an integration of another channel, is refused with 400.
      * @param EntityId|null $value Value to set for the integrationId property.
     */
     public function setIntegrationId(?EntityId $value): void {

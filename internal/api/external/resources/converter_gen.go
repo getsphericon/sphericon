@@ -58,6 +58,7 @@ import (
 	deferralcause "github.com/getsphericon/sphericon/internal/kernel/deferralcause"
 	emailblocks "github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	emailrender "github.com/getsphericon/sphericon/internal/kernel/emailrender"
+	etag "github.com/getsphericon/sphericon/internal/kernel/etag"
 	holdreason "github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	localcalendar "github.com/getsphericon/sphericon/internal/kernel/localcalendar"
 	mailboxprovider "github.com/getsphericon/sphericon/internal/kernel/mailboxprovider"
@@ -652,7 +653,8 @@ func (c *ConverterImpl) BroadcastChannelToResource(source channels.Channel) exte
 func (c *ConverterImpl) BroadcastCreated(source *ent.Broadcast) external.BroadcastResourceHeaders {
 	var externalapiBroadcastResourceHeaders external.BroadcastResourceHeaders
 	if source != nil {
-		externalapiBroadcastResourceHeaders.ETag = etagOf((*source).Revision)
+		externalapiBroadcastResourceHeaders.ETag = etag.Of((*source).Revision)
+		// externalapiBroadcastResourceHeaders.IdempotentReplayed: ignore
 		externalapiBroadcastResourceHeaders.Location = broadcastLocation(source)
 		// externalapiBroadcastResourceHeaders.RateLimit: ignore
 		// externalapiBroadcastResourceHeaders.RateLimitPolicy: ignore
@@ -663,7 +665,8 @@ func (c *ConverterImpl) BroadcastCreated(source *ent.Broadcast) external.Broadca
 func (c *ConverterImpl) BroadcastETagged(source *ent.Broadcast) external.BroadcastsGetOKHeaders {
 	var externalapiBroadcastsGetOKHeaders external.BroadcastsGetOKHeaders
 	if source != nil {
-		externalapiBroadcastsGetOKHeaders.ETag = etagOf((*source).Revision)
+		externalapiBroadcastsGetOKHeaders.ETag = etag.Of((*source).Revision)
+		// externalapiBroadcastsGetOKHeaders.IdempotentReplayed: ignore
 		// externalapiBroadcastsGetOKHeaders.RateLimit: ignore
 		// externalapiBroadcastsGetOKHeaders.RateLimitPolicy: ignore
 		externalapiBroadcastsGetOKHeaders.Response = broadcastResource(c, source)
@@ -1142,7 +1145,8 @@ func (c *ConverterImpl) ContactConsentToResource(source consentview.View) extern
 func (c *ConverterImpl) ContactCreated(source *ent.Contact) external.ContactResourceHeaders {
 	var externalapiContactResourceHeaders external.ContactResourceHeaders
 	if source != nil {
-		externalapiContactResourceHeaders.ETag = etagOf((*source).Revision)
+		externalapiContactResourceHeaders.ETag = etag.Of((*source).Revision)
+		// externalapiContactResourceHeaders.IdempotentReplayed: ignore
 		externalapiContactResourceHeaders.Location = contactLocation(source)
 		// externalapiContactResourceHeaders.RateLimit: ignore
 		// externalapiContactResourceHeaders.RateLimitPolicy: ignore
@@ -1153,7 +1157,8 @@ func (c *ConverterImpl) ContactCreated(source *ent.Contact) external.ContactReso
 func (c *ConverterImpl) ContactETagged(source *ent.Contact) external.ContactsGetOKHeaders {
 	var externalapiContactsGetOKHeaders external.ContactsGetOKHeaders
 	if source != nil {
-		externalapiContactsGetOKHeaders.ETag = etagOf((*source).Revision)
+		externalapiContactsGetOKHeaders.ETag = etag.Of((*source).Revision)
+		// externalapiContactsGetOKHeaders.IdempotentReplayed: ignore
 		// externalapiContactsGetOKHeaders.RateLimit: ignore
 		// externalapiContactsGetOKHeaders.RateLimitPolicy: ignore
 		externalapiContactsGetOKHeaders.Response = c.entContactToExternalapiContactResource((*source))
@@ -1340,6 +1345,26 @@ func (c *ConverterImpl) DeferralCauseToResource(source deferralcause.Cause) exte
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiDeferralCause
+}
+func (c *ConverterImpl) DeliveryStatusToResource(source outboundmessages.DeliveryStatus) external.MessageStatus {
+	var externalapiMessageStatus external.MessageStatus
+	switch source {
+	case outboundmessages.DeliveryBounced:
+		externalapiMessageStatus = external.MessageStatusBounced
+	case outboundmessages.DeliveryDelivered:
+		externalapiMessageStatus = external.MessageStatusDelivered
+	case outboundmessages.DeliveryFailed:
+		externalapiMessageStatus = external.MessageStatusFailed
+	case outboundmessages.DeliveryPending:
+		externalapiMessageStatus = external.MessageStatusPending
+	case outboundmessages.DeliverySent:
+		externalapiMessageStatus = external.MessageStatusSent
+	case outboundmessages.DeliverySkipped:
+		externalapiMessageStatus = external.MessageStatusSkipped
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiMessageStatus
 }
 func (c *ConverterImpl) DestinationConfirmationToResource(source eligibility.ConfirmationFact) external.DestinationConfirmation {
 	var externalapiDestinationConfirmation external.DestinationConfirmation
@@ -2033,7 +2058,7 @@ func (c *ConverterImpl) MessageToResource(source *ent.OutboundMessage) external.
 	if source != nil {
 		externalapiMessageResource.ID = external.EntityId((*source).ID)
 		externalapiMessageResource.Channel = string((*source).Channel)
-		externalapiMessageResource.Status = messageStatus(source)
+		externalapiMessageResource.Status = messageStatus(c, source)
 		externalapiMessageResource.Destination = messageDestination(source)
 		externalapiMessageResource.TemplateId = nilEntityID((*source).TemplateID)
 		externalapiMessageResource.SkippedReason = nilSkippedReason(c, (*source).SkippedReason)

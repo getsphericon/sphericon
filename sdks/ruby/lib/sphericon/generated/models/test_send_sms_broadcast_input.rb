@@ -22,7 +22,7 @@ module Sphericon
           @backing_store.set("channel", value)
         end
 
-        # Phone number to send the rendered text to, in international format with its country code (+14155550100); a value that is no such number is a 422
+        # Phone number to send the rendered text to, in international format with its country code (+14155550100); a value that is no such number is a 400
         def phone
           @backing_store.get("phone")
         end

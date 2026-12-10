@@ -18,7 +18,7 @@ class TestSendSmsBroadcastInput(BackedModel, Parsable):
 
     # The Channel of the broadcast: SMS
     channel: Optional[TestSendSmsBroadcastInput_channel] = None
-    # Phone number to send the rendered text to, in international format with its country code (+14155550100); a value that is no such number is a 422
+    # Phone number to send the rendered text to, in international format with its country code (+14155550100); a value that is no such number is a 400
     phone: Optional[str] = None
     
     @staticmethod

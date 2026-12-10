@@ -37,6 +37,28 @@ public class CustomFieldsItemRequestBuilder extends BaseRequestBuilder {
         super(requestAdapter, "{+baseurl}/custom-fields/{id}", rawUrl);
     }
     /**
+     * Get a custom field by ID. The answer&apos;s `ETag` is its Revision
+     * @return a {@link CustomFieldResource}
+     * @throws ProblemDetails When receiving a 4XX or 5XX status code
+     */
+    @jakarta.annotation.Nullable
+    public CustomFieldResource get() {
+        return get(null);
+    }
+    /**
+     * Get a custom field by ID. The answer&apos;s `ETag` is its Revision
+     * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @return a {@link CustomFieldResource}
+     * @throws ProblemDetails When receiving a 4XX or 5XX status code
+     */
+    @jakarta.annotation.Nullable
+    public CustomFieldResource get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
+        final RequestInformation requestInfo = toGetRequestInformation(requestConfiguration);
+        final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
+        return this.requestAdapter.send(requestInfo, errorMapping, CustomFieldResource::createFromDiscriminatorValue);
+    }
+    /**
      * Rename a custom field or change its type, by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer&apos;s `ETag` is the new Revision. Refused with 409 while a segment, a rule or a scheduled broadcast tests the field with an operator the new type does not take (`usedBy` names them).
      * @param body Request body for updating a custom field: its key never changes
      * @return a {@link CustomFieldResource}
@@ -60,6 +82,26 @@ public class CustomFieldsItemRequestBuilder extends BaseRequestBuilder {
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, CustomFieldResource::createFromDiscriminatorValue);
+    }
+    /**
+     * Get a custom field by ID. The answer&apos;s `ETag` is its Revision
+     * @return a {@link RequestInformation}
+     */
+    @jakarta.annotation.Nonnull
+    public RequestInformation toGetRequestInformation() {
+        return toGetRequestInformation(null);
+    }
+    /**
+     * Get a custom field by ID. The answer&apos;s `ETag` is its Revision
+     * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @return a {@link RequestInformation}
+     */
+    @jakarta.annotation.Nonnull
+    public RequestInformation toGetRequestInformation(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
+        final RequestInformation requestInfo = new RequestInformation(HttpMethod.GET, urlTemplate, pathParameters);
+        requestInfo.configure(requestConfiguration, GetRequestConfiguration::new);
+        requestInfo.headers.tryAdd("Accept", "application/json");
+        return requestInfo;
     }
     /**
      * Rename a custom field or change its type, by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer&apos;s `ETag` is the new Revision. Refused with 409 while a segment, a rule or a scheduled broadcast tests the field with an operator the new type does not take (`usedBy` names them).
@@ -94,6 +136,12 @@ public class CustomFieldsItemRequestBuilder extends BaseRequestBuilder {
     public CustomFieldsItemRequestBuilder withUrl(@jakarta.annotation.Nonnull final String rawUrl) {
         Objects.requireNonNull(rawUrl);
         return new CustomFieldsItemRequestBuilder(rawUrl, requestAdapter);
+    }
+    /**
+     * Configuration for the request such as headers, query parameters, and middleware options.
+     */
+    @jakarta.annotation.Generated("com.microsoft.kiota")
+    public class GetRequestConfiguration extends BaseRequestConfiguration {
     }
     /**
      * Configuration for the request such as headers, query parameters, and middleware options.

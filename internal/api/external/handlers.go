@@ -164,8 +164,3 @@ func (*Handlers) NewError(ctx context.Context, err error) *externalapi.ProblemDe
 
 // idOf is an id of the contract as the path segment of a link.
 func idOf(id externalapi.EntityId) string { return strconv.FormatInt(int64(id), 10) }
-
-// etagOf is the ETag of a resource at revision (ADR 0222).
-func etagOf(revision externalapi.Revision) string {
-	return `"` + strconv.FormatInt(int64(revision), 10) + `"`
-}

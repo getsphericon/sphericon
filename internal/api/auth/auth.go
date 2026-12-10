@@ -75,6 +75,15 @@ func SendLocked(auth *TokenAuth) bool {
 	return auth != nil && auth.AgentConnection && !HasScope(auth, apitokens.ScopeMcpSend)
 }
 
+// SendLockedTo is the one email address a send-locked token (SendLocked) may reach: the address of
+// the User its Agent connection acts for. It is empty for a token that is not locked.
+func SendLockedTo(auth *TokenAuth) string {
+	if !SendLocked(auth) {
+		return ""
+	}
+	return auth.Membership.Edges.User.Email
+}
+
 // TokenScoped returns the Workspace-scoped client of the authenticated api token.
 // It is nil on an unauthenticated context; the security handler runs before every
 // operation that needs a token, so handlers can rely on it. Handlers pass it to the

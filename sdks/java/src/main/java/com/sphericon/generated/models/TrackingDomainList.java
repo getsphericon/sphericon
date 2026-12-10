@@ -11,31 +11,31 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Field validation errors
+ * The Workspace&apos;s Tracking domains by role: a bounded set (a current one, a replacement and the few it retired), so every one is in one response, with no cursor and no total.
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
-public class ProblemDetailsFields implements AdditionalDataHolder, BackedModel, Parsable {
+public class TrackingDomainList implements AdditionalDataHolder, BackedModel, Parsable {
     /**
      * Stores model information.
      */
     @jakarta.annotation.Nonnull
     protected BackingStore backingStore;
     /**
-     * Instantiates a new {@link ProblemDetailsFields} and sets the default values.
+     * Instantiates a new {@link TrackingDomainList} and sets the default values.
      */
-    public ProblemDetailsFields() {
+    public TrackingDomainList() {
         this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
         this.setAdditionalData(new HashMap<>());
     }
     /**
      * Creates a new instance of the appropriate class based on discriminator value
      * @param parseNode The parse node to use to read the discriminator value and create the object
-     * @return a {@link ProblemDetailsFields}
+     * @return a {@link TrackingDomainList}
      */
     @jakarta.annotation.Nonnull
-    public static ProblemDetailsFields createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
+    public static TrackingDomainList createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
         Objects.requireNonNull(parseNode);
-        return new ProblemDetailsFields();
+        return new TrackingDomainList();
     }
     /**
      * Gets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
@@ -64,8 +64,17 @@ public class ProblemDetailsFields implements AdditionalDataHolder, BackedModel, 
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(0);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(1);
+        deserializerMap.put("items", (n) -> { this.setItems(n.getCollectionOfObjectValues(TrackingDomainResource::createFromDiscriminatorValue)); });
         return deserializerMap;
+    }
+    /**
+     * Gets the items property value. Every item of the set
+     * @return a {@link java.util.List<TrackingDomainResource>}
+     */
+    @jakarta.annotation.Nullable
+    public java.util.List<TrackingDomainResource> getItems() {
+        return this.backingStore.get("items");
     }
     /**
      * Serializes information the current object
@@ -73,6 +82,7 @@ public class ProblemDetailsFields implements AdditionalDataHolder, BackedModel, 
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
+        writer.writeCollectionOfObjectValues("items", this.getItems());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -89,5 +99,12 @@ public class ProblemDetailsFields implements AdditionalDataHolder, BackedModel, 
     public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
         Objects.requireNonNull(value);
         this.backingStore = value;
+    }
+    /**
+     * Sets the items property value. Every item of the set
+     * @param value Value to set for the items property.
+     */
+    public void setItems(@jakarta.annotation.Nullable final java.util.List<TrackingDomainResource> value) {
+        this.backingStore.set("items", value);
     }
 }

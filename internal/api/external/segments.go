@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/kernel/apilinks"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
+	"github.com/getsphericon/sphericon/internal/kernel/etag"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
@@ -39,7 +40,7 @@ func (h *Handlers) SegmentsCreate(ctx context.Context, req *externalapi.CreateSe
 	if err != nil {
 		return nil, err
 	}
-	return &externalapi.SegmentResourceHeaders{ETag: etagOf(res.Revision), Location: apilinks.SegmentsGet(idOf(res.ID)).String(), Response: res}, nil
+	return &externalapi.SegmentResourceHeaders{ETag: etag.Of(int64(res.Revision)), Location: apilinks.SegmentsGet(idOf(res.ID)).String(), Response: res}, nil
 }
 
 func (h *Handlers) SegmentsGet(ctx context.Context, params externalapi.SegmentsGetParams) (*externalapi.SegmentsGetOKHeaders, error) {
@@ -53,7 +54,7 @@ func (h *Handlers) SegmentsGet(ctx context.Context, params externalapi.SegmentsG
 	if err != nil {
 		return nil, err
 	}
-	return &externalapi.SegmentsGetOKHeaders{ETag: etagOf(res.Revision), Response: res}, nil
+	return &externalapi.SegmentsGetOKHeaders{ETag: etag.Of(int64(res.Revision)), Response: res}, nil
 }
 
 func (h *Handlers) SegmentsUpdate(ctx context.Context, req *externalapi.UpdateSegmentInput, params externalapi.SegmentsUpdateParams) (*externalapi.SegmentsGetOKHeaders, error) {
@@ -70,13 +71,13 @@ func (h *Handlers) SegmentsUpdate(ctx context.Context, req *externalapi.UpdateSe
 	in.Revision = &revision
 	s, err := h.segmentSaving.Update(ctx, ws, id, in)
 	if err != nil {
-		return nil, problem.Moved(err)
+		return nil, err
 	}
 	res, err := mapper.SegmentToResource(s)
 	if err != nil {
 		return nil, err
 	}
-	return &externalapi.SegmentsGetOKHeaders{ETag: etagOf(res.Revision), Response: res}, nil
+	return &externalapi.SegmentsGetOKHeaders{ETag: etag.Of(int64(res.Revision)), Response: res}, nil
 }
 
 // SegmentsArchive archives a segment (ADR 0049); a draft Broadcast refuses it with 409.
@@ -91,7 +92,7 @@ func (h *Handlers) SegmentsArchive(ctx context.Context, params externalapi.Segme
 	if err != nil {
 		return nil, err
 	}
-	return &externalapi.SegmentsGetOKHeaders{ETag: etagOf(res.Revision), Response: res}, nil
+	return &externalapi.SegmentsGetOKHeaders{ETag: etag.Of(int64(res.Revision)), Response: res}, nil
 }
 
 // SegmentsUnarchive restores an archived segment to the list.
@@ -106,7 +107,7 @@ func (h *Handlers) SegmentsUnarchive(ctx context.Context, params externalapi.Seg
 	if err != nil {
 		return nil, err
 	}
-	return &externalapi.SegmentsGetOKHeaders{ETag: etagOf(res.Revision), Response: res}, nil
+	return &externalapi.SegmentsGetOKHeaders{ETag: etag.Of(int64(res.Revision)), Response: res}, nil
 }
 
 // SegmentsPreview counts the contacts matching an unsaved rule definition, the ones it leaves out

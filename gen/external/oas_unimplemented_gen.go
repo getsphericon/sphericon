@@ -43,7 +43,8 @@ func (UnimplementedHandler) AuthMeGet(ctx context.Context) (r *ApiTokenInfoHeade
 // AuthTokensBootstrap implements Auth_tokensBootstrap operation.
 //
 // Create the first API token of a Workspace from its one-time bootstrap token, without any other
-// credential.
+// credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with
+// none.
 //
 // POST /auth/tokens/bootstrap
 func (UnimplementedHandler) AuthTokensBootstrap(ctx context.Context, req *CreateApiTokenInput, params AuthTokensBootstrapParams) (r *CreateApiTokenResponseHeaders, _ error) {
@@ -294,7 +295,7 @@ func (UnimplementedHandler) BroadcastsReport(ctx context.Context, params Broadca
 //
 // Read what scheduling the broadcast would approve (ADR 0132): every author of a change to it since it
 // was last scheduled or sent, and the revision that was read on. It warns and never blocks: Schedule
-// does not need it read. A draft whose audience is not chosen has no review: it is a 422 naming
+// does not need it read. A draft whose audience is not chosen has no review: it is a 400 naming
 // `segmentId`, as Schedule would be. Not send-class: over MCP no mcp:send.
 //
 // GET /broadcasts/{id}/review
@@ -337,7 +338,7 @@ func (UnimplementedHandler) BroadcastsSetSegment(ctx context.Context, req *SetBr
 // figure. Email answers the From address the preview went out from, and whether a Test inbox captured
 // it; SMS answers 204. Telegram has no Test send. Through an Agent connection without mcp:send, only
 // to the email address of the User the Agent connection acts for: another address, and any phone
-// number, is refused with 422 (ADR 0132).
+// number, is refused with 400 (ADR 0132).
 //
 // POST /broadcasts/{id}/test-send
 func (UnimplementedHandler) BroadcastsTestSend(ctx context.Context, req *TestSendBroadcastInput, params BroadcastsTestSendParams) (r BroadcastsTestSendRes, _ error) {
@@ -420,7 +421,7 @@ func (UnimplementedHandler) CapturedMessagesList(ctx context.Context, params Cap
 // no mail and the answer is `confirmed` (200). 409 `confirmation_email_required` while the Workspace
 // has no confirmation email set up; 409 when the address opted out of everything or is suppressed,
 // naming which: soliciting a person who left is itself a violation, and only the person returns,
-// through a form or the Preference page. 422 when the contact has no email address. At most 3
+// through a form or the Preference page. 400 when the contact has no email address. At most 3
 // confirmation emails reach an address in 24 hours, whoever asks: a fourth is a 429 with
 // `Retry-After`. It works whether or not the Workspace requires confirmed opt-in. Send-class: needs
 // the confirmations:send scope, and mcp:send over MCP.
@@ -566,6 +567,15 @@ func (UnimplementedHandler) ContactsUpdate(ctx context.Context, req *UpdateConta
 	return r, ht.ErrNotImplemented
 }
 
+// CustomFieldsGet implements CustomFields_get operation.
+//
+// Get a custom field by ID. The answer's `ETag` is its Revision.
+//
+// GET /custom-fields/{id}
+func (UnimplementedHandler) CustomFieldsGet(ctx context.Context, params CustomFieldsGetParams) (r *CustomFieldResourceHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // CustomFieldsList implements CustomFields_list operation.
 //
 // List the workspace's custom field definitions, newest first, a page at a time.
@@ -636,7 +646,7 @@ func (UnimplementedHandler) EmailSchemaGet(ctx context.Context) (r *EmailSchemaR
 //
 // Supply an `Idempotency-Key` to make retries safe: a repeated key replays the original answer without
 // sending a second email, a key whose first request is still in flight returns 409, and a key repeated
-// with a different body returns 422.
+// with a different body returns 400.
 //
 // POST /emails
 func (UnimplementedHandler) EmailsSend(ctx context.Context, req *SendTransactionalEmailInput, params EmailsSendParams) (r *MessageResourceHeaders, _ error) {
@@ -810,7 +820,7 @@ func (UnimplementedHandler) IntegrationsList(ctx context.Context, params Integra
 //
 // Replace the Integration's hook key: the old hook URL stops working at once and the new one must be
 // pasted into the provider; an enabled Telegram integration's webhook follows it (Telegram's refusal
-// is a 422); a deleted integration answers 404. Needs a person: hidden from MCP.
+// is a 400); a deleted integration answers 404. Needs a person: hidden from MCP.
 //
 // POST /integrations/{id}/regenerate-key
 func (UnimplementedHandler) IntegrationsRegenerateKey(ctx context.Context, params IntegrationsRegenerateKeyParams) (r *IntegrationsGetOKHeaders, _ error) {
@@ -1068,9 +1078,11 @@ func (UnimplementedHandler) SendingDomainsList(ctx context.Context, params Sendi
 
 // SendingDomainsUpdate implements SendingDomains_update operation.
 //
-// Update a Sending domain; a deleted one is read-only and answers 404.
+// Update a Sending domain by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value
+// and `null` clears it. A deleted one is read-only and answers 404. A Sending domain has no Revision,
+// so the update names none and the answer carries no `ETag`.
 //
-// PUT /sending-domains/{id}
+// PATCH /sending-domains/{id}
 func (UnimplementedHandler) SendingDomainsUpdate(ctx context.Context, req *UpdateSendingDomainInput, params SendingDomainsUpdateParams) (r *SendingDomainsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1253,11 +1265,11 @@ func (UnimplementedHandler) TrackingDomainsGet(ctx context.Context, params Track
 
 // TrackingDomainsList implements TrackingDomains_list operation.
 //
-// List the Workspace's Tracking domains: the current one, the replacement, then the retired ones.
-// Empty while the Instance offers none.
+// List the Workspace's Tracking domains: the current one, the replacement, then the retired ones,
+// every one in one response (ADR 0222). Empty while the Instance offers none.
 //
 // GET /tracking-domains
-func (UnimplementedHandler) TrackingDomainsList(ctx context.Context) (r *TrackingDomainsListOKHeaders, _ error) {
+func (UnimplementedHandler) TrackingDomainsList(ctx context.Context) (r *TrackingDomainListHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

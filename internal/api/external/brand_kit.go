@@ -5,6 +5,7 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/kernel/etag"
 )
 
 // BrandKitGet returns the Workspace's Brand kit for an agent to write a message in (ADR 0040). It
@@ -15,5 +16,5 @@ func (h *Handlers) BrandKitGet(ctx context.Context) (*externalapi.BrandKitResour
 		return nil, err
 	}
 	res := mapper.BrandKitToResource(kit)
-	return &externalapi.BrandKitResourceHeaders{Response: res}, nil
+	return &externalapi.BrandKitResourceHeaders{ETag: etag.Of(int64(res.Revision)), Response: res}, nil
 }

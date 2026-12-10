@@ -21,6 +21,13 @@ export const zEmailAddress = z.email().max(320);
 export const zEntityId = z.string().regex(/^[0-9]+$/);
 
 /**
+ * The header of an answer that is a repeat (ADR 0222): a request that carried an `Idempotency-Key`
+ * the server has already answered gets the stored answer again, success or refusal, and this
+ * header says so. Only the operations that take the key can answer it; no other answer carries it.
+ */
+export const zIdempotentReplayHeader = z.record(z.string(), z.unknown());
+
+/**
  * The https URL of an image
  */
 export const zImageUrl = z.string().max(2048).regex(/^https:\/\/\S+$/);
@@ -75,7 +82,7 @@ export const zMaxPerDay = z.int().gte(1).lte(100000000);
 /**
  * What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, a
  * Broadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surrounding
- * spaces are trimmed before the name is stored, and a name that is empty then is refused (422).
+ * spaces are trimmed before the name is stored, and a name that is empty then is refused (400).
  */
 export const zName = z.string().max(100);
 
@@ -156,7 +163,7 @@ export const zRateLimitHeaders = z.record(z.string(), z.unknown());
 
 /**
  * A BCP 47 tag, with its region, that a User picks for how the app shows dates, times and
- * numbers (`en-GB`, `de-DE`). A malformed tag is refused by the handler (422).
+ * numbers (`en-GB`, `de-DE`). A malformed tag is refused by the handler (400).
  */
 export const zRegionalFormat = z.string().max(35);
 
@@ -676,8 +683,6 @@ export const zProblemDetails = z.object({
   detail: z.string().exactOptional(),
   instance: z.string().exactOptional(),
   errors: z.array(zFieldProblem).exactOptional(),
-  form: z.string().exactOptional(),
-  fields: z.record(z.string(), z.string()).exactOptional(),
   retryAfter: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
   debug: zProblemDebug.exactOptional(),
   usedBy: z.array(zUsedBy).exactOptional(),

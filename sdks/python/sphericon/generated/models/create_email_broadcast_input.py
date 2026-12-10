@@ -22,11 +22,11 @@ class CreateEmailBroadcastInput(BackedModel, Parsable):
     channel: Optional[CreateEmailBroadcastInput_channel] = None
     # What the broadcast says; omitted is an empty subject and body from the integration's default sender
     content: Optional[EmailBroadcastContentInput] = None
-    # Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 422.
+    # Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400.
     integration_id: Optional[EntityId] = None
     # Internal broadcast name
     name: Optional[str] = None
-    # The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until an update or a change of its segment names one. An archived segment is refused with 422.
+    # The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update or a change of its segment names one. An archived segment is refused with 400.
     segment_id: Optional[str] = None
     
     @staticmethod

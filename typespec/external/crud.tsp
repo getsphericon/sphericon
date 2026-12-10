@@ -17,8 +17,10 @@ namespace Sphericon;
  * only reads takes none.
  */
 model IdempotencyKeyHeader {
-  /** A client-chosen unique value, at most 255 characters, such as a UUID. A longer or an empty key is refused with `400` */
+  /** A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400` */
   @header("Idempotency-Key")
+  @minLength(1)
+  @maxLength(255)
   idempotencyKey?: string;
 }
 
@@ -30,6 +32,7 @@ model Created<Resource> {
   @header("Location") location: string;
 
   ...RateLimitHeaders;
+  ...IdempotentReplayHeader;
   @body body: Resource;
 }
 
@@ -41,6 +44,7 @@ model ETagged<Resource> {
   @header("ETag") etag: string;
 
   ...RateLimitHeaders;
+  ...IdempotentReplayHeader;
   @body body: Resource;
 }
 
@@ -56,6 +60,7 @@ model CreatedETagged<Resource> {
   @header("ETag") etag: string;
 
   ...RateLimitHeaders;
+  ...IdempotentReplayHeader;
   @body body: Resource;
 }
 

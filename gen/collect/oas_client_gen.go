@@ -48,7 +48,7 @@ type Invoker interface {
 	CollectLinkIdentitiesCreate(ctx context.Context, request *CollectLinkIdentityInput) error
 	// CollectTelegramStartLinksCreate invokes CollectTelegramStartLinks_create operation.
 	//
-	// Issues a start link on the workspace's default Telegram integration. It is refused with 422 when the
+	// Issues a start link on the workspace's default Telegram integration. It is refused with 400 when the
 	// workspace has no enabled default one.
 	//
 	// POST /telegram-start-links
@@ -446,7 +446,7 @@ func (c *Client) sendCollectLinkIdentitiesCreate(ctx context.Context, request *C
 
 // CollectTelegramStartLinksCreate invokes CollectTelegramStartLinks_create operation.
 //
-// Issues a start link on the workspace's default Telegram integration. It is refused with 422 when the
+// Issues a start link on the workspace's default Telegram integration. It is refused with 400 when the
 // workspace has no enabled default one.
 //
 // POST /telegram-start-links

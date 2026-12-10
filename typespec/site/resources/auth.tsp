@@ -203,7 +203,7 @@ namespace SiteAuth {
    * owner of a taken address gets a notice by mail instead. Acceptance sets the Sign-up browser cookie (httpOnly, SameSite=Strict,
    * scoped to the auth prefix shared by verify and resend), which binds the link to this browser, so the
    * header does not say whether the address is taken either. The password is required
-   * (422 otherwise). On an Instance that does not require email verification (the selfhosted Mode) there is no
+   * (400 otherwise). On an Instance that does not require email verification (the selfhosted Mode) there is no
    * mail to carry that notice and no link: the request creates a Verified User with its
    * first Workspace at once (202, no session and no cookie: the User signs in next), and
    * a taken address answers 409. Sign-up is open on every Instance (ADR 0063). */
@@ -364,9 +364,9 @@ namespace SiteAuth {
   /** Complete a pending sign-up with the answers to the Sign-up items: creates the User with its
    * Verified email, its Linked identity, its first Workspace (and the Membership of the
    * Invitation the flow began from) and the Consent records (source `provider_screen`) in one
-   * transaction, and starts the session. A required acceptance not ticked answers 422 under
+   * transaction, and starts the session. A required acceptance not ticked answers 400 under
    * the box of its answer (`signupItems[0].accepted`) and keeps the pending sign-up; an item not in effect or a stale version
-   * answers 422 under `signupItems`. An expired, completed, declined or forged token answers 400,
+   * answers 400 under `signupItems`. An expired, completed, declined or forged token answers 400,
    * and so does one whose address or provider account was taken meanwhile. */
   @useAuth(NoAuth)
   @post
@@ -414,7 +414,7 @@ namespace SiteAuth {
     | AcceptedResponse
     | Problem;
 
-  /** Set a new password from a reset token. A password outside the length rule answers 422
+  /** Set a new password from a reset token. A password outside the length rule answers 400
    * with the field error; an invalid or expired token answers 400. */
   @useAuth(NoAuth)
   @post
@@ -428,7 +428,7 @@ namespace SiteAuth {
    * the Sign-up browser cookie the link was minted for, the password from Sign-up
    * stays; otherwise the request must carry a password, which replaces it, and without
    * one the answer is 428 and nothing changes, the link stays valid (a mail scanner
-   * consumes nothing); a password outside the length rule answers 422, and the link stays
+   * consumes nothing); a password outside the length rule answers 400, and the link stays
    * valid too. A link is single use and scoped to the address it was sent to.
    * Rate limited like Sign-up. */
   @useAuth(NoAuth)
