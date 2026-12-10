@@ -1,7 +1,6 @@
 ---
 status: accepted
-build: none
-terms: [Internal Contact]
+build: [2419, 2420]
 ---
 
 # Instance activity follows a Workspace's ordinary rules

@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [2421]
 ---
 
 # A failed verification mail is requested again, never recovered

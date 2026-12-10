@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [2422]
 ---
 
 # Staff operations declare their permissions in the contract
