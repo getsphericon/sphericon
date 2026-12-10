@@ -4,6 +4,9 @@ status: accepted
 
 # Contract extensions are declared with typed decorators
 
+> **Amended by [[0230-staff-operations-declare-their-permissions-in-the-contract]]:**
+> `@everyOperationDeclares` covers the Staff surfaces (`staff`, `staffee`) too.
+
 The contract carries what an operation needs beyond its HTTP shape as OpenAPI extensions that Go
 reads: the scopes and Permissions of [[0061-access-to-an-operation-is-declared-in-the-contract]],
 the mark of [[0020-session-expiry-epoch-and-two-step-login]],

@@ -59,10 +59,18 @@ _Avoid_: Profile, tracking profile, lead, subscriber, user, recipient
 **Contact source**:
 How a Contact first came to exist in the Workspace: created by hand (`manual`), through the
 external API, the batch upsert included (`api`), by a **CSV import** (`import`), identified by the
-tracker (`tracker`), or by a **Form submit** (`onsite_form`). An
+tracker (`tracker`), by a **Form submit** (`onsite_form`), or by the Instance as an **Internal Contact**
+(`instance`). An
 Integration's ingest hook never creates a Contact. Set once at creation and never changed, even when the same person later arrives through another door. A Contact that
 predates the field has no source. Not a **Sending source** (the unsubscribe scope).
 _Avoid_: Origin, channel, acquisition source
+
+**Internal Contact**:
+A Contact through which the Instance records what one of its own Users did, referring to that User
+exactly. Only the Instance makes the reference, and a Workspace holds at most one per User. It has
+no subject_id, so it never meets a Contact the Workspace identifies itself. It is erased, as any
+Contact is, before its User is deleted (ADR 0231).
+_Avoid_: Activity contact, projection-owned Contact, system contact
 
 **Contact locale**:
 The language a Contact reads in, optionally with its region: `de`, `pt-BR`. A core attribute of the
@@ -520,13 +528,13 @@ Channel, as the law and WhatsApp treat it; a source-scoped opt-out there is only
 **Preference page** that the author put into the message. Its reversal (START, a resume, an unblocked
 bot, a web push subscribe from the site's own button) lifts it.
 On Telegram the Destination is the user's id, so one stop covers every bot of the Workspace, and it
-is recorded with the `telegram.unsubscribed` System event: `/stop`, a STOP keyword (the core's list,
+is recorded with the `telegram.unsubscribed` System event, which carries that id: `/stop`, a STOP keyword (the core's list,
 shared with SMS), a press on the message's unsubscribe button (a callback button with the fixed
 payload `unsubscribe`, attributed to the Broadcast or Automation of the message when its provider
 message id resolves to an Outbound message) and blocking the bot, which Telegram reports by an update
 or by refusing a send. A `/start`, bare or with a token, and unblocking the bot lift it; a `/start`
-or an unblock that lifts it and binds no chat anew records `telegram.resubscribed` for every Contact
-the user is Bound to, a `/start` that binds records `telegram.bound` (ADR 0211). A deactivated
+or an unblock that lifts it and binds no chat anew records `telegram.resubscribed`, which carries the
+user's id, for every Contact the user is Bound to, a `/start` that binds records `telegram.bound` (ADR 0211). A deactivated
 user is no opt-out: the Binding goes (`telegram.unbound`). A stop from a Destination nobody is Bound to
 is still kept, and records nothing else.
 On WhatsApp, turning marketing messages off inside WhatsApp is such an opt-out, and turning them on
@@ -1796,9 +1804,8 @@ A User's own immediate and irreversible removal of themself: their Memberships, 
 identities, Second factor, Recovery codes and Passkeys go, every session ends, and the address can sign up
 again as a new User. Refused while the User is the only Owner of any Workspace. Invitations the
 User sent stay valid without a sender; Audit entries that name the User keep the id and the name
-snapshot, and no entry or accepted Invitation keeps their address. It removes the Contacts created
-for the User by the Instance activity projection and anonymizes the Events it recorded about
-them (ADR 0225).
+snapshot, and no entry or accepted Invitation keeps their address. It first erases every Internal
+Contact of the User, with its Events, as an ordinary Erasure (ADR 0231).
 _Avoid_: Account deletion, closing an account, deactivation, Erasure (that is a Contact's)
 
 **Verified email**:
@@ -1975,6 +1982,17 @@ when. It belongs to the Instance, not to any Workspace, so it outlives every Wor
 customer sees it. Every Instance keeps one, with or without a License key. Distinct from a
 Workspace's Audit log, which records changes to one Workspace.
 _Avoid_: Instance changelog, staff log, Audit log (unqualified: that is the Workspace's)
+
+**Instance activity**:
+The facts of how Users and Workspaces adopt the app (a Sign-up, a Workspace created, a Broadcast
+started) that the Instance records as ordinary Events in its Activity Workspace, the way a
+customer records what its own users do (ADR 0225, ADR 0231).
+_Avoid_: Usage tracking, product analytics, Telemetry report (that leaves the Instance)
+
+**Activity Workspace**:
+The Workspace Staff select to receive Instance activity. In every other respect an ordinary
+Workspace: its Members read the Events, its Contacts are erased and it is deleted like any other.
+_Avoid_: Service workspace, system workspace, internal workspace
 
 **Setup checklist**:
 The Workspace's two steps for basic setup on Overview: connect an **Integration** for any **Channel**

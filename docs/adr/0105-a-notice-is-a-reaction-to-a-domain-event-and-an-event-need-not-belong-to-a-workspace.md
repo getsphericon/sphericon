@@ -6,6 +6,9 @@ status: accepted
 
 > **Amended by [[0223-sign-up-shows-when-verification-mail-can-be-requested-again]]:** Sign-up
 > verification mail is queued even when the System sender is missing, for operator recovery.
+>
+> **Amended by [[0229-a-failed-verification-mail-is-requested-again-never-recovered]]:** withdraws that exception: with no System sender, no
+> verification mail is queued, as with every other Notice.
 
 > **Amended by [[0187-what-needs-attention-reaches-a-webhook-endpoint-that-asks-for-it]]:** the changes of Needs attention, a suspension and a Staff hold also leave through a Webhook endpoint whose filter names them.
 

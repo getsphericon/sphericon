@@ -5,6 +5,11 @@ build: [2373, 2374, 2375, 2376]
 
 # Staff choose a Workspace for Instance activity Events
 
+> **Amended by [[0231-instance-activity-follows-a-workspaces-ordinary-rules]]:** the facts are
+> ordinary domain events recorded by one ordinary consumer, a selection takes effect for facts
+> handled after it, the selected Workspace is deleted like any other, and an Internal Contact,
+> erased by an ordinary Erasure before its User is deleted, replaces "Identity and deletion".
+
 An Instance can record how Users and Workspaces adopt the app. Ordinary Workspace Events provide
 the raw facts for later analysis. The [event journal](0116-the-event-journal-retains-explicit-anonymous-replay-inputs.md)
 keeps publication metadata and serves a separate purpose.

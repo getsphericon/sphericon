@@ -5,6 +5,9 @@ build: [2358, 2359, 2360, 2361, 2362]
 
 # Sign-up shows when verification mail can be requested again
 
+> **Amended by [[0229-a-failed-verification-mail-is-requested-again-never-recovered]]:** a failed verification mail is never recovered by an operator; the
+> person requests another link. Its "Recovering verification mail" section no longer applies.
+
 When Sign-up requires email verification, submitting the form and asking for another verification
 link share one limit per email address across browsers. Someone waiting for mail should know
 when another request will be accepted, even after refreshing the page or switching devices.
