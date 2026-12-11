@@ -194,7 +194,9 @@ type UseCase struct {
 	bus         *events.Bus
 	broadcasts  *broadcastsunchecked.Module
 	automations *automationsunchecked.Module
-	rules       *rulesunchecked.Module
+	// automationsRead names the Automation an opt-out of one is of, archived or not.
+	automationsRead *automations.Module
+	rules           *rulesunchecked.Module
 	// unsubs reads the opt-outs whose stops an Erasure keeps.
 	unsubs *unsubscribes.Module
 	// The Erasure steps of the owners' unchecked subpackages, which New builds (ADR 0110: only a
@@ -230,7 +232,7 @@ type UseCase struct {
 func New(bus *events.Bus, catalogue *broadcasts.Module, people *contacts.Module, unsubs *unsubscribes.Module, chats *bindings.Chats, tracking *engagementtracking.Module, messages *outboundmessages.Module, credits *orders.Module, automationsModule *automations.Module) *UseCase {
 	return &UseCase{
 		bus: bus, broadcasts: broadcastsunchecked.New(catalogue, bus), unsubs: unsubs,
-		automations: automationsunchecked.New(bus), rules: rulesunchecked.New(bus),
+		automations: automationsunchecked.New(bus), automationsRead: automationsModule, rules: rulesunchecked.New(bus),
 		locks:         contactlock.New(),
 		contacts:      contactsunchecked.New(people),
 		visitors:      visitorsunchecked.New(),

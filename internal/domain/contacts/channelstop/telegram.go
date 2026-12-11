@@ -173,7 +173,7 @@ func (m *Module) PublishTelegramStop(ctx context.Context, s *ent.Scoped, d Teleg
 	st := d.stop
 	err := eachContact(ctx, s, d.contactIDs, func(c *ent.Contact) error {
 		e := &events.TelegramUnsubscribed{
-			WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email),
+			WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email), Destination: st.Destination,
 			IntegrationID: st.IntegrationID, Via: st.Via, DedupID: fmt.Sprintf("%s/unsubscribed/%d", d.dedupKey, c.ID),
 		}
 		if st.ContactID == c.ID {
@@ -217,7 +217,7 @@ func (m *Module) publishResubscribed(ctx context.Context, s *ent.Scoped, e *even
 	}
 	return eachContact(ctx, s, contactIDs, func(c *ent.Contact) error {
 		return m.bus.PublishIn(ctx, s, &events.TelegramResubscribed{
-			WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email), IntegrationID: e.IntegrationID,
+			WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email), Destination: e.Destination, IntegrationID: e.IntegrationID,
 			DedupID: fmt.Sprintf("%s/resubscribed/%d", e.DedupID, c.ID), ObservedAt: at,
 		})
 	})

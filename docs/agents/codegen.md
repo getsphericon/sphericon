@@ -27,6 +27,7 @@ openapi/service (`x-required-scopes` per operation, from `@requiresServiceScopes
 openapi/external (`x-required-scopes` per operation, from `@requiresScopes`) ──tools/scopegen──▶ internal/api/auth/external_scopes_gen.go (`ExternalOperationScopes`)
 openapi/external (`x-required-permissions` from `@requiresPermissions`, optional per operation: what an Agent connection's User must hold) ──tools/scopegen──▶ internal/api/auth/external_permissions_gen.go (`ExternalOperationPermissions`)
 openapi/site (`x-required-permissions`, `x-allowed-while-withheld` per operation, from `@requiresPermissions`, `@allowedWhileWithheld`) ──tools/scopegen──▶ internal/api/site/access_gen.go (`operationAccess`)
+openapi/{staff,staffee} (`x-required-permissions` per operation that takes the Staff cookie, from `@requiresStaffPermissions`, `#[]` for any signed-in Staff member; ADR 0230) ──tools/scopegen──▶ internal/api/staff/permissions_gen.go, ee/api/staff/permissions_gen.go (`permissions`, read by each surface's security handler through `staffmembers.RequireOperation`)
 openapi/site (`x-grant-permissions` on each grantable scope enum, from `@grantable` and `@grantedWith`) ──tools/scopegen──▶ internal/domain/identity/memberships/grant_permissions_gen.go (`GrantPermissions`)
 openapi/site (`Permission` enum) ──tools/scopegen──▶ internal/domain/identity/memberships/permissions_gen.go (`Permission` and its `Perm…` constants)
 openapi/external (`Effect` enum) ──tools/scopegen──▶ internal/mcpserver/effect_gen.go (the effect of each MCP tool)

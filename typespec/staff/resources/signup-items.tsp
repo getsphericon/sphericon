@@ -109,11 +109,13 @@ model StaffLegalDocumentPublishInput {
 namespace StaffSignupItems {
   /** The Instance's Sign-up items, deleted ones left out, in the order of the sign-up form */
   @get
+  @requiresStaffPermissions(#[StaffPermission.signupItemsRead])
   op list(): StaffSignupItemList | Problem;
 
   /** Add a Sign-up item. A mailings consent on an item that is not an optional consent is ignored;
    * a taken key and a second mailings consent are refused (409). */
   @post
+  @requiresStaffPermissions(#[StaffPermission.signupItemsWrite])
   op create(@body body: StaffSignupItemInput):
     | {
         @statusCode statusCode: 201;
@@ -125,11 +127,13 @@ namespace StaffSignupItems {
    * is not the id of every item that is not deleted, exactly once, is refused (400). */
   @put
   @route("/order")
+  @requiresStaffPermissions(#[StaffPermission.signupItemsWrite])
   op reorder(@body body: StaffSignupItemOrder): StaffSignupItemList | Problem;
 
   /** One Sign-up item, a deleted one too */
   @get
   @route("/{id}")
+  @requiresStaffPermissions(#[StaffPermission.signupItemsRead])
   op get(@path id: EntityId): StaffSignupItemResource | Problem;
 
   /** Change a Sign-up item. A blank title and a mailings consent on an item that is not an
@@ -137,6 +141,7 @@ namespace StaffSignupItems {
    * found. */
   @patch
   @route("/{id}")
+  @requiresStaffPermissions(#[StaffPermission.signupItemsWrite])
   op update(@path id: EntityId, @body body: StaffSignupItemUpdate):
     | StaffSignupItemResource
     | Problem;
@@ -147,18 +152,21 @@ namespace StaffSignupItems {
    * until it is unmarked. */
   @delete
   @route("/{id}")
+  @requiresStaffPermissions(#[StaffPermission.signupItemsWrite])
   op delete(@path id: EntityId): NoContentResponse | Problem;
 
   /** Every published version of the item's Legal document with who published it and when, the
    * latest first */
   @get
   @route("/{id}/versions")
+  @requiresStaffPermissions(#[StaffPermission.signupItemsRead])
   op listVersions(@path id: EntityId): StaffLegalDocumentVersionList | Problem;
 
   /** Save the draft of the item's Legal document. It is edited freely and changes nothing a
    * visitor sees until it is published. A deleted item is not found. */
   @put
   @route("/{id}/draft")
+  @requiresStaffPermissions(#[StaffPermission.signupItemsWrite])
   op saveDraft(@path id: EntityId, @body body: StaffLegalDocumentDraftInput):
     | StaffSignupItemResource
     | Problem;
@@ -168,6 +176,7 @@ namespace StaffSignupItems {
    * already has (409); a deleted item is not found. */
   @post
   @route("/{id}/versions")
+  @requiresStaffPermissions(#[StaffPermission.signupItemsWrite])
   op publish(@path id: EntityId, @body body: StaffLegalDocumentPublishInput):
     | {
         @statusCode statusCode: 201;

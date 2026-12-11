@@ -21,11 +21,13 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
+	"github.com/getsphericon/sphericon/internal/domain/content/images"
 	"github.com/getsphericon/sphericon/internal/domain/identity/idempotencykeys"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joindomains"
 	"github.com/getsphericon/sphericon/internal/domain/identity/noticedelivery"
 	"github.com/getsphericon/sphericon/internal/domain/identity/passkeys"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
+	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -88,13 +90,14 @@ type Deps struct {
 	BroadcastDelivery *broadcasts.Delivery
 	// ConfirmationRequests sends the email of a Confirmation request (ADR 0013).
 	ConfirmationRequests *confirmationrequests.Module
+	// Images deletes the stored files of the Images a Workspace's erase removed.
+	Images *images.Module
 	// SystemSender is the platform's own sender, which delivers the Notices (nil on an Instance
 	// with no outbound mail).
 	SystemSender messaging.EmailSender
 	// Notices issues the Notices of the domain events (ADR 0105).
-	Notices                 *noticedelivery.Module
-	VerificationRecovery    *noticedelivery.VerificationRecovery
-	StaffInvitationDelivery *noticedelivery.StaffInvitationDelivery
+	Notices *noticedelivery.Module
+	Staff   *staffmembers.Module
 	// Callbacks reads again a Delivery notice that came before its message (the late notice job).
 	Callbacks *callbackinterpretation.Module
 	Rules     *rules.Module
@@ -165,6 +168,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewSendBroadcastWorker(entClient, deps.BroadcastDelivery))
 	river.AddWorker(workers, NewSendRecipientWorker(entClient, deps.BroadcastDelivery))
 	river.AddWorker(workers, NewSendConfirmationWorker(entClient, deps.ConfirmationRequests))
+	river.AddWorker(workers, NewDeleteImageFilesWorker(deps.Images))
 	stepper := deps.StepExecution
 	river.AddWorker(workers, NewEvaluateTriggerWorker(entClient, stepper))
 	river.AddWorker(workers, NewRunStepWorker(entClient, stepper))
@@ -175,7 +179,8 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewRunHTTPStepWorker(entClient, stepper, rand.Float64))
 	river.AddWorker(workers, NewDeliverWebhookWorker(entClient, deps.Endpoints, rand.Float64))
 	river.AddWorker(workers, NewNoticeEventWorker(deps.Notices, systemSender))
-	river.AddWorker(workers, NewSendNoticeWorker(systemSender, deps.VerificationRecovery, deps.StaffInvitationDelivery))
+	river.AddWorker(workers, NewSendNoticeWorker(systemSender, now))
+	river.AddWorker(workers, NewDeliverStaffInvitationWorker(deps.Staff))
 	river.AddWorker(workers, NewVerifySendingDomainWorker(entClient, deps.SendingDomains))
 	river.AddWorker(workers, NewRunContactImportWorker(entClient, deps.ContactImports, now))
 	river.AddWorker(workers, NewRecoverContactImportWorker(deps.ContactImports, entClient))

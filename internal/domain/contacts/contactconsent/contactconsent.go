@@ -13,8 +13,8 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
@@ -34,12 +34,13 @@ var ErrContactNotFound = validation.NotFound("consent: contact not found", i18n.
 type Module struct {
 	states   *eligibility.Module
 	tracking *engagementtracking.Module
+	chats    *bindings.Reads
 }
 
 // New is the consent read over Send eligibility's Channel state and the Engagement tracking
 // consent.
 func New(states *eligibility.Module, tracking *engagementtracking.Module) *Module {
-	return &Module{states: states, tracking: tracking}
+	return &Module{states: states, tracking: tracking, chats: bindings.NewReads()}
 }
 
 // Consent is a Contact's consent on each Channel it has a Destination on, or had one whose consent
@@ -97,25 +98,31 @@ func (m *Module) Read(ctx context.Context, s *ent.Scoped, contactID int64) (Cons
 	if err != nil {
 		return Consent{}, fmt.Errorf("read contact: %w", err)
 	}
-	states, err := m.states.ChannelStates(ctx, s, []*ent.Contact{c})
+	selected, err := m.states.Select(ctx, s, []*ent.Contact{c})
 	if err != nil {
 		return Consent{}, err
 	}
-	chats, err := chatsOf(ctx, s, c.ID)
+	chats, err := m.chats.OwnTelegramUsersInOrder(ctx, s, c.ID)
+	if err != nil {
+		return Consent{}, fmt.Errorf("read the contact's chats: %w", err)
+	}
+	// The Destinations the Contact holds now, the Telegram user that fares best first.
+	current := engagementtracking.DestinationsOf(c, slices.Concat(lo.Compact([]string{selected.Destinations(c.ID)[channels.Telegram]}), chats))
+	// The consent rows are read once, for every Destination the history names, and the Channel
+	// states, the history and the tracking consents are derived from them.
+	r, err := m.readHistory(ctx, s, c, current)
 	if err != nil {
 		return Consent{}, err
 	}
-	tracking, err := m.tracking.ReadContact(ctx, s, c, destinationsOn(c, chats, nil)[channels.Telegram])
+	states, err := selected.StatesFrom(r.rows, []*ent.Contact{c})
+	if err != nil {
+		return Consent{}, err
+	}
+	tracking, err := m.tracking.ContactConsentsOf(ctx, s, engagementtracking.DestinationsOf(c, slices.Sorted(slices.Values(chats))), r.rows.Tracking)
 	if err != nil {
 		return Consent{}, err
 	}
 	cs := states[c.ID]
-	// The Destinations the Contact holds now, the Telegram user that fares best first.
-	current := destinationsOn(c, chats, lo.Compact([]string{cs[channels.Telegram].Destination}))
-	r, err := m.readHistory(ctx, s, c, chats, current)
-	if err != nil {
-		return Consent{}, err
-	}
 	history, err := r.histories()
 	if err != nil {
 		return Consent{}, err
@@ -192,40 +199,11 @@ func (m *Module) Destinations(ctx context.Context, s *ent.Scoped, contactID int6
 	if err != nil {
 		return nil, fmt.Errorf("read contact: %w", err)
 	}
-	chats, err := chatsOf(ctx, s, contactID)
-	if err != nil {
-		return nil, err
-	}
-	held := destinationsOn(c, chats, nil)
-	return held[ch], nil
-}
-
-// chatsOf is the Contact's own Telegram chats, in the order they were made.
-func chatsOf(ctx context.Context, s *ent.Scoped, contactID int64) ([]*ent.Binding, error) {
-	chats, err := s.Binding().Query().
-		Where(binding.ChannelEQ(binding.ChannelTelegram), binding.ContactID(contactID)).
-		Order(ent.Asc(binding.FieldID)).
-		All(ctx)
+	chats, err := m.chats.OwnTelegramUsersInOrder(ctx, s, contactID)
 	if err != nil {
 		return nil, fmt.Errorf("read the contact's chats: %w", err)
 	}
-	return chats, nil
-}
-
-// destinationsOn is each Channel's Destinations the Contact holds now: its address, its number, and
-// the Telegram user of each of its chats, once each, after the Telegram users first lists.
-func destinationsOn(c *ent.Contact, chats []*ent.Binding, first []string) map[channels.Channel][]string {
-	telegram := first
-	for _, b := range chats {
-		if !slices.Contains(telegram, b.Destination) {
-			telegram = append(telegram, b.Destination)
-		}
-	}
-	return map[channels.Channel][]string{
-		channels.Email:    lo.Compact([]string{lo.FromPtr(c.Email)}),
-		channels.SMS:      lo.Compact([]string{lo.FromPtr(c.Phone)}),
-		channels.Telegram: telegram,
-	}
+	return engagementtracking.DestinationsOf(c, chats)[ch], nil
 }
 
 // channelOf is the consent of the Channel whose state st is, with the tracking consent of its

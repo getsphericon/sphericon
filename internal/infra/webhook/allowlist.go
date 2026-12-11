@@ -64,11 +64,10 @@ func NewClientAllowing(timeout time.Duration, allow Allowlist) Doer {
 	if len(allow.entries) == 0 {
 		return hardened
 	}
-	return allowingDoer{allow: allow, hardened: hardened, plain: &http.Client{
+	return allowingDoer{allow: allow, hardened: hardened, plain: httptelemetry.Instrument(&http.Client{
 		Timeout:       timeout,
-		Transport:     httptelemetry.NewPrivateDestinationTransport(nil),
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
-	}}
+	}, httptelemetry.WithoutDestination())}
 }
 
 // allowingDoer sends a request to an allowlisted host:port through the plain client and any

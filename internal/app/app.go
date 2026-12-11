@@ -17,7 +17,6 @@ import (
 	"github.com/getsphericon/sphericon/ee/domain/identity/servicecredentials"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
-	"github.com/getsphericon/sphericon/internal/domain/identity/noticedelivery"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signup"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
@@ -401,11 +400,6 @@ func (a *App) SecondFactors() (*secondfactors.Module, error) {
 // SignUp is the Sign-up module from the DI container, which creates an Owner from a shell.
 func (a *App) SignUp() (*signup.Module, error) {
 	return do.Invoke[*signup.Module](a.injector)
-}
-
-// VerificationRecovery requeues original Sign-up verification mail from the operator's shell.
-func (a *App) VerificationRecovery() (*noticedelivery.VerificationRecovery, error) {
-	return do.Invoke[*noticedelivery.VerificationRecovery](a.injector)
 }
 
 // StaffMembers is the platform Staff members module from the DI container.

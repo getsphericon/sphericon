@@ -26,6 +26,9 @@ func (u *UseCase) Prepare(ctx context.Context, s *ent.Scoped, in events.OrderEve
 	return u.orders.Prepare(ctx, s, in)
 }
 
+// LockKey is the lock the orders module takes for its intake.
+func (u *UseCase) LockKey(workspaceID int64) int64 { return orders.LockKey(workspaceID) }
+
 // Record joins the consumer's transaction so the clicked message stays locked until the Order commits.
 func (u *UseCase) Record(ctx context.Context, s *ent.Scoped, in events.OrderEvent) error {
 	var credit *orders.Credit

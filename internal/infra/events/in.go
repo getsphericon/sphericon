@@ -7,6 +7,7 @@ import (
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 )
 
@@ -35,6 +36,17 @@ func (b *Bus) PublishIn(ctx context.Context, in InTx, ev DomainEvent) error {
 		return err
 	}
 	return pub.Publish(ctx, ev)
+}
+
+// LockIn takes the advisory lock key inside the transaction in is bound to and holds it to the end
+// of that transaction: a module that serialises its own writes to shared rows takes the lock it
+// needs itself (docs/design/domain-events.md). The key comes from postgres.WorkspaceKey.
+func (b *Bus) LockIn(ctx context.Context, in InTx, key int64) error {
+	pub, err := b.publisherOf(in)
+	if err != nil {
+		return err
+	}
+	return postgres.LockTx(ctx, pub.tx, key)
 }
 
 // RecordAuditIn records the explicit Audit entry in the transaction in is bound to: RecordAudit

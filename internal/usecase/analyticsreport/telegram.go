@@ -39,36 +39,26 @@ func (m *UseCase) Telegram(ctx context.Context, s *ent.Scoped, w Window) (*Teleg
 	if err != nil {
 		return nil, err
 	}
-	byDay, err := channelCounts[ChannelRow](ctx, s, channels.Telegram, days, true)
+	counts, err := actionCounts(ctx, s, days, systemevent.TelegramUnsubscribed, systemevent.TelegramReceived)
 	if err != nil {
 		return nil, err
 	}
-	current, err := telegramPeriod(ctx, s, days, byDay)
+	current, previous, series, err := channelReport(ctx, s, channels.Telegram, days, nil,
+		func(w reportday.Window, rows []ChannelRow, at side) (TelegramPeriod, error) {
+			return telegramPeriod(w, rows, counts.at(at)), nil
+		}, telegramPoint)
 	if err != nil {
 		return nil, err
 	}
-	prev := days.Previous()
-	before, err := channelCounts[ChannelRow](ctx, s, channels.Telegram, prev, false)
-	if err != nil {
-		return nil, err
-	}
-	previous, err := telegramPeriod(ctx, s, prev, before)
-	if err != nil {
-		return nil, err
-	}
-	return &TelegramReport{Current: current, Previous: previous, Series: dailySeries(days, byDay, telegramPoint)}, nil
+	return &TelegramReport{Current: current, Previous: previous, Series: series}, nil
 }
 
-// telegramPeriod is the period w from its rows, with the Events read beside them.
-func telegramPeriod(ctx context.Context, s *ent.Scoped, w reportday.Window, rows []ChannelRow) (TelegramPeriod, error) {
-	counts, err := actionCounts(ctx, s, w, systemevent.TelegramUnsubscribed, systemevent.TelegramReceived)
-	if err != nil {
-		return TelegramPeriod{}, err
-	}
+// telegramPeriod is the period w from its rows, with the Events of it read beside them.
+func telegramPeriod(w reportday.Window, rows []ChannelRow, counts map[string]int) TelegramPeriod {
 	return TelegramPeriod{
 		ChannelPeriod: periodOfSends(w, sendsOf(rows)),
 		Unsubscribed:  counts[systemevent.TelegramUnsubscribed], Received: counts[systemevent.TelegramReceived],
-	}, nil
+	}
 }
 
 func telegramPoint(day string, rows []ChannelRow) TelegramPoint {

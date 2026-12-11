@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -15,6 +16,7 @@ import (
 	"go.opentelemetry.io/otel/trace"
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/privaterelayranges"
+	"github.com/getsphericon/sphericon/internal/infra/httptelemetry"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -34,7 +36,7 @@ func TestHTTPSourceTracesThePrivateRelayFetch(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 
-	source := privaterelayranges.NewHTTPSource(srv.URL)
+	source := privaterelayranges.NewHTTPSource(srv.URL, httptelemetry.NewClient(time.Minute))
 	body, err := source.Fetch(ctx)
 	require.NoError(t, err)
 	require.NoError(t, body.Close())
