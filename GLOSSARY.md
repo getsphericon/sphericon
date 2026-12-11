@@ -59,8 +59,8 @@ _Avoid_: Profile, tracking profile, lead, subscriber, user, recipient
 **Contact source**:
 How a Contact first came to exist in the Workspace: created by hand (`manual`), through the
 external API, the batch upsert included (`api`), by a **CSV import** (`import`), identified by the
-tracker (`tracker`), by a **Form submit** (`onsite_form`), or by the Instance as an **Internal Contact**
-(`instance`). An
+tracker (`tracker`), by a **Form submit** (`onsite_form`), through an **Event source**
+(`event_source`), or by the Instance as an **Internal Contact** (`instance`). An
 Integration's ingest hook never creates a Contact. Set once at creation and never changed, even when the same person later arrives through another door. A Contact that
 predates the field has no source. Not a **Sending source** (the unsubscribe scope).
 _Avoid_: Origin, channel, acquisition source
@@ -99,10 +99,11 @@ always a Segment with a has-Tag Condition, so Tag does not reintroduce the rejec
 _Avoid_: Label, list, group, category
 
 **Visitor**:
-An anonymous device/browser identity — a `visitor_id` cookie, unique per workspace. Resolves
-to a Contact once Identify establishes who it is; before that it may belong to no Contact. One
-Contact owns many Visitors (the same person across devices). The tracker makes one only once it
-has **Tracker consent**.
+An anonymous device/browser identity — a `visitor_id` cookie, unique per workspace, or the
+`anonymousId` a customer data platform sends through an **Event source**, unique per Event source.
+Resolves to a Contact once Identify establishes who it is; before that it may belong to no Contact.
+One Contact owns many Visitors (the same person across devices). The tracker makes one only once it
+has **Tracker consent**; an Event source's Visitor rests on the consent its platform checked.
 _Avoid_: Tracking visitor, session, device, anonymous user
 
 **Contact lock**:
@@ -225,6 +226,14 @@ one transaction, or each Event in one of its own. A **Backfill** needs a time th
 a live Event older than the live window is refused as history.
 _Avoid_: Event submission, track call
 
+**Event source**:
+A Workspace's door for the Events and Identify calls a customer data platform forwards, one per
+platform (Segment, RudderStack), authenticated by its own **Key**. It records what the external API
+records, creates the Contacts it names as a claim, and records an Event that arrives after the
+live window as a **Backfill**. Its Identify is a claim unless an Owner or Admin declares that it
+receives only server-side sources.
+_Avoid_: CDP integration, connector, webhook (unqualified), Integration (that sends)
+
 **Import**:
 Bringing records from a Workspace's earlier system into the Workspace, repeatably: sending the
 same record again changes nothing. Contacts and Events are imported differently; Events are a
@@ -233,7 +242,8 @@ _Avoid_: Migration, sync
 
 **Backfill**:
 An **Import** of Events that happened before the Workspace came to sphericon, recorded with the
-time they really happened. To segmentation a backfilled Event is an ordinary Event; to Automations
+time they really happened; an Event an **Event source** receives after the live window is one too.
+To segmentation a backfilled Event is an ordinary Event; to Automations
 and webhooks it is history and never a trigger.
 _Avoid_: Historical import, replay, silent event
 
@@ -1580,10 +1590,11 @@ it is refused while the Workspace's Two-factor requirement withholds them. It is
 gave it, and its secret rotates each time the agent refreshes it.
 _Avoid_: Connection (too general a word to reserve), OAuth grant, authorized application, API token (that is the Workspace's)
 
-**Key** (collect key / ingest key):
+**Key** (collect key / ingest key / Event source key):
 A bare, single-purpose secret string for one job — a Workspace's `collect_key` (browser tracking
-ingestion) and an Integration's ingest key (the path of its Ingest hook, so it also names the
-Workspace). No scopes, not a bearer token. The deliberate counterpart to an API token.
+ingestion), an Integration's ingest key (the path of its Ingest hook, so it also names the
+Workspace) and an **Event source**'s key (sent as a bearer header, since its platform can send one).
+No scopes and no expiry, wherever it travels. The deliberate counterpart to an API token.
 _Avoid_: Token (for these), API key
 
 **Staff member**:
