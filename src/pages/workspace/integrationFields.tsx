@@ -6,21 +6,23 @@ import type * as z from 'zod'
 
 import { withFieldGroup } from '../../forms/useAppForm.ts'
 import type { zSiteIntegrationConfigInput } from '../../generated/site/zod.gen.ts'
+import { isSes, isSesKind, isTwilio, isTwilioKind } from './configKinds.ts'
+import type { TwilioKind } from './configKinds.ts'
 
 // An Integration's config as a form holds it: the write's, which a read is (ADR 0206).
 export type ConfigValues = z.input<typeof zSiteIntegrationConfigInput>
 
 // A Twilio account's config: its kind is the credential it sends with (ADR 0234).
-type TwilioValues = Extract<ConfigValues, { kind: 'twilioApiKey' | 'twilioAuthToken' }>
-type TwilioKind = TwilioValues['kind']
+type TwilioValues = Extract<ConfigValues, { kind: TwilioKind }>
 
-// The config of the other credential, keeping the account, the secret and the sender. Each kind is
-// a closed shape, so the one left is rebuilt rather than relabelled.
-function withCredential(config: TwilioValues, kind: TwilioKind): TwilioValues {
-  const { accountSid, secret, from } = config
+// The config rebuilt as the other Twilio kind, keeping the account and the sender. Each kind is a
+// closed shape, so it is rebuilt rather than relabelled. The secret is cleared: an API key's secret
+// is not the Auth Token, and the other credential's is typed anew.
+function rebuiltAsTwilioKind(config: TwilioValues, kind: TwilioKind): TwilioValues {
+  const { accountSid, from } = config
   return kind === 'twilioApiKey'
-    ? { kind, accountSid, apiKeySid: '', secret, from }
-    : { kind, accountSid, secret, from }
+    ? { kind, accountSid, apiKeySid: '', secret: '', from }
+    : { kind, accountSid, secret: '', from }
 }
 
 // The values the group is typed by: a form's `config`, whichever kind it is.
@@ -68,7 +70,7 @@ export const ConfigFields = withFieldGroup({
         </group.AppField>
       )
     }
-    if (kind === 'twilioApiKey' || kind === 'twilioAuthToken') {
+    if (isTwilioKind(kind)) {
       return (
         <>
           <group.AppField name="config.accountSid">
@@ -83,9 +85,10 @@ export const ConfigFields = withFieldGroup({
           <group.AppField name="config">
             {(field) => {
               const config = field.state.value
-              return config.kind === 'twilioApiKey' || config.kind === 'twilioAuthToken' ? (
+              return isTwilio(config) ? (
                 // The credential is the config's kind, so a switch replaces the config (a plain
-                // field of `kind` would leave the other kind's fields in a closed shape).
+                // field of `kind` would leave the other kind's fields in a closed shape), which
+                // field.SegmentedControlField, bound to one string field, cannot do.
                 <SegmentedControl
                   aria-label={t(($) => $.settings.integrations.fields.twilioCredential)}
                   value={config.kind}
@@ -93,14 +96,11 @@ export const ConfigFields = withFieldGroup({
                     value,
                     label,
                   }))}
-                  onChange={(value) =>
-                    field.handleChange(
-                      withCredential(
-                        config,
-                        value === 'twilioApiKey' ? 'twilioApiKey' : 'twilioAuthToken',
-                      ),
-                    )
-                  }
+                  onChange={(value) => {
+                    if (isTwilioKind(value)) {
+                      field.handleChange(rebuiltAsTwilioKind(config, value))
+                    }
+                  }}
                 />
               ) : null
             }}
@@ -153,7 +153,7 @@ export const ConfigFields = withFieldGroup({
         </>
       )
     }
-    if (kind === 'ses' || kind === 'sesCompatible') {
+    if (isSesKind(kind)) {
       return (
         <>
           {kind === 'sesCompatible' ? (
@@ -277,10 +277,7 @@ export const FromNameField = withFieldGroup({
     const { t } = useTranslation()
     const email = useSelector(
       group.store,
-      (state) =>
-        state.values.config.kind === 'smtp' ||
-        state.values.config.kind === 'ses' ||
-        state.values.config.kind === 'sesCompatible',
+      (state) => state.values.config.kind === 'smtp' || isSes(state.values.config),
     )
     return email ? (
       <group.AppField name="config.fromName">

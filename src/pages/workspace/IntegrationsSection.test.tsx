@@ -1314,6 +1314,19 @@ test('a Twilio account sending with its Auth Token asks for the one token', asyn
   await expect.element(screen.getByLabelText(/^Auth Token/)).not.toBeInTheDocument()
 })
 
+// An API key's secret is not the Auth Token: switching the credential clears the typed secret.
+test('switching the Twilio credential does not carry the typed secret to the other kind', async () => {
+  worker.use(...list([smtp]))
+  const screen = await render()
+  await connect(screen, 'Twilio', async (dialog) => {
+    await dialog.getByLabelText(/^API key secret/).fill('keysecret')
+
+    await dialog.getByText('The Auth Token').click()
+
+    await expect.element(dialog.getByLabelText(/^Auth Token/)).toHaveValue('')
+  })
+})
+
 test('saves a Twilio account again with its stored secret and Auth Token left blank', async () => {
   const bodies: unknown[] = []
   worker.use(...list([twilioAccount]), saveCredentials(bodies))

@@ -58,6 +58,7 @@ import { Route as credentialsRoute } from '../../routes/workspaces/$workspaceId/
 import { AUDIT_TARGET_INTEGRATION } from '../../utils/auditFilter.ts'
 import { can } from '../../utils/permissions.ts'
 import { HistoryMenuItem } from './AuditLogSection.tsx'
+import { isTwilio } from './configKinds.ts'
 import { CreateIntegrationForm } from './CreateIntegrationForm.tsx'
 import { InboundModal } from './InboundModal.tsx'
 import { ProviderIssueBadge, ProviderIssuesModal } from './ProviderIssues.tsx'
@@ -189,10 +190,7 @@ function IntegrationsList({
                   if (record.config.kind === 'telegram') {
                     return `@${record.config.username}`
                   }
-                  return record.config.kind === 'twilioApiKey' ||
-                    record.config.kind === 'twilioAuthToken'
-                    ? record.config.from
-                    : record.provider
+                  return isTwilio(record.config) ? record.config.from : record.provider
                 },
               },
               {
