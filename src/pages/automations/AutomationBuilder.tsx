@@ -56,7 +56,7 @@ import { useStepInfo } from './stepKinds.ts'
 import { StepPanel } from './StepPanel.tsx'
 import type { ForkControls } from './StepPanel.tsx'
 import { PanelNode } from './stepValidator.ts'
-import { automationSubmission, editedFlow, flowSnapshot, sameName } from './submission.ts'
+import { automationSubmission, editedFlow, flowSnapshot, isUnsaved } from './submission.ts'
 import { usePublishReview } from './usePublishReview.tsx'
 import { useUnknownPaths } from './useUnknownPaths.ts'
 
@@ -223,7 +223,10 @@ export function AutomationBuilder({ workspaceId, automation, brandStyle }: Autom
   // edit, and a keystroke in the name serializes neither.
   const storedSnapshot = useMemo(() => flowSnapshot(stored), [stored])
   const flowShown = useMemo(() => flowSnapshot(flow), [flow])
-  const unsaved = !sameName(name, automation.name) || flowShown !== storedSnapshot
+  const unsaved = isUnsaved(
+    { name, snapshot: flowShown },
+    { name: automation.name, snapshot: storedSnapshot },
+  )
   const writing = update.isPending || publish.isPending || revert.isPending
   // A picture still uploading has no address in its step's message yet: Save and Publish wait.
   const uploading = useUploadRunning()
