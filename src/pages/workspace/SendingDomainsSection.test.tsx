@@ -86,6 +86,27 @@ test('searches domains beyond the first page and refreshes the filtered result',
   await expect.poll(() => searches).toEqual([null, 'archive', 'archive'])
 })
 
+test('pages the domains through the route, keeping the page in the URL', async () => {
+  const primary = domain()
+  const archive = domain({ id: testId(2), domain: 'archive.acme.com' })
+  const pages = new Map([
+    ['1', { ...page([primary]), pageSize: 1, totalItems: 2, totalPages: 2 }],
+    ['2', { ...page([archive]), page: 2, pageSize: 1, totalItems: 2, totalPages: 2 }],
+  ])
+  worker.use(
+    handleSiteSendingDomainsList(({ request }) =>
+      HttpResponse.json(answerOf(pages, new URL(request.url).searchParams.get('page'))),
+    ),
+  )
+  const { screen, router } = await renderDomains()
+
+  await expect.element(screen.getByText(primary.domain)).toBeVisible()
+  await screen.getByRole('button', { name: 'Next page' }).click()
+
+  await expect.element(screen.getByText(archive.domain)).toBeVisible()
+  expect(router.state.location.search).toMatchObject({ page: 2 })
+})
+
 test('offers a member the domains to read, without adding or managing them', async () => {
   worker.use(list([domain()]))
   const { screen } = await renderDomains([])

@@ -1,22 +1,18 @@
-import { EmptyState, Button, Menu, Modal, Stack } from '@mantine/core'
+import { Button, Menu, Modal, Stack } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
 import { IconListDetails, IconRefresh, IconTrash } from '@tabler/icons-react'
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { DataTable } from '../../components/DataTable.tsx'
-import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { PagedTable } from '../../components/PagedTable.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowButton } from '../../components/RowLink.tsx'
-import { TableSkeleton } from '../../components/Skeletons.tsx'
-import { useRouteGridQuery } from '../../components/useGridQuery.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteSendingDomainsCreateMutation,
   siteSendingDomainsDeleteMutation,
-  siteSendingDomainsListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   CreateSendingDomainInput,
@@ -27,7 +23,8 @@ import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { useVerifySendingDomain } from '../../hooks/useVerifySendingDomain.ts'
 import { Route as listRoute } from '../../routes/workspaces/$workspaceId/settings/domains.tsx'
-import { serverPage } from '../../utils/serverPage.ts'
+import { withPage } from '../../searchSchemas.ts'
+import { sendingDomainsListQuery } from '../../utils/listQueries.ts'
 import { SendingDomainRecordsModal } from './SendingDomainRecordsModal.tsx'
 import { SendingDomainStatus } from './SendingDomainStatus.tsx'
 
@@ -55,28 +52,25 @@ function SendingDomainsTable({
   onDelete: (record: SendingDomainResource) => void
 }) {
   const { t } = useTranslation()
-  const grid = useRouteGridQuery(listRoute.useSearch())
-  const list = siteSendingDomainsListOptions({
-    path: { workspaceId },
-    ...(Object.keys(grid.query).length > 0 && { query: grid.query }),
-  })
-  const page = useSuspenseQuery(list).data
-  const records = page.items
+  const search = listRoute.useSearch()
+  const pageNavigate = listRoute.useNavigate()
+  const list = sendingDomainsListQuery(workspaceId, search)
+  // The opened domain's records are read from the list as it is now (a check changes them).
+  const records = useQuery(list).data?.items ?? []
   const recordsDomain =
     records.find((record) => record.id === selected?.id) ?? selected ?? undefined
 
   return (
     <>
-      <DataTable
-        searchPlaceholder={t(($) => $.table.searchDomain)}
-        refreshQueryKey={list.queryKey}
-        options={{ ...grid.options, ...serverPage(page, grid.setPage) }}
-        striped
-        withColumnBorders
-        attributes={{ table: { 'aria-label': t(($) => $.settings.sendingDomains.title) } }}
+      <PagedTable
+        onPageChange={(next) => void pageNavigate({ search: withPage(next) })}
+        options={list}
+        search={search}
+        searchField={<DataGrid.GlobalFilter placeholder={t(($) => $.table.searchDomain)} />}
+        loadErrorTitle={t(($) => $.settings.sendingDomains.loadError)}
+        collection={t(($) => $.settings.sendingDomains.title)}
+        empty={{ title: t(($) => $.settings.sendingDomains.empty) }}
         rowClick={{ open: (record) => onShowRecords(record) }}
-        data={records}
-        emptyState={<EmptyState title={t(($) => $.settings.sendingDomains.empty)} />}
         columns={[
           {
             accessorKey: 'domain',
@@ -125,9 +119,7 @@ function SendingDomainsTable({
             },
           },
         ]}
-      >
-        {page.totalPages > 1 && <DataGrid.Footer withPageSize={false} />}
-      </DataTable>
+      />
 
       <SendingDomainRecordsModal
         workspaceId={workspaceId}
@@ -165,24 +157,19 @@ export function SendingDomainsSection({
 
   return (
     <>
-      <QueryBoundary
-        fallback={<TableSkeleton />}
-        errorTitle={t(($) => $.settings.sendingDomains.loadError)}
-      >
-        <SendingDomainsTable
-          workspaceId={workspaceId}
-          canEdit={canEdit}
-          selected={selected}
-          onShowRecords={setSelected}
-          onCloseRecords={() => setSelected(null)}
-          onVerified={(updated) =>
-            setSelected((current) => (current?.id === updated.id ? updated : current))
-          }
-          verifying={verifyMutation.isPending}
-          onVerify={(id) => verifyMutation.mutate({ path: { workspaceId, id } })}
-          onDelete={(record) => deleteDomain(record.id, record.domain)}
-        />
-      </QueryBoundary>
+      <SendingDomainsTable
+        workspaceId={workspaceId}
+        canEdit={canEdit}
+        selected={selected}
+        onShowRecords={setSelected}
+        onCloseRecords={() => setSelected(null)}
+        onVerified={(updated) =>
+          setSelected((current) => (current?.id === updated.id ? updated : current))
+        }
+        verifying={verifyMutation.isPending}
+        onVerify={(id) => verifyMutation.mutate({ path: { workspaceId, id } })}
+        onDelete={(record) => deleteDomain(record.id, record.domain)}
+      />
 
       <Modal
         opened={create.opened}

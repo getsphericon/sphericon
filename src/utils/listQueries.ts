@@ -7,11 +7,13 @@ import {
   siteRuleFiringsListOptions,
   siteRulesListOptions,
   siteSegmentsListOptions,
+  siteSendingDomainsListOptions,
   siteSkippedEntriesListOptions,
   siteSuppressionsListOptions,
   siteTagsListOptions,
   siteTemplatesListOptions,
   siteTransactionalEmailsListOptions,
+  siteWebhooksListOptions,
 } from '../generated/site/@tanstack/react-query.gen.ts'
 import type {
   SiteAutomationsListData,
@@ -121,6 +123,23 @@ export const enrollmentsListQuery = (
     query: { ...paging(search), ...(search.search && { search: search.search }) },
   })
 
+// The Enrollments an HTTP step failed, with the reason each recorded: a drawer of the Automation's
+// editor lists them, and the first page's total is the count on its button.
+export const failedEnrollmentsListQuery = (
+  workspaceId: string,
+  automationId: string,
+  search: TextSearch,
+) =>
+  siteEnrollmentsListOptions({
+    path: { workspaceId, automationId },
+    query: {
+      ...paging(search),
+      status: 'failed',
+      withFailure: true,
+      ...(search.search && { search: search.search }),
+    },
+  })
+
 export const ruleFiringsListQuery = (
   workspaceId: string,
   ruleId: string,
@@ -149,6 +168,12 @@ export const segmentsListQuery = (workspaceId: string, search: Archivable & Text
       ...(search.search && { search: search.search }),
       ...(search.archived && { archived: true }),
     },
+  })
+
+export const sendingDomainsListQuery = (workspaceId: string, search: TextSearch) =>
+  siteSendingDomainsListOptions({
+    path: { workspaceId },
+    query: { ...paging(search), ...(search.search && { search: search.search }) },
   })
 
 export const skippedEntriesListQuery = (
@@ -199,6 +224,12 @@ export const transactionalEmailsListQuery = (
       ...(search.search && { search: search.search }),
       ...(search.status && { status: search.status }),
     },
+  })
+
+export const webhooksListQuery = (workspaceId: string, search: TextSearch) =>
+  siteWebhooksListOptions({
+    path: { workspaceId },
+    query: { ...paging(search), ...(search.search && { search: search.search }) },
   })
 
 export const staffWorkspacesListQuery = (

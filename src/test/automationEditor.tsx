@@ -112,10 +112,10 @@ export async function renderEditor(stored: SiteAutomationResource, ...handlers: 
   // A later use() goes before the earlier ones, so the test's own handlers answer first.
   worker.use(...handlers)
   await page.viewport(1280, 900)
-  const { screen } = await renderWithRouter(<AutomationEditPage />, AUTOMATION_EDIT)
+  const { screen, router } = await renderWithRouter(<AutomationEditPage />, AUTOMATION_EDIT)
   // The step tree of every save, in order.
   const saved = () => bodies.map((body) => body.steps?.steps)
-  return { screen, bodies, saved }
+  return { screen, router, bodies, saved }
 }
 
 // The Automation after a save of `body` over `current`, as the server answers it: the name trimmed,
