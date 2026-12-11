@@ -154,7 +154,7 @@ The rest of this file is for maintainers and the agents they run: how work lands
 
 - Commit messages follow **Conventional Commits** (`feat:`, `fix:`, `chore:`, `docs:`,
   `refactor:`, `ci:` …) — release-please uses them for versioning/changelog.
-  commitlint runs on every commit; the header fits 120 characters and each body line 100.
+  commitlint runs on every commit; the header fits 120 characters and each body line 150.
   **Nothing lands on `main` as a merge commit** (`chore: merge origin/main` and the like): its
   history stays linear. Bring `main` into a worktree's branch with `git fetch origin && git rebase
   origin/main`, never `git merge`. The one exception is `implement-spec`, whose own steps win: the
