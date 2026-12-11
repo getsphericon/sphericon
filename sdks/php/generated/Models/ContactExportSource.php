@@ -9,4 +9,5 @@ class ContactExportSource extends Enum {
     public const API = "api";
     public const TRACKER = "tracker";
     public const IMPORT = "import";
+    public const INSTANCE = "instance";
 }

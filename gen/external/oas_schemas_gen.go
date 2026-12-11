@@ -13801,10 +13801,11 @@ func (s *ContactExportOutboundMessage) SetCreatedAt(val Timestamp) {
 type ContactExportSource string
 
 const (
-	ContactExportSourceManual  ContactExportSource = "manual"
-	ContactExportSourceAPI     ContactExportSource = "api"
-	ContactExportSourceTracker ContactExportSource = "tracker"
-	ContactExportSourceImport  ContactExportSource = "import"
+	ContactExportSourceManual   ContactExportSource = "manual"
+	ContactExportSourceAPI      ContactExportSource = "api"
+	ContactExportSourceTracker  ContactExportSource = "tracker"
+	ContactExportSourceImport   ContactExportSource = "import"
+	ContactExportSourceInstance ContactExportSource = "instance"
 )
 
 // AllValues returns all ContactExportSource values.
@@ -13814,6 +13815,7 @@ func (ContactExportSource) AllValues() []ContactExportSource {
 		ContactExportSourceAPI,
 		ContactExportSourceTracker,
 		ContactExportSourceImport,
+		ContactExportSourceInstance,
 	}
 }
 
@@ -13827,6 +13829,8 @@ func (s ContactExportSource) MarshalText() ([]byte, error) {
 	case ContactExportSourceTracker:
 		return []byte(s), nil
 	case ContactExportSourceImport:
+		return []byte(s), nil
+	case ContactExportSourceInstance:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -13847,6 +13851,9 @@ func (s *ContactExportSource) UnmarshalText(data []byte) error {
 		return nil
 	case ContactExportSourceImport:
 		*s = ContactExportSourceImport
+		return nil
+	case ContactExportSourceInstance:
+		*s = ContactExportSourceInstance
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

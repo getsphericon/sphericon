@@ -80,14 +80,17 @@ var (
 	ErrIdentifier = validation.Refuse("erasure: exactly one of email or visitorId is required", i18n.ErrorsErasureIdentifier)
 )
 
-// Identifier names the data subject to erase: exactly one of a Contact's id, an email address
-// and a visitor id, an absent one nil. An address with no Contact identifies the address itself,
+// Identifier names the data subject to erase: exactly one of a Contact's id, an email address,
+// a visitor id and a User's id, an absent one nil or zero. An address with no Contact identifies the address itself,
 // so delivery records to it are anonymized; a visitor id names the Contact the visitor is bound
-// to or, for an anonymous Visitor with no Contact, the Visitor and its Events.
+// to or, for an anonymous Visitor with no Contact, the Visitor and its Events. A User's id names
+// the Internal Contact the Instance keeps for that User in the Workspace (ADR 0231): only the
+// Instance's own User deletion names it, by EraseInternal.
 type Identifier struct {
 	ContactID int64
 	Email     *string
 	VisitorID *string
+	UserID    int64
 }
 
 // subject is the checked Identifier Erase resolves: one of its fields is set, an address in its
@@ -96,17 +99,18 @@ type subject struct {
 	ContactID int64
 	Email     string
 	VisitorID string
+	UserID    int64
 }
 
 // checked is the subject an Identifier names: exactly one of its fields is given (ErrIdentifier
 // otherwise, and for an empty visitor id, which names nothing), and an address is refused
 // (ErrInvalidEmail) unless it is a single plain address.
 func (i Identifier) checked() (subject, error) {
-	given := lo.Count([]bool{i.ContactID != 0, i.Email != nil, i.VisitorID != nil}, true)
+	given := lo.Count([]bool{i.ContactID != 0, i.Email != nil, i.VisitorID != nil, i.UserID != 0}, true)
 	if given != 1 || (i.VisitorID != nil && *i.VisitorID == "") {
 		return subject{}, ErrIdentifier
 	}
-	out := subject{ContactID: i.ContactID, VisitorID: lo.FromPtr(i.VisitorID)}
+	out := subject{ContactID: i.ContactID, VisitorID: lo.FromPtr(i.VisitorID), UserID: i.UserID}
 	if i.Email != nil {
 		email, err := normalizeEmail(*i.Email)
 		if err != nil {
@@ -124,6 +128,8 @@ func (i subject) kind() string {
 		return "email"
 	case i.VisitorID != "":
 		return "visitor_id"
+	case i.UserID != 0:
+		return "user_id"
 	}
 	return "contact_id"
 }
@@ -162,8 +168,9 @@ type Target struct {
 	// its sphericon id when it has none); only the contact.erased delivery carries it.
 	// Empty for an address alone: the address is never echoed into the message.
 	SubjectID string
-	// ActivityContact identifies a projected Contact whose subject is outside ordinary aliases.
-	ActivityContact bool
+	// Internal is set for an Internal Contact (ADR 0231), which has no subject_id: what a
+	// subject_id names is the customer's own people, never this Contact.
+	Internal bool
 	// IdentifierKind is what the Identifier was.
 	IdentifierKind string
 	// Requester is who asked.
@@ -254,18 +261,39 @@ func (u *UseCase) Erase(ctx context.Context, s *ent.Scoped, id Identifier, by Re
 		return err
 	}
 	return u.bus.WithinScopedPurgeTx(ctx, s, func(ts *ent.Scoped, pub events.PurgingPublisher) error {
-		target, err := u.resolve(ctx, ts, subj)
-		if err != nil {
+		return u.erase(ctx, ts, pub, subj, by)
+	})
+}
+
+// EraseInternal erases the Internal Contact of the User (ADR 0231) in the Workspace s is scoped to,
+// as Erase does, in the transaction s is bound to, which the caller opened with
+// events.Bus.WithinPurgeTx: User deletion erases each of the User's Internal Contacts first, then
+// deletes the User, in one transaction. A Workspace that holds none is ErrNothingFound.
+func (u *UseCase) EraseInternal(ctx context.Context, s *ent.Scoped, userID int64) error {
+	subj, err := Identifier{UserID: userID}.checked()
+	if err != nil {
+		return err
+	}
+	pub, err := u.bus.PurgingIn(s)
+	if err != nil {
+		return err
+	}
+	return u.erase(ctx, s, pub, subj, Requester{Kind: RequesterUser, ID: userID})
+}
+
+// erase runs every step of the Erasure of subj in the transaction s and pub are bound to.
+func (u *UseCase) erase(ctx context.Context, s *ent.Scoped, pub events.PurgingPublisher, subj subject, by Requester) error {
+	target, err := u.resolve(ctx, s, subj)
+	if err != nil {
+		return err
+	}
+	target.Requester = by
+	for _, run := range u.steps() {
+		if err := run(ctx, s, target, pub); err != nil {
 			return err
 		}
-		target.Requester = by
-		for _, run := range u.steps() {
-			if err := run(ctx, ts, target, pub); err != nil {
-				return err
-			}
-		}
-		return nil
-	})
+	}
+	return nil
 }
 
 // steps is the ordered erasure: first the cancellation of work still queued for the
@@ -323,7 +351,7 @@ func (u *UseCase) steps() []step {
 			subject := eventsunchecked.Subject{
 				ContactID: t.ContactID, Phone: t.Phone, Addresses: t.addresses(), VisitorIDs: t.VisitorIDs,
 			}
-			if !t.ActivityContact {
+			if !t.Internal {
 				subject.SubjectID = t.SubjectID
 			}
 			return u.events.EraseSubject(ctx, s, subject)
@@ -363,8 +391,8 @@ func (u *UseCase) resolve(ctx context.Context, s *ent.Scoped, id subject) (*Targ
 		return resolveContactless(ctx, s, id)
 	}
 	t := &Target{ContactID: c.ID, IdentifierKind: id.kind(), SubjectID: strconv.FormatInt(c.ID, 10), Phone: lo.FromPtr(c.Phone)}
-	t.ActivityContact = c.ActivityUserID != nil
-	if !t.ActivityContact && c.SubjectID != nil && *c.SubjectID != "" {
+	t.Internal = c.UserID != nil
+	if !t.Internal && c.SubjectID != nil && *c.SubjectID != "" {
 		t.SubjectID = *c.SubjectID
 	}
 	if c.Email != nil {
@@ -396,6 +424,8 @@ func (u *UseCase) findContact(ctx context.Context, s *ent.Scoped, id subject) (*
 		if err == nil && v.ContactID != nil {
 			c, err = s.Contact().Get(ctx, *v.ContactID)
 		}
+	case id.UserID != 0:
+		c, err = s.Contact().Query().Where(contact.UserID(id.UserID)).Only(ctx)
 	default:
 		c, err = s.Contact().Get(ctx, id.ContactID)
 		if ent.IsNotFound(err) {

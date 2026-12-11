@@ -88,7 +88,8 @@ func New(bus *events.Bus, usersModule *users.Module, members *memberships.Module
 // the only Owner of a Workspace that is not in its deletion window (ADR 0043); a sole-owned
 // Workspace in the window does not block and is erased on schedule. Every Membership then goes
 // through its Workspace's scope with the User as actor of a `membership.delete` Audit entry, and
-// the deletion is applied, which publishes events.UserDeleted.
+// the User's Internal Contacts (ADR 0231) are erased in every Workspace that holds one, and the
+// deletion is applied, which publishes events.UserDeleted.
 func (uc *UseCase) Delete(ctx context.Context, req Request) error {
 	u, err := uc.users.DeletionSubject(ctx, req.UserID, req.Email)
 	if err != nil {
@@ -108,7 +109,7 @@ func (uc *UseCase) Delete(ctx context.Context, req Request) error {
 		}
 	}
 
-	err = uc.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err = uc.bus.WithinPurgeTx(ctx, func(tx *ent.Client) error {
 		return uc.deleteIn(ctx, tx, u, req.Code)
 	})
 	if errors.Is(err, secondfactors.ErrDeletionCodeInvalid) {
@@ -152,6 +153,12 @@ func (uc *UseCase) deleteIn(ctx context.Context, tx *ent.Client, proven *ent.Use
 		if err != nil {
 			return err
 		}
+	}
+	// The User's Internal Contacts are erased before the User, in every Workspace that holds one:
+	// the foreign key refuses the opposite order (ADR 0231). The User's row is locked, so the
+	// Instance records no new one meanwhile.
+	if err := uc.users.EraseInternalContactsIn(ctx, tx, []int64{userID}); err != nil {
+		return err
 	}
 	return uc.removal.ApplyDeletion(ctx, tx, deletion)
 }

@@ -86,6 +86,21 @@ func (b *Bus) PurgeJobsIn(ctx context.Context, s *ent.Scoped, key jobkind.Key, i
 	return pub.PurgeJobs(ctx, s.WorkspaceID(), key, ids)
 }
 
+// PurgingIn is the purging publisher of the Erasure transaction in is bound to (WithinScopedPurgeTx
+// and WithinPurgeTx): what an Erasure that runs inside a transaction it did not open purges with. A
+// client bound to a transaction that is not an Erasure's is ErrNotPurging: only the Erasure purges
+// (ADR 0021).
+func (b *Bus) PurgingIn(in InTx) (PurgingPublisher, error) {
+	pub, err := b.publisherOf(in)
+	if err != nil {
+		return nil, err
+	}
+	if !pub.purging {
+		return nil, ErrNotPurging
+	}
+	return pub, nil
+}
+
 // publisherOf recovers the publisher Bus.within built for the transaction in is bound to.
 func (b *Bus) publisherOf(in InTx) (*txPublisher, error) {
 	p, err := transactionPublisher(in)

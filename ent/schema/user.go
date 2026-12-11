@@ -97,6 +97,10 @@ func (User) Indexes() []ent.Index {
 func (User) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.To("memberships", Membership.Type),
+		// The Internal Contacts that stand for the User (ADR 0231): the foreign key refuses the
+		// User's deletion while one exists, so each is erased first.
+		edge.To("internal_contacts", Contact.Type).
+			Annotations(entsql.OnDelete(entsql.NoAction)),
 		edge.To("sent_invitations", Invitation.Type),
 		// The User's Second factor and Recovery codes go with the User (ADR 0020).
 		edge.To("second_factor", SecondFactor.Type).

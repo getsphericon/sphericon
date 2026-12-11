@@ -25,8 +25,8 @@ const (
 	FieldRevision = "revision"
 	// FieldSubjectID holds the string denoting the subject_id field in the database.
 	FieldSubjectID = "subject_id"
-	// FieldActivityUserID holds the string denoting the activity_user_id field in the database.
-	FieldActivityUserID = "activity_user_id"
+	// FieldUserID holds the string denoting the user_id field in the database.
+	FieldUserID = "user_id"
 	// FieldEmail holds the string denoting the email field in the database.
 	FieldEmail = "email"
 	// FieldPhone holds the string denoting the phone field in the database.
@@ -55,6 +55,8 @@ const (
 	EdgeWorkspace = "workspace"
 	// EdgeVisitors holds the string denoting the visitors edge name in mutations.
 	EdgeVisitors = "visitors"
+	// EdgeUser holds the string denoting the user edge name in mutations.
+	EdgeUser = "user"
 	// EdgeBindings holds the string denoting the bindings edge name in mutations.
 	EdgeBindings = "bindings"
 	// EdgeStartTokens holds the string denoting the start_tokens edge name in mutations.
@@ -85,6 +87,13 @@ const (
 	VisitorsInverseTable = "visitors"
 	// VisitorsColumn is the table column denoting the visitors relation/edge.
 	VisitorsColumn = "contact_id"
+	// UserTable is the table that holds the user relation/edge.
+	UserTable = "contacts"
+	// UserInverseTable is the table name for the User entity.
+	// It exists in this package in order to avoid circular dependency with the "user" package.
+	UserInverseTable = "users"
+	// UserColumn is the table column denoting the user relation/edge.
+	UserColumn = "user_id"
 	// BindingsTable is the table that holds the bindings relation/edge.
 	BindingsTable = "bindings"
 	// BindingsInverseTable is the table name for the Binding entity.
@@ -142,7 +151,7 @@ var Columns = []string{
 	FieldWorkspaceID,
 	FieldRevision,
 	FieldSubjectID,
-	FieldActivityUserID,
+	FieldUserID,
 	FieldEmail,
 	FieldPhone,
 	FieldFirstName,
@@ -191,10 +200,11 @@ type Source string
 
 // Source values.
 const (
-	SourceManual  Source = "manual"
-	SourceAPI     Source = "api"
-	SourceTracker Source = "tracker"
-	SourceImport  Source = "import"
+	SourceManual   Source = "manual"
+	SourceAPI      Source = "api"
+	SourceTracker  Source = "tracker"
+	SourceImport   Source = "import"
+	SourceInstance Source = "instance"
 )
 
 func (s Source) String() string {
@@ -204,7 +214,7 @@ func (s Source) String() string {
 // SourceValidator is a validator for the "source" field enum values. It is called by the builders before save.
 func SourceValidator(s Source) error {
 	switch s {
-	case SourceManual, SourceAPI, SourceTracker, SourceImport:
+	case SourceManual, SourceAPI, SourceTracker, SourceImport, SourceInstance:
 		return nil
 	default:
 		return fmt.Errorf("contact: invalid enum value for source field: %q", s)
@@ -244,9 +254,9 @@ func BySubjectID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSubjectID, opts...).ToFunc()
 }
 
-// ByActivityUserID orders the results by the activity_user_id field.
-func ByActivityUserID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldActivityUserID, opts...).ToFunc()
+// ByUserID orders the results by the user_id field.
+func ByUserID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldUserID, opts...).ToFunc()
 }
 
 // ByEmail orders the results by the email field.
@@ -322,6 +332,13 @@ func ByVisitorsCount(opts ...sql.OrderTermOption) OrderOption {
 func ByVisitors(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newVisitorsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByUserField orders the results by user field.
+func ByUserField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newUserStep(), sql.OrderByField(field, opts...))
 	}
 }
 
@@ -436,6 +453,13 @@ func newVisitorsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, VisitorsTable, VisitorsColumn),
 	)
 }
+func newUserStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(UserInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, true, UserTable, UserColumn),
+	)
+}
 func newBindingsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -496,6 +520,9 @@ const (
 	ReadsOf_HasVisitorsWith    = "Visitor"
 	ReadsOf_ByVisitorsCount    = "Visitor"
 	ReadsOf_ByVisitors         = "Visitor"
+	ReadsOf_HasUser            = ""
+	ReadsOf_HasUserWith        = "User"
+	ReadsOf_ByUserField        = "User"
 	ReadsOf_HasBindings        = "Binding"
 	ReadsOf_HasBindingsWith    = "Binding"
 	ReadsOf_ByBindingsCount    = "Binding"
@@ -528,5 +555,5 @@ const (
 
 // Values is every value of the Source enum, in the schema's order.
 func (Source) Values() []string {
-	return []string{"manual", "api", "tracker", "import"}
+	return []string{"manual", "api", "tracker", "import", "instance"}
 }

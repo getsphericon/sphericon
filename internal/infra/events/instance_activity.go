@@ -7,11 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"entgo.io/ent/dialect/sql"
-
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/event"
-	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 )
 
@@ -87,9 +83,6 @@ func (b *Bus) RecordActivityIn(ctx context.Context, in InTx, fact Activity) erro
 		if err != nil {
 			return err
 		}
-		if ev.ContactID != 0 {
-			ev.SubjectID = strconv.FormatInt(userID, 10)
-		}
 	}
 	return p.Publish(ctx, ev)
 }
@@ -123,7 +116,6 @@ type activityRecorded struct {
 	Kind        ActivityKind   `json:"kind"`
 	OccurredAt  time.Time      `json:"occurredAt"`
 	Properties  map[string]any `json:"properties"`
-	SubjectID   string         `json:"subjectId,omitempty"`
 	ContactID   int64          `json:"contactId,omitempty"`
 }
 
@@ -132,7 +124,6 @@ func (*activityRecorded) EventVersion() int  { return 1 }
 func (e *activityRecorded) Workspace() int64 { return e.WorkspaceID }
 func (e *activityRecorded) Project() Projection {
 	return Projection{
-		Subject:    e.SubjectID,
 		ContactID:  e.ContactID,
 		Action:     string(e.Kind),
 		Properties: e.Properties,
@@ -142,32 +133,3 @@ func (e *activityRecorded) Project() Projection {
 
 // IsInstanceActivity reports whether action belongs to the Instance activity projection.
 func IsInstanceActivity(action string) bool { return strings.HasPrefix(action, activityActionPrefix) }
-
-// PurgeActivityContactJobsIn removes ordinary Event jobs and Webhook deliveries that refer to
-// the Contact owned by the activity projection. Only the User deletion hook calls it.
-func PurgeActivityContactJobsIn(ctx context.Context, s *ent.Scoped, id int64) error {
-	p, err := transactionPublisher(s)
-	if err != nil {
-		return err
-	}
-	if err := p.PurgeEventJobs(ctx, s.WorkspaceID(), id, nil); err != nil {
-		return err
-	}
-	return p.PurgeWebhookJobs(ctx, s.WorkspaceID(), id, nil)
-}
-
-// EraseActivityIdentityIn clears identifying snapshots in every destination of the deleted Users,
-// even if their Contacts were already erased. Their facts and source IDs remain readable.
-func EraseActivityIdentityIn(ctx context.Context, tx *ent.Client, userIDs []int64) error {
-	subjects := make([]string, len(userIDs))
-	for i, id := range userIDs {
-		subjects[i] = strconv.FormatInt(id, 10)
-	}
-	_, err := tx.Event.Update().
-		Where(event.SubjectIDIn(subjects...), func(s *sql.Selector) {
-			// raw sql: match the partial index predicate, including in generic query plans.
-			s.Where(sql.P(func(b *sql.Builder) { b.WriteString(schema.InstanceActivityEventPredicate) }))
-		}).
-		ClearContactID().ClearSubjectID().ClearEmail().ClearPhone().ClearVisitorID().Save(ctx)
-	return err
-}

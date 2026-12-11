@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
@@ -29,8 +30,8 @@ type Contact struct {
 	Revision int64 `json:"revision,omitempty"`
 	// SubjectID holds the value of the "subject_id" field.
 	SubjectID *string `json:"subject_id,omitempty"`
-	// ActivityUserID holds the value of the "activity_user_id" field.
-	ActivityUserID *int64 `json:"activity_user_id,omitempty"`
+	// UserID holds the value of the "user_id" field.
+	UserID *int64 `json:"user_id,omitempty"`
 	// Email holds the value of the "email" field.
 	Email *string `json:"email,omitempty"`
 	// Phone holds the value of the "phone" field.
@@ -67,6 +68,8 @@ type ContactEdges struct {
 	Workspace *Workspace `json:"workspace,omitempty"`
 	// Visitors holds the value of the visitors edge.
 	Visitors []*Visitor `json:"visitors,omitempty"`
+	// User holds the value of the user edge.
+	User *User `json:"user,omitempty"`
 	// Bindings holds the value of the bindings edge.
 	Bindings []*Binding `json:"bindings,omitempty"`
 	// StartTokens holds the value of the start_tokens edge.
@@ -83,7 +86,7 @@ type ContactEdges struct {
 	ContactTags []*ContactTag `json:"contact_tags,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [9]bool
+	loadedTypes [10]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -106,10 +109,21 @@ func (e ContactEdges) VisitorsOrErr() ([]*Visitor, error) {
 	return nil, &NotLoadedError{edge: "visitors"}
 }
 
+// UserOrErr returns the User value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e ContactEdges) UserOrErr() (*User, error) {
+	if e.User != nil {
+		return e.User, nil
+	} else if e.loadedTypes[2] {
+		return nil, &NotFoundError{label: user.Label}
+	}
+	return nil, &NotLoadedError{edge: "user"}
+}
+
 // BindingsOrErr returns the Bindings value or an error if the edge
 // was not loaded in eager-loading.
 func (e ContactEdges) BindingsOrErr() ([]*Binding, error) {
-	if e.loadedTypes[2] {
+	if e.loadedTypes[3] {
 		return e.Bindings, nil
 	}
 	return nil, &NotLoadedError{edge: "bindings"}
@@ -118,7 +132,7 @@ func (e ContactEdges) BindingsOrErr() ([]*Binding, error) {
 // StartTokensOrErr returns the StartTokens value or an error if the edge
 // was not loaded in eager-loading.
 func (e ContactEdges) StartTokensOrErr() ([]*StartToken, error) {
-	if e.loadedTypes[3] {
+	if e.loadedTypes[4] {
 		return e.StartTokens, nil
 	}
 	return nil, &NotLoadedError{edge: "start_tokens"}
@@ -127,7 +141,7 @@ func (e ContactEdges) StartTokensOrErr() ([]*StartToken, error) {
 // DatesOrErr returns the Dates value or an error if the edge
 // was not loaded in eager-loading.
 func (e ContactEdges) DatesOrErr() ([]*ContactDate, error) {
-	if e.loadedTypes[4] {
+	if e.loadedTypes[5] {
 		return e.Dates, nil
 	}
 	return nil, &NotLoadedError{edge: "dates"}
@@ -136,7 +150,7 @@ func (e ContactEdges) DatesOrErr() ([]*ContactDate, error) {
 // TagsOrErr returns the Tags value or an error if the edge
 // was not loaded in eager-loading.
 func (e ContactEdges) TagsOrErr() ([]*Tag, error) {
-	if e.loadedTypes[5] {
+	if e.loadedTypes[6] {
 		return e.Tags, nil
 	}
 	return nil, &NotLoadedError{edge: "tags"}
@@ -145,7 +159,7 @@ func (e ContactEdges) TagsOrErr() ([]*Tag, error) {
 // EventsOrErr returns the Events value or an error if the edge
 // was not loaded in eager-loading.
 func (e ContactEdges) EventsOrErr() ([]*Event, error) {
-	if e.loadedTypes[6] {
+	if e.loadedTypes[7] {
 		return e.Events, nil
 	}
 	return nil, &NotLoadedError{edge: "events"}
@@ -154,7 +168,7 @@ func (e ContactEdges) EventsOrErr() ([]*Event, error) {
 // OrdersOrErr returns the Orders value or an error if the edge
 // was not loaded in eager-loading.
 func (e ContactEdges) OrdersOrErr() ([]*Order, error) {
-	if e.loadedTypes[7] {
+	if e.loadedTypes[8] {
 		return e.Orders, nil
 	}
 	return nil, &NotLoadedError{edge: "orders"}
@@ -163,7 +177,7 @@ func (e ContactEdges) OrdersOrErr() ([]*Order, error) {
 // ContactTagsOrErr returns the ContactTags value or an error if the edge
 // was not loaded in eager-loading.
 func (e ContactEdges) ContactTagsOrErr() ([]*ContactTag, error) {
-	if e.loadedTypes[8] {
+	if e.loadedTypes[9] {
 		return e.ContactTags, nil
 	}
 	return nil, &NotLoadedError{edge: "contact_tags"}
@@ -176,7 +190,7 @@ func (*Contact) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case contact.FieldCustomFields:
 			values[i] = new([]byte)
-		case contact.FieldID, contact.FieldWorkspaceID, contact.FieldRevision, contact.FieldActivityUserID:
+		case contact.FieldID, contact.FieldWorkspaceID, contact.FieldRevision, contact.FieldUserID:
 			values[i] = new(sql.NullInt64)
 		case contact.FieldSubjectID, contact.FieldEmail, contact.FieldPhone, contact.FieldFirstName, contact.FieldLastName, contact.FieldTimeZone, contact.FieldCountry, contact.FieldLocale, contact.FieldCity, contact.FieldAvatar, contact.FieldSource:
 			values[i] = new(sql.NullString)
@@ -234,12 +248,12 @@ func (_m *Contact) assignValues(columns []string, values []any) error {
 				_m.SubjectID = new(string)
 				*_m.SubjectID = value.String
 			}
-		case contact.FieldActivityUserID:
+		case contact.FieldUserID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field activity_user_id", values[i])
+				return fmt.Errorf("unexpected type %T for field user_id", values[i])
 			} else if value.Valid {
-				_m.ActivityUserID = new(int64)
-				*_m.ActivityUserID = value.Int64
+				_m.UserID = new(int64)
+				*_m.UserID = value.Int64
 			}
 		case contact.FieldEmail:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -348,6 +362,11 @@ func (_m *Contact) QueryVisitors() *VisitorQuery {
 	return NewContactClient(_m.config).QueryVisitors(_m)
 }
 
+// QueryUser queries the "user" edge of the Contact entity.
+func (_m *Contact) QueryUser() *UserQuery {
+	return NewContactClient(_m.config).QueryUser(_m)
+}
+
 // QueryBindings queries the "bindings" edge of the Contact entity.
 func (_m *Contact) QueryBindings() *BindingQuery {
 	return NewContactClient(_m.config).QueryBindings(_m)
@@ -423,8 +442,8 @@ func (_m *Contact) String() string {
 		builder.WriteString(*v)
 	}
 	builder.WriteString(", ")
-	if v := _m.ActivityUserID; v != nil {
-		builder.WriteString("activity_user_id=")
+	if v := _m.UserID; v != nil {
+		builder.WriteString("user_id=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")
