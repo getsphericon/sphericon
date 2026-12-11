@@ -11,6 +11,9 @@ status: accepted
 > **Amended by [[0138-contacts-come-in-by-a-mapped-csv-import-and-leave-by-a-streamed-csv-export]]:**
 > a CSV import's preview runs the address check on its sample rows only; the run checks every row.
 
+> **Amended by [[0238-contact-intake-suggests-a-likely-typo-of-a-big-mailbox-domain]]:** every intake
+> path also checks for a likely typo of the domain, a warning with the suggested address.
+
 A list brought from an earlier system is the one way unchecked addresses enter an audience in bulk:
 a form's address is proven by its Confirmation, an address typed by a member is one at a time. So
 the Contact intake (`POST /contacts/batch`, ADR 0022) checks each row's email address before the
