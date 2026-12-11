@@ -8,14 +8,15 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 if TYPE_CHECKING:
     from .create_ses_config_input import CreateSesConfigInput
     from .create_telegram_config_input import CreateTelegramConfigInput
-    from .create_twilio_config_input import CreateTwilioConfigInput
+    from .create_twilio_api_key_config_input import CreateTwilioApiKeyConfigInput
+    from .create_twilio_auth_token_config_input import CreateTwilioAuthTokenConfigInput
     from .inbox_config_input import InboxConfigInput
     from .smtp_config_input import SmtpConfigInput
 
 @dataclass
 class CreateIntegrationConfigInput(BackedModel, ComposedTypeWrapper, Parsable):
     """
-    Composed type wrapper for classes CreateSesConfigInput, CreateTelegramConfigInput, CreateTwilioConfigInput, InboxConfigInput, SmtpConfigInput
+    Composed type wrapper for classes CreateSesConfigInput, CreateTelegramConfigInput, CreateTwilioApiKeyConfigInput, CreateTwilioAuthTokenConfigInput, InboxConfigInput, SmtpConfigInput
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -24,8 +25,10 @@ class CreateIntegrationConfigInput(BackedModel, ComposedTypeWrapper, Parsable):
     create_ses_config_input: Optional[CreateSesConfigInput] = None
     # Composed type representation for type CreateTelegramConfigInput
     create_telegram_config_input: Optional[CreateTelegramConfigInput] = None
-    # Composed type representation for type CreateTwilioConfigInput
-    create_twilio_config_input: Optional[CreateTwilioConfigInput] = None
+    # Composed type representation for type CreateTwilioApiKeyConfigInput
+    create_twilio_api_key_config_input: Optional[CreateTwilioApiKeyConfigInput] = None
+    # Composed type representation for type CreateTwilioAuthTokenConfigInput
+    create_twilio_auth_token_config_input: Optional[CreateTwilioAuthTokenConfigInput] = None
     # Composed type representation for type InboxConfigInput
     inbox_config_input: Optional[InboxConfigInput] = None
     # Composed type representation for type SmtpConfigInput
@@ -54,10 +57,14 @@ class CreateIntegrationConfigInput(BackedModel, ComposedTypeWrapper, Parsable):
             from .create_telegram_config_input import CreateTelegramConfigInput
 
             result.create_telegram_config_input = CreateTelegramConfigInput()
-        elif mapping_value and mapping_value.casefold() == "twilio".casefold():
-            from .create_twilio_config_input import CreateTwilioConfigInput
+        elif mapping_value and mapping_value.casefold() == "twilioApiKey".casefold():
+            from .create_twilio_api_key_config_input import CreateTwilioApiKeyConfigInput
 
-            result.create_twilio_config_input = CreateTwilioConfigInput()
+            result.create_twilio_api_key_config_input = CreateTwilioApiKeyConfigInput()
+        elif mapping_value and mapping_value.casefold() == "twilioAuthToken".casefold():
+            from .create_twilio_auth_token_config_input import CreateTwilioAuthTokenConfigInput
+
+            result.create_twilio_auth_token_config_input = CreateTwilioAuthTokenConfigInput()
         elif mapping_value and mapping_value.casefold() == "inbox".casefold():
             from .inbox_config_input import InboxConfigInput
 
@@ -75,7 +82,8 @@ class CreateIntegrationConfigInput(BackedModel, ComposedTypeWrapper, Parsable):
         """
         from .create_ses_config_input import CreateSesConfigInput
         from .create_telegram_config_input import CreateTelegramConfigInput
-        from .create_twilio_config_input import CreateTwilioConfigInput
+        from .create_twilio_api_key_config_input import CreateTwilioApiKeyConfigInput
+        from .create_twilio_auth_token_config_input import CreateTwilioAuthTokenConfigInput
         from .inbox_config_input import InboxConfigInput
         from .smtp_config_input import SmtpConfigInput
 
@@ -83,8 +91,10 @@ class CreateIntegrationConfigInput(BackedModel, ComposedTypeWrapper, Parsable):
             return self.create_ses_config_input.get_field_deserializers()
         if self.create_telegram_config_input:
             return self.create_telegram_config_input.get_field_deserializers()
-        if self.create_twilio_config_input:
-            return self.create_twilio_config_input.get_field_deserializers()
+        if self.create_twilio_api_key_config_input:
+            return self.create_twilio_api_key_config_input.get_field_deserializers()
+        if self.create_twilio_auth_token_config_input:
+            return self.create_twilio_auth_token_config_input.get_field_deserializers()
         if self.inbox_config_input:
             return self.inbox_config_input.get_field_deserializers()
         if self.smtp_config_input:
@@ -103,8 +113,10 @@ class CreateIntegrationConfigInput(BackedModel, ComposedTypeWrapper, Parsable):
             writer.write_object_value(None, self.create_ses_config_input)
         elif self.create_telegram_config_input is not None:
             writer.write_object_value(None, self.create_telegram_config_input)
-        elif self.create_twilio_config_input is not None:
-            writer.write_object_value(None, self.create_twilio_config_input)
+        elif self.create_twilio_api_key_config_input is not None:
+            writer.write_object_value(None, self.create_twilio_api_key_config_input)
+        elif self.create_twilio_auth_token_config_input is not None:
+            writer.write_object_value(None, self.create_twilio_auth_token_config_input)
         elif self.inbox_config_input is not None:
             writer.write_object_value(None, self.inbox_config_input)
         elif self.smtp_config_input is not None:

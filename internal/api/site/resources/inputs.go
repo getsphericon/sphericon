@@ -1114,9 +1114,12 @@ func integrationConfigIn(in siteapi.SiteIntegrationConfigInput) (integrations.Co
 		return integrations.ConfigInput{Inbox: &integrations.InboxConfig{}}, nil
 	case siteapi.SiteTelegramConfigInputSiteIntegrationConfigInputSum:
 		return telegramConfigIn(string(in.OneOf.SiteTelegramConfigInput.Token)), nil
-	case siteapi.SiteTwilioConfigInputSiteIntegrationConfigInputSum:
-		c := in.OneOf.SiteTwilioConfigInput
-		return twilioConfigIn(c.Credential, c.AccountSid, c.ApiKeySid, string(c.Secret), c.From), nil
+	case siteapi.SiteTwilioApiKeyConfigInputSiteIntegrationConfigInputSum:
+		c := in.OneOf.SiteTwilioApiKeyConfigInput
+		return twilioConfigIn(c.AccountSid, c.ApiKeySid, string(c.Secret), c.From), nil
+	case siteapi.SiteTwilioAuthTokenConfigInputSiteIntegrationConfigInputSum:
+		c := in.OneOf.SiteTwilioAuthTokenConfigInput
+		return twilioConfigIn(c.AccountSid, "", string(c.Secret), c.From), nil
 	}
 	return integrations.ConfigInput{}, errUnknownProvider
 }
@@ -1134,9 +1137,12 @@ func integrationCreateConfigIn(in siteapi.SiteCreateIntegrationConfigInput) (int
 		return integrations.ConfigInput{Inbox: &integrations.InboxConfig{}}, nil
 	case siteapi.SiteCreateTelegramConfigInputSiteCreateIntegrationConfigInputSum:
 		return telegramConfigIn(string(in.OneOf.SiteCreateTelegramConfigInput.Token)), nil
-	case siteapi.SiteCreateTwilioConfigInputSiteCreateIntegrationConfigInputSum:
-		c := in.OneOf.SiteCreateTwilioConfigInput
-		return twilioConfigIn(c.Credential, c.AccountSid, c.ApiKeySid, string(c.Secret), c.From), nil
+	case siteapi.SiteCreateTwilioApiKeyConfigInputSiteCreateIntegrationConfigInputSum:
+		c := in.OneOf.SiteCreateTwilioApiKeyConfigInput
+		return twilioConfigIn(c.AccountSid, c.ApiKeySid, string(c.Secret), c.From), nil
+	case siteapi.SiteCreateTwilioAuthTokenConfigInputSiteCreateIntegrationConfigInputSum:
+		c := in.OneOf.SiteCreateTwilioAuthTokenConfigInput
+		return twilioConfigIn(c.AccountSid, "", string(c.Secret), c.From), nil
 	}
 	return integrations.ConfigInput{}, errUnknownProvider
 }
@@ -1160,10 +1166,7 @@ func telegramConfigIn(token string) integrations.ConfigInput {
 }
 
 // twilioConfigIn: a Twilio account that sends with its Auth Token names no API key.
-func twilioConfigIn(credential siteapi.TwilioCredential, accountSID, apiKeySID, secret, from string) integrations.ConfigInput {
-	if credential == siteapi.TwilioCredentialAuthToken {
-		apiKeySID = ""
-	}
+func twilioConfigIn(accountSID, apiKeySID, secret, from string) integrations.ConfigInput {
 	return integrations.ConfigInput{Twilio: &integrations.TwilioConfig{
 		AccountSID: accountSID, APIKeySID: apiKeySID, Secret: secret, From: from,
 	}}

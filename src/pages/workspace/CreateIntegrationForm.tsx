@@ -45,8 +45,7 @@ const BLANK_CONFIG: Record<ConnectTile, ConfigValues> = {
   },
   telegram: { kind: 'telegram', token: '' },
   twilio: {
-    kind: 'twilio',
-    credential: 'apiKey',
+    kind: 'twilioApiKey',
     accountSid: '',
     apiKeySid: '',
     secret: '',

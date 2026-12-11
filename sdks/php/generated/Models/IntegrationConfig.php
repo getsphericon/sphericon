@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * Composed type wrapper for classes InboxConfig, SesConfig, SmtpConfig, TelegramConfig, TwilioConfig
+ * Composed type wrapper for classes InboxConfig, SesConfig, SmtpConfig, TelegramConfig, TwilioApiKeyConfig, TwilioAuthTokenConfig
 */
 class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Parsable 
 {
@@ -45,8 +45,10 @@ class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Parsable
                 $result->setSmtpConfig(new SmtpConfig());
             } else if ('telegram' === $mappingValue) {
                 $result->setTelegramConfig(new TelegramConfig());
-            } else if ('twilio' === $mappingValue) {
-                $result->setTwilioConfig(new TwilioConfig());
+            } else if ('twilioApiKey' === $mappingValue) {
+                $result->setTwilioApiKeyConfig(new TwilioApiKeyConfig());
+            } else if ('twilioAuthToken' === $mappingValue) {
+                $result->setTwilioAuthTokenConfig(new TwilioAuthTokenConfig());
             }
         }
         return $result;
@@ -73,8 +75,10 @@ class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Parsable
             return $this->getSmtpConfig()->getFieldDeserializers();
         } else if ($this->getTelegramConfig() !== null) {
             return $this->getTelegramConfig()->getFieldDeserializers();
-        } else if ($this->getTwilioConfig() !== null) {
-            return $this->getTwilioConfig()->getFieldDeserializers();
+        } else if ($this->getTwilioApiKeyConfig() !== null) {
+            return $this->getTwilioApiKeyConfig()->getFieldDeserializers();
+        } else if ($this->getTwilioAuthTokenConfig() !== null) {
+            return $this->getTwilioAuthTokenConfig()->getFieldDeserializers();
         }
         return [];
     }
@@ -128,15 +132,27 @@ class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Parsable
     }
 
     /**
-     * Gets the TwilioConfig property value. Composed type representation for type TwilioConfig
-     * @return TwilioConfig|null
+     * Gets the TwilioApiKeyConfig property value. Composed type representation for type TwilioApiKeyConfig
+     * @return TwilioApiKeyConfig|null
     */
-    public function getTwilioConfig(): ?TwilioConfig {
-        $val = $this->getBackingStore()->get('twilioConfig');
-        if (is_null($val) || $val instanceof TwilioConfig) {
+    public function getTwilioApiKeyConfig(): ?TwilioApiKeyConfig {
+        $val = $this->getBackingStore()->get('twilioApiKeyConfig');
+        if (is_null($val) || $val instanceof TwilioApiKeyConfig) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'twilioConfig'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'twilioApiKeyConfig'");
+    }
+
+    /**
+     * Gets the TwilioAuthTokenConfig property value. Composed type representation for type TwilioAuthTokenConfig
+     * @return TwilioAuthTokenConfig|null
+    */
+    public function getTwilioAuthTokenConfig(): ?TwilioAuthTokenConfig {
+        $val = $this->getBackingStore()->get('twilioAuthTokenConfig');
+        if (is_null($val) || $val instanceof TwilioAuthTokenConfig) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'twilioAuthTokenConfig'");
     }
 
     /**
@@ -152,8 +168,10 @@ class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Parsable
             $writer->writeObjectValue(null, $this->getSmtpConfig());
         } else if ($this->getTelegramConfig() !== null) {
             $writer->writeObjectValue(null, $this->getTelegramConfig());
-        } else if ($this->getTwilioConfig() !== null) {
-            $writer->writeObjectValue(null, $this->getTwilioConfig());
+        } else if ($this->getTwilioApiKeyConfig() !== null) {
+            $writer->writeObjectValue(null, $this->getTwilioApiKeyConfig());
+        } else if ($this->getTwilioAuthTokenConfig() !== null) {
+            $writer->writeObjectValue(null, $this->getTwilioAuthTokenConfig());
         }
     }
 
@@ -198,11 +216,19 @@ class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Parsable
     }
 
     /**
-     * Sets the TwilioConfig property value. Composed type representation for type TwilioConfig
-     * @param TwilioConfig|null $value Value to set for the TwilioConfig property.
+     * Sets the TwilioApiKeyConfig property value. Composed type representation for type TwilioApiKeyConfig
+     * @param TwilioApiKeyConfig|null $value Value to set for the TwilioApiKeyConfig property.
     */
-    public function setTwilioConfig(?TwilioConfig $value): void {
-        $this->getBackingStore()->set('twilioConfig', $value);
+    public function setTwilioApiKeyConfig(?TwilioApiKeyConfig $value): void {
+        $this->getBackingStore()->set('twilioApiKeyConfig', $value);
+    }
+
+    /**
+     * Sets the TwilioAuthTokenConfig property value. Composed type representation for type TwilioAuthTokenConfig
+     * @param TwilioAuthTokenConfig|null $value Value to set for the TwilioAuthTokenConfig property.
+    */
+    public function setTwilioAuthTokenConfig(?TwilioAuthTokenConfig $value): void {
+        $this->getBackingStore()->set('twilioAuthTokenConfig', $value);
     }
 
 }

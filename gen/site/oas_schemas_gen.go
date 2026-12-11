@@ -43528,12 +43528,13 @@ func (s *SiteCreateIntegrationConfigInput) SetOneOf(val SiteCreateIntegrationCon
 // SiteCreateIntegrationConfigInputSum represents sum type.
 type SiteCreateIntegrationConfigInputSum struct {
 	// Type selects the active sum variant, switch on this field.
-	Type                          SiteCreateIntegrationConfigInputSumType
-	SiteSmtpConfigInput           SiteSmtpConfigInput
-	SiteCreateSesConfigInput      SiteCreateSesConfigInput
-	InboxConfigInput              InboxConfigInput
-	SiteCreateTelegramConfigInput SiteCreateTelegramConfigInput
-	SiteCreateTwilioConfigInput   SiteCreateTwilioConfigInput
+	Type                                 SiteCreateIntegrationConfigInputSumType
+	SiteSmtpConfigInput                  SiteSmtpConfigInput
+	SiteCreateSesConfigInput             SiteCreateSesConfigInput
+	InboxConfigInput                     InboxConfigInput
+	SiteCreateTelegramConfigInput        SiteCreateTelegramConfigInput
+	SiteCreateTwilioApiKeyConfigInput    SiteCreateTwilioApiKeyConfigInput
+	SiteCreateTwilioAuthTokenConfigInput SiteCreateTwilioAuthTokenConfigInput
 }
 
 // SiteCreateIntegrationConfigInputSumType is oneOf type of SiteCreateIntegrationConfigInputSum.
@@ -43541,11 +43542,12 @@ type SiteCreateIntegrationConfigInputSumType string
 
 // Possible values for SiteCreateIntegrationConfigInputSumType.
 const (
-	SiteSmtpConfigInputSiteCreateIntegrationConfigInputSum           SiteCreateIntegrationConfigInputSumType = "smtp"
-	SiteCreateSesConfigInputSiteCreateIntegrationConfigInputSum      SiteCreateIntegrationConfigInputSumType = "ses"
-	InboxConfigInputSiteCreateIntegrationConfigInputSum              SiteCreateIntegrationConfigInputSumType = "inbox"
-	SiteCreateTelegramConfigInputSiteCreateIntegrationConfigInputSum SiteCreateIntegrationConfigInputSumType = "telegram"
-	SiteCreateTwilioConfigInputSiteCreateIntegrationConfigInputSum   SiteCreateIntegrationConfigInputSumType = "twilio"
+	SiteSmtpConfigInputSiteCreateIntegrationConfigInputSum                  SiteCreateIntegrationConfigInputSumType = "smtp"
+	SiteCreateSesConfigInputSiteCreateIntegrationConfigInputSum             SiteCreateIntegrationConfigInputSumType = "ses"
+	InboxConfigInputSiteCreateIntegrationConfigInputSum                     SiteCreateIntegrationConfigInputSumType = "inbox"
+	SiteCreateTelegramConfigInputSiteCreateIntegrationConfigInputSum        SiteCreateIntegrationConfigInputSumType = "telegram"
+	SiteCreateTwilioApiKeyConfigInputSiteCreateIntegrationConfigInputSum    SiteCreateIntegrationConfigInputSumType = "twilioApiKey"
+	SiteCreateTwilioAuthTokenConfigInputSiteCreateIntegrationConfigInputSum SiteCreateIntegrationConfigInputSumType = "twilioAuthToken"
 )
 
 // IsSiteSmtpConfigInput reports whether SiteCreateIntegrationConfigInputSum is SiteSmtpConfigInput.
@@ -43568,9 +43570,14 @@ func (s SiteCreateIntegrationConfigInputSum) IsSiteCreateTelegramConfigInput() b
 	return s.Type == SiteCreateTelegramConfigInputSiteCreateIntegrationConfigInputSum
 }
 
-// IsSiteCreateTwilioConfigInput reports whether SiteCreateIntegrationConfigInputSum is SiteCreateTwilioConfigInput.
-func (s SiteCreateIntegrationConfigInputSum) IsSiteCreateTwilioConfigInput() bool {
-	return s.Type == SiteCreateTwilioConfigInputSiteCreateIntegrationConfigInputSum
+// IsSiteCreateTwilioApiKeyConfigInput reports whether SiteCreateIntegrationConfigInputSum is SiteCreateTwilioApiKeyConfigInput.
+func (s SiteCreateIntegrationConfigInputSum) IsSiteCreateTwilioApiKeyConfigInput() bool {
+	return s.Type == SiteCreateTwilioApiKeyConfigInputSiteCreateIntegrationConfigInputSum
+}
+
+// IsSiteCreateTwilioAuthTokenConfigInput reports whether SiteCreateIntegrationConfigInputSum is SiteCreateTwilioAuthTokenConfigInput.
+func (s SiteCreateIntegrationConfigInputSum) IsSiteCreateTwilioAuthTokenConfigInput() bool {
+	return s.Type == SiteCreateTwilioAuthTokenConfigInputSiteCreateIntegrationConfigInputSum
 }
 
 // SetSiteSmtpConfigInput sets SiteCreateIntegrationConfigInputSum to SiteSmtpConfigInput.
@@ -43657,32 +43664,53 @@ func NewSiteCreateTelegramConfigInputSiteCreateIntegrationConfigInputSum(v SiteC
 	return s
 }
 
-// SetSiteCreateTwilioConfigInput sets SiteCreateIntegrationConfigInputSum to SiteCreateTwilioConfigInput.
-func (s *SiteCreateIntegrationConfigInputSum) SetSiteCreateTwilioConfigInput(v SiteCreateTwilioConfigInput) {
-	s.Type = SiteCreateTwilioConfigInputSiteCreateIntegrationConfigInputSum
-	s.SiteCreateTwilioConfigInput = v
+// SetSiteCreateTwilioApiKeyConfigInput sets SiteCreateIntegrationConfigInputSum to SiteCreateTwilioApiKeyConfigInput.
+func (s *SiteCreateIntegrationConfigInputSum) SetSiteCreateTwilioApiKeyConfigInput(v SiteCreateTwilioApiKeyConfigInput) {
+	s.Type = SiteCreateTwilioApiKeyConfigInputSiteCreateIntegrationConfigInputSum
+	s.SiteCreateTwilioApiKeyConfigInput = v
 }
 
-// GetSiteCreateTwilioConfigInput returns SiteCreateTwilioConfigInput and true boolean if SiteCreateIntegrationConfigInputSum is SiteCreateTwilioConfigInput.
-func (s SiteCreateIntegrationConfigInputSum) GetSiteCreateTwilioConfigInput() (v SiteCreateTwilioConfigInput, ok bool) {
-	if !s.IsSiteCreateTwilioConfigInput() {
+// GetSiteCreateTwilioApiKeyConfigInput returns SiteCreateTwilioApiKeyConfigInput and true boolean if SiteCreateIntegrationConfigInputSum is SiteCreateTwilioApiKeyConfigInput.
+func (s SiteCreateIntegrationConfigInputSum) GetSiteCreateTwilioApiKeyConfigInput() (v SiteCreateTwilioApiKeyConfigInput, ok bool) {
+	if !s.IsSiteCreateTwilioApiKeyConfigInput() {
 		return v, false
 	}
-	return s.SiteCreateTwilioConfigInput, true
+	return s.SiteCreateTwilioApiKeyConfigInput, true
 }
 
-// NewSiteCreateTwilioConfigInputSiteCreateIntegrationConfigInputSum returns new SiteCreateIntegrationConfigInputSum from SiteCreateTwilioConfigInput.
-func NewSiteCreateTwilioConfigInputSiteCreateIntegrationConfigInputSum(v SiteCreateTwilioConfigInput) SiteCreateIntegrationConfigInputSum {
+// NewSiteCreateTwilioApiKeyConfigInputSiteCreateIntegrationConfigInputSum returns new SiteCreateIntegrationConfigInputSum from SiteCreateTwilioApiKeyConfigInput.
+func NewSiteCreateTwilioApiKeyConfigInputSiteCreateIntegrationConfigInputSum(v SiteCreateTwilioApiKeyConfigInput) SiteCreateIntegrationConfigInputSum {
 	var s SiteCreateIntegrationConfigInputSum
-	s.SetSiteCreateTwilioConfigInput(v)
+	s.SetSiteCreateTwilioApiKeyConfigInput(v)
+	return s
+}
+
+// SetSiteCreateTwilioAuthTokenConfigInput sets SiteCreateIntegrationConfigInputSum to SiteCreateTwilioAuthTokenConfigInput.
+func (s *SiteCreateIntegrationConfigInputSum) SetSiteCreateTwilioAuthTokenConfigInput(v SiteCreateTwilioAuthTokenConfigInput) {
+	s.Type = SiteCreateTwilioAuthTokenConfigInputSiteCreateIntegrationConfigInputSum
+	s.SiteCreateTwilioAuthTokenConfigInput = v
+}
+
+// GetSiteCreateTwilioAuthTokenConfigInput returns SiteCreateTwilioAuthTokenConfigInput and true boolean if SiteCreateIntegrationConfigInputSum is SiteCreateTwilioAuthTokenConfigInput.
+func (s SiteCreateIntegrationConfigInputSum) GetSiteCreateTwilioAuthTokenConfigInput() (v SiteCreateTwilioAuthTokenConfigInput, ok bool) {
+	if !s.IsSiteCreateTwilioAuthTokenConfigInput() {
+		return v, false
+	}
+	return s.SiteCreateTwilioAuthTokenConfigInput, true
+}
+
+// NewSiteCreateTwilioAuthTokenConfigInputSiteCreateIntegrationConfigInputSum returns new SiteCreateIntegrationConfigInputSum from SiteCreateTwilioAuthTokenConfigInput.
+func NewSiteCreateTwilioAuthTokenConfigInputSiteCreateIntegrationConfigInputSum(v SiteCreateTwilioAuthTokenConfigInput) SiteCreateIntegrationConfigInputSum {
+	var s SiteCreateIntegrationConfigInputSum
+	s.SetSiteCreateTwilioAuthTokenConfigInput(v)
 	return s
 }
 
 // Connect a provider from the console. The provider and channel are derived from `config.kind`. A Test
 // inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is
 // refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before
-// the save; a refusal is a 400. A Twilio account (`twilio`) is checked with Twilio and its sender's
-// callbacks set before the save; a refusal is a 400.
+// the save; a refusal is a 400. A Twilio account (`twilioApiKey` or `twilioAuthToken`) is checked with
+// Twilio and its sender's callbacks set before the save; a refusal is a 400.
 // Ref: #/components/schemas/SiteCreateIntegrationInput
 type SiteCreateIntegrationInput struct {
 	// Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender.
@@ -44493,19 +44521,16 @@ func (s *SiteCreateTokenResponse) SetResource(val SiteApiTokenResource) {
 	s.Resource = val
 }
 
-// A Twilio account as a create writes it: its secret is required.
-// Ref: #/components/schemas/SiteCreateTwilioConfigInput
-type SiteCreateTwilioConfigInput struct {
-	Kind SiteCreateTwilioConfigInputKind `json:"kind"`
-	// How it sends.
-	Credential TwilioCredential `json:"credential"`
+// A Twilio account sending with an API key as a create writes it: its secret is required.
+// Ref: #/components/schemas/SiteCreateTwilioApiKeyConfigInput
+type SiteCreateTwilioApiKeyConfigInput struct {
+	Kind SiteCreateTwilioApiKeyConfigInputKind `json:"kind"`
 	// The Account SID (`AC…`).
 	AccountSid string `json:"accountSid"`
-	// The API key's SID (`SK…`) to send with; read only with the `apiKey` credential.
+	// The API key's SID (`SK…`) to send with.
 	ApiKeySid string `json:"apiKeySid"`
-	// The API key's secret, or the Auth Token with the `authToken` credential. A save takes blank as
-	// keeping the stored one while a create requires it, and the Account SID and the API key stay. An Auth
-	// Token typed here also signs the callbacks: it becomes the `twilio` Preset's `auth_token`.
+	// The API key's secret. A save takes blank as keeping the stored one while a create requires it, and
+	// the Account SID and the API key stay.
 	Secret NewSecret `json:"secret"`
 	// What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric
 	// sender ID of up to 11 characters, or a Messaging Service SID (`MG…`).
@@ -44515,102 +44540,92 @@ type SiteCreateTwilioConfigInput struct {
 }
 
 // GetKind returns the value of Kind.
-func (s *SiteCreateTwilioConfigInput) GetKind() SiteCreateTwilioConfigInputKind {
+func (s *SiteCreateTwilioApiKeyConfigInput) GetKind() SiteCreateTwilioApiKeyConfigInputKind {
 	return s.Kind
 }
 
-// GetCredential returns the value of Credential.
-func (s *SiteCreateTwilioConfigInput) GetCredential() TwilioCredential {
-	return s.Credential
-}
-
 // GetAccountSid returns the value of AccountSid.
-func (s *SiteCreateTwilioConfigInput) GetAccountSid() string {
+func (s *SiteCreateTwilioApiKeyConfigInput) GetAccountSid() string {
 	return s.AccountSid
 }
 
 // GetApiKeySid returns the value of ApiKeySid.
-func (s *SiteCreateTwilioConfigInput) GetApiKeySid() string {
+func (s *SiteCreateTwilioApiKeyConfigInput) GetApiKeySid() string {
 	return s.ApiKeySid
 }
 
 // GetSecret returns the value of Secret.
-func (s *SiteCreateTwilioConfigInput) GetSecret() NewSecret {
+func (s *SiteCreateTwilioApiKeyConfigInput) GetSecret() NewSecret {
 	return s.Secret
 }
 
 // GetFrom returns the value of From.
-func (s *SiteCreateTwilioConfigInput) GetFrom() string {
+func (s *SiteCreateTwilioApiKeyConfigInput) GetFrom() string {
 	return s.From
 }
 
 // GetFromKind returns the value of FromKind.
-func (s *SiteCreateTwilioConfigInput) GetFromKind() jx.Raw {
+func (s *SiteCreateTwilioApiKeyConfigInput) GetFromKind() jx.Raw {
 	return s.FromKind
 }
 
 // GetCallbacksSet returns the value of CallbacksSet.
-func (s *SiteCreateTwilioConfigInput) GetCallbacksSet() jx.Raw {
+func (s *SiteCreateTwilioApiKeyConfigInput) GetCallbacksSet() jx.Raw {
 	return s.CallbacksSet
 }
 
 // SetKind sets the value of Kind.
-func (s *SiteCreateTwilioConfigInput) SetKind(val SiteCreateTwilioConfigInputKind) {
+func (s *SiteCreateTwilioApiKeyConfigInput) SetKind(val SiteCreateTwilioApiKeyConfigInputKind) {
 	s.Kind = val
 }
 
-// SetCredential sets the value of Credential.
-func (s *SiteCreateTwilioConfigInput) SetCredential(val TwilioCredential) {
-	s.Credential = val
-}
-
 // SetAccountSid sets the value of AccountSid.
-func (s *SiteCreateTwilioConfigInput) SetAccountSid(val string) {
+func (s *SiteCreateTwilioApiKeyConfigInput) SetAccountSid(val string) {
 	s.AccountSid = val
 }
 
 // SetApiKeySid sets the value of ApiKeySid.
-func (s *SiteCreateTwilioConfigInput) SetApiKeySid(val string) {
+func (s *SiteCreateTwilioApiKeyConfigInput) SetApiKeySid(val string) {
 	s.ApiKeySid = val
 }
 
 // SetSecret sets the value of Secret.
-func (s *SiteCreateTwilioConfigInput) SetSecret(val NewSecret) {
+func (s *SiteCreateTwilioApiKeyConfigInput) SetSecret(val NewSecret) {
 	s.Secret = val
 }
 
 // SetFrom sets the value of From.
-func (s *SiteCreateTwilioConfigInput) SetFrom(val string) {
+func (s *SiteCreateTwilioApiKeyConfigInput) SetFrom(val string) {
 	s.From = val
 }
 
 // SetFromKind sets the value of FromKind.
-func (s *SiteCreateTwilioConfigInput) SetFromKind(val jx.Raw) {
+func (s *SiteCreateTwilioApiKeyConfigInput) SetFromKind(val jx.Raw) {
 	s.FromKind = val
 }
 
 // SetCallbacksSet sets the value of CallbacksSet.
-func (s *SiteCreateTwilioConfigInput) SetCallbacksSet(val jx.Raw) {
+func (s *SiteCreateTwilioApiKeyConfigInput) SetCallbacksSet(val jx.Raw) {
 	s.CallbacksSet = val
 }
 
-type SiteCreateTwilioConfigInputKind string
+type SiteCreateTwilioApiKeyConfigInputKind string
 
 const (
-	SiteCreateTwilioConfigInputKindTwilio SiteCreateTwilioConfigInputKind = "twilio"
+	SiteCreateTwilioApiKeyConfigInputKindTwilioApiKey SiteCreateTwilioApiKeyConfigInputKind = "twilioApiKey"
 )
 
-// AllValues returns all SiteCreateTwilioConfigInputKind values.
-func (SiteCreateTwilioConfigInputKind) AllValues() []SiteCreateTwilioConfigInputKind {
-	return []SiteCreateTwilioConfigInputKind{
-		SiteCreateTwilioConfigInputKindTwilio,
+// AllValues returns all SiteCreateTwilioApiKeyConfigInputKind values.
+func (SiteCreateTwilioApiKeyConfigInputKind) AllValues() []SiteCreateTwilioApiKeyConfigInputKind {
+	return []SiteCreateTwilioApiKeyConfigInputKind{
+		SiteCreateTwilioApiKeyConfigInputKindTwilioApiKey,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
-func (s SiteCreateTwilioConfigInputKind) MarshalText() ([]byte, error) {
+func (s SiteCreateTwilioApiKeyConfigInputKind) MarshalText() ([]byte, error) {
 	switch s {
-	case SiteCreateTwilioConfigInputKindTwilio:
+	case SiteCreateTwilioApiKeyConfigInputKindTwilioApiKey:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -44618,10 +44633,121 @@ func (s SiteCreateTwilioConfigInputKind) MarshalText() ([]byte, error) {
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SiteCreateTwilioConfigInputKind) UnmarshalText(data []byte) error {
-	switch SiteCreateTwilioConfigInputKind(data) {
-	case SiteCreateTwilioConfigInputKindTwilio:
-		*s = SiteCreateTwilioConfigInputKindTwilio
+func (s *SiteCreateTwilioApiKeyConfigInputKind) UnmarshalText(data []byte) error {
+	switch SiteCreateTwilioApiKeyConfigInputKind(data) {
+	case SiteCreateTwilioApiKeyConfigInputKindTwilioApiKey:
+		*s = SiteCreateTwilioApiKeyConfigInputKindTwilioApiKey
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A Twilio account sending with its Auth Token as a create writes it: its secret is required.
+// Ref: #/components/schemas/SiteCreateTwilioAuthTokenConfigInput
+type SiteCreateTwilioAuthTokenConfigInput struct {
+	Kind SiteCreateTwilioAuthTokenConfigInputKind `json:"kind"`
+	// The Account SID (`AC…`).
+	AccountSid string `json:"accountSid"`
+	// The account's Auth Token. A save takes blank as keeping the stored one while a create requires it,
+	// and the Account SID stays. It also signs the callbacks: it becomes the `twilio` Preset's
+	// `auth_token`.
+	Secret NewSecret `json:"secret"`
+	// What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric
+	// sender ID of up to 11 characters, or a Messaging Service SID (`MG…`).
+	From         string `json:"from"`
+	FromKind     jx.Raw `json:"fromKind"`
+	CallbacksSet jx.Raw `json:"callbacksSet"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SiteCreateTwilioAuthTokenConfigInput) GetKind() SiteCreateTwilioAuthTokenConfigInputKind {
+	return s.Kind
+}
+
+// GetAccountSid returns the value of AccountSid.
+func (s *SiteCreateTwilioAuthTokenConfigInput) GetAccountSid() string {
+	return s.AccountSid
+}
+
+// GetSecret returns the value of Secret.
+func (s *SiteCreateTwilioAuthTokenConfigInput) GetSecret() NewSecret {
+	return s.Secret
+}
+
+// GetFrom returns the value of From.
+func (s *SiteCreateTwilioAuthTokenConfigInput) GetFrom() string {
+	return s.From
+}
+
+// GetFromKind returns the value of FromKind.
+func (s *SiteCreateTwilioAuthTokenConfigInput) GetFromKind() jx.Raw {
+	return s.FromKind
+}
+
+// GetCallbacksSet returns the value of CallbacksSet.
+func (s *SiteCreateTwilioAuthTokenConfigInput) GetCallbacksSet() jx.Raw {
+	return s.CallbacksSet
+}
+
+// SetKind sets the value of Kind.
+func (s *SiteCreateTwilioAuthTokenConfigInput) SetKind(val SiteCreateTwilioAuthTokenConfigInputKind) {
+	s.Kind = val
+}
+
+// SetAccountSid sets the value of AccountSid.
+func (s *SiteCreateTwilioAuthTokenConfigInput) SetAccountSid(val string) {
+	s.AccountSid = val
+}
+
+// SetSecret sets the value of Secret.
+func (s *SiteCreateTwilioAuthTokenConfigInput) SetSecret(val NewSecret) {
+	s.Secret = val
+}
+
+// SetFrom sets the value of From.
+func (s *SiteCreateTwilioAuthTokenConfigInput) SetFrom(val string) {
+	s.From = val
+}
+
+// SetFromKind sets the value of FromKind.
+func (s *SiteCreateTwilioAuthTokenConfigInput) SetFromKind(val jx.Raw) {
+	s.FromKind = val
+}
+
+// SetCallbacksSet sets the value of CallbacksSet.
+func (s *SiteCreateTwilioAuthTokenConfigInput) SetCallbacksSet(val jx.Raw) {
+	s.CallbacksSet = val
+}
+
+type SiteCreateTwilioAuthTokenConfigInputKind string
+
+const (
+	SiteCreateTwilioAuthTokenConfigInputKindTwilioAuthToken SiteCreateTwilioAuthTokenConfigInputKind = "twilioAuthToken"
+)
+
+// AllValues returns all SiteCreateTwilioAuthTokenConfigInputKind values.
+func (SiteCreateTwilioAuthTokenConfigInputKind) AllValues() []SiteCreateTwilioAuthTokenConfigInputKind {
+	return []SiteCreateTwilioAuthTokenConfigInputKind{
+		SiteCreateTwilioAuthTokenConfigInputKindTwilioAuthToken,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteCreateTwilioAuthTokenConfigInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteCreateTwilioAuthTokenConfigInputKindTwilioAuthToken:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteCreateTwilioAuthTokenConfigInputKind) UnmarshalText(data []byte) error {
+	switch SiteCreateTwilioAuthTokenConfigInputKind(data) {
+	case SiteCreateTwilioAuthTokenConfigInputKindTwilioAuthToken:
+		*s = SiteCreateTwilioAuthTokenConfigInputKindTwilioAuthToken
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -46924,12 +47050,13 @@ func (s *SiteIntegrationConfigInput) SetOneOf(val SiteIntegrationConfigInputSum)
 // SiteIntegrationConfigInputSum represents sum type.
 type SiteIntegrationConfigInputSum struct {
 	// Type selects the active sum variant, switch on this field.
-	Type                    SiteIntegrationConfigInputSumType
-	SiteSmtpConfigInput     SiteSmtpConfigInput
-	SiteSesConfigInput      SiteSesConfigInput
-	InboxConfigInput        InboxConfigInput
-	SiteTelegramConfigInput SiteTelegramConfigInput
-	SiteTwilioConfigInput   SiteTwilioConfigInput
+	Type                           SiteIntegrationConfigInputSumType
+	SiteSmtpConfigInput            SiteSmtpConfigInput
+	SiteSesConfigInput             SiteSesConfigInput
+	InboxConfigInput               InboxConfigInput
+	SiteTelegramConfigInput        SiteTelegramConfigInput
+	SiteTwilioApiKeyConfigInput    SiteTwilioApiKeyConfigInput
+	SiteTwilioAuthTokenConfigInput SiteTwilioAuthTokenConfigInput
 }
 
 // SiteIntegrationConfigInputSumType is oneOf type of SiteIntegrationConfigInputSum.
@@ -46937,11 +47064,12 @@ type SiteIntegrationConfigInputSumType string
 
 // Possible values for SiteIntegrationConfigInputSumType.
 const (
-	SiteSmtpConfigInputSiteIntegrationConfigInputSum     SiteIntegrationConfigInputSumType = "smtp"
-	SiteSesConfigInputSiteIntegrationConfigInputSum      SiteIntegrationConfigInputSumType = "ses"
-	InboxConfigInputSiteIntegrationConfigInputSum        SiteIntegrationConfigInputSumType = "inbox"
-	SiteTelegramConfigInputSiteIntegrationConfigInputSum SiteIntegrationConfigInputSumType = "telegram"
-	SiteTwilioConfigInputSiteIntegrationConfigInputSum   SiteIntegrationConfigInputSumType = "twilio"
+	SiteSmtpConfigInputSiteIntegrationConfigInputSum            SiteIntegrationConfigInputSumType = "smtp"
+	SiteSesConfigInputSiteIntegrationConfigInputSum             SiteIntegrationConfigInputSumType = "ses"
+	InboxConfigInputSiteIntegrationConfigInputSum               SiteIntegrationConfigInputSumType = "inbox"
+	SiteTelegramConfigInputSiteIntegrationConfigInputSum        SiteIntegrationConfigInputSumType = "telegram"
+	SiteTwilioApiKeyConfigInputSiteIntegrationConfigInputSum    SiteIntegrationConfigInputSumType = "twilioApiKey"
+	SiteTwilioAuthTokenConfigInputSiteIntegrationConfigInputSum SiteIntegrationConfigInputSumType = "twilioAuthToken"
 )
 
 // IsSiteSmtpConfigInput reports whether SiteIntegrationConfigInputSum is SiteSmtpConfigInput.
@@ -46964,9 +47092,14 @@ func (s SiteIntegrationConfigInputSum) IsSiteTelegramConfigInput() bool {
 	return s.Type == SiteTelegramConfigInputSiteIntegrationConfigInputSum
 }
 
-// IsSiteTwilioConfigInput reports whether SiteIntegrationConfigInputSum is SiteTwilioConfigInput.
-func (s SiteIntegrationConfigInputSum) IsSiteTwilioConfigInput() bool {
-	return s.Type == SiteTwilioConfigInputSiteIntegrationConfigInputSum
+// IsSiteTwilioApiKeyConfigInput reports whether SiteIntegrationConfigInputSum is SiteTwilioApiKeyConfigInput.
+func (s SiteIntegrationConfigInputSum) IsSiteTwilioApiKeyConfigInput() bool {
+	return s.Type == SiteTwilioApiKeyConfigInputSiteIntegrationConfigInputSum
+}
+
+// IsSiteTwilioAuthTokenConfigInput reports whether SiteIntegrationConfigInputSum is SiteTwilioAuthTokenConfigInput.
+func (s SiteIntegrationConfigInputSum) IsSiteTwilioAuthTokenConfigInput() bool {
+	return s.Type == SiteTwilioAuthTokenConfigInputSiteIntegrationConfigInputSum
 }
 
 // SetSiteSmtpConfigInput sets SiteIntegrationConfigInputSum to SiteSmtpConfigInput.
@@ -47053,36 +47186,58 @@ func NewSiteTelegramConfigInputSiteIntegrationConfigInputSum(v SiteTelegramConfi
 	return s
 }
 
-// SetSiteTwilioConfigInput sets SiteIntegrationConfigInputSum to SiteTwilioConfigInput.
-func (s *SiteIntegrationConfigInputSum) SetSiteTwilioConfigInput(v SiteTwilioConfigInput) {
-	s.Type = SiteTwilioConfigInputSiteIntegrationConfigInputSum
-	s.SiteTwilioConfigInput = v
+// SetSiteTwilioApiKeyConfigInput sets SiteIntegrationConfigInputSum to SiteTwilioApiKeyConfigInput.
+func (s *SiteIntegrationConfigInputSum) SetSiteTwilioApiKeyConfigInput(v SiteTwilioApiKeyConfigInput) {
+	s.Type = SiteTwilioApiKeyConfigInputSiteIntegrationConfigInputSum
+	s.SiteTwilioApiKeyConfigInput = v
 }
 
-// GetSiteTwilioConfigInput returns SiteTwilioConfigInput and true boolean if SiteIntegrationConfigInputSum is SiteTwilioConfigInput.
-func (s SiteIntegrationConfigInputSum) GetSiteTwilioConfigInput() (v SiteTwilioConfigInput, ok bool) {
-	if !s.IsSiteTwilioConfigInput() {
+// GetSiteTwilioApiKeyConfigInput returns SiteTwilioApiKeyConfigInput and true boolean if SiteIntegrationConfigInputSum is SiteTwilioApiKeyConfigInput.
+func (s SiteIntegrationConfigInputSum) GetSiteTwilioApiKeyConfigInput() (v SiteTwilioApiKeyConfigInput, ok bool) {
+	if !s.IsSiteTwilioApiKeyConfigInput() {
 		return v, false
 	}
-	return s.SiteTwilioConfigInput, true
+	return s.SiteTwilioApiKeyConfigInput, true
 }
 
-// NewSiteTwilioConfigInputSiteIntegrationConfigInputSum returns new SiteIntegrationConfigInputSum from SiteTwilioConfigInput.
-func NewSiteTwilioConfigInputSiteIntegrationConfigInputSum(v SiteTwilioConfigInput) SiteIntegrationConfigInputSum {
+// NewSiteTwilioApiKeyConfigInputSiteIntegrationConfigInputSum returns new SiteIntegrationConfigInputSum from SiteTwilioApiKeyConfigInput.
+func NewSiteTwilioApiKeyConfigInputSiteIntegrationConfigInputSum(v SiteTwilioApiKeyConfigInput) SiteIntegrationConfigInputSum {
 	var s SiteIntegrationConfigInputSum
-	s.SetSiteTwilioConfigInput(v)
+	s.SetSiteTwilioApiKeyConfigInput(v)
+	return s
+}
+
+// SetSiteTwilioAuthTokenConfigInput sets SiteIntegrationConfigInputSum to SiteTwilioAuthTokenConfigInput.
+func (s *SiteIntegrationConfigInputSum) SetSiteTwilioAuthTokenConfigInput(v SiteTwilioAuthTokenConfigInput) {
+	s.Type = SiteTwilioAuthTokenConfigInputSiteIntegrationConfigInputSum
+	s.SiteTwilioAuthTokenConfigInput = v
+}
+
+// GetSiteTwilioAuthTokenConfigInput returns SiteTwilioAuthTokenConfigInput and true boolean if SiteIntegrationConfigInputSum is SiteTwilioAuthTokenConfigInput.
+func (s SiteIntegrationConfigInputSum) GetSiteTwilioAuthTokenConfigInput() (v SiteTwilioAuthTokenConfigInput, ok bool) {
+	if !s.IsSiteTwilioAuthTokenConfigInput() {
+		return v, false
+	}
+	return s.SiteTwilioAuthTokenConfigInput, true
+}
+
+// NewSiteTwilioAuthTokenConfigInputSiteIntegrationConfigInputSum returns new SiteIntegrationConfigInputSum from SiteTwilioAuthTokenConfigInput.
+func NewSiteTwilioAuthTokenConfigInputSiteIntegrationConfigInputSum(v SiteTwilioAuthTokenConfigInput) SiteIntegrationConfigInputSum {
+	var s SiteIntegrationConfigInputSum
+	s.SetSiteTwilioAuthTokenConfigInput(v)
 	return s
 }
 
 // SiteIntegrationConfigSum represents sum type.
 type SiteIntegrationConfigSum struct {
 	// Type selects the active sum variant, switch on this field.
-	Type               SiteIntegrationConfigSumType
-	SiteSmtpConfig     SiteSmtpConfig
-	SiteSesConfig      SiteSesConfig
-	InboxConfig        InboxConfig
-	SiteTelegramConfig SiteTelegramConfig
-	SiteTwilioConfig   SiteTwilioConfig
+	Type                      SiteIntegrationConfigSumType
+	SiteSmtpConfig            SiteSmtpConfig
+	SiteSesConfig             SiteSesConfig
+	InboxConfig               InboxConfig
+	SiteTelegramConfig        SiteTelegramConfig
+	SiteTwilioApiKeyConfig    SiteTwilioApiKeyConfig
+	SiteTwilioAuthTokenConfig SiteTwilioAuthTokenConfig
 }
 
 // SiteIntegrationConfigSumType is oneOf type of SiteIntegrationConfigSum.
@@ -47090,11 +47245,12 @@ type SiteIntegrationConfigSumType string
 
 // Possible values for SiteIntegrationConfigSumType.
 const (
-	SiteSmtpConfigSiteIntegrationConfigSum     SiteIntegrationConfigSumType = "smtp"
-	SiteSesConfigSiteIntegrationConfigSum      SiteIntegrationConfigSumType = "ses"
-	InboxConfigSiteIntegrationConfigSum        SiteIntegrationConfigSumType = "inbox"
-	SiteTelegramConfigSiteIntegrationConfigSum SiteIntegrationConfigSumType = "telegram"
-	SiteTwilioConfigSiteIntegrationConfigSum   SiteIntegrationConfigSumType = "twilio"
+	SiteSmtpConfigSiteIntegrationConfigSum            SiteIntegrationConfigSumType = "smtp"
+	SiteSesConfigSiteIntegrationConfigSum             SiteIntegrationConfigSumType = "ses"
+	InboxConfigSiteIntegrationConfigSum               SiteIntegrationConfigSumType = "inbox"
+	SiteTelegramConfigSiteIntegrationConfigSum        SiteIntegrationConfigSumType = "telegram"
+	SiteTwilioApiKeyConfigSiteIntegrationConfigSum    SiteIntegrationConfigSumType = "twilioApiKey"
+	SiteTwilioAuthTokenConfigSiteIntegrationConfigSum SiteIntegrationConfigSumType = "twilioAuthToken"
 )
 
 // IsSiteSmtpConfig reports whether SiteIntegrationConfigSum is SiteSmtpConfig.
@@ -47117,9 +47273,14 @@ func (s SiteIntegrationConfigSum) IsSiteTelegramConfig() bool {
 	return s.Type == SiteTelegramConfigSiteIntegrationConfigSum
 }
 
-// IsSiteTwilioConfig reports whether SiteIntegrationConfigSum is SiteTwilioConfig.
-func (s SiteIntegrationConfigSum) IsSiteTwilioConfig() bool {
-	return s.Type == SiteTwilioConfigSiteIntegrationConfigSum
+// IsSiteTwilioApiKeyConfig reports whether SiteIntegrationConfigSum is SiteTwilioApiKeyConfig.
+func (s SiteIntegrationConfigSum) IsSiteTwilioApiKeyConfig() bool {
+	return s.Type == SiteTwilioApiKeyConfigSiteIntegrationConfigSum
+}
+
+// IsSiteTwilioAuthTokenConfig reports whether SiteIntegrationConfigSum is SiteTwilioAuthTokenConfig.
+func (s SiteIntegrationConfigSum) IsSiteTwilioAuthTokenConfig() bool {
+	return s.Type == SiteTwilioAuthTokenConfigSiteIntegrationConfigSum
 }
 
 // SetSiteSmtpConfig sets SiteIntegrationConfigSum to SiteSmtpConfig.
@@ -47206,24 +47367,45 @@ func NewSiteTelegramConfigSiteIntegrationConfigSum(v SiteTelegramConfig) SiteInt
 	return s
 }
 
-// SetSiteTwilioConfig sets SiteIntegrationConfigSum to SiteTwilioConfig.
-func (s *SiteIntegrationConfigSum) SetSiteTwilioConfig(v SiteTwilioConfig) {
-	s.Type = SiteTwilioConfigSiteIntegrationConfigSum
-	s.SiteTwilioConfig = v
+// SetSiteTwilioApiKeyConfig sets SiteIntegrationConfigSum to SiteTwilioApiKeyConfig.
+func (s *SiteIntegrationConfigSum) SetSiteTwilioApiKeyConfig(v SiteTwilioApiKeyConfig) {
+	s.Type = SiteTwilioApiKeyConfigSiteIntegrationConfigSum
+	s.SiteTwilioApiKeyConfig = v
 }
 
-// GetSiteTwilioConfig returns SiteTwilioConfig and true boolean if SiteIntegrationConfigSum is SiteTwilioConfig.
-func (s SiteIntegrationConfigSum) GetSiteTwilioConfig() (v SiteTwilioConfig, ok bool) {
-	if !s.IsSiteTwilioConfig() {
+// GetSiteTwilioApiKeyConfig returns SiteTwilioApiKeyConfig and true boolean if SiteIntegrationConfigSum is SiteTwilioApiKeyConfig.
+func (s SiteIntegrationConfigSum) GetSiteTwilioApiKeyConfig() (v SiteTwilioApiKeyConfig, ok bool) {
+	if !s.IsSiteTwilioApiKeyConfig() {
 		return v, false
 	}
-	return s.SiteTwilioConfig, true
+	return s.SiteTwilioApiKeyConfig, true
 }
 
-// NewSiteTwilioConfigSiteIntegrationConfigSum returns new SiteIntegrationConfigSum from SiteTwilioConfig.
-func NewSiteTwilioConfigSiteIntegrationConfigSum(v SiteTwilioConfig) SiteIntegrationConfigSum {
+// NewSiteTwilioApiKeyConfigSiteIntegrationConfigSum returns new SiteIntegrationConfigSum from SiteTwilioApiKeyConfig.
+func NewSiteTwilioApiKeyConfigSiteIntegrationConfigSum(v SiteTwilioApiKeyConfig) SiteIntegrationConfigSum {
 	var s SiteIntegrationConfigSum
-	s.SetSiteTwilioConfig(v)
+	s.SetSiteTwilioApiKeyConfig(v)
+	return s
+}
+
+// SetSiteTwilioAuthTokenConfig sets SiteIntegrationConfigSum to SiteTwilioAuthTokenConfig.
+func (s *SiteIntegrationConfigSum) SetSiteTwilioAuthTokenConfig(v SiteTwilioAuthTokenConfig) {
+	s.Type = SiteTwilioAuthTokenConfigSiteIntegrationConfigSum
+	s.SiteTwilioAuthTokenConfig = v
+}
+
+// GetSiteTwilioAuthTokenConfig returns SiteTwilioAuthTokenConfig and true boolean if SiteIntegrationConfigSum is SiteTwilioAuthTokenConfig.
+func (s SiteIntegrationConfigSum) GetSiteTwilioAuthTokenConfig() (v SiteTwilioAuthTokenConfig, ok bool) {
+	if !s.IsSiteTwilioAuthTokenConfig() {
+		return v, false
+	}
+	return s.SiteTwilioAuthTokenConfig, true
+}
+
+// NewSiteTwilioAuthTokenConfigSiteIntegrationConfigSum returns new SiteIntegrationConfigSum from SiteTwilioAuthTokenConfig.
+func NewSiteTwilioAuthTokenConfigSiteIntegrationConfigSum(v SiteTwilioAuthTokenConfig) SiteIntegrationConfigSum {
+	var s SiteIntegrationConfigSum
+	s.SetSiteTwilioAuthTokenConfig(v)
 	return s
 }
 
@@ -57749,15 +57931,13 @@ func (s *SiteTransactionalEmailsListOK) SetTotalPages(val int32) {
 	s.TotalPages = val
 }
 
-// A Workspace's own Twilio account on the `sms` channel.
-// Ref: #/components/schemas/SiteTwilioConfig
-type SiteTwilioConfig struct {
-	Kind SiteTwilioConfigKind `json:"kind"`
-	// How it sends.
-	Credential TwilioCredential `json:"credential"`
+// A Workspace's own Twilio account on the `sms` channel, sending with an API key.
+// Ref: #/components/schemas/SiteTwilioApiKeyConfig
+type SiteTwilioApiKeyConfig struct {
+	Kind SiteTwilioApiKeyConfigKind `json:"kind"`
 	// The Account SID (`AC…`).
 	AccountSid string `json:"accountSid"`
-	// The API key's SID (`SK…`) it sends with; `''` when it sends with the Auth Token.
+	// The API key's SID (`SK…`) it sends with.
 	ApiKeySid string `json:"apiKeySid"`
 	// Never read back: always `''`.
 	Secret string `json:"secret"`
@@ -57773,98 +57953,86 @@ type SiteTwilioConfig struct {
 }
 
 // GetKind returns the value of Kind.
-func (s *SiteTwilioConfig) GetKind() SiteTwilioConfigKind {
+func (s *SiteTwilioApiKeyConfig) GetKind() SiteTwilioApiKeyConfigKind {
 	return s.Kind
 }
 
-// GetCredential returns the value of Credential.
-func (s *SiteTwilioConfig) GetCredential() TwilioCredential {
-	return s.Credential
-}
-
 // GetAccountSid returns the value of AccountSid.
-func (s *SiteTwilioConfig) GetAccountSid() string {
+func (s *SiteTwilioApiKeyConfig) GetAccountSid() string {
 	return s.AccountSid
 }
 
 // GetApiKeySid returns the value of ApiKeySid.
-func (s *SiteTwilioConfig) GetApiKeySid() string {
+func (s *SiteTwilioApiKeyConfig) GetApiKeySid() string {
 	return s.ApiKeySid
 }
 
 // GetSecret returns the value of Secret.
-func (s *SiteTwilioConfig) GetSecret() string {
+func (s *SiteTwilioApiKeyConfig) GetSecret() string {
 	return s.Secret
 }
 
 // GetFrom returns the value of From.
-func (s *SiteTwilioConfig) GetFrom() string {
+func (s *SiteTwilioApiKeyConfig) GetFrom() string {
 	return s.From
 }
 
 // GetFromKind returns the value of FromKind.
-func (s *SiteTwilioConfig) GetFromKind() SmsFromKind {
+func (s *SiteTwilioApiKeyConfig) GetFromKind() SmsFromKind {
 	return s.FromKind
 }
 
 // GetCallbacksSet returns the value of CallbacksSet.
-func (s *SiteTwilioConfig) GetCallbacksSet() bool {
+func (s *SiteTwilioApiKeyConfig) GetCallbacksSet() bool {
 	return s.CallbacksSet
 }
 
 // SetKind sets the value of Kind.
-func (s *SiteTwilioConfig) SetKind(val SiteTwilioConfigKind) {
+func (s *SiteTwilioApiKeyConfig) SetKind(val SiteTwilioApiKeyConfigKind) {
 	s.Kind = val
 }
 
-// SetCredential sets the value of Credential.
-func (s *SiteTwilioConfig) SetCredential(val TwilioCredential) {
-	s.Credential = val
-}
-
 // SetAccountSid sets the value of AccountSid.
-func (s *SiteTwilioConfig) SetAccountSid(val string) {
+func (s *SiteTwilioApiKeyConfig) SetAccountSid(val string) {
 	s.AccountSid = val
 }
 
 // SetApiKeySid sets the value of ApiKeySid.
-func (s *SiteTwilioConfig) SetApiKeySid(val string) {
+func (s *SiteTwilioApiKeyConfig) SetApiKeySid(val string) {
 	s.ApiKeySid = val
 }
 
 // SetSecret sets the value of Secret.
-func (s *SiteTwilioConfig) SetSecret(val string) {
+func (s *SiteTwilioApiKeyConfig) SetSecret(val string) {
 	s.Secret = val
 }
 
 // SetFrom sets the value of From.
-func (s *SiteTwilioConfig) SetFrom(val string) {
+func (s *SiteTwilioApiKeyConfig) SetFrom(val string) {
 	s.From = val
 }
 
 // SetFromKind sets the value of FromKind.
-func (s *SiteTwilioConfig) SetFromKind(val SmsFromKind) {
+func (s *SiteTwilioApiKeyConfig) SetFromKind(val SmsFromKind) {
 	s.FromKind = val
 }
 
 // SetCallbacksSet sets the value of CallbacksSet.
-func (s *SiteTwilioConfig) SetCallbacksSet(val bool) {
+func (s *SiteTwilioApiKeyConfig) SetCallbacksSet(val bool) {
 	s.CallbacksSet = val
 }
 
-// A Twilio account as a save of the credentials writes it: a blank secret keeps the stored one.
-// Ref: #/components/schemas/SiteTwilioConfigInput
-type SiteTwilioConfigInput struct {
-	Kind SiteTwilioConfigInputKind `json:"kind"`
-	// How it sends.
-	Credential TwilioCredential `json:"credential"`
+// A Twilio account sending with an API key as a save of the credentials writes it: a blank secret
+// keeps the stored one.
+// Ref: #/components/schemas/SiteTwilioApiKeyConfigInput
+type SiteTwilioApiKeyConfigInput struct {
+	Kind SiteTwilioApiKeyConfigInputKind `json:"kind"`
 	// The Account SID (`AC…`).
 	AccountSid string `json:"accountSid"`
-	// The API key's SID (`SK…`) to send with; read only with the `apiKey` credential.
+	// The API key's SID (`SK…`) to send with.
 	ApiKeySid string `json:"apiKeySid"`
-	// The API key's secret, or the Auth Token with the `authToken` credential. A save takes blank as
-	// keeping the stored one while a create requires it, and the Account SID and the API key stay. An Auth
-	// Token typed here also signs the callbacks: it becomes the `twilio` Preset's `auth_token`.
+	// The API key's secret. A save takes blank as keeping the stored one while a create requires it, and
+	// the Account SID and the API key stay.
 	Secret KeptSecret `json:"secret"`
 	// What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric
 	// sender ID of up to 11 characters, or a Messaging Service SID (`MG…`).
@@ -57874,102 +58042,92 @@ type SiteTwilioConfigInput struct {
 }
 
 // GetKind returns the value of Kind.
-func (s *SiteTwilioConfigInput) GetKind() SiteTwilioConfigInputKind {
+func (s *SiteTwilioApiKeyConfigInput) GetKind() SiteTwilioApiKeyConfigInputKind {
 	return s.Kind
 }
 
-// GetCredential returns the value of Credential.
-func (s *SiteTwilioConfigInput) GetCredential() TwilioCredential {
-	return s.Credential
-}
-
 // GetAccountSid returns the value of AccountSid.
-func (s *SiteTwilioConfigInput) GetAccountSid() string {
+func (s *SiteTwilioApiKeyConfigInput) GetAccountSid() string {
 	return s.AccountSid
 }
 
 // GetApiKeySid returns the value of ApiKeySid.
-func (s *SiteTwilioConfigInput) GetApiKeySid() string {
+func (s *SiteTwilioApiKeyConfigInput) GetApiKeySid() string {
 	return s.ApiKeySid
 }
 
 // GetSecret returns the value of Secret.
-func (s *SiteTwilioConfigInput) GetSecret() KeptSecret {
+func (s *SiteTwilioApiKeyConfigInput) GetSecret() KeptSecret {
 	return s.Secret
 }
 
 // GetFrom returns the value of From.
-func (s *SiteTwilioConfigInput) GetFrom() string {
+func (s *SiteTwilioApiKeyConfigInput) GetFrom() string {
 	return s.From
 }
 
 // GetFromKind returns the value of FromKind.
-func (s *SiteTwilioConfigInput) GetFromKind() jx.Raw {
+func (s *SiteTwilioApiKeyConfigInput) GetFromKind() jx.Raw {
 	return s.FromKind
 }
 
 // GetCallbacksSet returns the value of CallbacksSet.
-func (s *SiteTwilioConfigInput) GetCallbacksSet() jx.Raw {
+func (s *SiteTwilioApiKeyConfigInput) GetCallbacksSet() jx.Raw {
 	return s.CallbacksSet
 }
 
 // SetKind sets the value of Kind.
-func (s *SiteTwilioConfigInput) SetKind(val SiteTwilioConfigInputKind) {
+func (s *SiteTwilioApiKeyConfigInput) SetKind(val SiteTwilioApiKeyConfigInputKind) {
 	s.Kind = val
 }
 
-// SetCredential sets the value of Credential.
-func (s *SiteTwilioConfigInput) SetCredential(val TwilioCredential) {
-	s.Credential = val
-}
-
 // SetAccountSid sets the value of AccountSid.
-func (s *SiteTwilioConfigInput) SetAccountSid(val string) {
+func (s *SiteTwilioApiKeyConfigInput) SetAccountSid(val string) {
 	s.AccountSid = val
 }
 
 // SetApiKeySid sets the value of ApiKeySid.
-func (s *SiteTwilioConfigInput) SetApiKeySid(val string) {
+func (s *SiteTwilioApiKeyConfigInput) SetApiKeySid(val string) {
 	s.ApiKeySid = val
 }
 
 // SetSecret sets the value of Secret.
-func (s *SiteTwilioConfigInput) SetSecret(val KeptSecret) {
+func (s *SiteTwilioApiKeyConfigInput) SetSecret(val KeptSecret) {
 	s.Secret = val
 }
 
 // SetFrom sets the value of From.
-func (s *SiteTwilioConfigInput) SetFrom(val string) {
+func (s *SiteTwilioApiKeyConfigInput) SetFrom(val string) {
 	s.From = val
 }
 
 // SetFromKind sets the value of FromKind.
-func (s *SiteTwilioConfigInput) SetFromKind(val jx.Raw) {
+func (s *SiteTwilioApiKeyConfigInput) SetFromKind(val jx.Raw) {
 	s.FromKind = val
 }
 
 // SetCallbacksSet sets the value of CallbacksSet.
-func (s *SiteTwilioConfigInput) SetCallbacksSet(val jx.Raw) {
+func (s *SiteTwilioApiKeyConfigInput) SetCallbacksSet(val jx.Raw) {
 	s.CallbacksSet = val
 }
 
-type SiteTwilioConfigInputKind string
+type SiteTwilioApiKeyConfigInputKind string
 
 const (
-	SiteTwilioConfigInputKindTwilio SiteTwilioConfigInputKind = "twilio"
+	SiteTwilioApiKeyConfigInputKindTwilioApiKey SiteTwilioApiKeyConfigInputKind = "twilioApiKey"
 )
 
-// AllValues returns all SiteTwilioConfigInputKind values.
-func (SiteTwilioConfigInputKind) AllValues() []SiteTwilioConfigInputKind {
-	return []SiteTwilioConfigInputKind{
-		SiteTwilioConfigInputKindTwilio,
+// AllValues returns all SiteTwilioApiKeyConfigInputKind values.
+func (SiteTwilioApiKeyConfigInputKind) AllValues() []SiteTwilioApiKeyConfigInputKind {
+	return []SiteTwilioApiKeyConfigInputKind{
+		SiteTwilioApiKeyConfigInputKindTwilioApiKey,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
-func (s SiteTwilioConfigInputKind) MarshalText() ([]byte, error) {
+func (s SiteTwilioApiKeyConfigInputKind) MarshalText() ([]byte, error) {
 	switch s {
-	case SiteTwilioConfigInputKindTwilio:
+	case SiteTwilioApiKeyConfigInputKindTwilioApiKey:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -57977,33 +58135,33 @@ func (s SiteTwilioConfigInputKind) MarshalText() ([]byte, error) {
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SiteTwilioConfigInputKind) UnmarshalText(data []byte) error {
-	switch SiteTwilioConfigInputKind(data) {
-	case SiteTwilioConfigInputKindTwilio:
-		*s = SiteTwilioConfigInputKindTwilio
+func (s *SiteTwilioApiKeyConfigInputKind) UnmarshalText(data []byte) error {
+	switch SiteTwilioApiKeyConfigInputKind(data) {
+	case SiteTwilioApiKeyConfigInputKindTwilioApiKey:
+		*s = SiteTwilioApiKeyConfigInputKindTwilioApiKey
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
 
-type SiteTwilioConfigKind string
+type SiteTwilioApiKeyConfigKind string
 
 const (
-	SiteTwilioConfigKindTwilio SiteTwilioConfigKind = "twilio"
+	SiteTwilioApiKeyConfigKindTwilioApiKey SiteTwilioApiKeyConfigKind = "twilioApiKey"
 )
 
-// AllValues returns all SiteTwilioConfigKind values.
-func (SiteTwilioConfigKind) AllValues() []SiteTwilioConfigKind {
-	return []SiteTwilioConfigKind{
-		SiteTwilioConfigKindTwilio,
+// AllValues returns all SiteTwilioApiKeyConfigKind values.
+func (SiteTwilioApiKeyConfigKind) AllValues() []SiteTwilioApiKeyConfigKind {
+	return []SiteTwilioApiKeyConfigKind{
+		SiteTwilioApiKeyConfigKindTwilioApiKey,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
-func (s SiteTwilioConfigKind) MarshalText() ([]byte, error) {
+func (s SiteTwilioApiKeyConfigKind) MarshalText() ([]byte, error) {
 	switch s {
-	case SiteTwilioConfigKindTwilio:
+	case SiteTwilioApiKeyConfigKindTwilioApiKey:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -58011,10 +58169,235 @@ func (s SiteTwilioConfigKind) MarshalText() ([]byte, error) {
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SiteTwilioConfigKind) UnmarshalText(data []byte) error {
-	switch SiteTwilioConfigKind(data) {
-	case SiteTwilioConfigKindTwilio:
-		*s = SiteTwilioConfigKindTwilio
+func (s *SiteTwilioApiKeyConfigKind) UnmarshalText(data []byte) error {
+	switch SiteTwilioApiKeyConfigKind(data) {
+	case SiteTwilioApiKeyConfigKindTwilioApiKey:
+		*s = SiteTwilioApiKeyConfigKindTwilioApiKey
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A Workspace's own Twilio account on the `sms` channel, sending with the account's Auth Token.
+// Ref: #/components/schemas/SiteTwilioAuthTokenConfig
+type SiteTwilioAuthTokenConfig struct {
+	Kind SiteTwilioAuthTokenConfigKind `json:"kind"`
+	// The Account SID (`AC…`).
+	AccountSid string `json:"accountSid"`
+	// Never read back: always `''`.
+	Secret string `json:"secret"`
+	// What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric
+	// sender ID of up to 11 characters, or a Messaging Service SID (`MG…`).
+	From string `json:"from"`
+	// What kind of sender `from` is.
+	FromKind SmsFromKind `json:"fromKind"`
+	// Whether connecting pointed the sender's callbacks at the hook. False for an alphanumeric sender ID,
+	// which receives nothing, and when the credentials may not change the sender: then paste `hookUrl`
+	// into Twilio as the sender's inbound and status callback.
+	CallbacksSet bool `json:"callbacksSet"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SiteTwilioAuthTokenConfig) GetKind() SiteTwilioAuthTokenConfigKind {
+	return s.Kind
+}
+
+// GetAccountSid returns the value of AccountSid.
+func (s *SiteTwilioAuthTokenConfig) GetAccountSid() string {
+	return s.AccountSid
+}
+
+// GetSecret returns the value of Secret.
+func (s *SiteTwilioAuthTokenConfig) GetSecret() string {
+	return s.Secret
+}
+
+// GetFrom returns the value of From.
+func (s *SiteTwilioAuthTokenConfig) GetFrom() string {
+	return s.From
+}
+
+// GetFromKind returns the value of FromKind.
+func (s *SiteTwilioAuthTokenConfig) GetFromKind() SmsFromKind {
+	return s.FromKind
+}
+
+// GetCallbacksSet returns the value of CallbacksSet.
+func (s *SiteTwilioAuthTokenConfig) GetCallbacksSet() bool {
+	return s.CallbacksSet
+}
+
+// SetKind sets the value of Kind.
+func (s *SiteTwilioAuthTokenConfig) SetKind(val SiteTwilioAuthTokenConfigKind) {
+	s.Kind = val
+}
+
+// SetAccountSid sets the value of AccountSid.
+func (s *SiteTwilioAuthTokenConfig) SetAccountSid(val string) {
+	s.AccountSid = val
+}
+
+// SetSecret sets the value of Secret.
+func (s *SiteTwilioAuthTokenConfig) SetSecret(val string) {
+	s.Secret = val
+}
+
+// SetFrom sets the value of From.
+func (s *SiteTwilioAuthTokenConfig) SetFrom(val string) {
+	s.From = val
+}
+
+// SetFromKind sets the value of FromKind.
+func (s *SiteTwilioAuthTokenConfig) SetFromKind(val SmsFromKind) {
+	s.FromKind = val
+}
+
+// SetCallbacksSet sets the value of CallbacksSet.
+func (s *SiteTwilioAuthTokenConfig) SetCallbacksSet(val bool) {
+	s.CallbacksSet = val
+}
+
+// A Twilio account sending with its Auth Token as a save of the credentials writes it: a blank secret
+// keeps the stored one.
+// Ref: #/components/schemas/SiteTwilioAuthTokenConfigInput
+type SiteTwilioAuthTokenConfigInput struct {
+	Kind SiteTwilioAuthTokenConfigInputKind `json:"kind"`
+	// The Account SID (`AC…`).
+	AccountSid string `json:"accountSid"`
+	// The account's Auth Token. A save takes blank as keeping the stored one while a create requires it,
+	// and the Account SID stays. It also signs the callbacks: it becomes the `twilio` Preset's
+	// `auth_token`.
+	Secret KeptSecret `json:"secret"`
+	// What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric
+	// sender ID of up to 11 characters, or a Messaging Service SID (`MG…`).
+	From         string `json:"from"`
+	FromKind     jx.Raw `json:"fromKind"`
+	CallbacksSet jx.Raw `json:"callbacksSet"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SiteTwilioAuthTokenConfigInput) GetKind() SiteTwilioAuthTokenConfigInputKind {
+	return s.Kind
+}
+
+// GetAccountSid returns the value of AccountSid.
+func (s *SiteTwilioAuthTokenConfigInput) GetAccountSid() string {
+	return s.AccountSid
+}
+
+// GetSecret returns the value of Secret.
+func (s *SiteTwilioAuthTokenConfigInput) GetSecret() KeptSecret {
+	return s.Secret
+}
+
+// GetFrom returns the value of From.
+func (s *SiteTwilioAuthTokenConfigInput) GetFrom() string {
+	return s.From
+}
+
+// GetFromKind returns the value of FromKind.
+func (s *SiteTwilioAuthTokenConfigInput) GetFromKind() jx.Raw {
+	return s.FromKind
+}
+
+// GetCallbacksSet returns the value of CallbacksSet.
+func (s *SiteTwilioAuthTokenConfigInput) GetCallbacksSet() jx.Raw {
+	return s.CallbacksSet
+}
+
+// SetKind sets the value of Kind.
+func (s *SiteTwilioAuthTokenConfigInput) SetKind(val SiteTwilioAuthTokenConfigInputKind) {
+	s.Kind = val
+}
+
+// SetAccountSid sets the value of AccountSid.
+func (s *SiteTwilioAuthTokenConfigInput) SetAccountSid(val string) {
+	s.AccountSid = val
+}
+
+// SetSecret sets the value of Secret.
+func (s *SiteTwilioAuthTokenConfigInput) SetSecret(val KeptSecret) {
+	s.Secret = val
+}
+
+// SetFrom sets the value of From.
+func (s *SiteTwilioAuthTokenConfigInput) SetFrom(val string) {
+	s.From = val
+}
+
+// SetFromKind sets the value of FromKind.
+func (s *SiteTwilioAuthTokenConfigInput) SetFromKind(val jx.Raw) {
+	s.FromKind = val
+}
+
+// SetCallbacksSet sets the value of CallbacksSet.
+func (s *SiteTwilioAuthTokenConfigInput) SetCallbacksSet(val jx.Raw) {
+	s.CallbacksSet = val
+}
+
+type SiteTwilioAuthTokenConfigInputKind string
+
+const (
+	SiteTwilioAuthTokenConfigInputKindTwilioAuthToken SiteTwilioAuthTokenConfigInputKind = "twilioAuthToken"
+)
+
+// AllValues returns all SiteTwilioAuthTokenConfigInputKind values.
+func (SiteTwilioAuthTokenConfigInputKind) AllValues() []SiteTwilioAuthTokenConfigInputKind {
+	return []SiteTwilioAuthTokenConfigInputKind{
+		SiteTwilioAuthTokenConfigInputKindTwilioAuthToken,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteTwilioAuthTokenConfigInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteTwilioAuthTokenConfigInputKindTwilioAuthToken:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteTwilioAuthTokenConfigInputKind) UnmarshalText(data []byte) error {
+	switch SiteTwilioAuthTokenConfigInputKind(data) {
+	case SiteTwilioAuthTokenConfigInputKindTwilioAuthToken:
+		*s = SiteTwilioAuthTokenConfigInputKindTwilioAuthToken
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type SiteTwilioAuthTokenConfigKind string
+
+const (
+	SiteTwilioAuthTokenConfigKindTwilioAuthToken SiteTwilioAuthTokenConfigKind = "twilioAuthToken"
+)
+
+// AllValues returns all SiteTwilioAuthTokenConfigKind values.
+func (SiteTwilioAuthTokenConfigKind) AllValues() []SiteTwilioAuthTokenConfigKind {
+	return []SiteTwilioAuthTokenConfigKind{
+		SiteTwilioAuthTokenConfigKindTwilioAuthToken,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteTwilioAuthTokenConfigKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteTwilioAuthTokenConfigKindTwilioAuthToken:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteTwilioAuthTokenConfigKind) UnmarshalText(data []byte) error {
+	switch SiteTwilioAuthTokenConfigKind(data) {
+	case SiteTwilioAuthTokenConfigKindTwilioAuthToken:
+		*s = SiteTwilioAuthTokenConfigKindTwilioAuthToken
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -65726,49 +66109,6 @@ func (s *TriggerSourceKind) UnmarshalText(data []byte) error {
 	switch TriggerSourceKind(data) {
 	case TriggerSourceKindTrigger:
 		*s = TriggerSourceKindTrigger
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// How a Twilio account sends: with an API key and its secret, or with the account's Auth Token.
-// Ref: #/components/schemas/TwilioCredential
-type TwilioCredential string
-
-const (
-	TwilioCredentialApiKey    TwilioCredential = "apiKey"
-	TwilioCredentialAuthToken TwilioCredential = "authToken"
-)
-
-// AllValues returns all TwilioCredential values.
-func (TwilioCredential) AllValues() []TwilioCredential {
-	return []TwilioCredential{
-		TwilioCredentialApiKey,
-		TwilioCredentialAuthToken,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s TwilioCredential) MarshalText() ([]byte, error) {
-	switch s {
-	case TwilioCredentialApiKey:
-		return []byte(s), nil
-	case TwilioCredentialAuthToken:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *TwilioCredential) UnmarshalText(data []byte) error {
-	switch TwilioCredential(data) {
-	case TwilioCredentialApiKey:
-		*s = TwilioCredentialApiKey
-		return nil
-	case TwilioCredentialAuthToken:
-		*s = TwilioCredentialAuthToken
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

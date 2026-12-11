@@ -172,7 +172,7 @@ func TestSiteIntegrationsCreateListsEveryBlankRequiredField(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	blankTwilio := testhelper.SiteTwilio("", "", "", "")
-	blankKey := testhelper.SiteTwilio("", "SK", "", "")
+	blankKey := testhelper.SiteTwilioAPIKey("", "", "", "")
 
 	for name, tc := range map[string]struct {
 		cfg    siteapi.SiteCreateIntegrationConfigInput
@@ -181,7 +181,7 @@ func TestSiteIntegrationsCreateListsEveryBlankRequiredField(t *testing.T) {
 		"smtp":            {smtpInput("", ""), []string{"/config/host"}},
 		"ses":             {sesInput("", "", ""), []string{"/config/region", "/config/accessKeyId", "/config/secretAccessKey"}},
 		"telegram":        {telegramInput(""), []string{"/config/token"}},
-		"twilio key":      {blankKey, []string{"/config/accountSid", "/config/secret", "/config/from"}},
+		"twilio key":      {blankKey, []string{"/config/accountSid", "/config/apiKeySid", "/config/secret", "/config/from"}},
 		"twilio the auth": {blankTwilio, []string{"/config/accountSid", "/config/secret", "/config/from"}},
 	} {
 		t.Run(name, func(t *testing.T) {

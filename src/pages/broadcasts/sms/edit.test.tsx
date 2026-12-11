@@ -56,10 +56,8 @@ const SMS_INTEGRATION = {
   channel: 'sms' as const,
   provider: 'twilio' as const,
   config: {
-    kind: 'twilio' as const,
-    credential: 'authToken' as const,
+    kind: 'twilioAuthToken' as const,
     accountSid: 'AC00000000000000000000000000000001',
-    apiKeySid: '',
     secret: '',
     from: '+15017250604',
     fromKind: 'number' as const,

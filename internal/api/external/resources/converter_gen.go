@@ -3233,15 +3233,24 @@ func (c *ConverterImpl) TrackingStateToResource(source trackingdomain.State) ext
 	}
 	return externalapiTrackingState
 }
-func (c *ConverterImpl) TwilioConfigToResource(source integrations.RedactedTwilio) external.TwilioConfig {
-	var externalapiTwilioConfig external.TwilioConfig
-	externalapiTwilioConfig.Kind = twilioConfigKind(source)
-	externalapiTwilioConfig.AccountSid = source.AccountSID
-	externalapiTwilioConfig.ApiKeySid = twilioAPIKeySID(source)
-	externalapiTwilioConfig.From = source.From
-	externalapiTwilioConfig.FromKind = c.SmsFromKindToResource(source.FromKind)
-	externalapiTwilioConfig.CallbacksSet = source.CallbacksSet
-	return externalapiTwilioConfig
+func (c *ConverterImpl) TwilioApiKeyConfigToResource(source integrations.RedactedTwilio) external.TwilioApiKeyConfig {
+	var externalapiTwilioApiKeyConfig external.TwilioApiKeyConfig
+	externalapiTwilioApiKeyConfig.Kind = twilioApiKeyConfigKind(source)
+	externalapiTwilioApiKeyConfig.AccountSid = source.AccountSID
+	externalapiTwilioApiKeyConfig.ApiKeySid = source.APIKeySID
+	externalapiTwilioApiKeyConfig.From = source.From
+	externalapiTwilioApiKeyConfig.FromKind = c.SmsFromKindToResource(source.FromKind)
+	externalapiTwilioApiKeyConfig.CallbacksSet = source.CallbacksSet
+	return externalapiTwilioApiKeyConfig
+}
+func (c *ConverterImpl) TwilioAuthTokenConfigToResource(source integrations.RedactedTwilio) external.TwilioAuthTokenConfig {
+	var externalapiTwilioAuthTokenConfig external.TwilioAuthTokenConfig
+	externalapiTwilioAuthTokenConfig.Kind = twilioAuthTokenConfigKind(source)
+	externalapiTwilioAuthTokenConfig.AccountSid = source.AccountSID
+	externalapiTwilioAuthTokenConfig.From = source.From
+	externalapiTwilioAuthTokenConfig.FromKind = c.SmsFromKindToResource(source.FromKind)
+	externalapiTwilioAuthTokenConfig.CallbacksSet = source.CallbacksSet
+	return externalapiTwilioAuthTokenConfig
 }
 func (c *ConverterImpl) UnsubscribeList(source pagination.NewestPage[*ent.Unsubscribe]) *external.UnsubscribeList {
 	var externalapiUnsubscribeList external.UnsubscribeList

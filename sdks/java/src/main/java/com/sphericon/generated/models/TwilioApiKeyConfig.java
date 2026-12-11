@@ -1,0 +1,195 @@
+package com.sphericon.generated.models;
+
+import com.microsoft.kiota.serialization.AdditionalDataHolder;
+import com.microsoft.kiota.serialization.Parsable;
+import com.microsoft.kiota.serialization.ParseNode;
+import com.microsoft.kiota.serialization.SerializationWriter;
+import com.microsoft.kiota.store.BackedModel;
+import com.microsoft.kiota.store.BackingStore;
+import com.microsoft.kiota.store.BackingStoreFactorySingleton;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
+/**
+ * A Twilio account that sends with an API key, without its secret
+ */
+@jakarta.annotation.Generated("com.microsoft.kiota")
+public class TwilioApiKeyConfig implements AdditionalDataHolder, BackedModel, Parsable {
+    /**
+     * Stores model information.
+     */
+    @jakarta.annotation.Nonnull
+    protected BackingStore backingStore;
+    /**
+     * Instantiates a new {@link TwilioApiKeyConfig} and sets the default values.
+     */
+    public TwilioApiKeyConfig() {
+        this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
+        this.setAdditionalData(new HashMap<>());
+    }
+    /**
+     * Creates a new instance of the appropriate class based on discriminator value
+     * @param parseNode The parse node to use to read the discriminator value and create the object
+     * @return a {@link TwilioApiKeyConfig}
+     */
+    @jakarta.annotation.Nonnull
+    public static TwilioApiKeyConfig createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
+        Objects.requireNonNull(parseNode);
+        return new TwilioApiKeyConfig();
+    }
+    /**
+     * Gets the accountSid property value. The Account SID
+     * @return a {@link String}
+     */
+    @jakarta.annotation.Nullable
+    public String getAccountSid() {
+        return this.backingStore.get("accountSid");
+    }
+    /**
+     * Gets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
+     * @return a {@link Map<String, Object>}
+     */
+    @jakarta.annotation.Nonnull
+    public Map<String, Object> getAdditionalData() {
+        Map<String, Object> value = this.backingStore.get("additionalData");
+        if(value == null) {
+            value = new HashMap<>();
+            this.setAdditionalData(value);
+        }
+        return value;
+    }
+    /**
+     * Gets the apiKeySid property value. The API key messages are sent with
+     * @return a {@link String}
+     */
+    @jakarta.annotation.Nullable
+    public String getApiKeySid() {
+        return this.backingStore.get("apiKeySid");
+    }
+    /**
+     * Gets the backingStore property value. Stores model information.
+     * @return a {@link BackingStore}
+     */
+    @jakarta.annotation.Nonnull
+    public BackingStore getBackingStore() {
+        return this.backingStore;
+    }
+    /**
+     * Gets the callbacksSet property value. Whether connecting pointed the sender&apos;s callbacks at the hook. False for an alphanumeric sender ID, which receives nothing, and when the credentials may not change the sender: then paste `hookUrl` into Twilio as the sender&apos;s inbound and status callback
+     * @return a {@link Boolean}
+     */
+    @jakarta.annotation.Nullable
+    public Boolean getCallbacksSet() {
+        return this.backingStore.get("callbacksSet");
+    }
+    /**
+     * The deserialization information for the current model
+     * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
+     */
+    @jakarta.annotation.Nonnull
+    public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(6);
+        deserializerMap.put("accountSid", (n) -> { this.setAccountSid(n.getStringValue()); });
+        deserializerMap.put("apiKeySid", (n) -> { this.setApiKeySid(n.getStringValue()); });
+        deserializerMap.put("callbacksSet", (n) -> { this.setCallbacksSet(n.getBooleanValue()); });
+        deserializerMap.put("from", (n) -> { this.setFrom(n.getStringValue()); });
+        deserializerMap.put("fromKind", (n) -> { this.setFromKind(n.getEnumValue(SmsFromKind::forValue)); });
+        deserializerMap.put("kind", (n) -> { this.setKind(n.getEnumValue(TwilioApiKeyConfigKind::forValue)); });
+        return deserializerMap;
+    }
+    /**
+     * Gets the from property value. What messages go out from
+     * @return a {@link String}
+     */
+    @jakarta.annotation.Nullable
+    public String getFrom() {
+        return this.backingStore.get("from");
+    }
+    /**
+     * Gets the fromKind property value. What kind of sender `from` is
+     * @return a {@link SmsFromKind}
+     */
+    @jakarta.annotation.Nullable
+    public SmsFromKind getFromKind() {
+        return this.backingStore.get("fromKind");
+    }
+    /**
+     * Gets the kind property value. The kind property
+     * @return a {@link TwilioApiKeyConfigKind}
+     */
+    @jakarta.annotation.Nullable
+    public TwilioApiKeyConfigKind getKind() {
+        return this.backingStore.get("kind");
+    }
+    /**
+     * Serializes information the current object
+     * @param writer Serialization writer to use to serialize this model
+     */
+    public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
+        Objects.requireNonNull(writer);
+        writer.writeStringValue("accountSid", this.getAccountSid());
+        writer.writeStringValue("apiKeySid", this.getApiKeySid());
+        writer.writeBooleanValue("callbacksSet", this.getCallbacksSet());
+        writer.writeStringValue("from", this.getFrom());
+        writer.writeEnumValue("fromKind", this.getFromKind());
+        writer.writeEnumValue("kind", this.getKind());
+        writer.writeAdditionalData(this.getAdditionalData());
+    }
+    /**
+     * Sets the accountSid property value. The Account SID
+     * @param value Value to set for the accountSid property.
+     */
+    public void setAccountSid(@jakarta.annotation.Nullable final String value) {
+        this.backingStore.set("accountSid", value);
+    }
+    /**
+     * Sets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
+     * @param value Value to set for the AdditionalData property.
+     */
+    public void setAdditionalData(@jakarta.annotation.Nullable final Map<String, Object> value) {
+        this.backingStore.set("additionalData", value);
+    }
+    /**
+     * Sets the apiKeySid property value. The API key messages are sent with
+     * @param value Value to set for the apiKeySid property.
+     */
+    public void setApiKeySid(@jakarta.annotation.Nullable final String value) {
+        this.backingStore.set("apiKeySid", value);
+    }
+    /**
+     * Sets the backingStore property value. Stores model information.
+     * @param value Value to set for the backingStore property.
+     */
+    public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
+        Objects.requireNonNull(value);
+        this.backingStore = value;
+    }
+    /**
+     * Sets the callbacksSet property value. Whether connecting pointed the sender&apos;s callbacks at the hook. False for an alphanumeric sender ID, which receives nothing, and when the credentials may not change the sender: then paste `hookUrl` into Twilio as the sender&apos;s inbound and status callback
+     * @param value Value to set for the callbacksSet property.
+     */
+    public void setCallbacksSet(@jakarta.annotation.Nullable final Boolean value) {
+        this.backingStore.set("callbacksSet", value);
+    }
+    /**
+     * Sets the from property value. What messages go out from
+     * @param value Value to set for the from property.
+     */
+    public void setFrom(@jakarta.annotation.Nullable final String value) {
+        this.backingStore.set("from", value);
+    }
+    /**
+     * Sets the fromKind property value. What kind of sender `from` is
+     * @param value Value to set for the fromKind property.
+     */
+    public void setFromKind(@jakarta.annotation.Nullable final SmsFromKind value) {
+        this.backingStore.set("fromKind", value);
+    }
+    /**
+     * Sets the kind property value. The kind property
+     * @param value Value to set for the kind property.
+     */
+    public void setKind(@jakarta.annotation.Nullable final TwilioApiKeyConfigKind value) {
+        this.backingStore.set("kind", value);
+    }
+}

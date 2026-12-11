@@ -296,9 +296,15 @@ func TestExternalIntegrationsCreateListsEveryBlankRequiredField(t *testing.T) {
 			})},
 			[]string{"/config/token"},
 		},
-		"twilio": {
-			externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewCreateTwilioConfigInputCreateIntegrationConfigInputSum(externalapi.CreateTwilioConfigInput{
-				Kind: externalapi.CreateTwilioConfigInputKindTwilio,
+		"twilio with an API key": {
+			externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewCreateTwilioApiKeyConfigInputCreateIntegrationConfigInputSum(externalapi.CreateTwilioApiKeyConfigInput{
+				Kind: externalapi.CreateTwilioApiKeyConfigInputKindTwilioApiKey,
+			})},
+			[]string{"/config/accountSid", "/config/apiKeySid", "/config/secret", "/config/from"},
+		},
+		"twilio with the Auth Token": {
+			externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewCreateTwilioAuthTokenConfigInputCreateIntegrationConfigInputSum(externalapi.CreateTwilioAuthTokenConfigInput{
+				Kind: externalapi.CreateTwilioAuthTokenConfigInputKindTwilioAuthToken,
 			})},
 			[]string{"/config/accountSid", "/config/secret", "/config/from"},
 		},

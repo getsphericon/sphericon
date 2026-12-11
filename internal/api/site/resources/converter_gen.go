@@ -4900,17 +4900,26 @@ func (c *ConverterImpl) TransactionalMessagesToResources(source []*ent.OutboundM
 	}
 	return siteapiSiteTransactionalEmailResourceList
 }
-func (c *ConverterImpl) TwilioConfigToResource(source integrations.RedactedTwilio) site.SiteTwilioConfig {
-	var siteapiSiteTwilioConfig site.SiteTwilioConfig
-	siteapiSiteTwilioConfig.Kind = twilioConfigKind(source)
-	siteapiSiteTwilioConfig.Credential = twilioCredential(source)
-	siteapiSiteTwilioConfig.AccountSid = source.AccountSID
-	siteapiSiteTwilioConfig.ApiKeySid = source.APIKeySID
-	// siteapiSiteTwilioConfig.Secret: ignore
-	siteapiSiteTwilioConfig.From = source.From
-	siteapiSiteTwilioConfig.FromKind = c.SmsFromKindToResource(source.FromKind)
-	siteapiSiteTwilioConfig.CallbacksSet = source.CallbacksSet
-	return siteapiSiteTwilioConfig
+func (c *ConverterImpl) TwilioApiKeyConfigToResource(source integrations.RedactedTwilio) site.SiteTwilioApiKeyConfig {
+	var siteapiSiteTwilioApiKeyConfig site.SiteTwilioApiKeyConfig
+	siteapiSiteTwilioApiKeyConfig.Kind = twilioApiKeyConfigKind(source)
+	siteapiSiteTwilioApiKeyConfig.AccountSid = source.AccountSID
+	siteapiSiteTwilioApiKeyConfig.ApiKeySid = source.APIKeySID
+	// siteapiSiteTwilioApiKeyConfig.Secret: ignore
+	siteapiSiteTwilioApiKeyConfig.From = source.From
+	siteapiSiteTwilioApiKeyConfig.FromKind = c.SmsFromKindToResource(source.FromKind)
+	siteapiSiteTwilioApiKeyConfig.CallbacksSet = source.CallbacksSet
+	return siteapiSiteTwilioApiKeyConfig
+}
+func (c *ConverterImpl) TwilioAuthTokenConfigToResource(source integrations.RedactedTwilio) site.SiteTwilioAuthTokenConfig {
+	var siteapiSiteTwilioAuthTokenConfig site.SiteTwilioAuthTokenConfig
+	siteapiSiteTwilioAuthTokenConfig.Kind = twilioAuthTokenConfigKind(source)
+	siteapiSiteTwilioAuthTokenConfig.AccountSid = source.AccountSID
+	// siteapiSiteTwilioAuthTokenConfig.Secret: ignore
+	siteapiSiteTwilioAuthTokenConfig.From = source.From
+	siteapiSiteTwilioAuthTokenConfig.FromKind = c.SmsFromKindToResource(source.FromKind)
+	siteapiSiteTwilioAuthTokenConfig.CallbacksSet = source.CallbacksSet
+	return siteapiSiteTwilioAuthTokenConfig
 }
 func (c *ConverterImpl) UnsubscribeToExport(source *ent.Unsubscribe) site.ContactExportUnsubscribe {
 	var siteapiContactExportUnsubscribe site.ContactExportUnsubscribe

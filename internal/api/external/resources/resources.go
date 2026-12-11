@@ -770,10 +770,13 @@ type Converter interface {
 	WaitUntilDateToResource(source datetrigger.Date) externalapi.WaitUntilDate
 	// goverter:enum:transform value
 	SmsFromKindToResource(source messaging.SMSFromKind) externalapi.SmsFromKind
-	// goverter:map . Kind | twilioConfigKind
+	// goverter:map . Kind | twilioApiKeyConfigKind
 	// goverter:map AccountSID AccountSid
-	// goverter:map . ApiKeySid | twilioAPIKeySID
-	TwilioConfigToResource(source integrations.RedactedTwilio) externalapi.TwilioConfig
+	// goverter:map APIKeySID ApiKeySid
+	TwilioApiKeyConfigToResource(source integrations.RedactedTwilio) externalapi.TwilioApiKeyConfig
+	// goverter:map . Kind | twilioAuthTokenConfigKind
+	// goverter:map AccountSID AccountSid
+	TwilioAuthTokenConfigToResource(source integrations.RedactedTwilio) externalapi.TwilioAuthTokenConfig
 	// goverter:map Sent24h SentLast24h
 	ProviderLimitToStatus(source providerlimit.Status) externalapi.ProviderLimitStatus
 	// goverter:map Sent24h SentLast24h
@@ -1654,16 +1657,12 @@ func sesConfigKind(integrations.RedactedSES) externalapi.SesConfigKind {
 	return externalapi.SesConfigKindSes
 }
 
-func twilioConfigKind(integrations.RedactedTwilio) externalapi.TwilioConfigKind {
-	return externalapi.TwilioConfigKindTwilio
+func twilioApiKeyConfigKind(integrations.RedactedTwilio) externalapi.TwilioApiKeyConfigKind {
+	return externalapi.TwilioApiKeyConfigKindTwilioApiKey
 }
 
-// twilioAPIKeySID is the API key messages are sent with, null when they are sent with the Auth Token.
-func twilioAPIKeySID(c integrations.RedactedTwilio) externalapi.NilString {
-	if c.APIKeySID == "" {
-		return externalapi.NilString{Null: true}
-	}
-	return externalapi.NewNilString(c.APIKeySID)
+func twilioAuthTokenConfigKind(integrations.RedactedTwilio) externalapi.TwilioAuthTokenConfigKind {
+	return externalapi.TwilioAuthTokenConfigKindTwilioAuthToken
 }
 
 func telegramConfigKind(integrations.RedactedTelegram) externalapi.TelegramConfigKind {

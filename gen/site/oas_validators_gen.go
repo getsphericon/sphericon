@@ -17876,8 +17876,13 @@ func (s SiteCreateIntegrationConfigInputSum) Validate() error {
 			return err
 		}
 		return nil
-	case SiteCreateTwilioConfigInputSiteCreateIntegrationConfigInputSum:
-		if err := s.SiteCreateTwilioConfigInput.Validate(); err != nil {
+	case SiteCreateTwilioApiKeyConfigInputSiteCreateIntegrationConfigInputSum:
+		if err := s.SiteCreateTwilioApiKeyConfigInput.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case SiteCreateTwilioAuthTokenConfigInputSiteCreateIntegrationConfigInputSum:
+		if err := s.SiteCreateTwilioAuthTokenConfigInput.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -18621,7 +18626,7 @@ func (s *SiteCreateTokenResponse) Validate() error {
 	return nil
 }
 
-func (s *SiteCreateTwilioConfigInput) Validate() error {
+func (s *SiteCreateTwilioApiKeyConfigInput) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -18639,13 +18644,114 @@ func (s *SiteCreateTwilioConfigInput) Validate() error {
 		})
 	}
 	if err := func() error {
-		if err := s.Credential.Validate(); err != nil {
+		if err := (validate.String{
+			MinLength:     1,
+			MinLengthSet:  true,
+			MaxLength:     0,
+			MaxLengthSet:  false,
+			Email:         false,
+			Hostname:      false,
+			Regex:         nil,
+			MinNumeric:    0,
+			MinNumericSet: false,
+			MaxNumeric:    0,
+			MaxNumericSet: false,
+		}).Validate(string(s.AccountSid)); err != nil {
+			return errors.Wrap(err, "string")
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "accountSid",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := (validate.String{
+			MinLength:     1,
+			MinLengthSet:  true,
+			MaxLength:     0,
+			MaxLengthSet:  false,
+			Email:         false,
+			Hostname:      false,
+			Regex:         nil,
+			MinNumeric:    0,
+			MinNumericSet: false,
+			MaxNumeric:    0,
+			MaxNumericSet: false,
+		}).Validate(string(s.ApiKeySid)); err != nil {
+			return errors.Wrap(err, "string")
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "apiKeySid",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Secret.Validate(); err != nil {
 			return err
 		}
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "credential",
+			Name:  "secret",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := (validate.String{
+			MinLength:     1,
+			MinLengthSet:  true,
+			MaxLength:     0,
+			MaxLengthSet:  false,
+			Email:         false,
+			Hostname:      false,
+			Regex:         nil,
+			MinNumeric:    0,
+			MinNumericSet: false,
+			MaxNumeric:    0,
+			MaxNumericSet: false,
+		}).Validate(string(s.From)); err != nil {
+			return errors.Wrap(err, "string")
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "from",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s SiteCreateTwilioApiKeyConfigInputKind) Validate() error {
+	switch s {
+	case "twilioApiKey":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *SiteCreateTwilioAuthTokenConfigInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
 			Error: err,
 		})
 	}
@@ -18712,9 +18818,9 @@ func (s *SiteCreateTwilioConfigInput) Validate() error {
 	return nil
 }
 
-func (s SiteCreateTwilioConfigInputKind) Validate() error {
+func (s SiteCreateTwilioAuthTokenConfigInputKind) Validate() error {
 	switch s {
-	case "twilio":
+	case "twilioAuthToken":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -19978,8 +20084,13 @@ func (s SiteIntegrationConfigInputSum) Validate() error {
 			return err
 		}
 		return nil
-	case SiteTwilioConfigInputSiteIntegrationConfigInputSum:
-		if err := s.SiteTwilioConfigInput.Validate(); err != nil {
+	case SiteTwilioApiKeyConfigInputSiteIntegrationConfigInputSum:
+		if err := s.SiteTwilioApiKeyConfigInput.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case SiteTwilioAuthTokenConfigInputSiteIntegrationConfigInputSum:
+		if err := s.SiteTwilioAuthTokenConfigInput.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -20010,8 +20121,13 @@ func (s SiteIntegrationConfigSum) Validate() error {
 			return err
 		}
 		return nil
-	case SiteTwilioConfigSiteIntegrationConfigSum:
-		if err := s.SiteTwilioConfig.Validate(); err != nil {
+	case SiteTwilioApiKeyConfigSiteIntegrationConfigSum:
+		if err := s.SiteTwilioApiKeyConfig.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case SiteTwilioAuthTokenConfigSiteIntegrationConfigSum:
+		if err := s.SiteTwilioAuthTokenConfig.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -24761,7 +24877,7 @@ func (s *SiteTransactionalEmailsListOK) Validate() error {
 	return nil
 }
 
-func (s *SiteTwilioConfig) Validate() error {
+func (s *SiteTwilioApiKeyConfig) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -24775,17 +24891,6 @@ func (s *SiteTwilioConfig) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "kind",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.Credential.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "credential",
 			Error: err,
 		})
 	}
@@ -24806,7 +24911,7 @@ func (s *SiteTwilioConfig) Validate() error {
 	return nil
 }
 
-func (s *SiteTwilioConfigInput) Validate() error {
+func (s *SiteTwilioApiKeyConfigInput) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -24824,13 +24929,146 @@ func (s *SiteTwilioConfigInput) Validate() error {
 		})
 	}
 	if err := func() error {
-		if err := s.Credential.Validate(); err != nil {
+		if err := (validate.String{
+			MinLength:     1,
+			MinLengthSet:  true,
+			MaxLength:     0,
+			MaxLengthSet:  false,
+			Email:         false,
+			Hostname:      false,
+			Regex:         nil,
+			MinNumeric:    0,
+			MinNumericSet: false,
+			MaxNumeric:    0,
+			MaxNumericSet: false,
+		}).Validate(string(s.AccountSid)); err != nil {
+			return errors.Wrap(err, "string")
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "accountSid",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := (validate.String{
+			MinLength:     1,
+			MinLengthSet:  true,
+			MaxLength:     0,
+			MaxLengthSet:  false,
+			Email:         false,
+			Hostname:      false,
+			Regex:         nil,
+			MinNumeric:    0,
+			MinNumericSet: false,
+			MaxNumeric:    0,
+			MaxNumericSet: false,
+		}).Validate(string(s.ApiKeySid)); err != nil {
+			return errors.Wrap(err, "string")
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "apiKeySid",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := (validate.String{
+			MinLength:     1,
+			MinLengthSet:  true,
+			MaxLength:     0,
+			MaxLengthSet:  false,
+			Email:         false,
+			Hostname:      false,
+			Regex:         nil,
+			MinNumeric:    0,
+			MinNumericSet: false,
+			MaxNumeric:    0,
+			MaxNumericSet: false,
+		}).Validate(string(s.From)); err != nil {
+			return errors.Wrap(err, "string")
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "from",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s SiteTwilioApiKeyConfigInputKind) Validate() error {
+	switch s {
+	case "twilioApiKey":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s SiteTwilioApiKeyConfigKind) Validate() error {
+	switch s {
+	case "twilioApiKey":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *SiteTwilioAuthTokenConfig) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
 			return err
 		}
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "credential",
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.FromKind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "fromKind",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *SiteTwilioAuthTokenConfigInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
 			Error: err,
 		})
 	}
@@ -24886,18 +25124,18 @@ func (s *SiteTwilioConfigInput) Validate() error {
 	return nil
 }
 
-func (s SiteTwilioConfigInputKind) Validate() error {
+func (s SiteTwilioAuthTokenConfigInputKind) Validate() error {
 	switch s {
-	case "twilio":
+	case "twilioAuthToken":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
 }
 
-func (s SiteTwilioConfigKind) Validate() error {
+func (s SiteTwilioAuthTokenConfigKind) Validate() error {
 	switch s {
-	case "twilio":
+	case "twilioAuthToken":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -27643,17 +27881,6 @@ func (s TriggerSourceInputKind) Validate() error {
 func (s TriggerSourceKind) Validate() error {
 	switch s {
 	case "trigger":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s TwilioCredential) Validate() error {
-	switch s {
-	case "apiKey":
-		return nil
-	case "authToken":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

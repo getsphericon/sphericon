@@ -1034,9 +1034,12 @@ func integrationConfigIn(in externalapi.IntegrationConfigInput) (integrations.Co
 		return integrations.ConfigInput{Inbox: &integrations.InboxConfig{}}, nil
 	case externalapi.TelegramConfigInputIntegrationConfigInputSum:
 		return telegramConfigIn(string(in.OneOf.TelegramConfigInput.Token)), nil
-	case externalapi.TwilioConfigInputIntegrationConfigInputSum:
-		c := in.OneOf.TwilioConfigInput
-		return twilioConfigIn(c.AccountSid, c.ApiKeySid.Or(""), string(c.Secret), c.From), nil
+	case externalapi.TwilioApiKeyConfigInputIntegrationConfigInputSum:
+		c := in.OneOf.TwilioApiKeyConfigInput
+		return twilioConfigIn(c.AccountSid, c.ApiKeySid, string(c.Secret), c.From), nil
+	case externalapi.TwilioAuthTokenConfigInputIntegrationConfigInputSum:
+		c := in.OneOf.TwilioAuthTokenConfigInput
+		return twilioConfigIn(c.AccountSid, "", string(c.Secret), c.From), nil
 	}
 	return integrations.ConfigInput{}, errUnknownProvider
 }
@@ -1055,9 +1058,12 @@ func integrationCreateConfigIn(in externalapi.CreateIntegrationConfigInput) (int
 		return integrations.ConfigInput{Inbox: &integrations.InboxConfig{}}, nil
 	case externalapi.CreateTelegramConfigInputCreateIntegrationConfigInputSum:
 		return telegramConfigIn(string(in.OneOf.CreateTelegramConfigInput.Token)), nil
-	case externalapi.CreateTwilioConfigInputCreateIntegrationConfigInputSum:
-		c := in.OneOf.CreateTwilioConfigInput
-		return twilioConfigIn(c.AccountSid, c.ApiKeySid.Or(""), string(c.Secret), c.From), nil
+	case externalapi.CreateTwilioApiKeyConfigInputCreateIntegrationConfigInputSum:
+		c := in.OneOf.CreateTwilioApiKeyConfigInput
+		return twilioConfigIn(c.AccountSid, c.ApiKeySid, string(c.Secret), c.From), nil
+	case externalapi.CreateTwilioAuthTokenConfigInputCreateIntegrationConfigInputSum:
+		c := in.OneOf.CreateTwilioAuthTokenConfigInput
+		return twilioConfigIn(c.AccountSid, "", string(c.Secret), c.From), nil
 	}
 	return integrations.ConfigInput{}, errUnknownProvider
 }

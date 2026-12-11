@@ -189,7 +189,10 @@ function IntegrationsList({
                   if (record.config.kind === 'telegram') {
                     return `@${record.config.username}`
                   }
-                  return record.config.kind === 'twilio' ? record.config.from : record.provider
+                  return record.config.kind === 'twilioApiKey' ||
+                    record.config.kind === 'twilioAuthToken'
+                    ? record.config.from
+                    : record.provider
                 },
               },
               {

@@ -507,17 +507,29 @@ var TransportOnly = []TransportBound{
 	{Spec: external, Schema: "CreateSesConfigInput", Property: "region", Doc: requiredDoc},
 	{Spec: external, Schema: "SesConfigInput", Property: "region", Doc: requiredDoc},
 	{Spec: external, Schema: "SmtpConfigInput", Property: "host", Doc: requiredDoc},
-	{Spec: external, Schema: "CreateTwilioConfigInput", Property: "accountSid", Doc: requiredDoc},
-	{Spec: external, Schema: "CreateTwilioConfigInput", Property: "from", Doc: requiredDoc},
-	{Spec: external, Schema: "TwilioConfigInput", Property: "accountSid", Doc: requiredDoc},
-	{Spec: external, Schema: "TwilioConfigInput", Property: "from", Doc: requiredDoc},
+	{Spec: external, Schema: "CreateTwilioApiKeyConfigInput", Property: twilioAccountSid, Doc: requiredDoc},
+	{Spec: external, Schema: "CreateTwilioAuthTokenConfigInput", Property: twilioAccountSid, Doc: requiredDoc},
+	{Spec: external, Schema: "CreateTwilioApiKeyConfigInput", Property: twilioFrom, Doc: requiredDoc},
+	{Spec: external, Schema: "CreateTwilioAuthTokenConfigInput", Property: twilioFrom, Doc: requiredDoc},
+	{Spec: external, Schema: "CreateTwilioApiKeyConfigInput", Property: "apiKeySid", Doc: requiredDoc},
+	{Spec: external, Schema: "TwilioApiKeyConfigInput", Property: twilioAccountSid, Doc: requiredDoc},
+	{Spec: external, Schema: "TwilioAuthTokenConfigInput", Property: twilioAccountSid, Doc: requiredDoc},
+	{Spec: external, Schema: "TwilioApiKeyConfigInput", Property: twilioFrom, Doc: requiredDoc},
+	{Spec: external, Schema: "TwilioAuthTokenConfigInput", Property: twilioFrom, Doc: requiredDoc},
+	{Spec: external, Schema: "TwilioApiKeyConfigInput", Property: "apiKeySid", Doc: requiredDoc},
 	{Spec: site, Schema: "SiteCreateSesConfigInput", Property: "region", Doc: requiredDoc},
 	{Spec: site, Schema: "SiteSesConfigInput", Property: "region", Doc: requiredDoc},
 	{Spec: site, Schema: "SiteSmtpConfigInput", Property: "host", Doc: requiredDoc},
-	{Spec: site, Schema: "SiteCreateTwilioConfigInput", Property: "accountSid", Doc: requiredDoc},
-	{Spec: site, Schema: "SiteCreateTwilioConfigInput", Property: "from", Doc: requiredDoc},
-	{Spec: site, Schema: "SiteTwilioConfigInput", Property: "accountSid", Doc: requiredDoc},
-	{Spec: site, Schema: "SiteTwilioConfigInput", Property: "from", Doc: requiredDoc},
+	{Spec: site, Schema: "SiteCreateTwilioApiKeyConfigInput", Property: twilioAccountSid, Doc: requiredDoc},
+	{Spec: site, Schema: "SiteCreateTwilioAuthTokenConfigInput", Property: twilioAccountSid, Doc: requiredDoc},
+	{Spec: site, Schema: "SiteCreateTwilioApiKeyConfigInput", Property: twilioFrom, Doc: requiredDoc},
+	{Spec: site, Schema: "SiteCreateTwilioAuthTokenConfigInput", Property: twilioFrom, Doc: requiredDoc},
+	{Spec: site, Schema: "SiteCreateTwilioApiKeyConfigInput", Property: "apiKeySid", Doc: requiredDoc},
+	{Spec: site, Schema: "SiteTwilioApiKeyConfigInput", Property: twilioAccountSid, Doc: requiredDoc},
+	{Spec: site, Schema: "SiteTwilioAuthTokenConfigInput", Property: twilioAccountSid, Doc: requiredDoc},
+	{Spec: site, Schema: "SiteTwilioApiKeyConfigInput", Property: twilioFrom, Doc: requiredDoc},
+	{Spec: site, Schema: "SiteTwilioAuthTokenConfigInput", Property: twilioFrom, Doc: requiredDoc},
+	{Spec: site, Schema: "SiteTwilioApiKeyConfigInput", Property: "apiKeySid", Doc: requiredDoc},
 	{Spec: telemetry, Schema: telemetryReport, Property: "appVersion", Doc: telemetryDoc},
 	{Spec: telemetry, Schema: telemetryReport, Property: "arch", Doc: telemetryDoc},
 	{Spec: telemetry, Schema: telemetryReport, Property: "instanceAgeDays", Doc: telemetryDoc},
@@ -531,6 +543,12 @@ var TransportOnly = []TransportBound{
 // requiredDoc is why only the transport checks that a config field is not empty: the contract
 // refuses a blank at decode, every field at once (ADR 0234), and the module refuses it again as it
 // always did (ADR 0107).
+// The Twilio config fields every write requires.
+const (
+	twilioAccountSid = "accountSid"
+	twilioFrom       = "from"
+)
+
 const requiredDoc = "is a config field that is never blank: the contract refuses it at decode and the module again."
 
 // telemetryDoc is why only the transport checks a field of the Telemetry report: the Instance sends

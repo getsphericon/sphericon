@@ -125,8 +125,10 @@ func integrationResource(v integrations.View) siteapi.SiteIntegrationResource {
 		res.Config = siteapi.SiteIntegrationConfig{OneOf: siteapi.NewInboxConfigSiteIntegrationConfigSum(siteapi.InboxConfig{Kind: siteapi.InboxConfigKindInbox})}
 	case cfg.Telegram != nil:
 		res.Config = siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteTelegramConfigSiteIntegrationConfigSum(mapper.TelegramConfigToResource(*cfg.Telegram))}
+	case cfg.Twilio != nil && cfg.Twilio.APIKeySID != "":
+		res.Config = siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteTwilioApiKeyConfigSiteIntegrationConfigSum(mapper.TwilioApiKeyConfigToResource(*cfg.Twilio))}
 	case cfg.Twilio != nil:
-		res.Config = siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteTwilioConfigSiteIntegrationConfigSum(mapper.TwilioConfigToResource(*cfg.Twilio))}
+		res.Config = siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteTwilioAuthTokenConfigSiteIntegrationConfigSum(mapper.TwilioAuthTokenConfigToResource(*cfg.Twilio))}
 	}
 	return res
 }
