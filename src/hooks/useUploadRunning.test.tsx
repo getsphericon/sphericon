@@ -4,6 +4,10 @@ import { expect, test } from 'vitest'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { useUploadMeta, useUploadRunning } from './useUploadRunning.ts'
 
+// The buttons' labels: a test's own words, not the app's catalog.
+const SAVE = 'Save'
+const UPLOAD = 'Upload'
+
 // The upload never answers: the test looks at the page while it runs.
 const UNANSWERED = Promise.withResolvers<never>()
 
@@ -19,10 +23,10 @@ function Editor({ elsewhere }: { elsewhere?: string }) {
   return (
     <>
       <button type="button" disabled={uploading}>
-        {'Save'}
+        {SAVE}
       </button>
       <button type="button" onClick={() => upload.mutate()}>
-        {'Upload'}
+        {UPLOAD}
       </button>
     </>
   )
@@ -33,15 +37,15 @@ test("an upload of another editor leaves this editor's Save enabled", async () =
     initialPath: '/workspaces/101',
   })
 
-  await screen.getByRole('button', { name: 'Upload' }).click()
+  await screen.getByRole('button', { name: UPLOAD }).click()
 
-  await expect.element(screen.getByRole('button', { name: 'Save' })).toBeEnabled()
+  await expect.element(screen.getByRole('button', { name: SAVE })).toBeEnabled()
 })
 
 test("an upload of this editor disables this editor's Save", async () => {
   const { screen } = await renderWithRouter(<Editor />, { initialPath: '/workspaces/101' })
 
-  await screen.getByRole('button', { name: 'Upload' }).click()
+  await screen.getByRole('button', { name: UPLOAD }).click()
 
-  await expect.element(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
+  await expect.element(screen.getByRole('button', { name: SAVE })).toBeDisabled()
 })
