@@ -1,6 +1,7 @@
 package events
 
 import (
+	"fmt"
 	"strconv"
 	"time"
 )
@@ -20,16 +21,17 @@ const (
 	NameBroadcastSendingStarted = "broadcast.sending_started"
 )
 
-// UserOf is the id of the User an actor is, 0 for any other actor.
-func UserOf(actor Actor) int64 {
+// UserOf is the id of the User an actor is, 0 for any other actor. A User actor whose id is no
+// number is an error, never "the system".
+func UserOf(actor Actor) (int64, error) {
 	if actor.Kind != ActorUser {
-		return 0
+		return 0, nil
 	}
 	id, err := strconv.ParseInt(actor.ID, 10, 64)
 	if err != nil {
-		return 0
+		return 0, fmt.Errorf("events: the User actor's id %q is no number: %w", actor.ID, err)
 	}
-	return id
+	return id, nil
 }
 
 // WorkspaceCreated is a Workspace and its first Owner Membership created by the User UserID.

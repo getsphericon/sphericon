@@ -121,8 +121,12 @@ func (m *Module) recordDKIM(ctx context.Context, s *ent.Scoped, pub events.Publi
 		return false, err
 	}
 	if verified {
+		userID, err := events.UserOf(actor)
+		if err != nil {
+			return false, err
+		}
 		return false, pub.Publish(ctx, &events.SendingDomainVerified{
-			WorkspaceID: dom.WorkspaceID, SendingDomainID: dom.ID, UserID: events.UserOf(actor), OccurredAt: now,
+			WorkspaceID: dom.WorkspaceID, SendingDomainID: dom.ID, UserID: userID, OccurredAt: now,
 		})
 	}
 	return true, pub.Publish(ctx, &events.SendingDomainVerificationLost{
