@@ -12,6 +12,7 @@ package eventrecording
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -116,7 +117,15 @@ func (m *Module) record(ctx context.Context, s *ent.Scoped, inputs []Input, offs
 			return err
 		}
 	}
+	hasOrders := slices.ContainsFunc(inputs, func(in Input) bool { return orders.IsOrderAction(in.Action) })
 	return m.bus.WithinCollectionTx(ctx, s, func(ts *ent.Scoped) error {
+		if hasOrders {
+			// Before the first Contact write of the batch: one transaction at a time takes order
+			// facts into a Workspace.
+			if err := m.orders.LockIntake(ctx, ts); err != nil {
+				return err
+			}
+		}
 		for i, in := range inputs {
 			collected := m.collected(ts, in, events.SourceAPI)
 			itemCtx := trackingintake.At(ctx, offset+i)

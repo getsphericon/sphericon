@@ -21,6 +21,17 @@ var _ = db.Declare(db.Fault("orderfactidentity_workspace_id_identity_key", "fina
 // recorder (events.RecordOrder) hold it to the end of their transactions.
 func LockKey(workspaceID int64) int64 { return postgres.WorkspaceKey("orders", workspaceID) }
 
+// LockIntake takes the Workspace's Orders lock in the transaction s is bound to, to its end. An
+// intake of a batch with an order fact takes it before its first write, a Contact's included, so
+// the lock precedes every item's identity and Contact writes; AcceptIn takes it again for its own
+// item, which waits for nothing.
+func (m *Module) LockIntake(ctx context.Context, s *ent.Scoped) error {
+	if err := m.bus.LockIn(ctx, s, LockKey(s.WorkspaceID())); err != nil {
+		return fmt.Errorf("lock the orders of the Workspace for intake: %w", err)
+	}
+	return nil
+}
+
 // AcceptIn checks the financial identities in the same transaction that publishes the Event,
 // then publishes it: an identical retry, including a fresh client ID bound to an existing
 // completion or refund, is not published, and a conflicting fact is refused. Ordinary Events keep
@@ -32,8 +43,8 @@ func (m *Module) AcceptIn(ctx context.Context, s *ent.Scoped, ev *events.Collect
 	}
 	// One transaction at a time takes order facts into a Workspace, as the recorder does: the
 	// lock comes before the identity checks and writes.
-	if err := m.bus.LockIn(ctx, s, LockKey(s.WorkspaceID())); err != nil {
-		return fmt.Errorf("lock the orders of the Workspace for intake: %w", err)
+	if err := m.LockIntake(ctx, s); err != nil {
+		return err
 	}
 	input, err := inspect(ctx, s, ev)
 	if err != nil {
