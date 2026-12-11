@@ -1,6 +1,7 @@
 package needsattentionreport_test
 
 import (
+	"context"
 	"testing"
 	"time"
 
@@ -48,6 +49,17 @@ func TestAHealthyWorkspaceNeedsNoAttention(t *testing.T) {
 	items := itemsOf(t, env, fixtures.VandelayID)
 
 	assert.Empty(t, items)
+}
+
+func TestAFailedReaderFailsTheRead(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+
+	items, err := testhelper.Module[*needsattentionreport.UseCase](env).Items(ctx, env.DB.Scoped(fixtures.AcmeID))
+
+	require.Error(t, err)
+	assert.Nil(t, items)
 }
 
 // Fixtures: Acme's Sending domain lost.acme.com lost its DKIM record, and two of its Webhook
