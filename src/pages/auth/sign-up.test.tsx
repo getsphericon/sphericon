@@ -39,12 +39,11 @@ test('keeps the check-email page and address when the browser opens its URL agai
   const resends: unknown[] = []
   worker.use(
     handleSiteUserGetMe(() => problem(401)),
-    handleSiteAuthSignUp(
-      () =>
-        new HttpResponse(null, {
-          status: 202,
-          headers: { 'Verification-Next-Request-At': new Date(Date.now() + 60_000).toISOString() },
-        }),
+    handleSiteAuthSignUp(() =>
+      HttpResponse.json(
+        { nextRequestAt: new Date(Date.now() + 60_000).toISOString() },
+        { status: 202 },
+      ),
     ),
     handleSiteAuthResendVerification(async ({ request }) => {
       resends.push(await request.json())
@@ -176,15 +175,11 @@ afterEach(() => {
 
 test('with the gate off it asks for a password, sends it and points to sign in', async () => {
   worker.use(
-    handleSiteAuthSignUp(
-      () =>
-        new HttpResponse(null, {
-          status: 202,
-          headers: {
-            'Verification-Next-Request-At': new Date(Date.now() + 3_600_000).toISOString(),
-            'Verification-Wait': 'budget',
-          },
-        }),
+    handleSiteAuthSignUp(() =>
+      HttpResponse.json(
+        { nextRequestAt: new Date(Date.now() + 3_600_000).toISOString() },
+        { status: 202 },
+      ),
     ),
   )
   const previous = await openSignUp()
@@ -244,19 +239,12 @@ test('sends nothing when the confirmation differs, and marks the confirmation', 
 test('keeps the server countdown and confirmation on refresh, then allows another request', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteAuthSignUp(
-      () =>
-        new HttpResponse(null, {
-          status: 202,
-          headers: { 'Verification-Next-Request-At': '2026-03-01T14:01:00Z' },
-        }),
+    handleSiteAuthSignUp(() =>
+      HttpResponse.json({ nextRequestAt: '2026-03-01T14:01:00Z' }, { status: 202 }),
     ),
     handleSiteAuthResendVerification(async ({ request }) => {
       bodies.push(await request.json())
-      return new HttpResponse(null, {
-        status: 202,
-        headers: { 'Verification-Next-Request-At': '2026-03-01T14:02:00Z' },
-      })
+      return HttpResponse.json({ nextRequestAt: '2026-03-01T14:02:00Z' }, { status: 202 })
     }),
   )
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
@@ -301,14 +289,13 @@ test('blocks an in-flight Sign-up and shows the address deadline of a refusal on
     form?.requestSubmit()
     answer.resolve(
       HttpResponse.json(
-        { status: 429, code: 'rate_limited', retryAfter: 40 },
         {
           status: 429,
-          headers: {
-            'Content-Type': 'application/problem+json',
-            'Verification-Next-Request-At': '2026-03-01T14:01:00Z',
-          },
+          code: 'rate_limited',
+          retryAfter: 40,
+          nextRequestAt: '2026-03-01T14:01:00Z',
         },
+        { status: 429, headers: { 'Content-Type': 'application/problem+json' } },
       ),
     )
 
@@ -330,18 +317,9 @@ test('blocks an in-flight Sign-up and shows the address deadline of a refusal on
 })
 
 test('shows the local time when Sign-up spends the last request and keeps it on refresh', async () => {
-  const deadline = '2026-03-01T15:02:00.123456Z'
+  const deadline = '2026-03-01T15:02:01Z'
   worker.use(
-    handleSiteAuthSignUp(
-      () =>
-        new HttpResponse(null, {
-          status: 202,
-          headers: {
-            'Verification-Next-Request-At': deadline,
-            'Verification-Wait': 'budget',
-          },
-        }),
-    ),
+    handleSiteAuthSignUp(() => HttpResponse.json({ nextRequestAt: deadline }, { status: 202 })),
   )
   const localTime = new Date(deadline).toLocaleTimeString('en', { timeStyle: 'medium' })
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
@@ -353,12 +331,11 @@ test('shows the local time when Sign-up spends the last request and keeps it on 
     await expect.element(first.screen.getByRole('button', { name })).toBeDisabled()
     await first.screen.unmount()
 
-    vi.setSystemTime(new Date('2026-03-01T15:01:59.123Z'))
+    vi.setSystemTime(new Date('2026-03-01T15:02:00.123Z'))
     const { screen } = await renderApp('/sign-up/check-email')
     await expect.element(screen.getByRole('button', { name })).toBeDisabled()
-    // The clock is where the retries left it: stop at the header's millisecond, which is 1ms short
-    // of the deadline (the sub-millisecond part rounds up).
-    await vi.advanceTimersByTimeAsync(Date.parse(deadline) - Date.now())
+    // The hour wait stays a local time until it ends, in its last minute too.
+    await vi.advanceTimersByTimeAsync(Date.parse(deadline) - Date.now() - 1)
     expect(screen.getByRole('button', { name }).element()).toBeDisabled()
     await vi.advanceTimersByTimeAsync(1)
     await expect

@@ -6518,6 +6518,11 @@ export type ProblemDetails = {
    */
   retryAfter?: number;
   /**
+   * When the next request of the kind a 429 refused will be accepted; sent only by the Sign-up
+   * address wait of a verification mail request (ADR 0223)
+   */
+  nextRequestAt?: Timestamp;
+  /**
    * Why a 500 happened, sent only by a development server (`SPHERICON_ENV=development`)
    */
   debug?: ProblemDebug;
@@ -15809,10 +15814,15 @@ export type SiteUserResource = {
 };
 
 /**
- * The address schedule for a Sign-up verification request when verification is required.
+ * The accepted verification mail request (ADR 0223).
  */
-export type SiteVerificationRequestSchedule = {
-  [key: string]: unknown;
+export type SiteVerificationRequestAccepted = {
+  /**
+   * When the next verification mail request will be accepted; the minute wait or, once the
+   * address budget is spent, the hour wait. Absent when the Instance requires no email
+   * verification.
+   */
+  nextRequestAt?: Timestamp;
 };
 
 /**
@@ -18823,10 +18833,6 @@ export type SiteAuthResendVerificationData = {
 
 export type SiteAuthResendVerificationErrors = {
   /**
-   * An address or IP wait. Only an address wait includes the next verification request time.
-   */
-  429: ProblemDetails;
-  /**
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
    * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
@@ -18843,8 +18849,10 @@ export type SiteAuthResendVerificationResponses = {
   /**
    * The request has been accepted for processing, but processing has not yet completed.
    */
-  202: unknown;
+  202: SiteVerificationRequestAccepted;
 };
+
+export type SiteAuthResendVerificationResponse = SiteAuthResendVerificationResponses[keyof SiteAuthResendVerificationResponses];
 
 export type SiteAuthResetPasswordData = {
   body: SiteResetPasswordInput;
@@ -18913,10 +18921,6 @@ export type SiteAuthSignUpData = {
 
 export type SiteAuthSignUpErrors = {
   /**
-   * An address or IP wait. Only an address wait includes the next verification request time.
-   */
-  429: ProblemDetails;
-  /**
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
    * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
@@ -18933,8 +18937,10 @@ export type SiteAuthSignUpResponses = {
   /**
    * The request has been accepted for processing, but processing has not yet completed.
    */
-  202: unknown;
+  202: SiteVerificationRequestAccepted;
 };
+
+export type SiteAuthSignUpResponse = SiteAuthSignUpResponses[keyof SiteAuthSignUpResponses];
 
 export type SiteAuthSigninNotMeData = {
   body: SiteSigninNotMeInput;
