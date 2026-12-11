@@ -287,6 +287,9 @@ the confirmation.
   title, with the add control at its right ("Page header"). The row under it, the table's toolbar,
   holds search and filters at the left and the table's actions at the right: it is
   the grid's own toolbar. The grid's footer shows the range and total, and its pagination.
+- A list the contract pages by cursor is a `CursorTable`, which has no pagination: Load more beneath
+  the rows loads the next page below them, spins while it loads, and shows a failed page's alert
+  above the button, which tries it again. The rows already shown stay.
 - Every row of a list opens something, by a click anywhere on it but on a control. The table
   declares what (`rowClick` of `DataTable` and `PagedTable`, which they require): `link` for a row
   with a page of its own (a resource, its report, a Contact it is about), whose name is a `RowLink`
