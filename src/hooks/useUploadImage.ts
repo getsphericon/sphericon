@@ -6,6 +6,7 @@ import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route
 import type { UploadImage } from '../utils/pictures.ts'
 import { workspaceOptions } from '../utils/workspace.ts'
 import { useResourceMutation } from './useResourceMutation.ts'
+import { useUploadMeta } from './useUploadRunning.ts'
 
 // useUploadImage is how a message editor puts a picture into the message: to the Workspace's image
 // library (ADR 0078), which every Member who edits a message may upload to, the message holding its
@@ -16,8 +17,9 @@ export function useUploadImage(): { upload: UploadImage | null; ready: boolean }
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
   const workspace = useQuery(workspaceOptions(workspaceId))
+  const meta = useUploadMeta()
   const mutation = useResourceMutation({
-    mutation: { ...siteImagesUploadMutation(), meta: { messagePicture: true } },
+    mutation: { ...siteImagesUploadMutation(), meta },
     errorTitle: t(($) => $.messageEditor.uploadFailedTitle),
   })
   const upload: UploadImage | null =
