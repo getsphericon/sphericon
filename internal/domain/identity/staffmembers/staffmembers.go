@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/login"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
 	"github.com/getsphericon/sphericon/internal/kernel/authtoken"
@@ -79,8 +80,10 @@ type Config struct {
 	InvitationURL func(token string) string
 	// AccessBus opens the transaction for a Staff access change and its audit entry.
 	AccessBus *events.Bus
-	// InvitationDelivery is nil if the link should be delivered directly by the inviter.
-	InvitationDelivery InvitationDelivery
+	// InvitationSender is the System sender that mails an invitation's link (DeliverInvitationArgs).
+	// It is nil on an Instance with no outbound mail: the inviter copies the one-use link instead
+	// (ADR 0226).
+	InvitationSender messaging.EmailSender
 	// RecordAudit writes the Instance audit entry in the same transaction as the access change.
 	RecordAudit AuditRecorder
 }
@@ -117,18 +120,18 @@ func (c Config) Validate(siteSecret string, siteVerifyWith ...string) error {
 
 // Module is the Staff member store, its login and its sessions.
 type Module struct {
-	ent                *ent.Client
-	cipher             *secrets.Cipher
-	challenges         *authtoken.Signer
-	login              *login.Module[*ent.StaffMember]
-	activation         *login.Module[*activationAttempt]
-	sessions           *Sessions
-	passwords          *credentials.Hasher
-	now                func() time.Time
-	invitationURL      func(token string) string
-	accessBus          *events.Bus
-	invitationDelivery InvitationDelivery
-	recordAudit        AuditRecorder
+	ent              *ent.Client
+	cipher           *secrets.Cipher
+	challenges       *authtoken.Signer
+	login            *login.Module[*ent.StaffMember]
+	activation       *login.Module[*activationAttempt]
+	sessions         *Sessions
+	passwords        *credentials.Hasher
+	now              func() time.Time
+	invitationURL    func(token string) string
+	accessBus        *events.Bus
+	invitationSender messaging.EmailSender
+	recordAudit      AuditRecorder
 }
 
 // New builds the module over the raw client from cfg, which the wiring has checked against the
@@ -137,7 +140,7 @@ func New(client *ent.Client, cipher *secrets.Cipher, cfg Config) *Module {
 	now := cfg.Clock
 	m := &Module{
 		ent: client, cipher: cipher, passwords: cfg.Passwords, now: now,
-		invitationURL: cfg.InvitationURL, accessBus: cfg.AccessBus, invitationDelivery: cfg.InvitationDelivery, recordAudit: cfg.RecordAudit,
+		invitationURL: cfg.InvitationURL, accessBus: cfg.AccessBus, invitationSender: cfg.InvitationSender, recordAudit: cfg.RecordAudit,
 	}
 	if cfg.SignIn() {
 		m.challenges = authtoken.New(cfg.Secret, now)

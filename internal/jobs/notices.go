@@ -37,8 +37,7 @@ func callsForNotices(p events.Published) bool {
 }
 
 // NoticeEventWorker turns an event into its Notices' send jobs. When the System sender is
-// unavailable, already-issued Staff invitations still get a send job so an operator can see and
-// retry the failure after restoring the sender.
+// unavailable, the events' Notices are not sent.
 type NoticeEventWorker struct {
 	river.WorkerDefaults[NoticeEventArgs]
 
@@ -54,7 +53,7 @@ func NewNoticeEventWorker(notices *noticedelivery.Module, sender messaging.Email
 
 func (w *NoticeEventWorker) Work(ctx context.Context, job *river.Job[NoticeEventArgs]) error {
 	env := job.Args.Envelope
-	if w.sender == nil && env.Name != events.NameStaffInvitationIssued {
+	if w.sender == nil {
 		if env.Name == events.NameUserVerificationRequested {
 			// The operator's alert: links requested after a sender is configured go out.
 			recordVerificationSenderConfigurationFailure(ctx)
@@ -71,7 +70,7 @@ func (w *NoticeEventWorker) Work(ctx context.Context, job *river.Job[NoticeEvent
 		return err
 	}
 	err = jobextension.QueueEach(ctx, notices, func(n noticedelivery.Notice) river.JobArgs {
-		args := SendNoticeArgs{EventID: env.ID, To: n.To, Subject: n.Subject, Text: n.Text, StaffInvitation: n.StaffInvitation}
+		args := SendNoticeArgs{EventID: env.ID, To: n.To, Subject: n.Subject, Text: n.Text}
 		if n.Verification {
 			// The person asks for another link after the wait (ADR 0229), so the send is not
 			// retried past it.
@@ -94,8 +93,7 @@ type SendNoticeArgs struct {
 	Text    string `json:"text"`
 	// RetryUntil ends the retries of a temporary failure: a verification Notice is not sent once
 	// the person may ask for another link (ADR 0229). Zero for a Notice with no such end.
-	RetryUntil      time.Time                     `json:"retry_until,omitzero"`
-	StaffInvitation *events.StaffInvitationIssued `json:"staff_invitation,omitempty"`
+	RetryUntil time.Time `json:"retry_until,omitzero"`
 }
 
 func (SendNoticeArgs) Kind() string { return "send_notice" }
@@ -112,26 +110,16 @@ func (SendNoticeArgs) InsertOpts() river.InsertOpts {
 type SendNoticeWorker struct {
 	river.WorkerDefaults[SendNoticeArgs]
 
-	sender           messaging.EmailSender
-	staffInvitations *noticedelivery.StaffInvitationDelivery
-	now              func() time.Time
+	sender messaging.EmailSender
+	now    func() time.Time
 }
 
 // NewSendNoticeWorker is the worker that sends the Notices through sender.
-func NewSendNoticeWorker(sender messaging.EmailSender, staffInvitations *noticedelivery.StaffInvitationDelivery, now func() time.Time) *SendNoticeWorker {
-	return &SendNoticeWorker{sender: sender, staffInvitations: staffInvitations, now: now}
+func NewSendNoticeWorker(sender messaging.EmailSender, now func() time.Time) *SendNoticeWorker {
+	return &SendNoticeWorker{sender: sender, now: now}
 }
 
 func (w *SendNoticeWorker) Work(ctx context.Context, job *river.Job[SendNoticeArgs]) error {
-	if invitation := job.Args.StaffInvitation; invitation != nil {
-		err := w.staffInvitations.Send(ctx, invitation)
-		if errors.Is(err, messaging.ErrMessageRefused) || errors.Is(err, messaging.ErrSenderConfiguration) {
-			slog.ErrorContext(ctx, "Staff invitation email could not be delivered",
-				slog.Int64("job_id", job.ID), slog.Int64("invitation_id", invitation.InvitationID), slog.Any("error", err))
-			return river.JobCancel(err)
-		}
-		return err
-	}
 	var err error
 	if w.sender == nil {
 		err = fmt.Errorf("send notice: no system email sender configured: %w", messaging.ErrSenderConfiguration)

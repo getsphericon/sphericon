@@ -53,9 +53,6 @@ type AuditEntry struct {
 
 type AuditRecorder func(ctx context.Context, tx *ent.Client, entry AuditEntry) error
 
-// InvitationDelivery schedules System sender delivery in the issuance transaction.
-type InvitationDelivery func(ctx context.Context, tx *ent.Client, invitation *ent.StaffInvitation) error
-
 // InvitationInput is the address and initial permissions fixed when issuing an invitation.
 type InvitationInput struct {
 	Email       string
@@ -174,7 +171,7 @@ func (m *Module) issueInvitation(ctx context.Context, session *AuthenticatedSess
 		}
 		result.Invitation = row
 		link := m.invitationURL(token)
-		if m.invitationDelivery == nil {
+		if m.invitationSender == nil {
 			result.ActivationURL = &link
 			return nil
 		}
@@ -189,7 +186,8 @@ func (m *Module) issueInvitation(ctx context.Context, session *AuthenticatedSess
 			return err
 		}
 		result.Invitation = row
-		return m.invitationDelivery(ctx, tx, row)
+		// The job commits with the issuance; it carries no link, which only the row holds sealed.
+		return m.accessBus.EnqueueIn(ctx, tx, DeliverInvitationArgs{InvitationID: row.ID, Generation: row.TokenHash}, nil)
 	})
 	if err != nil {
 		return IssuedInvitation{}, err

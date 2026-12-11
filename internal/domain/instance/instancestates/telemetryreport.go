@@ -5,8 +5,6 @@ import (
 	"net/http"
 	"time"
 
-	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
-
 	"github.com/getsphericon/sphericon/ent"
 	telemetryapi "github.com/getsphericon/sphericon/gen/telemetry"
 	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
@@ -20,8 +18,8 @@ const (
 )
 
 // NewTelemetryReceiver builds the client that submits the Instance's Telemetry report.
-func NewTelemetryReceiver(url string) (*telemetryapi.Client, error) {
-	return telemetryapi.NewClient(url, telemetryapi.WithClient(&http.Client{Transport: otelhttp.NewTransport(nil)}))
+func NewTelemetryReceiver(url string, client *http.Client) (*telemetryapi.Client, error) {
+	return telemetryapi.NewClient(url, telemetryapi.WithClient(client))
 }
 
 // reportDue is whether a report is due at now. The first one goes out once the Instance's
