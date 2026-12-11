@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/infra/throttle"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
@@ -50,13 +51,14 @@ func TestVerificationNoticeAlertsOperatorWhenSenderConfigurationBlocksDelivery(t
 	requestVerificationNotice(t, env.SiteBrowser(t), address)
 	env.TryPerformEnqueuedJobs(t, jobs.NoticeEventArgs{}, jobs.SendNoticeArgs{})
 
+	// The send ends: nothing keeps it for an operator to requeue.
 	job := verificationNoticeJob(t, env, address)
-	assert.Equal(t, rivertype.JobStateScheduled, job.State)
+	assert.Equal(t, rivertype.JobStateCancelled, job.State)
 	var metadata map[string]any
 	require.NoError(t, json.Unmarshal(job.Metadata, &metadata))
-	assert.Equal(t, "sender_configuration", metadata["verification_notice_failure"])
+	assert.NotContains(t, metadata, "verification_notice_failure")
 	output := logs.String()
-	assert.Contains(t, output, "level=ERROR msg=\"verification mail blocked by System sender configuration\"")
+	assert.Contains(t, output, "level=ERROR msg=\"notice refused by the system sender's provider, cancelled\"")
 	assert.Contains(t, output, fmt.Sprintf("job_id=%d", job.ID))
 	assert.Contains(t, output, "the relay rejected its credentials")
 	scrape := metricstest.ScrapeMetrics(t)
@@ -64,20 +66,21 @@ func TestVerificationNoticeAlertsOperatorWhenSenderConfigurationBlocksDelivery(t
 	assert.InDelta(t, 1, failures, 0)
 }
 
-func TestVerificationNoticeAlertsOperatorWhenSystemSenderIsMissing(t *testing.T) {
-	logs := testhelper.CaptureLogs(t)
+func TestVerificationNoticeIsNotQueuedWithoutASystemSenderButAlertsTheOperator(t *testing.T) {
+	metricstest.StartMetrics(t)
 	env := testhelper.Setup(t, testhelper.WithConfig(func(cfg *config.Config) {
 		cfg.SystemEmailProvider = ""
 		cfg.SMTPHost = ""
 	}))
-	address := "verification-no-sender@example.com"
 
-	requestVerificationNotice(t, env.SiteBrowser(t), address)
+	requestVerificationNotice(t, env.SiteBrowser(t), "verification-no-sender@example.com")
 	env.TryPerformEnqueuedJobs(t, jobs.NoticeEventArgs{}, jobs.SendNoticeArgs{})
 
-	job := verificationNoticeJob(t, env, address)
-	assert.Equal(t, rivertype.JobStateScheduled, job.State)
-	assert.Contains(t, logs.String(), "no system email sender configured")
+	sends := env.JobRowsOf(t, jobs.SendNoticeArgs{}.Kind())
+	assert.Empty(t, sends)
+	scrape := metricstest.ScrapeMetrics(t)
+	failures := scrape.Value(t, "verification_notice_sender_configuration_failures_total", nil)
+	assert.InDelta(t, 1, failures, 0)
 }
 
 func TestVerificationNoticeStopsForPermanentRecipientRefusal(t *testing.T) {
@@ -91,13 +94,32 @@ func TestVerificationNoticeStopsForPermanentRecipientRefusal(t *testing.T) {
 
 	job := verificationNoticeJob(t, env, address)
 	assert.Equal(t, rivertype.JobStateCancelled, job.State)
-	var metadata map[string]any
-	require.NoError(t, json.Unmarshal(job.Metadata, &metadata))
-	assert.Equal(t, "recipient_refused", metadata["verification_notice_failure"])
 	output := logs.String()
-	assert.Contains(t, output, "level=WARN msg=\"verification mail permanently refused for recipient\"")
 	assert.Contains(t, output, fmt.Sprintf("job_id=%d", job.ID))
 	assert.Contains(t, output, "mailbox unavailable")
+}
+
+func TestVerificationNoticeIsNotRetriedOnceThePersonMayAskAgain(t *testing.T) {
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	address := "verification-late@example.com"
+	env.SystemMail.SetErr(messaging.ErrBusy)
+	requestVerificationNotice(t, env.SiteBrowser(t), address)
+	env.TryPerformEnqueuedJobs(t, jobs.NoticeEventArgs{}, jobs.SendNoticeArgs{})
+	queued := verificationNoticeJob(t, env, address)
+	require.Equal(t, rivertype.JobStateRetryable, queued.State)
+
+	clock.Advance(throttle.VerificationInterval)
+	env.RetryJobs(t, jobs.SendNoticeArgs{})
+	env.TryPerformEnqueuedJobs(t, jobs.SendNoticeArgs{})
+	ended := verificationNoticeJob(t, env, address)
+	assert.Equal(t, rivertype.JobStateCancelled, ended.State)
+
+	// The provider recovers, and nothing sends the Notice later.
+	env.SystemMail.SetErr(nil)
+	env.RetryJobs(t, jobs.SendNoticeArgs{})
+	env.TryPerformEnqueuedJobs(t, jobs.SendNoticeArgs{})
+	assert.Empty(t, env.SystemMail.To(address))
 }
 
 func TestVerificationNoticeRetriesTheOriginalLinkWithoutSpendingARequest(t *testing.T) {
@@ -136,4 +158,15 @@ func TestVerificationNoticeRetriesTheOriginalLinkWithoutSpendingARequest(t *test
 		{address, "Someone tried to use your email on Sphericon"},
 		{address, "Someone tried to use your email on Sphericon"},
 	}, noticeHeaders(messages))
+}
+
+func tryResendVerification(t *testing.T, browser *siteapi.Client, address string) (*siteapi.SiteAuthResendVerificationAccepted, error) {
+	t.Helper()
+	response, err := browser.SiteAuthResendVerification(t.Context(), &siteapi.SiteResendVerificationInput{
+		Email: siteapi.EmailAddress(address),
+	}, siteapi.SiteAuthResendVerificationParams{})
+	if err != nil {
+		return nil, err
+	}
+	return acceptedResend(t, response), nil
 }
