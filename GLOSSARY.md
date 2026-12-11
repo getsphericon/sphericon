@@ -891,7 +891,9 @@ The reversible, per-source Outcome that stops sending without consuming recipien
 pauses with its remaining recipients pending, Automation Enrollments wait, a Transactional request
 is refused. Distinct from _Skipped_, which is final for one destination. The reasons are
 `workspace_suspended`, `workspace_pending_deletion`, `staff_hold`, `no_integration`,
-`unverified_domain`, `provider_stopped` and `provider_refused`. The last is found at send time: the
+`unverified_domain`, `provider_stopped` and `provider_refused`. `unverified_domain` holds a send that
+had started from a verified Sending domain and lost it, since a send does not start without one.
+The last is found at send time: the
 provider refused the Integration's credentials or account (Telegram's 401, a revoked bot token, a
 suspended Twilio account or a sender it cannot use), the Integration
 keeps that standing until it is saved again with credentials the provider accepts, and only the work
@@ -1308,6 +1310,9 @@ number's inbound webhook, a Messaging Service's inbound and status webhooks), ag
 key is regenerated; otherwise the hook URL is shown to paste into Twilio. Deleting it leaves the
 sender's webhooks as they are. Its Provider limit is the user's alone. Registering the sender with
 carriers (10DLC, toll-free verification, short codes) is the Workspace's.
+An **email** Integration has a From, the address its mail is sent from when the message names none.
+It need not be on a verified Sending domain when the Integration is saved, so a Workspace may
+connect its provider first and verify its domain after; no send through it starts until it is.
 _Avoid_: Provider (alone), ESP, sender, connector
 
 **Test inbox**:
@@ -1378,12 +1383,15 @@ authenticated **sending identity**, deliberately **independent of the Integratio
 transport). sphericon owns a per-domain DKIM keypair and **signs every outbound message itself**
 (native signing), so the same identity holds across SMTP, SES, and any future provider with no
 re-verification. A `from_email` is a verified Sending domain plus a local part — never a free
-string; the send path **hard-requires** the From domain to match a verified Sending domain on
-all three surfaces (Broadcast, Automation, Transactional) and rejects otherwise.
+string. A send **starts only from a verified Sending domain**: sending or scheduling a Broadcast,
+publishing a Broadcast series, activating or publishing an Automation, a test send through a
+provider and a Transactional request are refused while the From they would send from (their own,
+else the Integration's) is on none. A send already started whose domain then loses its
+verification is held (`unverified_domain`). The Test inbox takes any From and marks it.
 `verified` is a **live** property: the gate is the published DKIM TXT matching our key (DMARC is
 generated, shown, and checked but does **not** block; the domain has no SPF record of its own, as
 SPF is checked on each email Integration's **Envelope**, ADR 0184). It is re-checked over time — if
-the DKIM record disappears, the domain reverts to unverified, its sends block, and the owner is
+the DKIM record disappears, the domain reverts to unverified, its sends are held, and the owner is
 notified. Distinct from a **Sending source** (that is the unsubscribe scope, not an identity).
 Beyond `verified` (the DKIM send-gate) the domain carries a separate **bulk-ready** signal: a
 published DMARC record (at least `p=none`), which Gmail/Yahoo hard-require of bulk senders. Its

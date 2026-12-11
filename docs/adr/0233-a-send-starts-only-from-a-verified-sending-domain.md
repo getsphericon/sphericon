@@ -1,0 +1,42 @@
+---
+status: accepted
+build: none
+---
+
+# A send starts only from a verified Sending domain
+
+> Amends [[0010-sending-domains-native-dkim]]: the send gate is also asked when a send starts, and
+> its hold is left to a domain that loses its verification after the start.
+
+An email Integration is saved with any From, and a Broadcast saved with no From of its own sends
+from the Integration's. Nothing checked that From before the send: a Workspace that connected its
+provider, added its Contacts and finished the Setup checklist ([[0227-the-setup-checklist-covers-basic-workspace-setup]])
+could schedule a Broadcast that was held at its send time for `unverified_domain`. The Broadcast
+form even told it that the Integration's From would be used until a domain was verified.
+
+## Decision
+
+- **An email Integration may be saved with a From on no verified Sending domain.** The settings
+  are set up in their order, the provider first and the domain after
+  ([[0220-the-settings-sidebar-is-flat-and-ordered-by-first-setup]]).
+- **A send does not start without one.** Sending or scheduling a Broadcast, publishing a Broadcast
+  series, activating or publishing an Automation and a test send through a provider are refused,
+  like a Transactional request already is, while the From they would send from (their own, else
+  the Integration's) is on no verified Sending domain. The refusal is on the From field and leads
+  to Domains. The start asks the same check as the send (`messaging.HasVerifiedSendingDomain`), so
+  the two cannot drift.
+- **The `unverified_domain` hold stays** for a send that started from a verified domain that then
+  lost its verification. Its Needs attention item leads to Domains.
+- **No new state.** No Needs attention item and no state on the Integration say that its From is
+  not verified; the refusal at the start is where a Workspace learns it. The Test inbox still takes
+  any From and marks it.
+
+## Considered options
+
+- **Refuse the Integration's save, like the confirmation email's From**: rejected, it turns the
+  setup order around. The confirmation email is sent the moment a Contact signs up, so it has no
+  start to refuse at.
+- **Hold at send time only (as before)**: rejected, the Workspace learns of the domain only after
+  it scheduled the send, from a held Broadcast.
+- **A Needs attention item or an Integration state for an unverified From**: rejected, one more
+  state to keep for what the refusal at the start already tells.
