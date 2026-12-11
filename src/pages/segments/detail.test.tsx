@@ -83,6 +83,41 @@ test('names a matching contact as the contacts list does: the name, with the ema
   await expect.element(screen.getByText('ada@example.com')).toBeVisible()
 })
 
+test('says in a line what the order tests of the segment condition ask', async () => {
+  const condition: SiteSegmentResource['condition'] = {
+    kind: 'group',
+    combinator: 'and',
+    entries: [
+      { kind: 'order', test: { measure: 'count', operator: 'atLeast', times: 2 } },
+      { kind: 'order', test: { measure: 'count', operator: 'atMost', times: 0, withinDays: 90 } },
+      { kind: 'order', test: { measure: 'count', operator: 'atMost', times: 1 } },
+      {
+        kind: 'order',
+        test: {
+          measure: 'last',
+          when: { kind: 'moment', operator: 'before', at: '2026-03-01T00:00:00Z' },
+        },
+      },
+      { kind: 'order', test: { measure: 'last', when: { kind: 'withinLast', days: 30 } } },
+    ],
+  }
+  worker.use(
+    handleSiteSegmentsGet({ body: { ...SEGMENT_BODY, condition } }),
+    handleSiteSegmentContactsList({ body: { nextCursor: null, items: [] } }),
+  )
+
+  const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
+
+  // The day is written in the User's Regional format, so the test reads the rest of the line.
+  await expect
+    .element(
+      screen.getByText(
+        /At least 2 Orders and No Orders in the last 90 days and At most 1 Order and Last Order placed is before .*2026 and Last Order placed within the last 30 days/,
+      ),
+    )
+    .toBeVisible()
+})
+
 test('says in a line what the segment condition tests', async () => {
   const condition: SiteSegmentResource['condition'] = {
     kind: 'group',

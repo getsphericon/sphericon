@@ -64,6 +64,9 @@ const segment: SegmentConditionInput = {
         { kind: 'customField', key: 'seats', test: { kind: 'number', operator: 'gte', value: 10 } },
         { kind: 'customField', key: 'renews_at', test: { kind: 'presence', operator: 'set' } },
         { kind: 'event', action: 'purchase', operator: 'atLeast', times: 3, withinDays: 7 },
+        { kind: 'order', test: { measure: 'count', operator: 'atLeast', times: 2 } },
+        { kind: 'order', test: { measure: 'count', operator: 'atMost', times: 0, withinDays: 90 } },
+        { kind: 'order', test: { measure: 'last', when: { kind: 'withinLast', days: 30 } } },
       ],
     },
   ],
@@ -611,4 +614,37 @@ test.each([
     (entry) => 'field' in entry,
   )
   expect(leaves.map((entry) => ruleTestsOpen(entry))).toEqual([open])
+})
+
+const orderQuery = (field: string, operator: string, value: unknown): RuleGroupType => ({
+  combinator: 'and',
+  rules: [{ field, operator, value }],
+})
+
+test('the last Order placed before a day is before its start, in the User zone', () => {
+  const draft = toDraft(orderQuery('order:last', 'before', '2026-03-01'), paris)
+
+  expect(toCondition(draft, 'segment')?.entries).toEqual([
+    {
+      kind: 'order',
+      test: {
+        measure: 'last',
+        when: { kind: 'moment', operator: 'before', at: '2026-02-28T23:00:00.000Z' },
+      },
+    },
+  ])
+  expect(toQuery(toCondition(draft, 'segment') ?? emptyGroup, paris).rules).toEqual([
+    { id: 'root.0', field: 'order:last', operator: 'before', value: '2026-03-01' },
+  ])
+})
+
+test('an order count with no bound typed keeps the draft from being a Condition, and a text operator on the last Order is dropped', () => {
+  const unbound = toDraft(orderQuery('order:count', 'atLeast', {}))
+  const textOnLast = toDraft(orderQuery('order:last', 'contains', 'x'))
+
+  expect(unbound.entries).toEqual([
+    { kind: 'order', test: { measure: 'count', operator: 'atLeast' } },
+  ])
+  expect(toCondition(unbound, 'segment')).toBeUndefined()
+  expect(textOnLast.entries).toEqual([])
 })

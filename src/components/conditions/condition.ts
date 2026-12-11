@@ -42,6 +42,9 @@ import type {
   MomentTest,
   MomentTestInput,
   NumberTestInput,
+  OrderCountTestInput,
+  OrderLeaf,
+  OrderLeafInput,
   PresenceTestInput,
   RuleCondition,
   RuleConditionInput,
@@ -63,6 +66,7 @@ import {
   zEngagementTrackingTestInput,
   zEventFilterInput,
   zEventLeaf,
+  zOrderLastWhenInput,
   zPropertyTestInput,
   zRuleConditionInput,
   zSegmentConditionInput,
@@ -122,6 +126,12 @@ const sentByFieldPrefix = 'sentBy:'
 const stepMessageFieldPrefix = 'stepMessage:'
 const awaitedFieldPrefix = 'awaited:'
 const httpFieldPrefix = 'http:'
+
+// An order test (ADR 0162) is edited as a rule on one of two fields, by what it measures: the number
+// of the Contact's Orders, whose value holds the count and the window like an event count's, and the
+// placement of the last one, which a moment test or a window places like a birthday.
+export const orderFields = { count: 'order:count', last: 'order:last' } as const
+const orderFieldPrefix = 'order:'
 
 // A sent-by test is edited as a rule on the field "sentBy:<sender>", whose one operator names the
 // Broadcast or Automation picked as its value.
@@ -367,6 +377,7 @@ export const leafTests = {
   customField: kindsOf(zCustomFieldTestInput),
   property: kindsOf(zPropertyTestInput),
   engagementTracking: kindsOf(zEngagementTrackingTestInput),
+  orderLast: kindsOf(zOrderLastWhenInput),
 }
 
 type AnyTest =
@@ -432,6 +443,23 @@ function testRule(
   return rule
 }
 
+// An order leaf as read or as a draft holds it: its bound or its moment is blank while it is typed.
+type OrderNode = OrderLeaf | OrderLeafInput | Extract<NodeDraft, { kind: 'order' }>
+
+// The builder rule of an order leaf: a count as an event count's value (its operator is the
+// bound's), the last Order's placement as the moment or the window it is tested by.
+function toOrderRule(node: OrderNode, timeZone?: string): Omit<RuleType, 'id'> {
+  const { test } = node
+  if (test.measure === 'count') {
+    return {
+      field: orderFields.count,
+      operator: test.operator,
+      value: eventCountOf(test.times, test.withinDays),
+    }
+  }
+  return { field: orderFields.last, ...testRule(test.when, timeZone) }
+}
+
 // A node of a Condition the builder loads: read, sent, or a draft it handed out.
 type AnyNode = BranchConditionNode | EventFilterNode | NodeDraft
 
@@ -466,6 +494,9 @@ function toRule(
       break
     case 'event':
       rule = toEventRule(node)
+      break
+    case 'order':
+      rule = toOrderRule(node, timeZone)
       break
     case 'property': {
       const { operator, value } = testRule(node.test, timeZone)
@@ -521,6 +552,10 @@ type TestDraft =
   | Blank<MomentTestInput, 'at'>
   | Blank<WithinLastTestInput, 'days'>
 type Tested<T extends { test: unknown }> = Omit<T, 'test'> & { test: TestDraft }
+type OrderLastDraft = Blank<MomentTestInput, 'at'> | Blank<WithinLastTestInput, 'days'>
+type OrderDraft = Omit<OrderLeafInput, 'test'> & {
+  test: Blank<OrderCountTestInput, 'times'> | { measure: 'last'; when: OrderLastDraft }
+}
 type NodeDraft =
   | Tested<AttributeLeafInput>
   | Tested<BirthdayLeafInput>
@@ -529,6 +564,7 @@ type NodeDraft =
   | Tested<EngagementTrackingLeafInput>
   | Tested<CustomFieldLeafInput>
   | (Omit<Blank<EventLeafInput, 'times'>, 'filter'> & { filter?: ConditionDraft })
+  | OrderDraft
   | Blank<Tested<BranchPropertyLeafInput>, 'key'>
   | Blank<Tested<FilterPropertyLeafInput>, 'key'>
   | SentByLeafInput
@@ -623,6 +659,24 @@ function toEventLeaf(action: string, rule: RuleType): NodeDraft[] {
   return [{ kind: 'event', action, ...bound, ...span, ...filtered }]
 }
 
+// toOrderLeaf reads a builder rule on an order field as the order leaf its operator names.
+function toOrderLeaf(rule: RuleType, timeZone?: string): NodeDraft[] {
+  if (rule.field === orderFields.count) {
+    const count = eventCount(rule.value)
+    const operator = eventOperatorByName.get(rule.operator)
+    if (operator === undefined) {
+      return []
+    }
+    const times = count.times === undefined ? {} : { times: count.times }
+    const span = count.withinDays === undefined ? {} : { withinDays: count.withinDays }
+    return [{ kind: 'order', test: { measure: 'count', operator, ...times, ...span } }]
+  }
+  const when = takes(leafTests.orderLast, toTest(rule.operator, rule.value, timeZone))
+  return when?.kind === 'moment' || when?.kind === 'withinLast'
+    ? [{ kind: 'order', test: { measure: 'last', when } }]
+    : []
+}
+
 const senderByName = byName(MessageSender)
 
 // toSentByLeaf reads a builder rule as the test that the sender its field names, picked as the
@@ -696,6 +750,7 @@ type LeafKind = Exclude<NodeDraft['kind'], 'group'>
 // the leaf takes. tsc checks that every kind of leaf is here.
 const leaves: Record<LeafKind, (rule: RuleType, timeZone?: string) => NodeDraft[]> = {
   event: (rule) => toEventLeaf(eventActionOf(rule.field), rule),
+  order: toOrderLeaf,
   tag: (rule) =>
     toHaveLeaf(rule, (operator) => ({ kind: 'tag', name: textOf(rule.value), operator })),
   channelState: toChannelStateLeaf,
@@ -735,6 +790,9 @@ const subjectKinds = new Map<string, LeafKind>(
 export function leafKindOf(field: string): LeafKind | undefined {
   if (field.startsWith(eventFieldPrefix)) {
     return 'event'
+  }
+  if (field.startsWith(orderFieldPrefix)) {
+    return 'order'
   }
   if (field.startsWith(customFieldIdPrefix)) {
     return 'customField'

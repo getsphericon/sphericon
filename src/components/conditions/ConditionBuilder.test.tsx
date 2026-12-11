@@ -518,3 +518,93 @@ test("an event test's filter keeps what was typed in it when it is opened again"
     },
   ])
 })
+
+const ordered: SegmentCondition = {
+  kind: 'group',
+  combinator: 'and',
+  entries: [
+    { kind: 'order', test: { measure: 'count', operator: 'atLeast', times: 2, withinDays: 90 } },
+  ],
+}
+
+test('an order test edits its bound and its window', async () => {
+  serve()
+  const onChange = vi.fn<(draft: ConditionDraft) => void>()
+  const { screen } = await renderBuilder(ordered, { onChange })
+
+  await expect
+    .element(screen.getByRole('combobox', { name: 'Field' }))
+    .toHaveValue('Number of Orders')
+  await screen.getByLabelText('Orders', { exact: true }).fill('3')
+  await screen.getByLabelText('In the last (days)').fill('30')
+
+  await expect.element(screen.getByLabelText('Orders', { exact: true })).toHaveValue('3')
+  await expect
+    .poll(() => onChange.mock.lastCall?.[0].entries)
+    .toEqual([
+      { kind: 'order', test: { measure: 'count', operator: 'atLeast', times: 3, withinDays: 30 } },
+    ])
+})
+
+test('an order test at most zero takes no window to mean no Order ever', async () => {
+  serve()
+  const onChange = vi.fn<(draft: ConditionDraft) => void>()
+  const { screen } = await renderBuilder(
+    {
+      kind: 'group',
+      combinator: 'and',
+      entries: [{ kind: 'order', test: { measure: 'count', operator: 'atLeast', times: 1 } }],
+    },
+    { onChange },
+  )
+
+  await screen.getByRole('combobox', { name: 'Operator' }).click()
+  await screen.getByRole('option', { name: 'at most (times)' }).click()
+  await screen.getByLabelText('Orders', { exact: true }).fill('0')
+
+  await expect
+    .poll(() => onChange.mock.lastCall?.[0].entries)
+    .toEqual([{ kind: 'order', test: { measure: 'count', operator: 'atMost', times: 0 } }])
+})
+
+test('an order bound that is emptied stays empty and required', async () => {
+  serve()
+  const onChange = vi.fn<(draft: ConditionDraft) => void>()
+  const { screen } = await renderBuilder(ordered, { onChange })
+
+  await userEvent.clear(screen.getByLabelText('Orders', { exact: true }))
+
+  await expect.element(screen.getByText('This field is required')).toBeInTheDocument()
+  await expect
+    .poll(() => onChange.mock.lastCall?.[0].entries)
+    .toEqual([{ kind: 'order', test: { measure: 'count', operator: 'atLeast', withinDays: 90 } }])
+})
+
+test('the last Order is tested by a day before or after, or by a window in days', async () => {
+  serve()
+  const onChange = vi.fn<(draft: ConditionDraft) => void>()
+  const { screen } = await renderBuilder(
+    {
+      kind: 'group',
+      combinator: 'and',
+      entries: [
+        { kind: 'order', test: { measure: 'last', when: { kind: 'withinLast', days: 90 } } },
+      ],
+    },
+    { onChange },
+  )
+  const operator = screen.getByRole('combobox', { name: 'Operator' })
+
+  await expect
+    .element(screen.getByRole('combobox', { name: 'Field' }))
+    .toHaveValue('Last Order placed')
+  await expect.element(operator).toHaveValue('within the last (days)')
+  await operator.click()
+  await screen.getByRole('option', { name: 'is before' }).click()
+
+  await expect
+    .poll(() => onChange.mock.lastCall?.[0].entries)
+    .toEqual([
+      { kind: 'order', test: { measure: 'last', when: { kind: 'moment', operator: 'before' } } },
+    ])
+})

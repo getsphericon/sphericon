@@ -4,12 +4,15 @@ import { z } from 'zod'
 
 import type { RuleConditionInput, SegmentConditionInput } from './generated/site/types.gen.ts'
 import {
+  zBranchConditionInput,
+  zEventFilterInput,
   zRuleConditionInput,
   zRuleConditionNode,
   zRuleConditionNodeInput,
   zSegmentConditionInput,
   zSegmentConditionNode,
   zSegmentConditionNodeInput,
+  zWaitForEventConditionInput,
 } from './generated/site/zod.gen.ts'
 
 const propertyTest = {
@@ -73,4 +76,22 @@ test("a Segment's Condition takes neither a Rule's property test nor a text oper
   expect(zSegmentConditionInput.safeParse(misplaced).success).toBe(false)
   expect(zSegmentConditionInput.safeParse(nested).success).toBe(false)
   expect(zSegmentConditionInput.safeParse(mistyped).success).toBe(false)
+})
+
+test('an order test is admitted by a Segment, a Rule, a Branch path and a Wait for event, and refused by an Event filter', () => {
+  const entries = [
+    { kind: 'order', test: { measure: 'count', operator: 'atLeast', times: 2 } },
+    { kind: 'order', test: { measure: 'last', when: { kind: 'withinLast', days: 90 } } },
+  ]
+  const condition = { kind: 'group', combinator: 'and', entries }
+
+  for (const place of [
+    zSegmentConditionInput,
+    zRuleConditionInput,
+    zBranchConditionInput,
+    zWaitForEventConditionInput,
+  ]) {
+    expect(place.safeParse(condition).success).toBe(true)
+  }
+  expect(zEventFilterInput.safeParse(condition).success).toBe(false)
 })

@@ -39,6 +39,13 @@ export function conditionSubjects(
         case 'event':
           subjects.add(eventSubject(t, labelOf, node.action))
           break
+        case 'order':
+          subjects.add(
+            node.test.measure === 'count'
+              ? t(($) => $.segments.subjectOrders)
+              : t(($) => $.segments.subjectLastOrder),
+          )
+          break
       }
     }
   }

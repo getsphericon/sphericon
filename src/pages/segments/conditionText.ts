@@ -13,6 +13,7 @@ import type {
   EventFilter,
   EventFilterNode,
   EventLeaf,
+  OrderLeaf,
   SegmentCondition,
   SegmentConditionNode,
 } from '../../generated/site/types.gen.ts'
@@ -91,6 +92,30 @@ export function conditionText(words: ConditionWords, condition: SegmentCondition
     return text
   }
 
+  // An order test: how many Orders, in how many days back; or when the last one was placed.
+  const order = (leaf: OrderLeaf): string => {
+    const { test } = leaf
+    if (test.measure === 'last') {
+      return typed(
+        t(($) => $.segments.conditionText.orderLast),
+        test.when,
+      )
+    }
+    let text: string
+    if (test.operator === EventCountOperator.AT_LEAST) {
+      text = t(($) => $.segments.conditionText.orderAtLeast, { count: test.times })
+    } else {
+      text =
+        test.times === 0
+          ? t(($) => $.segments.conditionText.noOrders)
+          : t(($) => $.segments.conditionText.orderAtMost, { count: test.times })
+    }
+    if (test.withinDays !== undefined) {
+      text = t(($) => $.segments.conditionText.inLastDays, { test: text, count: test.withinDays })
+    }
+    return text
+  }
+
   function filterNode(entry: EventFilterNode): string {
     let text: string
     switch (entry.kind) {
@@ -150,6 +175,9 @@ export function conditionText(words: ConditionWords, condition: SegmentCondition
         break
       case 'event':
         text = event(entry)
+        break
+      case 'order':
+        text = order(entry)
         break
     }
     return text

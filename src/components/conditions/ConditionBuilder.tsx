@@ -46,6 +46,7 @@ import {
   customFieldId,
   eventFieldId,
   eventPresets,
+  orderFields,
   ruleTestsOpen,
   sentByFieldId,
   sentByOperator,
@@ -65,6 +66,8 @@ import {
   inputTypeOf,
   inputTypeOfField,
   operatorsOf,
+  orderCountOperators,
+  orderLastOperators,
   propertyOperators,
   tagOperators,
   trackingOperators,
@@ -100,6 +103,18 @@ function contactFields(t: TFunction): Field[] {
       name: subjectFields.birthday,
       label: t(($) => $.conditions.fields.birthday),
       operators: birthdayOperators(t),
+    },
+    // The Contact's Orders (ADR 0162): how many, and when the last one was placed.
+    {
+      name: orderFields.count,
+      label: t(($) => $.conditions.fields.orderCount),
+      operators: orderCountOperators(t),
+      defaultOperator: EventCountOperator.AT_LEAST,
+    },
+    {
+      name: orderFields.last,
+      label: t(($) => $.conditions.fields.orderLast),
+      operators: orderLastOperators(t),
     },
     // Whether the Contact has the Tag typed as the value.
     {

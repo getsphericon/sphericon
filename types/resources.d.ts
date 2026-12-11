@@ -1108,6 +1108,8 @@ export default interface Resources {
       },
       "fields": {
         "birthday": "Birthday",
+        "orderCount": "Number of Orders",
+        "orderLast": "Last Order placed",
         "property": "Event property",
         "tag": "Tag"
       },
@@ -2797,8 +2799,12 @@ export default interface Resources {
         "hasTag": "Has tag \"{{name}}\"",
         "inLastDays": "{{test}} in the last day" | "{{test}} in the last {{count, number}} days",
         "never": "{{event}} never",
+        "noOrders": "No Orders",
         "not": "not ({{condition}})",
         "or": "or",
+        "orderAtLeast": "At least {{count, number}} Order" | "At least {{count, number}} Orders",
+        "orderAtMost": "At most {{count, number}} Order" | "At most {{count, number}} Orders",
+        "orderLast": "Last Order placed",
         "where": "{{test}}, where {{filter}}",
         "withinLast": "{{subject}} within the last day" | "{{subject}} within the last {{count, number}} days"
       },
@@ -2821,10 +2827,14 @@ export default interface Resources {
       "nameLabel": "Name",
       "noMatchingContacts": "No contacts match this segment",
       "noRecords": "No segments yet",
+      "orderCountLabel": "Orders",
+      "orderCountUnit": "Order" | "Orders",
       "previewButton": "Preview segment",
       "previewCount": "{{count, number}} matching contact" | "{{count, number}} matching contacts",
       "previewUnknownEngagement": "{{count, number}} contact left out: its opens and clicks are not tracked" | "{{count, number}} contacts left out: their opens and clicks are not tracked",
       "propertyKeyLabel": "Event property name",
+      "subjectLastOrder": "Last Order placed",
+      "subjectOrders": "Orders",
       "subjectTag": "Tag {{name}}"
     },
     "settings": {

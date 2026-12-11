@@ -4,9 +4,16 @@ import type { MantineValueEditorProps } from '@react-querybuilder/mantine'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { leafKindOf, namedOperator, propertyValue, propertyValueOf } from './condition.ts'
+import {
+  leafKindOf,
+  namedOperator,
+  orderFields,
+  propertyValue,
+  propertyValueOf,
+} from './condition.ts'
 import { EventCountEditor } from './EventCountEditor.tsx'
 import { isPresence } from './fieldOperators.ts'
+import { OrderCountEditor } from './OrderCountEditor.tsx'
 import type { ValueEditorContext } from './valueEditorContext.ts'
 
 // ConditionValueEditor is the builder's value editor, by the kind of leaf its field edits: an event
@@ -18,6 +25,14 @@ export function ConditionValueEditor(props: MantineValueEditorProps) {
   switch (leafKindOf(props.field)) {
     case 'event':
       editor = <EventCountEditor {...props} />
+      break
+    case 'order':
+      editor =
+        props.field === orderFields.count ? (
+          <OrderCountEditor {...props} />
+        ) : (
+          <MantineValueEditor {...props} />
+        )
       break
     case 'property':
       editor = <PropertyEditor {...props} />
