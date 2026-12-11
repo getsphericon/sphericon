@@ -17,6 +17,7 @@ import (
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/riverdriver/riverdatabasesql"
 	"github.com/samber/do/v2"
+	"github.com/samber/lo"
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 	"gocloud.dev/blob"
 
@@ -1538,12 +1539,9 @@ func dnsResolver(addr string) *net.Resolver {
 	}
 }
 
-// licenseFeatures names the License features in effect as the Staff contract does.
-func licenseFeatures(lic *licensekey.License) []string {
-	features := lic.Features()
-	names := make([]string, len(features))
-	for i, f := range features {
-		names[i] = string(f)
-	}
-	return names
+// licenseFeatures is the License features in effect, as the Staff module carries them.
+func licenseFeatures(lic *licensekey.License) []instancestates.LicenseFeature {
+	return lo.Map(lic.Features(), func(f licensekey.Feature, _ int) instancestates.LicenseFeature {
+		return instancestates.LicenseFeature(f)
+	})
 }

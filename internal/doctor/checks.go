@@ -202,10 +202,8 @@ func checkLicense(r *Report, in Input) {
 		return
 	}
 	var features []string
-	for _, f := range []licensekey.Feature{licensekey.FeatureAudit, licensekey.FeatureRetention, licensekey.FeatureStaff} {
-		if l.Has(f) {
-			features = append(features, string(f))
-		}
+	for _, f := range l.Features() {
+		features = append(features, string(f))
 	}
 	r.add("license key", Pass, "valid: "+strings.Join(features, ", "), "")
 }
