@@ -91,6 +91,8 @@ func (h *handler) serve(p platform, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Live Events shows an identify as an Identify attempt, as it does on the other doors.
+	attempt.Identify = message.Type == segmentspec.TypeIdentify
 	rows := h.record(r, s, &attempt, item(message, body), outcomePending, "")
 	ctx, observation := trackingintake.Observe(ctx, 1)
 	result, err := h.intake.Receive(trackingintake.At(ctx, 0), s, eventsourceintake.Input{SourceID: authed.Source.ID, Message: message})

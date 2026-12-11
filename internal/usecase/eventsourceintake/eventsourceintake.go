@@ -53,7 +53,8 @@ type call func(ctx context.Context, s *ent.Scoped, in Input) (Result, error)
 func New(people *contacts.Module, recording *eventrecording.Module) *UseCase {
 	u := &UseCase{contacts: people, recording: recording}
 	u.calls = map[string]call{
-		segmentspec.TypeTrack: u.track,
+		segmentspec.TypeTrack:    u.track,
+		segmentspec.TypeIdentify: u.identify,
 	}
 	return u
 }

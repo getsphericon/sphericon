@@ -1,0 +1,27 @@
+{
+  "anonymousId": "b3f1c4a0-77d2-4f5e-9a6b-0c2d8e1f4a11",
+  "channel": "server",
+  "context": {
+    "library": { "name": "analytics-node", "version": "6.2.0" }
+  },
+  "integrations": {},
+  "messageId": "node-identify-7c1d4e92-3b6a-4f08-a5d1-2e9b8c7f6a30",
+  "originalTimestamp": "2026-12-11T11:00:00.000Z",
+  "projectId": "w4kT9mQ2xYp",
+  "receivedAt": "2026-12-11T11:00:00.402Z",
+  "sentAt": "2026-12-11T11:00:00.380Z",
+  "timestamp": "2026-12-11T11:00:00.000Z",
+  "traits": {
+    "email": "Ada.Lovelace@example.com",
+    "phone": "+14155550142",
+    "firstName": "Ada",
+    "lastName": "Lovelace",
+    "country": "GB",
+    "timeZone": "Europe/London",
+    "plan": "pro",
+    "seats": 4
+  },
+  "type": "identify",
+  "userId": "user-ada",
+  "version": 2
+}
