@@ -721,7 +721,7 @@ func TestMCPIntegrationsSesCompatibleRequiresTheProviderLimit(t *testing.T) {
 	res := call(t, s, "integrations_create", map[string]any{
 		"name": "Custom SES",
 		"config": map[string]any{
-			"kind": "ses", "region": "ru-central1", "accessKeyId": "AKIA1234", "secretAccessKey": "secret",
+			"kind": "sesCompatible", "region": "ru-central1", "accessKeyId": "AKIA1234", "secretAccessKey": "secret",
 			"from": "a@acme.test", "endpoint": "https://email.example.com",
 		},
 	})
