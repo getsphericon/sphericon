@@ -534,6 +534,7 @@ export default interface Resources {
       "failedEnrollmentContact": "Contact",
       "failedEnrollmentReason": "Reason",
       "failedEnrollmentResponse": "Response",
+      "failedEnrollmentsLoadError": "Failed to load the failed enrollments",
       "failedEnrollmentsTitle": "Failed enrollments",
       "failureKind": {
         "blocked_address": "The address is not allowed",
@@ -584,6 +585,7 @@ export default interface Resources {
       "nameLabel": "Name",
       "noEndEvent": "None",
       "noEnrollments": "No contacts enrolled yet",
+      "noFailedEnrollments": "No failed enrollments",
       "noRecords": "No automations",
       "noSkippedEntries": "No entries were skipped",
       "nodeFigures": "{{sent}} sent · {{skipped}} skipped",

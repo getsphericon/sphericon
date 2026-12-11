@@ -55,6 +55,9 @@ interface PagedTableProps<TPage extends Page, TError extends ApiErrorLike, TKey 
   // collection's name is the page title with `add` (an AddButton, AddButtonLink or AddSplitButton) beside
   // it, so the table does not repeat the title. The search and filters share the table toolbar.
   pageHeader?: PageHeaderSlots | undefined
+  // The grid's text search of a list embedded in a page or a drawer that has its title already (no
+  // `pageHeader`): a DataGrid.GlobalFilter, first in the table toolbar.
+  searchField?: ReactNode
   // The order the server sorts the whole collection in, from the route's search, and the change of
   // it from a sortable column's header; a new order starts again from the first page.
   sort?: Sort
@@ -132,6 +135,7 @@ function PagedTableBody<TPage extends Page, TError extends ApiErrorLike, TKey ex
   columnVisibility,
   collection,
   pageHeader,
+  searchField,
 }: PagedTableProps<TPage, TError, TKey>) {
   const { t } = useTranslation()
   const list = useQuery({
@@ -226,6 +230,7 @@ function PagedTableBody<TPage extends Page, TError extends ApiErrorLike, TKey ex
           <PagedTableToolbar
             collection={collection}
             pageHeader={pageHeader}
+            searchField={searchField}
             queryKey={options.queryKey}
           />
         </DataGrid.Toolbar>
@@ -281,15 +286,17 @@ function gridSearch<T extends RowData>(
 function PagedTableToolbar({
   collection,
   pageHeader,
+  searchField,
   queryKey,
 }: {
   collection: string
   pageHeader: PageHeaderSlots | undefined
+  searchField: ReactNode
   queryKey: QueryKey
 }) {
   return (
     <>
-      {pageHeader?.search}
+      {pageHeader ? pageHeader.search : searchField}
       {pageHeader ? pageHeader.toolbar : <Text fw={600}>{collection}</Text>}
       <DataGrid.ClearFilters />
       {/* The grid toolbar's own spacer, which its default toolbar puts before its actions. */}
