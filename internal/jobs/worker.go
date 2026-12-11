@@ -49,6 +49,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/jobextension"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
+	"github.com/getsphericon/sphericon/internal/usecase/instanceactivity"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
 	"github.com/getsphericon/sphericon/internal/usecase/trackingwithdrawal"
@@ -109,6 +110,8 @@ type Deps struct {
 	// Passkeys prunes the spent challenges of the Passkey ceremonies (ADR 0051).
 	Passkeys *passkeys.Module
 	Orders   *orderrecording.UseCase
+	// InstanceActivity records the facts of the Instance activity (ADR 0231).
+	InstanceActivity *instanceactivity.UseCase
 	// ContactImports runs a CSV import of Contacts (ADR 0138).
 	ContactImports *contactimports.Module
 	// CapturedMessages prunes the Captured messages past the Test inbox's retention (ADR 0058).
@@ -198,6 +201,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewBroadcastUnsubscribeEventWorker(entClient, deps.Broadcasts))
 	river.AddWorker(workers, NewMessageObservationWorker(entClient, mod))
 	river.AddWorker(workers, NewOrderEventWorker(entClient, deps.Orders))
+	river.AddWorker(workers, NewInstanceActivityEventWorker(deps.InstanceActivity))
 	river.AddWorker(workers, NewTrackingWithdrawalWorker(entClient, deps.TrackingWithdrawal))
 	dispatcher := NewWebhookDispatcher()
 	if deps.Webhooks != nil {

@@ -146,6 +146,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
 	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	"github.com/getsphericon/sphericon/internal/usecase/imageupload"
+	"github.com/getsphericon/sphericon/internal/usecase/instanceactivity"
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
@@ -421,8 +422,6 @@ var infraPackage = do.Package(
 		clock := do.MustInvoke[Clock](i)
 		bus := events.New(database.DB, do.MustInvoke[entclient.Clients](i).NewTx, clock)
 		bus.UseJobs(do.MustInvoke[*river.Client[*sql.Tx]](i))
-		bus.UseActivityDestination(do.MustInvoke[*instancestates.Module](i))
-		bus.UseActivityContact(resolveActivityContact)
 		unsubs := unsubscribes.New()
 		confs := confirmations.New(bus, unsubs, clock)
 		stops := channelstop.New(bus, confs, unsubs, clock)
@@ -498,6 +497,7 @@ var infraPackage = do.Package(
 			Passkeys:             do.MustInvoke[*passkeys.Module](i),
 			Idempotency:          do.MustInvoke[*idempotencykeys.Module](i),
 			Orders:               do.MustInvoke[*orderrecording.UseCase](i),
+			InstanceActivity:     do.MustInvoke[*instanceactivity.UseCase](i),
 			ContactImports:       do.MustInvoke[*contactimports.Module](i),
 			CapturedMessages:     do.MustInvoke[*capturedmessages.Module](i),
 			Deletion:             do.MustInvoke[*workspacedeletion.UseCase](i),
@@ -1161,6 +1161,11 @@ var instancePackage = do.Package(
 var usecasePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*orderrecording.UseCase, error) {
 		return orderrecording.New(do.MustInvoke[*orders.Module](i), do.MustInvoke[*outboundmessages.Module](i)), nil
+	}),
+	// The Instance activity (ADR 0231): the one consumer that records the facts of adoption.
+	do.Lazy(func(i do.Injector) (*instanceactivity.UseCase, error) {
+		return instanceactivity.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*instancestates.Module](i),
+			do.MustInvoke[*eventrecording.Module](i)), nil
 	}),
 	// The withdrawals of tracking (ADR 0120): a refusal's reach-back and the withdrawal by the
 	// default.

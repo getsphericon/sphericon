@@ -3594,7 +3594,7 @@
       },
       "StaffInstanceAuditEntryResource": {
         "type": "object",
-        "required": ["id", "occurredAt", "actor", "action", "diff"],
+        "required": ["id", "occurredAt", "action", "diff"],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/EntityId",
@@ -3606,7 +3606,7 @@
           },
           "actor": {
             "$ref": "#/components/schemas/StaffResource",
-            "description": "The Staff member who made it"
+            "description": "The Staff member who made it, absent for a change the Instance made itself"
           },
           "action": {
             "$ref": "#/components/schemas/InstanceAuditAction",
@@ -3617,7 +3617,7 @@
             "description": "The old (`from`) and the new (`to`) value of each changed field; `from` is absent where there\nwas no value, `to` where it was cleared"
           }
         },
-        "description": "One entry of the Instance audit log (ADR 0070): a Staff member changed a setting of the\nInstance itself"
+        "description": "One entry of the Instance audit log (ADR 0070): a Staff member changed a setting of the\nInstance itself, or the Instance changed it"
       },
       "StaffInstanceState": {
         "type": "object",

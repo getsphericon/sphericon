@@ -34,7 +34,7 @@ func TestInstanceActivityRecordsAutomationCreatedWithAnUnpublishedDraft(t *testi
 	}))
 	_, err := author.SiteAutomationsCreate(t.Context(), input, params)
 	testhelper.SiteRefusal(t, err, http.StatusInternalServerError)
-	afterRollback := activityEvents(t, reader, fixtures.GlobexID, action)
+	afterRollback := activityEvents(t, env, reader, fixtures.GlobexID, action)
 	assert.Empty(t, afterRollback)
 
 	failDraft = false
@@ -42,7 +42,7 @@ func TestInstanceActivityRecordsAutomationCreatedWithAnUnpublishedDraft(t *testi
 	require.NoError(t, err)
 	require.True(t, draft.Live.IsNull())
 
-	record := soleActivityEvent(t, reader, fixtures.GlobexID, action)
+	record := soleActivityEvent(t, env, reader, fixtures.GlobexID, action)
 	assert.Empty(t, record.SubjectId, "the Internal Contact has no subject id")
 	assert.True(t, record.Email.IsNull())
 	assert.Equal(t, draft.CreatedAt, record.OccurredAt)
@@ -56,7 +56,7 @@ func TestInstanceActivityRecordsAutomationCreatedWithAnUnpublishedDraft(t *testi
 	require.NoError(t, err)
 	assert.Empty(t, projected.SubjectId.Or(""))
 	assert.Empty(t, projected.Email)
-	inSource := activityEvents(t, author, fixtures.AcmeID, action)
+	inSource := activityEvents(t, env, author, fixtures.AcmeID, action)
 	assert.Empty(t, inSource)
 }
 
@@ -110,7 +110,7 @@ func TestInstanceActivityRecordsEachSuccessfulAutomationPublish(t *testing.T) {
 		at        time.Time
 		wasActive bool
 	}
-	records := activityEvents(t, reader, fixtures.GlobexID, action)
+	records := activityEvents(t, env, reader, fixtures.GlobexID, action)
 	occurrences := make([]occurrence, 0, len(records))
 	automationID := strconv.Quote(strconv.FormatInt(int64(draft.ID), 10))
 	workspaceID := strconv.FormatInt(fixtures.AcmeID, 10)

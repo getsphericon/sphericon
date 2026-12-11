@@ -66,7 +66,7 @@ func TestStaffCanIssueAnInvitationAndCopyItsLink(t *testing.T) {
 	})
 	require.NotEmpty(t, entries.Items)
 	entry := entries.Items[0]
-	assert.EqualValues(t, fixtures.StaffEnrolledID, entry.Actor.ID)
+	assert.EqualValues(t, fixtures.StaffEnrolledID, entry.Actor.Value.ID)
 	assert.Equal(t, staffapi.InstanceAuditActionInstanceStaffInvitationCreate, entry.Action)
 	audit, err := json.Marshal(entry.Diff)
 	require.NoError(t, err)

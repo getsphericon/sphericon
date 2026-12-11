@@ -118,26 +118,7 @@ func (m *Module) record(ctx context.Context, s *ent.Scoped, inputs []Input, offs
 	}
 	return m.bus.WithinCollectionTx(ctx, s, func(ts *ent.Scoped) error {
 		for i, in := range inputs {
-			// External API and tracker receipts have separate namespaces in the Workspace.
-			dedupID := ""
-			if in.ClientEventID != "" {
-				dedupID = events.DedupKey(events.SourceAPI, ts.WorkspaceID(), in.ClientEventID)
-			}
-			collected := &events.CollectedEvent{
-				WorkspaceID: ts.WorkspaceID(),
-
-				SubjectID:  in.SubjectID,
-				Action:     in.Action,
-				OccurredAt: in.OccurredAt,
-				Properties: in.Properties,
-				DedupID:    dedupID,
-			}
-			if in.Email != nil {
-				collected.Email = *in.Email
-			}
-			if in.Phone != nil {
-				collected.Phone = *in.Phone
-			}
+			collected := m.collected(ts, in)
 			itemCtx := trackingintake.At(ctx, offset+i)
 			contactID, err := m.contacts.ResolveID(ctx, ts, contacts.AliasKeys{SubjectID: &in.SubjectID, Email: in.Email, Phone: in.Phone})
 			if err != nil {
@@ -145,18 +126,59 @@ func (m *Module) record(ctx context.Context, s *ent.Scoped, inputs []Input, offs
 			}
 			collected.ContactID = contactID
 			trackingintake.Attribute(itemCtx, contactID)
-			err = m.orders.AcceptIn(causedBy(itemCtx, in), ts, collected, func(context.Context) error {
-				if orders.IsOrderAction(in.Action) {
-					return m.validateTime(in)
-				}
-				return nil
-			})
-			if err != nil {
+			if err := m.accept(itemCtx, ts, in, collected); err != nil {
 				return err
 			}
 		}
 		return nil
 	})
+}
+
+// collected is the Event in as the intake publishes it, before its Contact is resolved. External
+// API and tracker receipts have separate namespaces in the Workspace.
+func (m *Module) collected(ts *ent.Scoped, in Input) *events.CollectedEvent {
+	dedupID := ""
+	if in.ClientEventID != "" {
+		dedupID = events.DedupKey(events.SourceAPI, ts.WorkspaceID(), in.ClientEventID)
+	}
+	collected := &events.CollectedEvent{
+		WorkspaceID: ts.WorkspaceID(),
+
+		SubjectID:  in.SubjectID,
+		Action:     in.Action,
+		OccurredAt: in.OccurredAt,
+		Properties: in.Properties,
+		DedupID:    dedupID,
+	}
+	if in.Email != nil {
+		collected.Email = *in.Email
+	}
+	if in.Phone != nil {
+		collected.Phone = *in.Phone
+	}
+	return collected
+}
+
+// accept publishes collected through the order check, which holds the one rule of an Event's
+// identity: a repeat of a ClientEventID is not published again.
+func (m *Module) accept(ctx context.Context, ts *ent.Scoped, in Input, collected *events.CollectedEvent) error {
+	return m.orders.AcceptIn(causedBy(ctx, in), ts, collected, func(context.Context) error {
+		if orders.IsOrderAction(in.Action) {
+			return m.validateTime(in)
+		}
+		return nil
+	})
+}
+
+// RecordFor records the Event in of the Contact contactID, which the caller has found, in the
+// transaction ts is bound to. It is how the Instance records what one of its Users did, through the
+// Contact that refers to the User (ADR 0231): the Event takes the same intake as a customer's, with
+// no alias key to resolve, and the action is the Instance's own, which Record would refuse as
+// reserved. A repeat of in.ClientEventID is no new Event.
+func (m *Module) RecordFor(ctx context.Context, ts *ent.Scoped, contactID int64, in Input) error {
+	collected := m.collected(ts, in)
+	collected.ContactID = contactID
+	return m.accept(ctx, ts, in, collected)
 }
 
 // RecordEach records each Event in its own transaction, so an invalid or failing item

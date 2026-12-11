@@ -42,9 +42,6 @@ type Bus struct {
 	newTxClient func(dialect.Driver) *ent.Client
 	// now is the Instance clock an envelope is stamped by.
 	now func() time.Time
-
-	activityDestination ActivityDestination
-	activityContact     func(context.Context, *ent.Client, *ent.Scoped, int64) (int64, error)
 }
 
 // New builds a Bus over the application's database pool. newTxClient builds the ent client of

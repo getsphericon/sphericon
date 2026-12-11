@@ -22,13 +22,33 @@ var _ = db.Declare(db.Fault("instance_state_workspaces_activity_workspace", "the
 
 var errActivityWorkspaceNotFound = validation.NotFound("instance: activity destination is not a live workspace", i18n.ErrorsWorkspaceNotFound)
 
-// ReadActivityDestinationIn reads the selection for Workspace deletion, which holds the
-// Workspace row against any concurrent selection of the same Workspace.
-func (*Module) ReadActivityDestinationIn(ctx context.Context, tx *ent.Client) (*int64, error) {
-	return activityWorkspaceID(tx.InstanceState.Get(ctx, stateID))
+// ClearActivityDestinationOfIn clears the selection when it is the Workspace id, which a deletion
+// of it holds against a concurrent selection of the same Workspace, and records the change in the
+// Instance audit log with no Staff member: the Instance made it (ADR 0231). Collection stops;
+// Events already recorded stay in the Workspace.
+func (m *Module) ClearActivityDestinationOfIn(ctx context.Context, tx *ent.Client, id int64) error {
+	before, err := tx.InstanceState.Query().Where(instancestate.ID(stateID)).ForUpdate().Only(ctx)
+	if ent.IsNotFound(err) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if before.ActivityWorkspaceID == nil || *before.ActivityWorkspaceID != id {
+		return nil
+	}
+	diff, _ := events.ChangeOf(before.ActivityWorkspaceID, nil)
+	if err := tx.InstanceState.UpdateOneID(stateID).ClearActivityWorkspaceID().Exec(ctx); err != nil {
+		return err
+	}
+	return m.audit.Record(ctx, tx, instanceauditentries.RecordInput{
+		Action: instanceauditentries.ActionActivityDestinationChange,
+		Diff:   map[string]any{instancestate.FieldActivityWorkspaceID: diff},
+	})
 }
 
-// HoldActivityDestinationIn holds the selection stable through the source change's commit.
+// HoldActivityDestinationIn holds the selection stable through the handling of a fact, which a
+// change of the selection waits for.
 func (*Module) HoldActivityDestinationIn(ctx context.Context, tx *ent.Client) (*int64, error) {
 	return activityWorkspaceID(tx.InstanceState.Query().Where(instancestate.ID(stateID)).ForShare().Only(ctx))
 }

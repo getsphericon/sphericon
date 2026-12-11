@@ -1274,9 +1274,10 @@ export default interface Resources {
         "auditLog": {
           "action": "Action",
           "actor": "By",
+          "actorSystem": "The instance",
           "change": "{{field}}: {{from}} → {{to}}",
           "changes": "Change",
-          "description": "The changes Staff members made to this instance's own settings",
+          "description": "The changes Staff members, or the instance itself, made to this instance's own settings",
           "empty": "No recorded changes",
           "loadError": "Could not load the instance audit log",
           "loadMore": "Load more",

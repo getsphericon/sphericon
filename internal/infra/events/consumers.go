@@ -99,9 +99,6 @@ func (b *Bus) UseConsumers(cs ...Consumer) {
 // inputs, then inserts the selected consumers' jobs on the same transaction.
 func (p *txPublisher) journalAndQueueConsumers(ctx context.Context, published Published) error {
 	env := published.Envelope
-	if env.Name == nameActivityRecorded {
-		return p.journal(ctx, env, nil)
-	}
 	var params []river.InsertManyParams
 	inputs := map[string]retainedInput{}
 	for _, c := range p.bus.consumers {

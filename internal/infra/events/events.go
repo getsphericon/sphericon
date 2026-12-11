@@ -42,7 +42,7 @@ const NameCollected = "event.collected"
 // (`sms.*`), and the Needs attention changes sent to Webhook endpoints (`needs_attention.*`). Some are evidence (ADR 0013), and
 // an Automation, a Rule or a Segment that names one must be sure the system recorded it, so a
 // customer's own Event never carries one.
-var reservedPrefixes = []string{"email.", "marketing.", "contact.", "automation.", "telegram.", "sms.", "needs_attention.", activityActionPrefix}
+var reservedPrefixes = []string{"email.", "marketing.", "contact.", "automation.", "telegram.", "sms.", "needs_attention.", systemevent.InstanceActivityPrefix}
 
 // ReservedAction reports whether action belongs to the system and is refused from a
 // customer's Event.
@@ -295,7 +295,12 @@ type identifiable interface {
 // serialized envelope can be decoded back into the right Go type. All variants
 // are ours and finite — there is no catch-all.
 var registry = map[string]func() DomainEvent{
-	nameActivityRecorded:                          func() DomainEvent { return &activityRecorded{} },
+	NameWorkspaceCreated:                          func() DomainEvent { return &WorkspaceCreated{} },
+	NameSendingDomainVerified:                     func() DomainEvent { return &SendingDomainVerified{} },
+	NameAutomationCreated:                         func() DomainEvent { return &AutomationCreated{} },
+	NameAutomationPublished:                       func() DomainEvent { return &AutomationPublished{} },
+	NameBroadcastCreated:                          func() DomainEvent { return &BroadcastCreated{} },
+	NameBroadcastSendingStarted:                   func() DomainEvent { return &BroadcastSendingStarted{} },
 	NameTelegramResumeObserved:                    func() DomainEvent { return &TelegramResumeObserved{} },
 	NameTelegramStopObserved:                      func() DomainEvent { return &TelegramStopObserved{} },
 	NameSmsStopObserved:                           func() DomainEvent { return &SmsStopObserved{} },
@@ -358,6 +363,7 @@ var registry = map[string]func() DomainEvent{
 	NameUserDeletionRequested:      func() DomainEvent { return &LinkRequested{} },
 	NameUserAddressClaimed:         func() DomainEvent { return &AddressClaimed{} },
 	NameUserSignedUp:               func() DomainEvent { return &UserSignedUp{} },
+	NameUserEmailConfirmed:         func() DomainEvent { return &UserEmailConfirmed{} },
 	NameUserEmailChanged:           func() DomainEvent { return &EmailChanged{} },
 	NameUserPasswordChanged:        func() DomainEvent { return &PasswordChanged{} },
 	NameUserIdentityLinked:         func() DomainEvent { return &IdentityLinked{} },

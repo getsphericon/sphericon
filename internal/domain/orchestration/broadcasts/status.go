@@ -136,7 +136,7 @@ func copyCondition(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, from, t
 	return nil
 }
 
-// moves makes the moves of a Broadcast: the bus records the activity of the sending the table starts.
+// moves makes the moves of a Broadcast: the bus is told of the sending the table starts.
 type moves struct{ bus *events.Bus }
 
 // fire makes one move of the Broadcast id, read here, writing set with the status: a
@@ -178,10 +178,9 @@ func (mv moves) fire(ctx context.Context, s *ent.Scoped, id int64, c change, at 
 			return n > 0, err
 		},
 	}, func(ctx context.Context, _ ...any) error {
-		return mv.bus.RecordActivityIn(ctx, s, events.Activity{
-			Kind: events.InstanceActivityBroadcastSendingStarted, OccurredAt: at,
-			WorkspaceID: b.WorkspaceID, ObjectID: b.ID,
-		}.WithActor(s.Actor()))
+		return mv.bus.PublishIn(ctx, s, &events.BroadcastSendingStarted{
+			WorkspaceID: b.WorkspaceID, BroadcastID: b.ID, UserID: events.UserOf(s.Actor()), OccurredAt: at,
+		})
 	}).FireCtx(ctx, c.trigger)
 }
 

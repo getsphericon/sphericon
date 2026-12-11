@@ -1,5 +1,7 @@
 package events
 
+import "time"
+
 // The events of a User's account. They belong to the Instance, not to a Workspace: a Sign-up, a
 // password reset or a Passkey is the User's, whatever Workspaces they hold. None is Projected,
 // so none has an Event row or reaches a Webhook endpoint; the consumers that ask for them (the
@@ -23,6 +25,9 @@ const (
 	NameUserAddressClaimed = "user.address_claimed"
 	// NameUserSignedUp: a Sign-up completed: the User is Verified with their first Workspace.
 	NameUserSignedUp = "user.signed_up"
+	// NameUserEmailConfirmed: the User proved their address, by a Sign-up link or a Sign-in
+	// provider's proof.
+	NameUserEmailConfirmed = "user.email_confirmed"
 	// NameUserIdentityLinked: a Sign-in provider was linked to the account, at a sign-in or by the
 	// User (ADR 0048, ADR 0176).
 	NameUserIdentityLinked = "user.identity_linked"
@@ -145,3 +150,13 @@ type EmailChanged struct {
 
 func (*EmailChanged) EventName() string { return NameUserEmailChanged }
 func (*EmailChanged) EventVersion() int { return 1 }
+
+// UserEmailConfirmed is the User UserID proving their address at OccurredAt, whichever way: the
+// Sign-up link, a reset link or a Sign-in provider. Unlike UserSignedUp it welcomes no one.
+type UserEmailConfirmed struct {
+	UserID     int64     `json:"userId"`
+	OccurredAt time.Time `json:"occurredAt"`
+}
+
+func (*UserEmailConfirmed) EventName() string { return NameUserEmailConfirmed }
+func (*UserEmailConfirmed) EventVersion() int { return 1 }

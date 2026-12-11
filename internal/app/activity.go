@@ -7,18 +7,9 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
-	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 )
-
-func resolveActivityContact(ctx context.Context, tx *ent.Client, s *ent.Scoped, userID int64) (int64, error) {
-	live, err := users.NewActivityIdentity().HoldIn(ctx, tx, userID)
-	if err != nil || !live {
-		return 0, err
-	}
-	return contacts.NewInternalContacts().ResolveIn(ctx, s, userID)
-}
 
 // internalContactErasure erases the Internal Contacts of a User (ADR 0231) through Contact
 // Erasure, which the users module reaches through its seam. The Erasure use case is looked up when

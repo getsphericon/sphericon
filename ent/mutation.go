@@ -52440,7 +52440,7 @@ func (m *InstanceAuditEntryMutation) StaffMemberID() (r int64, exists bool) {
 // OldStaffMemberID returns the old "staff_member_id" field's value of the InstanceAuditEntry entity.
 // If the InstanceAuditEntry object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *InstanceAuditEntryMutation) OldStaffMemberID(ctx context.Context) (v int64, err error) {
+func (m *InstanceAuditEntryMutation) OldStaffMemberID(ctx context.Context) (v *int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldStaffMemberID is only allowed on UpdateOne operations")
 	}
@@ -52454,9 +52454,22 @@ func (m *InstanceAuditEntryMutation) OldStaffMemberID(ctx context.Context) (v in
 	return oldValue.StaffMemberID, nil
 }
 
+// ClearStaffMemberID clears the value of the "staff_member_id" field.
+func (m *InstanceAuditEntryMutation) ClearStaffMemberID() {
+	m.staff_member = nil
+	m.clearedFields[instanceauditentry.FieldStaffMemberID] = struct{}{}
+}
+
+// StaffMemberIDCleared returns if the "staff_member_id" field was cleared in this mutation.
+func (m *InstanceAuditEntryMutation) StaffMemberIDCleared() bool {
+	_, ok := m.clearedFields[instanceauditentry.FieldStaffMemberID]
+	return ok
+}
+
 // ResetStaffMemberID resets all changes to the "staff_member_id" field.
 func (m *InstanceAuditEntryMutation) ResetStaffMemberID() {
 	m.staff_member = nil
+	delete(m.clearedFields, instanceauditentry.FieldStaffMemberID)
 }
 
 // SetAction sets the "action" field.
@@ -52539,7 +52552,7 @@ func (m *InstanceAuditEntryMutation) ClearStaffMember() {
 
 // StaffMemberCleared reports if the "staff_member" edge to the StaffMember entity was cleared.
 func (m *InstanceAuditEntryMutation) StaffMemberCleared() bool {
-	return m.clearedstaff_member
+	return m.StaffMemberIDCleared() || m.clearedstaff_member
 }
 
 // StaffMemberIDs returns the "staff_member" edge IDs in the mutation.
@@ -52721,7 +52734,11 @@ func (m *InstanceAuditEntryMutation) AddField(name string, value ent.Value) erro
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *InstanceAuditEntryMutation) ClearedFields() []string {
-	return nil
+	var fields []string
+	if m.FieldCleared(instanceauditentry.FieldStaffMemberID) {
+		fields = append(fields, instanceauditentry.FieldStaffMemberID)
+	}
+	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -52734,6 +52751,11 @@ func (m *InstanceAuditEntryMutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *InstanceAuditEntryMutation) ClearField(name string) error {
+	switch name {
+	case instanceauditentry.FieldStaffMemberID:
+		m.ClearStaffMemberID()
+		return nil
+	}
 	return fmt.Errorf("unknown InstanceAuditEntry nullable field %s", name)
 }
 

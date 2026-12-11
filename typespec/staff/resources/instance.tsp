@@ -133,7 +133,7 @@ enum InstanceAuditAction {
 }
 
 /** One entry of the Instance audit log (ADR 0070): a Staff member changed a setting of the
- * Instance itself */
+ * Instance itself, or the Instance changed it */
 model StaffInstanceAuditEntryResource {
   /** Unique identifier */
   id: EntityId;
@@ -141,8 +141,8 @@ model StaffInstanceAuditEntryResource {
   /** When the change was made */
   occurredAt: Timestamp;
 
-  /** The Staff member who made it */
-  actor: StaffResource;
+  /** The Staff member who made it, absent for a change the Instance made itself */
+  actor?: StaffResource;
 
   /** What was changed */
   action: InstanceAuditAction;

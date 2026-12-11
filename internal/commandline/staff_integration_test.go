@@ -76,7 +76,7 @@ func TestStaffPasswordRecoveryPreservesAccessAndEndsEarlierSessionsAndChallenges
 	require.NoError(t, err)
 	auditBefore := staffAuditHistory(t, member)
 	require.NotEmpty(t, auditBefore.Items)
-	require.Equal(t, before.ID, auditBefore.Items[0].Actor.ID)
+	require.Equal(t, before.ID, auditBefore.Items[0].Actor.Value.ID)
 
 	anonymous := env.StaffAnonymous(t)
 	login := &staffapi.StaffLoginInput{Email: email, Password: password}

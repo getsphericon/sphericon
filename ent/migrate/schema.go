@@ -2460,7 +2460,7 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "action", Type: field.TypeString},
 		{Name: "diff", Type: field.TypeJSON},
-		{Name: "staff_member_id", Type: field.TypeInt64},
+		{Name: "staff_member_id", Type: field.TypeInt64, Nullable: true},
 	}
 	// InstanceAuditEntriesTable holds the schema information for the "instance_audit_entries" table.
 	InstanceAuditEntriesTable = &schema.Table{

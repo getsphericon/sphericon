@@ -14,7 +14,7 @@ import (
 // customer's own, the consent proof (a tracking grant's and a return to everything or to Telegram too), the person's own words and the
 // Contact's own changes.
 var deletedOnErasure = []string{
-	events.NameCollected, systemevent.InstanceActivityPrefix + "recorded", systemevent.MarketingConfirmed, systemevent.SmsConfirmed,
+	events.NameCollected, systemevent.MarketingConfirmed, systemevent.SmsConfirmed,
 	systemevent.TelegramReceived, systemevent.SmsReceived, systemevent.ContactErased,
 	systemevent.ContactTagged, systemevent.ContactUntagged, systemevent.ContactFieldChanged,
 	systemevent.AutomationEnrolled, systemevent.AutomationCompleted, systemevent.AutomationGoalReached,
@@ -32,14 +32,4 @@ func TestEveryEventSaysWhetherErasureKeepsIt(t *testing.T) {
 	assert.ElementsMatch(t, stored, append(kept, deletedOnErasure...),
 		"each event with an Event row is keptOnErasure or listed in deletedOnErasure, never both")
 	assert.False(t, events.KeptOnErasure("purchase"), "a customer's own action is deleted")
-}
-
-func TestInstanceActivityFactsGoWithTheirContact(t *testing.T) {
-	for _, fact := range []events.ActivityKind{
-		events.InstanceActivitySignupStarted, events.InstanceActivityEmailConfirmed, events.InstanceActivityWorkspaceCreated,
-		events.InstanceActivitySendingDomainVerified, events.InstanceActivityAutomationCreated, events.InstanceActivityAutomationPublished,
-		events.InstanceActivityBroadcastCreated, events.InstanceActivityBroadcastSendingStarted,
-	} {
-		assert.False(t, events.KeptOnErasure(string(fact)), "%s is deleted with its Internal Contact (ADR 0231)", fact)
-	}
 }

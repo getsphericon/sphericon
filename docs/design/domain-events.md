@@ -121,6 +121,7 @@ record the Suppression synchronously.
 | notices     | `event_notice`                | an event that calls for Notices: an account's, or a change a Workspace's people are told of | queues one `send_notice` per Notice, unique on the event and the address (ADR 0105)              |
 | broadcasts  | `event_broadcast_unsubscribe` | internal `message.unsubscribed` naming a received message                                   | attributes a link or button opt-out through the delivery row, including after Erasure (ADR 0115) |
 | messages    | `event_message_observation`   | human engagement or an email delivery measurement                                           | updates the anonymous message report stamps with the earliest observation (ADR 0113)             |
+| activity    | `event_instance_activity`     | a fact of a Workspace's or a User's adoption of the app (ADR 0231)                          | records it as an Event of the User's Internal Contact in the Activity Workspace, once            |
 | audit (EE)  | `event_audit`                 | an Audit entry                                                                              | stores the entry, once, under the audit license (ADR 0022)                                       |
 | export (EE) | `event_export_erasure`        | `contact.erased`                                                                            | adds the Erasure to the Erasures stream under the export license (ADR 0045)                      |
 

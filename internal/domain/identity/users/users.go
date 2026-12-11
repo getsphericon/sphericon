@@ -228,12 +228,7 @@ func (a *Module) CreateUnverified(ctx context.Context, n NewUser) (*ent.User, er
 		if err != nil {
 			return err
 		}
-		if err := a.consents.Write(ctx, tx, created.ID, n.Consents); err != nil {
-			return err
-		}
-		return a.bus.RecordActivityIn(ctx, tx, events.Activity{
-			Kind: events.InstanceActivitySignupStarted, OccurredAt: created.CreatedAt, UserID: created.ID,
-		})
+		return a.consents.Write(ctx, tx, created.ID, n.Consents)
 	})
 	return created, err
 }

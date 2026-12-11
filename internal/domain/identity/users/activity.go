@@ -27,11 +27,15 @@ func (a *Module) EraseInternalContactsIn(ctx context.Context, tx *ent.Client, us
 	return nil
 }
 
-// HoldIn takes the User's row with a key share until the transaction ends, and reports whether the
-// User exists. User deletion locks the row for update, so a recording that holds it keeps the
-// deletion waiting, which then finds the Internal Contact it records and erases it; a recording
-// that comes after finds no User and records nothing.
-func (*ActivityIdentity) HoldIn(ctx context.Context, tx *ent.Client, userID int64) (bool, error) {
-	return tx.User.Query().Where(user.ID(userID)).
-		ForShare(func(options *entsql.LockOptions) { options.Strength = entsql.LockKeyShare }).Exist(ctx)
+// HoldIn takes the User's row with a key share until the transaction ends and returns it, nil when
+// the User does not exist. User deletion locks the row for update, so a recording that holds it
+// keeps the deletion waiting, which then finds the Internal Contact it records and erases it; a
+// recording that comes after finds no User and records nothing.
+func (*ActivityIdentity) HoldIn(ctx context.Context, tx *ent.Client, userID int64) (*ent.User, error) {
+	usr, err := tx.User.Query().Where(user.ID(userID)).
+		ForShare(func(options *entsql.LockOptions) { options.Strength = entsql.LockKeyShare }).Only(ctx)
+	if ent.IsNotFound(err) {
+		return nil, nil
+	}
+	return usr, err
 }

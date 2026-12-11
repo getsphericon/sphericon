@@ -478,10 +478,9 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, f CreateInput) (*ent
 		if err != nil {
 			return err
 		}
-		return m.bus.RecordActivityIn(ctx, ts, events.Activity{
-			Kind: events.InstanceActivityBroadcastCreated, OccurredAt: created.CreatedAt,
-			WorkspaceID: created.WorkspaceID, ObjectID: created.ID,
-		}.WithActor(ts.Actor()))
+		return m.bus.PublishIn(ctx, ts, &events.BroadcastCreated{
+			WorkspaceID: created.WorkspaceID, BroadcastID: created.ID, UserID: events.UserOf(ts.Actor()), OccurredAt: created.CreatedAt,
+		})
 	})
 	if err != nil {
 		return nil, err

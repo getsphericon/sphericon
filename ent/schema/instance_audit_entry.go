@@ -33,8 +33,11 @@ func (InstanceAuditEntry) Mixin() []ent.Mixin {
 func (InstanceAuditEntry) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int64("id").Immutable(),
-		// The Staff member who made the change.
+		// The Staff member who made the change, none for a change the Instance made itself (the
+		// Activity Workspace's deletion clearing the selection, ADR 0231).
 		field.Int64("staff_member_id").
+			Optional().
+			Nillable().
 			Immutable(),
 		// What was changed, as `instance.<what>_change`.
 		field.String("action").
@@ -49,11 +52,10 @@ func (InstanceAuditEntry) Fields() []ent.Field {
 
 func (InstanceAuditEntry) Edges() []ent.Edge {
 	return []ent.Edge{
-		// A Staff member is never deleted (ADR 0026), so the actor always resolves.
+		// A Staff member is never deleted (ADR 0026), so an actor always resolves.
 		edge.To("staff_member", StaffMember.Type).
 			Field("staff_member_id").
 			Unique().
-			Required().
 			Immutable().
 			Annotations(entsql.OnDelete(entsql.Restrict)),
 	}
