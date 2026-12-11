@@ -4,7 +4,10 @@ import (
 	"cmp"
 	"context"
 	"fmt"
+	"slices"
 	"time"
+
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/order"
@@ -51,13 +54,16 @@ func inspect(ctx context.Context, s *ent.Scoped, ev *events.CollectedEvent) (fin
 		input.eventKey = financialKey(ws, "event", ev.DedupID)
 		input.keys = append(input.keys, input.eventKey)
 	}
-	known, err := s.OrderFactIdentity().Query().Where(orderfactidentity.IdentityKeyIn(input.keys...)).All(ctx)
+	// The Order's own key is read with the Event's keys, in one query: it names the currency a
+	// refund or an adjustment is held to. A refund's keys do not include it, so it is told apart below.
+	bindings, err := s.OrderFactIdentity().Query().Where(orderfactidentity.IdentityKeyIn(append([]string{orderKey}, input.keys...)...)).All(ctx)
 	if err != nil {
 		return input, fmt.Errorf("look up financial identities: %w", err)
 	}
+	known := lo.Filter(bindings, func(b *ent.OrderFactIdentity, _ int) bool { return slices.Contains(input.keys, b.IdentityKey) })
 	var fallback string
 	if ev.Action != ActionCompleted {
-		fallback, err = currencyOfOrder(ctx, s, p.OrderID, orderKey)
+		fallback, err = currencyOfOrder(ctx, s, p.OrderID, orderKey, bindings)
 		if err != nil {
 			return input, err
 		}
@@ -89,14 +95,11 @@ func inspect(ctx context.Context, s *ent.Scoped, ev *events.CollectedEvent) (fin
 	return input, nil
 }
 
-// An accepted completion supplies the currency even before its Order has been projected.
-func currencyOfOrder(ctx context.Context, s *ent.Scoped, orderID, orderKey string) (string, error) {
-	binding, err := s.OrderFactIdentity().Query().Where(orderfactidentity.IdentityKey(orderKey)).Only(ctx)
-	switch {
-	case err == nil:
+// An accepted completion supplies the currency even before its Order has been projected: its
+// binding is among those already read, and only without one is the Order itself read.
+func currencyOfOrder(ctx context.Context, s *ent.Scoped, orderID, orderKey string, bindings []*ent.OrderFactIdentity) (string, error) {
+	if binding, ok := lo.Find(bindings, func(b *ent.OrderFactIdentity) bool { return b.IdentityKey == orderKey }); ok {
 		return binding.Currency, nil
-	case !ent.IsNotFound(err):
-		return "", fmt.Errorf("read the accepted completion of order %q: %w", orderID, err)
 	}
 	found, err := s.Order().Query().Where(order.OrderID(orderID)).Select(order.FieldCurrency).Strings(ctx)
 	if err != nil {

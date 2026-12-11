@@ -57,13 +57,16 @@ func (m *Module) AcceptIn(ctx context.Context, s *ent.Scoped, ev *events.Collect
 			ev.OccurredAt = m.now().UTC()
 			at = ev.OccurredAt.Format(time.RFC3339Nano)
 		}
+		var bindings []*ent.OrderFactIdentityScopedCreate
 		for _, key := range input.keys {
 			if !input.seen[key] {
-				err := s.OrderFactIdentity().Create().SetIdentityKey(key).SetFingerprint(input.fingerprint).
-					SetCurrency(input.currency).SetOccurrenceTime(at).Exec(ctx)
-				if err != nil {
-					return false, fmt.Errorf("bind the financial identity: %w", err)
-				}
+				bindings = append(bindings, s.OrderFactIdentity().Create().SetIdentityKey(key).SetFingerprint(input.fingerprint).
+					SetCurrency(input.currency).SetOccurrenceTime(at))
+			}
+		}
+		if len(bindings) > 0 {
+			if err := s.OrderFactIdentity().CreateBulk(bindings...).Exec(ctx); err != nil {
+				return false, fmt.Errorf("bind the financial identities: %w", err)
 			}
 		}
 		if !first {

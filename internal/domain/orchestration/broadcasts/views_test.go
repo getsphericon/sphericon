@@ -1,18 +1,23 @@
 package broadcasts_test
 
 import (
+	"context"
 	"encoding/json"
+	"fmt"
+	"sync"
 	"testing"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
+	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -114,4 +119,36 @@ func TestViewsReadNoSenderFromATestInbox(t *testing.T) {
 	require.NoError(t, err)
 	codes := lo.Map(got.Warnings, func(f emailrender.Finding, _ int) emailrender.Code { return f.Code })
 	assert.NotContains(t, codes, emailrender.CodeNoReplySender)
+}
+
+// A draft has no recipients, no messages and no credited Orders, so creating or saving one reads no
+// figures: no stats, revenue or Mailbox provider split.
+func TestViewsReadOfADraftReadsNoFigures(t *testing.T) {
+	env := testhelper.Setup(t)
+	v := broadcasts.NewViews(testhelper.Module[*broadcasts.Module](env))
+	s := env.DB.Scoped(fixtures.AcmeID)
+	var mu sync.Mutex
+	var read []string
+	env.DB.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {
+		return ent.QuerierFunc(func(ctx context.Context, q ent.Query) (ent.Value, error) {
+			mu.Lock()
+			read = append(read, fmt.Sprintf("%T", q))
+			mu.Unlock()
+			return next.Query(ctx, q)
+		})
+	}))
+	name, subject, from := "Draft", "Hi", "a@"+fixtures.SendingDomainVerifiedDomain
+
+	created, err := v.CreateRead(t.Context(), s,
+		broadcasts.CreateInput{Name: &name, Content: broadcasts.EmailContentInput{Subject: &subject, Doc: helloDoc, FromEmail: &from}})
+	require.NoError(t, err)
+	_, err = v.UpdateOn(t.Context(), s, broadcasts.OnChannel{ID: created.Broadcast.ID, Channel: channels.Email},
+		broadcasts.UpdateInput{Revision: new(created.Broadcast.Revision), Content: broadcasts.EmailContentPatch{Subject: patch.Set("Hello again")}})
+	require.NoError(t, err)
+
+	mu.Lock()
+	defer mu.Unlock()
+	for _, q := range []string{"*ent.BroadcastRecipientQuery", "*ent.OrderMovementQuery", "*ent.OrderQuery", "*ent.OutboundMessageQuery", "*ent.WorkspaceQuery"} {
+		assert.NotContains(t, read, q)
+	}
 }

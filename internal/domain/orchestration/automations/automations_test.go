@@ -1,7 +1,9 @@
 package automations_test
 
 import (
+	"context"
 	"encoding/json"
+	"sync"
 	"testing"
 	"time"
 
@@ -18,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations/automationsuse"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
+	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -361,4 +364,44 @@ func draftIntegrations(t *testing.T, a *ent.Automation) []*int64 {
 	_, draft := versioneddefinition.LiveAndDraft(a)
 	require.NotNil(t, draft)
 	return stepIntegrations(draft)
+}
+
+// Saving an Automation reads the Brand kit only for an email step with no style of its own.
+func TestSavingAnAutomationReadsTheBrandKitOnlyForAStepWithoutStyle(t *testing.T) {
+	env := testhelper.Setup(t)
+	m := testhelper.Module[*automations.Module](env)
+	var mu sync.Mutex
+	kitReads := 0
+	env.Bus.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {
+		return ent.QuerierFunc(func(ctx context.Context, q ent.Query) (ent.Value, error) {
+			if _, ok := q.(*ent.BrandKitQuery); ok {
+				mu.Lock()
+				kitReads++
+				mu.Unlock()
+			}
+			return next.Query(ctx, q)
+		})
+	}))
+	save := func(email automationstep.Email) int {
+		mu.Lock()
+		kitReads = 0
+		mu.Unlock()
+		acme := env.DB.Scoped(fixtures.AcmeID)
+		_, err := m.Update(t.Context(), acme, fixtures.AutomationWelcomeSeriesID, automations.UpdateInput{
+			Revision: new(testhelper.AutomationRevisionIn(t.Context(), t, acme, fixtures.AutomationWelcomeSeriesID)), Steps: steps(email),
+		})
+		require.NoError(t, err)
+		mu.Lock()
+		defer mu.Unlock()
+		return kitReads
+	}
+
+	own := emailVia(nil)
+	own.Style = &emailblocks.Style{
+		BackgroundColor: "#ffffff", TextColor: "#111111", AccentColor: "#0055ff", ButtonTextColor: "#ffffff",
+		HeadingFont: "Arial, sans-serif", BodyFont: "Arial, sans-serif", ButtonRadius: 4,
+	}
+	// First the step without a style: once saved, a step keeps the style it stored.
+	assert.Positive(t, save(emailVia(nil)), "a step without one takes the Brand kit's")
+	assert.Zero(t, save(own), "a step with its own style needs no Brand kit")
 }

@@ -1,12 +1,15 @@
 package orders_test
 
 import (
+	"context"
 	"fmt"
+	"sync"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -187,4 +190,30 @@ func TestARefundHeldForAnOrderInYenIsReadInWholeYen(t *testing.T) {
 	got := s.week()
 	assert.Equal(t, new("JPY"), got.Currency)
 	assert.EqualValues(t, 15, got.Current.Total)
+}
+
+// A Broadcast's revenue and its per-recipient amount are one aggregate over the Movements, after
+// one read of the Workspace.
+func TestCreditedToBroadcastsReadsTheWorkspaceAndTheMovementsOnce(t *testing.T) {
+	shop := newSoukShop(t)
+	shop.chooseCurrency("USD")
+	env := shop.env
+	s := env.DB.Scoped(fixtures.SoukID)
+	var mu sync.Mutex
+	reads := map[string]int{}
+	env.DB.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {
+		return ent.QuerierFunc(func(ctx context.Context, q ent.Query) (ent.Value, error) {
+			mu.Lock()
+			reads[fmt.Sprintf("%T", q)]++
+			mu.Unlock()
+			return next.Query(ctx, q)
+		})
+	}))
+
+	_, err := orders.NewRevenues().CreditedToBroadcasts(t.Context(), s, fixtures.BroadcastSentID)
+	require.NoError(t, err)
+
+	mu.Lock()
+	defer mu.Unlock()
+	assert.Equal(t, map[string]int{"*ent.WorkspaceQuery": 1, "*ent.OrderMovementQuery": 1}, reads)
 }

@@ -608,19 +608,21 @@ func (m *Module) build(ctx context.Context, s *ent.Scoped, steps, stored automat
 			held[st.ID] = e.Style
 		}
 	}
-	// The Brand kit is read once for every step that takes its style.
+	// The Brand kit is read once, and only when a step takes its style.
 	kitStyle := sync.OnceValues(func() (emailblocks.Style, error) { return m.kits.StyleOr(ctx, s, nil) })
 	return automationstep.Map(steps, func(_ int, st *automationstep.Step) (automationstep.Step, error) {
 		e, ok := st.Payload.(automationstep.Email)
 		if !ok {
 			return *st, nil
 		}
-		style, err := kitStyle()
+		var style emailblocks.Style
 		if own := lo.CoalesceOrEmpty(e.Style, held[st.ID]); own != nil {
-			style, err = *own, nil
-		}
-		if err != nil {
-			return automationstep.Step{}, err
+			style = *own
+		} else {
+			var err error
+			if style, err = kitStyle(); err != nil {
+				return automationstep.Step{}, err
+			}
 		}
 		e.Style = &style
 		body, err := emailrender.Build(emailrender.Written{Subject: &e.Subject, PreviewText: e.PreviewText, Style: style, Doc: e.Doc})

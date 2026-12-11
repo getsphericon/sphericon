@@ -109,6 +109,9 @@ func (v *Views) CreateRead(ctx context.Context, s *ent.Scoped, f CreateInput) (V
 // read builds the view of the one Broadcast b as its own read shows it: its figures, its Progress,
 // its machine opens, what it earned, its split by Mailbox provider and, on a draft, its lint.
 func (v *Views) read(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (View, error) {
+	if b.Status == broadcast.StatusDraft {
+		return v.draft(ctx, s, b)
+	}
 	view, err := v.detailed(ctx, s, b)
 	if err != nil {
 		return View{}, err
@@ -125,8 +128,18 @@ func (v *Views) read(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (View
 	if err != nil {
 		return View{}, err
 	}
-	if b.Status != broadcast.StatusDraft {
-		return view, nil
+	return view, nil
+}
+
+// draft builds the view of the draft b as its own read shows it: a draft has no recipients, no
+// messages and no credited Orders, so its figures, Progress, revenue and Mailbox provider split are
+// empty without a read, and only its lint is read.
+func (v *Views) draft(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (View, error) {
+	view := View{Broadcast: b, Stats: Stats{Channel: b.Channel}}
+	var err error
+	view.MachineOpens, err = v.m.machineOpens(ctx, s, b)
+	if err != nil {
+		return View{}, err
 	}
 	return v.linted(ctx, s, view)
 }
