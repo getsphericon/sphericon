@@ -1835,6 +1835,46 @@ func (s *OptString) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes Timestamp as json.
+func (o OptTimestamp) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes Timestamp from json.
+func (o *OptTimestamp) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptTimestamp to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptTimestamp) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptTimestamp) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		*s = OptTimestamp{}
+		return nil
+	}
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes ProblemCode as json.
 func (s ProblemCode) Encode(e *jx.Encoder) {
 	e.Str(string(s))
@@ -2161,6 +2201,12 @@ func (s *ProblemDetails) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.NextRequestAt.Set {
+			e.FieldStart("nextRequestAt")
+			s.NextRequestAt.Encode(e)
+		}
+	}
+	{
 		if s.Debug.Set {
 			e.FieldStart("debug")
 			s.Debug.Encode(e)
@@ -2188,7 +2234,7 @@ func (s *ProblemDetails) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfProblemDetails = [11]string{
+var jsonFieldsNameOfProblemDetails = [12]string{
 	0:  "code",
 	1:  "type",
 	2:  "title",
@@ -2197,9 +2243,10 @@ var jsonFieldsNameOfProblemDetails = [11]string{
 	5:  "instance",
 	6:  "errors",
 	7:  "retryAfter",
-	8:  "debug",
-	9:  "usedBy",
-	10: "workspaces",
+	8:  "nextRequestAt",
+	9:  "debug",
+	10: "usedBy",
+	11: "workspaces",
 }
 
 // Decode decodes ProblemDetails from json.
@@ -2297,6 +2344,16 @@ func (s *ProblemDetails) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"retryAfter\"")
+			}
+		case "nextRequestAt":
+			if err := func() error {
+				s.NextRequestAt.Reset()
+				if err := s.NextRequestAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"nextRequestAt\"")
 			}
 		case "debug":
 			if err := func() error {

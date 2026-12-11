@@ -130,10 +130,7 @@ test('sign-in on a new device directs an unverified user to email verification',
     handleSiteAuthLogin(() => problem(403, { code: 'email_verification_required' })),
     handleSiteAuthResendVerification(async ({ request }) => {
       resendBodies.push(await request.json())
-      return new Response(null, {
-        status: 202,
-        headers: { 'Verification-Next-Request-At': secondsFromNow(60) },
-      })
+      return HttpResponse.json({ nextRequestAt: secondsFromNow(60) }, { status: 202 })
     }),
   )
   const { screen, router } = await renderApp(`/login?redirect=${encodeURIComponent(NEXT)}`)
@@ -154,7 +151,7 @@ test('sign-in on a new device directs an unverified user to email verification',
   expect(resendBodies).toEqual([{ email: 'user@example.com' }])
 })
 
-test('shows local time in the last minute of an exhausted budget from another browser', async () => {
+test('counts down a refusal that has a minute or less to wait, whichever limit it comes from', async () => {
   const deadline = '2026-03-01T15:02:00Z'
   const answer = Promise.withResolvers<Response>()
   worker.use(
@@ -172,21 +169,14 @@ test('shows local time in the last minute of an exhausted budget from another br
     await expect.element(resend).toBeDisabled()
     answer.resolve(
       HttpResponse.json(
-        { status: 429, retryAfter: 40 },
-        {
-          status: 429,
-          headers: {
-            'Content-Type': 'application/problem+json',
-            'Verification-Next-Request-At': deadline,
-            'Verification-Wait': 'budget',
-          },
-        },
+        { status: 429, retryAfter: 40, nextRequestAt: deadline },
+        { status: 429, headers: { 'Content-Type': 'application/problem+json' } },
       ),
     )
 
-    const localTime = new Date(deadline).toLocaleTimeString('en', { timeStyle: 'medium' })
-    const name = new RegExp(`Resend at .*${localTime}`)
-    await expect.element(screen.getByRole('button', { name })).toBeDisabled()
+    await expect
+      .element(screen.getByRole('button', { name: /^Resend in (39|40)s$/ }))
+      .toBeDisabled()
     await vi.advanceTimersByTimeAsync(40_000)
     await expect.element(resend).toBeEnabled()
   } finally {

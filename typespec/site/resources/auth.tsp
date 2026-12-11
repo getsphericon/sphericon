@@ -175,21 +175,12 @@ enum SiteSigninError {
   invitationInvalid: "invitation_invalid",
 }
 
-/** The address schedule for a Sign-up verification request when verification is required. */
-model SiteVerificationRequestSchedule {
-  /** The next verification mail request time in RFC 3339. */
-  @header("Verification-Next-Request-At") nextRequestAt?: string;
-
-  /** Set to "budget" when the address has an hour wait. */
-  @header("Verification-Wait") verificationWait?: string;
-}
-
-/** An address or IP wait. Only an address wait includes the next verification request time. */
-@error
-model SiteVerificationRequestLimited {
-  @statusCode statusCode: 429;
-  ...Problem;
-  ...SiteVerificationRequestSchedule;
+/** The accepted verification mail request (ADR 0223). */
+model SiteVerificationRequestAccepted {
+  /** When the next verification mail request will be accepted; the minute wait or, once the
+   * address budget is spent, the hour wait. Absent when the Instance requires no email
+   * verification. */
+  nextRequestAt?: Timestamp;
 }
 
 @route("/auth")
@@ -198,8 +189,7 @@ namespace SiteAuth {
   /** Create an Unverified User (ADR 0030): no session, no Workspace. A verification
    * mail request is accepted (202) subject to the same address wait as verification resend
    * (ADR 0223). An address wait refuses the request with 429, Retry-After, and the
-   * same Verification-Next-Request-At and optional Verification-Wait headers as the
-   * accepted response. The answer is the same for taken and untaken addresses (ADR 0031): the
+   * problem's `nextRequestAt`, the field the accepted response carries too. The answer is the same for taken and untaken addresses (ADR 0031): the
    * owner of a taken address gets a notice by mail instead. Acceptance sets the Sign-up browser cookie (httpOnly, SameSite=Strict,
    * scoped to the auth prefix shared by verify and resend), which binds the link to this browser, so the
    * header does not say whether the address is taken either. The password is required
@@ -218,9 +208,8 @@ namespace SiteAuth {
         /** The Sign-up browser cookie, absent when the install does not require verification */
         @header("Set-Cookie") setCookie?: string;
 
-        ...SiteVerificationRequestSchedule;
+        @body body: SiteVerificationRequestAccepted;
       }
-    | SiteVerificationRequestLimited
     | Problem;
 
   /** Check the password. A User without a Second factor gets a session (outcome
@@ -457,7 +446,7 @@ namespace SiteAuth {
    * way whether the address is unknown, already verified or unverified, so it adds no
    * enumeration; only an Unverified User gets a mail. Uses Sign-up's address wait
    * (ADR 0223) when email verification is required and has its own per-IP limit.
-   * When verification is off, the per-address budget is silent and acceptance carries no schedule. */
+   * When verification is off, the per-address budget is silent and acceptance carries no `nextRequestAt`. */
   @useAuth(NoAuth)
   @post
   @route("/resend-verification")
@@ -472,9 +461,8 @@ namespace SiteAuth {
   ):
     | {
         @statusCode statusCode: 202;
-        ...SiteVerificationRequestSchedule;
+        @body body: SiteVerificationRequestAccepted;
       }
-    | SiteVerificationRequestLimited
     | Problem;
 
   /** Confirm an email change from the token sent to the new address. Public:

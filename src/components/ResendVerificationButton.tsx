@@ -3,13 +3,8 @@ import type { ButtonProps } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import { siteAuthResendVerificationMutation } from '../generated/site/@tanstack/react-query.gen.ts'
-import { siteAuthResendVerification } from '../generated/site/sdk.gen.ts'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
-import {
-  useVerificationMailWait,
-  verificationMailWait,
-  VerificationMailWaitRefusal,
-} from '../hooks/useVerificationMailWait.ts'
+import { useVerificationMailWait } from '../hooks/useVerificationMailWait.ts'
 
 interface ResendVerificationButtonProps {
   // The address the verification link goes to.
@@ -22,23 +17,20 @@ export function ResendVerificationButton({ email, variant }: ResendVerificationB
   const { t } = useTranslation()
   const wait = useVerificationMailWait(email)
   const mutation = useResourceMutation({
-    mutation: {
-      ...siteAuthResendVerificationMutation(),
-      mutationFn: async (options) =>
-        verificationMailWait(await siteAuthResendVerification(options)),
-    },
+    mutation: siteAuthResendVerificationMutation(),
     successMessage: t(($) => $.login.resendSuccess),
     errorTitle: t(($) => $.login.resendErrorTitle),
-    onDone: (nextWait, variables) => {
-      if (nextWait) {
-        wait.remember(variables.body.email, nextWait)
+    onDone: ({ nextRequestAt }, variables) => {
+      if (nextRequestAt) {
+        wait.remember(variables.body.email, nextRequestAt)
       }
     },
-    handleError: (error, variables) => {
-      if (!(error instanceof VerificationMailWaitRefusal)) {
+    // A refused request names the wait that applies; another refusal (the IP limit) has none.
+    handleError: ({ nextRequestAt }, variables) => {
+      if (!nextRequestAt) {
         return false
       }
-      wait.remember(variables.body.email, error.wait)
+      wait.remember(variables.body.email, nextRequestAt)
       return true
     },
   })

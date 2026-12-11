@@ -144,7 +144,7 @@ export const sitePasskeyLoginFinish = <ThrowOnError extends boolean = false>(opt
  * way whether the address is unknown, already verified or unverified, so it adds no
  * enumeration; only an Unverified User gets a mail. Uses Sign-up's address wait
  * (ADR 0223) when email verification is required and has its own per-IP limit.
- * When verification is off, the per-address budget is silent and acceptance carries no schedule.
+ * When verification is off, the per-address budget is silent and acceptance carries no `nextRequestAt`.
  */
 export const siteAuthResendVerification = <ThrowOnError extends boolean = false>(options: Options<SiteAuthResendVerificationData, ThrowOnError>): RequestResult<SiteAuthResendVerificationResponses, SiteAuthResendVerificationErrors, ThrowOnError> => (options.client ?? client).post<SiteAuthResendVerificationResponses, SiteAuthResendVerificationErrors, ThrowOnError>({
   requestValidator: async (data) => await z.object({
@@ -203,8 +203,7 @@ export const siteAuthSecondFactor = <ThrowOnError extends boolean = false>(optio
  * Create an Unverified User (ADR 0030): no session, no Workspace. A verification
  * mail request is accepted (202) subject to the same address wait as verification resend
  * (ADR 0223). An address wait refuses the request with 429, Retry-After, and the
- * same Verification-Next-Request-At and optional Verification-Wait headers as the
- * accepted response. The answer is the same for taken and untaken addresses (ADR 0031): the
+ * problem's `nextRequestAt`, the field the accepted response carries too. The answer is the same for taken and untaken addresses (ADR 0031): the
  * owner of a taken address gets a notice by mail instead. Acceptance sets the Sign-up browser cookie (httpOnly, SameSite=Strict,
  * scoped to the auth prefix shared by verify and resend), which binds the link to this browser, so the
  * header does not say whether the address is taken either. The password is required

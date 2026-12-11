@@ -1149,6 +1149,10 @@
             "format": "int32",
             "description": "Seconds to wait before retrying; set on a 429 so a client that only sees the body can show the wait"
           },
+          "nextRequestAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the next request of the kind a 429 refused will be accepted; sent only by the Sign-up\naddress wait of a verification mail request (ADR 0223)"
+          },
           "debug": {
             "$ref": "#/components/schemas/ProblemDebug",
             "description": "Why a 500 happened, sent only by a development server (`SPHERICON_ENV=development`)"

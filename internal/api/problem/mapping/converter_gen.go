@@ -108,6 +108,7 @@ func (c *ConverterImpl) Collect(source *site.ProblemDetails) collect.ProblemDeta
 			}
 		}
 		collectapiProblemDetails.RetryAfter = c.siteapiOptInt32ToCollectapiOptInt32((*source).RetryAfter)
+		collectapiProblemDetails.NextRequestAt = c.siteapiOptTimestampToCollectapiOptTimestamp((*source).NextRequestAt)
 		collectapiProblemDetails.Debug = c.siteapiOptProblemDebugToCollectapiOptProblemDebug((*source).Debug)
 		if (*source).UsedBy != nil {
 			collectapiProblemDetails.UsedBy = make([]collect.UsedBy, len((*source).UsedBy))
@@ -232,6 +233,7 @@ func (c *ConverterImpl) External(source *site.ProblemDetails) external.ProblemDe
 			}
 		}
 		externalapiProblemDetails.RetryAfter = c.siteapiOptInt32ToExternalapiOptInt32((*source).RetryAfter)
+		externalapiProblemDetails.NextRequestAt = c.siteapiOptTimestampToExternalapiOptTimestamp((*source).NextRequestAt)
 		externalapiProblemDetails.Debug = c.siteapiOptProblemDebugToExternalapiOptProblemDebug((*source).Debug)
 		if (*source).UsedBy != nil {
 			externalapiProblemDetails.UsedBy = make([]external.UsedBy, len((*source).UsedBy))
@@ -356,6 +358,7 @@ func (c *ConverterImpl) Service(source *site.ProblemDetails) service.ProblemDeta
 			}
 		}
 		serviceapiProblemDetails.RetryAfter = c.siteapiOptInt32ToServiceapiOptInt32((*source).RetryAfter)
+		serviceapiProblemDetails.NextRequestAt = c.siteapiOptTimestampToServiceapiOptTimestamp((*source).NextRequestAt)
 		serviceapiProblemDetails.Debug = c.siteapiOptProblemDebugToServiceapiOptProblemDebug((*source).Debug)
 		if (*source).UsedBy != nil {
 			serviceapiProblemDetails.UsedBy = make([]service.UsedBy, len((*source).UsedBy))
@@ -496,6 +499,7 @@ func (c *ConverterImpl) Staff(source *site.ProblemDetails) staff.ProblemDetails 
 			}
 		}
 		staffapiProblemDetails.RetryAfter = c.siteapiOptInt32ToStaffapiOptInt32((*source).RetryAfter)
+		staffapiProblemDetails.NextRequestAt = c.siteapiOptTimestampToStaffapiOptTimestamp((*source).NextRequestAt)
 		staffapiProblemDetails.Debug = c.siteapiOptProblemDebugToStaffapiOptProblemDebug((*source).Debug)
 		if (*source).UsedBy != nil {
 			staffapiProblemDetails.UsedBy = make([]staff.UsedBy, len((*source).UsedBy))
@@ -620,6 +624,7 @@ func (c *ConverterImpl) Staffee(source *site.ProblemDetails) staffee.ProblemDeta
 			}
 		}
 		staffeeapiProblemDetails.RetryAfter = c.siteapiOptInt32ToStaffeeapiOptInt32((*source).RetryAfter)
+		staffeeapiProblemDetails.NextRequestAt = c.siteapiOptTimestampToStaffeeapiOptTimestamp((*source).NextRequestAt)
 		staffeeapiProblemDetails.Debug = c.siteapiOptProblemDebugToStaffeeapiOptProblemDebug((*source).Debug)
 		if (*source).UsedBy != nil {
 			staffeeapiProblemDetails.UsedBy = make([]staffee.UsedBy, len((*source).UsedBy))
@@ -870,6 +875,36 @@ func (c *ConverterImpl) siteapiOptStringToStaffeeapiOptString(source site.OptStr
 	staffeeapiOptString.Value = source.Value
 	staffeeapiOptString.Set = source.Set
 	return staffeeapiOptString
+}
+func (c *ConverterImpl) siteapiOptTimestampToCollectapiOptTimestamp(source site.OptTimestamp) collect.OptTimestamp {
+	var collectapiOptTimestamp collect.OptTimestamp
+	collectapiOptTimestamp.Value = collectTimestamp(source.Value)
+	collectapiOptTimestamp.Set = source.Set
+	return collectapiOptTimestamp
+}
+func (c *ConverterImpl) siteapiOptTimestampToExternalapiOptTimestamp(source site.OptTimestamp) external.OptTimestamp {
+	var externalapiOptTimestamp external.OptTimestamp
+	externalapiOptTimestamp.Value = externalTimestamp(source.Value)
+	externalapiOptTimestamp.Set = source.Set
+	return externalapiOptTimestamp
+}
+func (c *ConverterImpl) siteapiOptTimestampToServiceapiOptTimestamp(source site.OptTimestamp) service.OptTimestamp {
+	var serviceapiOptTimestamp service.OptTimestamp
+	serviceapiOptTimestamp.Value = serviceTimestamp(source.Value)
+	serviceapiOptTimestamp.Set = source.Set
+	return serviceapiOptTimestamp
+}
+func (c *ConverterImpl) siteapiOptTimestampToStaffapiOptTimestamp(source site.OptTimestamp) staff.OptTimestamp {
+	var staffapiOptTimestamp staff.OptTimestamp
+	staffapiOptTimestamp.Value = staffTimestamp(source.Value)
+	staffapiOptTimestamp.Set = source.Set
+	return staffapiOptTimestamp
+}
+func (c *ConverterImpl) siteapiOptTimestampToStaffeeapiOptTimestamp(source site.OptTimestamp) staffee.OptTimestamp {
+	var staffeeapiOptTimestamp staffee.OptTimestamp
+	staffeeapiOptTimestamp.Value = staffeeTimestamp(source.Value)
+	staffeeapiOptTimestamp.Set = source.Set
+	return staffeeapiOptTimestamp
 }
 func (c *ConverterImpl) siteapiProblemDebugToCollectapiProblemDebug(source site.ProblemDebug) collect.ProblemDebug {
 	var collectapiProblemDebug collect.ProblemDebug

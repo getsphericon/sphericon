@@ -571,7 +571,7 @@
     "/auth/resend-verification": {
       "post": {
         "operationId": "SiteAuth_resendVerification",
-        "description": "Send the verification link again to an Unverified User. Answers 202 the same\nway whether the address is unknown, already verified or unverified, so it adds no\nenumeration; only an Unverified User gets a mail. Uses Sign-up's address wait\n(ADR 0223) when email verification is required and has its own per-IP limit.\nWhen verification is off, the per-address budget is silent and acceptance carries no schedule.",
+        "description": "Send the verification link again to an Unverified User. Answers 202 the same\nway whether the address is unknown, already verified or unverified, so it adds no\nenumeration; only an Unverified User gets a mail. Uses Sign-up's address wait\n(ADR 0223) when email verification is required and has its own per-IP limit.\nWhen verification is off, the per-address budget is silent and acceptance carries no `nextRequestAt`.",
         "parameters": [
           {
             "name": "SIGN_UP_BROWSER",
@@ -587,67 +587,10 @@
         "responses": {
           "202": {
             "description": "The request has been accepted for processing, but processing has not yet completed.",
-            "headers": {
-              "Verification-Next-Request-At": {
-                "required": false,
-                "description": "The next verification mail request time in RFC 3339.",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Verification-Wait": {
-                "required": false,
-                "description": "Set to \"budget\" when the address has an hour wait.",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "An address or IP wait. Only an address wait includes the next verification request time.",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Verification-Next-Request-At": {
-                "required": false,
-                "description": "The next verification mail request time in RFC 3339.",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Verification-Wait": {
-                "required": false,
-                "description": "Set to \"budget\" when the address has an hour wait.",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
+                  "$ref": "#/components/schemas/SiteVerificationRequestAccepted"
                 }
               }
             }
@@ -838,7 +781,7 @@
     "/auth/sign-up": {
       "post": {
         "operationId": "SiteAuth_signUp",
-        "description": "Create an Unverified User (ADR 0030): no session, no Workspace. A verification\nmail request is accepted (202) subject to the same address wait as verification resend\n(ADR 0223). An address wait refuses the request with 429, Retry-After, and the\nsame Verification-Next-Request-At and optional Verification-Wait headers as the\naccepted response. The answer is the same for taken and untaken addresses (ADR 0031): the\nowner of a taken address gets a notice by mail instead. Acceptance sets the Sign-up browser cookie (httpOnly, SameSite=Strict,\nscoped to the auth prefix shared by verify and resend), which binds the link to this browser, so the\nheader does not say whether the address is taken either. The password is required\n(400 otherwise). On an Instance that does not require email verification (the selfhosted Mode) there is no\nmail to carry that notice and no link: the request creates a Verified User with its\nfirst Workspace at once (202, no session and no cookie: the User signs in next), and\na taken address answers 409. Sign-up is open on every Instance (ADR 0063).",
+        "description": "Create an Unverified User (ADR 0030): no session, no Workspace. A verification\nmail request is accepted (202) subject to the same address wait as verification resend\n(ADR 0223). An address wait refuses the request with 429, Retry-After, and the\nproblem's `nextRequestAt`, the field the accepted response carries too. The answer is the same for taken and untaken addresses (ADR 0031): the\nowner of a taken address gets a notice by mail instead. Acceptance sets the Sign-up browser cookie (httpOnly, SameSite=Strict,\nscoped to the auth prefix shared by verify and resend), which binds the link to this browser, so the\nheader does not say whether the address is taken either. The password is required\n(400 otherwise). On an Instance that does not require email verification (the selfhosted Mode) there is no\nmail to carry that notice and no link: the request creates a Verified User with its\nfirst Workspace at once (202, no session and no cookie: the User signs in next), and\na taken address answers 409. Sign-up is open on every Instance (ADR 0063).",
         "parameters": [],
         "responses": {
           "202": {
@@ -850,67 +793,12 @@
                 "schema": {
                   "type": "string"
                 }
-              },
-              "Verification-Next-Request-At": {
-                "required": false,
-                "description": "The next verification mail request time in RFC 3339.",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Verification-Wait": {
-                "required": false,
-                "description": "Set to \"budget\" when the address has an hour wait.",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "An address or IP wait. Only an address wait includes the next verification request time.",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Verification-Next-Request-At": {
-                "required": false,
-                "description": "The next verification mail request time in RFC 3339.",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Verification-Wait": {
-                "required": false,
-                "description": "Set to \"budget\" when the address has an hour wait.",
-                "schema": {
-                  "type": "string"
-                }
               }
             },
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
+                  "$ref": "#/components/schemas/SiteVerificationRequestAccepted"
                 }
               }
             }
@@ -28713,6 +28601,10 @@
             "format": "int32",
             "description": "Seconds to wait before retrying; set on a 429 so a client that only sees the body can show the wait"
           },
+          "nextRequestAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the next request of the kind a 429 refused will be accepted; sent only by the Sign-up\naddress wait of a verification mail request (ADR 0223)"
+          },
           "debug": {
             "$ref": "#/components/schemas/ProblemDebug",
             "description": "Why a 500 happened, sent only by a development server (`SPHERICON_ENV=development`)"
@@ -40898,9 +40790,15 @@
         },
         "description": "The authenticated dashboard user"
       },
-      "SiteVerificationRequestSchedule": {
+      "SiteVerificationRequestAccepted": {
         "type": "object",
-        "description": "The address schedule for a Sign-up verification request when verification is required."
+        "properties": {
+          "nextRequestAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the next verification mail request will be accepted; the minute wait or, once the\naddress budget is spent, the hour wait. Absent when the Instance requires no email\nverification."
+          }
+        },
+        "description": "The accepted verification mail request (ADR 0223)."
       },
       "SiteVerifyEmailInput": {
         "type": "object",

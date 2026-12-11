@@ -238,6 +238,10 @@ model ProblemDetails {
   /** Seconds to wait before retrying; set on a 429 so a client that only sees the body can show the wait */
   retryAfter?: int32;
 
+  /** When the next request of the kind a 429 refused will be accepted; sent only by the Sign-up
+   * address wait of a verification mail request (ADR 0223) */
+  nextRequestAt?: Timestamp;
+
   /** Why a 500 happened, sent only by a development server (`SPHERICON_ENV=development`) */
   debug?: ProblemDebug;
 
