@@ -27,7 +27,9 @@ jobs:
   # anything new) runs both, and a push to main runs everything, as it seeds the caches. lint, arch
   # and checks run on every change: they guard both sides and the contract between them. A filter
   # that keeps a file is a file outside the paths listed after it: each changed file is tested
-  # against every pattern (predicate-quantifier: every).
+  # against every pattern (predicate-quantifier: every). The server SDKs are built from their
+  # committed sources alone (the checks job proves those match the contract), so the sdks job runs
+  # only for a change to them or to the tools that build them.
   changes:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -37,8 +39,23 @@ jobs:
     outputs:
       backend: ${{ github.event_name != 'pull_request' || steps.filter.outputs.backend == 'true' }}
       frontend: ${{ github.event_name != 'pull_request' || steps.filter.outputs.frontend == 'true' }}
+      sdks: ${{ github.event_name != 'pull_request' || steps.sdks.outputs.sdks == 'true' }}
 
     steps:
+      # A step of its own: the filter below needs every pattern to match, this one any.
+      - name: Find a change to the server SDKs
+        id: sdks
+        if: github.event_name == 'pull_request'
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          filters: |
+            sdks:
+              - 'sdks/**'
+              - '.mise.toml'
+              - 'mise.lock'
+              - 'mise/tasks.toml'
+              - '.github/**'
+
       - name: Find the changed sides
         id: filter
         if: github.event_name == 'pull_request'
@@ -272,12 +289,30 @@ jobs:
           fallback: generated
 
       # Regenerates everything and fails if the committed output differs. First: it needs a clean
-      # tree, and the tracker build below writes (ignored) files.
+      # tree, and the tracker build below writes (ignored) files. On a warm build cache it takes a
+      # minute and a half; on a cold one goverter and moq type-check every package, eight minutes.
       - name: Check generated code is up to date
         run: mise run generate:check
 
-      - name: Build and test the server SDKs
-        run: mise run test:sdks
+      # ADR 0033: a removal or a rename reaches a minor release only through a breaking pull
+      # request, and a breaking one says what a Self-hoster does. The repository squashes with the
+      # pull request title, so the title is what release-please reads. The title and the body are
+      # attacker-controlled text: they reach the program through the environment and a file, never
+      # through the script.
+      - name: Check migrations and breaking changes
+        if: github.event_name == 'pull_request'
+        env:
+          SPHERICON_PR_TITLE: ${{ github.event.pull_request.title }}
+          SPHERICON_PR_BODY: ${{ github.event.pull_request.body }}
+          SPHERICON_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          printf '%s' "$SPHERICON_PR_BODY" > "$RUNNER_TEMP/pr-body.md"
+          SPHERICON_PR_BODY_FILE="$RUNNER_TEMP/pr-body.md" mise run check:upgrade
+
+      # Saved right after the last step that builds Go, not at the end of the job: a check below
+      # that fails (a commit message) skipped the save, and the next run regenerated on a cold cache.
+      - name: Save the Go build cache
+        uses: $/.github/actions/go-cache-save
 
       # The contract decorators refuse what generate:check cannot see: a malformed declaration.
       - name: Test the contract decorators
@@ -299,20 +334,63 @@ jobs:
             pnpm lint:commits --from "$FROM" --to "$TO"
           fi
 
-      # ADR 0033: a removal or a rename reaches a minor release only through a breaking pull
-      # request, and a breaking one says what a Self-hoster does. The repository squashes with the
-      # pull request title, so the title is what release-please reads. The title and the body are
-      # attacker-controlled text: they reach the program through the environment and a file, never
-      # through the script.
-      - name: Check migrations and breaking changes
-        if: github.event_name == 'pull_request'
-        env:
-          SPHERICON_PR_TITLE: ${{ github.event.pull_request.title }}
-          SPHERICON_PR_BODY: ${{ github.event.pull_request.body }}
-          SPHERICON_BASE: ${{ github.event.pull_request.base.sha }}
-        run: |
-          printf '%s' "$SPHERICON_PR_BODY" > "$RUNNER_TEMP/pr-body.md"
-          SPHERICON_PR_BODY_FILE="$RUNNER_TEMP/pr-body.md" mise run check:upgrade
+  # The server SDKs (sdks/): each is built and loaded, and the Go and PHP ones tested. A job of its
+  # own, run only when they or their tools change: a minute of work that lengthened the checks job.
+  sdks:
+    needs: changes
+    if: needs.changes.outputs.sdks == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup mise
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          cache_save: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Cache Go
+        uses: $/.github/actions/go-cache
+        with:
+          scope: sdks
+
+      # The packages each SDK's own package manager downloads (Maven, NuGet, Composer, uv,
+      # Bundler), keyed by the manifests that name them. Saved on main only, as the Go cache is
+      # (.github/actions/go-cache). The toolchains (.NET, Maven, Ruby) are not cached: mise
+      # downloads them from their vendors as fast as the cache would restore them, and the .NET SDK
+      # alone would take a quarter of a gigabyte of the repository's 10 GB.
+      - name: Cache the SDKs' packages
+        if: github.ref == 'refs/heads/main'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.nuget/packages
+            ~/.cache/composer
+            ~/.cache/uv
+            .cache/sdk-gems
+          key: sdk-packages-${{ runner.os }}-${{ hashFiles('sdks/java/pom.xml', 'sdks/csharp/*.csproj', 'sdks/php/composer.json', 'sdks/python/pyproject.toml', 'sdks/ruby/Gemfile', 'sdks/ruby/*.gemspec', 'mise/tasks.toml') }}
+          restore-keys: sdk-packages-${{ runner.os }}-
+
+      - name: Restore the SDKs' packages
+        if: github.ref != 'refs/heads/main'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.nuget/packages
+            ~/.cache/composer
+            ~/.cache/uv
+            .cache/sdk-gems
+          key: sdk-packages-${{ runner.os }}-${{ hashFiles('sdks/java/pom.xml', 'sdks/csharp/*.csproj', 'sdks/php/composer.json', 'sdks/python/pyproject.toml', 'sdks/ruby/Gemfile', 'sdks/ruby/*.gemspec', 'mise/tasks.toml') }}
+          restore-keys: sdk-packages-${{ runner.os }}-
+
+      - name: Build and test the server SDKs
+        run: mise run test:sdks
 
       - name: Save the Go build cache
         uses: $/.github/actions/go-cache-save
@@ -503,7 +581,8 @@ jobs:
   # never reads as "nothing to run" (its dependents are skipped then, not failed).
   ci:
     if: always()
-    needs: [changes, lint, arch, checks, test, test-e2e, test-frontend, test-frontend-coverage]
+    needs:
+      [changes, lint, arch, checks, sdks, test, test-e2e, test-frontend, test-frontend-coverage]
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
