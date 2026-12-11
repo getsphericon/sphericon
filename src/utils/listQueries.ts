@@ -22,8 +22,10 @@ import type {
   SiteRuleFiringsListData,
   SiteTransactionalEmailsListData,
 } from '../generated/site/types.gen.ts'
+import { zSiteTagsListQuery } from '../generated/site/zod.gen.ts'
 import { staffWorkspacesListOptions } from '../generated/staffee/@tanstack/react-query.gen.ts'
 import type { StaffWorkspacesListData } from '../generated/staffee/types.gen.ts'
+import { maxPageSize } from './bounds.ts'
 
 // The list queries of the paged lists, each built from its route's search: the route's loader
 // loads it (`loaderDeps` is the search), and the page reads the same query with useSuspenseQuery,
@@ -205,6 +207,15 @@ export const tagsListQuery = (workspaceId: string, search: TextSearch) =>
   siteTagsListOptions({
     path: { workspaceId },
     query: { ...paging(search), ...(search.search && { search: search.search }) },
+  })
+
+// The Workspace's Tags as the Contact form, the tags filter and the Condition builder offer them:
+// the first page of the most the contract holds, one query for all three, so they are read and
+// cached once.
+export const tagSuggestionsQuery = (workspaceId: string) =>
+  siteTagsListOptions({
+    path: { workspaceId },
+    query: { pageSize: maxPageSize(zSiteTagsListQuery) },
   })
 
 export const templatesListQuery = (workspaceId: string, search: TextSearch) =>

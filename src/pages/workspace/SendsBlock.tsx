@@ -18,7 +18,7 @@ import {
   siteAnalyticsOverviewOptions,
   siteBroadcastsListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteBroadcastSummary } from '../../generated/site/types.gen.ts'
+import type { SiteAnalyticsRange, SiteBroadcastSummary } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
@@ -33,13 +33,13 @@ const when = (b: SiteBroadcastSummary) => (b.status === 'sent' ? b.sentAt : b.sc
 // scheduled, soonest first, then the last ones sent with their click rate, which every Channel
 // reports (ADR 0211), and a line with how many Automations are live. A Workspace that has none of
 // them yet gets one line instead of an empty table. The Automations snapshot does not depend on
-// the page's period, so it is read once, for the route's default period (30 days): on the default
-// load that is the same query the figures read.
+// the page's period, but it comes in the overview, so it is read with the page's period: the
+// same query the figures read, once.
 //
 // It has no Refresh, against "every server-backed grid has Refresh" (docs/standards/ui.md): it is
 // a digest of two lists and a snapshot on a landing page, not a list to manage, and each of them
 // already refreshes on its own when it goes stale. The full list, with its Refresh, is a link away.
-function SendsTable({ workspaceId }: { workspaceId: string }) {
+function SendsTable({ workspaceId, range }: { workspaceId: string; range: SiteAnalyticsRange }) {
   const { t } = useTranslation()
   const { formatNumber, formatPercent } = useFormat()
   const broadcastReport = (record: SiteBroadcastSummary) =>
@@ -57,7 +57,7 @@ function SendsTable({ workspaceId }: { workspaceId: string }) {
         path: { workspaceId },
         query: { status: ['sent'], order: 'sentLatest', pageSize: LIMIT },
       }),
-      siteAnalyticsOverviewOptions({ path: { workspaceId }, query: { range: '30d' } }),
+      siteAnalyticsOverviewOptions({ path: { workspaceId }, query: { range } }),
     ],
   })
   const automations = overview.data.automations
@@ -154,8 +154,15 @@ function SendsTable({ workspaceId }: { workspaceId: string }) {
 
 // SendsBlock replaces the create cards and the list of what was created last: what is going out
 // and what went out tells more than creation order, and creating is a button in its header. It
-// is live, not bound to the page's period.
-export function SendsBlock({ workspaceId }: { workspaceId: string }) {
+// is live, not bound to the page's period: `range` is only the period the overview it reads its
+// Automations from is read for.
+export function SendsBlock({
+  workspaceId,
+  range,
+}: {
+  workspaceId: string
+  range: SiteAnalyticsRange
+}) {
   const { t } = useTranslation()
   return (
     <Stack component="section" gap="md">
@@ -190,7 +197,7 @@ export function SendsBlock({ workspaceId }: { workspaceId: string }) {
         </Menu>
       </PageHeader>
       <QueryBoundary fallback={<BlockSkeleton />} errorTitle={t(($) => $.overview.sends.loadError)}>
-        <SendsTable workspaceId={workspaceId} />
+        <SendsTable workspaceId={workspaceId} range={range} />
       </QueryBoundary>
     </Stack>
   )

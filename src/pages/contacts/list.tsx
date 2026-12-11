@@ -25,30 +25,26 @@ import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableToolbarAction } from '../../components/TableRefresh.tsx'
-import {
-  siteContactsListQueryKey,
-  siteTagsListOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+import { siteContactsListQueryKey } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   ChannelState,
   ChannelStateChannel,
   SiteContactListItem,
 } from '../../generated/site/types.gen.ts'
-import {
-  zChannelState,
-  zChannelStateChannel,
-  zSiteTagsListQuery,
-} from '../../generated/site/zod.gen.ts'
+import { zChannelState, zChannelStateChannel } from '../../generated/site/zod.gen.ts'
 import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/edit.tsx'
 import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
-import { maxPageSize } from '../../utils/bounds.ts'
 import { channelIcons } from '../../utils/channelIcons.ts'
 import { contactIdentifier } from '../../utils/contactName.ts'
 import { contactProfile } from '../../utils/contactProfile.ts'
 import { countryOptions } from '../../utils/countries.ts'
-import { contactsFilterQuery, contactsListQuery } from '../../utils/listQueries.ts'
+import {
+  contactsFilterQuery,
+  contactsListQuery,
+  tagSuggestionsQuery,
+} from '../../utils/listQueries.ts'
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { channelStateColors } from './channelConsent.ts'
@@ -63,10 +59,7 @@ import { useContactActions } from './useContactActions.ts'
 function TagsFilter({ workspaceId, picked }: { workspaceId: string; picked: string[] }) {
   const [opened, setOpened] = useState(false)
   const tags = useQuery({
-    ...siteTagsListOptions({
-      path: { workspaceId },
-      query: { pageSize: maxPageSize(zSiteTagsListQuery) },
-    }),
+    ...tagSuggestionsQuery(workspaceId),
     enabled: opened,
   })
   const names = (tags.data?.items ?? []).map((item) => item.name)
