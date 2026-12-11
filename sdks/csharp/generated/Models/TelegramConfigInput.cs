@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// A Telegram bot of the Workspace&apos;s own, on the `telegram` channel. Saving it checks the token with Telegram and points the bot&apos;s webhook at the integration&apos;s hook, replacing any webhook the bot had: use a bot dedicated to sphericon
+    /// A Telegram bot as an update writes it: a blank token keeps the stored one
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class TelegramConfigInput : IBackedModel, IParsable

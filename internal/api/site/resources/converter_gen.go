@@ -4136,6 +4136,20 @@ func (c *ConverterImpl) SendingWindowToResource(source workspaces.SendingWindow)
 	siteapiSiteSendingWindow.Days = c.workspacesWindowWeekToSiteapiSendingWindowWeek(source.Days())
 	return siteapiSiteSendingWindow
 }
+func (c *ConverterImpl) SesCompatibleConfigToResource(source integrations.RedactedSES) site.SiteSesCompatibleConfig {
+	var siteapiSiteSesCompatibleConfig site.SiteSesCompatibleConfig
+	siteapiSiteSesCompatibleConfig.Kind = sesCompatibleConfigKind(source)
+	siteapiSiteSesCompatibleConfig.Endpoint = source.Endpoint
+	siteapiSiteSesCompatibleConfig.Region = source.Region
+	// siteapiSiteSesCompatibleConfig.AccessKeyId: ignore
+	// siteapiSiteSesCompatibleConfig.SecretAccessKey: ignore
+	siteapiSiteSesCompatibleConfig.AccessKeyIdLast4 = source.AccessKeyIDLast4
+	siteapiSiteSesCompatibleConfig.From = site.EmailAddress(source.From)
+	siteapiSiteSesCompatibleConfig.FromName = source.FromName
+	siteapiSiteSesCompatibleConfig.ConfigurationSet = siteSesConfigurationSet(source.ConfigurationSet)
+	siteapiSiteSesCompatibleConfig.ConfigurationSetMissing = source.ConfigurationSetMissing
+	return siteapiSiteSesCompatibleConfig
+}
 func (c *ConverterImpl) SesConfigToResource(source integrations.RedactedSES) site.SiteSesConfig {
 	var siteapiSiteSesConfig site.SiteSesConfig
 	siteapiSiteSesConfig.Kind = sesConfigKind(source)
@@ -4145,7 +4159,6 @@ func (c *ConverterImpl) SesConfigToResource(source integrations.RedactedSES) sit
 	siteapiSiteSesConfig.AccessKeyIdLast4 = source.AccessKeyIDLast4
 	siteapiSiteSesConfig.From = site.EmailAddress(source.From)
 	siteapiSiteSesConfig.FromName = source.FromName
-	siteapiSiteSesConfig.Endpoint = source.Endpoint
 	siteapiSiteSesConfig.ConfigurationSet = siteSesConfigurationSet(source.ConfigurationSet)
 	siteapiSiteSesConfig.ConfigurationSetMissing = source.ConfigurationSetMissing
 	return siteapiSiteSesConfig
@@ -4900,17 +4913,26 @@ func (c *ConverterImpl) TransactionalMessagesToResources(source []*ent.OutboundM
 	}
 	return siteapiSiteTransactionalEmailResourceList
 }
-func (c *ConverterImpl) TwilioConfigToResource(source integrations.RedactedTwilio) site.SiteTwilioConfig {
-	var siteapiSiteTwilioConfig site.SiteTwilioConfig
-	siteapiSiteTwilioConfig.Kind = twilioConfigKind(source)
-	siteapiSiteTwilioConfig.Credential = twilioCredential(source)
-	siteapiSiteTwilioConfig.AccountSid = source.AccountSID
-	siteapiSiteTwilioConfig.ApiKeySid = source.APIKeySID
-	// siteapiSiteTwilioConfig.Secret: ignore
-	siteapiSiteTwilioConfig.From = source.From
-	siteapiSiteTwilioConfig.FromKind = c.SmsFromKindToResource(source.FromKind)
-	siteapiSiteTwilioConfig.CallbacksSet = source.CallbacksSet
-	return siteapiSiteTwilioConfig
+func (c *ConverterImpl) TwilioApiKeyConfigToResource(source integrations.RedactedTwilio) site.SiteTwilioApiKeyConfig {
+	var siteapiSiteTwilioApiKeyConfig site.SiteTwilioApiKeyConfig
+	siteapiSiteTwilioApiKeyConfig.Kind = twilioApiKeyConfigKind(source)
+	siteapiSiteTwilioApiKeyConfig.AccountSid = source.AccountSID
+	siteapiSiteTwilioApiKeyConfig.ApiKeySid = source.APIKeySID
+	// siteapiSiteTwilioApiKeyConfig.Secret: ignore
+	siteapiSiteTwilioApiKeyConfig.From = source.From
+	siteapiSiteTwilioApiKeyConfig.FromKind = c.SmsFromKindToResource(source.FromKind)
+	siteapiSiteTwilioApiKeyConfig.CallbacksSet = source.CallbacksSet
+	return siteapiSiteTwilioApiKeyConfig
+}
+func (c *ConverterImpl) TwilioAuthTokenConfigToResource(source integrations.RedactedTwilio) site.SiteTwilioAuthTokenConfig {
+	var siteapiSiteTwilioAuthTokenConfig site.SiteTwilioAuthTokenConfig
+	siteapiSiteTwilioAuthTokenConfig.Kind = twilioAuthTokenConfigKind(source)
+	siteapiSiteTwilioAuthTokenConfig.AccountSid = source.AccountSID
+	// siteapiSiteTwilioAuthTokenConfig.Secret: ignore
+	siteapiSiteTwilioAuthTokenConfig.From = source.From
+	siteapiSiteTwilioAuthTokenConfig.FromKind = c.SmsFromKindToResource(source.FromKind)
+	siteapiSiteTwilioAuthTokenConfig.CallbacksSet = source.CallbacksSet
+	return siteapiSiteTwilioAuthTokenConfig
 }
 func (c *ConverterImpl) UnsubscribeToExport(source *ent.Unsubscribe) site.ContactExportUnsubscribe {
 	var siteapiContactExportUnsubscribe site.ContactExportUnsubscribe

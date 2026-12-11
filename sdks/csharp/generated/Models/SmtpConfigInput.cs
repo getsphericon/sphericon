@@ -48,7 +48,7 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("fromName", value); }
         }
 #endif
-        /// <summary>The host property</summary>
+        /// <summary>The server&apos;s host name</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Host

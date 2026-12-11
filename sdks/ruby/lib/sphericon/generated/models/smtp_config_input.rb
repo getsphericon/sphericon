@@ -31,7 +31,7 @@ module Sphericon
           @backing_store.set("fromName", value)
         end
 
-        # The host property
+        # The server's host name
         def host
           @backing_store.get("host")
         end

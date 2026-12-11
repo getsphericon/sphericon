@@ -77,7 +77,7 @@ func TestATelegramUnauthorizedHoldsTheBotUntilItsTokenIsSavedAgain(t *testing.T)
 
 	_, err = env.SiteActor(t, fixtures.OwnerJohnEmail).SiteIntegrationsSaveCredentials(ctx, &siteapi.SiteSaveIntegrationCredentialsInput{Config: siteapi.SiteIntegrationConfigInput{
 		OneOf: siteapi.NewSiteTelegramConfigInputSiteIntegrationConfigInputSum(siteapi.SiteTelegramConfigInput{
-			Kind: siteapi.SiteTelegramConfigInputKindTelegram, Token: rotated,
+			Kind: siteapi.SiteTelegramConfigInputKindTelegram, Token: siteapi.KeptSecret(rotated),
 		}),
 	}}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: fixtures.AcmeID, ID: bot.Integration.ID})
 	require.NoError(t, err)
@@ -195,7 +195,7 @@ func saveTelegramToken(t *testing.T, env *testhelper.TestEnv, bot testhelper.Tel
 	t.Helper()
 	return env.SiteActor(t, fixtures.OwnerJohnEmail).SiteIntegrationsSaveCredentials(t.Context(), &siteapi.SiteSaveIntegrationCredentialsInput{Config: siteapi.SiteIntegrationConfigInput{
 		OneOf: siteapi.NewSiteTelegramConfigInputSiteIntegrationConfigInputSum(siteapi.SiteTelegramConfigInput{
-			Kind: siteapi.SiteTelegramConfigInputKindTelegram, Token: bot.Token,
+			Kind: siteapi.SiteTelegramConfigInputKindTelegram, Token: siteapi.KeptSecret(bot.Token),
 		}),
 	}}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: fixtures.AcmeID, ID: bot.Integration.ID})
 }
@@ -206,7 +206,7 @@ func saveTelegramTokenExternal(t *testing.T, env *testhelper.TestEnv, bot testhe
 	return env.ExternalScoped(t, apitokens.ScopeIntegrationsWrite).IntegrationsUpdate(t.Context(), &externalapi.UpdateIntegrationInput{
 		Config: externalapi.NewOptIntegrationConfigInput(externalapi.IntegrationConfigInput{
 			OneOf: externalapi.NewTelegramConfigInputIntegrationConfigInputSum(externalapi.TelegramConfigInput{
-				Kind: externalapi.TelegramConfigInputKindTelegram, Token: bot.Token,
+				Kind: externalapi.TelegramConfigInputKindTelegram, Token: externalapi.KeptSecret(bot.Token),
 			}),
 		}),
 	}, externalapi.IntegrationsUpdateParams{ID: externalapi.EntityId(bot.Integration.ID), IfMatch: testhelper.ETag(env.IntegrationRevision(t.Context(), t, int64(externalapi.EntityId(bot.Integration.ID))))})

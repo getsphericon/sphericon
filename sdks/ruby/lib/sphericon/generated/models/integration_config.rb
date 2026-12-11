@@ -5,7 +5,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # Composed type wrapper for classes InboxConfig, SesConfig, SmtpConfig, TelegramConfig, TwilioConfig
+      # Composed type wrapper for classes InboxConfig, SesCompatibleConfig, SesConfig, SmtpConfig, TelegramConfig, TwilioApiKeyConfig, TwilioAuthTokenConfig
       class IntegrationConfig
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
@@ -20,6 +20,15 @@ module Sphericon
 
         def inbox_config=(value)
           @backing_store.set("InboxConfig", value)
+        end
+
+        # Composed type representation for type SesCompatibleConfig
+        def ses_compatible_config
+          @backing_store.get("SesCompatibleConfig")
+        end
+
+        def ses_compatible_config=(value)
+          @backing_store.set("SesCompatibleConfig", value)
         end
 
         # Composed type representation for type SesConfig
@@ -49,13 +58,22 @@ module Sphericon
           @backing_store.set("TelegramConfig", value)
         end
 
-        # Composed type representation for type TwilioConfig
-        def twilio_config
-          @backing_store.get("TwilioConfig")
+        # Composed type representation for type TwilioApiKeyConfig
+        def twilio_api_key_config
+          @backing_store.get("TwilioApiKeyConfig")
         end
 
-        def twilio_config=(value)
-          @backing_store.set("TwilioConfig", value)
+        def twilio_api_key_config=(value)
+          @backing_store.set("TwilioApiKeyConfig", value)
+        end
+
+        # Composed type representation for type TwilioAuthTokenConfig
+        def twilio_auth_token_config
+          @backing_store.get("TwilioAuthTokenConfig")
+        end
+
+        def twilio_auth_token_config=(value)
+          @backing_store.set("TwilioAuthTokenConfig", value)
         end
 
         # Instantiates a new IntegrationConfig and sets the default values.
@@ -74,20 +92,26 @@ module Sphericon
           mapping_value = parse_node.get_child_node("kind")&.get_string_value
           if mapping_value&.downcase == "inbox".downcase
             result.inbox_config = Sphericon::Generated::Models::InboxConfig.new
+          elsif mapping_value&.downcase == "sesCompatible".downcase
+            result.ses_compatible_config = Sphericon::Generated::Models::SesCompatibleConfig.new
           elsif mapping_value&.downcase == "ses".downcase
             result.ses_config = Sphericon::Generated::Models::SesConfig.new
           elsif mapping_value&.downcase == "smtp".downcase
             result.smtp_config = Sphericon::Generated::Models::SmtpConfig.new
           elsif mapping_value&.downcase == "telegram".downcase
             result.telegram_config = Sphericon::Generated::Models::TelegramConfig.new
-          elsif mapping_value&.downcase == "twilio".downcase
-            result.twilio_config = Sphericon::Generated::Models::TwilioConfig.new
+          elsif mapping_value&.downcase == "twilioApiKey".downcase
+            result.twilio_api_key_config = Sphericon::Generated::Models::TwilioApiKeyConfig.new
+          elsif mapping_value&.downcase == "twilioAuthToken".downcase
+            result.twilio_auth_token_config = Sphericon::Generated::Models::TwilioAuthTokenConfig.new
           else
             result.inbox_config = Sphericon::Generated::Models::InboxConfig.new
+            result.ses_compatible_config = Sphericon::Generated::Models::SesCompatibleConfig.new
             result.ses_config = Sphericon::Generated::Models::SesConfig.new
             result.smtp_config = Sphericon::Generated::Models::SmtpConfig.new
             result.telegram_config = Sphericon::Generated::Models::TelegramConfig.new
-            result.twilio_config = Sphericon::Generated::Models::TwilioConfig.new
+            result.twilio_api_key_config = Sphericon::Generated::Models::TwilioApiKeyConfig.new
+            result.twilio_auth_token_config = Sphericon::Generated::Models::TwilioAuthTokenConfig.new
           end
           result
         end
@@ -95,7 +119,7 @@ module Sphericon
         # The deserialization information for the current model
         # @return a i_dictionary
         def get_field_deserializers
-          return MicrosoftKiotaAbstractions::ParseNodeHelper.merge_deserializers_for_intersection_wrapper(@backing_store.get("InboxConfig"), @backing_store.get("SesConfig"), @backing_store.get("SmtpConfig"), @backing_store.get("TelegramConfig"), @backing_store.get("TwilioConfig")) if @backing_store.get("InboxConfig") || @backing_store.get("SesConfig") || @backing_store.get("SmtpConfig") || @backing_store.get("TelegramConfig") || @backing_store.get("TwilioConfig")
+          return MicrosoftKiotaAbstractions::ParseNodeHelper.merge_deserializers_for_intersection_wrapper(@backing_store.get("InboxConfig"), @backing_store.get("SesCompatibleConfig"), @backing_store.get("SesConfig"), @backing_store.get("SmtpConfig"), @backing_store.get("TelegramConfig"), @backing_store.get("TwilioApiKeyConfig"), @backing_store.get("TwilioAuthTokenConfig")) if @backing_store.get("InboxConfig") || @backing_store.get("SesCompatibleConfig") || @backing_store.get("SesConfig") || @backing_store.get("SmtpConfig") || @backing_store.get("TelegramConfig") || @backing_store.get("TwilioApiKeyConfig") || @backing_store.get("TwilioAuthTokenConfig")
 
           {}
         end
@@ -106,7 +130,7 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          composed_values = [@backing_store.get("InboxConfig"), @backing_store.get("SesConfig"), @backing_store.get("SmtpConfig"), @backing_store.get("TelegramConfig"), @backing_store.get("TwilioConfig")].compact
+          composed_values = [@backing_store.get("InboxConfig"), @backing_store.get("SesCompatibleConfig"), @backing_store.get("SesConfig"), @backing_store.get("SmtpConfig"), @backing_store.get("TelegramConfig"), @backing_store.get("TwilioApiKeyConfig"), @backing_store.get("TwilioAuthTokenConfig")].compact
           writer.write_object_value(nil, *composed_values) unless composed_values.empty?
         end
       end

@@ -4447,7 +4447,26 @@ export type CreateEmailBroadcastInput = {
 };
 
 /**
- * Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 400
+ * Provider config as a create writes it, discriminated by `kind`: what an update takes, with the secrets a create has no stored one of required (ADR 0234)
+ */
+export type CreateIntegrationConfigInput = ({
+  kind: 'smtp';
+} & SmtpConfigInput) | ({
+  kind: 'ses';
+} & CreateSesConfigInput) | ({
+  kind: 'sesCompatible';
+} & CreateSesCompatibleConfigInput) | ({
+  kind: 'inbox';
+} & InboxConfigInput) | ({
+  kind: 'telegram';
+} & CreateTelegramConfigInput) | ({
+  kind: 'twilioApiKey';
+} & CreateTwilioApiKeyConfigInput) | ({
+  kind: 'twilioAuthToken';
+} & CreateTwilioAuthTokenConfigInput);
+
+/**
+ * Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilioApiKey` or `twilioAuthToken`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 400
  */
 export type CreateIntegrationInput = {
   /**
@@ -4460,14 +4479,14 @@ export type CreateIntegrationInput = {
    */
   isDefault?: boolean;
   /**
-   * Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES Integration with an `endpoint`, which requires it
+   * Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it
    */
   maxPerSecond?: MaxPerSecond | null;
   /**
-   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES Integration with an `endpoint`, which requires it
+   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it
    */
   maxPerDay?: MaxPerDay | null;
-  config: IntegrationConfigInput;
+  config: CreateIntegrationConfigInput;
   /**
    * Name of a Preset from `presets_list` to read provider callbacks (bounces, complaints) with. A Telegram integration takes none: it always reads its bot's updates with the built-in `telegram` Preset. A Twilio integration always reads its callbacks with the built-in `twilio` Preset, which no other integration takes
    */
@@ -4520,6 +4539,60 @@ export type CreateSendingDomainInput = {
    * DKIM selector; defaults to "sphericon" when omitted
    */
   dkimSelector?: string;
+};
+
+/**
+ * An SES-compatible service's credentials as a create writes them: its secrets are required
+ */
+export type CreateSesCompatibleConfigInput = {
+  kind: 'sesCompatible';
+  /**
+   * The service's API endpoint, an https URL
+   */
+  endpoint: SesEndpoint;
+  /**
+   * The region it sends from
+   */
+  region: string;
+  /**
+   * The access key ID; an update takes blank as keeping the stored one, a create requires it
+   */
+  accessKeyId: NewSecret;
+  /**
+   * The secret access key; an update takes blank as keeping the stored one, a create requires it
+   */
+  secretAccessKey: NewSecret;
+  from: EmailAddress;
+  fromName?: string | null;
+  /**
+   * The SES configuration set every send through the Integration names, to route it to a dedicated IP pool. Omit or null to send through the account's default pool; an update that omits it clears it. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused
+   */
+  configurationSet?: SesConfigurationSetName | null;
+};
+
+/**
+ * Amazon SES credentials as a create writes them: its secrets are required
+ */
+export type CreateSesConfigInput = {
+  kind: 'ses';
+  /**
+   * The region it sends from
+   */
+  region: string;
+  /**
+   * The access key ID; an update takes blank as keeping the stored one, a create requires it
+   */
+  accessKeyId: NewSecret;
+  /**
+   * The secret access key; an update takes blank as keeping the stored one, a create requires it
+   */
+  secretAccessKey: NewSecret;
+  from: EmailAddress;
+  fromName?: string | null;
+  /**
+   * The SES configuration set every send through the Integration names, to route it to a dedicated IP pool. Omit or null to send through the account's default pool; an update that omits it clears it. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused
+   */
+  configurationSet?: SesConfigurationSetName | null;
 };
 
 /**
@@ -4589,6 +4662,17 @@ export type CreateTelegramBroadcastInput = {
 };
 
 /**
+ * A Telegram bot as a create writes it: its token is required
+ */
+export type CreateTelegramConfigInput = {
+  kind: 'telegram';
+  /**
+   * The bot token
+   */
+  token: NewSecret;
+};
+
+/**
  * Request body for creating a template
  */
 export type CreateTemplateInput = {
@@ -4612,6 +4696,48 @@ export type CreateTemplateInput = {
    * The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored.
    */
   doc?: Array<EmailBlock>;
+};
+
+/**
+ * A Twilio account sending with an API key as a create writes it: its secret is required
+ */
+export type CreateTwilioApiKeyConfigInput = {
+  kind: 'twilioApiKey';
+  /**
+   * The Account SID (`AC…`)
+   */
+  accountSid: string;
+  /**
+   * The API key's SID (`SK…`) to send with
+   */
+  apiKeySid: string;
+  /**
+   * The API key's secret. Write-only: blank on an update keeps the stored one while the Account SID and the API key stay the same, a create requires it
+   */
+  secret: NewSecret;
+  /**
+   * What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)
+   */
+  from: string;
+};
+
+/**
+ * A Twilio account sending with its Auth Token as a create writes it: its secret is required
+ */
+export type CreateTwilioAuthTokenConfigInput = {
+  kind: 'twilioAuthToken';
+  /**
+   * The Account SID (`AC…`)
+   */
+  accountSid: string;
+  /**
+   * The account's Auth Token. Write-only: blank on an update keeps the stored one while the Account SID stays the same, a create requires it
+   */
+  secret: NewSecret;
+  /**
+   * What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)
+   */
+  from: string;
 };
 
 /**
@@ -7680,12 +7806,16 @@ export type IntegrationConfig = ({
 } & SmtpConfig) | ({
   kind: 'ses';
 } & SesConfig) | ({
+  kind: 'sesCompatible';
+} & SesCompatibleConfig) | ({
   kind: 'inbox';
 } & InboxConfig) | ({
   kind: 'telegram';
 } & TelegramConfig) | ({
-  kind: 'twilio';
-} & TwilioConfig);
+  kind: 'twilioApiKey';
+} & TwilioApiKeyConfig) | ({
+  kind: 'twilioAuthToken';
+} & TwilioAuthTokenConfig);
 
 /**
  * Provider config submitted by the caller, discriminated by `kind`.
@@ -7695,12 +7825,16 @@ export type IntegrationConfigInput = ({
 } & SmtpConfigInput) | ({
   kind: 'ses';
 } & SesConfigInput) | ({
+  kind: 'sesCompatible';
+} & SesCompatibleConfigInput) | ({
   kind: 'inbox';
 } & InboxConfigInput) | ({
   kind: 'telegram';
 } & TelegramConfigInput) | ({
-  kind: 'twilio';
-} & TwilioConfigInput);
+  kind: 'twilioApiKey';
+} & TwilioApiKeyConfigInput) | ({
+  kind: 'twilioAuthToken';
+} & TwilioAuthTokenConfigInput);
 
 /**
  * A page of the Workspace's Integrations. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
@@ -7866,6 +8000,11 @@ export type KeptResponse = {
    */
   dropped?: HttpBodyDropped;
 };
+
+/**
+ * A write-only secret an update or a save of the credentials writes: blank keeps the stored one (ADR 0234)
+ */
+export type KeptSecret = string;
 
 /**
  * The data of `sms.clicked` and `telegram.clicked`
@@ -8460,6 +8599,11 @@ export type MxFailureBehavior = typeof MxFailureBehavior[keyof typeof MxFailureB
  * spaces are trimmed before the name is stored, and a name that is empty then is refused (400).
  */
 export type Name = string;
+
+/**
+ * A write-only secret a create sets: never blank, as a create has no stored one to keep (ADR 0234)
+ */
+export type NewSecret = string;
 
 /**
  * How a number test compares the value with its own: greater than, greater than or equal, less
@@ -10273,17 +10417,17 @@ export type SentByLeafInput = {
 };
 
 /**
- * SES config without the secret access key
+ * An SES-compatible service's config without the secret access key
  */
-export type SesConfig = {
-  kind: 'ses';
+export type SesCompatibleConfig = {
+  kind: 'sesCompatible';
+  /**
+   * The service's API endpoint
+   */
+  endpoint: string;
   region: string;
   from: EmailAddress;
   fromName: string | null;
-  /**
-   * Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS
-   */
-  endpoint: string | null;
   /**
    * Last 4 chars of the access key id, for recognition
    */
@@ -10299,19 +10443,75 @@ export type SesConfig = {
 };
 
 /**
- * SES credentials
+ * An SES-compatible service's credentials as an update writes them: a blank secret keeps the stored one while the region, the endpoint and the access key ID stay
  */
-export type SesConfigInput = {
-  kind: 'ses';
+export type SesCompatibleConfigInput = {
+  kind: 'sesCompatible';
+  /**
+   * The service's API endpoint, an https URL
+   */
+  endpoint: SesEndpoint;
+  /**
+   * The region it sends from
+   */
   region: string;
-  accessKeyId: string;
-  secretAccessKey: string;
+  /**
+   * The access key ID; an update takes blank as keeping the stored one, a create requires it
+   */
+  accessKeyId: KeptSecret;
+  /**
+   * The secret access key; an update takes blank as keeping the stored one, a create requires it
+   */
+  secretAccessKey: KeptSecret;
   from: EmailAddress;
   fromName?: string | null;
   /**
-   * Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS
+   * The SES configuration set every send through the Integration names, to route it to a dedicated IP pool. Omit or null to send through the account's default pool; an update that omits it clears it. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused
    */
-  endpoint?: string | null;
+  configurationSet?: SesConfigurationSetName | null;
+};
+
+/**
+ * Amazon SES config without the secret access key
+ */
+export type SesConfig = {
+  kind: 'ses';
+  region: string;
+  from: EmailAddress;
+  fromName: string | null;
+  /**
+   * Last 4 chars of the access key id, for recognition
+   */
+  accessKeyIdLast4: string | null;
+  /**
+   * The SES configuration set every send names; empty when sends go through the account's default pool
+   */
+  configurationSet: SesConfigurationSetName | null;
+  /**
+   * True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer
+   */
+  configurationSetMissing: boolean;
+};
+
+/**
+ * Amazon SES credentials as an update writes them: a blank secret keeps the stored one
+ */
+export type SesConfigInput = {
+  kind: 'ses';
+  /**
+   * The region it sends from
+   */
+  region: string;
+  /**
+   * The access key ID; an update takes blank as keeping the stored one, a create requires it
+   */
+  accessKeyId: KeptSecret;
+  /**
+   * The secret access key; an update takes blank as keeping the stored one, a create requires it
+   */
+  secretAccessKey: KeptSecret;
+  from: EmailAddress;
+  fromName?: string | null;
   /**
    * The SES configuration set every send through the Integration names, to route it to a dedicated IP pool. Omit or null to send through the account's default pool; an update that omits it clears it. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused
    */
@@ -10322,6 +10522,11 @@ export type SesConfigInput = {
  * The name of an SES configuration set, as SES names one: letters, digits, hyphens and underscores
  */
 export type SesConfigurationSetName = string;
+
+/**
+ * The https URL of an SES-compatible service's API (e.g. a self-hosted gateway)
+ */
+export type SesEndpoint = string;
 
 /**
  * Request body for setting a broadcast's Segment. The broadcast's Revision is the request's `If-Match`.
@@ -11069,6 +11274,9 @@ export type SmtpConfig = {
  */
 export type SmtpConfigInput = {
   kind: 'smtp';
+  /**
+   * The server's host name
+   */
   host: string;
   port: number;
   username?: string | null;
@@ -11739,14 +11947,14 @@ export type TelegramConfig = {
 };
 
 /**
- * A Telegram bot of the Workspace's own, on the `telegram` channel. Saving it checks the token with Telegram and points the bot's webhook at the integration's hook, replacing any webhook the bot had: use a bot dedicated to sphericon
+ * A Telegram bot as an update writes it: a blank token keeps the stored one
  */
 export type TelegramConfigInput = {
   kind: 'telegram';
   /**
    * The bot token
    */
-  token: string;
+  token: KeptSecret;
 };
 
 /**
@@ -12423,18 +12631,18 @@ export type TriggerSourceInput = {
 };
 
 /**
- * A Twilio account without its secret
+ * A Twilio account that sends with an API key, without its secret
  */
-export type TwilioConfig = {
-  kind: 'twilio';
+export type TwilioApiKeyConfig = {
+  kind: 'twilioApiKey';
   /**
    * The Account SID
    */
   accountSid: string;
   /**
-   * The API key messages are sent with; null when they are sent with the Auth Token
+   * The API key messages are sent with
    */
-  apiKeySid: string | null;
+  apiKeySid: string;
   /**
    * What messages go out from
    */
@@ -12450,22 +12658,64 @@ export type TwilioConfig = {
 };
 
 /**
- * A Workspace's own Twilio account on the `sms` channel. Saving it reads the sender with the credentials (a wrong or revoked key is a 400) and points the sender's inbound messages, and a Messaging Service's delivery reports, at the integration's hook. The Auth Token that signs Twilio's callbacks is the `twilio` Preset's `auth_token` param, kept and rotated apart from these credentials
+ * A Twilio account sending with an API key as an update writes it: a blank secret keeps the stored one
  */
-export type TwilioConfigInput = {
-  kind: 'twilio';
+export type TwilioApiKeyConfigInput = {
+  kind: 'twilioApiKey';
   /**
    * The Account SID (`AC…`)
    */
   accountSid: string;
   /**
-   * An API key's SID (`SK…`) to send with; omit or null to send with the Account SID and its Auth Token
+   * The API key's SID (`SK…`) to send with
    */
-  apiKeySid?: string | null;
+  apiKeySid: string;
   /**
-   * The API key's secret, or the Auth Token when no API key is given. Write-only: blank on an update keeps the stored one while the Account SID and the API key stay the same
+   * The API key's secret. Write-only: blank on an update keeps the stored one while the Account SID and the API key stay the same, a create requires it
    */
-  secret: string;
+  secret: KeptSecret;
+  /**
+   * What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)
+   */
+  from: string;
+};
+
+/**
+ * A Twilio account that sends with its Auth Token, without it
+ */
+export type TwilioAuthTokenConfig = {
+  kind: 'twilioAuthToken';
+  /**
+   * The Account SID
+   */
+  accountSid: string;
+  /**
+   * What messages go out from
+   */
+  from: string;
+  /**
+   * What kind of sender `from` is
+   */
+  fromKind: SmsFromKind;
+  /**
+   * Whether connecting pointed the sender's callbacks at the hook. False for an alphanumeric sender ID, which receives nothing, and when the credentials may not change the sender: then paste `hookUrl` into Twilio as the sender's inbound and status callback
+   */
+  callbacksSet: boolean;
+};
+
+/**
+ * A Twilio account sending with its Auth Token as an update writes it: a blank secret keeps the stored one
+ */
+export type TwilioAuthTokenConfigInput = {
+  kind: 'twilioAuthToken';
+  /**
+   * The Account SID (`AC…`)
+   */
+  accountSid: string;
+  /**
+   * The account's Auth Token. Write-only: blank on an update keeps the stored one while the Account SID stays the same, a create requires it
+   */
+  secret: KeptSecret;
   /**
    * What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)
    */
@@ -12673,11 +12923,11 @@ export type UpdateIntegrationInput = {
   enabled?: boolean;
   isDefault?: boolean;
   /**
-   * Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An SES Integration with an `endpoint` cannot be left without it
+   * Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An SES-compatible service (`sesCompatible`) cannot be left without it
    */
   maxPerSecond?: MaxPerSecond | null;
   /**
-   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep. An SES Integration with an `endpoint` cannot be left without it
+   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep. An SES-compatible service (`sesCompatible`) cannot be left without it
    */
   maxPerDay?: MaxPerDay | null;
   config?: IntegrationConfigInput;

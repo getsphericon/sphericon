@@ -24340,6 +24340,334 @@ func (s *CreateEmailBroadcastInputChannel) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *CreateIntegrationConfigInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *CreateIntegrationConfigInput) encodeFields(e *jx.Encoder) {
+	s.OneOf.encodeFields(e)
+}
+
+var jsonFieldsNameOfCreateIntegrationConfigInput = [0]string{}
+
+// Decode decodes CreateIntegrationConfigInput from json.
+func (s *CreateIntegrationConfigInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CreateIntegrationConfigInput to nil")
+	}
+	if err := d.Capture(func(d *jx.Decoder) error {
+		return s.OneOf.Decode(d)
+	}); err != nil {
+		return errors.Wrap(err, "decode field OneOf")
+	}
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		default:
+			return d.Skip()
+		}
+	}); err != nil {
+		return errors.Wrap(err, "decode CreateIntegrationConfigInput")
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *CreateIntegrationConfigInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CreateIntegrationConfigInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes CreateIntegrationConfigInputSum as json.
+func (s CreateIntegrationConfigInputSum) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+func (s CreateIntegrationConfigInputSum) encodeFields(e *jx.Encoder) {
+	switch s.Type {
+	case SmtpConfigInputCreateIntegrationConfigInputSum:
+		e.FieldStart("kind")
+		e.Str("smtp")
+		{
+			s := s.SmtpConfigInput
+			{
+				e.FieldStart("host")
+				e.Str(s.Host)
+			}
+			{
+				e.FieldStart("port")
+				e.Int32(s.Port)
+			}
+			{
+				if s.Username.Set {
+					e.FieldStart("username")
+					s.Username.Encode(e)
+				}
+			}
+			{
+				if s.Password.Set {
+					e.FieldStart("password")
+					s.Password.Encode(e)
+				}
+			}
+			{
+				e.FieldStart("from")
+				s.From.Encode(e)
+			}
+			{
+				if s.FromName.Set {
+					e.FieldStart("fromName")
+					s.FromName.Encode(e)
+				}
+			}
+		}
+	case CreateSesConfigInputCreateIntegrationConfigInputSum:
+		e.FieldStart("kind")
+		e.Str("ses")
+		{
+			s := s.CreateSesConfigInput
+			{
+				e.FieldStart("region")
+				e.Str(s.Region)
+			}
+			{
+				e.FieldStart("accessKeyId")
+				s.AccessKeyId.Encode(e)
+			}
+			{
+				e.FieldStart("secretAccessKey")
+				s.SecretAccessKey.Encode(e)
+			}
+			{
+				e.FieldStart("from")
+				s.From.Encode(e)
+			}
+			{
+				if s.FromName.Set {
+					e.FieldStart("fromName")
+					s.FromName.Encode(e)
+				}
+			}
+			{
+				if s.ConfigurationSet.Set {
+					e.FieldStart("configurationSet")
+					s.ConfigurationSet.Encode(e)
+				}
+			}
+		}
+	case CreateSesCompatibleConfigInputCreateIntegrationConfigInputSum:
+		e.FieldStart("kind")
+		e.Str("sesCompatible")
+		{
+			s := s.CreateSesCompatibleConfigInput
+			{
+				e.FieldStart("endpoint")
+				s.Endpoint.Encode(e)
+			}
+			{
+				e.FieldStart("region")
+				e.Str(s.Region)
+			}
+			{
+				e.FieldStart("accessKeyId")
+				s.AccessKeyId.Encode(e)
+			}
+			{
+				e.FieldStart("secretAccessKey")
+				s.SecretAccessKey.Encode(e)
+			}
+			{
+				e.FieldStart("from")
+				s.From.Encode(e)
+			}
+			{
+				if s.FromName.Set {
+					e.FieldStart("fromName")
+					s.FromName.Encode(e)
+				}
+			}
+			{
+				if s.ConfigurationSet.Set {
+					e.FieldStart("configurationSet")
+					s.ConfigurationSet.Encode(e)
+				}
+			}
+		}
+	case InboxConfigInputCreateIntegrationConfigInputSum:
+		e.FieldStart("kind")
+		e.Str("inbox")
+	case CreateTelegramConfigInputCreateIntegrationConfigInputSum:
+		e.FieldStart("kind")
+		e.Str("telegram")
+		{
+			s := s.CreateTelegramConfigInput
+			{
+				e.FieldStart("token")
+				s.Token.Encode(e)
+			}
+		}
+	case CreateTwilioApiKeyConfigInputCreateIntegrationConfigInputSum:
+		e.FieldStart("kind")
+		e.Str("twilioApiKey")
+		{
+			s := s.CreateTwilioApiKeyConfigInput
+			{
+				e.FieldStart("accountSid")
+				e.Str(s.AccountSid)
+			}
+			{
+				e.FieldStart("apiKeySid")
+				e.Str(s.ApiKeySid)
+			}
+			{
+				e.FieldStart("secret")
+				s.Secret.Encode(e)
+			}
+			{
+				e.FieldStart("from")
+				e.Str(s.From)
+			}
+		}
+	case CreateTwilioAuthTokenConfigInputCreateIntegrationConfigInputSum:
+		e.FieldStart("kind")
+		e.Str("twilioAuthToken")
+		{
+			s := s.CreateTwilioAuthTokenConfigInput
+			{
+				e.FieldStart("accountSid")
+				e.Str(s.AccountSid)
+			}
+			{
+				e.FieldStart("secret")
+				s.Secret.Encode(e)
+			}
+			{
+				e.FieldStart("from")
+				e.Str(s.From)
+			}
+		}
+	}
+}
+
+// Decode decodes CreateIntegrationConfigInputSum from json.
+func (s *CreateIntegrationConfigInputSum) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CreateIntegrationConfigInputSum to nil")
+	}
+	// Sum type discriminator.
+	if typ := d.Next(); typ != jx.Object {
+		return errors.Errorf("unexpected json type %q", typ)
+	}
+
+	var found bool
+	if err := d.Capture(func(d *jx.Decoder) error {
+		return d.ObjBytes(func(d *jx.Decoder, key []byte) error {
+			if found {
+				return d.Skip()
+			}
+			switch string(key) {
+			case "kind":
+				typ, err := d.Str()
+				if err != nil {
+					return err
+				}
+				switch typ {
+				case "smtp":
+					s.Type = SmtpConfigInputCreateIntegrationConfigInputSum
+					found = true
+				case "ses":
+					s.Type = CreateSesConfigInputCreateIntegrationConfigInputSum
+					found = true
+				case "sesCompatible":
+					s.Type = CreateSesCompatibleConfigInputCreateIntegrationConfigInputSum
+					found = true
+				case "inbox":
+					s.Type = InboxConfigInputCreateIntegrationConfigInputSum
+					found = true
+				case "telegram":
+					s.Type = CreateTelegramConfigInputCreateIntegrationConfigInputSum
+					found = true
+				case "twilioApiKey":
+					s.Type = CreateTwilioApiKeyConfigInputCreateIntegrationConfigInputSum
+					found = true
+				case "twilioAuthToken":
+					s.Type = CreateTwilioAuthTokenConfigInputCreateIntegrationConfigInputSum
+					found = true
+				default:
+					return errors.Errorf("unknown type %s", typ)
+				}
+				return nil
+			}
+			return d.Skip()
+		})
+	}); err != nil {
+		return errors.Wrap(err, "capture")
+	}
+	if !found {
+		return errors.New("unable to detect sum type variant")
+	}
+	switch s.Type {
+	case SmtpConfigInputCreateIntegrationConfigInputSum:
+		if err := s.SmtpConfigInput.Decode(d); err != nil {
+			return err
+		}
+	case CreateSesConfigInputCreateIntegrationConfigInputSum:
+		if err := s.CreateSesConfigInput.Decode(d); err != nil {
+			return err
+		}
+	case CreateSesCompatibleConfigInputCreateIntegrationConfigInputSum:
+		if err := s.CreateSesCompatibleConfigInput.Decode(d); err != nil {
+			return err
+		}
+	case InboxConfigInputCreateIntegrationConfigInputSum:
+		if err := s.InboxConfigInput.Decode(d); err != nil {
+			return err
+		}
+	case CreateTelegramConfigInputCreateIntegrationConfigInputSum:
+		if err := s.CreateTelegramConfigInput.Decode(d); err != nil {
+			return err
+		}
+	case CreateTwilioApiKeyConfigInputCreateIntegrationConfigInputSum:
+		if err := s.CreateTwilioApiKeyConfigInput.Decode(d); err != nil {
+			return err
+		}
+	case CreateTwilioAuthTokenConfigInputCreateIntegrationConfigInputSum:
+		if err := s.CreateTwilioAuthTokenConfigInput.Decode(d); err != nil {
+			return err
+		}
+	default:
+		return errors.Errorf("inferred invalid type: %s", s.Type)
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s CreateIntegrationConfigInputSum) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CreateIntegrationConfigInputSum) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *CreateIntegrationInput) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -24941,6 +25269,477 @@ func (s *CreateSendingDomainInput) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *CreateSesCompatibleConfigInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *CreateSesCompatibleConfigInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("endpoint")
+		s.Endpoint.Encode(e)
+	}
+	{
+		e.FieldStart("region")
+		e.Str(s.Region)
+	}
+	{
+		e.FieldStart("accessKeyId")
+		s.AccessKeyId.Encode(e)
+	}
+	{
+		e.FieldStart("secretAccessKey")
+		s.SecretAccessKey.Encode(e)
+	}
+	{
+		e.FieldStart("from")
+		s.From.Encode(e)
+	}
+	{
+		if s.FromName.Set {
+			e.FieldStart("fromName")
+			s.FromName.Encode(e)
+		}
+	}
+	{
+		if s.ConfigurationSet.Set {
+			e.FieldStart("configurationSet")
+			s.ConfigurationSet.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfCreateSesCompatibleConfigInput = [8]string{
+	0: "kind",
+	1: "endpoint",
+	2: "region",
+	3: "accessKeyId",
+	4: "secretAccessKey",
+	5: "from",
+	6: "fromName",
+	7: "configurationSet",
+}
+
+// Decode decodes CreateSesCompatibleConfigInput from json.
+func (s *CreateSesCompatibleConfigInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CreateSesCompatibleConfigInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "endpoint":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Endpoint.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"endpoint\"")
+			}
+		case "region":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Str()
+				s.Region = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"region\"")
+			}
+		case "accessKeyId":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.AccessKeyId.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"accessKeyId\"")
+			}
+		case "secretAccessKey":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				if err := s.SecretAccessKey.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"secretAccessKey\"")
+			}
+		case "from":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				if err := s.From.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"from\"")
+			}
+		case "fromName":
+			if err := func() error {
+				s.FromName.Reset()
+				if err := s.FromName.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"fromName\"")
+			}
+		case "configurationSet":
+			if err := func() error {
+				s.ConfigurationSet.Reset()
+				if err := s.ConfigurationSet.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"configurationSet\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode CreateSesCompatibleConfigInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00111111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfCreateSesCompatibleConfigInput) {
+					name = jsonFieldsNameOfCreateSesCompatibleConfigInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *CreateSesCompatibleConfigInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CreateSesCompatibleConfigInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes CreateSesCompatibleConfigInputKind as json.
+func (s CreateSesCompatibleConfigInputKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes CreateSesCompatibleConfigInputKind from json.
+func (s *CreateSesCompatibleConfigInputKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CreateSesCompatibleConfigInputKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch CreateSesCompatibleConfigInputKind(v) {
+	case CreateSesCompatibleConfigInputKindSesCompatible:
+		*s = CreateSesCompatibleConfigInputKindSesCompatible
+	default:
+		*s = CreateSesCompatibleConfigInputKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s CreateSesCompatibleConfigInputKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CreateSesCompatibleConfigInputKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *CreateSesConfigInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *CreateSesConfigInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("region")
+		e.Str(s.Region)
+	}
+	{
+		e.FieldStart("accessKeyId")
+		s.AccessKeyId.Encode(e)
+	}
+	{
+		e.FieldStart("secretAccessKey")
+		s.SecretAccessKey.Encode(e)
+	}
+	{
+		e.FieldStart("from")
+		s.From.Encode(e)
+	}
+	{
+		if s.FromName.Set {
+			e.FieldStart("fromName")
+			s.FromName.Encode(e)
+		}
+	}
+	{
+		if s.ConfigurationSet.Set {
+			e.FieldStart("configurationSet")
+			s.ConfigurationSet.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfCreateSesConfigInput = [7]string{
+	0: "kind",
+	1: "region",
+	2: "accessKeyId",
+	3: "secretAccessKey",
+	4: "from",
+	5: "fromName",
+	6: "configurationSet",
+}
+
+// Decode decodes CreateSesConfigInput from json.
+func (s *CreateSesConfigInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CreateSesConfigInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "region":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.Region = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"region\"")
+			}
+		case "accessKeyId":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.AccessKeyId.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"accessKeyId\"")
+			}
+		case "secretAccessKey":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.SecretAccessKey.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"secretAccessKey\"")
+			}
+		case "from":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				if err := s.From.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"from\"")
+			}
+		case "fromName":
+			if err := func() error {
+				s.FromName.Reset()
+				if err := s.FromName.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"fromName\"")
+			}
+		case "configurationSet":
+			if err := func() error {
+				s.ConfigurationSet.Reset()
+				if err := s.ConfigurationSet.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"configurationSet\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode CreateSesConfigInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00011111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfCreateSesConfigInput) {
+					name = jsonFieldsNameOfCreateSesConfigInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *CreateSesConfigInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CreateSesConfigInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes CreateSesConfigInputKind as json.
+func (s CreateSesConfigInputKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes CreateSesConfigInputKind from json.
+func (s *CreateSesConfigInputKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CreateSesConfigInputKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch CreateSesConfigInputKind(v) {
+	case CreateSesConfigInputKindSes:
+		*s = CreateSesConfigInputKindSes
+	default:
+		*s = CreateSesConfigInputKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s CreateSesConfigInputKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CreateSesConfigInputKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *CreateSmsBroadcastInput) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -25450,6 +26249,153 @@ func (s *CreateTelegramBroadcastInputChannel) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *CreateTelegramConfigInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *CreateTelegramConfigInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("token")
+		s.Token.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfCreateTelegramConfigInput = [2]string{
+	0: "kind",
+	1: "token",
+}
+
+// Decode decodes CreateTelegramConfigInput from json.
+func (s *CreateTelegramConfigInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CreateTelegramConfigInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "token":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Token.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"token\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode CreateTelegramConfigInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfCreateTelegramConfigInput) {
+					name = jsonFieldsNameOfCreateTelegramConfigInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *CreateTelegramConfigInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CreateTelegramConfigInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes CreateTelegramConfigInputKind as json.
+func (s CreateTelegramConfigInputKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes CreateTelegramConfigInputKind from json.
+func (s *CreateTelegramConfigInputKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CreateTelegramConfigInputKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch CreateTelegramConfigInputKind(v) {
+	case CreateTelegramConfigInputKindTelegram:
+		*s = CreateTelegramConfigInputKindTelegram
+	default:
+		*s = CreateTelegramConfigInputKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s CreateTelegramConfigInputKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CreateTelegramConfigInputKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *CreateTemplateInput) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -25618,6 +26564,385 @@ func (s *CreateTemplateInput) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *CreateTemplateInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *CreateTwilioApiKeyConfigInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *CreateTwilioApiKeyConfigInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("accountSid")
+		e.Str(s.AccountSid)
+	}
+	{
+		e.FieldStart("apiKeySid")
+		e.Str(s.ApiKeySid)
+	}
+	{
+		e.FieldStart("secret")
+		s.Secret.Encode(e)
+	}
+	{
+		e.FieldStart("from")
+		e.Str(s.From)
+	}
+}
+
+var jsonFieldsNameOfCreateTwilioApiKeyConfigInput = [5]string{
+	0: "kind",
+	1: "accountSid",
+	2: "apiKeySid",
+	3: "secret",
+	4: "from",
+}
+
+// Decode decodes CreateTwilioApiKeyConfigInput from json.
+func (s *CreateTwilioApiKeyConfigInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CreateTwilioApiKeyConfigInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "accountSid":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.AccountSid = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"accountSid\"")
+			}
+		case "apiKeySid":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Str()
+				s.ApiKeySid = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"apiKeySid\"")
+			}
+		case "secret":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.Secret.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"secret\"")
+			}
+		case "from":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				v, err := d.Str()
+				s.From = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"from\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode CreateTwilioApiKeyConfigInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00011111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfCreateTwilioApiKeyConfigInput) {
+					name = jsonFieldsNameOfCreateTwilioApiKeyConfigInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *CreateTwilioApiKeyConfigInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CreateTwilioApiKeyConfigInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes CreateTwilioApiKeyConfigInputKind as json.
+func (s CreateTwilioApiKeyConfigInputKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes CreateTwilioApiKeyConfigInputKind from json.
+func (s *CreateTwilioApiKeyConfigInputKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CreateTwilioApiKeyConfigInputKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch CreateTwilioApiKeyConfigInputKind(v) {
+	case CreateTwilioApiKeyConfigInputKindTwilioApiKey:
+		*s = CreateTwilioApiKeyConfigInputKindTwilioApiKey
+	default:
+		*s = CreateTwilioApiKeyConfigInputKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s CreateTwilioApiKeyConfigInputKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CreateTwilioApiKeyConfigInputKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *CreateTwilioAuthTokenConfigInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *CreateTwilioAuthTokenConfigInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("accountSid")
+		e.Str(s.AccountSid)
+	}
+	{
+		e.FieldStart("secret")
+		s.Secret.Encode(e)
+	}
+	{
+		e.FieldStart("from")
+		e.Str(s.From)
+	}
+}
+
+var jsonFieldsNameOfCreateTwilioAuthTokenConfigInput = [4]string{
+	0: "kind",
+	1: "accountSid",
+	2: "secret",
+	3: "from",
+}
+
+// Decode decodes CreateTwilioAuthTokenConfigInput from json.
+func (s *CreateTwilioAuthTokenConfigInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CreateTwilioAuthTokenConfigInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "accountSid":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.AccountSid = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"accountSid\"")
+			}
+		case "secret":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Secret.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"secret\"")
+			}
+		case "from":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				v, err := d.Str()
+				s.From = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"from\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode CreateTwilioAuthTokenConfigInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00001111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfCreateTwilioAuthTokenConfigInput) {
+					name = jsonFieldsNameOfCreateTwilioAuthTokenConfigInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *CreateTwilioAuthTokenConfigInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CreateTwilioAuthTokenConfigInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes CreateTwilioAuthTokenConfigInputKind as json.
+func (s CreateTwilioAuthTokenConfigInputKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes CreateTwilioAuthTokenConfigInputKind from json.
+func (s *CreateTwilioAuthTokenConfigInputKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CreateTwilioAuthTokenConfigInputKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch CreateTwilioAuthTokenConfigInputKind(v) {
+	case CreateTwilioAuthTokenConfigInputKindTwilioAuthToken:
+		*s = CreateTwilioAuthTokenConfigInputKindTwilioAuthToken
+	default:
+		*s = CreateTwilioAuthTokenConfigInputKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s CreateTwilioAuthTokenConfigInputKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CreateTwilioAuthTokenConfigInputKind) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -39117,11 +40442,11 @@ func (s IntegrationConfigInputSum) encodeFields(e *jx.Encoder) {
 			}
 			{
 				e.FieldStart("accessKeyId")
-				e.Str(s.AccessKeyId)
+				s.AccessKeyId.Encode(e)
 			}
 			{
 				e.FieldStart("secretAccessKey")
-				e.Str(s.SecretAccessKey)
+				s.SecretAccessKey.Encode(e)
 			}
 			{
 				e.FieldStart("from")
@@ -39134,9 +40459,41 @@ func (s IntegrationConfigInputSum) encodeFields(e *jx.Encoder) {
 				}
 			}
 			{
-				if s.Endpoint.Set {
-					e.FieldStart("endpoint")
-					s.Endpoint.Encode(e)
+				if s.ConfigurationSet.Set {
+					e.FieldStart("configurationSet")
+					s.ConfigurationSet.Encode(e)
+				}
+			}
+		}
+	case SesCompatibleConfigInputIntegrationConfigInputSum:
+		e.FieldStart("kind")
+		e.Str("sesCompatible")
+		{
+			s := s.SesCompatibleConfigInput
+			{
+				e.FieldStart("endpoint")
+				s.Endpoint.Encode(e)
+			}
+			{
+				e.FieldStart("region")
+				e.Str(s.Region)
+			}
+			{
+				e.FieldStart("accessKeyId")
+				s.AccessKeyId.Encode(e)
+			}
+			{
+				e.FieldStart("secretAccessKey")
+				s.SecretAccessKey.Encode(e)
+			}
+			{
+				e.FieldStart("from")
+				s.From.Encode(e)
+			}
+			{
+				if s.FromName.Set {
+					e.FieldStart("fromName")
+					s.FromName.Encode(e)
 				}
 			}
 			{
@@ -39156,27 +40513,43 @@ func (s IntegrationConfigInputSum) encodeFields(e *jx.Encoder) {
 			s := s.TelegramConfigInput
 			{
 				e.FieldStart("token")
-				e.Str(s.Token)
+				s.Token.Encode(e)
 			}
 		}
-	case TwilioConfigInputIntegrationConfigInputSum:
+	case TwilioApiKeyConfigInputIntegrationConfigInputSum:
 		e.FieldStart("kind")
-		e.Str("twilio")
+		e.Str("twilioApiKey")
 		{
-			s := s.TwilioConfigInput
+			s := s.TwilioApiKeyConfigInput
 			{
 				e.FieldStart("accountSid")
 				e.Str(s.AccountSid)
 			}
 			{
-				if s.ApiKeySid.Set {
-					e.FieldStart("apiKeySid")
-					s.ApiKeySid.Encode(e)
-				}
+				e.FieldStart("apiKeySid")
+				e.Str(s.ApiKeySid)
 			}
 			{
 				e.FieldStart("secret")
-				e.Str(s.Secret)
+				s.Secret.Encode(e)
+			}
+			{
+				e.FieldStart("from")
+				e.Str(s.From)
+			}
+		}
+	case TwilioAuthTokenConfigInputIntegrationConfigInputSum:
+		e.FieldStart("kind")
+		e.Str("twilioAuthToken")
+		{
+			s := s.TwilioAuthTokenConfigInput
+			{
+				e.FieldStart("accountSid")
+				e.Str(s.AccountSid)
+			}
+			{
+				e.FieldStart("secret")
+				s.Secret.Encode(e)
 			}
 			{
 				e.FieldStart("from")
@@ -39215,14 +40588,20 @@ func (s *IntegrationConfigInputSum) Decode(d *jx.Decoder) error {
 				case "ses":
 					s.Type = SesConfigInputIntegrationConfigInputSum
 					found = true
+				case "sesCompatible":
+					s.Type = SesCompatibleConfigInputIntegrationConfigInputSum
+					found = true
 				case "inbox":
 					s.Type = InboxConfigInputIntegrationConfigInputSum
 					found = true
 				case "telegram":
 					s.Type = TelegramConfigInputIntegrationConfigInputSum
 					found = true
-				case "twilio":
-					s.Type = TwilioConfigInputIntegrationConfigInputSum
+				case "twilioApiKey":
+					s.Type = TwilioApiKeyConfigInputIntegrationConfigInputSum
+					found = true
+				case "twilioAuthToken":
+					s.Type = TwilioAuthTokenConfigInputIntegrationConfigInputSum
 					found = true
 				default:
 					return errors.Errorf("unknown type %s", typ)
@@ -39246,6 +40625,10 @@ func (s *IntegrationConfigInputSum) Decode(d *jx.Decoder) error {
 		if err := s.SesConfigInput.Decode(d); err != nil {
 			return err
 		}
+	case SesCompatibleConfigInputIntegrationConfigInputSum:
+		if err := s.SesCompatibleConfigInput.Decode(d); err != nil {
+			return err
+		}
 	case InboxConfigInputIntegrationConfigInputSum:
 		if err := s.InboxConfigInput.Decode(d); err != nil {
 			return err
@@ -39254,8 +40637,12 @@ func (s *IntegrationConfigInputSum) Decode(d *jx.Decoder) error {
 		if err := s.TelegramConfigInput.Decode(d); err != nil {
 			return err
 		}
-	case TwilioConfigInputIntegrationConfigInputSum:
-		if err := s.TwilioConfigInput.Decode(d); err != nil {
+	case TwilioApiKeyConfigInputIntegrationConfigInputSum:
+		if err := s.TwilioApiKeyConfigInput.Decode(d); err != nil {
+			return err
+		}
+	case TwilioAuthTokenConfigInputIntegrationConfigInputSum:
+		if err := s.TwilioAuthTokenConfigInput.Decode(d); err != nil {
 			return err
 		}
 	default:
@@ -39330,8 +40717,38 @@ func (s IntegrationConfigSum) encodeFields(e *jx.Encoder) {
 				s.FromName.Encode(e)
 			}
 			{
+				e.FieldStart("accessKeyIdLast4")
+				s.AccessKeyIdLast4.Encode(e)
+			}
+			{
+				e.FieldStart("configurationSet")
+				s.ConfigurationSet.Encode(e)
+			}
+			{
+				e.FieldStart("configurationSetMissing")
+				e.Bool(s.ConfigurationSetMissing)
+			}
+		}
+	case SesCompatibleConfigIntegrationConfigSum:
+		e.FieldStart("kind")
+		e.Str("sesCompatible")
+		{
+			s := s.SesCompatibleConfig
+			{
 				e.FieldStart("endpoint")
-				s.Endpoint.Encode(e)
+				e.Str(s.Endpoint)
+			}
+			{
+				e.FieldStart("region")
+				e.Str(s.Region)
+			}
+			{
+				e.FieldStart("from")
+				s.From.Encode(e)
+			}
+			{
+				e.FieldStart("fromName")
+				s.FromName.Encode(e)
 			}
 			{
 				e.FieldStart("accessKeyIdLast4")
@@ -39363,18 +40780,40 @@ func (s IntegrationConfigSum) encodeFields(e *jx.Encoder) {
 				e.Str(s.Username)
 			}
 		}
-	case TwilioConfigIntegrationConfigSum:
+	case TwilioApiKeyConfigIntegrationConfigSum:
 		e.FieldStart("kind")
-		e.Str("twilio")
+		e.Str("twilioApiKey")
 		{
-			s := s.TwilioConfig
+			s := s.TwilioApiKeyConfig
 			{
 				e.FieldStart("accountSid")
 				e.Str(s.AccountSid)
 			}
 			{
 				e.FieldStart("apiKeySid")
-				s.ApiKeySid.Encode(e)
+				e.Str(s.ApiKeySid)
+			}
+			{
+				e.FieldStart("from")
+				e.Str(s.From)
+			}
+			{
+				e.FieldStart("fromKind")
+				s.FromKind.Encode(e)
+			}
+			{
+				e.FieldStart("callbacksSet")
+				e.Bool(s.CallbacksSet)
+			}
+		}
+	case TwilioAuthTokenConfigIntegrationConfigSum:
+		e.FieldStart("kind")
+		e.Str("twilioAuthToken")
+		{
+			s := s.TwilioAuthTokenConfig
+			{
+				e.FieldStart("accountSid")
+				e.Str(s.AccountSid)
 			}
 			{
 				e.FieldStart("from")
@@ -39421,14 +40860,20 @@ func (s *IntegrationConfigSum) Decode(d *jx.Decoder) error {
 				case "ses":
 					s.Type = SesConfigIntegrationConfigSum
 					found = true
+				case "sesCompatible":
+					s.Type = SesCompatibleConfigIntegrationConfigSum
+					found = true
 				case "inbox":
 					s.Type = InboxConfigIntegrationConfigSum
 					found = true
 				case "telegram":
 					s.Type = TelegramConfigIntegrationConfigSum
 					found = true
-				case "twilio":
-					s.Type = TwilioConfigIntegrationConfigSum
+				case "twilioApiKey":
+					s.Type = TwilioApiKeyConfigIntegrationConfigSum
+					found = true
+				case "twilioAuthToken":
+					s.Type = TwilioAuthTokenConfigIntegrationConfigSum
 					found = true
 				default:
 					return errors.Errorf("unknown type %s", typ)
@@ -39452,6 +40897,10 @@ func (s *IntegrationConfigSum) Decode(d *jx.Decoder) error {
 		if err := s.SesConfig.Decode(d); err != nil {
 			return err
 		}
+	case SesCompatibleConfigIntegrationConfigSum:
+		if err := s.SesCompatibleConfig.Decode(d); err != nil {
+			return err
+		}
 	case InboxConfigIntegrationConfigSum:
 		if err := s.InboxConfig.Decode(d); err != nil {
 			return err
@@ -39460,8 +40909,12 @@ func (s *IntegrationConfigSum) Decode(d *jx.Decoder) error {
 		if err := s.TelegramConfig.Decode(d); err != nil {
 			return err
 		}
-	case TwilioConfigIntegrationConfigSum:
-		if err := s.TwilioConfig.Decode(d); err != nil {
+	case TwilioApiKeyConfigIntegrationConfigSum:
+		if err := s.TwilioApiKeyConfig.Decode(d); err != nil {
+			return err
+		}
+	case TwilioAuthTokenConfigIntegrationConfigSum:
+		if err := s.TwilioAuthTokenConfig.Decode(d); err != nil {
 			return err
 		}
 	default:
@@ -40415,6 +41868,46 @@ func (s *KeptResponse) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *KeptResponse) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes KeptSecret as json.
+func (s KeptSecret) Encode(e *jx.Encoder) {
+	unwrapped := string(s)
+
+	e.Str(unwrapped)
+}
+
+// Decode decodes KeptSecret from json.
+func (s *KeptSecret) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode KeptSecret to nil")
+	}
+	var unwrapped string
+	if err := func() error {
+		v, err := d.Str()
+		unwrapped = string(v)
+		if err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "alias")
+	}
+	*s = KeptSecret(unwrapped)
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s KeptSecret) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *KeptSecret) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -43114,6 +44607,46 @@ func (s Name) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *Name) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes NewSecret as json.
+func (s NewSecret) Encode(e *jx.Encoder) {
+	unwrapped := string(s)
+
+	e.Str(unwrapped)
+}
+
+// Decode decodes NewSecret from json.
+func (s *NewSecret) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode NewSecret to nil")
+	}
+	var unwrapped string
+	if err := func() error {
+		v, err := d.Str()
+		unwrapped = string(v)
+		if err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "alias")
+	}
+	*s = NewSecret(unwrapped)
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s NewSecret) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *NewSecret) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -61181,6 +62714,492 @@ func (s *SentByLeafKind) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *SesCompatibleConfig) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SesCompatibleConfig) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("endpoint")
+		e.Str(s.Endpoint)
+	}
+	{
+		e.FieldStart("region")
+		e.Str(s.Region)
+	}
+	{
+		e.FieldStart("from")
+		s.From.Encode(e)
+	}
+	{
+		e.FieldStart("fromName")
+		s.FromName.Encode(e)
+	}
+	{
+		e.FieldStart("accessKeyIdLast4")
+		s.AccessKeyIdLast4.Encode(e)
+	}
+	{
+		e.FieldStart("configurationSet")
+		s.ConfigurationSet.Encode(e)
+	}
+	{
+		e.FieldStart("configurationSetMissing")
+		e.Bool(s.ConfigurationSetMissing)
+	}
+}
+
+var jsonFieldsNameOfSesCompatibleConfig = [8]string{
+	0: "kind",
+	1: "endpoint",
+	2: "region",
+	3: "from",
+	4: "fromName",
+	5: "accessKeyIdLast4",
+	6: "configurationSet",
+	7: "configurationSetMissing",
+}
+
+// Decode decodes SesCompatibleConfig from json.
+func (s *SesCompatibleConfig) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SesCompatibleConfig to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "endpoint":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.Endpoint = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"endpoint\"")
+			}
+		case "region":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Str()
+				s.Region = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"region\"")
+			}
+		case "from":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.From.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"from\"")
+			}
+		case "fromName":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				if err := s.FromName.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"fromName\"")
+			}
+		case "accessKeyIdLast4":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				if err := s.AccessKeyIdLast4.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"accessKeyIdLast4\"")
+			}
+		case "configurationSet":
+			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ConfigurationSet.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"configurationSet\"")
+			}
+		case "configurationSetMissing":
+			requiredBitSet[0] |= 1 << 7
+			if err := func() error {
+				v, err := d.Bool()
+				s.ConfigurationSetMissing = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"configurationSetMissing\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SesCompatibleConfig")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b11111111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSesCompatibleConfig) {
+					name = jsonFieldsNameOfSesCompatibleConfig[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SesCompatibleConfig) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SesCompatibleConfig) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SesCompatibleConfigInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SesCompatibleConfigInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("endpoint")
+		s.Endpoint.Encode(e)
+	}
+	{
+		e.FieldStart("region")
+		e.Str(s.Region)
+	}
+	{
+		e.FieldStart("accessKeyId")
+		s.AccessKeyId.Encode(e)
+	}
+	{
+		e.FieldStart("secretAccessKey")
+		s.SecretAccessKey.Encode(e)
+	}
+	{
+		e.FieldStart("from")
+		s.From.Encode(e)
+	}
+	{
+		if s.FromName.Set {
+			e.FieldStart("fromName")
+			s.FromName.Encode(e)
+		}
+	}
+	{
+		if s.ConfigurationSet.Set {
+			e.FieldStart("configurationSet")
+			s.ConfigurationSet.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfSesCompatibleConfigInput = [8]string{
+	0: "kind",
+	1: "endpoint",
+	2: "region",
+	3: "accessKeyId",
+	4: "secretAccessKey",
+	5: "from",
+	6: "fromName",
+	7: "configurationSet",
+}
+
+// Decode decodes SesCompatibleConfigInput from json.
+func (s *SesCompatibleConfigInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SesCompatibleConfigInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "endpoint":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Endpoint.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"endpoint\"")
+			}
+		case "region":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Str()
+				s.Region = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"region\"")
+			}
+		case "accessKeyId":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.AccessKeyId.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"accessKeyId\"")
+			}
+		case "secretAccessKey":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				if err := s.SecretAccessKey.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"secretAccessKey\"")
+			}
+		case "from":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				if err := s.From.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"from\"")
+			}
+		case "fromName":
+			if err := func() error {
+				s.FromName.Reset()
+				if err := s.FromName.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"fromName\"")
+			}
+		case "configurationSet":
+			if err := func() error {
+				s.ConfigurationSet.Reset()
+				if err := s.ConfigurationSet.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"configurationSet\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SesCompatibleConfigInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00111111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSesCompatibleConfigInput) {
+					name = jsonFieldsNameOfSesCompatibleConfigInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SesCompatibleConfigInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SesCompatibleConfigInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes SesCompatibleConfigInputKind as json.
+func (s SesCompatibleConfigInputKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes SesCompatibleConfigInputKind from json.
+func (s *SesCompatibleConfigInputKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SesCompatibleConfigInputKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch SesCompatibleConfigInputKind(v) {
+	case SesCompatibleConfigInputKindSesCompatible:
+		*s = SesCompatibleConfigInputKindSesCompatible
+	default:
+		*s = SesCompatibleConfigInputKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s SesCompatibleConfigInputKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SesCompatibleConfigInputKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes SesCompatibleConfigKind as json.
+func (s SesCompatibleConfigKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes SesCompatibleConfigKind from json.
+func (s *SesCompatibleConfigKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SesCompatibleConfigKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch SesCompatibleConfigKind(v) {
+	case SesCompatibleConfigKindSesCompatible:
+		*s = SesCompatibleConfigKindSesCompatible
+	default:
+		*s = SesCompatibleConfigKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s SesCompatibleConfigKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SesCompatibleConfigKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *SesConfig) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -61206,10 +63225,6 @@ func (s *SesConfig) encodeFields(e *jx.Encoder) {
 		s.FromName.Encode(e)
 	}
 	{
-		e.FieldStart("endpoint")
-		s.Endpoint.Encode(e)
-	}
-	{
 		e.FieldStart("accessKeyIdLast4")
 		s.AccessKeyIdLast4.Encode(e)
 	}
@@ -61223,15 +63238,14 @@ func (s *SesConfig) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSesConfig = [8]string{
+var jsonFieldsNameOfSesConfig = [7]string{
 	0: "kind",
 	1: "region",
 	2: "from",
 	3: "fromName",
-	4: "endpoint",
-	5: "accessKeyIdLast4",
-	6: "configurationSet",
-	7: "configurationSetMissing",
+	4: "accessKeyIdLast4",
+	5: "configurationSet",
+	6: "configurationSetMissing",
 }
 
 // Decode decodes SesConfig from json.
@@ -61285,18 +63299,8 @@ func (s *SesConfig) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"fromName\"")
 			}
-		case "endpoint":
-			requiredBitSet[0] |= 1 << 4
-			if err := func() error {
-				if err := s.Endpoint.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"endpoint\"")
-			}
 		case "accessKeyIdLast4":
-			requiredBitSet[0] |= 1 << 5
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				if err := s.AccessKeyIdLast4.Decode(d); err != nil {
 					return err
@@ -61306,7 +63310,7 @@ func (s *SesConfig) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"accessKeyIdLast4\"")
 			}
 		case "configurationSet":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				if err := s.ConfigurationSet.Decode(d); err != nil {
 					return err
@@ -61316,7 +63320,7 @@ func (s *SesConfig) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"configurationSet\"")
 			}
 		case "configurationSetMissing":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				v, err := d.Bool()
 				s.ConfigurationSetMissing = bool(v)
@@ -61337,7 +63341,7 @@ func (s *SesConfig) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b11111111,
+		0b01111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -61402,11 +63406,11 @@ func (s *SesConfigInput) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("accessKeyId")
-		e.Str(s.AccessKeyId)
+		s.AccessKeyId.Encode(e)
 	}
 	{
 		e.FieldStart("secretAccessKey")
-		e.Str(s.SecretAccessKey)
+		s.SecretAccessKey.Encode(e)
 	}
 	{
 		e.FieldStart("from")
@@ -61419,12 +63423,6 @@ func (s *SesConfigInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.Endpoint.Set {
-			e.FieldStart("endpoint")
-			s.Endpoint.Encode(e)
-		}
-	}
-	{
 		if s.ConfigurationSet.Set {
 			e.FieldStart("configurationSet")
 			s.ConfigurationSet.Encode(e)
@@ -61432,15 +63430,14 @@ func (s *SesConfigInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSesConfigInput = [8]string{
+var jsonFieldsNameOfSesConfigInput = [7]string{
 	0: "kind",
 	1: "region",
 	2: "accessKeyId",
 	3: "secretAccessKey",
 	4: "from",
 	5: "fromName",
-	6: "endpoint",
-	7: "configurationSet",
+	6: "configurationSet",
 }
 
 // Decode decodes SesConfigInput from json.
@@ -61477,9 +63474,7 @@ func (s *SesConfigInput) Decode(d *jx.Decoder) error {
 		case "accessKeyId":
 			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
-				v, err := d.Str()
-				s.AccessKeyId = string(v)
-				if err != nil {
+				if err := s.AccessKeyId.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -61489,9 +63484,7 @@ func (s *SesConfigInput) Decode(d *jx.Decoder) error {
 		case "secretAccessKey":
 			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
-				v, err := d.Str()
-				s.SecretAccessKey = string(v)
-				if err != nil {
+				if err := s.SecretAccessKey.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -61517,16 +63510,6 @@ func (s *SesConfigInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"fromName\"")
-			}
-		case "endpoint":
-			if err := func() error {
-				s.Endpoint.Reset()
-				if err := s.Endpoint.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"endpoint\"")
 			}
 		case "configurationSet":
 			if err := func() error {
@@ -61706,6 +63689,46 @@ func (s SesConfigurationSetName) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *SesConfigurationSetName) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes SesEndpoint as json.
+func (s SesEndpoint) Encode(e *jx.Encoder) {
+	unwrapped := string(s)
+
+	e.Str(unwrapped)
+}
+
+// Decode decodes SesEndpoint from json.
+func (s *SesEndpoint) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SesEndpoint to nil")
+	}
+	var unwrapped string
+	if err := func() error {
+		v, err := d.Str()
+		unwrapped = string(v)
+		if err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "alias")
+	}
+	*s = SesEndpoint(unwrapped)
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s SesEndpoint) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SesEndpoint) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -68426,7 +70449,7 @@ func (s *TelegramConfigInput) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("token")
-		e.Str(s.Token)
+		s.Token.Encode(e)
 	}
 }
 
@@ -68457,9 +70480,7 @@ func (s *TelegramConfigInput) Decode(d *jx.Decoder) error {
 		case "token":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				v, err := d.Str()
-				s.Token = string(v)
-				if err != nil {
+				if err := s.Token.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -71502,14 +73523,14 @@ func (s *TriggerSourceKind) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
-func (s *TwilioConfig) Encode(e *jx.Encoder) {
+func (s *TwilioApiKeyConfig) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
 	e.ObjEnd()
 }
 
 // encodeFields encodes fields.
-func (s *TwilioConfig) encodeFields(e *jx.Encoder) {
+func (s *TwilioApiKeyConfig) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("kind")
 		s.Kind.Encode(e)
@@ -71520,7 +73541,7 @@ func (s *TwilioConfig) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("apiKeySid")
-		s.ApiKeySid.Encode(e)
+		e.Str(s.ApiKeySid)
 	}
 	{
 		e.FieldStart("from")
@@ -71536,7 +73557,7 @@ func (s *TwilioConfig) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfTwilioConfig = [6]string{
+var jsonFieldsNameOfTwilioApiKeyConfig = [6]string{
 	0: "kind",
 	1: "accountSid",
 	2: "apiKeySid",
@@ -71545,10 +73566,10 @@ var jsonFieldsNameOfTwilioConfig = [6]string{
 	5: "callbacksSet",
 }
 
-// Decode decodes TwilioConfig from json.
-func (s *TwilioConfig) Decode(d *jx.Decoder) error {
+// Decode decodes TwilioApiKeyConfig from json.
+func (s *TwilioApiKeyConfig) Decode(d *jx.Decoder) error {
 	if s == nil {
-		return errors.New("invalid: unable to decode TwilioConfig to nil")
+		return errors.New("invalid: unable to decode TwilioApiKeyConfig to nil")
 	}
 	var requiredBitSet [1]uint8
 
@@ -71579,7 +73600,9 @@ func (s *TwilioConfig) Decode(d *jx.Decoder) error {
 		case "apiKeySid":
 			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
-				if err := s.ApiKeySid.Decode(d); err != nil {
+				v, err := d.Str()
+				s.ApiKeySid = string(v)
+				if err != nil {
 					return err
 				}
 				return nil
@@ -71625,7 +73648,7 @@ func (s *TwilioConfig) Decode(d *jx.Decoder) error {
 		}
 		return nil
 	}); err != nil {
-		return errors.Wrap(err, "decode TwilioConfig")
+		return errors.Wrap(err, "decode TwilioApiKeyConfig")
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
@@ -71642,8 +73665,8 @@ func (s *TwilioConfig) Decode(d *jx.Decoder) error {
 				bitIdx := bits.TrailingZeros8(result)
 				fieldIdx := i*8 + bitIdx
 				var name string
-				if fieldIdx < len(jsonFieldsNameOfTwilioConfig) {
-					name = jsonFieldsNameOfTwilioConfig[fieldIdx]
+				if fieldIdx < len(jsonFieldsNameOfTwilioApiKeyConfig) {
+					name = jsonFieldsNameOfTwilioApiKeyConfig[fieldIdx]
 				} else {
 					name = strconv.Itoa(fieldIdx)
 				}
@@ -71664,27 +73687,27 @@ func (s *TwilioConfig) Decode(d *jx.Decoder) error {
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s *TwilioConfig) MarshalJSON() ([]byte, error) {
+func (s *TwilioApiKeyConfig) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *TwilioConfig) UnmarshalJSON(data []byte) error {
+func (s *TwilioApiKeyConfig) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
 
 // Encode implements json.Marshaler.
-func (s *TwilioConfigInput) Encode(e *jx.Encoder) {
+func (s *TwilioApiKeyConfigInput) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
 	e.ObjEnd()
 }
 
 // encodeFields encodes fields.
-func (s *TwilioConfigInput) encodeFields(e *jx.Encoder) {
+func (s *TwilioApiKeyConfigInput) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("kind")
 		s.Kind.Encode(e)
@@ -71694,14 +73717,12 @@ func (s *TwilioConfigInput) encodeFields(e *jx.Encoder) {
 		e.Str(s.AccountSid)
 	}
 	{
-		if s.ApiKeySid.Set {
-			e.FieldStart("apiKeySid")
-			s.ApiKeySid.Encode(e)
-		}
+		e.FieldStart("apiKeySid")
+		e.Str(s.ApiKeySid)
 	}
 	{
 		e.FieldStart("secret")
-		e.Str(s.Secret)
+		s.Secret.Encode(e)
 	}
 	{
 		e.FieldStart("from")
@@ -71709,7 +73730,7 @@ func (s *TwilioConfigInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfTwilioConfigInput = [5]string{
+var jsonFieldsNameOfTwilioApiKeyConfigInput = [5]string{
 	0: "kind",
 	1: "accountSid",
 	2: "apiKeySid",
@@ -71717,10 +73738,10 @@ var jsonFieldsNameOfTwilioConfigInput = [5]string{
 	4: "from",
 }
 
-// Decode decodes TwilioConfigInput from json.
-func (s *TwilioConfigInput) Decode(d *jx.Decoder) error {
+// Decode decodes TwilioApiKeyConfigInput from json.
+func (s *TwilioApiKeyConfigInput) Decode(d *jx.Decoder) error {
 	if s == nil {
-		return errors.New("invalid: unable to decode TwilioConfigInput to nil")
+		return errors.New("invalid: unable to decode TwilioApiKeyConfigInput to nil")
 	}
 	var requiredBitSet [1]uint8
 
@@ -71749,9 +73770,11 @@ func (s *TwilioConfigInput) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"accountSid\"")
 			}
 		case "apiKeySid":
+			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
-				s.ApiKeySid.Reset()
-				if err := s.ApiKeySid.Decode(d); err != nil {
+				v, err := d.Str()
+				s.ApiKeySid = string(v)
+				if err != nil {
 					return err
 				}
 				return nil
@@ -71761,9 +73784,7 @@ func (s *TwilioConfigInput) Decode(d *jx.Decoder) error {
 		case "secret":
 			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
-				v, err := d.Str()
-				s.Secret = string(v)
-				if err != nil {
+				if err := s.Secret.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -71787,12 +73808,12 @@ func (s *TwilioConfigInput) Decode(d *jx.Decoder) error {
 		}
 		return nil
 	}); err != nil {
-		return errors.Wrap(err, "decode TwilioConfigInput")
+		return errors.Wrap(err, "decode TwilioApiKeyConfigInput")
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00011011,
+		0b00011111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -71804,8 +73825,8 @@ func (s *TwilioConfigInput) Decode(d *jx.Decoder) error {
 				bitIdx := bits.TrailingZeros8(result)
 				fieldIdx := i*8 + bitIdx
 				var name string
-				if fieldIdx < len(jsonFieldsNameOfTwilioConfigInput) {
-					name = jsonFieldsNameOfTwilioConfigInput[fieldIdx]
+				if fieldIdx < len(jsonFieldsNameOfTwilioApiKeyConfigInput) {
+					name = jsonFieldsNameOfTwilioApiKeyConfigInput[fieldIdx]
 				} else {
 					name = strconv.Itoa(fieldIdx)
 				}
@@ -71826,90 +73847,469 @@ func (s *TwilioConfigInput) Decode(d *jx.Decoder) error {
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s *TwilioConfigInput) MarshalJSON() ([]byte, error) {
+func (s *TwilioApiKeyConfigInput) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *TwilioConfigInput) UnmarshalJSON(data []byte) error {
+func (s *TwilioApiKeyConfigInput) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
 
-// Encode encodes TwilioConfigInputKind as json.
-func (s TwilioConfigInputKind) Encode(e *jx.Encoder) {
+// Encode encodes TwilioApiKeyConfigInputKind as json.
+func (s TwilioApiKeyConfigInputKind) Encode(e *jx.Encoder) {
 	e.Str(string(s))
 }
 
-// Decode decodes TwilioConfigInputKind from json.
-func (s *TwilioConfigInputKind) Decode(d *jx.Decoder) error {
+// Decode decodes TwilioApiKeyConfigInputKind from json.
+func (s *TwilioApiKeyConfigInputKind) Decode(d *jx.Decoder) error {
 	if s == nil {
-		return errors.New("invalid: unable to decode TwilioConfigInputKind to nil")
+		return errors.New("invalid: unable to decode TwilioApiKeyConfigInputKind to nil")
 	}
 	v, err := d.StrBytes()
 	if err != nil {
 		return err
 	}
 	// Try to use constant string.
-	switch TwilioConfigInputKind(v) {
-	case TwilioConfigInputKindTwilio:
-		*s = TwilioConfigInputKindTwilio
+	switch TwilioApiKeyConfigInputKind(v) {
+	case TwilioApiKeyConfigInputKindTwilioApiKey:
+		*s = TwilioApiKeyConfigInputKindTwilioApiKey
 	default:
-		*s = TwilioConfigInputKind(v)
+		*s = TwilioApiKeyConfigInputKind(v)
 	}
 
 	return nil
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s TwilioConfigInputKind) MarshalJSON() ([]byte, error) {
+func (s TwilioApiKeyConfigInputKind) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *TwilioConfigInputKind) UnmarshalJSON(data []byte) error {
+func (s *TwilioApiKeyConfigInputKind) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
 
-// Encode encodes TwilioConfigKind as json.
-func (s TwilioConfigKind) Encode(e *jx.Encoder) {
+// Encode encodes TwilioApiKeyConfigKind as json.
+func (s TwilioApiKeyConfigKind) Encode(e *jx.Encoder) {
 	e.Str(string(s))
 }
 
-// Decode decodes TwilioConfigKind from json.
-func (s *TwilioConfigKind) Decode(d *jx.Decoder) error {
+// Decode decodes TwilioApiKeyConfigKind from json.
+func (s *TwilioApiKeyConfigKind) Decode(d *jx.Decoder) error {
 	if s == nil {
-		return errors.New("invalid: unable to decode TwilioConfigKind to nil")
+		return errors.New("invalid: unable to decode TwilioApiKeyConfigKind to nil")
 	}
 	v, err := d.StrBytes()
 	if err != nil {
 		return err
 	}
 	// Try to use constant string.
-	switch TwilioConfigKind(v) {
-	case TwilioConfigKindTwilio:
-		*s = TwilioConfigKindTwilio
+	switch TwilioApiKeyConfigKind(v) {
+	case TwilioApiKeyConfigKindTwilioApiKey:
+		*s = TwilioApiKeyConfigKindTwilioApiKey
 	default:
-		*s = TwilioConfigKind(v)
+		*s = TwilioApiKeyConfigKind(v)
 	}
 
 	return nil
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s TwilioConfigKind) MarshalJSON() ([]byte, error) {
+func (s TwilioApiKeyConfigKind) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *TwilioConfigKind) UnmarshalJSON(data []byte) error {
+func (s *TwilioApiKeyConfigKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *TwilioAuthTokenConfig) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *TwilioAuthTokenConfig) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("accountSid")
+		e.Str(s.AccountSid)
+	}
+	{
+		e.FieldStart("from")
+		e.Str(s.From)
+	}
+	{
+		e.FieldStart("fromKind")
+		s.FromKind.Encode(e)
+	}
+	{
+		e.FieldStart("callbacksSet")
+		e.Bool(s.CallbacksSet)
+	}
+}
+
+var jsonFieldsNameOfTwilioAuthTokenConfig = [5]string{
+	0: "kind",
+	1: "accountSid",
+	2: "from",
+	3: "fromKind",
+	4: "callbacksSet",
+}
+
+// Decode decodes TwilioAuthTokenConfig from json.
+func (s *TwilioAuthTokenConfig) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode TwilioAuthTokenConfig to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "accountSid":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.AccountSid = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"accountSid\"")
+			}
+		case "from":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Str()
+				s.From = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"from\"")
+			}
+		case "fromKind":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.FromKind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"fromKind\"")
+			}
+		case "callbacksSet":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				v, err := d.Bool()
+				s.CallbacksSet = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"callbacksSet\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode TwilioAuthTokenConfig")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00011111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfTwilioAuthTokenConfig) {
+					name = jsonFieldsNameOfTwilioAuthTokenConfig[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *TwilioAuthTokenConfig) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *TwilioAuthTokenConfig) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *TwilioAuthTokenConfigInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *TwilioAuthTokenConfigInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("accountSid")
+		e.Str(s.AccountSid)
+	}
+	{
+		e.FieldStart("secret")
+		s.Secret.Encode(e)
+	}
+	{
+		e.FieldStart("from")
+		e.Str(s.From)
+	}
+}
+
+var jsonFieldsNameOfTwilioAuthTokenConfigInput = [4]string{
+	0: "kind",
+	1: "accountSid",
+	2: "secret",
+	3: "from",
+}
+
+// Decode decodes TwilioAuthTokenConfigInput from json.
+func (s *TwilioAuthTokenConfigInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode TwilioAuthTokenConfigInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "accountSid":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.AccountSid = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"accountSid\"")
+			}
+		case "secret":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Secret.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"secret\"")
+			}
+		case "from":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				v, err := d.Str()
+				s.From = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"from\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode TwilioAuthTokenConfigInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00001111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfTwilioAuthTokenConfigInput) {
+					name = jsonFieldsNameOfTwilioAuthTokenConfigInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *TwilioAuthTokenConfigInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *TwilioAuthTokenConfigInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes TwilioAuthTokenConfigInputKind as json.
+func (s TwilioAuthTokenConfigInputKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes TwilioAuthTokenConfigInputKind from json.
+func (s *TwilioAuthTokenConfigInputKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode TwilioAuthTokenConfigInputKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch TwilioAuthTokenConfigInputKind(v) {
+	case TwilioAuthTokenConfigInputKindTwilioAuthToken:
+		*s = TwilioAuthTokenConfigInputKindTwilioAuthToken
+	default:
+		*s = TwilioAuthTokenConfigInputKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s TwilioAuthTokenConfigInputKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *TwilioAuthTokenConfigInputKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes TwilioAuthTokenConfigKind as json.
+func (s TwilioAuthTokenConfigKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes TwilioAuthTokenConfigKind from json.
+func (s *TwilioAuthTokenConfigKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode TwilioAuthTokenConfigKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch TwilioAuthTokenConfigKind(v) {
+	case TwilioAuthTokenConfigKindTwilioAuthToken:
+		*s = TwilioAuthTokenConfigKindTwilioAuthToken
+	default:
+		*s = TwilioAuthTokenConfigKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s TwilioAuthTokenConfigKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *TwilioAuthTokenConfigKind) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

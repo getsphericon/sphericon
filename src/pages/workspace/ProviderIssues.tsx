@@ -8,6 +8,7 @@ import type {
   ProviderLimitWarning,
   SiteIntegrationResource,
 } from '../../generated/site/types.gen.ts'
+import { isSes, isTwilio } from './configKinds.ts'
 
 interface Issue {
   title: string
@@ -33,7 +34,7 @@ function useProviderIssues(record: SiteIntegrationResource) {
     t(($) => $.settings.integrations.providerLimit.stoppedWarning),
   )
   const { config } = record
-  if (config.kind === 'ses' && config.configurationSetMissing) {
+  if (isSes(config) && config.configurationSetMissing) {
     issues.push({
       title: t(($) => $.settings.integrations.configurationSetMissing.title),
       body: t(($) => $.settings.integrations.configurationSetMissing.body, {
@@ -42,7 +43,7 @@ function useProviderIssues(record: SiteIntegrationResource) {
       color: 'red',
     })
   }
-  if (config.kind === 'twilio' && !config.callbacksSet) {
+  if (isTwilio(config) && !config.callbacksSet) {
     issues.push({
       title: t(($) => $.settings.integrations.twilioCallbacks.title),
       body: t(($) => $.settings.integrations.twilioCallbacks.body),

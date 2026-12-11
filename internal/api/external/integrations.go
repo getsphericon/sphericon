@@ -120,17 +120,21 @@ func integrationResource(v integrations.View) externalapi.IntegrationResource {
 	// The config is a oneOf per provider, which goverter cannot express: only the wrapper
 	// is hand-written, the members are mapped by goverter.
 	cfg := v.Config
-	switch {
-	case cfg.SMTP != nil:
+	switch cfg.Kind() {
+	case integrations.KindSMTP:
 		res.Config = externalapi.IntegrationConfig{OneOf: externalapi.NewSmtpConfigIntegrationConfigSum(mapper.SmtpConfigToResource(*cfg.SMTP))}
-	case cfg.SES != nil:
+	case integrations.KindSESCompatible:
+		res.Config = externalapi.IntegrationConfig{OneOf: externalapi.NewSesCompatibleConfigIntegrationConfigSum(mapper.SesCompatibleConfigToResource(*cfg.SES))}
+	case integrations.KindSES:
 		res.Config = externalapi.IntegrationConfig{OneOf: externalapi.NewSesConfigIntegrationConfigSum(mapper.SesConfigToResource(*cfg.SES))}
-	case cfg.Inbox != nil:
+	case integrations.KindInbox:
 		res.Config = externalapi.IntegrationConfig{OneOf: externalapi.NewInboxConfigIntegrationConfigSum(externalapi.InboxConfig{Kind: externalapi.InboxConfigKindInbox})}
-	case cfg.Telegram != nil:
+	case integrations.KindTelegram:
 		res.Config = externalapi.IntegrationConfig{OneOf: externalapi.NewTelegramConfigIntegrationConfigSum(mapper.TelegramConfigToResource(*cfg.Telegram))}
-	case cfg.Twilio != nil:
-		res.Config = externalapi.IntegrationConfig{OneOf: externalapi.NewTwilioConfigIntegrationConfigSum(mapper.TwilioConfigToResource(*cfg.Twilio))}
+	case integrations.KindTwilioAPIKey:
+		res.Config = externalapi.IntegrationConfig{OneOf: externalapi.NewTwilioApiKeyConfigIntegrationConfigSum(mapper.TwilioApiKeyConfigToResource(*cfg.Twilio))}
+	case integrations.KindTwilioAuthToken:
+		res.Config = externalapi.IntegrationConfig{OneOf: externalapi.NewTwilioAuthTokenConfigIntegrationConfigSum(mapper.TwilioAuthTokenConfigToResource(*cfg.Twilio))}
 	}
 	return res
 }

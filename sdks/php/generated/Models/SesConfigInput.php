@@ -10,7 +10,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * SES credentials
+ * Amazon SES credentials as an update writes them: a blank secret keeps the stored one
 */
 class SesConfigInput implements BackedModel, Parsable 
 {
@@ -36,7 +36,7 @@ class SesConfigInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the accessKeyId property value. The accessKeyId property
+     * Gets the accessKeyId property value. The access key ID; an update takes blank as keeping the stored one, a create requires it
      * @return string|null
     */
     public function getAccessKeyId(): ?string {
@@ -68,18 +68,6 @@ class SesConfigInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the endpoint property value. Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS
-     * @return SesConfigInput_endpoint|null
-    */
-    public function getEndpoint(): ?SesConfigInput_endpoint {
-        $val = $this->getBackingStore()->get('endpoint');
-        if (is_null($val) || $val instanceof SesConfigInput_endpoint) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'endpoint'");
-    }
-
-    /**
      * The deserialization information for the current model
      * @return array<string, callable(ParseNode): void>
     */
@@ -88,7 +76,6 @@ class SesConfigInput implements BackedModel, Parsable
         return  [
             'accessKeyId' => fn(ParseNode $n) => $o->setAccessKeyId($n->getStringValue()),
             'configurationSet' => fn(ParseNode $n) => $o->setConfigurationSet($n->getObjectValue([SesConfigurationSetName::class, 'createFromDiscriminatorValue'])),
-            'endpoint' => fn(ParseNode $n) => $o->setEndpoint($n->getObjectValue([SesConfigInput_endpoint::class, 'createFromDiscriminatorValue'])),
             'from' => fn(ParseNode $n) => $o->setFrom($n->getStringValue()),
             'fromName' => fn(ParseNode $n) => $o->setFromName($n->getObjectValue([SesConfigInput_fromName::class, 'createFromDiscriminatorValue'])),
             'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(SesConfigInput_kind::class)),
@@ -134,7 +121,7 @@ class SesConfigInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the region property value. The region property
+     * Gets the region property value. The region it sends from
      * @return string|null
     */
     public function getRegion(): ?string {
@@ -146,7 +133,7 @@ class SesConfigInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the secretAccessKey property value. The secretAccessKey property
+     * Gets the secretAccessKey property value. The secret access key; an update takes blank as keeping the stored one, a create requires it
      * @return string|null
     */
     public function getSecretAccessKey(): ?string {
@@ -164,7 +151,6 @@ class SesConfigInput implements BackedModel, Parsable
     public function serialize(SerializationWriter $writer): void {
         $writer->writeStringValue('accessKeyId', $this->getAccessKeyId());
         $writer->writeObjectValue('configurationSet', $this->getConfigurationSet());
-        $writer->writeObjectValue('endpoint', $this->getEndpoint());
         $writer->writeStringValue('from', $this->getFrom());
         $writer->writeObjectValue('fromName', $this->getFromName());
         $writer->writeEnumValue('kind', $this->getKind());
@@ -173,7 +159,7 @@ class SesConfigInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the accessKeyId property value. The accessKeyId property
+     * Sets the accessKeyId property value. The access key ID; an update takes blank as keeping the stored one, a create requires it
      * @param string|null $value Value to set for the accessKeyId property.
     */
     public function setAccessKeyId(?string $value): void {
@@ -194,14 +180,6 @@ class SesConfigInput implements BackedModel, Parsable
     */
     public function setConfigurationSet(?SesConfigurationSetName $value): void {
         $this->getBackingStore()->set('configurationSet', $value);
-    }
-
-    /**
-     * Sets the endpoint property value. Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS
-     * @param SesConfigInput_endpoint|null $value Value to set for the endpoint property.
-    */
-    public function setEndpoint(?SesConfigInput_endpoint $value): void {
-        $this->getBackingStore()->set('endpoint', $value);
     }
 
     /**
@@ -229,7 +207,7 @@ class SesConfigInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the region property value. The region property
+     * Sets the region property value. The region it sends from
      * @param string|null $value Value to set for the region property.
     */
     public function setRegion(?string $value): void {
@@ -237,7 +215,7 @@ class SesConfigInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the secretAccessKey property value. The secretAccessKey property
+     * Sets the secretAccessKey property value. The secret access key; an update takes blank as keeping the stored one, a create requires it
      * @param string|null $value Value to set for the secretAccessKey property.
     */
     public function setSecretAccessKey(?string $value): void {

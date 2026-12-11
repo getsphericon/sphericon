@@ -5,7 +5,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 400
+      # Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilioApiKey` or `twilioAuthToken`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 400
       class CreateIntegrationInput
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
@@ -13,7 +13,7 @@ module Sphericon
         # Stores model information.
         attr_accessor :backing_store
 
-        # Provider config submitted by the caller, discriminated by `kind`.
+        # Provider config as a create writes it, discriminated by `kind`: what an update takes, with the secrets a create has no stored one of required (ADR 0234)
         def config
           @backing_store.get("config")
         end
@@ -40,7 +40,7 @@ module Sphericon
           @backing_store.set("isDefault", value)
         end
 
-        # Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES Integration with an `endpoint`, which requires it
+        # Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it
         def max_per_day
           @backing_store.get("maxPerDay")
         end
@@ -49,7 +49,7 @@ module Sphericon
           @backing_store.set("maxPerDay", value)
         end
 
-        # Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES Integration with an `endpoint`, which requires it
+        # Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it
         def max_per_second
           @backing_store.get("maxPerSecond")
         end
@@ -104,7 +104,7 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "config" => ->(n) { @backing_store.set("config", n.get_object_value(->(pn) { Sphericon::Generated::Models::IntegrationConfigInput.create_from_discriminator_value(pn) })) },
+            "config" => ->(n) { @backing_store.set("config", n.get_object_value(->(pn) { Sphericon::Generated::Models::CreateIntegrationConfigInput.create_from_discriminator_value(pn) })) },
             "enabled" => ->(n) { @backing_store.set("enabled", n.get_boolean_value) },
             "isDefault" => ->(n) { @backing_store.set("isDefault", n.get_boolean_value) },
             "maxPerDay" => ->(n) { @backing_store.set("maxPerDay", n.get_object_value(->(pn) { Sphericon::Generated::Models::MaxPerDay.create_from_discriminator_value(pn) })) },

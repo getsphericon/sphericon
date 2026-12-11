@@ -116,17 +116,21 @@ func integrationResource(v integrations.View) siteapi.SiteIntegrationResource {
 	res.SecretsRetiring = v.SecretsRetiring
 	// The config is a oneOf per provider, which goverter cannot express.
 	cfg := v.Config
-	switch {
-	case cfg.SMTP != nil:
+	switch cfg.Kind() {
+	case integrations.KindSMTP:
 		res.Config = siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteSmtpConfigSiteIntegrationConfigSum(mapper.SmtpConfigToResource(*cfg.SMTP))}
-	case cfg.SES != nil:
+	case integrations.KindSESCompatible:
+		res.Config = siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteSesCompatibleConfigSiteIntegrationConfigSum(mapper.SesCompatibleConfigToResource(*cfg.SES))}
+	case integrations.KindSES:
 		res.Config = siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteSesConfigSiteIntegrationConfigSum(mapper.SesConfigToResource(*cfg.SES))}
-	case cfg.Inbox != nil:
+	case integrations.KindInbox:
 		res.Config = siteapi.SiteIntegrationConfig{OneOf: siteapi.NewInboxConfigSiteIntegrationConfigSum(siteapi.InboxConfig{Kind: siteapi.InboxConfigKindInbox})}
-	case cfg.Telegram != nil:
+	case integrations.KindTelegram:
 		res.Config = siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteTelegramConfigSiteIntegrationConfigSum(mapper.TelegramConfigToResource(*cfg.Telegram))}
-	case cfg.Twilio != nil:
-		res.Config = siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteTwilioConfigSiteIntegrationConfigSum(mapper.TwilioConfigToResource(*cfg.Twilio))}
+	case integrations.KindTwilioAPIKey:
+		res.Config = siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteTwilioApiKeyConfigSiteIntegrationConfigSum(mapper.TwilioApiKeyConfigToResource(*cfg.Twilio))}
+	case integrations.KindTwilioAuthToken:
+		res.Config = siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteTwilioAuthTokenConfigSiteIntegrationConfigSum(mapper.TwilioAuthTokenConfigToResource(*cfg.Twilio))}
 	}
 	return res
 }

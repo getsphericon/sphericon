@@ -10,7 +10,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * A Telegram bot of the Workspace&apos;s own, on the `telegram` channel. Saving it checks the token with Telegram and points the bot&apos;s webhook at the integration&apos;s hook, replacing any webhook the bot had: use a bot dedicated to sphericon
+ * A Telegram bot as an update writes it: a blank token keeps the stored one
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class TelegramConfigInput implements BackedModel, Parsable {

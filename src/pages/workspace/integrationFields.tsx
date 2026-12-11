@@ -1,16 +1,29 @@
-import { Group, Text } from '@mantine/core'
+import { Group, SegmentedControl, Text } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
 import { withFieldGroup } from '../../forms/useAppForm.ts'
-import type { TwilioCredential } from '../../generated/site/types.gen.ts'
-import { zTwilioCredential } from '../../generated/site/zod.gen.ts'
 import type { zSiteIntegrationConfigInput } from '../../generated/site/zod.gen.ts'
+import { isSes, isSesKind, isTwilio, isTwilioKind } from './configKinds.ts'
+import type { TwilioKind } from './configKinds.ts'
 
 // An Integration's config as a form holds it: the write's, which a read is (ADR 0206).
-export type ConfigValues = z.input<typeof zSiteIntegrationConfigInput>
+type ConfigValues = z.input<typeof zSiteIntegrationConfigInput>
+
+// A Twilio account's config: its kind is the credential it sends with (ADR 0234).
+type TwilioValues = Extract<ConfigValues, { kind: TwilioKind }>
+
+// The config rebuilt as the other Twilio kind, keeping the account and the sender. Each kind is a
+// closed shape, so it is rebuilt rather than relabelled. The secret is cleared: an API key's secret
+// is not the Auth Token, and the other credential's is typed anew.
+function rebuiltAsTwilioKind(config: TwilioValues, kind: TwilioKind): TwilioValues {
+  const { accountSid, from } = config
+  return kind === 'twilioApiKey'
+    ? { kind, accountSid, apiKeySid: '', secret: '', from }
+    : { kind, accountSid, secret: '', from }
+}
 
 // The values the group is typed by: a form's `config`, whichever kind it is.
 const noConfig: { config: ConfigValues } = { config: { kind: 'inbox' } }
@@ -18,30 +31,24 @@ const noConfig: { config: ConfigValues } = { config: { kind: 'inbox' } }
 // The fields of an Integration's credentials, shared by the form that connects a provider and the
 // one that saves an Integration's credentials again (`stored`). A secret is never read back: the
 // second shows each blank, and a blank one keeps the stored secret, which its description says. A
-// form renders it with `fields={{ config: 'config' }}`; an SES-compatible service (`compatible`)
-// shows its endpoint, and a Twilio account that sends with an API key shows `authToken` (the
+// form renders it with `fields={{ config: 'config' }}`; an SES-compatible service (the kind
+// `sesCompatible`) shows its endpoint, and a Twilio account that sends with an API key shows `authToken` (the
 // signing Auth Token, which only a new account asks for here) after its key.
 export const ConfigFields = withFieldGroup({
   defaultValues: noConfig,
   props: {
     stored: false,
-    compatible: false,
     accessKeyIdLast4: '',
     authToken: undefined as ReactNode,
   },
-  render: function Render({ group, stored, compatible, accessKeyIdLast4, authToken }) {
+  render: function Render({ group, stored, accessKeyIdLast4, authToken }) {
     const { t } = useTranslation()
     const kind = useSelector(group.store, (state) => state.values.config.kind)
-    const withAPIKey = useSelector(
-      group.store,
-      (state) =>
-        state.values.config.kind === 'twilio' && state.values.config.credential === 'apiKey',
-    )
-    // What each way of sending is called: keyed by every credential, so one the contract adds fails
-    // to compile until it has one.
-    const credentialLabels: Record<TwilioCredential, string> = {
-      apiKey: t(($) => $.settings.integrations.fields.twilioApiKey),
-      authToken: t(($) => $.settings.integrations.fields.twilioAuthTokenOnly),
+    // What each way of sending is called: keyed by every Twilio kind, so one the contract adds
+    // fails to compile until it has one.
+    const credentialLabels: Record<TwilioKind, string> = {
+      twilioApiKey: t(($) => $.settings.integrations.fields.twilioApiKey),
+      twilioAuthToken: t(($) => $.settings.integrations.fields.twilioAuthTokenOnly),
     }
     const keep = stored ? t(($) => $.settings.integrations.fields.secretKeep) : undefined
     // A secret is required to connect a provider, and kept when left blank once stored.
@@ -63,7 +70,7 @@ export const ConfigFields = withFieldGroup({
         </group.AppField>
       )
     }
-    if (kind === 'twilio') {
+    if (isTwilioKind(kind)) {
       return (
         <>
           <group.AppField name="config.accountSid">
@@ -75,18 +82,30 @@ export const ConfigFields = withFieldGroup({
               />
             )}
           </group.AppField>
-          <group.AppField name="config.credential">
-            {(field) => (
-              <field.SegmentedControlField
-                aria-label={t(($) => $.settings.integrations.fields.twilioCredential)}
-                data={zTwilioCredential.options.map((value) => ({
-                  value,
-                  label: credentialLabels[value],
-                }))}
-              />
-            )}
+          <group.AppField name="config">
+            {(field) => {
+              const config = field.state.value
+              return isTwilio(config) ? (
+                // The credential is the config's kind, so a switch replaces the config (a plain
+                // field of `kind` would leave the other kind's fields in a closed shape), which
+                // field.SegmentedControlField, bound to one string field, cannot do.
+                <SegmentedControl
+                  aria-label={t(($) => $.settings.integrations.fields.twilioCredential)}
+                  value={config.kind}
+                  data={Object.entries(credentialLabels).map(([value, label]) => ({
+                    value,
+                    label,
+                  }))}
+                  onChange={(value) => {
+                    if (isTwilioKind(value)) {
+                      field.handleChange(rebuiltAsTwilioKind(config, value))
+                    }
+                  }}
+                />
+              ) : null
+            }}
           </group.AppField>
-          {withAPIKey ? (
+          {kind === 'twilioApiKey' ? (
             <>
               <Group grow align="flex-start">
                 <group.AppField name="config.apiKeySid">
@@ -134,10 +153,10 @@ export const ConfigFields = withFieldGroup({
         </>
       )
     }
-    if (kind === 'ses') {
+    if (isSesKind(kind)) {
       return (
         <>
-          {compatible ? (
+          {kind === 'sesCompatible' ? (
             <group.AppField name="config.endpoint">
               {(field) => (
                 <field.TextField
@@ -258,7 +277,7 @@ export const FromNameField = withFieldGroup({
     const { t } = useTranslation()
     const email = useSelector(
       group.store,
-      (state) => state.values.config.kind === 'smtp' || state.values.config.kind === 'ses',
+      (state) => state.values.config.kind === 'smtp' || isSes(state.values.config),
     )
     return email ? (
       <group.AppField name="config.fromName">

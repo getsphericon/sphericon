@@ -85,7 +85,7 @@ class SmtpConfigInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the host property value. The host property
+     * Gets the host property value. The server's host name
      * @return string|null
     */
     public function getHost(): ?string {
@@ -183,7 +183,7 @@ class SmtpConfigInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the host property value. The host property
+     * Sets the host property value. The server's host name
      * @param string|null $value Value to set for the host property.
     */
     public function setHost(?string $value): void {

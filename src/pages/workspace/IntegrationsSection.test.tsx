@@ -21,7 +21,8 @@ import type {
   Permission,
   SiteIntegrationResource,
   SiteTelegramConfig,
-  SiteTwilioConfig,
+  SiteTwilioApiKeyConfig,
+  SiteTwilioAuthTokenConfig,
   SiteWorkspaceResource,
 } from '../../generated/site/types.gen.ts'
 import { Route as emailRoute } from '../../routes/workspaces/$workspaceId/settings/email.tsx'
@@ -153,6 +154,53 @@ test('connects an SMTP provider as typed', async () => {
     ])
 })
 
+// An empty Submit marks every field the person must fill (ADR 0234) and sends nothing; a field's
+// error clears once it is filled and left.
+const keepDefaults = async (dialog: Locator) => {
+  await expect.element(dialog).toBeVisible()
+}
+const chooseAuthToken = async (dialog: Locator) => {
+  await dialog.getByText('The Auth Token').click()
+}
+const requiredOnCreate: [tile: string, labels: RegExp[], choose: typeof chooseAuthToken][] = [
+  ['SMTP', [/^SMTP host/, /^From address/], keepDefaults],
+  [
+    'Amazon SES',
+    [/^AWS region/, /^Access key ID/, /^Secret access key/, /^From address/],
+    keepDefaults,
+  ],
+  [
+    'SES-compatible service',
+    [/^Custom endpoint/, /^AWS region/, /^Access key ID/, /^Secret access key/, /^From address/],
+    keepDefaults,
+  ],
+  ['Telegram', [/^Bot token/], keepDefaults],
+  ['Twilio', [/^Account SID/, /^API key SID/, /^API key secret/, /^Send from/], keepDefaults],
+  ['Twilio', [/^Account SID/, /^Auth Token/, /^Send from/], chooseAuthToken],
+]
+
+test.each(requiredOnCreate)(
+  'an empty Submit of the %s tile marks every required field and sends nothing',
+  async (tile, labels, choose) => {
+    const bodies: unknown[] = []
+    worker.use(...list([]), create(bodies))
+    const screen = await render()
+
+    const dialog = await connect(screen, tile, choose)
+
+    await Promise.all(
+      labels.map(async (label) => expect.element(dialog.getByLabelText(label)).toBeInvalid()),
+    )
+    expect(bodies).toEqual([])
+
+    const first = dialog.getByLabelText(labels.at(0) ?? '')
+    // Any text is valid for the first field of a tile, an endpoint's being an https URL.
+    await first.fill('https://x.example.com')
+    await userEvent.tab()
+    await expect.element(first).toBeValid()
+  },
+)
+
 test('a second provider is the default only when asked, and may be named', async () => {
   const bodies: unknown[] = []
   worker.use(...list([smtp]), create(bodies))
@@ -197,7 +245,6 @@ test('connects an Amazon SES provider, which asks for no endpoint', async () => 
           region: 'eu-west-1',
           accessKeyId: 'AKIA',
           secretAccessKey: 'shh',
-          endpoint: '',
           configurationSet: '',
           from: 'hi@acme.com',
           fromName: 'Acme',
@@ -256,7 +303,7 @@ test('connects an SES-compatible service at its own endpoint, with its Provider 
         maxPerSecond: 1,
         maxPerDay: 200,
         config: {
-          kind: 'ses',
+          kind: 'sesCompatible',
           endpoint: 'https://email.example.com',
           region: 'ru-central1',
         },
@@ -413,7 +460,7 @@ test('saves the limits over the provider as read, and a blank clears one', async
   await expect.poll(() => bodies).toEqual([{ ...limited, maxPerSecond: 20, maxPerDay: null }])
 })
 
-const compatibleConfig = {
+const amazonConfig = {
   kind: 'ses',
   region: 'ru-central1',
   accessKeyId: '',
@@ -421,9 +468,14 @@ const compatibleConfig = {
   accessKeyIdLast4: 'WXYZ',
   from: 'hi@acme.com',
   fromName: '',
-  endpoint: 'https://email.example.com',
   configurationSet: '',
   configurationSetMissing: false,
+} as const
+
+const compatibleConfig = {
+  ...amazonConfig,
+  kind: 'sesCompatible',
+  endpoint: 'https://email.example.com',
 } as const
 
 test('a stopped provider leads with the hold and explains its other issues in the same dialog', async () => {
@@ -433,8 +485,7 @@ test('a stopped provider leads with the hold and explains its other issues in th
     name: 'Amazon SES',
     provider: 'ses',
     config: {
-      ...compatibleConfig,
-      endpoint: '',
+      ...amazonConfig,
       configurationSet: 'marketing',
       configurationSetMissing: true,
     },
@@ -511,7 +562,7 @@ test('an SES account is saved again with its access key ID left blank, which kee
   const ses: SiteIntegrationResource = {
     ...smtp,
     provider: 'ses',
-    config: { ...compatibleConfig, endpoint: '', configurationSet: 'marketing' },
+    config: { ...amazonConfig, configurationSet: 'marketing' },
   }
   worker.use(...list([ses]), saveCredentials(bodies))
   const screen = await render()
@@ -525,6 +576,45 @@ test('an SES account is saved again with its access key ID left blank, which kee
 
   await expect.poll(() => bodies).toEqual([ses])
   await expect.element(dialog).not.toBeInTheDocument()
+})
+
+// The kind of an SES service is fixed at creation (ADR 0234): the credentials page of an
+// SES-compatible service shows its endpoint, required, and an Amazon SES one shows none.
+test('the credentials of an SES-compatible service show its endpoint, required', async () => {
+  const bodies: unknown[] = []
+  const compatible: SiteIntegrationResource = {
+    ...smtp,
+    provider: 'ses',
+    config: compatibleConfig,
+  }
+  worker.use(...list([compatible]), saveCredentials(bodies))
+  const screen = await render()
+
+  const dialog = await openCredentials(screen)
+  const endpoint = dialog.getByLabelText(/^Custom endpoint/)
+  await expect.element(endpoint).toHaveValue('https://email.example.com')
+  await endpoint.clear()
+  await dialog.getByRole('button', { name: 'Save credentials' }).click()
+  await expect.element(endpoint).toBeInvalid()
+  expect(bodies).toEqual([])
+
+  await endpoint.fill('https://other.example.com')
+  await dialog.getByRole('button', { name: 'Save credentials' }).click()
+  await expect
+    .poll(() => bodies)
+    .toEqual([
+      { ...compatible, config: { ...compatibleConfig, endpoint: 'https://other.example.com' } },
+    ])
+})
+
+test('the credentials of an Amazon SES account show no endpoint', async () => {
+  const ses: SiteIntegrationResource = { ...smtp, provider: 'ses', config: amazonConfig }
+  worker.use(...list([ses]))
+  const screen = await render()
+
+  const dialog = await openCredentials(screen)
+  await expect.element(dialog.getByLabelText(/^AWS region/)).toBeVisible()
+  await expect.element(dialog.getByLabelText(/^Custom endpoint/)).not.toBeInTheDocument()
 })
 
 test('the Test inbox has no credentials to save', async () => {
@@ -1122,9 +1212,8 @@ test("saves a Telegram bot's new token", async () => {
     .toEqual([{ ...telegramBot, config: { ...telegramConfig, token: '7000000001:AAnew' } }])
 })
 
-const twilioConfig: SiteTwilioConfig = {
-  kind: 'twilio',
-  credential: 'apiKey',
+const twilioConfig: SiteTwilioApiKeyConfig = {
+  kind: 'twilioApiKey',
   accountSid: 'AC-test-account',
   apiKeySid: 'SK-test-key',
   secret: '',
@@ -1132,6 +1221,9 @@ const twilioConfig: SiteTwilioConfig = {
   fromKind: 'number',
   callbacksSet: true,
 }
+
+const { apiKeySid: _apiKeySid, kind: _kind, ...tokenFields } = twilioConfig
+const tokenConfig: SiteTwilioAuthTokenConfig = { ...tokenFields, kind: 'twilioAuthToken' }
 
 const twilioAccount: SiteIntegrationResource = {
   ...smtp,
@@ -1179,8 +1271,7 @@ test('connects a Twilio account with an API key, its Auth Token kept apart, and 
         maxPerSecond: null,
         maxPerDay: null,
         config: {
-          kind: 'twilio',
-          credential: 'apiKey',
+          kind: 'twilioApiKey',
           accountSid: ' AC-test-account ',
           apiKeySid: 'SK-test-key',
           secret: 'keysecret',
@@ -1212,8 +1303,7 @@ test('a Twilio account sending with its Auth Token asks for the one token', asyn
     .toMatchObject([
       {
         config: {
-          kind: 'twilio',
-          credential: 'authToken',
+          kind: 'twilioAuthToken',
           accountSid: 'AC-test-account',
           secret: 'authtoken',
           from: 'Acme Shop',
@@ -1222,6 +1312,19 @@ test('a Twilio account sending with its Auth Token asks for the one token', asyn
       },
     ])
   await expect.element(screen.getByLabelText(/^Auth Token/)).not.toBeInTheDocument()
+})
+
+// An API key's secret is not the Auth Token: switching the credential clears the typed secret.
+test('switching the Twilio credential does not carry the typed secret to the other kind', async () => {
+  worker.use(...list([smtp]))
+  const screen = await render()
+  await connect(screen, 'Twilio', async (dialog) => {
+    await dialog.getByLabelText(/^API key secret/).fill('keysecret')
+
+    await dialog.getByText('The Auth Token').click()
+
+    await expect.element(dialog.getByLabelText(/^Auth Token/)).toHaveValue('')
+  })
 })
 
 test('saves a Twilio account again with its stored secret and Auth Token left blank', async () => {
@@ -1241,12 +1344,8 @@ test('saves a Twilio account again with its stored secret and Auth Token left bl
 })
 
 test('a Twilio account saved again needs its Account SID', async () => {
-  worker.use(
-    ...list([twilioAccount]),
-    handleSiteIntegrationsSaveCredentials(() =>
-      problem(400, { errors: { 'config.accountSid': ['this field is required'] } }),
-    ),
-  )
+  const bodies: unknown[] = []
+  worker.use(...list([twilioAccount]), saveCredentials(bodies))
   const screen = await render()
 
   const dialog = await openCredentials(screen)
@@ -1255,22 +1354,70 @@ test('a Twilio account saved again needs its Account SID', async () => {
   await dialog.getByRole('button', { name: 'Save credentials' }).click()
 
   await expect.element(accountSid).toBeInvalid()
-  await expect.element(accountSid).toHaveAccessibleDescription(/this field is required/)
+  await expect.element(accountSid).toHaveAccessibleDescription(/This field is required/)
+  expect(bodies).toEqual([])
 })
 
-test("a refusal of a Twilio account's credential shows under its choice", async () => {
+test("a Twilio account's credentials are switched by the kind and saved as that kind", async () => {
+  const bodies: unknown[] = []
+  worker.use(...list([twilioAccount]), saveCredentials(bodies))
+  const screen = await render()
+
+  const dialog = await openCredentials(screen)
+  await dialog.getByText('The Auth Token').click()
+  await expect.element(dialog.getByLabelText(/^API key SID/)).not.toBeInTheDocument()
+  await dialog.getByRole('button', { name: 'Save credentials' }).click()
+  await expect
+    .poll(() => bodies)
+    .toEqual([
+      {
+        ...twilioAccount,
+        config: {
+          kind: 'twilioAuthToken',
+          accountSid: 'AC-test-account',
+          secret: '',
+          from: '+15017250604',
+        },
+      },
+    ])
+})
+
+test('switching a Twilio account back to an API key asks for its SID again', async () => {
+  const bodies: unknown[] = []
+  const tokenOnly: SiteIntegrationResource = { ...twilioAccount, config: tokenConfig }
+  worker.use(...list([tokenOnly]), saveCredentials(bodies))
+  const screen = await render()
+
+  const dialog = await openCredentials(screen)
+  await dialog.getByText('An API key').click()
+  await expect.element(dialog.getByLabelText(/^API key SID/)).toHaveValue('')
+  await dialog.getByRole('button', { name: 'Save credentials' }).click()
+
+  await expect.element(dialog.getByLabelText(/^API key SID/)).toBeInvalid()
+  expect(bodies).toEqual([])
+})
+
+test("a Twilio account's blank signing Auth Token beside an API key is shown under its field", async () => {
   worker.use(
-    ...list([twilioAccount]),
-    handleSiteIntegrationsSaveCredentials(() =>
-      problem(400, { errors: { 'config.credential': ['this credential is not taken here'] } }),
+    ...list([smtp]),
+    handleSiteIntegrationsCreate(() =>
+      problem(400, {
+        errors: { 'params.auth_token': ['an Auth Token is required beside an API key'] },
+      }),
     ),
   )
   const screen = await render()
 
-  const dialog = await openCredentials(screen)
-  await dialog.getByRole('button', { name: 'Save credentials' }).click()
+  const dialog = await connect(screen, 'Twilio', async (form) => {
+    await form.getByLabelText(/^Account SID/).fill('AC-test-account')
+    await form.getByLabelText(/^API key SID/).fill('SK-test-key')
+    await form.getByLabelText(/^API key secret/).fill('keysecret')
+    await form.getByLabelText(/^Send from/).fill('+15017250604')
+  })
 
-  await expect.element(dialog.getByText('this credential is not taken here')).toBeVisible()
+  await expect
+    .element(dialog.getByText('an Auth Token is required beside an API key'))
+    .toBeVisible()
 })
 
 // The server rotates the Auth Token the callbacks are signed with to the new one.
@@ -1278,7 +1425,7 @@ test('a Twilio account that sends with its Auth Token saves a new one', async ()
   const bodies: unknown[] = []
   const tokenOnly: SiteIntegrationResource = {
     ...twilioAccount,
-    config: { ...twilioConfig, credential: 'authToken', apiKeySid: '' },
+    config: tokenConfig,
   }
   worker.use(...list([tokenOnly]), saveCredentials(bodies))
   const screen = await render()
@@ -1293,7 +1440,7 @@ test('a Twilio account that sends with its Auth Token saves a new one', async ()
     .toEqual([
       {
         ...tokenOnly,
-        config: { ...twilioConfig, credential: 'authToken', apiKeySid: '', secret: 'newtoken' },
+        config: { ...tokenConfig, secret: 'newtoken' },
       },
     ])
 })
@@ -1306,9 +1453,7 @@ test('a Twilio sender whose callbacks sphericon could not set shows the address 
     isDefault: false,
     hookUrl: 'https://app.test/hooks/omik_alpha',
     config: {
-      ...twilioConfig,
-      credential: 'authToken',
-      apiKeySid: '',
+      ...tokenConfig,
       from: 'Acme',
       fromKind: 'alphanumeric',
       callbacksSet: false,

@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/go-faster/jx"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -19,15 +20,19 @@ import (
 
 const smtpSecret = "hunter2-smtp-secret"
 
-func smtpInput(host string) externalapi.IntegrationConfigInput {
-	return externalapi.IntegrationConfigInput{OneOf: externalapi.NewSmtpConfigInputIntegrationConfigInputSum(externalapi.SmtpConfigInput{
+func smtpConfig(host string) externalapi.SmtpConfigInput {
+	return externalapi.SmtpConfigInput{
 		Kind:     externalapi.SmtpConfigInputKindSMTP,
 		Host:     host,
 		Port:     587,
 		Username: externalapi.NewOptNilString("mailer"),
 		Password: externalapi.NewOptNilString(smtpSecret),
 		From:     "sender@acme.test",
-	})}
+	}
+}
+
+func smtpInput(host string) externalapi.CreateIntegrationConfigInput {
+	return externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewSmtpConfigInputCreateIntegrationConfigInputSum(smtpConfig(host))}
 }
 
 func createSMTP(t *testing.T, c *externalapi.Client, name string, isDefault bool) *externalapi.IntegrationResource {
@@ -145,7 +150,7 @@ func TestExternalIntegrationsUpdateKeepsCredentialsAndRedacts(t *testing.T) {
 	// A blank password inside a supplied config keeps the stored secret while the host,
 	// port and username are unchanged; the response stays redacted either way.
 	blankPassword := func(host string) externalapi.IntegrationConfigInput {
-		smtpIn := smtpInput(host).OneOf.SmtpConfigInput
+		smtpIn := smtpConfig(host)
 		smtpIn.Password = externalapi.OptNilString{}
 		return externalapi.IntegrationConfigInput{OneOf: externalapi.NewSmtpConfigInputIntegrationConfigInputSum(smtpIn)}
 	}
@@ -208,8 +213,8 @@ func TestExternalIntegrationsSESNamesItsSNSTopicInTheParams(t *testing.T) {
 	ses := func(topic string) *externalapi.CreateIntegrationInput {
 		return &externalapi.CreateIntegrationInput{
 			Name: externalapi.Name("SES " + topic),
-			Config: externalapi.IntegrationConfigInput{OneOf: externalapi.NewSesConfigInputIntegrationConfigInputSum(externalapi.SesConfigInput{
-				Kind: externalapi.SesConfigInputKindSes, Region: "eu-west-1", AccessKeyId: "AKIAXXXX", SecretAccessKey: "s", From: "a@acme.test",
+			Config: externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewCreateSesConfigInputCreateIntegrationConfigInputSum(externalapi.CreateSesConfigInput{
+				Kind: externalapi.CreateSesConfigInputKindSes, Region: "eu-west-1", AccessKeyId: "AKIAXXXX", SecretAccessKey: "s", From: "a@acme.test",
 			})},
 			Preset: externalapi.NewOptNilString("ses"),
 			Params: externalapi.NewOptJsonObject(externalapi.JsonObject{"topic_arn": jx.Raw(strconv.Quote(topic))}),
@@ -248,8 +253,8 @@ func TestExternalIntegrationsSESConfigurationSet(t *testing.T) {
 
 	created, err := c.IntegrationsCreate(ctx, &externalapi.CreateIntegrationInput{
 		Name: externalapi.Name("SES marketing"),
-		Config: externalapi.IntegrationConfigInput{OneOf: externalapi.NewSesConfigInputIntegrationConfigInputSum(externalapi.SesConfigInput{
-			Kind: externalapi.SesConfigInputKindSes, Region: "eu-west-1", AccessKeyId: "AKIAXXXX", SecretAccessKey: "s", From: "a@acme.test",
+		Config: externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewCreateSesConfigInputCreateIntegrationConfigInputSum(externalapi.CreateSesConfigInput{
+			Kind: externalapi.CreateSesConfigInputKindSes, Region: "eu-west-1", AccessKeyId: "AKIAXXXX", SecretAccessKey: "s", From: "a@acme.test",
 			ConfigurationSet: externalapi.NewOptNilSesConfigurationSetName("marketing"),
 		})},
 	}, externalapi.IntegrationsCreateParams{})
@@ -261,4 +266,141 @@ func TestExternalIntegrationsSESConfigurationSet(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "marketing", string(got.Response.Config.OneOf.SesConfig.ConfigurationSet.Or("")))
 	assert.True(t, got.Response.Config.OneOf.SesConfig.ConfigurationSetMissing)
+}
+
+// A create with every required field blank is refused with each of them at once, by its path
+// (ADR 0234): the secrets a create has no stored one of, and the fields whose blank means nothing.
+func TestExternalIntegrationsCreateListsEveryBlankRequiredField(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsWrite)
+
+	for name, tc := range map[string]struct {
+		cfg    externalapi.CreateIntegrationConfigInput
+		fields []string
+	}{
+		"an SMTP server": {
+			externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewSmtpConfigInputCreateIntegrationConfigInputSum(externalapi.SmtpConfigInput{
+				Kind: externalapi.SmtpConfigInputKindSMTP, Port: 587, From: "sender@acme.test",
+			})},
+			[]string{"/config/host"},
+		},
+		"Amazon SES": {
+			externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewCreateSesConfigInputCreateIntegrationConfigInputSum(externalapi.CreateSesConfigInput{
+				Kind: externalapi.CreateSesConfigInputKindSes, From: "sender@acme.test",
+			})},
+			[]string{"/config/region", "/config/accessKeyId", "/config/secretAccessKey"},
+		},
+		"an SES-compatible service": {
+			externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewCreateSesCompatibleConfigInputCreateIntegrationConfigInputSum(externalapi.CreateSesCompatibleConfigInput{
+				Kind: externalapi.CreateSesCompatibleConfigInputKindSesCompatible, From: "sender@acme.test",
+			})},
+			[]string{"/config/endpoint", "/config/region", "/config/accessKeyId", "/config/secretAccessKey"},
+		},
+		"a Telegram bot": {
+			externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewCreateTelegramConfigInputCreateIntegrationConfigInputSum(externalapi.CreateTelegramConfigInput{
+				Kind: externalapi.CreateTelegramConfigInputKindTelegram,
+			})},
+			[]string{"/config/token"},
+		},
+		"twilio with an API key": {
+			externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewCreateTwilioApiKeyConfigInputCreateIntegrationConfigInputSum(externalapi.CreateTwilioApiKeyConfigInput{
+				Kind: externalapi.CreateTwilioApiKeyConfigInputKindTwilioApiKey,
+			})},
+			[]string{"/config/accountSid", "/config/apiKeySid", "/config/secret", "/config/from"},
+		},
+		"twilio with the Auth Token": {
+			externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewCreateTwilioAuthTokenConfigInputCreateIntegrationConfigInputSum(externalapi.CreateTwilioAuthTokenConfigInput{
+				Kind: externalapi.CreateTwilioAuthTokenConfigInputKindTwilioAuthToken,
+			})},
+			[]string{"/config/accountSid", "/config/secret", "/config/from"},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			_, err := c.IntegrationsCreate(t.Context(), &externalapi.CreateIntegrationInput{Name: "blank", Config: tc.cfg}, externalapi.IntegrationsCreateParams{})
+			refusal := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+			pointers := lo.Map(refusal.Errors, func(e externalapi.FieldProblem, _ int) string { return e.Pointer })
+			assert.ElementsMatch(t, tc.fields, pointers)
+		})
+	}
+}
+
+// An update takes a blank secret as keeping the stored one, and refuses a blank region or host on
+// its field.
+func TestExternalIntegrationsUpdateTakesABlankSecretButNotABlankRegionOrHost(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
+	created, err := c.IntegrationsCreate(ctx, &externalapi.CreateIntegrationInput{
+		Name: "ses",
+		Config: externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewCreateSesConfigInputCreateIntegrationConfigInputSum(externalapi.CreateSesConfigInput{
+			Kind: externalapi.CreateSesConfigInputKindSes, Region: "eu-west-1", AccessKeyId: "AKIAKEEPME42", SecretAccessKey: "secret", From: "sender@acme.test",
+		})},
+	}, externalapi.IntegrationsCreateParams{})
+	require.NoError(t, err)
+	id := externalapi.IntegrationsUpdateParams{ID: created.Response.ID}
+	save := func(region, accessKeyID string) (*externalapi.IntegrationsGetOKHeaders, error) {
+		id.IfMatch = testhelper.ETag(env.IntegrationRevision(ctx, t, int64(created.Response.ID)))
+		return c.IntegrationsUpdate(ctx, &externalapi.UpdateIntegrationInput{Config: externalapi.NewOptIntegrationConfigInput(
+			externalapi.IntegrationConfigInput{OneOf: externalapi.NewSesConfigInputIntegrationConfigInputSum(externalapi.SesConfigInput{
+				Kind: externalapi.SesConfigInputKindSes, Region: region, AccessKeyId: externalapi.KeptSecret(accessKeyID), From: "sender@acme.test",
+			})})}, id)
+	}
+
+	kept, err := save("eu-west-1", "")
+	require.NoError(t, err)
+	ses, ok := kept.Response.Config.OneOf.GetSesConfig()
+	require.True(t, ok)
+	assert.Equal(t, "ME42", ses.AccessKeyIdLast4.Value, "the stored access key id stays")
+
+	_, err = save("", "")
+	refusal := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, []string{"/config/region"}, lo.Map(refusal.Errors, func(e externalapi.FieldProblem, _ int) string { return e.Pointer }))
+}
+
+// An SES service is read as `ses` (Amazon SES, no endpoint) or `sesCompatible`, and its kind is
+// fixed at creation (ADR 0234): a save of the other kind is refused on `config`, and within
+// `sesCompatible` the endpoint may change, with its secret given again.
+func TestExternalIntegrationsSesKindIsFixedAtCreation(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
+	created, err := c.IntegrationsCreate(ctx, &externalapi.CreateIntegrationInput{
+		Name: "gateway", MaxPerSecond: externalapi.NewOptNilMaxPerSecond(1), MaxPerDay: externalapi.NewOptNilMaxPerDay(200),
+		Config: externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewCreateSesCompatibleConfigInputCreateIntegrationConfigInputSum(externalapi.CreateSesCompatibleConfigInput{
+			Kind: externalapi.CreateSesCompatibleConfigInputKindSesCompatible, Endpoint: "https://email.example.com",
+			Region: "eu-west-1", AccessKeyId: "AKIAXXXX", SecretAccessKey: "s", From: "sender@acme.test",
+		})},
+	}, externalapi.IntegrationsCreateParams{})
+	require.NoError(t, err)
+	_, ok := created.Response.Config.OneOf.GetSesCompatibleConfig()
+	require.True(t, ok, "an SES-compatible service is read as sesCompatible")
+
+	aws, err := c.IntegrationsGet(ctx, externalapi.IntegrationsGetParams{ID: entityIDString(fixtures.IntegrationAcmeSesID)})
+	require.NoError(t, err)
+	_, ok = aws.Response.Config.OneOf.GetSesConfig()
+	require.True(t, ok, "Amazon SES is read as ses")
+
+	save := func(id externalapi.EntityId, cfg externalapi.IntegrationConfigInput) error {
+		_, err := c.IntegrationsUpdate(ctx, &externalapi.UpdateIntegrationInput{Config: externalapi.NewOptIntegrationConfigInput(cfg)},
+			externalapi.IntegrationsUpdateParams{ID: id, IfMatch: testhelper.ETag(env.IntegrationRevision(ctx, t, int64(id)))})
+		return err
+	}
+	amazon := externalapi.IntegrationConfigInput{OneOf: externalapi.NewSesConfigInputIntegrationConfigInputSum(externalapi.SesConfigInput{
+		Kind: externalapi.SesConfigInputKindSes, Region: "eu-west-1", AccessKeyId: "AKIAXXXX", SecretAccessKey: "s", From: "sender@acme.test",
+	})}
+	compatible := func(endpoint, secret string) externalapi.IntegrationConfigInput {
+		return externalapi.IntegrationConfigInput{OneOf: externalapi.NewSesCompatibleConfigInputIntegrationConfigInputSum(externalapi.SesCompatibleConfigInput{
+			Kind: externalapi.SesCompatibleConfigInputKindSesCompatible, Endpoint: externalapi.SesEndpoint(endpoint),
+			Region: "eu-west-1", AccessKeyId: "AKIAXXXX", SecretAccessKey: externalapi.KeptSecret(secret), From: "sender@acme.test",
+		})}
+	}
+	pointers := func(err error) []string {
+		refusal := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+		return lo.Map(refusal.Errors, func(e externalapi.FieldProblem, _ int) string { return e.Pointer })
+	}
+
+	assert.Equal(t, []string{"/config"}, pointers(save(created.Response.ID, amazon)), "Amazon SES credentials onto a compatible service")
+	assert.Equal(t, []string{"/config"}, pointers(save(entityIDString(fixtures.IntegrationAcmeSesID), compatible("https://email.example.com", "s"))), "compatible credentials onto Amazon SES")
+	require.NoError(t, save(created.Response.ID, compatible("https://other.example.com", "s")), "another endpoint with its secret given again")
+	assert.Error(t, save(created.Response.ID, compatible("https://third.example.com", "")), "another endpoint without its secret")
 }

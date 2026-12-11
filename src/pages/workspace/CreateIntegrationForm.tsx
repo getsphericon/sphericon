@@ -12,12 +12,15 @@ import type { IntegrationProvider } from '../../generated/site/types.gen.ts'
 import { zSiteCreateIntegrationInput } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { ConfigFields, FromNameField } from './integrationFields.tsx'
-import type { ConfigValues } from './integrationFields.tsx'
 import { ProviderLimitFields } from './ProviderLimitFields.tsx'
 
 // The provider a create form connects: SES-compatible services speak the SES API at an endpoint of
 // their own. The Test inbox takes no form.
 export type ConnectTile = Exclude<IntegrationProvider, 'inbox'> | 'sesCompatible'
+
+// The new Integration as the form holds it: the create's input (ADR 0206).
+type CreateValues = z.input<typeof zSiteCreateIntegrationInput>
+type ConfigValues = CreateValues['config']
 
 const BLANK_SES: ConfigValues = {
   kind: 'ses',
@@ -26,14 +29,13 @@ const BLANK_SES: ConfigValues = {
   secretAccessKey: '',
   from: '',
   fromName: '',
-  endpoint: '',
   configurationSet: '',
 }
 
 // Each provider's blank credentials, by tile.
 const BLANK_CONFIG: Record<ConnectTile, ConfigValues> = {
   ses: BLANK_SES,
-  sesCompatible: BLANK_SES,
+  sesCompatible: { ...BLANK_SES, kind: 'sesCompatible', endpoint: '' },
   smtp: {
     kind: 'smtp',
     host: '',
@@ -45,17 +47,13 @@ const BLANK_CONFIG: Record<ConnectTile, ConfigValues> = {
   },
   telegram: { kind: 'telegram', token: '' },
   twilio: {
-    kind: 'twilio',
-    credential: 'apiKey',
+    kind: 'twilioApiKey',
     accountSid: '',
     apiKeySid: '',
     secret: '',
     from: '',
   },
 }
-
-// The new Integration as the form holds it: the create's input (ADR 0206).
-type CreateValues = z.input<typeof zSiteCreateIntegrationInput>
 
 // The form that connects a provider, mounted per tile. The server names an Integration left
 // unnamed after where it sends from, and makes the first of a Channel its default; a later one is
@@ -131,7 +129,6 @@ export function CreateIntegrationForm({
           form={form}
           fields={{ config: 'config' }}
           stored={false}
-          compatible={compatible}
           accessKeyIdLast4=""
           authToken={
             <form.AppField name="params.auth_token">

@@ -311,7 +311,7 @@ func TestATelegramBroadcastIsHeldWhileItsBotIsRefusedAndResumesWhenTheTokenIsSav
 
 	_, err = c.SiteIntegrationsSaveCredentials(ctx, &siteapi.SiteSaveIntegrationCredentialsInput{Config: siteapi.SiteIntegrationConfigInput{
 		OneOf: siteapi.NewSiteTelegramConfigInputSiteIntegrationConfigInputSum(siteapi.SiteTelegramConfigInput{
-			Kind: siteapi.SiteTelegramConfigInputKindTelegram, Token: rotated,
+			Kind: siteapi.SiteTelegramConfigInputKindTelegram, Token: siteapi.KeptSecret(rotated),
 		}),
 	}}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: fixtures.LacunaID, ID: bot.Integration.ID})
 	require.NoError(t, err)

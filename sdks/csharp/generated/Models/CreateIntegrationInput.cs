@@ -9,26 +9,26 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilio`) is checked with Twilio and its sender&apos;s callbacks set before the save; a refusal is a 400
+    /// Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilioApiKey` or `twilioAuthToken`) is checked with Twilio and its sender&apos;s callbacks set before the save; a refusal is a 400
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class CreateIntegrationInput : IBackedModel, IParsable
     {
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
-        /// <summary>Provider config submitted by the caller, discriminated by `kind`.</summary>
+        /// <summary>Provider config as a create writes it, discriminated by `kind`: what an update takes, with the secrets a create has no stored one of required (ADR 0234)</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.IntegrationConfigInput? Config
+        public global::Sphericon.Generated.Models.CreateIntegrationConfigInput? Config
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.IntegrationConfigInput?>("config"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CreateIntegrationConfigInput?>("config"); }
             set { BackingStore?.Set("config", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.IntegrationConfigInput Config
+        public global::Sphericon.Generated.Models.CreateIntegrationConfigInput Config
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.IntegrationConfigInput>("config"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CreateIntegrationConfigInput>("config"); }
             set { BackingStore?.Set("config", value); }
         }
 #endif
@@ -44,7 +44,7 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<bool?>("isDefault"); }
             set { BackingStore?.Set("isDefault", value); }
         }
-        /// <summary>Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES Integration with an `endpoint`, which requires it</summary>
+        /// <summary>Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::Sphericon.Generated.Models.MaxPerDay? MaxPerDay
@@ -60,7 +60,7 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("maxPerDay", value); }
         }
 #endif
-        /// <summary>Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES Integration with an `endpoint`, which requires it</summary>
+        /// <summary>Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::Sphericon.Generated.Models.MaxPerSecond? MaxPerSecond
@@ -149,7 +149,7 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "config", n => { Config = n.GetObjectValue<global::Sphericon.Generated.Models.IntegrationConfigInput>(global::Sphericon.Generated.Models.IntegrationConfigInput.CreateFromDiscriminatorValue); } },
+                { "config", n => { Config = n.GetObjectValue<global::Sphericon.Generated.Models.CreateIntegrationConfigInput>(global::Sphericon.Generated.Models.CreateIntegrationConfigInput.CreateFromDiscriminatorValue); } },
                 { "enabled", n => { Enabled = n.GetBoolValue(); } },
                 { "isDefault", n => { IsDefault = n.GetBoolValue(); } },
                 { "maxPerDay", n => { MaxPerDay = n.GetObjectValue<global::Sphericon.Generated.Models.MaxPerDay>(global::Sphericon.Generated.Models.MaxPerDay.CreateFromDiscriminatorValue); } },
@@ -166,7 +166,7 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.IntegrationConfigInput>("config", Config);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.CreateIntegrationConfigInput>("config", Config);
             writer.WriteBoolValue("enabled", Enabled);
             writer.WriteBoolValue("isDefault", IsDefault);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.MaxPerDay>("maxPerDay", MaxPerDay);

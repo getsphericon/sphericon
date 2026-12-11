@@ -124,14 +124,25 @@ func TestSiteIntegrationsReportEffectiveLimitAndUsage(t *testing.T) {
 	assert.Equal(t, int32(1), usage[2])
 }
 
-// compatibleInput is an SES Integration with its own endpoint: an SES-compatible service
-// (a self-hosted gateway) that has no quota call, so the user gives its Provider limit.
-func compatibleInput() siteapi.SiteIntegrationConfigInput {
-	return siteapi.SiteIntegrationConfigInput{
-		OneOf: siteapi.NewSiteSesConfigInputSiteIntegrationConfigInputSum(siteapi.SiteSesConfigInput{
-			Kind: siteapi.SiteSesConfigInputKindSes, Region: "ru-central1", AccessKeyId: "AKIA1234",
+// compatibleInput is an SES-compatible service (a self-hosted gateway) at its own endpoint, which
+// has no quota call, so the user gives its Provider limit.
+func compatibleInput(endpoint string) siteapi.SiteCreateIntegrationConfigInput {
+	return siteapi.SiteCreateIntegrationConfigInput{
+		OneOf: siteapi.NewSiteCreateSesCompatibleConfigInputSiteCreateIntegrationConfigInputSum(siteapi.SiteCreateSesCompatibleConfigInput{
+			Kind: siteapi.SiteCreateSesCompatibleConfigInputKindSesCompatible, Region: "ru-central1", AccessKeyId: "AKIA1234",
 			SecretAccessKey: "secret", From: "noreply@acme.test",
-			Endpoint: "https://email.example.com",
+			Endpoint: siteapi.SesEndpoint(endpoint),
+		}),
+	}
+}
+
+// saveCompatibleInput is compatibleInput as a save of the credentials writes it.
+func saveCompatibleInput(endpoint, secret string) siteapi.SiteIntegrationConfigInput {
+	return siteapi.SiteIntegrationConfigInput{
+		OneOf: siteapi.NewSiteSesCompatibleConfigInputSiteIntegrationConfigInputSum(siteapi.SiteSesCompatibleConfigInput{
+			Kind: siteapi.SiteSesCompatibleConfigInputKindSesCompatible, Region: "ru-central1", AccessKeyId: "AKIA1234",
+			SecretAccessKey: siteapi.KeptSecret(secret), From: "noreply@acme.test",
+			Endpoint: siteapi.SesEndpoint(endpoint),
 		}),
 	}
 }
@@ -166,7 +177,7 @@ func TestSiteIntegrationsSesCompatibleRequiresTheProviderLimit(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			in := tc.in
-			in.Name, in.Config = siteapi.NewOptName("Custom SES"), compatibleInput()
+			in.Name, in.Config = siteapi.NewOptName("Custom SES"), compatibleInput("https://email.example.com")
 			_, err := c.SiteIntegrationsCreate(ctx, &in, params)
 			fields := refusedFields(t, err)
 			assert.Equal(t, tc.missing, fields)
@@ -174,33 +185,26 @@ func TestSiteIntegrationsSesCompatibleRequiresTheProviderLimit(t *testing.T) {
 	}
 
 	_, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-		Name: siteapi.NewOptName("Custom SES"), Config: compatibleInput(),
+		Name: siteapi.NewOptName("Custom SES"), Config: compatibleInput("https://email.example.com"),
 		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(1),
 		MaxPerDay:    siteapi.NewOptNilMaxPerDay(200),
 	}, params)
 	require.NoError(t, err, "both values: saved")
 }
 
-// An edit is judged by what it leaves: credentials that give an Integration an endpoint need
-// both values stored, and an SES-compatible one cannot lose either. Other edits pass.
+// An edit is judged by what it leaves: an SES-compatible service cannot lose either value, and
+// another edit passes.
 func TestSiteIntegrationsSesCompatibleKeepsTheProviderLimit(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	// The fixture's AWS SES Integration has no endpoint and no limit.
-	params := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: fixtures.IntegrationAcmeSesID}
-
-	_, err := saveCredentials(t, c, fixtures.IntegrationAcmeSesID, new(compatibleInput()))
-	bothMissing := refusedFields(t, err)
-	assert.Equal(t, []string{"/maxPerDay", "/maxPerSecond"}, bothMissing)
-
-	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
+	created, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
+		Name: siteapi.NewOptName("Custom SES"), Config: compatibleInput("https://email.example.com"),
 		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(1),
 		MaxPerDay:    siteapi.NewOptNilMaxPerDay(200),
-	}, params)
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
-	_, err = saveCredentials(t, c, fixtures.IntegrationAcmeSesID, new(compatibleInput()))
-	require.NoError(t, err, "the stored values let the endpoint in")
+	params := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: created.ID}
 
 	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
 		MaxPerDay: siteapi.OptNilMaxPerDay{Set: true, Null: true},
@@ -209,9 +213,57 @@ func TestSiteIntegrationsSesCompatibleKeepsTheProviderLimit(t *testing.T) {
 	assert.Equal(t, []string{"/maxPerDay"}, dayMissing)
 
 	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
+		MaxPerSecond: siteapi.OptNilMaxPerSecond{Set: true, Null: true},
+	}, params)
+	secondMissing := refusedFields(t, err)
+	assert.Equal(t, []string{"/maxPerSecond"}, secondMissing)
+
+	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
 		Name: siteapi.NewOptName("Custom SES (prod)"),
 	}, params)
 	require.NoError(t, err, "the stored values still apply")
+}
+
+// The kind of an SES service is fixed at creation (ADR 0234): a save of the credentials with the
+// other SES kind is refused on `config`, and within `sesCompatible` the endpoint may change, with
+// its secret given again.
+func TestSiteIntegrationsSesKindIsFixedAtCreation(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	created, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
+		Name: siteapi.NewOptName("Custom SES"), Config: compatibleInput("https://email.example.com"),
+		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(1),
+		MaxPerDay:    siteapi.NewOptNilMaxPerDay(200),
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
+	require.NoError(t, err)
+	_, ok := created.Config.OneOf.GetSiteSesCompatibleConfig()
+	require.True(t, ok, "an SES-compatible service is read as sesCompatible")
+
+	t.Run("Amazon SES credentials onto an SES-compatible service", func(t *testing.T) {
+		_, err := saveCredentials(t, c, created.ID, new(saveSesInput("ru-central1", "AKIA1234", "secret")))
+		fields := refusedFields(t, err)
+		assert.Equal(t, []string{"/config"}, fields)
+	})
+	t.Run("SES-compatible credentials onto Amazon SES", func(t *testing.T) {
+		// The fixture's Integration is Amazon SES, which reads as `ses`.
+		aws := getIntegration(t, c, fixtures.AcmeID, fixtures.IntegrationAcmeSesID)
+		_, ok := aws.Config.OneOf.GetSiteSesConfig()
+		require.True(t, ok, "Amazon SES is read as ses")
+		_, err := saveCredentials(t, c, fixtures.IntegrationAcmeSesID, new(saveCompatibleInput("https://email.example.com", "secret")))
+		fields := refusedFields(t, err)
+		assert.Equal(t, []string{"/config"}, fields)
+	})
+	t.Run("another endpoint with its secret given again", func(t *testing.T) {
+		saved, err := saveCredentials(t, c, created.ID, new(saveCompatibleInput("https://other.example.com", "secret")))
+		require.NoError(t, err)
+		cfg, ok := saved.Config.OneOf.GetSiteSesCompatibleConfig()
+		require.True(t, ok)
+		assert.Equal(t, "https://other.example.com", cfg.Endpoint)
+	})
+	t.Run("another endpoint without its secret", func(t *testing.T) {
+		_, err := saveCredentials(t, c, created.ID, new(saveCompatibleInput("https://third.example.com", "")))
+		testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	})
 }
 
 // The create form sends no Preset and no params for an SES-compatible service: it is saved with
@@ -221,7 +273,7 @@ func TestSiteIntegrationsSesCompatibleSavesWithoutAPreset(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	created, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
-		Name: siteapi.NewOptName("Custom SES"), Config: compatibleInput(),
+		Name: siteapi.NewOptName("Custom SES"), Config: compatibleInput("https://email.example.com"),
 		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(1),
 		MaxPerDay:    siteapi.NewOptNilMaxPerDay(200),
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})

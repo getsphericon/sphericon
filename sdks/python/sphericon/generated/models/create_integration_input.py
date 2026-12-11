@@ -6,8 +6,8 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
+    from .create_integration_config_input import CreateIntegrationConfigInput
     from .create_integration_input_preset import CreateIntegrationInput_preset
-    from .integration_config_input import IntegrationConfigInput
     from .json_object import JsonObject
     from .max_per_day import MaxPerDay
     from .max_per_second import MaxPerSecond
@@ -15,20 +15,20 @@ if TYPE_CHECKING:
 @dataclass
 class CreateIntegrationInput(BackedModel, Parsable):
     """
-    Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 400
+    Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilioApiKey` or `twilioAuthToken`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 400
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
-    # Provider config submitted by the caller, discriminated by `kind`.
-    config: Optional[IntegrationConfigInput] = None
+    # Provider config as a create writes it, discriminated by `kind`: what an update takes, with the secrets a create has no stored one of required (ADR 0234)
+    config: Optional[CreateIntegrationConfigInput] = None
     # The enabled property
     enabled: Optional[bool] = None
     # Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Test inbox
     is_default: Optional[bool] = None
-    # Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES Integration with an `endpoint`, which requires it
+    # Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it
     max_per_day: Optional[MaxPerDay] = None
-    # Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES Integration with an `endpoint`, which requires it
+    # Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it
     max_per_second: Optional[MaxPerSecond] = None
     # Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender
     name: Optional[str] = None
@@ -53,20 +53,20 @@ class CreateIntegrationInput(BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .create_integration_config_input import CreateIntegrationConfigInput
         from .create_integration_input_preset import CreateIntegrationInput_preset
-        from .integration_config_input import IntegrationConfigInput
         from .json_object import JsonObject
         from .max_per_day import MaxPerDay
         from .max_per_second import MaxPerSecond
 
+        from .create_integration_config_input import CreateIntegrationConfigInput
         from .create_integration_input_preset import CreateIntegrationInput_preset
-        from .integration_config_input import IntegrationConfigInput
         from .json_object import JsonObject
         from .max_per_day import MaxPerDay
         from .max_per_second import MaxPerSecond
 
         fields: dict[str, Callable[[Any], None]] = {
-            "config": lambda n : setattr(self, 'config', n.get_object_value(IntegrationConfigInput)),
+            "config": lambda n : setattr(self, 'config', n.get_object_value(CreateIntegrationConfigInput)),
             "enabled": lambda n : setattr(self, 'enabled', n.get_bool_value()),
             "isDefault": lambda n : setattr(self, 'is_default', n.get_bool_value()),
             "maxPerDay": lambda n : setattr(self, 'max_per_day', n.get_object_value(MaxPerDay)),

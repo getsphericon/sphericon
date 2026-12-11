@@ -28,14 +28,46 @@ type TwilioAccount struct {
 	NumberSID string
 }
 
-// SiteTwilio is the Twilio config of an Integration write on the site API: an API key and its
+// SiteTwilio is the Twilio config of an Integration create on the site API: an API key and its
 // secret when keySID is set, else the account's Auth Token as secret.
-func SiteTwilio(accountSID, keySID, secret, from string) siteapi.SiteIntegrationConfigInput {
-	c := siteapi.SiteTwilioConfigInput{Kind: siteapi.SiteTwilioConfigInputKindTwilio, Credential: siteapi.TwilioCredentialAuthToken, AccountSid: accountSID, Secret: secret, From: from}
-	if keySID != "" {
-		c.Credential, c.ApiKeySid = siteapi.TwilioCredentialApiKey, keySID
+func SiteTwilio(accountSID, keySID, secret, from string) siteapi.SiteCreateIntegrationConfigInput {
+	if keySID == "" {
+		return SiteTwilioAuthToken(accountSID, secret, from)
 	}
-	return siteapi.SiteIntegrationConfigInput{OneOf: siteapi.NewSiteTwilioConfigInputSiteIntegrationConfigInputSum(c)}
+	return SiteTwilioAPIKey(accountSID, keySID, secret, from)
+}
+
+// SiteTwilioAPIKey is the config of a create that names an API key, whatever its SID is.
+func SiteTwilioAPIKey(accountSID, keySID, secret, from string) siteapi.SiteCreateIntegrationConfigInput {
+	c := siteapi.SiteCreateTwilioApiKeyConfigInput{Kind: siteapi.SiteCreateTwilioApiKeyConfigInputKindTwilioApiKey, AccountSid: accountSID, ApiKeySid: keySID, Secret: siteapi.NewSecret(secret), From: from}
+	return siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteCreateTwilioApiKeyConfigInputSiteCreateIntegrationConfigInputSum(c)}
+}
+
+// SiteTwilioAuthToken is the config of a create that sends with the account's Auth Token.
+func SiteTwilioAuthToken(accountSID, secret, from string) siteapi.SiteCreateIntegrationConfigInput {
+	c := siteapi.SiteCreateTwilioAuthTokenConfigInput{Kind: siteapi.SiteCreateTwilioAuthTokenConfigInputKindTwilioAuthToken, AccountSid: accountSID, Secret: siteapi.NewSecret(secret), From: from}
+	return siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteCreateTwilioAuthTokenConfigInputSiteCreateIntegrationConfigInputSum(c)}
+}
+
+// SiteSaveTwilio is the Twilio config of a save of an Integration's credentials on the site API,
+// as SiteTwilio is of a create: its secret may be blank, keeping the stored one.
+func SiteSaveTwilio(accountSID, keySID, secret, from string) siteapi.SiteIntegrationConfigInput {
+	if keySID == "" {
+		return SiteSaveTwilioAuthToken(accountSID, secret, from)
+	}
+	return SiteSaveTwilioAPIKey(accountSID, keySID, secret, from)
+}
+
+// SiteSaveTwilioAPIKey is the config of a save that names an API key, whatever its SID is.
+func SiteSaveTwilioAPIKey(accountSID, keySID, secret, from string) siteapi.SiteIntegrationConfigInput {
+	c := siteapi.SiteTwilioApiKeyConfigInput{Kind: siteapi.SiteTwilioApiKeyConfigInputKindTwilioApiKey, AccountSid: accountSID, ApiKeySid: keySID, Secret: siteapi.KeptSecret(secret), From: from}
+	return siteapi.SiteIntegrationConfigInput{OneOf: siteapi.NewSiteTwilioApiKeyConfigInputSiteIntegrationConfigInputSum(c)}
+}
+
+// SiteSaveTwilioAuthToken is the config of a save that sends with the account's Auth Token.
+func SiteSaveTwilioAuthToken(accountSID, secret, from string) siteapi.SiteIntegrationConfigInput {
+	c := siteapi.SiteTwilioAuthTokenConfigInput{Kind: siteapi.SiteTwilioAuthTokenConfigInputKindTwilioAuthToken, AccountSid: accountSID, Secret: siteapi.KeptSecret(secret), From: from}
+	return siteapi.SiteIntegrationConfigInput{OneOf: siteapi.NewSiteTwilioAuthTokenConfigInputSiteIntegrationConfigInputSum(c)}
 }
 
 // TwilioAuthToken is the params of a Twilio Integration write: the Auth Token its callbacks are

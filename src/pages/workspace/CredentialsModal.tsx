@@ -18,6 +18,7 @@ import {
 import type { SiteIntegrationResource } from '../../generated/site/types.gen.ts'
 import { zSiteSaveIntegrationCredentialsInput } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { isSes } from './configKinds.ts'
 import { ConfigFields, FromNameField } from './integrationFields.tsx'
 import { useIntegrationGone } from './integrationGone.ts'
 
@@ -78,8 +79,7 @@ function CredentialsForm({
             form={form}
             fields={{ config: 'config' }}
             stored
-            compatible={config.kind === 'ses' && config.endpoint !== ''}
-            accessKeyIdLast4={config.kind === 'ses' ? config.accessKeyIdLast4 : ''}
+            accessKeyIdLast4={isSes(config) ? config.accessKeyIdLast4 : ''}
             // A Twilio account's Auth Token beside its API key is rotated in its inbound settings.
             authToken={null}
           />

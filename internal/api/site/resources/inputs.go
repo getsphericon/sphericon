@@ -115,6 +115,7 @@ import (
 // goverter:extend frequencyCapMaxMessagesIn
 // goverter:extend frequencyCapPeriodMinutesIn
 // goverter:extend integrationConfigIn
+// goverter:extend integrationCreateConfigIn
 // goverter:extend integrationConfigSet
 // goverter:extend optNameIn
 // goverter:extend int32ToInt
@@ -1100,39 +1101,101 @@ func intPtr[T ~int32](o interface{ Get() (T, bool) }) *int {
 // lets through.
 var errUnknownProvider = errors.New("unsupported provider")
 
-// integrationConfigIn maps the typed config union onto the module's provider-neutral input; a
-// oneOf is beyond goverter, so only the switch is written here. A Twilio account that sends with its
-// Auth Token names no API key.
+// integrationConfigIn maps the typed config union of a save of the credentials onto the module's
+// provider-neutral input; a oneOf is beyond goverter, so only the switch is written here.
 func integrationConfigIn(in siteapi.SiteIntegrationConfigInput) (integrations.ConfigInput, error) { //nolint:gocritic // hugeParam: goverter hands an extend the field by value
 	switch in.OneOf.Type {
 	case siteapi.SiteSmtpConfigInputSiteIntegrationConfigInputSum:
-		c := in.OneOf.SiteSmtpConfigInput
-		return integrations.ConfigInput{SMTP: &integrations.SMTPConfig{
-			Host: c.Host, Port: int(c.Port), Username: c.Username, Password: c.Password,
-			From: string(c.From), FromName: c.FromName,
-		}}, nil
+		return smtpConfigIn(in.OneOf.SiteSmtpConfigInput), nil
 	case siteapi.SiteSesConfigInputSiteIntegrationConfigInputSum:
 		c := in.OneOf.SiteSesConfigInput
-		return integrations.ConfigInput{SES: &integrations.SESConfig{
-			Region: c.Region, AccessKeyID: c.AccessKeyId, SecretAccessKey: c.SecretAccessKey,
-			From: string(c.From), FromName: c.FromName, Endpoint: c.Endpoint,
-			ConfigurationSet: string(c.ConfigurationSet),
-		}}, nil
+		return sesConfigIn(sesFields{Region: c.Region, AccessKeyID: string(c.AccessKeyId), SecretAccessKey: string(c.SecretAccessKey),
+			From: string(c.From), FromName: c.FromName, ConfigurationSet: string(c.ConfigurationSet)}), nil
+	case siteapi.SiteSesCompatibleConfigInputSiteIntegrationConfigInputSum:
+		c := in.OneOf.SiteSesCompatibleConfigInput
+		return sesCompatibleConfigIn(sesFields{Region: c.Region, AccessKeyID: string(c.AccessKeyId), SecretAccessKey: string(c.SecretAccessKey),
+			From: string(c.From), FromName: c.FromName, ConfigurationSet: string(c.ConfigurationSet)},
+			string(c.Endpoint)), nil
 	case siteapi.InboxConfigInputSiteIntegrationConfigInputSum:
 		return integrations.ConfigInput{Inbox: &integrations.InboxConfig{}}, nil
 	case siteapi.SiteTelegramConfigInputSiteIntegrationConfigInputSum:
-		return integrations.ConfigInput{Telegram: &integrations.TelegramConfig{Token: in.OneOf.SiteTelegramConfigInput.Token}}, nil
-	case siteapi.SiteTwilioConfigInputSiteIntegrationConfigInputSum:
-		c := in.OneOf.SiteTwilioConfigInput
-		apiKey := c.ApiKeySid
-		if c.Credential == siteapi.TwilioCredentialAuthToken {
-			apiKey = ""
-		}
-		return integrations.ConfigInput{Twilio: &integrations.TwilioConfig{
-			AccountSID: c.AccountSid, APIKeySID: apiKey, Secret: c.Secret, From: c.From,
-		}}, nil
+		return telegramConfigIn(string(in.OneOf.SiteTelegramConfigInput.Token)), nil
+	case siteapi.SiteTwilioApiKeyConfigInputSiteIntegrationConfigInputSum:
+		c := in.OneOf.SiteTwilioApiKeyConfigInput
+		return twilioConfigIn(c.AccountSid, c.ApiKeySid, string(c.Secret), c.From), nil
+	case siteapi.SiteTwilioAuthTokenConfigInputSiteIntegrationConfigInputSum:
+		c := in.OneOf.SiteTwilioAuthTokenConfigInput
+		return twilioConfigIn(c.AccountSid, "", string(c.Secret), c.From), nil
 	}
 	return integrations.ConfigInput{}, errUnknownProvider
+}
+
+// integrationCreateConfigIn is integrationConfigIn for a create, whose union differs from a save's
+// in the secrets it requires (ADR 0234).
+func integrationCreateConfigIn(in siteapi.SiteCreateIntegrationConfigInput) (integrations.ConfigInput, error) { //nolint:gocritic // hugeParam: goverter hands an extend the field by value
+	switch in.OneOf.Type {
+	case siteapi.SiteSmtpConfigInputSiteCreateIntegrationConfigInputSum:
+		return smtpConfigIn(in.OneOf.SiteSmtpConfigInput), nil
+	case siteapi.SiteCreateSesConfigInputSiteCreateIntegrationConfigInputSum:
+		c := in.OneOf.SiteCreateSesConfigInput
+		return sesConfigIn(sesFields{Region: c.Region, AccessKeyID: string(c.AccessKeyId), SecretAccessKey: string(c.SecretAccessKey),
+			From: string(c.From), FromName: c.FromName, ConfigurationSet: string(c.ConfigurationSet)}), nil
+	case siteapi.SiteCreateSesCompatibleConfigInputSiteCreateIntegrationConfigInputSum:
+		c := in.OneOf.SiteCreateSesCompatibleConfigInput
+		return sesCompatibleConfigIn(sesFields{Region: c.Region, AccessKeyID: string(c.AccessKeyId), SecretAccessKey: string(c.SecretAccessKey),
+			From: string(c.From), FromName: c.FromName, ConfigurationSet: string(c.ConfigurationSet)},
+			string(c.Endpoint)), nil
+	case siteapi.InboxConfigInputSiteCreateIntegrationConfigInputSum:
+		return integrations.ConfigInput{Inbox: &integrations.InboxConfig{}}, nil
+	case siteapi.SiteCreateTelegramConfigInputSiteCreateIntegrationConfigInputSum:
+		return telegramConfigIn(string(in.OneOf.SiteCreateTelegramConfigInput.Token)), nil
+	case siteapi.SiteCreateTwilioApiKeyConfigInputSiteCreateIntegrationConfigInputSum:
+		c := in.OneOf.SiteCreateTwilioApiKeyConfigInput
+		return twilioConfigIn(c.AccountSid, c.ApiKeySid, string(c.Secret), c.From), nil
+	case siteapi.SiteCreateTwilioAuthTokenConfigInputSiteCreateIntegrationConfigInputSum:
+		c := in.OneOf.SiteCreateTwilioAuthTokenConfigInput
+		return twilioConfigIn(c.AccountSid, "", string(c.Secret), c.From), nil
+	}
+	return integrations.ConfigInput{}, errUnknownProvider
+}
+
+func smtpConfigIn(c siteapi.SiteSmtpConfigInput) integrations.ConfigInput {
+	return integrations.ConfigInput{SMTP: &integrations.SMTPConfig{
+		Host: c.Host, Port: int(c.Port), Username: c.Username, Password: c.Password,
+		From: string(c.From), FromName: c.FromName,
+	}}
+}
+
+// sesFields is what Amazon SES and an SES-compatible service share, as the contract's members
+// carry it.
+type sesFields struct {
+	Region, AccessKeyID, SecretAccessKey, From, FromName, ConfigurationSet string
+}
+
+// sesConfigIn is an Amazon SES config: it names no endpoint.
+func sesConfigIn(f sesFields) integrations.ConfigInput {
+	return integrations.ConfigInput{SES: &integrations.SESConfig{
+		Region: f.Region, AccessKeyID: f.AccessKeyID, SecretAccessKey: f.SecretAccessKey,
+		From: f.From, FromName: f.FromName, ConfigurationSet: f.ConfigurationSet,
+	}}
+}
+
+// sesCompatibleConfigIn is an SES-compatible service's config: the Amazon SES one and its endpoint.
+func sesCompatibleConfigIn(f sesFields, endpoint string) integrations.ConfigInput {
+	in := sesConfigIn(f)
+	in.SES.Endpoint = endpoint
+	return in
+}
+
+func telegramConfigIn(token string) integrations.ConfigInput {
+	return integrations.ConfigInput{Telegram: &integrations.TelegramConfig{Token: token}}
+}
+
+// twilioConfigIn: a Twilio account that sends with its Auth Token names no API key.
+func twilioConfigIn(accountSID, apiKeySID, secret, from string) integrations.ConfigInput {
+	return integrations.ConfigInput{Twilio: &integrations.TwilioConfig{
+		AccountSID: accountSID, APIKeySID: apiKeySID, Secret: secret, From: from,
+	}}
 }
 
 // integrationConfigSet is the config a save of the credentials sets.

@@ -22795,6 +22795,45 @@
         ],
         "additionalProperties": false
       },
+      "CreateIntegrationConfigInput": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SmtpConfigInput"
+          },
+          {
+            "$ref": "#/components/schemas/CreateSesConfigInput"
+          },
+          {
+            "$ref": "#/components/schemas/CreateSesCompatibleConfigInput"
+          },
+          {
+            "$ref": "#/components/schemas/InboxConfigInput"
+          },
+          {
+            "$ref": "#/components/schemas/CreateTelegramConfigInput"
+          },
+          {
+            "$ref": "#/components/schemas/CreateTwilioApiKeyConfigInput"
+          },
+          {
+            "$ref": "#/components/schemas/CreateTwilioAuthTokenConfigInput"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "smtp": "#/components/schemas/SmtpConfigInput",
+            "ses": "#/components/schemas/CreateSesConfigInput",
+            "sesCompatible": "#/components/schemas/CreateSesCompatibleConfigInput",
+            "inbox": "#/components/schemas/InboxConfigInput",
+            "telegram": "#/components/schemas/CreateTelegramConfigInput",
+            "twilioApiKey": "#/components/schemas/CreateTwilioApiKeyConfigInput",
+            "twilioAuthToken": "#/components/schemas/CreateTwilioAuthTokenConfigInput"
+          }
+        },
+        "description": "Provider config as a create writes it, discriminated by `kind`: what an update takes, with the secrets a create has no stored one of required (ADR 0234)"
+      },
       "CreateIntegrationInput": {
         "type": "object",
         "required": ["name", "config"],
@@ -22819,7 +22858,7 @@
                 "type": "null"
               }
             ],
-            "description": "Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES Integration with an `endpoint`, which requires it"
+            "description": "Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it"
           },
           "maxPerDay": {
             "anyOf": [
@@ -22830,10 +22869,10 @@
                 "type": "null"
               }
             ],
-            "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES Integration with an `endpoint`, which requires it"
+            "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it"
           },
           "config": {
-            "$ref": "#/components/schemas/IntegrationConfigInput"
+            "$ref": "#/components/schemas/CreateIntegrationConfigInput"
           },
           "preset": {
             "anyOf": [
@@ -22851,7 +22890,7 @@
             "description": "The Preset's params, validated against its `paramsSchema`: read the schema first. A Telegram integration takes none; a Twilio integration takes the `twilio` Preset's `auth_token`, required beside an API key; one that sends with its Auth Token has its callbacks signed with that token when it is left out"
           }
         },
-        "description": "Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 400",
+        "description": "Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilioApiKey` or `twilioAuthToken`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 400",
         "examples": [
           {
             "name": "Primary SMTP",
@@ -22964,6 +23003,108 @@
             "dkimSelector": "sphericon"
           }
         ],
+        "additionalProperties": false
+      },
+      "CreateSesCompatibleConfigInput": {
+        "type": "object",
+        "required": ["kind", "endpoint", "region", "accessKeyId", "secretAccessKey", "from"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["sesCompatible"]
+          },
+          "endpoint": {
+            "$ref": "#/components/schemas/SesEndpoint",
+            "description": "The service's API endpoint, an https URL"
+          },
+          "region": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The region it sends from"
+          },
+          "accessKeyId": {
+            "$ref": "#/components/schemas/NewSecret",
+            "description": "The access key ID; an update takes blank as keeping the stored one, a create requires it"
+          },
+          "secretAccessKey": {
+            "$ref": "#/components/schemas/NewSecret",
+            "description": "The secret access key; an update takes blank as keeping the stored one, a create requires it"
+          },
+          "from": {
+            "$ref": "#/components/schemas/EmailAddress"
+          },
+          "fromName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "configurationSet": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SesConfigurationSetName"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The SES configuration set every send through the Integration names, to route it to a dedicated IP pool. Omit or null to send through the account's default pool; an update that omits it clears it. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused"
+          }
+        },
+        "description": "An SES-compatible service's credentials as a create writes them: its secrets are required",
+        "additionalProperties": false
+      },
+      "CreateSesConfigInput": {
+        "type": "object",
+        "required": ["kind", "region", "accessKeyId", "secretAccessKey", "from"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["ses"]
+          },
+          "region": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The region it sends from"
+          },
+          "accessKeyId": {
+            "$ref": "#/components/schemas/NewSecret",
+            "description": "The access key ID; an update takes blank as keeping the stored one, a create requires it"
+          },
+          "secretAccessKey": {
+            "$ref": "#/components/schemas/NewSecret",
+            "description": "The secret access key; an update takes blank as keeping the stored one, a create requires it"
+          },
+          "from": {
+            "$ref": "#/components/schemas/EmailAddress"
+          },
+          "fromName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "configurationSet": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SesConfigurationSetName"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The SES configuration set every send through the Integration names, to route it to a dedicated IP pool. Omit or null to send through the account's default pool; an update that omits it clears it. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused"
+          }
+        },
+        "description": "Amazon SES credentials as a create writes them: its secrets are required",
         "additionalProperties": false
       },
       "CreateSmsBroadcastInput": {
@@ -23083,6 +23224,22 @@
         ],
         "additionalProperties": false
       },
+      "CreateTelegramConfigInput": {
+        "type": "object",
+        "required": ["kind", "token"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["telegram"]
+          },
+          "token": {
+            "$ref": "#/components/schemas/NewSecret",
+            "description": "The bot token"
+          }
+        },
+        "description": "A Telegram bot as a create writes it: its token is required",
+        "additionalProperties": false
+      },
       "CreateTemplateInput": {
         "type": "object",
         "required": ["name"],
@@ -23119,6 +23276,63 @@
             "previewText": "Here is how to get started"
           }
         ],
+        "additionalProperties": false
+      },
+      "CreateTwilioApiKeyConfigInput": {
+        "type": "object",
+        "required": ["kind", "accountSid", "apiKeySid", "secret", "from"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["twilioApiKey"]
+          },
+          "accountSid": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The Account SID (`AC…`)"
+          },
+          "apiKeySid": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The API key's SID (`SK…`) to send with"
+          },
+          "secret": {
+            "$ref": "#/components/schemas/NewSecret",
+            "description": "The API key's secret. Write-only: blank on an update keeps the stored one while the Account SID and the API key stay the same, a create requires it"
+          },
+          "from": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)"
+          }
+        },
+        "description": "A Twilio account sending with an API key as a create writes it: its secret is required",
+        "additionalProperties": false
+      },
+      "CreateTwilioAuthTokenConfigInput": {
+        "type": "object",
+        "required": ["kind", "accountSid", "secret", "from"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["twilioAuthToken"]
+          },
+          "accountSid": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The Account SID (`AC…`)"
+          },
+          "secret": {
+            "$ref": "#/components/schemas/NewSecret",
+            "description": "The account's Auth Token. Write-only: blank on an update keeps the stored one while the Account SID stays the same, a create requires it"
+          },
+          "from": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)"
+          }
+        },
+        "description": "A Twilio account sending with its Auth Token as a create writes it: its secret is required",
         "additionalProperties": false
       },
       "CreateUnsubscribeInput": {
@@ -27869,13 +28083,19 @@
             "$ref": "#/components/schemas/SesConfig"
           },
           {
+            "$ref": "#/components/schemas/SesCompatibleConfig"
+          },
+          {
             "$ref": "#/components/schemas/InboxConfig"
           },
           {
             "$ref": "#/components/schemas/TelegramConfig"
           },
           {
-            "$ref": "#/components/schemas/TwilioConfig"
+            "$ref": "#/components/schemas/TwilioApiKeyConfig"
+          },
+          {
+            "$ref": "#/components/schemas/TwilioAuthTokenConfig"
           }
         ],
         "discriminator": {
@@ -27883,9 +28103,11 @@
           "mapping": {
             "smtp": "#/components/schemas/SmtpConfig",
             "ses": "#/components/schemas/SesConfig",
+            "sesCompatible": "#/components/schemas/SesCompatibleConfig",
             "inbox": "#/components/schemas/InboxConfig",
             "telegram": "#/components/schemas/TelegramConfig",
-            "twilio": "#/components/schemas/TwilioConfig"
+            "twilioApiKey": "#/components/schemas/TwilioApiKeyConfig",
+            "twilioAuthToken": "#/components/schemas/TwilioAuthTokenConfig"
           }
         },
         "description": "Provider config as returned, discriminated by `kind`. Secrets are omitted."
@@ -27900,13 +28122,19 @@
             "$ref": "#/components/schemas/SesConfigInput"
           },
           {
+            "$ref": "#/components/schemas/SesCompatibleConfigInput"
+          },
+          {
             "$ref": "#/components/schemas/InboxConfigInput"
           },
           {
             "$ref": "#/components/schemas/TelegramConfigInput"
           },
           {
-            "$ref": "#/components/schemas/TwilioConfigInput"
+            "$ref": "#/components/schemas/TwilioApiKeyConfigInput"
+          },
+          {
+            "$ref": "#/components/schemas/TwilioAuthTokenConfigInput"
           }
         ],
         "discriminator": {
@@ -27914,9 +28142,11 @@
           "mapping": {
             "smtp": "#/components/schemas/SmtpConfigInput",
             "ses": "#/components/schemas/SesConfigInput",
+            "sesCompatible": "#/components/schemas/SesCompatibleConfigInput",
             "inbox": "#/components/schemas/InboxConfigInput",
             "telegram": "#/components/schemas/TelegramConfigInput",
-            "twilio": "#/components/schemas/TwilioConfigInput"
+            "twilioApiKey": "#/components/schemas/TwilioApiKeyConfigInput",
+            "twilioAuthToken": "#/components/schemas/TwilioAuthTokenConfigInput"
           }
         },
         "description": "Provider config submitted by the caller, discriminated by `kind`."
@@ -28240,6 +28470,10 @@
           }
         },
         "description": "The response an Enrollment keeps of one of its HTTP steps (ADR 0161), which later Steps read as\n`http.<name>`: its status and, when it was a JSON object it could keep, its body."
+      },
+      "KeptSecret": {
+        "type": "string",
+        "description": "A write-only secret an update or a save of the credentials writes: blank keeps the stored one (ADR 0234)"
       },
       "LinkClickWebhookData": {
         "type": "object",
@@ -29134,6 +29368,11 @@
         "type": "string",
         "maxLength": 100,
         "description": "What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, a\nBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surrounding\nspaces are trimmed before the name is stored, and a name that is empty then is refused (400)."
+      },
+      "NewSecret": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A write-only secret a create sets: never blank, as a create has no stored one to keep (ADR 0234)"
       },
       "NumberOperator": {
         "type": "string",
@@ -31961,14 +32200,14 @@
         "description": "A test of what sent the message a message's sent, delivery or engagement System event is about\n(ADR 0153, ADR 0180): the Broadcast or the Automation named by its id, archived or not, which the\nEvent carries as its `broadcastId` or `automationId`. A filter of any other action refuses it, and\nso does one that names a Broadcast or Automation the Workspace does not have.",
         "additionalProperties": false
       },
-      "SesConfig": {
+      "SesCompatibleConfig": {
         "type": "object",
         "required": [
           "kind",
+          "endpoint",
           "region",
           "from",
           "fromName",
-          "endpoint",
           "accessKeyIdLast4",
           "configurationSet",
           "configurationSetMissing"
@@ -31976,7 +32215,11 @@
         "properties": {
           "kind": {
             "type": "string",
-            "enum": ["ses"]
+            "enum": ["sesCompatible"]
+          },
+          "endpoint": {
+            "type": "string",
+            "description": "The service's API endpoint"
           },
           "region": {
             "type": "string"
@@ -31993,17 +32236,6 @@
                 "type": "null"
               }
             ]
-          },
-          "endpoint": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS"
           },
           "accessKeyIdLast4": {
             "anyOf": [
@@ -32032,23 +32264,78 @@
             "description": "True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer"
           }
         },
-        "description": "SES config without the secret access key"
+        "description": "An SES-compatible service's config without the secret access key"
       },
-      "SesConfigInput": {
+      "SesCompatibleConfigInput": {
         "type": "object",
-        "required": ["kind", "region", "accessKeyId", "secretAccessKey", "from"],
+        "required": ["kind", "endpoint", "region", "accessKeyId", "secretAccessKey", "from"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["sesCompatible"]
+          },
+          "endpoint": {
+            "$ref": "#/components/schemas/SesEndpoint",
+            "description": "The service's API endpoint, an https URL"
+          },
+          "region": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The region it sends from"
+          },
+          "accessKeyId": {
+            "$ref": "#/components/schemas/KeptSecret",
+            "description": "The access key ID; an update takes blank as keeping the stored one, a create requires it"
+          },
+          "secretAccessKey": {
+            "$ref": "#/components/schemas/KeptSecret",
+            "description": "The secret access key; an update takes blank as keeping the stored one, a create requires it"
+          },
+          "from": {
+            "$ref": "#/components/schemas/EmailAddress"
+          },
+          "fromName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "configurationSet": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SesConfigurationSetName"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The SES configuration set every send through the Integration names, to route it to a dedicated IP pool. Omit or null to send through the account's default pool; an update that omits it clears it. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused"
+          }
+        },
+        "description": "An SES-compatible service's credentials as an update writes them: a blank secret keeps the stored one while the region, the endpoint and the access key ID stay",
+        "additionalProperties": false
+      },
+      "SesConfig": {
+        "type": "object",
+        "required": [
+          "kind",
+          "region",
+          "from",
+          "fromName",
+          "accessKeyIdLast4",
+          "configurationSet",
+          "configurationSetMissing"
+        ],
         "properties": {
           "kind": {
             "type": "string",
             "enum": ["ses"]
           },
           "region": {
-            "type": "string"
-          },
-          "accessKeyId": {
-            "type": "string"
-          },
-          "secretAccessKey": {
             "type": "string"
           },
           "from": {
@@ -32064,7 +32351,7 @@
               }
             ]
           },
-          "endpoint": {
+          "accessKeyIdLast4": {
             "anyOf": [
               {
                 "type": "string"
@@ -32073,7 +32360,59 @@
                 "type": "null"
               }
             ],
-            "description": "Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS"
+            "description": "Last 4 chars of the access key id, for recognition"
+          },
+          "configurationSet": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SesConfigurationSetName"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The SES configuration set every send names; empty when sends go through the account's default pool"
+          },
+          "configurationSetMissing": {
+            "type": "boolean",
+            "description": "True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer"
+          }
+        },
+        "description": "Amazon SES config without the secret access key"
+      },
+      "SesConfigInput": {
+        "type": "object",
+        "required": ["kind", "region", "accessKeyId", "secretAccessKey", "from"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["ses"]
+          },
+          "region": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The region it sends from"
+          },
+          "accessKeyId": {
+            "$ref": "#/components/schemas/KeptSecret",
+            "description": "The access key ID; an update takes blank as keeping the stored one, a create requires it"
+          },
+          "secretAccessKey": {
+            "$ref": "#/components/schemas/KeptSecret",
+            "description": "The secret access key; an update takes blank as keeping the stored one, a create requires it"
+          },
+          "from": {
+            "$ref": "#/components/schemas/EmailAddress"
+          },
+          "fromName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "configurationSet": {
             "anyOf": [
@@ -32087,7 +32426,7 @@
             "description": "The SES configuration set every send through the Integration names, to route it to a dedicated IP pool. Omit or null to send through the account's default pool; an update that omits it clears it. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused"
           }
         },
-        "description": "SES credentials",
+        "description": "Amazon SES credentials as an update writes them: a blank secret keeps the stored one",
         "additionalProperties": false
       },
       "SesConfigurationSetName": {
@@ -32096,6 +32435,12 @@
         "maxLength": 64,
         "pattern": "^[A-Za-z0-9_-]+$",
         "description": "The name of an SES configuration set, as SES names one: letters, digits, hyphens and underscores"
+      },
+      "SesEndpoint": {
+        "type": "string",
+        "maxLength": 2048,
+        "pattern": "^https://\\S+$",
+        "description": "The https URL of an SES-compatible service's API (e.g. a self-hosted gateway)"
       },
       "SetBroadcastSegmentInput": {
         "type": "object",
@@ -33272,7 +33617,9 @@
             "enum": ["smtp"]
           },
           "host": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "description": "The server's host name"
           },
           "port": {
             "type": "integer",
@@ -34283,11 +34630,11 @@
             "enum": ["telegram"]
           },
           "token": {
-            "type": "string",
+            "$ref": "#/components/schemas/KeptSecret",
             "description": "The bot token"
           }
         },
-        "description": "A Telegram bot of the Workspace's own, on the `telegram` channel. Saving it checks the token with Telegram and points the bot's webhook at the integration's hook, replacing any webhook the bot had: use a bot dedicated to sphericon",
+        "description": "A Telegram bot as an update writes it: a blank token keeps the stored one",
         "additionalProperties": false
       },
       "TelegramEngagementTrackingDeniedWebhookEvent": {
@@ -35431,28 +35778,21 @@
         "description": "The Event that fired a Rule, whose properties a property test reads",
         "additionalProperties": false
       },
-      "TwilioConfig": {
+      "TwilioApiKeyConfig": {
         "type": "object",
         "required": ["kind", "accountSid", "apiKeySid", "from", "fromKind", "callbacksSet"],
         "properties": {
           "kind": {
             "type": "string",
-            "enum": ["twilio"]
+            "enum": ["twilioApiKey"]
           },
           "accountSid": {
             "type": "string",
             "description": "The Account SID"
           },
           "apiKeySid": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The API key messages are sent with; null when they are sent with the Auth Token"
+            "type": "string",
+            "description": "The API key messages are sent with"
           },
           "from": {
             "type": "string",
@@ -35467,41 +35807,90 @@
             "description": "Whether connecting pointed the sender's callbacks at the hook. False for an alphanumeric sender ID, which receives nothing, and when the credentials may not change the sender: then paste `hookUrl` into Twilio as the sender's inbound and status callback"
           }
         },
-        "description": "A Twilio account without its secret"
+        "description": "A Twilio account that sends with an API key, without its secret"
       },
-      "TwilioConfigInput": {
+      "TwilioApiKeyConfigInput": {
+        "type": "object",
+        "required": ["kind", "accountSid", "apiKeySid", "secret", "from"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["twilioApiKey"]
+          },
+          "accountSid": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The Account SID (`AC…`)"
+          },
+          "apiKeySid": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The API key's SID (`SK…`) to send with"
+          },
+          "secret": {
+            "$ref": "#/components/schemas/KeptSecret",
+            "description": "The API key's secret. Write-only: blank on an update keeps the stored one while the Account SID and the API key stay the same, a create requires it"
+          },
+          "from": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)"
+          }
+        },
+        "description": "A Twilio account sending with an API key as an update writes it: a blank secret keeps the stored one",
+        "additionalProperties": false
+      },
+      "TwilioAuthTokenConfig": {
+        "type": "object",
+        "required": ["kind", "accountSid", "from", "fromKind", "callbacksSet"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["twilioAuthToken"]
+          },
+          "accountSid": {
+            "type": "string",
+            "description": "The Account SID"
+          },
+          "from": {
+            "type": "string",
+            "description": "What messages go out from"
+          },
+          "fromKind": {
+            "$ref": "#/components/schemas/SmsFromKind",
+            "description": "What kind of sender `from` is"
+          },
+          "callbacksSet": {
+            "type": "boolean",
+            "description": "Whether connecting pointed the sender's callbacks at the hook. False for an alphanumeric sender ID, which receives nothing, and when the credentials may not change the sender: then paste `hookUrl` into Twilio as the sender's inbound and status callback"
+          }
+        },
+        "description": "A Twilio account that sends with its Auth Token, without it"
+      },
+      "TwilioAuthTokenConfigInput": {
         "type": "object",
         "required": ["kind", "accountSid", "secret", "from"],
         "properties": {
           "kind": {
             "type": "string",
-            "enum": ["twilio"]
+            "enum": ["twilioAuthToken"]
           },
           "accountSid": {
             "type": "string",
+            "minLength": 1,
             "description": "The Account SID (`AC…`)"
           },
-          "apiKeySid": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "An API key's SID (`SK…`) to send with; omit or null to send with the Account SID and its Auth Token"
-          },
           "secret": {
-            "type": "string",
-            "description": "The API key's secret, or the Auth Token when no API key is given. Write-only: blank on an update keeps the stored one while the Account SID and the API key stay the same"
+            "$ref": "#/components/schemas/KeptSecret",
+            "description": "The account's Auth Token. Write-only: blank on an update keeps the stored one while the Account SID stays the same, a create requires it"
           },
           "from": {
             "type": "string",
+            "minLength": 1,
             "description": "What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)"
           }
         },
-        "description": "A Workspace's own Twilio account on the `sms` channel. Saving it reads the sender with the credentials (a wrong or revoked key is a 400) and points the sender's inbound messages, and a Messaging Service's delivery reports, at the integration's hook. The Auth Token that signs Twilio's callbacks is the `twilio` Preset's `auth_token` param, kept and rotated apart from these credentials",
+        "description": "A Twilio account sending with its Auth Token as an update writes it: a blank secret keeps the stored one",
         "additionalProperties": false
       },
       "UnsubscribeList": {
@@ -35904,7 +36293,7 @@
                 "type": "null"
               }
             ],
-            "description": "Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An SES Integration with an `endpoint` cannot be left without it"
+            "description": "Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An SES-compatible service (`sesCompatible`) cannot be left without it"
           },
           "maxPerDay": {
             "anyOf": [
@@ -35915,7 +36304,7 @@
                 "type": "null"
               }
             ],
-            "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep. An SES Integration with an `endpoint` cannot be left without it"
+            "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep. An SES-compatible service (`sesCompatible`) cannot be left without it"
           },
           "config": {
             "$ref": "#/components/schemas/IntegrationConfigInput"

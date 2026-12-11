@@ -896,7 +896,7 @@ func (c *InputsImpl) IntegrationCreate(source *site.SiteCreateIntegrationInput) 
 		integrationsCreateInput.IsDefault = boolIn((*source).IsDefault)
 		integrationsCreateInput.MaxPerSecond = maxPerSecondPtrIn((*source).MaxPerSecond)
 		integrationsCreateInput.MaxPerDay = maxPerDayPtrIn((*source).MaxPerDay)
-		integrationsConfigInput, err := integrationConfigIn((*source).Config)
+		integrationsConfigInput, err := integrationCreateConfigIn((*source).Config)
 		if err != nil {
 			return integrationsCreateInput, err
 		}

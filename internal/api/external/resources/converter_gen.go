@@ -2743,13 +2743,24 @@ func (c *ConverterImpl) SendingWindowToResource(source workspaces.SendingWindow)
 	}
 	return externalapiSendingWindow
 }
+func (c *ConverterImpl) SesCompatibleConfigToResource(source integrations.RedactedSES) external.SesCompatibleConfig {
+	var externalapiSesCompatibleConfig external.SesCompatibleConfig
+	externalapiSesCompatibleConfig.Kind = sesCompatibleConfigKind(source)
+	externalapiSesCompatibleConfig.Endpoint = source.Endpoint
+	externalapiSesCompatibleConfig.Region = source.Region
+	externalapiSesCompatibleConfig.From = external.EmailAddress(source.From)
+	externalapiSesCompatibleConfig.FromName = omitEmpty(source.FromName)
+	externalapiSesCompatibleConfig.AccessKeyIdLast4 = omitEmpty(source.AccessKeyIDLast4)
+	externalapiSesCompatibleConfig.ConfigurationSet = omitEmptyConfigurationSet(source.ConfigurationSet)
+	externalapiSesCompatibleConfig.ConfigurationSetMissing = source.ConfigurationSetMissing
+	return externalapiSesCompatibleConfig
+}
 func (c *ConverterImpl) SesConfigToResource(source integrations.RedactedSES) external.SesConfig {
 	var externalapiSesConfig external.SesConfig
 	externalapiSesConfig.Kind = sesConfigKind(source)
 	externalapiSesConfig.Region = source.Region
 	externalapiSesConfig.From = external.EmailAddress(source.From)
 	externalapiSesConfig.FromName = omitEmpty(source.FromName)
-	externalapiSesConfig.Endpoint = omitEmpty(source.Endpoint)
 	externalapiSesConfig.AccessKeyIdLast4 = omitEmpty(source.AccessKeyIDLast4)
 	externalapiSesConfig.ConfigurationSet = omitEmptyConfigurationSet(source.ConfigurationSet)
 	externalapiSesConfig.ConfigurationSetMissing = source.ConfigurationSetMissing
@@ -3233,15 +3244,24 @@ func (c *ConverterImpl) TrackingStateToResource(source trackingdomain.State) ext
 	}
 	return externalapiTrackingState
 }
-func (c *ConverterImpl) TwilioConfigToResource(source integrations.RedactedTwilio) external.TwilioConfig {
-	var externalapiTwilioConfig external.TwilioConfig
-	externalapiTwilioConfig.Kind = twilioConfigKind(source)
-	externalapiTwilioConfig.AccountSid = source.AccountSID
-	externalapiTwilioConfig.ApiKeySid = twilioAPIKeySID(source)
-	externalapiTwilioConfig.From = source.From
-	externalapiTwilioConfig.FromKind = c.SmsFromKindToResource(source.FromKind)
-	externalapiTwilioConfig.CallbacksSet = source.CallbacksSet
-	return externalapiTwilioConfig
+func (c *ConverterImpl) TwilioApiKeyConfigToResource(source integrations.RedactedTwilio) external.TwilioApiKeyConfig {
+	var externalapiTwilioApiKeyConfig external.TwilioApiKeyConfig
+	externalapiTwilioApiKeyConfig.Kind = twilioApiKeyConfigKind(source)
+	externalapiTwilioApiKeyConfig.AccountSid = source.AccountSID
+	externalapiTwilioApiKeyConfig.ApiKeySid = source.APIKeySID
+	externalapiTwilioApiKeyConfig.From = source.From
+	externalapiTwilioApiKeyConfig.FromKind = c.SmsFromKindToResource(source.FromKind)
+	externalapiTwilioApiKeyConfig.CallbacksSet = source.CallbacksSet
+	return externalapiTwilioApiKeyConfig
+}
+func (c *ConverterImpl) TwilioAuthTokenConfigToResource(source integrations.RedactedTwilio) external.TwilioAuthTokenConfig {
+	var externalapiTwilioAuthTokenConfig external.TwilioAuthTokenConfig
+	externalapiTwilioAuthTokenConfig.Kind = twilioAuthTokenConfigKind(source)
+	externalapiTwilioAuthTokenConfig.AccountSid = source.AccountSID
+	externalapiTwilioAuthTokenConfig.From = source.From
+	externalapiTwilioAuthTokenConfig.FromKind = c.SmsFromKindToResource(source.FromKind)
+	externalapiTwilioAuthTokenConfig.CallbacksSet = source.CallbacksSet
+	return externalapiTwilioAuthTokenConfig
 }
 func (c *ConverterImpl) UnsubscribeList(source pagination.NewestPage[*ent.Unsubscribe]) *external.UnsubscribeList {
 	var externalapiUnsubscribeList external.UnsubscribeList

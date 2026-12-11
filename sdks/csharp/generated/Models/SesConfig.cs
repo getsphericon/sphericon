@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// SES config without the secret access key
+    /// Amazon SES config without the secret access key
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class SesConfig : IAdditionalDataHolder, IBackedModel, IParsable
@@ -60,22 +60,6 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<bool?>("configurationSetMissing"); }
             set { BackingStore?.Set("configurationSetMissing", value); }
         }
-        /// <summary>Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Sphericon.Generated.Models.SesConfig.SesConfig_endpoint? Endpoint
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SesConfig.SesConfig_endpoint?>("endpoint"); }
-            set { BackingStore?.Set("endpoint", value); }
-        }
-#nullable restore
-#else
-        public global::Sphericon.Generated.Models.SesConfig.SesConfig_endpoint Endpoint
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SesConfig.SesConfig_endpoint>("endpoint"); }
-            set { BackingStore?.Set("endpoint", value); }
-        }
-#endif
         /// <summary>The from property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -159,7 +143,6 @@ namespace Sphericon.Generated.Models
                 { "accessKeyIdLast4", n => { AccessKeyIdLast4 = n.GetObjectValue<global::Sphericon.Generated.Models.SesConfig.SesConfig_accessKeyIdLast4>(global::Sphericon.Generated.Models.SesConfig.SesConfig_accessKeyIdLast4.CreateFromDiscriminatorValue); } },
                 { "configurationSet", n => { ConfigurationSet = n.GetObjectValue<global::Sphericon.Generated.Models.SesConfigurationSetName>(global::Sphericon.Generated.Models.SesConfigurationSetName.CreateFromDiscriminatorValue); } },
                 { "configurationSetMissing", n => { ConfigurationSetMissing = n.GetBoolValue(); } },
-                { "endpoint", n => { Endpoint = n.GetObjectValue<global::Sphericon.Generated.Models.SesConfig.SesConfig_endpoint>(global::Sphericon.Generated.Models.SesConfig.SesConfig_endpoint.CreateFromDiscriminatorValue); } },
                 { "from", n => { From = n.GetStringValue(); } },
                 { "fromName", n => { FromName = n.GetObjectValue<global::Sphericon.Generated.Models.SesConfig.SesConfig_fromName>(global::Sphericon.Generated.Models.SesConfig.SesConfig_fromName.CreateFromDiscriminatorValue); } },
                 { "kind", n => { Kind = n.GetEnumValue<global::Sphericon.Generated.Models.SesConfig_kind>(); } },
@@ -176,7 +159,6 @@ namespace Sphericon.Generated.Models
             writer.WriteObjectValue<global::Sphericon.Generated.Models.SesConfig.SesConfig_accessKeyIdLast4>("accessKeyIdLast4", AccessKeyIdLast4);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.SesConfigurationSetName>("configurationSet", ConfigurationSet);
             writer.WriteBoolValue("configurationSetMissing", ConfigurationSetMissing);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.SesConfig.SesConfig_endpoint>("endpoint", Endpoint);
             writer.WriteStringValue("from", From);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.SesConfig.SesConfig_fromName>("fromName", FromName);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.SesConfig_kind>("kind", Kind);
@@ -273,99 +255,6 @@ namespace Sphericon.Generated.Models
                 }
                 else {
                     writer.WriteObjectValue<global::Sphericon.Generated.Models.SesConfig_accessKeyIdLast4Member1>(null, SesConfigAccessKeyIdLast4Member1);
-                }
-            }
-        }
-        /// <summary>
-        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.SesConfig_endpointMember1"/>, <see cref="string"/>
-        /// </summary>
-        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class SesConfig_endpoint : IBackedModel, IComposedTypeWrapper, IParsable
-        {
-            /// <summary>Stores model information.</summary>
-            public IBackingStore BackingStore { get; private set; }
-            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.SesConfig_endpointMember1"/></summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-            public global::Sphericon.Generated.Models.SesConfig_endpointMember1? SesConfigEndpointMember1
-            {
-                get { return BackingStore?.Get<global::Sphericon.Generated.Models.SesConfig_endpointMember1?>("SesConfig_endpointMember1"); }
-                set { BackingStore?.Set("SesConfig_endpointMember1", value); }
-            }
-#nullable restore
-#else
-            public global::Sphericon.Generated.Models.SesConfig_endpointMember1 SesConfigEndpointMember1
-            {
-                get { return BackingStore?.Get<global::Sphericon.Generated.Models.SesConfig_endpointMember1>("SesConfig_endpointMember1"); }
-                set { BackingStore?.Set("SesConfig_endpointMember1", value); }
-            }
-#endif
-            /// <summary>Composed type representation for type <see cref="string"/></summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-            public string? String
-            {
-                get { return BackingStore?.Get<string?>("string"); }
-                set { BackingStore?.Set("string", value); }
-            }
-#nullable restore
-#else
-            public string String
-            {
-                get { return BackingStore?.Get<string>("string"); }
-                set { BackingStore?.Set("string", value); }
-            }
-#endif
-            /// <summary>
-            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.SesConfig.SesConfig_endpoint"/> and sets the default values.
-            /// </summary>
-            public SesConfig_endpoint()
-            {
-                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
-            }
-            /// <summary>
-            /// Creates a new instance of the appropriate class based on discriminator value
-            /// </summary>
-            /// <returns>A <see cref="global::Sphericon.Generated.Models.SesConfig.SesConfig_endpoint"/></returns>
-            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
-            public static global::Sphericon.Generated.Models.SesConfig.SesConfig_endpoint CreateFromDiscriminatorValue(IParseNode parseNode)
-            {
-                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
-                var result = new global::Sphericon.Generated.Models.SesConfig.SesConfig_endpoint();
-                if(parseNode.GetStringValue() is string stringValue)
-                {
-                    result.String = stringValue;
-                }
-                else {
-                    result.SesConfigEndpointMember1 = new global::Sphericon.Generated.Models.SesConfig_endpointMember1();
-                }
-                return result;
-            }
-            /// <summary>
-            /// The deserialization information for the current model
-            /// </summary>
-            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
-            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
-            {
-                if(SesConfigEndpointMember1 != null)
-                {
-                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(SesConfigEndpointMember1);
-                }
-                return new Dictionary<string, Action<IParseNode>>();
-            }
-            /// <summary>
-            /// Serializes information the current object
-            /// </summary>
-            /// <param name="writer">Serialization writer to use to serialize this model</param>
-            public virtual void Serialize(ISerializationWriter writer)
-            {
-                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-                if(String != null)
-                {
-                    writer.WriteStringValue(null, String);
-                }
-                else {
-                    writer.WriteObjectValue<global::Sphericon.Generated.Models.SesConfig_endpointMember1>(null, SesConfigEndpointMember1);
                 }
             }
         }

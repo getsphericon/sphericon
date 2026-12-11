@@ -70,7 +70,7 @@ func TestSiteIntegrationsErrorBranches(t *testing.T) {
 		_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{Name: siteapi.NewOptName(" ")},
 			siteapi.SiteIntegrationsUpdateParams{WorkspaceId: acme, ID: id})
 		testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-		_, err = c.SiteIntegrationsSaveCredentials(ctx, &siteapi.SiteSaveIntegrationCredentialsInput{Config: smtpInput("", "p")},
+		_, err = c.SiteIntegrationsSaveCredentials(ctx, &siteapi.SiteSaveIntegrationCredentialsInput{Config: saveSMTPInput("", "p")},
 			siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: acme, ID: id})
 		testhelper.SiteRefusal(t, err, http.StatusBadRequest, "an invalid config is rejected")
 

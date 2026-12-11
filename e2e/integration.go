@@ -23,7 +23,7 @@ func (w *Workspace) CreateMailpitIntegration() {
 	res, err := w.api.IntegrationsCreate(w.t.Context(), &externalapi.CreateIntegrationInput{
 		Name:      "mailpit",
 		IsDefault: externalapi.NewOptBool(true),
-		Config:    externalapi.IntegrationConfigInput{OneOf: externalapi.NewSmtpConfigInputIntegrationConfigInputSum(cfg)},
+		Config:    externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewSmtpConfigInputCreateIntegrationConfigInputSum(cfg)},
 	}, externalapi.IntegrationsCreateParams{})
 	ok[externalapi.IntegrationResourceHeaders](w.t, "create integration", res, err)
 }

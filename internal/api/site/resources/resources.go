@@ -684,6 +684,11 @@ type Converter interface {
 	// goverter:map ConfigurationSet | siteSesConfigurationSet
 	// goverter:ignore AccessKeyId SecretAccessKey
 	SesConfigToResource(source integrations.RedactedSES) siteapi.SiteSesConfig
+	// goverter:map . Kind | sesCompatibleConfigKind
+	// goverter:map AccessKeyIDLast4 AccessKeyIdLast4
+	// goverter:map ConfigurationSet | siteSesConfigurationSet
+	// goverter:ignore AccessKeyId SecretAccessKey
+	SesCompatibleConfigToResource(source integrations.RedactedSES) siteapi.SiteSesCompatibleConfig
 	// goverter:map . Kind | telegramConfigKind
 	// goverter:map BotID BotId
 	// goverter:ignore Token
@@ -699,12 +704,15 @@ type Converter interface {
 	WaitUntilDateToResource(source datetrigger.Date) siteapi.WaitUntilDate
 	// goverter:enum:transform value
 	SmsFromKindToResource(source messaging.SMSFromKind) siteapi.SmsFromKind
-	// goverter:map . Kind | twilioConfigKind
-	// goverter:map . Credential | twilioCredential
+	// goverter:map . Kind | twilioApiKeyConfigKind
 	// goverter:map AccountSID AccountSid
 	// goverter:map APIKeySID ApiKeySid
 	// goverter:ignore Secret
-	TwilioConfigToResource(source integrations.RedactedTwilio) siteapi.SiteTwilioConfig
+	TwilioApiKeyConfigToResource(source integrations.RedactedTwilio) siteapi.SiteTwilioApiKeyConfig
+	// goverter:map . Kind | twilioAuthTokenConfigKind
+	// goverter:map AccountSID AccountSid
+	// goverter:ignore Secret
+	TwilioAuthTokenConfigToResource(source integrations.RedactedTwilio) siteapi.SiteTwilioAuthTokenConfig
 	// goverter:map Sent24h SentLast24h
 	ProviderLimitToStatus(source providerlimit.Status) siteapi.ProviderLimitStatus
 	// goverter:map Sent24h SentLast24h
@@ -2089,21 +2097,21 @@ func sesConfigKind(integrations.RedactedSES) siteapi.SiteSesConfigKind {
 	return siteapi.SiteSesConfigKindSes
 }
 
+func sesCompatibleConfigKind(integrations.RedactedSES) siteapi.SiteSesCompatibleConfigKind {
+	return siteapi.SiteSesCompatibleConfigKindSesCompatible
+}
+
 // siteSesConfigurationSet is an SES Integration's configuration set, ” when it names none.
 func siteSesConfigurationSet(s string) siteapi.SiteSesConfigurationSet {
 	return siteapi.SiteSesConfigurationSet(s)
 }
 
-func twilioConfigKind(integrations.RedactedTwilio) siteapi.SiteTwilioConfigKind {
-	return siteapi.SiteTwilioConfigKindTwilio
+func twilioApiKeyConfigKind(integrations.RedactedTwilio) siteapi.SiteTwilioApiKeyConfigKind {
+	return siteapi.SiteTwilioApiKeyConfigKindTwilioApiKey
 }
 
-// twilioCredential is how a Twilio account sends: with the Auth Token when it names no API key.
-func twilioCredential(c integrations.RedactedTwilio) siteapi.TwilioCredential {
-	if c.APIKeySID == "" {
-		return siteapi.TwilioCredentialAuthToken
-	}
-	return siteapi.TwilioCredentialApiKey
+func twilioAuthTokenConfigKind(integrations.RedactedTwilio) siteapi.SiteTwilioAuthTokenConfigKind {
+	return siteapi.SiteTwilioAuthTokenConfigKindTwilioAuthToken
 }
 
 func telegramConfigKind(integrations.RedactedTelegram) siteapi.SiteTelegramConfigKind {

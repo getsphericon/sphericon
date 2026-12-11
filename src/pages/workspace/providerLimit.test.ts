@@ -3,28 +3,30 @@ import { expect, test } from 'vitest'
 import type { SiteIntegrationConfig } from '../../generated/site/types.gen.ts'
 import { requiresProviderLimit } from './providerLimit.ts'
 
-function ses(endpoint: string): SiteIntegrationConfig {
-  return {
-    kind: 'ses',
-    region: 'ru-central1',
-    accessKeyId: '',
-    secretAccessKey: '',
-    accessKeyIdLast4: '1234',
-    from: 'news@acme.test',
-    fromName: '',
-    endpoint,
-    configurationSet: '',
-    configurationSetMissing: false,
-  }
+const amazon: SiteIntegrationConfig = {
+  kind: 'ses',
+  region: 'ru-central1',
+  accessKeyId: '',
+  secretAccessKey: '',
+  accessKeyIdLast4: '1234',
+  from: 'news@acme.test',
+  fromName: '',
+  configurationSet: '',
+  configurationSetMissing: false,
 }
 
-test('an SES Integration with its own endpoint requires the Provider limit', () => {
-  expect(requiresProviderLimit(ses('https://email.example.com'))).toBe(true)
+test('an SES-compatible service requires the Provider limit', () => {
+  expect(
+    requiresProviderLimit({
+      ...amazon,
+      kind: 'sesCompatible',
+      endpoint: 'https://email.example.com',
+    }),
+  ).toBe(true)
 })
 
-test('AWS SES, with no endpoint, reports its own limits', () => {
-  expect(requiresProviderLimit(ses(''))).toBe(false)
-  expect(requiresProviderLimit(ses('   '))).toBe(false)
+test('Amazon SES reports its own limits', () => {
+  expect(requiresProviderLimit(amazon)).toBe(false)
 })
 
 test('SMTP and the Test inbox never require it', () => {

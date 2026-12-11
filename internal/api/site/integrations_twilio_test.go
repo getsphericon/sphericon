@@ -13,7 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func createTwilio(t *testing.T, c *siteapi.Client, cfg *siteapi.SiteIntegrationConfigInput, authToken string) (*siteapi.SiteIntegrationResource, error) {
+func createTwilio(t *testing.T, c *siteapi.Client, cfg *siteapi.SiteCreateIntegrationConfigInput, authToken string) (*siteapi.SiteIntegrationResource, error) {
 	t.Helper()
 	in := &siteapi.SiteCreateIntegrationInput{Name: siteapi.NewOptName("Acme SMS"), Config: *cfg}
 	if authToken != "" {
@@ -22,10 +22,17 @@ func createTwilio(t *testing.T, c *siteapi.Client, cfg *siteapi.SiteIntegrationC
 	return c.SiteIntegrationsCreate(t.Context(), in, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
 }
 
-func twilioConfigOf(t *testing.T, row *siteapi.SiteIntegrationResource) siteapi.SiteTwilioConfig {
+func twilioConfigOf(t *testing.T, row *siteapi.SiteIntegrationResource) siteapi.SiteTwilioApiKeyConfig {
 	t.Helper()
-	cfg, ok := row.Config.OneOf.GetSiteTwilioConfig()
-	require.Truef(t, ok, "config is twilio, got %v", row.Config.OneOf.Type)
+	cfg, ok := row.Config.OneOf.GetSiteTwilioApiKeyConfig()
+	require.Truef(t, ok, "config is twilioApiKey, got %v", row.Config.OneOf.Type)
+	return cfg
+}
+
+func twilioAuthTokenConfigOf(t *testing.T, row *siteapi.SiteIntegrationResource) siteapi.SiteTwilioAuthTokenConfig {
+	t.Helper()
+	cfg, ok := row.Config.OneOf.GetSiteTwilioAuthTokenConfig()
+	require.Truef(t, ok, "config is twilioAuthToken, got %v", row.Config.OneOf.Type)
 	return cfg
 }
 
@@ -40,7 +47,6 @@ func TestSiteTwilioConnectsANumberWithAnAPIKey(t *testing.T) {
 	assert.Equal(t, "twilio", row.Preset.Or(""))
 	cfg := twilioConfigOf(t, row)
 	assert.Equal(t, sms.Account.SID, cfg.AccountSid)
-	assert.Equal(t, siteapi.TwilioCredentialApiKey, cfg.Credential)
 	assert.Equal(t, sms.Key.SID, cfg.ApiKeySid)
 	assert.Equal(t, testhelper.TwilioNumber, cfg.From)
 	assert.Equal(t, siteapi.SmsFromKindNumber, cfg.FromKind)
@@ -61,10 +67,8 @@ func TestSiteTwilioPointsAMessagingServiceAtTheHook(t *testing.T) {
 	row, err := createTwilio(t, c, new(testhelper.SiteTwilio(account.SID, "", account.AuthToken, service)), account.AuthToken)
 	require.NoError(t, err)
 
-	cfg := twilioConfigOf(t, row)
+	cfg := twilioAuthTokenConfigOf(t, row)
 	assert.Equal(t, siteapi.SmsFromKindMessagingService, cfg.FromKind)
-	assert.Equal(t, siteapi.TwilioCredentialAuthToken, cfg.Credential, "sent with the Auth Token")
-	assert.Empty(t, cfg.ApiKeySid)
 	assert.True(t, cfg.CallbacksSet)
 	hooks := env.Twilio.Webhooks(service)
 	assert.Equal(t, row.HookUrl, hooks.Inbound)
@@ -82,7 +86,7 @@ func TestSiteTwilioAnAlphanumericSenderLeavesTheAddressToCopy(t *testing.T) {
 	row, err := createTwilio(t, c, new(testhelper.SiteTwilio(account.SID, "", account.AuthToken, "Acme Shop")), account.AuthToken)
 	require.NoError(t, err)
 
-	cfg := twilioConfigOf(t, row)
+	cfg := twilioAuthTokenConfigOf(t, row)
 	assert.Equal(t, siteapi.SmsFromKindAlphanumeric, cfg.FromKind)
 	assert.False(t, cfg.CallbacksSet)
 	numberHooks := env.Twilio.Webhooks(number)
@@ -116,7 +120,7 @@ func TestSiteTwilioRefusesWhatTwilioRefuses(t *testing.T) {
 
 	cases := []struct {
 		name  string
-		cfg   siteapi.SiteIntegrationConfigInput
+		cfg   siteapi.SiteCreateIntegrationConfigInput
 		token string
 		field string
 	}{
@@ -186,7 +190,7 @@ func TestSiteTwilioRotatingTheWebhookSecretLeavesTheSendCredential(t *testing.T)
 	t.Run("the stored secret still reaches Twilio", func(t *testing.T) {
 		service := env.Twilio.AddMessagingService(sms.Account)
 
-		row, err := saveCredentials(t, c, sms.Integration.ID, new(testhelper.SiteTwilio(sms.Account.SID, sms.Key.SID, "", service)))
+		row, err := saveCredentials(t, c, sms.Integration.ID, new(testhelper.SiteSaveTwilio(sms.Account.SID, sms.Key.SID, "", service)))
 		require.NoError(t, err)
 
 		cfg := twilioConfigOf(t, row)
@@ -198,7 +202,7 @@ func TestSiteTwilioRotatingTheWebhookSecretLeavesTheSendCredential(t *testing.T)
 	t.Run("a blank secret is not kept for another key", func(t *testing.T) {
 		other := env.Twilio.AddAPIKey(sms.Account)
 
-		_, err := saveCredentials(t, c, sms.Integration.ID, new(testhelper.SiteTwilio(sms.Account.SID, other.SID, "", testhelper.TwilioNumber)))
+		_, err := saveCredentials(t, c, sms.Integration.ID, new(testhelper.SiteSaveTwilio(sms.Account.SID, other.SID, "", testhelper.TwilioNumber)))
 
 		problem := problemOf(t, err)
 		assert.Contains(t, problem, "/config/secret")
@@ -207,7 +211,7 @@ func TestSiteTwilioRotatingTheWebhookSecretLeavesTheSendCredential(t *testing.T)
 	t.Run("a revoked key is refused on update", func(t *testing.T) {
 		env.Twilio.RevokeAPIKey(sms.Key)
 
-		_, err := saveCredentials(t, c, sms.Integration.ID, new(testhelper.SiteTwilio(sms.Account.SID, sms.Key.SID, sms.Key.Secret, testhelper.TwilioNumber)))
+		_, err := saveCredentials(t, c, sms.Integration.ID, new(testhelper.SiteSaveTwilio(sms.Account.SID, sms.Key.SID, sms.Key.Secret, testhelper.TwilioNumber)))
 
 		problem := problemOf(t, err)
 		assert.Contains(t, problem, "/config/secret")
@@ -225,4 +229,51 @@ func TestSiteTwilioANewKeyRepointsTheNumber(t *testing.T) {
 	assert.NotEqual(t, sms.Integration.HookUrl, row.HookUrl)
 	hooks := env.Twilio.Webhooks(sms.NumberSID)
 	assert.Equal(t, row.HookUrl, hooks.Inbound)
+}
+
+func TestSiteTwilioAnAPIKeyWithoutItsSIDIsRefusedOnItsField(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	account := env.Twilio.AddAccount()
+	key := env.Twilio.AddAPIKey(account)
+	env.Twilio.AddNumber(account, testhelper.TwilioNumber)
+
+	_, err := createTwilio(t, c, new(testhelper.SiteTwilioAPIKey(account.SID, "", key.Secret, testhelper.TwilioNumber)), account.AuthToken)
+
+	problem := problemOf(t, err)
+	assert.Contains(t, problem, "/config/apiKeySid")
+}
+
+func TestSiteTwilioASaveSwitchesTheCredentialByTheKindAndKeepsTheStoredSecret(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	sms := env.ConnectTwilio(t)
+
+	toToken, err := saveCredentials(t, c, sms.Integration.ID, new(testhelper.SiteSaveTwilio(sms.Account.SID, "", sms.Account.AuthToken, testhelper.TwilioNumber)))
+	require.NoError(t, err)
+	tokenCfg := twilioAuthTokenConfigOf(t, toToken)
+	assert.Equal(t, sms.Account.SID, tokenCfg.AccountSid, "read back as the Auth Token kind")
+
+	// The Auth Token is stored: saved again as read, with a blank secret, it keeps it.
+	again, err := saveCredentials(t, c, sms.Integration.ID, new(testhelper.SiteSaveTwilio(sms.Account.SID, "", "", testhelper.TwilioNumber)))
+	require.NoError(t, err)
+	againCfg := twilioAuthTokenConfigOf(t, again)
+	assert.Equal(t, sms.Account.SID, againCfg.AccountSid)
+
+	toKey, err := saveCredentials(t, c, sms.Integration.ID, new(testhelper.SiteSaveTwilio(sms.Account.SID, sms.Key.SID, sms.Key.Secret, testhelper.TwilioNumber)))
+	require.NoError(t, err)
+	keyCfg := twilioConfigOf(t, toKey)
+	assert.Equal(t, sms.Key.SID, keyCfg.ApiKeySid, "read back as the API key kind")
+}
+
+// An API key's secret is not an Auth Token: a save that switches the kind gives the secret again.
+func TestSiteTwilioASaveThatSwitchesTheKindRefusesABlankSecret(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	sms := env.ConnectTwilio(t)
+
+	_, err := saveCredentials(t, c, sms.Integration.ID, new(testhelper.SiteSaveTwilio(sms.Account.SID, "", "", testhelper.TwilioNumber)))
+
+	problem := problemOf(t, err)
+	assert.ElementsMatch(t, []string{"/config/secret"}, lo.Keys(problem))
 }

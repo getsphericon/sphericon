@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -138,13 +139,13 @@ func TestSiteIntegrationsCreateFillsInTheNameAndTheDefault(t *testing.T) {
 func TestSiteIntegrationsRefuseABlankFieldAndTrimTheRest(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	create := func(cfg siteapi.SiteIntegrationConfigInput) (*siteapi.SiteIntegrationResource, error) {
+	create := func(cfg siteapi.SiteCreateIntegrationConfigInput) (*siteapi.SiteIntegrationResource, error) {
 		in := &siteapi.SiteCreateIntegrationInput{Config: cfg}
 		return c.SiteIntegrationsCreate(t.Context(), in, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
 	}
 	account := env.Twilio.AddAccount()
 
-	for field, cfg := range map[string]siteapi.SiteIntegrationConfigInput{
+	for field, cfg := range map[string]siteapi.SiteCreateIntegrationConfigInput{
 		"/config/host":            smtpInput("  ", "pw"),
 		"/config/region":          sesInput(" ", "AKIA1234", "secret"),
 		"/config/accessKeyId":     sesInput("eu-west-1", "", "secret"),
@@ -154,7 +155,7 @@ func TestSiteIntegrationsRefuseABlankFieldAndTrimTheRest(t *testing.T) {
 		t.Run(field, func(t *testing.T) {
 			_, err := create(cfg)
 			problem := problemOf(t, err)
-			assert.Contains(t, problem, field)
+			assert.ElementsMatch(t, []string{field}, lo.Keys(problem))
 		})
 	}
 
@@ -164,4 +165,58 @@ func TestSiteIntegrationsRefuseABlankFieldAndTrimTheRest(t *testing.T) {
 	require.True(t, ok)
 	assert.Equal(t, "smtp.example.com", smtp.Host)
 	assert.Equal(t, "smtp.example.com", trimmed.Name)
+}
+
+// A create with every required field blank is refused with each of them at once, by its path
+// (ADR 0234): the secrets a create has no stored one of, and the fields whose blank means nothing.
+func TestSiteIntegrationsCreateListsEveryBlankRequiredField(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	blankTwilio := testhelper.SiteTwilio("", "", "", "")
+	blankKey := testhelper.SiteTwilioAPIKey("", "", "", "")
+
+	for name, tc := range map[string]struct {
+		cfg    siteapi.SiteCreateIntegrationConfigInput
+		fields []string
+	}{
+		"an SMTP server":            {smtpInput("", ""), []string{"/config/host"}},
+		"Amazon SES":                {sesInput("", "", ""), []string{"/config/region", "/config/accessKeyId", "/config/secretAccessKey"}},
+		"an SES-compatible service": {compatibleInput(""), []string{"/config/endpoint"}},
+		"a Telegram bot":            {telegramInput(""), []string{"/config/token"}},
+		"twilio key":                {blankKey, []string{"/config/accountSid", "/config/apiKeySid", "/config/secret", "/config/from"}},
+		"twilio the auth":           {blankTwilio, []string{"/config/accountSid", "/config/secret", "/config/from"}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			_, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{Config: tc.cfg},
+				siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
+			problem := problemOf(t, err)
+			assert.ElementsMatch(t, tc.fields, lo.Keys(problem))
+		})
+	}
+}
+
+// A save of the credentials takes a blank secret as keeping the stored one, and refuses a blank
+// region or host on its field.
+func TestSiteIntegrationsSaveTakesABlankSecretButNotABlankRegionOrHost(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	created, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
+		Config: sesInput("eu-west-1", "AKIAKEEPME42", "secret"),
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
+	require.NoError(t, err)
+
+	kept, err := saveCredentials(t, c, created.ID, new(saveSesInput("eu-west-1", "", "")))
+	require.NoError(t, err)
+	ses, ok := kept.Config.OneOf.GetSiteSesConfig()
+	require.True(t, ok)
+	assert.Equal(t, "ME42", ses.AccessKeyIdLast4, "the stored access key id stays")
+
+	_, err = saveCredentials(t, c, created.ID, new(saveSesInput("", "", "")))
+	regionRefusal := problemOf(t, err)
+	assert.Contains(t, regionRefusal, "/config/region")
+
+	relay := getIntegration(t, c, fixtures.AcmeID, fixtures.IntegrationAcmeSmtpLoginID)
+	_, err = saveCredentials(t, c, relay.ID, new(saveSMTPInput("", "")))
+	hostRefusal := problemOf(t, err)
+	assert.Contains(t, hostRefusal, "/config/host")
 }

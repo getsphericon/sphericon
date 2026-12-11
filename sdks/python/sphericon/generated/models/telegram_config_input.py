@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 @dataclass
 class TelegramConfigInput(BackedModel, Parsable):
     """
-    A Telegram bot of the Workspace's own, on the `telegram` channel. Saving it checks the token with Telegram and points the bot's webhook at the integration's hook, replacing any webhook the bot had: use a bot dedicated to sphericon
+    A Telegram bot as an update writes it: a blank token keeps the stored one
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
