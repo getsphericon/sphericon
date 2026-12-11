@@ -1,10 +1,9 @@
-import { Select, Stack } from '@mantine/core'
+import { Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
-import { blurOf, shownError } from '../../../forms/fieldState.ts'
 import { withForm } from '../../../forms/useAppForm.ts'
 import {
   sitePostalAddressFormatsGetOptions,
@@ -59,7 +58,6 @@ const CountryFields = withForm({
   defaultValues: noWorkspace,
   props: { country: '', saved: undefined as SiteWorkspaceUpdateResult | undefined },
   render: function Render({ form, country, saved }) {
-    const attempts = useSelector(form.store, (state) => state.submissionAttempts)
     const { t } = useTranslation()
     const { data } = useSuspenseQuery({
       ...sitePostalAddressFormatsGetOptions({ path: { country } }),
@@ -73,10 +71,9 @@ const CountryFields = withForm({
       const required = data.required.includes(name)
       if (name === 'region' && data.regions.length > 0) {
         return (
-          <form.Field key={name} name="postalAddress.region">
+          <form.AppField key={name} name="postalAddress.region">
             {(field) => (
-              <Select
-                name={field.name}
+              <field.SelectOfField<string>
                 label={label}
                 withAsterisk={required}
                 aria-required={required}
@@ -86,14 +83,12 @@ const CountryFields = withForm({
                 }))}
                 searchable
                 allowDeselect={!required}
-                value={field.state.value || null}
+                toOption={(region) => region || null}
                 // The address holds a region not chosen as '', as a read gives it.
-                onChange={(region) => field.handleChange(region ?? '')}
-                onBlur={blurOf(field)}
-                error={shownError(field.state.meta, attempts)}
+                fromOption={(region) => region ?? ''}
               />
             )}
-          </form.Field>
+          </form.AppField>
         )
       }
       return (
@@ -122,7 +117,6 @@ const CountryFields = withForm({
 const CountrySelect = withForm({
   defaultValues: noWorkspace,
   render: function Render({ form }) {
-    const attempts = useSelector(form.store, (state) => state.submissionAttempts)
     const { t } = useTranslation()
     const { data } = useSuspenseQuery({
       ...sitePostalAddressFormatsListCountriesOptions(),
@@ -131,10 +125,17 @@ const CountrySelect = withForm({
     })
 
     return (
-      <form.Field name="postalAddress.country">
+      <form.AppField
+        name="postalAddress.country"
+        listeners={{
+          // Another country starts a blank address in it; none clears the address.
+          onChange: ({ value }) => {
+            form.setFieldValue('postalAddress', value ? blankAddress(value) : null)
+          },
+        }}
+      >
         {(field) => (
-          <Select
-            name={field.name}
+          <field.SelectOfField<string>
             label={t(($) => $.settings.postalAddressCountry)}
             description={t(($) => $.settings.postalAddressDescription)}
             data={data.items.map(({ code, name }) => ({ value: code, label: name }))}
@@ -146,15 +147,11 @@ const CountrySelect = withForm({
               tabIndex: 0,
             }}
             // No address has no country: the field reads none.
-            value={field.state.value || null}
-            onChange={(value) => {
-              form.setFieldValue('postalAddress', value ? blankAddress(value) : null)
-            }}
-            onBlur={blurOf(field)}
-            error={shownError(field.state.meta, attempts)}
+            toOption={(code) => code || null}
+            fromOption={(code) => code ?? ''}
           />
         )}
-      </form.Field>
+      </form.AppField>
     )
   },
 })

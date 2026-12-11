@@ -3145,6 +3145,19 @@ func encodeSiteSmsConsentsConfirmResponse(response *SmsConsent, w http.ResponseW
 	return nil
 }
 
+func encodeSiteSmsPreviewRenderResponse(response *SitePreviewSmsResult, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
 func encodeSiteSuppressionsCreateResponse(response *SiteSuppressionResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)

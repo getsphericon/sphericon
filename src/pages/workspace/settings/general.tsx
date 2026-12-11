@@ -67,7 +67,7 @@ function WorkspaceForm({
   const values: GeneralValues = data
   const form = useAppForm({
     defaultValues: values,
-    validators: { onBlur: zSiteUpdateWorkspaceInput },
+    validators: { onDynamic: zSiteUpdateWorkspaceInput },
     onSubmit: ({ value }) => save(value),
   })
   const mutation = useResourceMutation({
@@ -122,7 +122,7 @@ function TimezoneForm({ workspaceId, onClose }: { workspaceId: string; onClose: 
   const values: TimezoneValues = data
   const form = useAppForm({
     defaultValues: values,
-    validators: { onBlur: zSiteWorkspaceTimezoneInput },
+    validators: { onDynamic: zSiteWorkspaceTimezoneInput },
     onSubmit: ({ value }) => save(value),
   })
   const mutation = useResourceMutation({

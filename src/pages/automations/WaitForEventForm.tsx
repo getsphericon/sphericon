@@ -1,16 +1,21 @@
-import { Box, Input, SegmentedControl, Select, Stack } from '@mantine/core'
-import { useSelector } from '@tanstack/react-form'
+import { Box, Input, SegmentedControl, Stack } from '@mantine/core'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ConditionField } from '../../components/conditions/ConditionField.tsx'
 import { WeakOpenWarning } from '../../components/conditions/WeakOpenWarning.tsx'
-import { blurOf, shownError } from '../../forms/fieldState.ts'
+import { useBoundField } from '../../forms/useBoundField.ts'
 import { zMessageEngagement, zWaitForEventStepInput } from '../../generated/site/zod.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { boundsOf } from '../../utils/bounds.ts'
 import { AWAITED_FORMS } from './definition.ts'
-import type { AwaitedForm, FlowPath, WaitForEventDraft, WaitForEventStep } from './definition.ts'
+import type {
+  AwaitedForm,
+  EndingDraft,
+  FlowPath,
+  WaitForEventDraft,
+  WaitForEventStep,
+} from './definition.ts'
 import { MatcherListControl } from './EndEventControls.tsx'
 import { messageStepsOf } from './messageSteps.ts'
 import { useStepInfo } from './stepKinds.ts'
@@ -47,7 +52,6 @@ export function WaitForEventForm({
   const schemaOf = useWaitForEventSchema()
   const schema = useMemo(() => schemaOf(messageSteps), [schemaOf, messageSteps])
   const form = usePanelForm({ draft: step.draft, schema, onEdit })
-  const attempts = useSelector(form.store, (state) => state.submissionAttempts)
   const forms: Record<AwaitedForm, string> = {
     event: t(($) => $.automations.waitForEvent.forms.event),
     message: t(($) => $.automations.waitForEvent.forms.message),
@@ -108,7 +112,7 @@ export function WaitForEventForm({
         // those that can come before the wait (ADR 0122), and whether it awaits an open, which only
         // an email's message is tracked for, or a click.
         <>
-          <form.Field
+          <form.AppField
             name="messageStep"
             listeners={{
               // Only an email's opens are tracked: another Channel's message is awaited clicked.
@@ -121,7 +125,7 @@ export function WaitForEventForm({
             }}
           >
             {(field) => (
-              <Select
+              <field.SelectOfField<string>
                 label={t(($) => $.automations.waitForEvent.messageStepLabel)}
                 description={t(($) => $.automations.waitForEvent.messageStepHint)}
                 data={messageSteps.map((candidate) => ({
@@ -129,51 +133,34 @@ export function WaitForEventForm({
                   label: candidate.label,
                 }))}
                 allowDeselect={false}
-                name={field.name}
-                value={
-                  messageSteps.some((candidate) => candidate.id === field.state.value)
-                    ? field.state.value
-                    : null
+                toOption={(id) =>
+                  messageSteps.some((candidate) => candidate.id === id) ? id : null
                 }
-                onChange={(id) => field.handleChange(id ?? '')}
-                onBlur={blurOf(field)}
-                error={shownError(field.state.meta, attempts)}
+                fromOption={(id) => id ?? ''}
               />
             )}
-          </form.Field>
+          </form.AppField>
           <form.Subscribe selector={(state) => state.values.messageStep}>
             {(messageStep) => {
               const picked = messageSteps.find((candidate) => candidate.id === messageStep)
               return (
-                <form.Field name="engagement">
+                <form.AppField name="engagement">
                   {(field) => (
                     <>
-                      <Input.Wrapper
-                        onBlur={blurOf(field)}
+                      <field.SegmentedControlField
                         label={t(($) => $.automations.waitForEvent.engagementLabel)}
-                        error={shownError(field.state.meta, attempts)}
-                      >
-                        <SegmentedControl
-                          display="flex"
-                          data={zMessageEngagement.options.map((engagement) => ({
-                            value: engagement,
-                            label: engagements[engagement],
-                            disabled:
-                              engagement === 'opened' && picked !== undefined && !picked.opens,
-                          }))}
-                          value={field.state.value}
-                          onChange={(value) => {
-                            const parsed = zMessageEngagement.safeParse(value)
-                            if (parsed.success) {
-                              field.handleChange(parsed.data)
-                            }
-                          }}
-                        />
-                      </Input.Wrapper>
+                        display="flex"
+                        data={zMessageEngagement.options.map((engagement) => ({
+                          value: engagement,
+                          label: engagements[engagement],
+                          disabled:
+                            engagement === 'opened' && picked !== undefined && !picked.opens,
+                        }))}
+                      />
                       <WeakOpenWarning test={{ kind: 'message', engagement: field.state.value }} />
                     </>
                   )}
-                </form.Field>
+                </form.AppField>
               )
             }}
           </form.Subscribe>
@@ -183,22 +170,7 @@ export function WaitForEventForm({
         // built-in events as the Trigger's (ADR 0180), and the optional Condition, in the
         // Condition builder of its place (ADR 0181).
         <>
-          <form.Field name="matchers">
-            {(field) => (
-              <MatcherListControl
-                onBlur={blurOf(field)}
-                label={t(($) => $.automations.waitForEvent.matchersLabel)}
-                itemLabel={(number) =>
-                  t(($) => $.automations.waitForEvent.matcherNumbered, { number })
-                }
-                description={t(($) => $.automations.waitForEvent.matchersHint)}
-                addLabel={t(($) => $.automations.waitForEvent.matcherAdd)}
-                error={shownError(field.state.meta, attempts)}
-                value={field.state.value}
-                onChange={field.handleChange}
-              />
-            )}
-          </form.Field>
+          <form.AppField name="matchers">{() => <MatchersField />}</form.AppField>
           <form.AppField name="condition">
             {() => (
               <Input.Wrapper
@@ -218,5 +190,23 @@ export function WaitForEventForm({
         </>
       )}
     </Stack>
+  )
+}
+
+// The Events awaited, the matcher list bound to the form's field through useBoundField.
+function MatchersField() {
+  const { t } = useTranslation()
+  const { field, error } = useBoundField<EndingDraft[]>()
+  return (
+    <MatcherListControl
+      onBlur={field.handleBlur}
+      label={t(($) => $.automations.waitForEvent.matchersLabel)}
+      itemLabel={(number) => t(($) => $.automations.waitForEvent.matcherNumbered, { number })}
+      description={t(($) => $.automations.waitForEvent.matchersHint)}
+      addLabel={t(($) => $.automations.waitForEvent.matcherAdd)}
+      error={error}
+      value={field.state.value}
+      onChange={field.handleChange}
+    />
   )
 }

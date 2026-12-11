@@ -44,7 +44,7 @@ const factProps: {
 // each a field of the column (`columns[1].channel`), where a refusal of the save shows.
 export const FactColumnFields = withForm({
   defaultValues: blankMapping,
-  validators: { onBlur: zContactImportMappingInput },
+  validators: { onDynamic: zContactImportMappingInput },
   props: factProps,
   render: function Render({ form, at, column, name, header, canSuppress }) {
     const { t } = useTranslation()

@@ -127,7 +127,7 @@ function TokenRename({
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { name: token.name },
-    validators: { onBlur: zSiteUpdateTokenInput },
+    validators: { onDynamic: zSiteUpdateTokenInput },
     onSubmit: ({ value }) => save(value),
   })
   const mutation = useResourceMutation({
@@ -177,7 +177,7 @@ function TokenCreate({
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: blankToken,
-    validators: { onBlur: tokenCreate },
+    validators: { onDynamic: tokenCreate },
     onSubmit: ({ value }) => save(value),
   })
   const mutation = useResourceMutation({

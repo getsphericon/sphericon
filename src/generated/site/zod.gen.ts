@@ -3844,6 +3844,22 @@ export const zSitePreviewSegmentResult = z.object({
 });
 
 /**
+ * Request body for a preview: an SMS's content as its editor holds it, unsaved (ADR 0210)
+ */
+export const zSitePreviewSmsInput = z.strictObject({
+  text: z.string(),
+  linkTracking: z.boolean()
+});
+
+/**
+ * An SMS's content rendered for a sample Contact, as it would be sent
+ */
+export const zSitePreviewSmsResult = z.object({
+  text: z.string(),
+  parts: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
  * The Brand kit of a public page, as it stands
  */
 export const zSitePublicBrand = z.object({
@@ -11962,6 +11978,17 @@ export const zSiteSetupChecklistGetPath = z.object({
  * The request has succeeded.
  */
 export const zSiteSetupChecklistGetResponse = zSiteSetupProgress;
+
+export const zSiteSmsPreviewRenderBody = zSitePreviewSmsInput;
+
+export const zSiteSmsPreviewRenderPath = z.object({
+  workspaceId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteSmsPreviewRenderResponse = zSitePreviewSmsResult;
 
 export const zSiteSuppressionsListPath = z.object({
   workspaceId: zEntityId

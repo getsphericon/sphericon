@@ -218,7 +218,7 @@ function JoinDomainAdd({ workspaceId, onDone }: { workspaceId: string; onDone: (
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { domain: '' },
-    validators: { onBlur: zSiteAddJoinDomainInput },
+    validators: { onDynamic: zSiteAddJoinDomainInput },
     onSubmit: ({ value }) => save(value),
   })
   const mutation = useResourceMutation({

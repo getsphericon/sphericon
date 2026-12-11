@@ -534,6 +534,7 @@ export default interface Resources {
       "failedEnrollmentContact": "Contact",
       "failedEnrollmentReason": "Reason",
       "failedEnrollmentResponse": "Response",
+      "failedEnrollmentsLoadError": "Failed to load the failed enrollments",
       "failedEnrollmentsTitle": "Failed enrollments",
       "failureKind": {
         "blocked_address": "The address is not allowed",
@@ -584,6 +585,7 @@ export default interface Resources {
       "nameLabel": "Name",
       "noEndEvent": "None",
       "noEnrollments": "No contacts enrolled yet",
+      "noFailedEnrollments": "No failed enrollments",
       "noRecords": "No automations",
       "noSkippedEntries": "No entries were skipped",
       "nodeFigures": "{{sent}} sent · {{skipped}} skipped",
@@ -624,14 +626,6 @@ export default interface Resources {
         },
         "byStep": "By step",
         "byVersion": "By version",
-        "change": "Change",
-        "columns": {
-          "bar": "Share as a bar",
-          "base": "Over",
-          "count": "Count",
-          "figure": "Figure",
-          "share": "Share"
-        },
         "enrolledContacts": "{{count, number}} contact" | "{{count, number}} contacts",
         "enrollsOn": "Enrolls on",
         "enrollsOnDate": "Enrolls on a date",
@@ -857,13 +851,6 @@ export default interface Resources {
         "recipients": "of recipients",
         "sent": "of sent",
         "tracked": "of tracked sent"
-      },
-      "columns": {
-        "bar": "Share as a bar",
-        "base": "Over",
-        "count": "Count",
-        "figure": "Figure",
-        "share": "Share"
       },
       "groups": {
         "delivery": "Delivery",
@@ -1386,15 +1373,14 @@ export default interface Resources {
         "deleteMessage": "The job and its attempt history will be removed permanently.",
         "deleteTitle": "Delete job {{id}}?",
         "detail": "Job {{id}}",
-        "firstPage": "First page",
+        "empty": "No jobs",
         "id": "Job ID",
         "jobs": "Jobs",
         "kind": "Kind",
         "loadError": "Could not load the job queue",
-        "next": "Next page",
+        "loadMore": "Load more",
         "pause": "Pause queue",
         "paused": "Paused",
-        "previous": "Previous page",
         "queue": "Queue",
         "queues": "Queues",
         "resume": "Resume queue",
@@ -2161,6 +2147,16 @@ export default interface Resources {
       "visited": "Visited \"{{name}}\"",
       "wasSent": "Was sent"
     },
+    "figureTable": {
+      "columns": {
+        "bar": "Share as a bar",
+        "base": "Over",
+        "change": "Change",
+        "count": "Count",
+        "figure": "Figure",
+        "share": "Share"
+      }
+    },
     "forgotPassword": {
       "backToLogin": "Back to sign in",
       "description": "Enter your email and we'll send you a reset link",
@@ -2325,9 +2321,7 @@ export default interface Resources {
       "placeholder": "Write your message, or type / to add a heading, list or button",
       "previewButton": "Preview",
       "previewTitle": "Preview for a sample contact",
-      "uploadFailedTitle": "Picture not uploaded",
-      "uploadRunning": "A picture is still uploading. Save once it shows in the message.",
-      "uploadRunningTitle": "Not saved yet"
+      "uploadFailedTitle": "Picture not uploaded"
     },
     "messageRevenue": {
       "orders": "Orders",
@@ -3687,6 +3681,8 @@ export default interface Resources {
       "counter": "{{characters}} · {{encoding}} · {{segments}}",
       "linkTracking": "Track links",
       "linkTrackingHint": "Each link goes out as a short link on your Tracking domain, so you see its clicks. The count includes the short links. Turn it off to keep your links as written.",
+      "previewFailedTitle": "The preview failed",
+      "previewRefusedTitle": "The text cannot be rendered",
       "segments": "{{count, number}} segment" | "{{count, number}} segments",
       "tooLong": "Too long: a text may take {{limit, number}} characters in {{encoding}}. Shorten it to save."
     },

@@ -190,6 +190,31 @@ test('loading more reads the next page by its cursor, below the first', async ()
   expect(cursors).toContain('c7')
 })
 
+test('typing a search reads the first page again with it', async () => {
+  const searches: (string | null)[] = []
+  // The answer to each search: none asks for every contact.
+  const answers = new Map<string | null, () => Response>([
+    [null, () => HttpResponse.json({ items: [contact(7, 'vip@example.com')] })],
+    ['ada', () => HttpResponse.json({ items: [contact(8, 'ada@example.com')] })],
+  ])
+  worker.use(
+    SEGMENT,
+    handleSiteSegmentContactsList(({ request }) => {
+      const search = new URL(request.url).searchParams.get('search')
+      searches.push(search)
+      return answerOf(answers, search)()
+    }),
+  )
+  const { screen, router } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
+  await expect.element(screen.getByText('vip@example.com')).toBeVisible()
+
+  await screen.getByPlaceholder('Search by name or email').fill('ada')
+
+  await expect.element(screen.getByText('ada@example.com')).toBeVisible()
+  expect(searches).toContain('ada')
+  expect(router.state.location.search).toEqual({ search: 'ada' })
+})
+
 test('says so when no contact matches', async () => {
   worker.use(SEGMENT, handleSiteSegmentContactsList({ body: { nextCursor: null, items: [] } }))
 
