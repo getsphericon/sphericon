@@ -132,6 +132,7 @@ func TestEachWayToStopIsTheChannelWideOptOutAndTelegramUnsubscribed(t *testing.T
 			recordedContacts := lo.Map(recorded, func(m testhelper.QueuedMessage, _ int) string { return fmt.Sprint(m.Data["contactId"]) })
 			require.Equal(t, []string{strconv.Itoa(fixtures.ContactBobID)}, recordedContacts)
 			assert.Equal(t, w.via, recorded[0].Data["via"])
+			assert.Equal(t, strconv.FormatInt(optOutUser, 10), recorded[0].Data["destination"], "the Event names the user")
 			received := env.QueuedMatching(t, systemevent.TelegramReceived, nil)
 			assert.Empty(t, received, "a stop is not a message")
 		})
@@ -241,7 +242,7 @@ func resubscribed(t *testing.T, env *testhelper.TestEnv) []string {
 	t.Helper()
 	queued := testhelper.Queued[*events.TelegramResubscribed](t, env, systemevent.TelegramResubscribed)
 	return lo.Map(queued, func(e *events.TelegramResubscribed, _ int) string {
-		return fmt.Sprintf("contact:%d bot:%d", e.ContactID, e.IntegrationID)
+		return fmt.Sprintf("contact:%d bot:%d user:%s", e.ContactID, e.IntegrationID, e.Destination)
 	})
 }
 
@@ -270,8 +271,8 @@ func TestAReturnThatLiftsTheOptOutRecordsTelegramResubscribed(t *testing.T) {
 
 			returned := resubscribed(t, env)
 			assert.ElementsMatch(t, []string{
-				fmt.Sprintf("contact:%d bot:%d", fixtures.ContactBobID, bot.Integration.ID),
-				fmt.Sprintf("contact:%d bot:%d", fixtures.ContactCarolID, bot.Integration.ID),
+				fmt.Sprintf("contact:%d bot:%d user:%d", fixtures.ContactBobID, bot.Integration.ID, optOutUser),
+				fmt.Sprintf("contact:%d bot:%d user:%d", fixtures.ContactCarolID, bot.Integration.ID, optOutUser),
 			}, returned)
 		})
 	}
@@ -288,7 +289,7 @@ func TestRestartingABlockedBotRecordsOneReturn(t *testing.T) {
 	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(1003, optOutUser, "/start"))
 
 	returned := resubscribed(t, env)
-	assert.Equal(t, []string{fmt.Sprintf("contact:%d bot:%d", fixtures.ContactBobID, bot.Integration.ID)}, returned)
+	assert.Equal(t, []string{fmt.Sprintf("contact:%d bot:%d user:%d", fixtures.ContactBobID, bot.Integration.ID, optOutUser)}, returned)
 }
 
 // The telegram.resubscribed an unblock records is read back as a return (ADR 0141): the Consent
