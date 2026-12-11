@@ -28,6 +28,7 @@ import type {
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { useReviewModal } from '../../hooks/useReviewModal.tsx'
+import { useUploadRunning } from '../../hooks/useUploadRunning.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
@@ -162,6 +163,8 @@ export function BroadcastEditor({
   const delivering =
     confirmSend.reading || confirmSchedule.reading || send.isPending || schedule.isPending
   const writing = saving || delivering
+  // The message holds no address for a picture until its upload answers: Save and Send wait.
+  const uploading = useUploadRunning()
 
   // When the draft goes out, as the Workspace's clock reads it (ADR 0206).
   const sendSummary = () => {
@@ -243,14 +246,14 @@ export function BroadcastEditor({
             form={BROADCAST_FORM_ID}
             variant="default"
             loading={saving}
-            disabled={delivering}
+            disabled={delivering || uploading}
           >
             {t(($) => $.actions.save)}
           </Button>
           <Button
             leftSection={<IconSend size={14} aria-hidden />}
             loading={delivering}
-            disabled={changed || saving}
+            disabled={changed || saving || uploading}
             onClick={() => {
               if (mode === 'now') {
                 confirmSend.open()

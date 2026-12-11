@@ -6,11 +6,6 @@ import { useTranslation } from 'react-i18next'
 import { showFieldErrors } from '../forms/showFieldErrors.ts'
 import { useApiErrorMessage } from './useApiErrorMessage.ts'
 import { useNotify } from './useNotify.ts'
-import { useUploadGuard } from './useUploadGuard.ts'
-
-// The refusal of a write made while a picture of a message uploads, for mutateAsync: the guard told
-// the Member, and no mutation started.
-class UploadRunning extends Error {}
 
 // Options layered on top of a generated mutation: the toasts every CRUD mutation of this app shows
 // on success and on failure collapse into declarative fields. What a write changed is read again by
@@ -59,9 +54,8 @@ export function useResourceMutation<TData, TError, TVars, TCtx>({
   const { t } = useTranslation()
   const apiErrorMessage = useApiErrorMessage()
   const notify = useNotify()
-  const uploadRunning = useUploadGuard()
 
-  const result = useMutation({
+  return useMutation({
     ...mutation,
     ...(invalidate === false && { meta: { ...mutation.meta, invalidates: false } }),
     onSuccess: async (data, variables) => {
@@ -92,25 +86,4 @@ export function useResourceMutation<TData, TError, TVars, TCtx>({
       })
     },
   })
-  // Every write of the console passes here, so a message is never written while a picture put into
-  // it uploads, from whichever editor: it would be stored with no address for the picture. The
-  // write stops before it is a mutation, so nothing reads as refused and nothing is read again.
-  // Another picture's upload is no such write.
-  if (mutation.meta?.messagePicture === true) {
-    return result
-  }
-  return {
-    ...result,
-    mutate: (...args: Parameters<typeof result.mutate>) => {
-      if (!uploadRunning()) {
-        result.mutate(...args)
-      }
-    },
-    mutateAsync: async (...args: Parameters<typeof result.mutateAsync>) => {
-      if (uploadRunning()) {
-        throw new UploadRunning()
-      }
-      return result.mutateAsync(...args)
-    },
-  }
 }

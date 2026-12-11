@@ -23,6 +23,7 @@ import { zName } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useNotify } from '../../hooks/useNotify.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useUploadRunning } from '../../hooks/useUploadRunning.ts'
 import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
 import { AutomationHeader } from './AutomationHeader.tsx'
@@ -220,6 +221,9 @@ export function AutomationBuilder({ workspaceId, automation, brandStyle }: Autom
   const stored = useMemo(() => editedFlow(automation), [automation])
   const unsaved = automationSnapshot(name, flow) !== automationSnapshot(automation.name, stored)
   const writing = update.isPending || publish.isPending || revert.isPending
+  // A picture still uploading has no address in its step's message yet: Save and Publish wait.
+  const uploading = useUploadRunning()
+  const held = writing || uploading
   // A version holding a Step of a kind newer than this editor is shown read-only: no edit and no
   // save could drop it. Publish and Revert act on the stored version, which keeps it. A write in
   // flight blocks the editor until it is answered.
@@ -393,7 +397,7 @@ export function AutomationBuilder({ workspaceId, automation, brandStyle }: Autom
               </Group>
               <Group wrap="nowrap" flex="none">
                 <FailedEnrollments workspaceId={workspaceId} automationId={automation.id} />
-                <Button loading={update.isPending} disabled={writing || kept} onClick={onSave}>
+                <Button loading={update.isPending} disabled={held || kept} onClick={onSave}>
                   {t(($) => $.actions.save)}
                 </Button>
                 {/* Publish makes the stored draft live, or resumes an inactive live version
@@ -407,7 +411,7 @@ export function AutomationBuilder({ workspaceId, automation, brandStyle }: Autom
                   }
                   publishing={publish.isPending || publishReview.reading}
                   reverting={revert.isPending}
-                  disabled={unsaved || writing}
+                  disabled={unsaved || held}
                   onPublish={() => {
                     publishReview.review({
                       automationId: automation.id,

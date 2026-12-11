@@ -2325,9 +2325,7 @@ export default interface Resources {
       "placeholder": "Write your message, or type / to add a heading, list or button",
       "previewButton": "Preview",
       "previewTitle": "Preview for a sample contact",
-      "uploadFailedTitle": "Picture not uploaded",
-      "uploadRunning": "A picture is still uploading. Save once it shows in the message.",
-      "uploadRunningTitle": "Not saved yet"
+      "uploadFailedTitle": "Picture not uploaded"
     },
     "messageRevenue": {
       "orders": "Orders",
