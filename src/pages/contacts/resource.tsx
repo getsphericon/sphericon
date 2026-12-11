@@ -46,7 +46,7 @@ function ContactCreate({ onClose }: { onClose: () => void }) {
   const { workspaceId } = workspaceRoute.useParams()
   const form = useAppForm({
     defaultValues: blankContact,
-    validators: { onBlur: zSiteUpdateContactInput },
+    validators: { onDynamic: zSiteUpdateContactInput },
     onSubmit: ({ value }) => save(value),
   })
   const mutation = useResourceMutation({
@@ -102,7 +102,7 @@ function ContactEdit() {
   const contact: ContactValues = data
   const form = useAppForm({
     defaultValues: contact,
-    validators: { onBlur: zSiteUpdateContactInput },
+    validators: { onDynamic: zSiteUpdateContactInput },
     onSubmit: ({ value }) => save(value),
   })
   const mutation = useResourceMutation({

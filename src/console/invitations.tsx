@@ -40,7 +40,7 @@ function InviteStaff({ onIssued }: { onIssued: (issued: StaffInvitationIssued) =
   const totp = useStaffTOTPRetry()
   const form = useAppForm({
     defaultValues: { email: '', permissions: [] as StaffPermission[] },
-    validators: { onBlur: zStaffInvitationInput },
+    validators: { onDynamic: zStaffInvitationInput },
     onSubmit: ({ value }) => issue(value),
   })
   const create = useResourceMutation({

@@ -49,7 +49,7 @@ function CustomFieldEdit({ id, onClose }: { id: string; onClose: () => void }) {
   const values: CustomFieldValues = data
   const form = useAppForm({
     defaultValues: values,
-    validators: { onBlur: zSiteUpdateCustomFieldInput },
+    validators: { onDynamic: zSiteUpdateCustomFieldInput },
     onSubmit: ({ value }) => save(value),
   })
   const mutation = useResourceMutation({

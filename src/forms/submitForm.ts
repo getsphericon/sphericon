@@ -16,10 +16,5 @@ export async function submitForm(form: AnyFormApi) {
       }))
     }
   }
-  // Enter can submit a corrected value before its next blur. Refresh a stale
-  // schema error before handleSubmit checks whether the form can submit.
-  if (!form.state.isValid) {
-    await form.validate('submit')
-  }
   await form.handleSubmit()
 }

@@ -213,7 +213,7 @@ function SendingDomainAdd({
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { domain: '' },
-    validators: { onBlur: zCreateSendingDomainInput },
+    validators: { onDynamic: zCreateSendingDomainInput },
     onSubmit: ({ value }) => save(value),
   })
   const mutation = useResourceMutation({

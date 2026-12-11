@@ -441,7 +441,7 @@ function WebhookCreate({ workspaceId, onDone }: { workspaceId: string; onDone: (
   const labelOf = useEventActionLabel()
   const form = useAppForm({
     defaultValues: blankWebhook,
-    validators: { onBlur: webhookCreate },
+    validators: { onDynamic: webhookCreate },
     onSubmit: ({ value }) => save(value),
   })
   const mutation = useResourceMutation({

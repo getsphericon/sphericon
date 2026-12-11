@@ -20,7 +20,7 @@ import { blankContact } from './contactSchema.ts'
 // too: the create modal leaves it out (`profile={false}`), and the edit page shows it.
 export const ContactFields = withForm({
   defaultValues: blankContact,
-  validators: { onBlur: zSiteUpdateContactInput },
+  validators: { onDynamic: zSiteUpdateContactInput },
   props: { profile: true },
   render: function Render({ form, profile }) {
     const { t } = useTranslation()

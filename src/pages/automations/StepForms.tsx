@@ -7,10 +7,8 @@ import {
   SegmentedControl,
   Stack,
   Text,
-  Textarea,
 } from '@mantine/core'
 import { IconTrash } from '@tabler/icons-react'
-import { useSelector } from '@tanstack/react-form'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -18,7 +16,6 @@ import { PreviewTextField } from '../../components/EmailContentFields.tsx'
 import { MergeTagMenu } from '../../components/MergeTagMenu.tsx'
 import { SmsContentEditor } from '../../components/sms/SmsContentEditor.tsx'
 import { TelegramContentEditor } from '../../components/telegram/TelegramContentEditor.tsx'
-import { blurOf, shownError } from '../../forms/fieldState.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import type { WaitUntilMomentInput } from '../../generated/site/types.gen.ts'
 import {
@@ -143,7 +140,6 @@ export function HttpForm({
     schema: stepSchemas.http,
     onEdit: (draft) => onEdit({ ...step, draft }),
   })
-  const attempts = useSelector(form.store, (state) => state.submissionAttempts)
   const body = useRef<HTMLTextAreaElement>(null)
   const { stored } = step.draft
 
@@ -232,13 +228,12 @@ export function HttpForm({
           )}
         </form.AppField>
       </Stack>
-      {/* The body is Mantine's Textarea under the field itself: a merge tag goes in at its caret,
-          which the bound field does not expose. */}
-      <form.Field name="body">
+      {/* A merge tag goes into the body at the caret of its textarea, which `body` refs. */}
+      <form.AppField name="body">
         {(field) => (
           <>
             <Stack gap="xs">
-              <Textarea
+              <field.TextareaField
                 ref={body}
                 label={t(($) => $.automations.httpBodyLabel)}
                 description={t(($) => $.automations.httpBodyHint, {
@@ -246,11 +241,6 @@ export function HttpForm({
                 })}
                 autosize
                 minRows={6}
-                name={field.name}
-                value={field.state.value}
-                onChange={(event) => field.handleChange(event.currentTarget.value)}
-                onBlur={blurOf(field)}
-                error={shownError(field.state.meta, attempts)}
               />
               <MergeTagMenu
                 tags={[...CONTACT_TAGS, ...bound.tags]}
@@ -263,7 +253,7 @@ export function HttpForm({
             <HttpDryRun body={field.state.value} />
           </>
         )}
-      </form.Field>
+      </form.AppField>
       <form.AppField name="secret">
         {(field) => (
           <field.TextField

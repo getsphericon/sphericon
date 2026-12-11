@@ -206,9 +206,9 @@ test('connects an Amazon SES provider, which asks for no endpoint', async () => 
     ])
 })
 
-// A configuration set is named as SES names one: a name it would not take is flagged when the field
-// loses focus, and nothing is sent until it is fixed.
-test('checks an SES configuration set name when its field loses focus', async () => {
+// A configuration set is named as SES names one: a name it would not take is flagged at the first
+// submit, and nothing is sent until it is fixed.
+test('checks an SES configuration set name at the submit', async () => {
   const bodies: unknown[] = []
   worker.use(...list([]), create(bodies))
   const screen = await render()
@@ -220,6 +220,8 @@ test('checks an SES configuration set name when its field loses focus', async ()
     await form.getByLabelText(/^From address/).fill('hi@acme.com')
     await form.getByLabelText(/^Configuration set/).fill('my set')
     await form.getByLabelText(/^From address/).click()
+    await expect.element(form.getByLabelText(/^Configuration set/)).toBeValid()
+    await form.getByRole('button', { name: 'Connect provider' }).click()
     await expect.element(form.getByLabelText(/^Configuration set/)).toBeInvalid()
   })
   expect(bodies).toEqual([])
