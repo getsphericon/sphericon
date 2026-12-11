@@ -113,6 +113,8 @@ type Deps struct {
 	// Passkeys prunes the spent challenges of the Passkey ceremonies (ADR 0051).
 	Passkeys *passkeys.Module
 	Orders   *orderrecording.UseCase
+	// Bus queues, in the orders job's transaction, the jobs that wait for the Order (ADR 0235).
+	Bus *events.Bus
 	// InstanceActivity records the facts of the Instance activity (ADR 0231).
 	InstanceActivity *instanceactivity.UseCase
 	// ContactImports runs a CSV import of Contacts (ADR 0138).
@@ -203,7 +205,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	// calls for queue it through the client itself, which exists once the workers are registered.
 	river.AddWorker(workers, NewBroadcastUnsubscribeEventWorker(entClient, deps.Broadcasts))
 	river.AddWorker(workers, NewMessageObservationWorker(entClient, mod))
-	river.AddWorker(workers, NewOrderEventWorker(entClient, deps.Orders))
+	river.AddWorker(workers, NewOrderEventWorker(entClient, deps.Bus, deps.Orders))
 	river.AddWorker(workers, NewInstanceActivityEventWorker(deps.InstanceActivity))
 	river.AddWorker(workers, NewTrackingWithdrawalWorker(entClient, deps.TrackingWithdrawal))
 	dispatcher := NewWebhookDispatcher()
@@ -228,7 +230,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewWebhookEventWorker(entClient, dispatcher))
 
 	logger := slog.Default()
-	cfg := newRiverConfig(deps.Workspaces, workers, logger, periodicJobs)
+	cfg := newRiverConfig(deps.Workspaces, NewOrderReactions(entClient, deps.Bus), workers, logger, periodicJobs)
 	if driver.SupportsListener() {
 		// A notification brings every new job at once; the poll only catches one that was missed
 		// (the listener reconnecting), so it can be slow.
@@ -310,8 +312,9 @@ func Queues() map[string]river.QueueConfig {
 
 // newRiverConfig builds the river config with periodic, the core's periodic jobs and then the
 // extensions'.
-func newRiverConfig(ws *workspaces.Module, workers *river.Workers, logger *slog.Logger, periodic []*river.PeriodicJob) *river.Config {
+func newRiverConfig(ws *workspaces.Module, orderReactions *OrderReactions, workers *river.Workers, logger *slog.Logger, periodic []*river.PeriodicJob) *river.Config {
 	cfg := WorkerConfig(ws)
+	cfg.Hooks = append(cfg.Hooks, orderReactions)
 	cfg.CompletedJobRetentionPeriod = completedJobRetention
 	cfg.CancelledJobRetentionPeriod = cancelledJobRetention
 	cfg.DiscardedJobRetentionPeriod = discardedJobRetention

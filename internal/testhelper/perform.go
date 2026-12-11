@@ -37,8 +37,14 @@ type performers map[string]performFunc
 // (jobs.WorkerConfig over the Workspaces ws).
 func add[T river.JobArgs](tb testing.TB, p performers, sqlDB *sql.DB, ws *workspaces.Module, worker river.Worker[T]) {
 	tb.Helper()
+	addConfigured(tb, p, sqlDB, jobs.WorkerConfig(ws), worker)
+}
+
+// addConfigured is add with the river configuration cfg, for a job that ends through a hook.
+func addConfigured[T river.JobArgs](tb testing.TB, p performers, sqlDB *sql.DB, cfg *river.Config, worker river.Worker[T]) {
+	tb.Helper()
 	var args T
-	p[args.Kind()] = rivertest.NewWorker(tb, riverdatabasesql.New(sqlDB), jobs.WorkerConfig(ws), worker).WorkJob
+	p[args.Kind()] = rivertest.NewWorker(tb, riverdatabasesql.New(sqlDB), cfg, worker).WorkJob
 }
 
 // PerformEnqueuedJobs works the jobs waiting in the test's queue, oldest first, each by its real

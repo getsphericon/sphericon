@@ -312,7 +312,9 @@ func TestErasureKeepsTheRevenueOfOrdersStillWaitingForTheirWorker(t *testing.T) 
 		return args["action"] == "Order Refunded"
 	})
 	require.True(t, ok)
-	assert.ElementsMatch(t, []string{"workspaceId", "action", "orderId", "eventKey", "refundKey", "total", "currency", "occurredAt"}, lo.Keys(queued))
+	assert.ElementsMatch(t, []string{"workspaceId", "action", "orderId", "eventKey", "refundKey", "total", "currency", "occurredAt", "reactions"}, lo.Keys(queued))
+	assert.ElementsMatch(t, []string{"rowId", "recordedAt", "rules", "triggers"}, lo.Keys(queued["reactions"].(map[string]any)),
+		"the reactions of an Event name its row, never the Contact or the client's ids")
 	assert.Regexp(t, "^[a-f0-9]{64}$", queued["eventKey"])
 	assert.Regexp(t, "^[a-f0-9]{64}$", queued["refundKey"])
 	for _, row := range env.JobRowsOf(t, jobs.OrderEventArgs{}.Kind()) {
