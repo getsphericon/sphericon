@@ -1,0 +1,28 @@
+id: outbound-client-is-built-in-infra
+language: Go
+severity: error
+message: 'an http.Client is built, or http.DefaultClient used, outside internal/infra; fix: receive the *http.Client from the wiring (httptelemetry.NewClient builds it in internal/app)'
+note: >-
+  Every outbound client traces and redacts by default (ADR 0224), and only
+  internal/infra/httptelemetry builds one that does. A module that makes its own client or takes
+  http.DefaultClient sends calls with no span, no client metrics and, on a span, a full URL that can
+  carry a credential. The wiring builds the client and gives it to the module. A test, and the
+  generated code, may build one as it likes.
+rule:
+  any:
+    - kind: selector_expression
+      regex: '^http\.DefaultClient$'
+    - kind: composite_literal
+      has:
+        field: type
+        regex: '^http\.Client$'
+files:
+  - '**/*.go'
+ignores:
+  - ent/**
+  - gen/**
+  - sdks/**
+  - '**/*_test.go'
+  - internal/infra/**
+  - internal/testhelper/**
+  - e2e/**

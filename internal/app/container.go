@@ -17,7 +17,6 @@ import (
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/riverdriver/riverdatabasesql"
 	"github.com/samber/do/v2"
-	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 	"gocloud.dev/blob"
 
 	sphericon "github.com/getsphericon/sphericon"
@@ -117,6 +116,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/blobstore"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/httptelemetry"
 	"github.com/getsphericon/sphericon/internal/infra/jobqueue"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/registry"
@@ -796,7 +796,7 @@ var identityPackage = do.Package(
 		cfg := do.MustInvoke[*config.Config](i)
 		return signinprovider.New(
 			signinprovider.Config{Credentials: cfg.Signin, AppURL: cfg.AppURL, Endpoints: do.MustInvoke[SigninEndpoints](i)},
-			&http.Client{Transport: otelhttp.NewTransport(nil), Timeout: signinprovider.ProviderTimeout},
+			httptelemetry.NewClient(signinprovider.ProviderTimeout),
 			signinprovider.NewFlowCodec(cfg.JWTSecret, do.MustInvoke[Clock](i)),
 		), nil
 	}),
@@ -981,7 +981,7 @@ var sendingPackage = do.Package(
 	}),
 	// Apple's published Private Relay list, which the refresh job reads.
 	do.Lazy(func(do.Injector) (privaterelayranges.Source, error) {
-		return privaterelayranges.NewHTTPSource(privaterelayranges.RangesURL), nil
+		return privaterelayranges.NewHTTPSource(privaterelayranges.RangesURL, httptelemetry.NewClient(privaterelayranges.FetchTimeout)), nil
 	}),
 	// Machine engagement (ADR 0053): the detector tracking judges hits by and the refresh job
 	// keeps current.
@@ -1157,7 +1157,7 @@ var instancePackage = do.Package(
 		if err != nil {
 			return nil, err
 		}
-		receiver, err := instancestates.NewTelemetryReceiver(config.TelemetryReceiverURL)
+		receiver, err := instancestates.NewTelemetryReceiver(config.TelemetryReceiverURL, httptelemetry.NewClient(0))
 		if err != nil {
 			return nil, err
 		}
