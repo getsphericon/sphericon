@@ -416,11 +416,31 @@ type ContactConsents struct {
 // Contact without any has none.
 func (m *Module) ReadContact(ctx context.Context, s *ent.Scoped, c *ent.Contact, telegramUsers []string) (ContactConsents, error) {
 	held := destinationsOf(c, telegramUsers)
-	dflt, err := defaultOf(ctx, s)
+	rows, err := standingsOf(ctx, s, held)
 	if err != nil {
 		return ContactConsents{}, err
 	}
-	rows, err := standingsOf(ctx, s, held)
+	return m.consentsOf(ctx, s, held, rows)
+}
+
+// ContactConsentsOf is ReadContact over consent rows its caller has read, the rows
+// eligibility.ConsentRows holds of a set of Destinations that includes the Contact's: held is the
+// Contact's Destinations (DestinationsOf), and a Destination's row is the one kept by one of its keys
+// (destkey).
+func (m *Module) ContactConsentsOf(ctx context.Context, s *ent.Scoped, held map[channels.Channel][]string, rows []*ent.EngagementTrackingConsent) (ContactConsents, error) {
+	var ds []destination
+	for _, ch := range []channels.Channel{channels.Email, channels.SMS, channels.Telegram} {
+		for _, address := range held[ch] {
+			ds = append(ds, destination{channel: ch, address: address})
+		}
+	}
+	return m.consentsOf(ctx, s, ds, rowsByKey(rows))
+}
+
+// consentsOf is the consent of each of held, from the rows by the Channel and the key each is stored
+// by, under the Workspace's default.
+func (m *Module) consentsOf(ctx context.Context, s *ent.Scoped, held []destination, rows map[destination]*ent.EngagementTrackingConsent) (ContactConsents, error) {
+	dflt, err := defaultOf(ctx, s)
 	if err != nil {
 		return ContactConsents{}, err
 	}
@@ -435,6 +455,13 @@ func (m *Module) ReadContact(ctx context.Context, s *ent.Scoped, c *ent.Contact,
 		out.Destinations = append(out.Destinations, consentOf(d.channel, d.address, row, dflt))
 	}
 	return out, nil
+}
+
+// rowsByKey is rows by the Channel and the key each is stored by.
+func rowsByKey(rows []*ent.EngagementTrackingConsent) map[destination]*ent.EngagementTrackingConsent {
+	return lo.SliceToMap(rows, func(r *ent.EngagementTrackingConsent) (destination, *ent.EngagementTrackingConsent) {
+		return destination{channel: r.Channel, address: r.Destination}, r
+	})
 }
 
 // standingsOf are the consent rows of the Destinations held, in one read, by the Channel and the
@@ -453,9 +480,7 @@ func standingsOf(ctx context.Context, s *ent.Scoped, held []destination) (map[de
 	if err != nil {
 		return nil, fmt.Errorf("read engagement tracking consent: %w", err)
 	}
-	return lo.SliceToMap(rows, func(r *ent.EngagementTrackingConsent) (destination, *ent.EngagementTrackingConsent) {
-		return destination{channel: r.Channel, address: r.Destination}, r
-	}), nil
+	return rowsByKey(rows), nil
 }
 
 // MemberInput is a member's observation, on the Contact card, of one of the Contact's
@@ -501,19 +526,33 @@ type destination struct {
 	address string
 }
 
-// destinationsOf is the Destinations of c that take a consent: its email address, its phone, and
-// the Telegram users of its own Bindings on any bot of the Workspace, the chats its card lists and
-// its sends reach (a Visitor's Binding reaches no Contact, ADR 0171).
-func destinationsOf(c *ent.Contact, telegramUsers []string) []destination {
-	var out []destination
+// DestinationsOf is each Channel's Destinations the Contact c holds now: its email address, its
+// phone, and the Telegram users of its own chats, once each in the order telegramUsers lists them (a
+// Visitor's Binding reaches no Contact, ADR 0171). A Channel it has none on has no entry. It is the
+// one place a Contact's Destinations are told.
+func DestinationsOf(c *ent.Contact, telegramUsers []string) map[channels.Channel][]string {
+	out := map[channels.Channel][]string{}
 	if c.Email != nil {
-		out = append(out, destination{channel: channels.Email, address: *c.Email})
+		out[channels.Email] = []string{*c.Email}
 	}
 	if c.Phone != nil {
-		out = append(out, destination{channel: channels.SMS, address: *c.Phone})
+		out[channels.SMS] = []string{*c.Phone}
 	}
-	for _, user := range slices.Sorted(slices.Values(lo.Uniq(telegramUsers))) {
-		out = append(out, destination{channel: channels.Telegram, address: user})
+	if users := lo.Uniq(lo.Compact(telegramUsers)); len(users) > 0 {
+		out[channels.Telegram] = users
+	}
+	return out
+}
+
+// destinationsOf is the Destinations of c that take a consent, as DestinationsOf tells them, the
+// Telegram users ascending.
+func destinationsOf(c *ent.Contact, telegramUsers []string) []destination {
+	held := DestinationsOf(c, slices.Sorted(slices.Values(telegramUsers)))
+	var out []destination
+	for _, ch := range []channels.Channel{channels.Email, channels.SMS, channels.Telegram} {
+		for _, address := range held[ch] {
+			out = append(out, destination{channel: ch, address: address})
+		}
 	}
 	return out
 }

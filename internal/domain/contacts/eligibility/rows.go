@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
+	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
@@ -75,7 +76,7 @@ func (m *Module) ConsentRows(ctx context.Context, s *ent.Scoped, in RowsInput) (
 		return ConsentRows{}, fmt.Errorf("read the destinations' confirmations: %w", err)
 	}
 	if in.Tracking {
-		if out.Tracking, err = s.EngagementTrackingConsent().Query().Where(of).All(ctx); err != nil {
+		if out.Tracking, err = s.EngagementTrackingConsent().Query().Where(of).Order(ent.Asc(engagementtrackingconsent.FieldID)).All(ctx); err != nil {
 			return ConsentRows{}, fmt.Errorf("read the destinations' tracking consents: %w", err)
 		}
 	}

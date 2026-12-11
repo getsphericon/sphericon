@@ -83,6 +83,8 @@ type historyRead struct {
 	suppressions  map[destKey][]*ent.Suppression
 	tracking      map[destKey][]*ent.EngagementTrackingConsent
 	stamps        map[destKey][]*ent.ConsentStamp
+	// rows are the consent rows of every Destination above, read once.
+	rows eligibility.ConsentRows
 }
 
 // histories is the Consent history of each Destination the Contact has or had on each Channel
@@ -257,6 +259,7 @@ func (r *historyRead) readRows(ctx context.Context, states *eligibility.Module, 
 	r.confirmations = lo.GroupBy(rows.Confirmations, func(conf *ent.Confirmation) destKey { return key(conf.Channel, conf.Destination) })
 	r.suppressions = lo.GroupBy(rows.Suppressions, func(sup *ent.Suppression) destKey { return key(sup.Channel, sup.Destination) })
 	r.tracking = lo.GroupBy(rows.Tracking, func(consent *ent.EngagementTrackingConsent) destKey { return key(consent.Channel, consent.Destination) })
+	r.rows = rows
 	r.stamps = lo.GroupBy(rows.Stamps, func(st *ent.ConsentStamp) destKey { return key(st.Channel, st.Destination) })
 	return nil
 }
