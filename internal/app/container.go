@@ -121,7 +121,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/registry"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/systemmail"
-	"github.com/getsphericon/sphericon/internal/infra/noticequeue"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/infra/releasehost"
 	"github.com/getsphericon/sphericon/internal/infra/telemetry"
@@ -490,7 +489,6 @@ var infraPackage = do.Package(
 			ConfirmationRequests:    do.MustInvoke[*confirmationrequests.Module](i),
 			SystemSender:            do.MustInvoke[SystemSender](i).EmailSender,
 			Notices:                 do.MustInvoke[*noticedelivery.Module](i),
-			VerificationRecovery:    do.MustInvoke[*noticedelivery.VerificationRecovery](i),
 			StaffInvitationDelivery: do.MustInvoke[*noticedelivery.StaffInvitationDelivery](i),
 			Callbacks:               do.MustInvoke[*callbackinterpretation.Module](i),
 			Rules:                   do.MustInvoke[*rules.Module](i),
@@ -725,10 +723,6 @@ var identityPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*noticedelivery.StaffInvitationDelivery, error) {
 		return noticedelivery.NewStaffInvitationDelivery(do.MustInvoke[*staffmembers.Module](i),
 			do.MustInvoke[SystemSender](i).EmailSender), nil
-	}),
-	do.Lazy(func(i do.Injector) (*noticedelivery.VerificationRecovery, error) {
-		queue := noticequeue.New(do.MustInvoke[Database](i).DB, do.MustInvoke[*river.Client[*sql.Tx]](i))
-		return noticedelivery.NewVerificationRecovery(queue, do.MustInvoke[*noticedelivery.Module](i)), nil
 	}),
 	// The Sign-up survey is on only with an explicit switch and the `staff` license; the warning for
 	// a switch without the license is logged here, once, at start.

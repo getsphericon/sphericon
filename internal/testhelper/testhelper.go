@@ -509,7 +509,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		client := do.MustInvoke[*ent.Client](injector)
 		ws := do.MustInvoke[*workspaces.Module](injector)
 		p := performers{}
-		add(tb, p, txDB, ws, jobs.NewSendNoticeWorker(systemSender, do.MustInvoke[*noticedelivery.VerificationRecovery](injector), do.MustInvoke[*noticedelivery.StaffInvitationDelivery](injector)))
+		add(tb, p, txDB, ws, jobs.NewSendNoticeWorker(systemSender, do.MustInvoke[*noticedelivery.StaffInvitationDelivery](injector), do.MustInvoke[app.Clock](injector)))
 		addScheduled(tb, p, txDB, client, injector)
 		// The consumers of the domain events, core's and the Edition's (ADR 0101).
 		add(tb, p, txDB, ws, jobs.NewOrderEventWorker(client, do.MustInvoke[*orderrecording.UseCase](injector)))
