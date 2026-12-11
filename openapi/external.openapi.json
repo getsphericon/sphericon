@@ -29646,7 +29646,7 @@
             "description": "What it measures and the bound"
           }
         },
-        "description": "A test of a Contact's Orders (ADR 0162): how many they placed, or when the last one was placed.\nThe window and the last one read an Order's placement time, the source time of its\n`Order Completed`."
+        "description": "A test of a Contact's Orders (ADR 0162): how many they placed, the net revenue of those in a currency, or when the last one was placed.\nThe window and the last one read an Order's placement time, the source time of its\n`Order Completed`."
       },
       "OrderLeafInput": {
         "type": "object",
@@ -29661,7 +29661,70 @@
             "description": "What it measures and the bound"
           }
         },
-        "description": "A test of a Contact's Orders (ADR 0162): how many they placed, or when the last one was placed.\nThe window and the last one read an Order's placement time, the source time of its\n`Order Completed`.",
+        "description": "A test of a Contact's Orders (ADR 0162): how many they placed, the net revenue of those in a currency, or when the last one was placed.\nThe window and the last one read an Order's placement time, the source time of its\n`Order Completed`.",
+        "additionalProperties": false
+      },
+      "OrderRevenueTest": {
+        "type": "object",
+        "required": ["measure", "operator", "amount", "currency"],
+        "properties": {
+          "measure": {
+            "type": "string",
+            "enum": ["revenue"]
+          },
+          "operator": {
+            "$ref": "#/components/schemas/EventCountOperator",
+            "description": "How the revenue is bounded"
+          },
+          "amount": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "description": "The bound in the minor unit of `currency` (cents for USD, whole yen for JPY): zero or more"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/CurrencyCode",
+            "description": "The currency of the Orders summed and of the bound"
+          },
+          "withinDays": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "description": "Sum only the Orders placed in the last this many days; absent sums all time"
+          }
+        },
+        "description": "A test of the net revenue of a Contact's Orders in one currency: at least or at most `amount`,\nover all time or within the last `withinDays` days of their placement. It sums the net revenue of\nthe Orders in `currency` only, which an Order's refunds and cancellation already lower, a refund\nmade after the window included; nothing is converted, and the Workspace's reporting currency is\nnot read (ADR 0162)."
+      },
+      "OrderRevenueTestInput": {
+        "type": "object",
+        "required": ["measure", "operator", "amount", "currency"],
+        "properties": {
+          "measure": {
+            "type": "string",
+            "enum": ["revenue"]
+          },
+          "operator": {
+            "$ref": "#/components/schemas/EventCountOperator",
+            "description": "How the revenue is bounded"
+          },
+          "amount": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "description": "The bound in the minor unit of `currency` (cents for USD, whole yen for JPY): zero or more"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/CurrencyCode",
+            "description": "The currency of the Orders summed and of the bound"
+          },
+          "withinDays": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "description": "Sum only the Orders placed in the last this many days; absent sums all time"
+          }
+        },
+        "description": "A test of the net revenue of a Contact's Orders in one currency: at least or at most `amount`,\nover all time or within the last `withinDays` days of their placement. It sums the net revenue of\nthe Orders in `currency` only, which an Order's refunds and cancellation already lower, a refund\nmade after the window included; nothing is converted, and the Workspace's reporting currency is\nnot read (ADR 0162).",
         "additionalProperties": false
       },
       "OrderTest": {
@@ -29671,6 +29734,9 @@
             "$ref": "#/components/schemas/OrderCountTest"
           },
           {
+            "$ref": "#/components/schemas/OrderRevenueTest"
+          },
+          {
             "$ref": "#/components/schemas/OrderLastTest"
           }
         ],
@@ -29678,6 +29744,7 @@
           "propertyName": "measure",
           "mapping": {
             "count": "#/components/schemas/OrderCountTest",
+            "revenue": "#/components/schemas/OrderRevenueTest",
             "last": "#/components/schemas/OrderLastTest"
           }
         },
@@ -29690,6 +29757,9 @@
             "$ref": "#/components/schemas/OrderCountTestInput"
           },
           {
+            "$ref": "#/components/schemas/OrderRevenueTestInput"
+          },
+          {
             "$ref": "#/components/schemas/OrderLastTestInput"
           }
         ],
@@ -29697,6 +29767,7 @@
           "propertyName": "measure",
           "mapping": {
             "count": "#/components/schemas/OrderCountTestInput",
+            "revenue": "#/components/schemas/OrderRevenueTestInput",
             "last": "#/components/schemas/OrderLastTestInput"
           }
         },

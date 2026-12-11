@@ -12,7 +12,7 @@ if TYPE_CHECKING:
 @dataclass
 class OrderLeafInput(BackedModel, Parsable):
     """
-    A test of a Contact's Orders (ADR 0162): how many they placed, or when the last one was placed.The window and the last one read an Order's placement time, the source time of its`Order Completed`.
+    A test of a Contact's Orders (ADR 0162): how many they placed, the net revenue of those in a currency, or when the last one was placed.The window and the last one read an Order's placement time, the source time of its`Order Completed`.
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)

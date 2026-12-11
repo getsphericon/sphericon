@@ -5,7 +5,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # Composed type wrapper for classes OrderCountTestInput, OrderLastTestInput
+      # Composed type wrapper for classes OrderCountTestInput, OrderLastTestInput, OrderRevenueTestInput
       class OrderTestInput
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
@@ -31,6 +31,15 @@ module Sphericon
           @backing_store.set("OrderLastTestInput", value)
         end
 
+        # Composed type representation for type OrderRevenueTestInput
+        def order_revenue_test_input
+          @backing_store.get("OrderRevenueTestInput")
+        end
+
+        def order_revenue_test_input=(value)
+          @backing_store.set("OrderRevenueTestInput", value)
+        end
+
         # Instantiates a new OrderTestInput and sets the default values.
         # @return a void
         def initialize
@@ -49,9 +58,12 @@ module Sphericon
             result.order_count_test_input = Sphericon::Generated::Models::OrderCountTestInput.new
           elsif mapping_value&.downcase == "last".downcase
             result.order_last_test_input = Sphericon::Generated::Models::OrderLastTestInput.new
+          elsif mapping_value&.downcase == "revenue".downcase
+            result.order_revenue_test_input = Sphericon::Generated::Models::OrderRevenueTestInput.new
           else
             result.order_count_test_input = Sphericon::Generated::Models::OrderCountTestInput.new
             result.order_last_test_input = Sphericon::Generated::Models::OrderLastTestInput.new
+            result.order_revenue_test_input = Sphericon::Generated::Models::OrderRevenueTestInput.new
           end
           result
         end
@@ -59,7 +71,7 @@ module Sphericon
         # The deserialization information for the current model
         # @return a i_dictionary
         def get_field_deserializers
-          return MicrosoftKiotaAbstractions::ParseNodeHelper.merge_deserializers_for_intersection_wrapper(@backing_store.get("OrderCountTestInput"), @backing_store.get("OrderLastTestInput")) if @backing_store.get("OrderCountTestInput") || @backing_store.get("OrderLastTestInput")
+          return MicrosoftKiotaAbstractions::ParseNodeHelper.merge_deserializers_for_intersection_wrapper(@backing_store.get("OrderCountTestInput"), @backing_store.get("OrderLastTestInput"), @backing_store.get("OrderRevenueTestInput")) if @backing_store.get("OrderCountTestInput") || @backing_store.get("OrderLastTestInput") || @backing_store.get("OrderRevenueTestInput")
 
           {}
         end
@@ -70,7 +82,7 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          composed_values = [@backing_store.get("OrderCountTestInput"), @backing_store.get("OrderLastTestInput")].compact
+          composed_values = [@backing_store.get("OrderCountTestInput"), @backing_store.get("OrderLastTestInput"), @backing_store.get("OrderRevenueTestInput")].compact
           writer.write_object_value(nil, *composed_values) unless composed_values.empty?
         end
       end

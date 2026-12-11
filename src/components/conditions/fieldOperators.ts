@@ -79,6 +79,14 @@ export function orderCountOperators(t: TFunction): Operator[] {
   }))
 }
 
+// The bound of the revenue of Orders: at least or at most, which the revenue editor completes.
+export function orderRevenueOperators(t: TFunction): Operator[] {
+  return Object.values(EventCountOperator).map((op) => ({
+    name: op,
+    label: t(($) => $.conditions.revenueOperators[op]),
+  }))
+}
+
 // A Rule's Event property has no declared type: it is tested as text, compared as a number or
 // tested for presence. Its key is typed in its value, which every operator shows, presence too.
 export function propertyOperators(t: TFunction): Operator[] {

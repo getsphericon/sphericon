@@ -6287,7 +6287,7 @@ export type OrderLastWhenInput = ({
 } & WithinLastTestInput);
 
 /**
- * A test of a Contact's Orders (ADR 0162): how many they placed, or when the last one was placed.
+ * A test of a Contact's Orders (ADR 0162): how many they placed, the net revenue of those in a currency, or when the last one was placed.
  * The window and the last one read an Order's placement time, the source time of its
  * `Order Completed`.
  */
@@ -6300,7 +6300,7 @@ export type OrderLeaf = {
 };
 
 /**
- * A test of a Contact's Orders (ADR 0162): how many they placed, or when the last one was placed.
+ * A test of a Contact's Orders (ADR 0162): how many they placed, the net revenue of those in a currency, or when the last one was placed.
  * The window and the last one read an Order's placement time, the source time of its
  * `Order Completed`.
  */
@@ -6313,11 +6313,67 @@ export type OrderLeafInput = {
 };
 
 /**
+ * A test of the net revenue of a Contact's Orders in one currency: at least or at most `amount`,
+ * over all time or within the last `withinDays` days of their placement. It sums the net revenue of
+ * the Orders in `currency` only, which an Order's refunds and cancellation already lower, a refund
+ * made after the window included; nothing is converted, and the Workspace's reporting currency is
+ * not read (ADR 0162).
+ */
+export type OrderRevenueTest = {
+  measure: 'revenue';
+  /**
+   * How the revenue is bounded
+   */
+  operator: EventCountOperator;
+  /**
+   * The bound in the minor unit of `currency` (cents for USD, whole yen for JPY): zero or more
+   */
+  amount: number;
+  /**
+   * The currency of the Orders summed and of the bound
+   */
+  currency: CurrencyCode;
+  /**
+   * Sum only the Orders placed in the last this many days; absent sums all time
+   */
+  withinDays?: number;
+};
+
+/**
+ * A test of the net revenue of a Contact's Orders in one currency: at least or at most `amount`,
+ * over all time or within the last `withinDays` days of their placement. It sums the net revenue of
+ * the Orders in `currency` only, which an Order's refunds and cancellation already lower, a refund
+ * made after the window included; nothing is converted, and the Workspace's reporting currency is
+ * not read (ADR 0162).
+ */
+export type OrderRevenueTestInput = {
+  measure: 'revenue';
+  /**
+   * How the revenue is bounded
+   */
+  operator: EventCountOperator;
+  /**
+   * The bound in the minor unit of `currency` (cents for USD, whole yen for JPY): zero or more
+   */
+  amount: number;
+  /**
+   * The currency of the Orders summed and of the bound
+   */
+  currency: CurrencyCode;
+  /**
+   * Sum only the Orders placed in the last this many days; absent sums all time
+   */
+  withinDays?: number;
+};
+
+/**
  * What an `order` test measures, by `measure`
  */
 export type OrderTest = ({
   measure: 'count';
 } & OrderCountTest) | ({
+  measure: 'revenue';
+} & OrderRevenueTest) | ({
   measure: 'last';
 } & OrderLastTest);
 
@@ -6327,6 +6383,8 @@ export type OrderTest = ({
 export type OrderTestInput = ({
   measure: 'count';
 } & OrderCountTestInput) | ({
+  measure: 'revenue';
+} & OrderRevenueTestInput) | ({
   measure: 'last';
 } & OrderLastTestInput);
 

@@ -26,6 +26,7 @@ export interface ConditionWords {
   labelOf: (action: string) => string
   formatDay: (day: string) => string
   formatNumber: (value: number) => string
+  formatMoney: (minorUnits: number, currency: string) => string
   timeZone: string | undefined
 }
 
@@ -92,7 +93,7 @@ export function conditionText(words: ConditionWords, condition: SegmentCondition
     return text
   }
 
-  // An order test: how many Orders, in how many days back; or when the last one was placed.
+  // An order test: how many Orders or their revenue in a currency, in how many days back; or when the last one was placed.
   const order = (leaf: OrderLeaf): string => {
     const { test } = leaf
     if (test.measure === 'last') {
@@ -102,7 +103,13 @@ export function conditionText(words: ConditionWords, condition: SegmentCondition
       )
     }
     let text: string
-    if (test.operator === EventCountOperator.AT_LEAST) {
+    if (test.measure === 'revenue') {
+      const amount = words.formatMoney(test.amount, test.currency)
+      text =
+        test.operator === EventCountOperator.AT_LEAST
+          ? t(($) => $.segments.conditionText.orderRevenueAtLeast, { amount })
+          : t(($) => $.segments.conditionText.orderRevenueAtMost, { amount })
+    } else if (test.operator === EventCountOperator.AT_LEAST) {
       text = t(($) => $.segments.conditionText.orderAtLeast, { count: test.times })
     } else {
       text =

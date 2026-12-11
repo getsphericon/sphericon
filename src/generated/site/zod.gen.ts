@@ -1679,7 +1679,7 @@ export const zMessageEngagement = z.enum(['opened', 'clicked']);
 export const zMessageRevenue = z.object({
   reportingCurrency: zCurrencyCode.nullable(),
   orders: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  amount: z.string().regex(/^[0-9]+$/)
+  amount: z.int()
 });
 
 /**
@@ -1978,6 +1978,36 @@ export const zOrderCountTestInput = z.strictObject({
   measure: z.enum(['count']),
   operator: zEventCountOperator,
   times: z.int().gte(0).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  withinDays: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional()
+});
+
+/**
+ * A test of the net revenue of a Contact's Orders in one currency: at least or at most `amount`,
+ * over all time or within the last `withinDays` days of their placement. It sums the net revenue of
+ * the Orders in `currency` only, which an Order's refunds and cancellation already lower, a refund
+ * made after the window included; nothing is converted, and the Workspace's reporting currency is
+ * not read (ADR 0162).
+ */
+export const zOrderRevenueTest = z.object({
+  measure: z.enum(['revenue']),
+  operator: zEventCountOperator,
+  amount: z.int().gte(0),
+  currency: zCurrencyCode,
+  withinDays: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional()
+});
+
+/**
+ * A test of the net revenue of a Contact's Orders in one currency: at least or at most `amount`,
+ * over all time or within the last `withinDays` days of their placement. It sums the net revenue of
+ * the Orders in `currency` only, which an Order's refunds and cancellation already lower, a refund
+ * made after the window included; nothing is converted, and the Workspace's reporting currency is
+ * not read (ADR 0162).
+ */
+export const zOrderRevenueTestInput = z.strictObject({
+  measure: z.enum(['revenue']),
+  operator: zEventCountOperator,
+  amount: z.int().gte(0),
+  currency: zCurrencyCode,
   withinDays: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional()
 });
 
@@ -2865,7 +2895,7 @@ export const zSiteAnalyticsChannel = z.enum([
  */
 export const zSiteAnalyticsChannelCredit = z.object({
   channel: zSiteAnalyticsChannel,
-  credited: z.string().regex(/^[0-9]+$/),
+  credited: z.int(),
   creditedOrders: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
 });
 
@@ -3776,8 +3806,8 @@ export const zSiteOrdersInCurrency = z.object({
 export const zSiteAnalyticsRevenuePeriod = z.object({
   from: z.string(),
   to: z.string(),
-  total: z.string().regex(/^[0-9]+$/),
-  credited: z.string().regex(/^[0-9]+$/),
+  total: z.int(),
+  credited: z.int(),
   orders: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   creditedOrders: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   creditedByChannel: z.array(zSiteAnalyticsChannelCredit),
@@ -4151,7 +4181,7 @@ export const zSiteResetPasswordInput = z.strictObject({
  */
 export const zSiteRevenuePoint = z.object({
   date: z.string(),
-  amount: z.string().regex(/^[0-9]+$/),
+  amount: z.int(),
   orders: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
 });
 
@@ -4784,7 +4814,7 @@ export const zSiteCreateIntegrationInput = z.strictObject({
 export const zSiteTelegramConfig = z.object({
   kind: z.enum(['telegram']),
   token: z.string(),
-  botId: z.string().regex(/^[0-9]+$/),
+  botId: z.int(),
   username: z.string()
 });
 
@@ -5911,7 +5941,7 @@ export const zSiteCreateTelegramBroadcastInput = z.strictObject({
  */
 export const zTelegramConfig = z.object({
   kind: z.enum(['telegram']),
-  botId: z.string().regex(/^[0-9]+$/),
+  botId: z.int(),
   username: z.string()
 });
 
@@ -6597,7 +6627,7 @@ export const zMomentTestInput = z.strictObject({
  */
 export const zRevenuePerRecipient = z.object({
   reportingCurrency: zCurrencyCode.nullable(),
-  amount: z.string().regex(/^[0-9]+$/),
+  amount: z.int(),
   trackedMessages: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   value: z.number().nullable(),
   creditClosesAt: zTimestamp.nullable()
@@ -6618,7 +6648,7 @@ export const zAutomationPeriodResults = z.object({
   to: z.string(),
   contacts: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   skipped: zAutomationSkippedCounts,
-  averageDurationSeconds: z.string().regex(/^[0-9]+$/).nullable(),
+  averageDurationSeconds: z.int().nullable(),
   revenue: zMessageRevenue,
   revenuePerRecipient: zRevenuePerRecipient
 });
@@ -7293,7 +7323,7 @@ export const zSiteImage = z.object({
   id: zEntityId,
   url: z.string(),
   type: zImageType,
-  size: z.string().regex(/^[0-9]+$/),
+  size: z.int(),
   createdAt: zTimestamp
 });
 
@@ -8512,11 +8542,12 @@ export const zOrderLastTest = z.object({
  */
 export const zOrderTest = z.discriminatedUnion('measure', [
   zOrderCountTest.extend({ measure: z.literal('count') }),
+  zOrderRevenueTest.extend({ measure: z.literal('revenue') }),
   zOrderLastTest.extend({ measure: z.literal('last') })
 ]);
 
 /**
- * A test of a Contact's Orders (ADR 0162): how many they placed, or when the last one was placed.
+ * A test of a Contact's Orders (ADR 0162): how many they placed, the net revenue of those in a currency, or when the last one was placed.
  * The window and the last one read an Order's placement time, the source time of its
  * `Order Completed`.
  */
@@ -8594,11 +8625,12 @@ export const zOrderLastTestInput = z.strictObject({
  */
 export const zOrderTestInput = z.discriminatedUnion('measure', [
   zOrderCountTestInput.extend({ measure: z.literal('count') }),
+  zOrderRevenueTestInput.extend({ measure: z.literal('revenue') }),
   zOrderLastTestInput.extend({ measure: z.literal('last') })
 ]);
 
 /**
- * A test of a Contact's Orders (ADR 0162): how many they placed, or when the last one was placed.
+ * A test of a Contact's Orders (ADR 0162): how many they placed, the net revenue of those in a currency, or when the last one was placed.
  * The window and the last one read an Order's placement time, the source time of its
  * `Order Completed`.
  */

@@ -14,6 +14,7 @@ import {
 import { EventCountEditor } from './EventCountEditor.tsx'
 import { isPresence } from './fieldOperators.ts'
 import { OrderCountEditor } from './OrderCountEditor.tsx'
+import { OrderRevenueEditor } from './OrderRevenueEditor.tsx'
 import type { ValueEditorContext } from './valueEditorContext.ts'
 
 // ConditionValueEditor is the builder's value editor, by the kind of leaf its field edits: an event
@@ -27,12 +28,14 @@ export function ConditionValueEditor(props: MantineValueEditorProps) {
       editor = <EventCountEditor {...props} />
       break
     case 'order':
-      editor =
-        props.field === orderFields.count ? (
-          <OrderCountEditor {...props} />
-        ) : (
-          <MantineValueEditor {...props} />
-        )
+      // The last Order's value is a moment, edited as a birthday's is.
+      if (props.field === orderFields.count) {
+        editor = <OrderCountEditor {...props} />
+      } else if (props.field === orderFields.revenue) {
+        editor = <OrderRevenueEditor {...props} />
+      } else {
+        editor = <MantineValueEditor {...props} />
+      }
       break
     case 'property':
       editor = <PropertyEditor {...props} />

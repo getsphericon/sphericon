@@ -45,6 +45,7 @@ import type {
   OrderCountTestInput,
   OrderLeaf,
   OrderLeafInput,
+  OrderRevenueTestInput,
   PresenceTestInput,
   RuleCondition,
   RuleConditionInput,
@@ -67,6 +68,7 @@ import {
   zEventFilterInput,
   zEventLeaf,
   zOrderLastWhenInput,
+  zOrderRevenueTestInput,
   zPropertyTestInput,
   zRuleConditionInput,
   zSegmentConditionInput,
@@ -127,10 +129,15 @@ const stepMessageFieldPrefix = 'stepMessage:'
 const awaitedFieldPrefix = 'awaited:'
 const httpFieldPrefix = 'http:'
 
-// An order test (ADR 0162) is edited as a rule on one of two fields, by what it measures: the number
-// of the Contact's Orders, whose value holds the count and the window like an event count's, and the
+// An order test (ADR 0162) is edited as a rule on one of three fields, by what it measures: the number
+// of the Contact's Orders, whose value holds the count and the window like an event count's, their
+// net revenue in a currency (the amount in its minor unit, the currency and the window), and the
 // placement of the last one, which a moment test or a window places like a birthday.
-export const orderFields = { count: 'order:count', last: 'order:last' } as const
+export const orderFields = {
+  count: 'order:count',
+  revenue: 'order:revenue',
+  last: 'order:last',
+} as const
 const orderFieldPrefix = 'order:'
 
 // A sent-by test is edited as a rule on the field "sentBy:<sender>", whose one operator names the
@@ -270,6 +277,32 @@ export function eventCountOf(
     ...(times === undefined ? {} : { times }),
     ...(withinDays === undefined ? {} : { withinDays }),
     ...(filter === undefined || testsNothing(filter) ? {} : { filter }),
+  }
+}
+
+// The builder rule's value of the revenue field: the amount in the minor unit of the currency, the
+// currency and the window, each blank until it is typed or chosen. A value that does not fit is read
+// as none of them.
+const zOrderRevenueValue = zOrderRevenueTestInput
+  .pick({ amount: true, currency: true, withinDays: true })
+  .partial()
+export type OrderRevenueValue = z.infer<typeof zOrderRevenueValue>
+
+export function orderRevenue(value: unknown): OrderRevenueValue {
+  const parsed = zOrderRevenueValue.safeParse(value)
+  return parsed.success ? parsed.data : {}
+}
+
+// orderRevenueOf is the value of a revenue rule, leaving out what is blank.
+export function orderRevenueOf(
+  amount?: number,
+  currency?: string,
+  withinDays?: number,
+): OrderRevenueValue {
+  return {
+    ...(amount === undefined ? {} : { amount }),
+    ...(currency === undefined || currency === '' ? {} : { currency }),
+    ...(withinDays === undefined ? {} : { withinDays }),
   }
 }
 
@@ -457,6 +490,13 @@ function toOrderRule(node: OrderNode, timeZone?: string): Omit<RuleType, 'id'> {
       value: eventCountOf(test.times, test.withinDays),
     }
   }
+  if (test.measure === 'revenue') {
+    return {
+      field: orderFields.revenue,
+      operator: test.operator,
+      value: orderRevenueOf(test.amount, test.currency, test.withinDays),
+    }
+  }
   return { field: orderFields.last, ...testRule(test.when, timeZone) }
 }
 
@@ -554,7 +594,10 @@ type TestDraft =
 type Tested<T extends { test: unknown }> = Omit<T, 'test'> & { test: TestDraft }
 type OrderLastDraft = Blank<MomentTestInput, 'at'> | Blank<WithinLastTestInput, 'days'>
 type OrderDraft = Omit<OrderLeafInput, 'test'> & {
-  test: Blank<OrderCountTestInput, 'times'> | { measure: 'last'; when: OrderLastDraft }
+  test:
+    | Blank<OrderCountTestInput, 'times'>
+    | Blank<OrderRevenueTestInput, 'amount' | 'currency'>
+    | { measure: 'last'; when: OrderLastDraft }
 }
 type NodeDraft =
   | Tested<AttributeLeafInput>
@@ -670,6 +713,19 @@ function toOrderLeaf(rule: RuleType, timeZone?: string): NodeDraft[] {
     const times = count.times === undefined ? {} : { times: count.times }
     const span = count.withinDays === undefined ? {} : { withinDays: count.withinDays }
     return [{ kind: 'order', test: { measure: 'count', operator, ...times, ...span } }]
+  }
+  if (rule.field === orderFields.revenue) {
+    const revenue = orderRevenue(rule.value)
+    const operator = eventOperatorByName.get(rule.operator)
+    if (operator === undefined) {
+      return []
+    }
+    const amount = revenue.amount === undefined ? {} : { amount: revenue.amount }
+    const currency = revenue.currency === undefined ? {} : { currency: revenue.currency }
+    const span = revenue.withinDays === undefined ? {} : { withinDays: revenue.withinDays }
+    return [
+      { kind: 'order', test: { measure: 'revenue', operator, ...amount, ...currency, ...span } },
+    ]
   }
   const when = takes(leafTests.orderLast, toTest(rule.operator, rule.value, timeZone))
   return when?.kind === 'moment' || when?.kind === 'withinLast'

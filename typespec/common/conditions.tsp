@@ -542,6 +542,31 @@ model OrderCountTest {
 
 model OrderCountTestInput is OrderCountTest;
 
+/** A test of the net revenue of a Contact's Orders in one currency: at least or at most `amount`,
+ * over all time or within the last `withinDays` days of their placement. It sums the net revenue of
+ * the Orders in `currency` only, which an Order's refunds and cancellation already lower, a refund
+ * made after the window included; nothing is converted, and the Workspace's reporting currency is
+ * not read (ADR 0162). */
+model OrderRevenueTest {
+  measure: "revenue";
+
+  /** How the revenue is bounded */
+  operator: EventCountOperator;
+
+  /** The bound in the minor unit of `currency` (cents for USD, whole yen for JPY): zero or more */
+  @minValue(0)
+  amount: int64;
+
+  /** The currency of the Orders summed and of the bound */
+  currency: CurrencyCode;
+
+  /** Sum only the Orders placed in the last this many days; absent sums all time */
+  @minValue(1)
+  withinDays?: int32;
+}
+
+model OrderRevenueTestInput is OrderRevenueTest;
+
 /** When the last Order was placed, as a moment test or a window: before or after a moment, or
  * within the last days, by `kind` */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
@@ -573,6 +598,7 @@ model OrderLastTestInput is OrderLastTestOf<OrderLastWhenInput>;
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "measure" })
 union OrderTest {
   count: OrderCountTest,
+  revenue: OrderRevenueTest,
   last: OrderLastTest,
 }
 
@@ -580,10 +606,11 @@ union OrderTest {
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "measure" })
 union OrderTestInput {
   count: OrderCountTestInput,
+  revenue: OrderRevenueTestInput,
   last: OrderLastTestInput,
 }
 
-/** A test of a Contact's Orders (ADR 0162): how many they placed, or when the last one was placed.
+/** A test of a Contact's Orders (ADR 0162): how many they placed, the net revenue of those in a currency, or when the last one was placed.
  * The window and the last one read an Order's placement time, the source time of its
  * `Order Completed`. */
 model OrderLeafOf<Test> {

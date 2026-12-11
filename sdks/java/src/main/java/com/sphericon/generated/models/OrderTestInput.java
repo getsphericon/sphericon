@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Composed type wrapper for classes {@link OrderCountTestInput}, {@link OrderLastTestInput}
+ * Composed type wrapper for classes {@link OrderCountTestInput}, {@link OrderLastTestInput}, {@link OrderRevenueTestInput}
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class OrderTestInput implements BackedModel, ComposedTypeWrapper, Parsable {
@@ -42,6 +42,8 @@ public class OrderTestInput implements BackedModel, ComposedTypeWrapper, Parsabl
                 result.setOrderCountTestInput(new OrderCountTestInput());
             } else if ("last".equalsIgnoreCase(mappingValue)) {
                 result.setOrderLastTestInput(new OrderLastTestInput());
+            } else if ("revenue".equalsIgnoreCase(mappingValue)) {
+                result.setOrderRevenueTestInput(new OrderRevenueTestInput());
             }
         }
         return result;
@@ -64,6 +66,8 @@ public class OrderTestInput implements BackedModel, ComposedTypeWrapper, Parsabl
             return this.getOrderCountTestInput().getFieldDeserializers();
         } else if (this.getOrderLastTestInput() != null) {
             return this.getOrderLastTestInput().getFieldDeserializers();
+        } else if (this.getOrderRevenueTestInput() != null) {
+            return this.getOrderRevenueTestInput().getFieldDeserializers();
         }
         return new HashMap<String, java.util.function.Consumer<ParseNode>>();
     }
@@ -84,6 +88,14 @@ public class OrderTestInput implements BackedModel, ComposedTypeWrapper, Parsabl
         return this.backingStore.get("orderLastTestInput");
     }
     /**
+     * Gets the OrderRevenueTestInput property value. Composed type representation for type {@link OrderRevenueTestInput}
+     * @return a {@link OrderRevenueTestInput}
+     */
+    @jakarta.annotation.Nullable
+    public OrderRevenueTestInput getOrderRevenueTestInput() {
+        return this.backingStore.get("orderRevenueTestInput");
+    }
+    /**
      * Serializes information the current object
      * @param writer Serialization writer to use to serialize this model
      */
@@ -93,6 +105,8 @@ public class OrderTestInput implements BackedModel, ComposedTypeWrapper, Parsabl
             writer.writeObjectValue(null, this.getOrderCountTestInput());
         } else if (this.getOrderLastTestInput() != null) {
             writer.writeObjectValue(null, this.getOrderLastTestInput());
+        } else if (this.getOrderRevenueTestInput() != null) {
+            writer.writeObjectValue(null, this.getOrderRevenueTestInput());
         }
     }
     /**
@@ -116,5 +130,12 @@ public class OrderTestInput implements BackedModel, ComposedTypeWrapper, Parsabl
      */
     public void setOrderLastTestInput(@jakarta.annotation.Nullable final OrderLastTestInput value) {
         this.backingStore.set("orderLastTestInput", value);
+    }
+    /**
+     * Sets the OrderRevenueTestInput property value. Composed type representation for type {@link OrderRevenueTestInput}
+     * @param value Value to set for the OrderRevenueTestInput property.
+     */
+    public void setOrderRevenueTestInput(@jakarta.annotation.Nullable final OrderRevenueTestInput value) {
+        this.backingStore.set("orderRevenueTestInput", value);
     }
 }

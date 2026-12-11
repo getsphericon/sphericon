@@ -434,13 +434,19 @@ var Bounds = []Bound{
 		Owners: []string{"internal/domain/contacts/condition"},
 	},
 	{Name: "ConditionEventTimes", Spec: site, Schema: "OrderCountTestInput", Property: "times"},
+	{Name: "ConditionWithinDays", Spec: site, Schema: "OrderRevenueTestInput", Property: "withinDays"},
+	{
+		Name: "ConditionRevenueAmount", Doc: "is the revenue an order test bounds, in the minor unit of its currency.",
+		Spec: site, Schema: "OrderRevenueTestInput", Property: "amount",
+		Owners: []string{"internal/domain/contacts/condition"},
+	},
 	{
 		Name: "SigningSecret", Doc: "is the Standard Webhooks secret an HTTP step or an http Action signs its calls with.",
 		Spec: site, Schema: "SigningSecret", Owners: []string{httpcallOwner},
 	},
 	{
 		Name: "CurrencyCode", Doc: "is an ISO 4217 currency code, a Workspace's reporting currency.",
-		Spec: site, Schema: "CurrencyCode", Owners: []string{workspaceOwner},
+		Spec: site, Schema: "CurrencyCode", Owners: []string{workspaceOwner, "internal/domain/contacts/condition"},
 	},
 	{
 		Name: "RegionalFormat", Doc: "is the BCP 47 tag of how the app shows a User dates, times and numbers.",

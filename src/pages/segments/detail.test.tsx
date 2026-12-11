@@ -118,6 +118,43 @@ test('says in a line what the order tests of the segment condition ask', async (
     .toBeVisible()
 })
 
+test('says in a line what the revenue tests of the segment condition ask, in their currency', async () => {
+  const condition: SiteSegmentResource['condition'] = {
+    kind: 'group',
+    combinator: 'and',
+    entries: [
+      {
+        kind: 'order',
+        test: { measure: 'revenue', operator: 'atLeast', amount: 50000, currency: 'EUR' },
+      },
+      {
+        kind: 'order',
+        test: {
+          measure: 'revenue',
+          operator: 'atMost',
+          amount: 1000,
+          currency: 'USD',
+          withinDays: 30,
+        },
+      },
+    ],
+  }
+  worker.use(
+    handleSiteSegmentsGet({ body: { ...SEGMENT_BODY, condition } }),
+    handleSiteSegmentContactsList({ body: { nextCursor: null, items: [] } }),
+  )
+
+  const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
+
+  await expect
+    .element(
+      screen.getByText(
+        /Order revenue at least \S*500\S* and Order revenue at most \S*10\S* in the last 30 days/,
+      ),
+    )
+    .toBeVisible()
+})
+
 test('says in a line what the segment condition tests', async () => {
   const condition: SiteSegmentResource['condition'] = {
     kind: 'group',

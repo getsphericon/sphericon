@@ -84,15 +84,17 @@ const surface = (name: 'site' | 'staff' | 'staffee'): UserConfig => ({
         // An EntityId is a decimal string on the wire (the contract's `format: int64` on a
         // string, so the Go server parses it) and a `string` in the generated types. The
         // stock output for int64 is a coerced bigint, which JSON cannot carry: keep the string.
-        number: (ctx) =>
-          ctx.schema.format === 'int64'
-            ? ctx
-                .$(ctx.plugin.imports.z)
-                .attr('string')
-                .call()
-                .attr('regex')
-                .call(ctx.$.regexp('^[0-9]+$'))
-            : undefined,
+        number: (ctx) => {
+          if (ctx.schema.format !== 'int64') {
+            return undefined
+          }
+          const z = ctx.$(ctx.plugin.imports.z)
+          // An amount, `type: integer`: a JSON number, safe in JavaScript far past any sum of money.
+          if (ctx.schema.type === 'integer') {
+            return z.attr('int').call()
+          }
+          return z.attr('string').call().attr('regex').call(ctx.$.regexp('^[0-9]+$'))
+        },
         // A binary body (an uploaded file, `format: binary`) is a Blob in the browser: the stock
         // output reads it as a string.
         string: (ctx) =>

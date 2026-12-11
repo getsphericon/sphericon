@@ -10,8 +10,10 @@ import {
   handleSiteCustomFieldsList,
   handleSiteEventsActions,
   handleSiteEventsPropertyKeys,
+  handleSiteWorkspacesGetRevenueSettings,
 } from '../../generated/site/msw.gen.ts'
 import {
+  EventCountOperator,
   MomentOperator,
   NumberOperator,
   PresenceOperator,
@@ -606,5 +608,118 @@ test('the last Order is tested by a day before or after, or by a window in days'
     .poll(() => onChange.mock.lastCall?.[0].entries)
     .toEqual([
       { kind: 'order', test: { measure: 'last', when: { kind: 'moment', operator: 'before' } } },
+    ])
+})
+
+// The Workspace's Reporting currency, which the revenue test's currency picker offers first.
+function serveReportingCurrency(reportingCurrency: 'EUR' | null) {
+  worker.use(
+    handleSiteWorkspacesGetRevenueSettings({
+      body: { reportingCurrency, attributionWindowDays: 5, revision: 1 },
+    }),
+  )
+}
+
+const earned = (revenue: {
+  amount?: number
+  currency?: string
+  withinDays?: number
+}): ConditionDraft => ({
+  kind: 'group',
+  combinator: 'and',
+  entries: [
+    {
+      kind: 'order',
+      test: { measure: 'revenue', operator: EventCountOperator.AT_LEAST, ...revenue },
+    },
+  ],
+})
+
+test('a revenue test edits its amount in major units, its currency and its window', async () => {
+  serve()
+  serveReportingCurrency('EUR')
+  const onChange = vi.fn<(draft: ConditionDraft) => void>()
+  const { screen } = await renderBuilder(earned({ amount: 50000, currency: 'EUR' }), { onChange })
+
+  await expect
+    .element(screen.getByRole('combobox', { name: 'Field' }))
+    .toHaveValue('Net revenue of Orders')
+  await expect.element(screen.getByLabelText('Amount')).toHaveValue('500')
+  await screen.getByLabelText('Amount').fill('12.5')
+  await screen.getByLabelText('In the last (days)').fill('30')
+
+  await expect
+    .poll(() => onChange.mock.lastCall?.[0].entries)
+    .toEqual([
+      {
+        kind: 'order',
+        test: {
+          measure: 'revenue',
+          operator: 'atLeast',
+          amount: 1250,
+          currency: 'EUR',
+          withinDays: 30,
+        },
+      },
+    ])
+})
+
+test("a revenue amount is in the currency's minor unit: a yen has no decimals", async () => {
+  serve()
+  serveReportingCurrency(null)
+  const onChange = vi.fn<(draft: ConditionDraft) => void>()
+  const { screen } = await renderBuilder(earned({ amount: 500, currency: 'JPY' }), { onChange })
+
+  await expect.element(screen.getByLabelText('Amount')).toHaveValue('500')
+  await screen.getByLabelText('Amount').fill('700')
+
+  await expect
+    .poll(() => onChange.mock.lastCall?.[0].entries)
+    .toEqual([
+      {
+        kind: 'order',
+        test: { measure: 'revenue', operator: 'atLeast', amount: 700, currency: 'JPY' },
+      },
+    ])
+})
+
+test('the currency picker offers the reporting currency first and takes it for a new test', async () => {
+  serve()
+  serveReportingCurrency('EUR')
+  const onChange = vi.fn<(draft: ConditionDraft) => void>()
+  const { screen } = await renderBuilder(earned({ amount: 100 }), { onChange })
+
+  await expect.element(screen.getByRole('combobox', { name: 'Currency' })).toHaveValue('EUR')
+  await screen.getByRole('combobox', { name: 'Currency' }).click()
+
+  await expect.element(screen.getByRole('option').first()).toHaveTextContent('EUR')
+  await expect
+    .poll(() => onChange.mock.lastCall?.[0].entries)
+    .toEqual([
+      {
+        kind: 'order',
+        test: { measure: 'revenue', operator: 'atLeast', amount: 100, currency: 'EUR' },
+      },
+    ])
+})
+
+test('with no reporting currency a revenue test requires a currency to be chosen', async () => {
+  serve()
+  serveReportingCurrency(null)
+  const onChange = vi.fn<(draft: ConditionDraft) => void>()
+  const { screen } = await renderBuilder(earned({ amount: 100 }), { onChange })
+
+  await expect.element(screen.getByText('This field is required')).toBeInTheDocument()
+  await expect.element(screen.getByRole('combobox', { name: 'Currency' })).toHaveValue('')
+  await screen.getByRole('combobox', { name: 'Currency' }).click()
+  await screen.getByRole('option', { name: 'USD' }).click()
+
+  await expect
+    .poll(() => onChange.mock.lastCall?.[0].entries)
+    .toEqual([
+      {
+        kind: 'order',
+        test: { measure: 'revenue', operator: 'atLeast', amount: 100, currency: 'USD' },
+      },
     ])
 })

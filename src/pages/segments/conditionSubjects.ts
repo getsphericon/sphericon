@@ -40,11 +40,7 @@ export function conditionSubjects(
           subjects.add(eventSubject(t, labelOf, node.action))
           break
         case 'order':
-          subjects.add(
-            node.test.measure === 'count'
-              ? t(($) => $.segments.subjectOrders)
-              : t(($) => $.segments.subjectLastOrder),
-          )
+          subjects.add(orderSubject(t, node.test.measure))
           break
       }
     }
@@ -62,4 +58,21 @@ export function eventSubject(
 ): string {
   const label = labelOf(action)
   return label === action ? t(($) => $.segments.didEvent, { action }) : label
+}
+
+// The subject of an order test, by what it measures.
+function orderSubject(t: TFunction, measure: 'count' | 'revenue' | 'last'): string {
+  let subject: string
+  switch (measure) {
+    case 'count':
+      subject = t(($) => $.segments.subjectOrders)
+      break
+    case 'revenue':
+      subject = t(($) => $.segments.subjectOrderRevenue)
+      break
+    case 'last':
+      subject = t(($) => $.segments.subjectLastOrder)
+      break
+  }
+  return subject
 }

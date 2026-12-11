@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.OrderCountTestInput"/>, <see cref="global::Sphericon.Generated.Models.OrderLastTestInput"/>
+    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.OrderCountTestInput"/>, <see cref="global::Sphericon.Generated.Models.OrderLastTestInput"/>, <see cref="global::Sphericon.Generated.Models.OrderRevenueTestInput"/>
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class OrderTestInput : IBackedModel, IComposedTypeWrapper, IParsable
@@ -48,6 +48,22 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("OrderLastTestInput", value); }
         }
 #endif
+        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.OrderRevenueTestInput"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.OrderRevenueTestInput? OrderRevenueTestInput
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.OrderRevenueTestInput?>("OrderRevenueTestInput"); }
+            set { BackingStore?.Set("OrderRevenueTestInput", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.OrderRevenueTestInput OrderRevenueTestInput
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.OrderRevenueTestInput>("OrderRevenueTestInput"); }
+            set { BackingStore?.Set("OrderRevenueTestInput", value); }
+        }
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.OrderTestInput"/> and sets the default values.
         /// </summary>
@@ -73,6 +89,10 @@ namespace Sphericon.Generated.Models
             {
                 result.OrderLastTestInput = new global::Sphericon.Generated.Models.OrderLastTestInput();
             }
+            else if("revenue".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            {
+                result.OrderRevenueTestInput = new global::Sphericon.Generated.Models.OrderRevenueTestInput();
+            }
             return result;
         }
         /// <summary>
@@ -88,6 +108,10 @@ namespace Sphericon.Generated.Models
             else if(OrderLastTestInput != null)
             {
                 return OrderLastTestInput.GetFieldDeserializers();
+            }
+            else if(OrderRevenueTestInput != null)
+            {
+                return OrderRevenueTestInput.GetFieldDeserializers();
             }
             return new Dictionary<string, Action<IParseNode>>();
         }
@@ -105,6 +129,10 @@ namespace Sphericon.Generated.Models
             else if(OrderLastTestInput != null)
             {
                 writer.WriteObjectValue<global::Sphericon.Generated.Models.OrderLastTestInput>(null, OrderLastTestInput);
+            }
+            else if(OrderRevenueTestInput != null)
+            {
+                writer.WriteObjectValue<global::Sphericon.Generated.Models.OrderRevenueTestInput>(null, OrderRevenueTestInput);
             }
         }
     }

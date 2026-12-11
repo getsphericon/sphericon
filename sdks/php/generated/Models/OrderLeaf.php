@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * A test of a Contact's Orders (ADR 0162): how many they placed, or when the last one was placed.The window and the last one read an Order's placement time, the source time of its`Order Completed`.
+ * A test of a Contact's Orders (ADR 0162): how many they placed, the net revenue of those in a currency, or when the last one was placed.The window and the last one read an Order's placement time, the source time of its`Order Completed`.
 */
 class OrderLeaf implements AdditionalDataHolder, BackedModel, Parsable 
 {

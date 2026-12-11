@@ -68,6 +68,7 @@ import {
   operatorsOf,
   orderCountOperators,
   orderLastOperators,
+  orderRevenueOperators,
   propertyOperators,
   tagOperators,
   trackingOperators,
@@ -109,6 +110,12 @@ function contactFields(t: TFunction): Field[] {
       name: orderFields.count,
       label: t(($) => $.conditions.fields.orderCount),
       operators: orderCountOperators(t),
+      defaultOperator: EventCountOperator.AT_LEAST,
+    },
+    {
+      name: orderFields.revenue,
+      label: t(($) => $.conditions.fields.orderRevenue),
+      operators: orderRevenueOperators(t),
       defaultOperator: EventCountOperator.AT_LEAST,
     },
     {

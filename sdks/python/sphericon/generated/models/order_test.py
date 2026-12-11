@@ -8,11 +8,12 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 if TYPE_CHECKING:
     from .order_count_test import OrderCountTest
     from .order_last_test import OrderLastTest
+    from .order_revenue_test import OrderRevenueTest
 
 @dataclass
 class OrderTest(BackedModel, ComposedTypeWrapper, Parsable):
     """
-    Composed type wrapper for classes OrderCountTest, OrderLastTest
+    Composed type wrapper for classes OrderCountTest, OrderLastTest, OrderRevenueTest
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -21,6 +22,8 @@ class OrderTest(BackedModel, ComposedTypeWrapper, Parsable):
     order_count_test: Optional[OrderCountTest] = None
     # Composed type representation for type OrderLastTest
     order_last_test: Optional[OrderLastTest] = None
+    # Composed type representation for type OrderRevenueTest
+    order_revenue_test: Optional[OrderRevenueTest] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> OrderTest:
@@ -45,6 +48,10 @@ class OrderTest(BackedModel, ComposedTypeWrapper, Parsable):
             from .order_last_test import OrderLastTest
 
             result.order_last_test = OrderLastTest()
+        elif mapping_value and mapping_value.casefold() == "revenue".casefold():
+            from .order_revenue_test import OrderRevenueTest
+
+            result.order_revenue_test = OrderRevenueTest()
         return result
     
     def get_field_deserializers(self,) -> dict[str, Callable[[ParseNode], None]]:
@@ -54,11 +61,14 @@ class OrderTest(BackedModel, ComposedTypeWrapper, Parsable):
         """
         from .order_count_test import OrderCountTest
         from .order_last_test import OrderLastTest
+        from .order_revenue_test import OrderRevenueTest
 
         if self.order_count_test:
             return self.order_count_test.get_field_deserializers()
         if self.order_last_test:
             return self.order_last_test.get_field_deserializers()
+        if self.order_revenue_test:
+            return self.order_revenue_test.get_field_deserializers()
         return {}
     
     def serialize(self,writer: SerializationWriter) -> None:
@@ -73,5 +83,7 @@ class OrderTest(BackedModel, ComposedTypeWrapper, Parsable):
             writer.write_object_value(None, self.order_count_test)
         elif self.order_last_test is not None:
             writer.write_object_value(None, self.order_last_test)
+        elif self.order_revenue_test is not None:
+            writer.write_object_value(None, self.order_revenue_test)
     
 

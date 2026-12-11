@@ -1,6 +1,7 @@
 package site_test
 
 import (
+	"net/http"
 	"strconv"
 	"testing"
 	"time"
@@ -12,6 +13,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // The order test of a Condition (ADR 0162), measures count and last: in Acme, Alice has one Order
@@ -128,4 +130,96 @@ func TestAnOrderTestIsStoredAndListsItsMembers(t *testing.T) {
 
 	emails := lo.Map(page.Items, func(ct siteapi.SiteContactResource, _ int) string { return ct.Email })
 	assert.Equal(t, []string{fixtures.ContactAliceEmail}, emails)
+}
+
+// The revenue measure (ADR 0162): the net revenue of the Orders in one currency, in its minor unit.
+// Alice's fixture Order is 49.99 USD placed 200 days ago, so the tests of a window leave it out.
+
+// orderRevenue is an order test of the revenue in currency, bounded by amount minor units.
+func orderRevenue(operator string, amount int, currency, withinDays string) string {
+	return `{"kind":"order","test":{"measure":"revenue","operator":"` + operator + `","amount":` + itoa(amount) +
+		`,"currency":"` + currency + `"` + withinDays + `}}`
+}
+
+func TestARevenueTestSumsThePaidOrdersAndSkipsTheCancelledOne(t *testing.T) {
+	env, s := setup(t)
+	c := env.SiteActor(t, fixtures.MemberMaryEmail)
+	placed(s, "V-1", "100", 3)
+	placed(s, "V-2", "50", 2)
+	placed(s, "V-3", "500", 1)
+	s.at(noonDaysAgo(0), "Order Cancelled", map[string]string{"order_id": `"V-3"`})
+	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+
+	enough := acmeCount(t, c, orderRevenue("atLeast", 15000, "USD", within(30)))
+	tooMuch := acmeCount(t, c, orderRevenue("atLeast", 20000, "USD", within(30)))
+
+	assert.Equal(t, int32(1), enough)
+	assert.Equal(t, int32(0), tooMuch, "the cancelled Order adds nothing")
+}
+
+func TestARevenueTestSumsOnlyTheOrdersInItsCurrency(t *testing.T) {
+	env, s := setup(t)
+	c := env.SiteActor(t, fixtures.MemberMaryEmail)
+	placed(s, "C-1", "100", 3)
+	s.at(noonDaysAgo(2), "Order Completed", map[string]string{"order_id": `"C-2"`, "total": "70", "currency": `"EUR"`})
+	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+
+	usdTooMuch := acmeCount(t, c, orderRevenue("atLeast", 17000, "USD", within(30)))
+	usd := acmeCount(t, c, orderRevenue("atLeast", 10000, "USD", within(30)))
+	eur := acmeCount(t, c, orderRevenue("atLeast", 7000, "EUR", within(30)))
+	eurTooMuch := acmeCount(t, c, orderRevenue("atLeast", 7001, "EUR", within(30)))
+
+	assert.Equal(t, int32(0), usdTooMuch, "the euro Order is in no USD sum")
+	assert.Equal(t, int32(1), usd)
+	assert.Equal(t, int32(1), eur)
+	assert.Equal(t, int32(0), eurTooMuch)
+}
+
+func TestARefundAfterTheWindowLowersTheRevenueOfAnOrderPlacedInIt(t *testing.T) {
+	env, s := setup(t)
+	c := env.SiteActor(t, fixtures.MemberMaryEmail)
+	placed(s, "W-1", "100", 20)
+	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+	before := acmeCount(t, c, orderRevenue("atLeast", 10000, "USD", within(10)))
+	s.at(noonDaysAgo(1), "Order Refunded", map[string]string{"order_id": `"W-1"`, "refund_id": `"rf-w"`, "total": "40"})
+	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+
+	full := acmeCount(t, c, orderRevenue("atLeast", 6001, "USD", within(30)))
+	net := acmeCount(t, c, orderRevenue("atLeast", 6000, "USD", within(30)))
+
+	assert.Equal(t, int32(0), before, "the Order was placed outside 10 days")
+	assert.Equal(t, int32(0), full, "the refund took 40 off, which leaves 60")
+	assert.Equal(t, int32(1), net)
+}
+
+func TestARevenueTestKeepsItsMembersWhenTheReportingCurrencyChanges(t *testing.T) {
+	env, s := setup(t)
+	c := env.SiteActor(t, fixtures.MemberMaryEmail)
+	placed(s, "K-1", "100", 3)
+	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+	before := acmeCount(t, c, orderRevenue("atLeast", 10000, "USD", within(30)))
+
+	chooseCurrency(t, env.SiteActor(t, fixtures.OwnerJohnEmail), "EUR")
+	after := acmeCount(t, c, orderRevenue("atLeast", 10000, "USD", within(30)))
+
+	assert.Equal(t, int32(1), before)
+	assert.Equal(t, before, after)
+}
+
+func TestASaveRefusesARevenueBoundWithoutACurrencyANegativeOneAndAMalformedCurrency(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.MemberMaryEmail)
+	save := func(leaf string) error {
+		_, err := c.SiteSegmentsCreate(t.Context(), &siteapi.CreateSegmentInput{Name: "Big spenders", Condition: oneLeaf(t, leaf)},
+			siteapi.SiteSegmentsCreateParams{WorkspaceId: fixtures.AcmeID})
+		return err
+	}
+
+	for name, leaf := range map[string]string{
+		"empty currency": orderRevenue("atLeast", 100, "", ""), "negative": orderRevenue("atLeast", -1, "USD", ""),
+		"lowercase": orderRevenue("atLeast", 1, "usd", ""), "long": orderRevenue("atLeast", 1, "USDX", ""),
+	} {
+		t.Run(name, func(t *testing.T) { testhelper.SiteRefusal(t, save(leaf), http.StatusBadRequest) })
+	}
+	assert.NoError(t, save(orderRevenue("atLeast", 0, "USD", within(7))))
 }

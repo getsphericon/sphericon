@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * Composed type wrapper for classes OrderCountTestInput, OrderLastTestInput
+ * Composed type wrapper for classes OrderCountTestInput, OrderLastTestInput, OrderRevenueTestInput
 */
 class OrderTestInput implements BackedModel, ComposedTypeWrapper, Parsable 
 {
@@ -41,6 +41,8 @@ class OrderTestInput implements BackedModel, ComposedTypeWrapper, Parsable
                 $result->setOrderCountTestInput(new OrderCountTestInput());
             } else if ('last' === $mappingValue) {
                 $result->setOrderLastTestInput(new OrderLastTestInput());
+            } else if ('revenue' === $mappingValue) {
+                $result->setOrderRevenueTestInput(new OrderRevenueTestInput());
             }
         }
         return $result;
@@ -63,6 +65,8 @@ class OrderTestInput implements BackedModel, ComposedTypeWrapper, Parsable
             return $this->getOrderCountTestInput()->getFieldDeserializers();
         } else if ($this->getOrderLastTestInput() !== null) {
             return $this->getOrderLastTestInput()->getFieldDeserializers();
+        } else if ($this->getOrderRevenueTestInput() !== null) {
+            return $this->getOrderRevenueTestInput()->getFieldDeserializers();
         }
         return [];
     }
@@ -92,6 +96,18 @@ class OrderTestInput implements BackedModel, ComposedTypeWrapper, Parsable
     }
 
     /**
+     * Gets the OrderRevenueTestInput property value. Composed type representation for type OrderRevenueTestInput
+     * @return OrderRevenueTestInput|null
+    */
+    public function getOrderRevenueTestInput(): ?OrderRevenueTestInput {
+        $val = $this->getBackingStore()->get('orderRevenueTestInput');
+        if (is_null($val) || $val instanceof OrderRevenueTestInput) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'orderRevenueTestInput'");
+    }
+
+    /**
      * Serializes information the current object
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
@@ -100,6 +116,8 @@ class OrderTestInput implements BackedModel, ComposedTypeWrapper, Parsable
             $writer->writeObjectValue(null, $this->getOrderCountTestInput());
         } else if ($this->getOrderLastTestInput() !== null) {
             $writer->writeObjectValue(null, $this->getOrderLastTestInput());
+        } else if ($this->getOrderRevenueTestInput() !== null) {
+            $writer->writeObjectValue(null, $this->getOrderRevenueTestInput());
         }
     }
 
@@ -125,6 +143,14 @@ class OrderTestInput implements BackedModel, ComposedTypeWrapper, Parsable
     */
     public function setOrderLastTestInput(?OrderLastTestInput $value): void {
         $this->getBackingStore()->set('orderLastTestInput', $value);
+    }
+
+    /**
+     * Sets the OrderRevenueTestInput property value. Composed type representation for type OrderRevenueTestInput
+     * @param OrderRevenueTestInput|null $value Value to set for the OrderRevenueTestInput property.
+    */
+    public function setOrderRevenueTestInput(?OrderRevenueTestInput $value): void {
+        $this->getBackingStore()->set('orderRevenueTestInput', $value);
     }
 
 }

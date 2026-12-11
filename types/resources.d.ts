@@ -1110,6 +1110,7 @@ export default interface Resources {
         "birthday": "Birthday",
         "orderCount": "Number of Orders",
         "orderLast": "Last Order placed",
+        "orderRevenue": "Net revenue of Orders",
         "property": "Event property",
         "tag": "Tag"
       },
@@ -1135,6 +1136,10 @@ export default interface Resources {
       "presenceOperators": {
         "notSet": "is not set",
         "set": "is set"
+      },
+      "revenueOperators": {
+        "atLeast": "at least",
+        "atMost": "at most"
       },
       "sentBy": {
         "automation": "Sent by automation",
@@ -2805,6 +2810,8 @@ export default interface Resources {
         "orderAtLeast": "At least {{count, number}} Order" | "At least {{count, number}} Orders",
         "orderAtMost": "At most {{count, number}} Order" | "At most {{count, number}} Orders",
         "orderLast": "Last Order placed",
+        "orderRevenueAtLeast": "Order revenue at least {{amount}}",
+        "orderRevenueAtMost": "Order revenue at most {{amount}}",
         "where": "{{test}}, where {{filter}}",
         "withinLast": "{{subject}} within the last day" | "{{subject}} within the last {{count, number}} days"
       },
@@ -2829,11 +2836,15 @@ export default interface Resources {
       "noRecords": "No segments yet",
       "orderCountLabel": "Orders",
       "orderCountUnit": "Order" | "Orders",
+      "orderRevenueAmountLabel": "Amount",
+      "orderRevenueCurrencyLabel": "Currency",
+      "orderRevenueCurrencyPlaceholder": "Choose a currency",
       "previewButton": "Preview segment",
       "previewCount": "{{count, number}} matching contact" | "{{count, number}} matching contacts",
       "previewUnknownEngagement": "{{count, number}} contact left out: its opens and clicks are not tracked" | "{{count, number}} contacts left out: their opens and clicks are not tracked",
       "propertyKeyLabel": "Event property name",
       "subjectLastOrder": "Last Order placed",
+      "subjectOrderRevenue": "Order revenue",
       "subjectOrders": "Orders",
       "subjectTag": "Tag {{name}}"
     },

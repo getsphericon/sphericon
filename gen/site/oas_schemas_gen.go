@@ -30951,8 +30951,9 @@ func NewWithinLastTestOrderLastWhenSum(v WithinLastTest) OrderLastWhenSum {
 	return s
 }
 
-// A test of a Contact's Orders (ADR 0162): how many they placed, or when the last one was placed. The
-// window and the last one read an Order's placement time, the source time of its `Order Completed`.
+// A test of a Contact's Orders (ADR 0162): how many they placed, the net revenue of those in a
+// currency, or when the last one was placed. The window and the last one read an Order's placement
+// time, the source time of its `Order Completed`.
 // Ref: #/components/schemas/OrderLeaf
 type OrderLeaf struct {
 	Kind OrderLeafKind `json:"kind"`
@@ -30980,8 +30981,9 @@ func (s *OrderLeaf) SetTest(val OrderTest) {
 	s.Test = val
 }
 
-// A test of a Contact's Orders (ADR 0162): how many they placed, or when the last one was placed. The
-// window and the last one read an Order's placement time, the source time of its `Order Completed`.
+// A test of a Contact's Orders (ADR 0162): how many they placed, the net revenue of those in a
+// currency, or when the last one was placed. The window and the last one read an Order's placement
+// time, the source time of its `Order Completed`.
 // Ref: #/components/schemas/OrderLeafInput
 type OrderLeafInput struct {
 	Kind OrderLeafInputKind `json:"kind"`
@@ -31077,6 +31079,210 @@ func (s *OrderLeafKind) UnmarshalText(data []byte) error {
 	}
 }
 
+// A test of the net revenue of a Contact's Orders in one currency: at least or at most `amount`, over
+// all time or within the last `withinDays` days of their placement. It sums the net revenue of the
+// Orders in `currency` only, which an Order's refunds and cancellation already lower, a refund made
+// after the window included; nothing is converted, and the Workspace's reporting currency is not read
+// (ADR 0162).
+// Ref: #/components/schemas/OrderRevenueTest
+type OrderRevenueTest struct {
+	Measure OrderRevenueTestMeasure `json:"measure"`
+	// How the revenue is bounded.
+	Operator EventCountOperator `json:"operator"`
+	// The bound in the minor unit of `currency` (cents for USD, whole yen for JPY): zero or more.
+	Amount int64 `json:"amount"`
+	// The currency of the Orders summed and of the bound.
+	Currency CurrencyCode `json:"currency"`
+	// Sum only the Orders placed in the last this many days; absent sums all time.
+	WithinDays OptInt32 `json:"withinDays"`
+}
+
+// GetMeasure returns the value of Measure.
+func (s *OrderRevenueTest) GetMeasure() OrderRevenueTestMeasure {
+	return s.Measure
+}
+
+// GetOperator returns the value of Operator.
+func (s *OrderRevenueTest) GetOperator() EventCountOperator {
+	return s.Operator
+}
+
+// GetAmount returns the value of Amount.
+func (s *OrderRevenueTest) GetAmount() int64 {
+	return s.Amount
+}
+
+// GetCurrency returns the value of Currency.
+func (s *OrderRevenueTest) GetCurrency() CurrencyCode {
+	return s.Currency
+}
+
+// GetWithinDays returns the value of WithinDays.
+func (s *OrderRevenueTest) GetWithinDays() OptInt32 {
+	return s.WithinDays
+}
+
+// SetMeasure sets the value of Measure.
+func (s *OrderRevenueTest) SetMeasure(val OrderRevenueTestMeasure) {
+	s.Measure = val
+}
+
+// SetOperator sets the value of Operator.
+func (s *OrderRevenueTest) SetOperator(val EventCountOperator) {
+	s.Operator = val
+}
+
+// SetAmount sets the value of Amount.
+func (s *OrderRevenueTest) SetAmount(val int64) {
+	s.Amount = val
+}
+
+// SetCurrency sets the value of Currency.
+func (s *OrderRevenueTest) SetCurrency(val CurrencyCode) {
+	s.Currency = val
+}
+
+// SetWithinDays sets the value of WithinDays.
+func (s *OrderRevenueTest) SetWithinDays(val OptInt32) {
+	s.WithinDays = val
+}
+
+// A test of the net revenue of a Contact's Orders in one currency: at least or at most `amount`, over
+// all time or within the last `withinDays` days of their placement. It sums the net revenue of the
+// Orders in `currency` only, which an Order's refunds and cancellation already lower, a refund made
+// after the window included; nothing is converted, and the Workspace's reporting currency is not read
+// (ADR 0162).
+// Ref: #/components/schemas/OrderRevenueTestInput
+type OrderRevenueTestInput struct {
+	Measure OrderRevenueTestInputMeasure `json:"measure"`
+	// How the revenue is bounded.
+	Operator EventCountOperator `json:"operator"`
+	// The bound in the minor unit of `currency` (cents for USD, whole yen for JPY): zero or more.
+	Amount int64 `json:"amount"`
+	// The currency of the Orders summed and of the bound.
+	Currency CurrencyCode `json:"currency"`
+	// Sum only the Orders placed in the last this many days; absent sums all time.
+	WithinDays OptInt32 `json:"withinDays"`
+}
+
+// GetMeasure returns the value of Measure.
+func (s *OrderRevenueTestInput) GetMeasure() OrderRevenueTestInputMeasure {
+	return s.Measure
+}
+
+// GetOperator returns the value of Operator.
+func (s *OrderRevenueTestInput) GetOperator() EventCountOperator {
+	return s.Operator
+}
+
+// GetAmount returns the value of Amount.
+func (s *OrderRevenueTestInput) GetAmount() int64 {
+	return s.Amount
+}
+
+// GetCurrency returns the value of Currency.
+func (s *OrderRevenueTestInput) GetCurrency() CurrencyCode {
+	return s.Currency
+}
+
+// GetWithinDays returns the value of WithinDays.
+func (s *OrderRevenueTestInput) GetWithinDays() OptInt32 {
+	return s.WithinDays
+}
+
+// SetMeasure sets the value of Measure.
+func (s *OrderRevenueTestInput) SetMeasure(val OrderRevenueTestInputMeasure) {
+	s.Measure = val
+}
+
+// SetOperator sets the value of Operator.
+func (s *OrderRevenueTestInput) SetOperator(val EventCountOperator) {
+	s.Operator = val
+}
+
+// SetAmount sets the value of Amount.
+func (s *OrderRevenueTestInput) SetAmount(val int64) {
+	s.Amount = val
+}
+
+// SetCurrency sets the value of Currency.
+func (s *OrderRevenueTestInput) SetCurrency(val CurrencyCode) {
+	s.Currency = val
+}
+
+// SetWithinDays sets the value of WithinDays.
+func (s *OrderRevenueTestInput) SetWithinDays(val OptInt32) {
+	s.WithinDays = val
+}
+
+type OrderRevenueTestInputMeasure string
+
+const (
+	OrderRevenueTestInputMeasureRevenue OrderRevenueTestInputMeasure = "revenue"
+)
+
+// AllValues returns all OrderRevenueTestInputMeasure values.
+func (OrderRevenueTestInputMeasure) AllValues() []OrderRevenueTestInputMeasure {
+	return []OrderRevenueTestInputMeasure{
+		OrderRevenueTestInputMeasureRevenue,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s OrderRevenueTestInputMeasure) MarshalText() ([]byte, error) {
+	switch s {
+	case OrderRevenueTestInputMeasureRevenue:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *OrderRevenueTestInputMeasure) UnmarshalText(data []byte) error {
+	switch OrderRevenueTestInputMeasure(data) {
+	case OrderRevenueTestInputMeasureRevenue:
+		*s = OrderRevenueTestInputMeasureRevenue
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type OrderRevenueTestMeasure string
+
+const (
+	OrderRevenueTestMeasureRevenue OrderRevenueTestMeasure = "revenue"
+)
+
+// AllValues returns all OrderRevenueTestMeasure values.
+func (OrderRevenueTestMeasure) AllValues() []OrderRevenueTestMeasure {
+	return []OrderRevenueTestMeasure{
+		OrderRevenueTestMeasureRevenue,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s OrderRevenueTestMeasure) MarshalText() ([]byte, error) {
+	switch s {
+	case OrderRevenueTestMeasureRevenue:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *OrderRevenueTestMeasure) UnmarshalText(data []byte) error {
+	switch OrderRevenueTestMeasure(data) {
+	case OrderRevenueTestMeasureRevenue:
+		*s = OrderRevenueTestMeasureRevenue
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // What an `order` test measures, by `measure`.
 // Ref: #/components/schemas/OrderTest
 type OrderTest struct {
@@ -31112,9 +31318,10 @@ func (s *OrderTestInput) SetOneOf(val OrderTestInputSum) {
 // OrderTestInputSum represents sum type.
 type OrderTestInputSum struct {
 	// Type selects the active sum variant, switch on this field.
-	Type                OrderTestInputSumType
-	OrderCountTestInput OrderCountTestInput
-	OrderLastTestInput  OrderLastTestInput
+	Type                  OrderTestInputSumType
+	OrderCountTestInput   OrderCountTestInput
+	OrderRevenueTestInput OrderRevenueTestInput
+	OrderLastTestInput    OrderLastTestInput
 }
 
 // OrderTestInputSumType is oneOf type of OrderTestInputSum.
@@ -31122,13 +31329,19 @@ type OrderTestInputSumType string
 
 // Possible values for OrderTestInputSumType.
 const (
-	OrderCountTestInputOrderTestInputSum OrderTestInputSumType = "count"
-	OrderLastTestInputOrderTestInputSum  OrderTestInputSumType = "last"
+	OrderCountTestInputOrderTestInputSum   OrderTestInputSumType = "count"
+	OrderRevenueTestInputOrderTestInputSum OrderTestInputSumType = "revenue"
+	OrderLastTestInputOrderTestInputSum    OrderTestInputSumType = "last"
 )
 
 // IsOrderCountTestInput reports whether OrderTestInputSum is OrderCountTestInput.
 func (s OrderTestInputSum) IsOrderCountTestInput() bool {
 	return s.Type == OrderCountTestInputOrderTestInputSum
+}
+
+// IsOrderRevenueTestInput reports whether OrderTestInputSum is OrderRevenueTestInput.
+func (s OrderTestInputSum) IsOrderRevenueTestInput() bool {
+	return s.Type == OrderRevenueTestInputOrderTestInputSum
 }
 
 // IsOrderLastTestInput reports whether OrderTestInputSum is OrderLastTestInput.
@@ -31157,6 +31370,27 @@ func NewOrderCountTestInputOrderTestInputSum(v OrderCountTestInput) OrderTestInp
 	return s
 }
 
+// SetOrderRevenueTestInput sets OrderTestInputSum to OrderRevenueTestInput.
+func (s *OrderTestInputSum) SetOrderRevenueTestInput(v OrderRevenueTestInput) {
+	s.Type = OrderRevenueTestInputOrderTestInputSum
+	s.OrderRevenueTestInput = v
+}
+
+// GetOrderRevenueTestInput returns OrderRevenueTestInput and true boolean if OrderTestInputSum is OrderRevenueTestInput.
+func (s OrderTestInputSum) GetOrderRevenueTestInput() (v OrderRevenueTestInput, ok bool) {
+	if !s.IsOrderRevenueTestInput() {
+		return v, false
+	}
+	return s.OrderRevenueTestInput, true
+}
+
+// NewOrderRevenueTestInputOrderTestInputSum returns new OrderTestInputSum from OrderRevenueTestInput.
+func NewOrderRevenueTestInputOrderTestInputSum(v OrderRevenueTestInput) OrderTestInputSum {
+	var s OrderTestInputSum
+	s.SetOrderRevenueTestInput(v)
+	return s
+}
+
 // SetOrderLastTestInput sets OrderTestInputSum to OrderLastTestInput.
 func (s *OrderTestInputSum) SetOrderLastTestInput(v OrderLastTestInput) {
 	s.Type = OrderLastTestInputOrderTestInputSum
@@ -31181,9 +31415,10 @@ func NewOrderLastTestInputOrderTestInputSum(v OrderLastTestInput) OrderTestInput
 // OrderTestSum represents sum type.
 type OrderTestSum struct {
 	// Type selects the active sum variant, switch on this field.
-	Type           OrderTestSumType
-	OrderCountTest OrderCountTest
-	OrderLastTest  OrderLastTest
+	Type             OrderTestSumType
+	OrderCountTest   OrderCountTest
+	OrderRevenueTest OrderRevenueTest
+	OrderLastTest    OrderLastTest
 }
 
 // OrderTestSumType is oneOf type of OrderTestSum.
@@ -31191,12 +31426,16 @@ type OrderTestSumType string
 
 // Possible values for OrderTestSumType.
 const (
-	OrderCountTestOrderTestSum OrderTestSumType = "count"
-	OrderLastTestOrderTestSum  OrderTestSumType = "last"
+	OrderCountTestOrderTestSum   OrderTestSumType = "count"
+	OrderRevenueTestOrderTestSum OrderTestSumType = "revenue"
+	OrderLastTestOrderTestSum    OrderTestSumType = "last"
 )
 
 // IsOrderCountTest reports whether OrderTestSum is OrderCountTest.
 func (s OrderTestSum) IsOrderCountTest() bool { return s.Type == OrderCountTestOrderTestSum }
+
+// IsOrderRevenueTest reports whether OrderTestSum is OrderRevenueTest.
+func (s OrderTestSum) IsOrderRevenueTest() bool { return s.Type == OrderRevenueTestOrderTestSum }
 
 // IsOrderLastTest reports whether OrderTestSum is OrderLastTest.
 func (s OrderTestSum) IsOrderLastTest() bool { return s.Type == OrderLastTestOrderTestSum }
@@ -31219,6 +31458,27 @@ func (s OrderTestSum) GetOrderCountTest() (v OrderCountTest, ok bool) {
 func NewOrderCountTestOrderTestSum(v OrderCountTest) OrderTestSum {
 	var s OrderTestSum
 	s.SetOrderCountTest(v)
+	return s
+}
+
+// SetOrderRevenueTest sets OrderTestSum to OrderRevenueTest.
+func (s *OrderTestSum) SetOrderRevenueTest(v OrderRevenueTest) {
+	s.Type = OrderRevenueTestOrderTestSum
+	s.OrderRevenueTest = v
+}
+
+// GetOrderRevenueTest returns OrderRevenueTest and true boolean if OrderTestSum is OrderRevenueTest.
+func (s OrderTestSum) GetOrderRevenueTest() (v OrderRevenueTest, ok bool) {
+	if !s.IsOrderRevenueTest() {
+		return v, false
+	}
+	return s.OrderRevenueTest, true
+}
+
+// NewOrderRevenueTestOrderTestSum returns new OrderTestSum from OrderRevenueTest.
+func NewOrderRevenueTestOrderTestSum(v OrderRevenueTest) OrderTestSum {
+	var s OrderTestSum
+	s.SetOrderRevenueTest(v)
 	return s
 }
 

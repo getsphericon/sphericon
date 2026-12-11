@@ -1,6 +1,7 @@
 package external_test
 
 import (
+	"net/http"
 	"testing"
 
 	"github.com/go-faster/jx"
@@ -83,4 +84,33 @@ func TestARuleOnOrderCompletedWithTwoOrdersTagsTheContactOnTheSecond(t *testing.
 
 	assert.NotContains(t, afterFirst, "repeat-buyer")
 	assert.Contains(t, afterSecond, "repeat-buyer")
+}
+
+// The revenue measure through /api (ADR 0162): Bob's 10 USD Order makes a bound of 1000 cents met,
+// and a save with a revenue bound without a currency, a negative one or a malformed currency is
+// refused.
+func TestASegmentOnRevenueInACurrencyListsItsBuyersAndASaveRefusesABadBound(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite, apitokens.ScopeEventsWrite)
+	revenue := func(amount, currency string) string {
+		return `{"kind":"order","test":{"measure":"revenue","operator":"atLeast","amount":` + amount + currency + `,"withinDays":30}}`
+	}
+	bobOrders(t, c, "B-9")
+	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+
+	usd := segmentMembers(t, env, c, "USD buyers", revenue("1000", `,"currency":"USD"`))
+	eur := segmentMembers(t, env, c, "EUR buyers", revenue("1000", `,"currency":"EUR"`))
+	refused := func(leaf string) error {
+		_, err := c.SegmentsCreate(t.Context(), &externalapi.CreateSegmentInput{
+			Name:      "Refused",
+			Condition: testhelper.ConditionInput[externalapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[`+leaf+`]}`),
+		}, externalapi.SegmentsCreateParams{})
+		return err
+	}
+
+	assert.Equal(t, []string{fixtures.ContactBobEmail}, usd)
+	assert.Empty(t, eur)
+	testhelper.ExternalRefusal(t, refused(revenue("1000", `,"currency":""`)), http.StatusBadRequest)
+	testhelper.ExternalRefusal(t, refused(revenue("-1", `,"currency":"USD"`)), http.StatusBadRequest)
+	testhelper.ExternalRefusal(t, refused(revenue("1000", `,"currency":"usd"`)), http.StatusBadRequest)
 }

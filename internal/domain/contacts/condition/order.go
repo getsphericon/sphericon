@@ -32,6 +32,16 @@ type orderCountLeaf struct {
 	withinDays *int
 }
 
+// orderRevenueLeaf bounds the net revenue of the Contact's Orders in one currency, in its minor unit,
+// over all time or within the last withinDays days of their placement. Nothing is converted and no
+// Workspace setting is read: the bound names its currency (ADR 0162).
+type orderRevenueLeaf struct {
+	operator   conditiontree.EventCountOperator
+	amount     int64
+	currency   string
+	withinDays *int
+}
+
 // orderLastLeaf places the placement time of the Contact's last Order by when: a moment test or a
 // window. A Contact with no Order has no last one, so it fails every placing.
 type orderLastLeaf struct {
@@ -40,6 +50,10 @@ type orderLastLeaf struct {
 
 func (l orderCountLeaf) compile(_ context.Context, c *compiler) (predicate.Contact, error) {
 	return c.orderCount(l), nil
+}
+
+func (l orderRevenueLeaf) compile(_ context.Context, c *compiler) (predicate.Contact, error) {
+	return c.orderRevenue(l), nil
 }
 
 func (l orderLastLeaf) compile(_ context.Context, c *compiler) (predicate.Contact, error) {
@@ -51,6 +65,8 @@ type storedOrder struct {
 	Measure    string          `json:"measure"`
 	Operator   string          `json:"operator"`
 	Times      *int            `json:"times"`
+	Amount     *int64          `json:"amount"`
+	Currency   *string         `json:"currency"`
 	WithinDays *int            `json:"withinDays"`
 	When       json.RawMessage `json:"when"`
 }
@@ -82,6 +98,8 @@ func decodeOrder(l entry) (node, error) {
 			}
 		}
 		return orderCountLeaf{count: count, times: *t.Times, withinDays: t.WithinDays}, nil
+	case "revenue":
+		return decodeOrderRevenue(t)
 	case "last":
 		when, err := decodeTest(t.When, orderTestKinds)
 		if err != nil {
@@ -90,6 +108,34 @@ func decodeOrder(l entry) (node, error) {
 		return orderLastLeaf{when: when}, nil
 	}
 	return nil, fmt.Errorf("unknown order measure %q", t.Measure)
+}
+
+// decodeOrderRevenue reads the revenue measure: its operator, its amount in the minor unit, its
+// currency and its window.
+func decodeOrderRevenue(t storedOrder) (node, error) {
+	if _, err := eventCountOf(conditiontree.EventCountOperator(t.Operator)); err != nil {
+		return nil, err
+	}
+	if t.Amount == nil {
+		return nil, errors.New("order revenue amount is required")
+	}
+	if err := validation.Min(fieldname.Amount, int(*t.Amount), bounds.ConditionRevenueAmountMin); err != nil {
+		return nil, boundError{err}
+	}
+	if t.Currency == nil {
+		return nil, errors.New("order revenue currency is required")
+	}
+	if err := validation.Pattern(fieldname.Currency, *t.Currency, bounds.CurrencyCodePattern); err != nil {
+		return nil, boundError{err}
+	}
+	if t.WithinDays != nil {
+		if err := validation.Min(fieldname.WithinDays, *t.WithinDays, bounds.ConditionWithinDaysMin); err != nil {
+			return nil, boundError{err}
+		}
+	}
+	return orderRevenueLeaf{
+		operator: conditiontree.EventCountOperator(t.Operator), amount: *t.Amount, currency: *t.Currency, withinDays: t.WithinDays,
+	}, nil
 }
 
 // ordersOf selects from the Contact s's Orders that are not cancelled and whose placement passes
@@ -129,6 +175,35 @@ func (c *compiler) orderCount(l orderCountLeaf) predicate.Contact {
 	return predicate.Contact(func(s *sql.Selector) {
 		count := ordersOf(s, placed, sql.Count("*"))
 		s.Where(l.count.holds(count, l.times))
+	})
+}
+
+// orderRevenue is: the net revenue of the Contact's Orders in the currency, placed in the window, is
+// at least (or at most) the amount. It is the sum of all their Movements, which already floor at
+// zero and take a cancellation to zero, so a refund made after the window lowers an Order placed in
+// it; no Order is a sum of zero.
+func (c *compiler) orderRevenue(l orderRevenueLeaf) predicate.Contact {
+	var placed func(*sql.Selector) *sql.Predicate
+	if l.withinDays != nil {
+		placed = placedSince(c.since(*l.withinDays))
+	}
+	return predicate.Contact(func(s *sql.Selector) {
+		orders := ordersOf(s, placed, order.FieldID)
+		orders.Where(sql.EQ(orders.C(order.FieldCurrency), l.currency))
+		movements := sql.Dialect(s.Dialect()).Select(sql.Sum(ordermovement.FieldAmount)).From(sql.Table(ordermovement.Table))
+		movements.Where(sql.In(movements.C(ordermovement.FieldOrderID), orders))
+		net := "COALESCE(" + sql.Sum(movements.C(ordermovement.FieldAmount)) + ", 0)"
+		// The bound is an argument of the builder it is written into, so its placeholder takes the
+		// number the whole statement gives it.
+		compared := func(op string) *sql.Predicate {
+			// raw sql: the HAVING of a COALESCE over an aggregate, which an ent predicate does not write.
+			return sql.P(func(b *sql.Builder) { b.WriteString(net).WriteString(op).Arg(l.amount) })
+		}
+		if l.operator == conditiontree.AtLeast {
+			s.Where(sql.Exists(movements.Having(compared(" >= "))))
+			return
+		}
+		s.Where(sql.NotExists(movements.Having(compared(" > "))))
 	})
 }
 

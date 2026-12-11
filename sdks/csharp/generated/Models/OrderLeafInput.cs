@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// A test of a Contact&apos;s Orders (ADR 0162): how many they placed, or when the last one was placed.The window and the last one read an Order&apos;s placement time, the source time of its`Order Completed`.
+    /// A test of a Contact&apos;s Orders (ADR 0162): how many they placed, the net revenue of those in a currency, or when the last one was placed.The window and the last one read an Order&apos;s placement time, the source time of its`Order Completed`.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class OrderLeafInput : IBackedModel, IParsable

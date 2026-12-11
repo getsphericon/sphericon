@@ -531,7 +531,7 @@ const (
 )
 
 // ConditionWithinDays is how many days back a condition looks: an Event count's window or a moment's within the last days.
-// From site EventLeafInput.withinDays, site WithinLastTestInput.days, site OrderCountTestInput.withinDays.
+// From site EventLeafInput.withinDays, site WithinLastTestInput.days, site OrderCountTestInput.withinDays, site OrderRevenueTestInput.withinDays.
 const (
 	ConditionWithinDaysMin = 1
 )
@@ -546,6 +546,12 @@ const (
 // From site EventLeafInput.times, site OrderCountTestInput.times.
 const (
 	ConditionEventTimesMin = 0
+)
+
+// ConditionRevenueAmount is the revenue an order test bounds, in the minor unit of its currency.
+// From site OrderRevenueTestInput.amount.
+const (
+	ConditionRevenueAmountMin = 0
 )
 
 // SigningSecret is the Standard Webhooks secret an HTTP step or an http Action signs its calls with.
@@ -738,8 +744,9 @@ var Owners = map[string][]string{
 	"ConditionWithinDaysMin":                {"internal/domain/contacts/condition"},
 	"ConditionChannelStatesMinItems":        {"internal/domain/contacts/condition"},
 	"ConditionEventTimesMin":                {"internal/domain/contacts/condition"},
+	"ConditionRevenueAmountMin":             {"internal/domain/contacts/condition"},
 	"SigningSecretPattern":                  {"internal/infra/httpcall"},
-	"CurrencyCodePattern":                   {"Workspace"},
+	"CurrencyCodePattern":                   {"Workspace", "internal/domain/contacts/condition"},
 	"RegionalFormatMaxLength":               {"User"},
 	"SuspensionReasonMinLength":             {"internal/domain/identity/suspension"},
 	"NewSecretMinLength":                    {"internal/domain/sending/integrations"},

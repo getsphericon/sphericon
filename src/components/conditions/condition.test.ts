@@ -67,6 +67,20 @@ const segment: SegmentConditionInput = {
         { kind: 'order', test: { measure: 'count', operator: 'atLeast', times: 2 } },
         { kind: 'order', test: { measure: 'count', operator: 'atMost', times: 0, withinDays: 90 } },
         { kind: 'order', test: { measure: 'last', when: { kind: 'withinLast', days: 30 } } },
+        {
+          kind: 'order',
+          test: { measure: 'revenue', operator: 'atLeast', amount: 50000, currency: 'EUR' },
+        },
+        {
+          kind: 'order',
+          test: {
+            measure: 'revenue',
+            operator: 'atMost',
+            amount: 0,
+            currency: 'USD',
+            withinDays: 7,
+          },
+        },
       ],
     },
   ],
