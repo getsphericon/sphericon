@@ -202,7 +202,6 @@ func (m *Module) States(ctx context.Context, s *ent.Scoped, contacts []*ent.Cont
 
 // stateRow is one Destination of a Contact with the State the layers select for it.
 type stateRow struct {
-	ContactID   int64
 	Destination string
 	State       string
 }
@@ -231,7 +230,7 @@ func (r contactRow) byChannel() map[channels.Channel]stateRow {
 		channels.Telegram: {r.Telegram, r.TelegramState},
 	} {
 		if d.dest != nil {
-			out[ch] = stateRow{ContactID: r.ContactID, Destination: *d.dest, State: d.state}
+			out[ch] = stateRow{Destination: *d.dest, State: d.state}
 		}
 	}
 	return out
