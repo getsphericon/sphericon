@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// A Workspace&apos;s own Twilio account on the `sms` channel. Saving it reads the sender with the credentials (a wrong or revoked key is a 400) and points the sender&apos;s inbound messages, and a Messaging Service&apos;s delivery reports, at the integration&apos;s hook. The Auth Token that signs Twilio&apos;s callbacks is the `twilio` Preset&apos;s `auth_token` param, kept and rotated apart from these credentials
+    /// A Twilio account as an update writes it: a blank secret keeps the stored one
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class TwilioConfigInput : IBackedModel, IParsable
@@ -70,7 +70,7 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.TwilioConfigInput_kind?>("kind"); }
             set { BackingStore?.Set("kind", value); }
         }
-        /// <summary>The API key&apos;s secret, or the Auth Token when no API key is given. Write-only: blank on an update keeps the stored one while the Account SID and the API key stay the same</summary>
+        /// <summary>The API key&apos;s secret, or the Auth Token when no API key is given. Write-only: blank on an update keeps the stored one while the Account SID and the API key stay the same, a create requires it</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Secret

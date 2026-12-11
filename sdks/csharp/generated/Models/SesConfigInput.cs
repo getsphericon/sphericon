@@ -9,12 +9,12 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// SES credentials
+    /// SES credentials as an update writes them: a blank secret keeps the stored one
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class SesConfigInput : IBackedModel, IParsable
     {
-        /// <summary>The accessKeyId property</summary>
+        /// <summary>The access key ID; an update takes blank as keeping the stored one, a create requires it</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? AccessKeyId
@@ -102,7 +102,7 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.SesConfigInput_kind?>("kind"); }
             set { BackingStore?.Set("kind", value); }
         }
-        /// <summary>The region property</summary>
+        /// <summary>The region it sends from</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Region
@@ -118,7 +118,7 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("region", value); }
         }
 #endif
-        /// <summary>The secretAccessKey property</summary>
+        /// <summary>The secret access key; an update takes blank as keeping the stored one, a create requires it</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? SecretAccessKey

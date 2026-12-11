@@ -124,9 +124,9 @@ func TestExternalIntegrationsSesCompatibleRequiresTheProviderLimit(t *testing.T)
 	_, err := env.ExternalScoped(t, apitokens.ScopeIntegrationsWrite).IntegrationsCreate(t.Context(), &externalapi.CreateIntegrationInput{
 		Name:         "Custom SES",
 		MaxPerSecond: externalapi.NewOptNilMaxPerSecond(1),
-		Config: externalapi.IntegrationConfigInput{
-			OneOf: externalapi.NewSesConfigInputIntegrationConfigInputSum(externalapi.SesConfigInput{
-				Kind: externalapi.SesConfigInputKindSes, Region: "ru-central1", AccessKeyId: "AKIA1234",
+		Config: externalapi.CreateIntegrationConfigInput{
+			OneOf: externalapi.NewCreateSesConfigInputCreateIntegrationConfigInputSum(externalapi.CreateSesConfigInput{
+				Kind: externalapi.CreateSesConfigInputKindSes, Region: "ru-central1", AccessKeyId: "AKIA1234",
 				SecretAccessKey: "secret", From: "noreply@acme.test",
 				Endpoint: externalapi.NewOptNilString("https://email.example.com"),
 			}),

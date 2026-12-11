@@ -1,0 +1,259 @@
+package com.sphericon.generated.models;
+
+import com.microsoft.kiota.serialization.ComposedTypeWrapper;
+import com.microsoft.kiota.serialization.Parsable;
+import com.microsoft.kiota.serialization.ParseNode;
+import com.microsoft.kiota.serialization.ParseNodeHelper;
+import com.microsoft.kiota.serialization.SerializationWriter;
+import com.microsoft.kiota.store.BackedModel;
+import com.microsoft.kiota.store.BackingStore;
+import com.microsoft.kiota.store.BackingStoreFactorySingleton;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
+/**
+ * A Twilio account as a create writes it: its secret is required
+ */
+@jakarta.annotation.Generated("com.microsoft.kiota")
+public class CreateTwilioConfigInput implements BackedModel, Parsable {
+    /**
+     * Stores model information.
+     */
+    @jakarta.annotation.Nonnull
+    protected BackingStore backingStore;
+    /**
+     * Instantiates a new {@link CreateTwilioConfigInput} and sets the default values.
+     */
+    public CreateTwilioConfigInput() {
+        this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
+    }
+    /**
+     * Creates a new instance of the appropriate class based on discriminator value
+     * @param parseNode The parse node to use to read the discriminator value and create the object
+     * @return a {@link CreateTwilioConfigInput}
+     */
+    @jakarta.annotation.Nonnull
+    public static CreateTwilioConfigInput createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
+        Objects.requireNonNull(parseNode);
+        return new CreateTwilioConfigInput();
+    }
+    /**
+     * Gets the accountSid property value. The Account SID (`AC`)
+     * @return a {@link String}
+     */
+    @jakarta.annotation.Nullable
+    public String getAccountSid() {
+        return this.backingStore.get("accountSid");
+    }
+    /**
+     * Gets the apiKeySid property value. An API key&apos;s SID (`SK`) to send with; omit or null to send with the Account SID and its Auth Token
+     * @return a {@link CreateTwilioConfigInputApiKeySid}
+     */
+    @jakarta.annotation.Nullable
+    public CreateTwilioConfigInputApiKeySid getApiKeySid() {
+        return this.backingStore.get("apiKeySid");
+    }
+    /**
+     * Gets the backingStore property value. Stores model information.
+     * @return a {@link BackingStore}
+     */
+    @jakarta.annotation.Nonnull
+    public BackingStore getBackingStore() {
+        return this.backingStore;
+    }
+    /**
+     * The deserialization information for the current model
+     * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
+     */
+    @jakarta.annotation.Nonnull
+    public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(5);
+        deserializerMap.put("accountSid", (n) -> { this.setAccountSid(n.getStringValue()); });
+        deserializerMap.put("apiKeySid", (n) -> { this.setApiKeySid(n.getObjectValue(CreateTwilioConfigInputApiKeySid::createFromDiscriminatorValue)); });
+        deserializerMap.put("from", (n) -> { this.setFrom(n.getStringValue()); });
+        deserializerMap.put("kind", (n) -> { this.setKind(n.getEnumValue(CreateTwilioConfigInputKind::forValue)); });
+        deserializerMap.put("secret", (n) -> { this.setSecret(n.getStringValue()); });
+        return deserializerMap;
+    }
+    /**
+     * Gets the from property value. What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG`)
+     * @return a {@link String}
+     */
+    @jakarta.annotation.Nullable
+    public String getFrom() {
+        return this.backingStore.get("from");
+    }
+    /**
+     * Gets the kind property value. The kind property
+     * @return a {@link CreateTwilioConfigInputKind}
+     */
+    @jakarta.annotation.Nullable
+    public CreateTwilioConfigInputKind getKind() {
+        return this.backingStore.get("kind");
+    }
+    /**
+     * Gets the secret property value. The API key&apos;s secret, or the Auth Token when no API key is given. Write-only: blank on an update keeps the stored one while the Account SID and the API key stay the same, a create requires it
+     * @return a {@link String}
+     */
+    @jakarta.annotation.Nullable
+    public String getSecret() {
+        return this.backingStore.get("secret");
+    }
+    /**
+     * Serializes information the current object
+     * @param writer Serialization writer to use to serialize this model
+     */
+    public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
+        Objects.requireNonNull(writer);
+        writer.writeStringValue("accountSid", this.getAccountSid());
+        writer.writeObjectValue("apiKeySid", this.getApiKeySid());
+        writer.writeStringValue("from", this.getFrom());
+        writer.writeEnumValue("kind", this.getKind());
+        writer.writeStringValue("secret", this.getSecret());
+    }
+    /**
+     * Sets the accountSid property value. The Account SID (`AC`)
+     * @param value Value to set for the accountSid property.
+     */
+    public void setAccountSid(@jakarta.annotation.Nullable final String value) {
+        this.backingStore.set("accountSid", value);
+    }
+    /**
+     * Sets the apiKeySid property value. An API key&apos;s SID (`SK`) to send with; omit or null to send with the Account SID and its Auth Token
+     * @param value Value to set for the apiKeySid property.
+     */
+    public void setApiKeySid(@jakarta.annotation.Nullable final CreateTwilioConfigInputApiKeySid value) {
+        this.backingStore.set("apiKeySid", value);
+    }
+    /**
+     * Sets the backingStore property value. Stores model information.
+     * @param value Value to set for the backingStore property.
+     */
+    public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
+        Objects.requireNonNull(value);
+        this.backingStore = value;
+    }
+    /**
+     * Sets the from property value. What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG`)
+     * @param value Value to set for the from property.
+     */
+    public void setFrom(@jakarta.annotation.Nullable final String value) {
+        this.backingStore.set("from", value);
+    }
+    /**
+     * Sets the kind property value. The kind property
+     * @param value Value to set for the kind property.
+     */
+    public void setKind(@jakarta.annotation.Nullable final CreateTwilioConfigInputKind value) {
+        this.backingStore.set("kind", value);
+    }
+    /**
+     * Sets the secret property value. The API key&apos;s secret, or the Auth Token when no API key is given. Write-only: blank on an update keeps the stored one while the Account SID and the API key stay the same, a create requires it
+     * @param value Value to set for the secret property.
+     */
+    public void setSecret(@jakarta.annotation.Nullable final String value) {
+        this.backingStore.set("secret", value);
+    }
+    /**
+     * Composed type wrapper for classes {@link CreateTwilioConfigInputApiKeySidMember1}, {@link String}
+     */
+    @jakarta.annotation.Generated("com.microsoft.kiota")
+    public static class CreateTwilioConfigInputApiKeySid implements BackedModel, ComposedTypeWrapper, Parsable {
+        /**
+         * Stores model information.
+         */
+        @jakarta.annotation.Nonnull
+        protected BackingStore backingStore;
+        /**
+         * Instantiates a new {@link CreateTwilioConfigInputApiKeySid} and sets the default values.
+         */
+        public CreateTwilioConfigInputApiKeySid() {
+            this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
+        }
+        /**
+         * Creates a new instance of the appropriate class based on discriminator value
+         * @param parseNode The parse node to use to read the discriminator value and create the object
+         * @return a {@link CreateTwilioConfigInputApiKeySid}
+         */
+        @jakarta.annotation.Nonnull
+        public static CreateTwilioConfigInputApiKeySid createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
+            Objects.requireNonNull(parseNode);
+            final CreateTwilioConfigInputApiKeySid result = new CreateTwilioConfigInputApiKeySid();
+            if (parseNode.getStringValue() != null) {
+                result.setString(parseNode.getStringValue());
+            } else {
+                result.setCreateTwilioConfigInputApiKeySidMember1(new CreateTwilioConfigInputApiKeySidMember1());
+            }
+            return result;
+        }
+        /**
+         * Gets the backingStore property value. Stores model information.
+         * @return a {@link BackingStore}
+         */
+        @jakarta.annotation.Nonnull
+        public BackingStore getBackingStore() {
+            return this.backingStore;
+        }
+        /**
+         * Gets the CreateTwilioConfigInput_apiKeySidMember1 property value. Composed type representation for type {@link CreateTwilioConfigInputApiKeySidMember1}
+         * @return a {@link CreateTwilioConfigInputApiKeySidMember1}
+         */
+        @jakarta.annotation.Nullable
+        public CreateTwilioConfigInputApiKeySidMember1 getCreateTwilioConfigInputApiKeySidMember1() {
+            return this.backingStore.get("createTwilioConfigInputApiKeySidMember1");
+        }
+        /**
+         * The deserialization information for the current model
+         * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
+         */
+        @jakarta.annotation.Nonnull
+        public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
+            if (this.getCreateTwilioConfigInputApiKeySidMember1() != null) {
+                return ParseNodeHelper.mergeDeserializersForIntersectionWrapper(this.getCreateTwilioConfigInputApiKeySidMember1());
+            }
+            return new HashMap<String, java.util.function.Consumer<ParseNode>>();
+        }
+        /**
+         * Gets the string property value. Composed type representation for type {@link String}
+         * @return a {@link String}
+         */
+        @jakarta.annotation.Nullable
+        public String getString() {
+            return this.backingStore.get("string");
+        }
+        /**
+         * Serializes information the current object
+         * @param writer Serialization writer to use to serialize this model
+         */
+        public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
+            Objects.requireNonNull(writer);
+            if (this.getString() != null) {
+                writer.writeStringValue(null, this.getString());
+            } else {
+                writer.writeObjectValue(null, this.getCreateTwilioConfigInputApiKeySidMember1());
+            }
+        }
+        /**
+         * Sets the backingStore property value. Stores model information.
+         * @param value Value to set for the backingStore property.
+         */
+        public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
+            Objects.requireNonNull(value);
+            this.backingStore = value;
+        }
+        /**
+         * Sets the CreateTwilioConfigInput_apiKeySidMember1 property value. Composed type representation for type {@link CreateTwilioConfigInputApiKeySidMember1}
+         * @param value Value to set for the CreateTwilioConfigInput_apiKeySidMember1 property.
+         */
+        public void setCreateTwilioConfigInputApiKeySidMember1(@jakarta.annotation.Nullable final CreateTwilioConfigInputApiKeySidMember1 value) {
+            this.backingStore.set("createTwilioConfigInputApiKeySidMember1", value);
+        }
+        /**
+         * Sets the string property value. Composed type representation for type {@link String}
+         * @param value Value to set for the string property.
+         */
+        public void setString(@jakarta.annotation.Nullable final String value) {
+            this.backingStore.set("string", value);
+        }
+    }
+}

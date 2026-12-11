@@ -260,8 +260,8 @@ func TestAConflictRefusalAnswers409AlikeOnBothSurfaces(t *testing.T) {
 
 	_, err = k.site.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{Name: siteapi.NewOptName("Second inbox"), Config: inbox}, params)
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
-	_, err = k.ext.IntegrationsCreate(t.Context(), &externalapi.CreateIntegrationInput{Name: "Second inbox", Config: externalapi.IntegrationConfigInput{
-		OneOf: externalapi.NewInboxConfigInputIntegrationConfigInputSum(externalapi.InboxConfigInput{Kind: externalapi.InboxConfigInputKindInbox}),
+	_, err = k.ext.IntegrationsCreate(t.Context(), &externalapi.CreateIntegrationInput{Name: "Second inbox", Config: externalapi.CreateIntegrationConfigInput{
+		OneOf: externalapi.NewInboxConfigInputCreateIntegrationConfigInputSum(externalapi.InboxConfigInput{Kind: externalapi.InboxConfigInputKindInbox}),
 	}}, externalapi.IntegrationsCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusConflict)
 

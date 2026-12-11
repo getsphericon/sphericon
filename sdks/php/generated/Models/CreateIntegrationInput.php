@@ -44,12 +44,12 @@ class CreateIntegrationInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the config property value. Provider config submitted by the caller, discriminated by `kind`.
-     * @return IntegrationConfigInput|null
+     * Gets the config property value. Provider config as a create writes it, discriminated by `kind`: what an update takes, with the secrets a create has no stored one of required (ADR 0234)
+     * @return CreateIntegrationConfigInput|null
     */
-    public function getConfig(): ?IntegrationConfigInput {
+    public function getConfig(): ?CreateIntegrationConfigInput {
         $val = $this->getBackingStore()->get('config');
-        if (is_null($val) || $val instanceof IntegrationConfigInput) {
+        if (is_null($val) || $val instanceof CreateIntegrationConfigInput) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'config'");
@@ -74,7 +74,7 @@ class CreateIntegrationInput implements BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'config' => fn(ParseNode $n) => $o->setConfig($n->getObjectValue([IntegrationConfigInput::class, 'createFromDiscriminatorValue'])),
+            'config' => fn(ParseNode $n) => $o->setConfig($n->getObjectValue([CreateIntegrationConfigInput::class, 'createFromDiscriminatorValue'])),
             'enabled' => fn(ParseNode $n) => $o->setEnabled($n->getBooleanValue()),
             'isDefault' => fn(ParseNode $n) => $o->setIsDefault($n->getBooleanValue()),
             'maxPerDay' => fn(ParseNode $n) => $o->setMaxPerDay($n->getObjectValue([MaxPerDay::class, 'createFromDiscriminatorValue'])),
@@ -181,10 +181,10 @@ class CreateIntegrationInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the config property value. Provider config submitted by the caller, discriminated by `kind`.
-     * @param IntegrationConfigInput|null $value Value to set for the config property.
+     * Sets the config property value. Provider config as a create writes it, discriminated by `kind`: what an update takes, with the secrets a create has no stored one of required (ADR 0234)
+     * @param CreateIntegrationConfigInput|null $value Value to set for the config property.
     */
-    public function setConfig(?IntegrationConfigInput $value): void {
+    public function setConfig(?CreateIntegrationConfigInput $value): void {
         $this->getBackingStore()->set('config', $value);
     }
 

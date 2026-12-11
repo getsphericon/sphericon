@@ -6,8 +6,8 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
+    from .create_integration_config_input import CreateIntegrationConfigInput
     from .create_integration_input_preset import CreateIntegrationInput_preset
-    from .integration_config_input import IntegrationConfigInput
     from .json_object import JsonObject
     from .max_per_day import MaxPerDay
     from .max_per_second import MaxPerSecond
@@ -20,8 +20,8 @@ class CreateIntegrationInput(BackedModel, Parsable):
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
-    # Provider config submitted by the caller, discriminated by `kind`.
-    config: Optional[IntegrationConfigInput] = None
+    # Provider config as a create writes it, discriminated by `kind`: what an update takes, with the secrets a create has no stored one of required (ADR 0234)
+    config: Optional[CreateIntegrationConfigInput] = None
     # The enabled property
     enabled: Optional[bool] = None
     # Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Test inbox
@@ -53,20 +53,20 @@ class CreateIntegrationInput(BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .create_integration_config_input import CreateIntegrationConfigInput
         from .create_integration_input_preset import CreateIntegrationInput_preset
-        from .integration_config_input import IntegrationConfigInput
         from .json_object import JsonObject
         from .max_per_day import MaxPerDay
         from .max_per_second import MaxPerSecond
 
+        from .create_integration_config_input import CreateIntegrationConfigInput
         from .create_integration_input_preset import CreateIntegrationInput_preset
-        from .integration_config_input import IntegrationConfigInput
         from .json_object import JsonObject
         from .max_per_day import MaxPerDay
         from .max_per_second import MaxPerSecond
 
         fields: dict[str, Callable[[Any], None]] = {
-            "config": lambda n : setattr(self, 'config', n.get_object_value(IntegrationConfigInput)),
+            "config": lambda n : setattr(self, 'config', n.get_object_value(CreateIntegrationConfigInput)),
             "enabled": lambda n : setattr(self, 'enabled', n.get_bool_value()),
             "isDefault": lambda n : setattr(self, 'is_default', n.get_bool_value()),
             "maxPerDay": lambda n : setattr(self, 'max_per_day', n.get_object_value(MaxPerDay)),

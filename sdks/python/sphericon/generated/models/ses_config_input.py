@@ -14,12 +14,12 @@ if TYPE_CHECKING:
 @dataclass
 class SesConfigInput(BackedModel, Parsable):
     """
-    SES credentials
+    SES credentials as an update writes them: a blank secret keeps the stored one
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
-    # The accessKeyId property
+    # The access key ID; an update takes blank as keeping the stored one, a create requires it
     access_key_id: Optional[str] = None
     # The SES configuration set every send through the Integration names, to route it to a dedicated IP pool. Omit or null to send through the account's default pool; an update that omits it clears it. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused
     configuration_set: Optional[SesConfigurationSetName] = None
@@ -31,9 +31,9 @@ class SesConfigInput(BackedModel, Parsable):
     from_name: Optional[SesConfigInput_fromName] = None
     # The kind property
     kind: Optional[SesConfigInput_kind] = None
-    # The region property
+    # The region it sends from
     region: Optional[str] = None
-    # The secretAccessKey property
+    # The secret access key; an update takes blank as keeping the stored one, a create requires it
     secret_access_key: Optional[str] = None
     
     @staticmethod

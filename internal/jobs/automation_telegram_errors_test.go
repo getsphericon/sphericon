@@ -206,7 +206,7 @@ func saveTelegramTokenExternal(t *testing.T, env *testhelper.TestEnv, bot testhe
 	return env.ExternalScoped(t, apitokens.ScopeIntegrationsWrite).IntegrationsUpdate(t.Context(), &externalapi.UpdateIntegrationInput{
 		Config: externalapi.NewOptIntegrationConfigInput(externalapi.IntegrationConfigInput{
 			OneOf: externalapi.NewTelegramConfigInputIntegrationConfigInputSum(externalapi.TelegramConfigInput{
-				Kind: externalapi.TelegramConfigInputKindTelegram, Token: bot.Token,
+				Kind: externalapi.TelegramConfigInputKindTelegram, Token: externalapi.KeptSecret(bot.Token),
 			}),
 		}),
 	}, externalapi.IntegrationsUpdateParams{ID: externalapi.EntityId(bot.Integration.ID), IfMatch: testhelper.ETag(env.IntegrationRevision(t.Context(), t, int64(externalapi.EntityId(bot.Integration.ID))))})

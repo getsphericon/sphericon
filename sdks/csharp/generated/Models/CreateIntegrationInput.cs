@@ -16,19 +16,19 @@ namespace Sphericon.Generated.Models
     {
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
-        /// <summary>Provider config submitted by the caller, discriminated by `kind`.</summary>
+        /// <summary>Provider config as a create writes it, discriminated by `kind`: what an update takes, with the secrets a create has no stored one of required (ADR 0234)</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.IntegrationConfigInput? Config
+        public global::Sphericon.Generated.Models.CreateIntegrationConfigInput? Config
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.IntegrationConfigInput?>("config"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CreateIntegrationConfigInput?>("config"); }
             set { BackingStore?.Set("config", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.IntegrationConfigInput Config
+        public global::Sphericon.Generated.Models.CreateIntegrationConfigInput Config
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.IntegrationConfigInput>("config"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CreateIntegrationConfigInput>("config"); }
             set { BackingStore?.Set("config", value); }
         }
 #endif
@@ -149,7 +149,7 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "config", n => { Config = n.GetObjectValue<global::Sphericon.Generated.Models.IntegrationConfigInput>(global::Sphericon.Generated.Models.IntegrationConfigInput.CreateFromDiscriminatorValue); } },
+                { "config", n => { Config = n.GetObjectValue<global::Sphericon.Generated.Models.CreateIntegrationConfigInput>(global::Sphericon.Generated.Models.CreateIntegrationConfigInput.CreateFromDiscriminatorValue); } },
                 { "enabled", n => { Enabled = n.GetBoolValue(); } },
                 { "isDefault", n => { IsDefault = n.GetBoolValue(); } },
                 { "maxPerDay", n => { MaxPerDay = n.GetObjectValue<global::Sphericon.Generated.Models.MaxPerDay>(global::Sphericon.Generated.Models.MaxPerDay.CreateFromDiscriminatorValue); } },
@@ -166,7 +166,7 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.IntegrationConfigInput>("config", Config);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.CreateIntegrationConfigInput>("config", Config);
             writer.WriteBoolValue("enabled", Enabled);
             writer.WriteBoolValue("isDefault", IsDefault);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.MaxPerDay>("maxPerDay", MaxPerDay);

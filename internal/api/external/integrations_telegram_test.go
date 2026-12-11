@@ -18,8 +18,8 @@ func TestExternalTelegramConnectsABot(t *testing.T) {
 	token := env.Telegram.AddBot(7000000002, "acme_api_bot")
 
 	res, err := c.IntegrationsCreate(t.Context(), &externalapi.CreateIntegrationInput{
-		Name: "Bot", Config: externalapi.IntegrationConfigInput{OneOf: externalapi.NewTelegramConfigInputIntegrationConfigInputSum(
-			externalapi.TelegramConfigInput{Kind: externalapi.TelegramConfigInputKindTelegram, Token: token})},
+		Name: "Bot", Config: externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewCreateTelegramConfigInputCreateIntegrationConfigInputSum(
+			externalapi.CreateTelegramConfigInput{Kind: externalapi.CreateTelegramConfigInputKindTelegram, Token: externalapi.NewSecret(token)})},
 	}, externalapi.IntegrationsCreateParams{})
 	require.NoError(t, err)
 

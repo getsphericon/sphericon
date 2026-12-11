@@ -24,13 +24,6 @@ enum TwilioCredential {
 @pattern("^[A-Za-z0-9_-]*$")
 scalar SiteSesConfigurationSet extends string;
 
-/** A write-only secret a create sets: never blank, as a create has no stored one to keep (ADR 0234) */
-@minLength(1)
-scalar NewSecret extends string;
-
-/** A write-only secret a save of the credentials writes: blank keeps the stored one (ADR 0234) */
-scalar KeptSecret extends string;
-
 /** An SMTP server's settings */
 model SiteSmtpConfig {
   kind: "smtp";

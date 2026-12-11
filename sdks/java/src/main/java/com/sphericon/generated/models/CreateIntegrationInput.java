@@ -46,11 +46,11 @@ public class CreateIntegrationInput implements BackedModel, Parsable {
         return this.backingStore;
     }
     /**
-     * Gets the config property value. Provider config submitted by the caller, discriminated by `kind`.
-     * @return a {@link IntegrationConfigInput}
+     * Gets the config property value. Provider config as a create writes it, discriminated by `kind`: what an update takes, with the secrets a create has no stored one of required (ADR 0234)
+     * @return a {@link CreateIntegrationConfigInput}
      */
     @jakarta.annotation.Nullable
-    public IntegrationConfigInput getConfig() {
+    public CreateIntegrationConfigInput getConfig() {
         return this.backingStore.get("config");
     }
     /**
@@ -68,7 +68,7 @@ public class CreateIntegrationInput implements BackedModel, Parsable {
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(8);
-        deserializerMap.put("config", (n) -> { this.setConfig(n.getObjectValue(IntegrationConfigInput::createFromDiscriminatorValue)); });
+        deserializerMap.put("config", (n) -> { this.setConfig(n.getObjectValue(CreateIntegrationConfigInput::createFromDiscriminatorValue)); });
         deserializerMap.put("enabled", (n) -> { this.setEnabled(n.getBooleanValue()); });
         deserializerMap.put("isDefault", (n) -> { this.setIsDefault(n.getBooleanValue()); });
         deserializerMap.put("maxPerDay", (n) -> { this.setMaxPerDay(n.getObjectValue(MaxPerDay::createFromDiscriminatorValue)); });
@@ -150,10 +150,10 @@ public class CreateIntegrationInput implements BackedModel, Parsable {
         this.backingStore = value;
     }
     /**
-     * Sets the config property value. Provider config submitted by the caller, discriminated by `kind`.
+     * Sets the config property value. Provider config as a create writes it, discriminated by `kind`: what an update takes, with the secrets a create has no stored one of required (ADR 0234)
      * @param value Value to set for the config property.
      */
-    public void setConfig(@jakarta.annotation.Nullable final IntegrationConfigInput value) {
+    public void setConfig(@jakarta.annotation.Nullable final CreateIntegrationConfigInput value) {
         this.backingStore.set("config", value);
     }
     /**

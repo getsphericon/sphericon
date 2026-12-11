@@ -5,12 +5,12 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # SES credentials
+      # SES credentials as an update writes them: a blank secret keeps the stored one
       class SesConfigInput
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
 
-        # The accessKeyId property
+        # The access key ID; an update takes blank as keeping the stored one, a create requires it
         def access_key_id
           @backing_store.get("accessKeyId")
         end
@@ -67,7 +67,7 @@ module Sphericon
           @backing_store.set("kind", value)
         end
 
-        # The region property
+        # The region it sends from
         def region
           @backing_store.get("region")
         end
@@ -76,7 +76,7 @@ module Sphericon
           @backing_store.set("region", value)
         end
 
-        # The secretAccessKey property
+        # The secret access key; an update takes blank as keeping the stored one, a create requires it
         def secret_access_key
           @backing_store.get("secretAccessKey")
         end

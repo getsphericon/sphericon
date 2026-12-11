@@ -23,7 +23,7 @@ class SmtpConfigInput(BackedModel, Parsable):
     from_: Optional[str] = None
     # The fromName property
     from_name: Optional[SmtpConfigInput_fromName] = None
-    # The host property
+    # The server's host name
     host: Optional[str] = None
     # The kind property
     kind: Optional[SmtpConfigInput_kind] = None

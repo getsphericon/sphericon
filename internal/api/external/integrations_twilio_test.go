@@ -15,10 +15,10 @@ import (
 
 const twilioNumber = "+15017250604"
 
-func externalTwilio(account twiliotest.Account, key twiliotest.APIKey, secret string) externalapi.IntegrationConfigInput {
-	return externalapi.IntegrationConfigInput{OneOf: externalapi.NewTwilioConfigInputIntegrationConfigInputSum(externalapi.TwilioConfigInput{
-		Kind: externalapi.TwilioConfigInputKindTwilio, AccountSid: account.SID,
-		ApiKeySid: externalapi.NewOptNilString(key.SID), Secret: secret, From: twilioNumber,
+func externalTwilio(account twiliotest.Account, key twiliotest.APIKey, secret string) externalapi.CreateIntegrationConfigInput {
+	return externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewCreateTwilioConfigInputCreateIntegrationConfigInputSum(externalapi.CreateTwilioConfigInput{
+		Kind: externalapi.CreateTwilioConfigInputKindTwilio, AccountSid: account.SID,
+		ApiKeySid: externalapi.NewOptNilString(key.SID), Secret: externalapi.NewSecret(secret), From: twilioNumber,
 	})}
 }
 

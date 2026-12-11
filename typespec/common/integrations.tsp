@@ -14,10 +14,21 @@ scalar MaxPerSecond extends int32;
 @pattern("^[A-Za-z0-9_-]+$")
 scalar SesConfigurationSetName extends string;
 
+/** A write-only secret a create sets: never blank, as a create has no stored one to keep (ADR 0234) */
+@minLength(1)
+scalar NewSecret extends string;
+
+/** A write-only secret an update or a save of the credentials writes: blank keeps the stored one (ADR 0234) */
+scalar KeptSecret extends string;
+
 /** SMTP credentials */
 model SmtpConfigInput {
   kind: "smtp";
+
+  /** The server's host name */
+  @minLength(1)
   host: string;
+
   port: int32;
   username?: string | null;
   password?: string | null;
@@ -26,11 +37,19 @@ model SmtpConfigInput {
 }
 
 /** SES credentials */
-model SesConfigInput {
+model SesConfigInputOf<Secret extends string> {
   kind: "ses";
+
+  /** The region it sends from */
+  @minLength(1)
   region: string;
-  accessKeyId: string;
-  secretAccessKey: string;
+
+  /** The access key ID; an update takes blank as keeping the stored one, a create requires it */
+  accessKeyId: Secret;
+
+  /** The secret access key; an update takes blank as keeping the stored one, a create requires it */
+  secretAccessKey: Secret;
+
   from: EmailAddress;
   fromName?: string | null;
 
@@ -41,35 +60,55 @@ model SesConfigInput {
   configurationSet?: SesConfigurationSetName | null;
 }
 
+/** SES credentials as an update writes them: a blank secret keeps the stored one */
+model SesConfigInput is SesConfigInputOf<KeptSecret>;
+
+/** SES credentials as a create writes them: its secrets are required */
+model CreateSesConfigInput is SesConfigInputOf<NewSecret>;
+
 /** The Test inbox takes no credentials: a Workspace has at most one */
 model InboxConfigInput {
   kind: "inbox";
 }
 
 /** A Telegram bot of the Workspace's own, on the `telegram` channel. Saving it checks the token with Telegram and points the bot's webhook at the integration's hook, replacing any webhook the bot had: use a bot dedicated to sphericon */
-model TelegramConfigInput {
+model TelegramConfigInputOf<Secret extends string> {
   kind: "telegram";
 
-  /** The bot token @BotFather gives (`123456789:AA…`). Blank on an update keeps the stored one; a token of another bot is refused */
-  token: string;
+  /** The bot token @BotFather gives (`123456789:AA…`). Blank on an update keeps the stored one, a create requires it; a token of another bot is refused */
+  token: Secret;
 }
 
+/** A Telegram bot as an update writes it: a blank token keeps the stored one */
+model TelegramConfigInput is TelegramConfigInputOf<KeptSecret>;
+
+/** A Telegram bot as a create writes it: its token is required */
+model CreateTelegramConfigInput is TelegramConfigInputOf<NewSecret>;
+
 /** A Workspace's own Twilio account on the `sms` channel. Saving it reads the sender with the credentials (a wrong or revoked key is a 400) and points the sender's inbound messages, and a Messaging Service's delivery reports, at the integration's hook. The Auth Token that signs Twilio's callbacks is the `twilio` Preset's `auth_token` param, kept and rotated apart from these credentials */
-model TwilioConfigInput {
+model TwilioConfigInputOf<Secret extends string> {
   kind: "twilio";
 
   /** The Account SID (`AC…`) */
+  @minLength(1)
   accountSid: string;
 
   /** An API key's SID (`SK…`) to send with; omit or null to send with the Account SID and its Auth Token */
   apiKeySid?: string | null;
 
-  /** The API key's secret, or the Auth Token when no API key is given. Write-only: blank on an update keeps the stored one while the Account SID and the API key stay the same */
-  secret: string;
+  /** The API key's secret, or the Auth Token when no API key is given. Write-only: blank on an update keeps the stored one while the Account SID and the API key stay the same, a create requires it */
+  secret: Secret;
 
   /** What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`) */
+  @minLength(1)
   from: string;
 }
+
+/** A Twilio account as an update writes it: a blank secret keeps the stored one */
+model TwilioConfigInput is TwilioConfigInputOf<KeptSecret>;
+
+/** A Twilio account as a create writes it: its secret is required */
+model CreateTwilioConfigInput is TwilioConfigInputOf<NewSecret>;
 
 /** What an SMS integration's messages go out from */
 enum SmsFromKind {
@@ -91,6 +130,16 @@ union IntegrationConfigInput {
   inbox: InboxConfigInput,
   telegram: TelegramConfigInput,
   twilio: TwilioConfigInput,
+}
+
+/** Provider config as a create writes it, discriminated by `kind`: what an update takes, with the secrets a create has no stored one of required (ADR 0234) */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union CreateIntegrationConfigInput {
+  smtp: SmtpConfigInput,
+  ses: CreateSesConfigInput,
+  inbox: InboxConfigInput,
+  telegram: CreateTelegramConfigInput,
+  twilio: CreateTwilioConfigInput,
 }
 
 /** Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 400 */
@@ -124,7 +173,7 @@ model CreateIntegrationInput {
   /** Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES Integration with an `endpoint`, which requires it */
   maxPerDay?: MaxPerDay | null;
 
-  config: IntegrationConfigInput;
+  config: CreateIntegrationConfigInput;
 
   /** Name of a Preset from `presets_list` to read provider callbacks (bounces, complaints) with. A Telegram integration takes none: it always reads its bot's updates with the built-in `telegram` Preset. A Twilio integration always reads its callbacks with the built-in `twilio` Preset, which no other integration takes */
   preset?: string | null;

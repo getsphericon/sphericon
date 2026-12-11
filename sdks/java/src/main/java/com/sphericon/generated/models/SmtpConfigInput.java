@@ -78,7 +78,7 @@ public class SmtpConfigInput implements BackedModel, Parsable {
         return this.backingStore.get("fromName");
     }
     /**
-     * Gets the host property value. The host property
+     * Gets the host property value. The server&apos;s host name
      * @return a {@link String}
      */
     @jakarta.annotation.Nullable
@@ -154,7 +154,7 @@ public class SmtpConfigInput implements BackedModel, Parsable {
         this.backingStore.set("fromName", value);
     }
     /**
-     * Sets the host property value. The host property
+     * Sets the host property value. The server&apos;s host name
      * @param value Value to set for the host property.
      */
     public void setHost(@jakarta.annotation.Nullable final String value) {

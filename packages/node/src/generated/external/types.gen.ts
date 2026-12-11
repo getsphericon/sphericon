@@ -4447,6 +4447,21 @@ export type CreateEmailBroadcastInput = {
 };
 
 /**
+ * Provider config as a create writes it, discriminated by `kind`: what an update takes, with the secrets a create has no stored one of required (ADR 0234)
+ */
+export type CreateIntegrationConfigInput = ({
+  kind: 'smtp';
+} & SmtpConfigInput) | ({
+  kind: 'ses';
+} & CreateSesConfigInput) | ({
+  kind: 'inbox';
+} & InboxConfigInput) | ({
+  kind: 'telegram';
+} & CreateTelegramConfigInput) | ({
+  kind: 'twilio';
+} & CreateTwilioConfigInput);
+
+/**
  * Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 400
  */
 export type CreateIntegrationInput = {
@@ -4467,7 +4482,7 @@ export type CreateIntegrationInput = {
    * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES Integration with an `endpoint`, which requires it
    */
   maxPerDay?: MaxPerDay | null;
-  config: IntegrationConfigInput;
+  config: CreateIntegrationConfigInput;
   /**
    * Name of a Preset from `presets_list` to read provider callbacks (bounces, complaints) with. A Telegram integration takes none: it always reads its bot's updates with the built-in `telegram` Preset. A Twilio integration always reads its callbacks with the built-in `twilio` Preset, which no other integration takes
    */
@@ -4520,6 +4535,35 @@ export type CreateSendingDomainInput = {
    * DKIM selector; defaults to "sphericon" when omitted
    */
   dkimSelector?: string;
+};
+
+/**
+ * SES credentials as a create writes them: its secrets are required
+ */
+export type CreateSesConfigInput = {
+  kind: 'ses';
+  /**
+   * The region it sends from
+   */
+  region: string;
+  /**
+   * The access key ID; an update takes blank as keeping the stored one, a create requires it
+   */
+  accessKeyId: NewSecret;
+  /**
+   * The secret access key; an update takes blank as keeping the stored one, a create requires it
+   */
+  secretAccessKey: NewSecret;
+  from: EmailAddress;
+  fromName?: string | null;
+  /**
+   * Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS
+   */
+  endpoint?: string | null;
+  /**
+   * The SES configuration set every send through the Integration names, to route it to a dedicated IP pool. Omit or null to send through the account's default pool; an update that omits it clears it. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused
+   */
+  configurationSet?: SesConfigurationSetName | null;
 };
 
 /**
@@ -4589,6 +4633,17 @@ export type CreateTelegramBroadcastInput = {
 };
 
 /**
+ * A Telegram bot as a create writes it: its token is required
+ */
+export type CreateTelegramConfigInput = {
+  kind: 'telegram';
+  /**
+   * The bot token
+   */
+  token: NewSecret;
+};
+
+/**
  * Request body for creating a template
  */
 export type CreateTemplateInput = {
@@ -4612,6 +4667,29 @@ export type CreateTemplateInput = {
    * The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored.
    */
   doc?: Array<EmailBlock>;
+};
+
+/**
+ * A Twilio account as a create writes it: its secret is required
+ */
+export type CreateTwilioConfigInput = {
+  kind: 'twilio';
+  /**
+   * The Account SID (`AC…`)
+   */
+  accountSid: string;
+  /**
+   * An API key's SID (`SK…`) to send with; omit or null to send with the Account SID and its Auth Token
+   */
+  apiKeySid?: string | null;
+  /**
+   * The API key's secret, or the Auth Token when no API key is given. Write-only: blank on an update keeps the stored one while the Account SID and the API key stay the same, a create requires it
+   */
+  secret: NewSecret;
+  /**
+   * What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)
+   */
+  from: string;
 };
 
 /**
@@ -7868,6 +7946,11 @@ export type KeptResponse = {
 };
 
 /**
+ * A write-only secret an update or a save of the credentials writes: blank keeps the stored one (ADR 0234)
+ */
+export type KeptSecret = string;
+
+/**
  * The data of `sms.clicked` and `telegram.clicked`
  */
 export type LinkClickWebhookData = {
@@ -8460,6 +8543,11 @@ export type MxFailureBehavior = typeof MxFailureBehavior[keyof typeof MxFailureB
  * spaces are trimmed before the name is stored, and a name that is empty then is refused (400).
  */
 export type Name = string;
+
+/**
+ * A write-only secret a create sets: never blank, as a create has no stored one to keep (ADR 0234)
+ */
+export type NewSecret = string;
 
 /**
  * How a number test compares the value with its own: greater than, greater than or equal, less
@@ -10299,13 +10387,22 @@ export type SesConfig = {
 };
 
 /**
- * SES credentials
+ * SES credentials as an update writes them: a blank secret keeps the stored one
  */
 export type SesConfigInput = {
   kind: 'ses';
+  /**
+   * The region it sends from
+   */
   region: string;
-  accessKeyId: string;
-  secretAccessKey: string;
+  /**
+   * The access key ID; an update takes blank as keeping the stored one, a create requires it
+   */
+  accessKeyId: KeptSecret;
+  /**
+   * The secret access key; an update takes blank as keeping the stored one, a create requires it
+   */
+  secretAccessKey: KeptSecret;
   from: EmailAddress;
   fromName?: string | null;
   /**
@@ -11069,6 +11166,9 @@ export type SmtpConfig = {
  */
 export type SmtpConfigInput = {
   kind: 'smtp';
+  /**
+   * The server's host name
+   */
   host: string;
   port: number;
   username?: string | null;
@@ -11739,14 +11839,14 @@ export type TelegramConfig = {
 };
 
 /**
- * A Telegram bot of the Workspace's own, on the `telegram` channel. Saving it checks the token with Telegram and points the bot's webhook at the integration's hook, replacing any webhook the bot had: use a bot dedicated to sphericon
+ * A Telegram bot as an update writes it: a blank token keeps the stored one
  */
 export type TelegramConfigInput = {
   kind: 'telegram';
   /**
    * The bot token
    */
-  token: string;
+  token: KeptSecret;
 };
 
 /**
@@ -12450,7 +12550,7 @@ export type TwilioConfig = {
 };
 
 /**
- * A Workspace's own Twilio account on the `sms` channel. Saving it reads the sender with the credentials (a wrong or revoked key is a 400) and points the sender's inbound messages, and a Messaging Service's delivery reports, at the integration's hook. The Auth Token that signs Twilio's callbacks is the `twilio` Preset's `auth_token` param, kept and rotated apart from these credentials
+ * A Twilio account as an update writes it: a blank secret keeps the stored one
  */
 export type TwilioConfigInput = {
   kind: 'twilio';
@@ -12463,9 +12563,9 @@ export type TwilioConfigInput = {
    */
   apiKeySid?: string | null;
   /**
-   * The API key's secret, or the Auth Token when no API key is given. Write-only: blank on an update keeps the stored one while the Account SID and the API key stay the same
+   * The API key's secret, or the Auth Token when no API key is given. Write-only: blank on an update keeps the stored one while the Account SID and the API key stay the same, a create requires it
    */
-  secret: string;
+  secret: KeptSecret;
   /**
    * What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)
    */

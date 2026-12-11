@@ -99,6 +99,7 @@ import (
 // goverter:extend maxPerSecondPtrIn
 // goverter:extend maxPerDayPtrIn
 // goverter:extend integrationConfigIn
+// goverter:extend integrationCreateConfigIn
 // goverter:extend integrationConfigPatch
 // goverter:extend listPtrIn
 // goverter:extend timestampIn
@@ -1019,34 +1020,70 @@ func broadcastChannelsIn(c Inputs, o externalapi.OptBroadcastChannel) []channels
 // lets through.
 var errUnknownProvider = errors.New("unsupported provider")
 
-// integrationConfigIn maps the typed config union onto the module's provider-neutral input; a
-// oneOf is beyond goverter, so only the switch is written here.
+// integrationConfigIn maps the typed config union of an update onto the module's provider-neutral
+// input; a oneOf is beyond goverter, so only the switch is written here.
 func integrationConfigIn(in externalapi.IntegrationConfigInput) (integrations.ConfigInput, error) {
 	switch in.OneOf.Type {
 	case externalapi.SmtpConfigInputIntegrationConfigInputSum:
-		c := in.OneOf.SmtpConfigInput
-		return integrations.ConfigInput{SMTP: &integrations.SMTPConfig{
-			Host: c.Host, Port: int(c.Port), Username: c.Username.Or(""), Password: c.Password.Or(""),
-			From: string(c.From), FromName: c.FromName.Or(""),
-		}}, nil
+		return smtpConfigIn(in.OneOf.SmtpConfigInput), nil
 	case externalapi.SesConfigInputIntegrationConfigInputSum:
 		c := in.OneOf.SesConfigInput
-		return integrations.ConfigInput{SES: &integrations.SESConfig{
-			Region: c.Region, AccessKeyID: c.AccessKeyId, SecretAccessKey: c.SecretAccessKey,
-			From: string(c.From), FromName: c.FromName.Or(""), Endpoint: c.Endpoint.Or(""),
-			ConfigurationSet: string(c.ConfigurationSet.Or("")),
-		}}, nil
+		return sesConfigIn(c.Region, string(c.AccessKeyId), string(c.SecretAccessKey), string(c.From),
+			c.FromName.Or(""), c.Endpoint.Or(""), string(c.ConfigurationSet.Or(""))), nil
 	case externalapi.InboxConfigInputIntegrationConfigInputSum:
 		return integrations.ConfigInput{Inbox: &integrations.InboxConfig{}}, nil
 	case externalapi.TelegramConfigInputIntegrationConfigInputSum:
-		return integrations.ConfigInput{Telegram: &integrations.TelegramConfig{Token: in.OneOf.TelegramConfigInput.Token}}, nil
+		return telegramConfigIn(string(in.OneOf.TelegramConfigInput.Token)), nil
 	case externalapi.TwilioConfigInputIntegrationConfigInputSum:
 		c := in.OneOf.TwilioConfigInput
-		return integrations.ConfigInput{Twilio: &integrations.TwilioConfig{
-			AccountSID: c.AccountSid, APIKeySID: c.ApiKeySid.Or(""), Secret: c.Secret, From: c.From,
-		}}, nil
+		return twilioConfigIn(c.AccountSid, c.ApiKeySid.Or(""), string(c.Secret), c.From), nil
 	}
 	return integrations.ConfigInput{}, errUnknownProvider
+}
+
+// integrationCreateConfigIn is integrationConfigIn for a create, whose union differs from an
+// update's in the secrets it requires (ADR 0234).
+func integrationCreateConfigIn(in externalapi.CreateIntegrationConfigInput) (integrations.ConfigInput, error) {
+	switch in.OneOf.Type {
+	case externalapi.SmtpConfigInputCreateIntegrationConfigInputSum:
+		return smtpConfigIn(in.OneOf.SmtpConfigInput), nil
+	case externalapi.CreateSesConfigInputCreateIntegrationConfigInputSum:
+		c := in.OneOf.CreateSesConfigInput
+		return sesConfigIn(c.Region, string(c.AccessKeyId), string(c.SecretAccessKey), string(c.From),
+			c.FromName.Or(""), c.Endpoint.Or(""), string(c.ConfigurationSet.Or(""))), nil
+	case externalapi.InboxConfigInputCreateIntegrationConfigInputSum:
+		return integrations.ConfigInput{Inbox: &integrations.InboxConfig{}}, nil
+	case externalapi.CreateTelegramConfigInputCreateIntegrationConfigInputSum:
+		return telegramConfigIn(string(in.OneOf.CreateTelegramConfigInput.Token)), nil
+	case externalapi.CreateTwilioConfigInputCreateIntegrationConfigInputSum:
+		c := in.OneOf.CreateTwilioConfigInput
+		return twilioConfigIn(c.AccountSid, c.ApiKeySid.Or(""), string(c.Secret), c.From), nil
+	}
+	return integrations.ConfigInput{}, errUnknownProvider
+}
+
+func smtpConfigIn(c externalapi.SmtpConfigInput) integrations.ConfigInput {
+	return integrations.ConfigInput{SMTP: &integrations.SMTPConfig{
+		Host: c.Host, Port: int(c.Port), Username: c.Username.Or(""), Password: c.Password.Or(""),
+		From: string(c.From), FromName: c.FromName.Or(""),
+	}}
+}
+
+func sesConfigIn(region, accessKeyID, secretAccessKey, from, fromName, endpoint, configurationSet string) integrations.ConfigInput {
+	return integrations.ConfigInput{SES: &integrations.SESConfig{
+		Region: region, AccessKeyID: accessKeyID, SecretAccessKey: secretAccessKey,
+		From: from, FromName: fromName, Endpoint: endpoint, ConfigurationSet: configurationSet,
+	}}
+}
+
+func telegramConfigIn(token string) integrations.ConfigInput {
+	return integrations.ConfigInput{Telegram: &integrations.TelegramConfig{Token: token}}
+}
+
+func twilioConfigIn(accountSID, apiKeySID, secret, from string) integrations.ConfigInput {
+	return integrations.ConfigInput{Twilio: &integrations.TwilioConfig{
+		AccountSID: accountSID, APIKeySID: apiKeySID, Secret: secret, From: from,
+	}}
 }
 
 func integrationConfigPatch(o externalapi.OptIntegrationConfigInput) (patch.Field[integrations.ConfigInput], error) {
