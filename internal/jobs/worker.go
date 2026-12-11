@@ -27,6 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/noticedelivery"
 	"github.com/getsphericon/sphericon/internal/domain/identity/passkeys"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
+	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -95,8 +96,8 @@ type Deps struct {
 	// with no outbound mail).
 	SystemSender messaging.EmailSender
 	// Notices issues the Notices of the domain events (ADR 0105).
-	Notices                 *noticedelivery.Module
-	StaffInvitationDelivery *noticedelivery.StaffInvitationDelivery
+	Notices *noticedelivery.Module
+	Staff   *staffmembers.Module
 	// Callbacks reads again a Delivery notice that came before its message (the late notice job).
 	Callbacks *callbackinterpretation.Module
 	Rules     *rules.Module
@@ -178,7 +179,8 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewRunHTTPStepWorker(entClient, stepper, rand.Float64))
 	river.AddWorker(workers, NewDeliverWebhookWorker(entClient, deps.Endpoints, rand.Float64))
 	river.AddWorker(workers, NewNoticeEventWorker(deps.Notices, systemSender))
-	river.AddWorker(workers, NewSendNoticeWorker(systemSender, deps.StaffInvitationDelivery, now))
+	river.AddWorker(workers, NewSendNoticeWorker(systemSender, now))
+	river.AddWorker(workers, NewDeliverStaffInvitationWorker(deps.Staff))
 	river.AddWorker(workers, NewVerifySendingDomainWorker(entClient, deps.SendingDomains))
 	river.AddWorker(workers, NewRunContactImportWorker(entClient, deps.ContactImports, now))
 	river.AddWorker(workers, NewRecoverContactImportWorker(deps.ContactImports, entClient))

@@ -40,6 +40,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/idempotencykeys"
 	"github.com/getsphericon/sphericon/internal/domain/identity/noticedelivery"
 	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
+	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -510,7 +511,8 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		client := do.MustInvoke[*ent.Client](injector)
 		ws := do.MustInvoke[*workspaces.Module](injector)
 		p := performers{}
-		add(tb, p, txDB, ws, jobs.NewSendNoticeWorker(systemSender, do.MustInvoke[*noticedelivery.StaffInvitationDelivery](injector), do.MustInvoke[app.Clock](injector)))
+		add(tb, p, txDB, ws, jobs.NewSendNoticeWorker(systemSender, do.MustInvoke[app.Clock](injector)))
+		add(tb, p, txDB, ws, jobs.NewDeliverStaffInvitationWorker(do.MustInvoke[*staffmembers.Module](injector)))
 		addScheduled(tb, p, txDB, client, injector)
 		// The consumers of the domain events, core's and the Edition's (ADR 0101).
 		add(tb, p, txDB, ws, jobs.NewOrderEventWorker(client, do.MustInvoke[*orderrecording.UseCase](injector)))
