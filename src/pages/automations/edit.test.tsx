@@ -503,7 +503,7 @@ test('an email step is written in the editor, with its preview text and style, a
 })
 
 // Closing the dialog takes the editor away, and with it the address an upload puts into the
-// message: while a picture uploads, the dialog stays open and says why.
+// message: while a picture uploads, Done is disabled and the dialog stays open.
 test('the message dialog stays open while a picture uploads', async () => {
   // The upload answers when the test says so.
   const upload = Promise.withResolvers<Response>()
@@ -521,11 +521,8 @@ test('the message dialog stays open while a picture uploads', async () => {
     .dispatchEvent(
       new ClipboardEvent('paste', { clipboardData: files, bubbles: true, cancelable: true }),
     )
-  await dialog.getByRole('button', { name: 'Done' }).click()
 
-  await expect
-    .element(screen.getByText('A picture is still uploading.', { exact: false }))
-    .toBeVisible()
+  await expect.element(dialog.getByRole('button', { name: 'Done' })).toBeDisabled()
   await expect.element(dialog).toBeVisible()
   upload.resolve(
     HttpResponse.json({
@@ -539,6 +536,7 @@ test('the message dialog stays open while a picture uploads', async () => {
   await expect
     .poll(() => document.querySelector('.bn-editor img')?.getAttribute('src'))
     .toMatch(/^https:/)
+  await expect.element(dialog.getByRole('button', { name: 'Done' })).toBeEnabled()
   await dialog.getByRole('button', { name: 'Done' }).click()
   await expect.element(dialog).not.toBeInTheDocument()
 })
