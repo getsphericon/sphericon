@@ -11,6 +11,9 @@ build: none
 > **Amended by [[0216-an-email-is-always-written-as-the-editors-document]]:** an email message is
 > its `doc`; its `body` is never read on a write.
 
+> **Amended by [[0234-a-create-requires-what-an-update-may-leave-blank]]:** a create takes the shape
+> an update takes, and requires what the update may leave blank (a secret it keeps).
+
 > Extends [[0203-a-console-form-edits-the-site-resource-as-it-is]] from the edit of a resource to
 > every console form, and changes the paths of a problem's `errors` on every surface.
 
