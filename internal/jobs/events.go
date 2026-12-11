@@ -199,11 +199,15 @@ func queueReactions(ctx context.Context, s *ent.Scoped, q events.Enqueuer, args 
 	if row.ContactID == nil || row.SourceID == nil {
 		return nil
 	}
+	// River redelivers a job (a rescue, a retry of one that completed), and a worked orders job
+	// runs this again: the same args are queued once (River's unique jobs), so each order Event
+	// queues its reactions exactly once, whatever the number of attempts.
+	once := &river.InsertOpts{UniqueOpts: river.UniqueOpts{ByArgs: true}}
 	if r.Triggers {
 		err = q.Enqueue(ctx, EvaluateTriggerArgs{
 			WorkspaceID: args.WorkspaceID, ContactID: *row.ContactID, Action: args.Action,
 			OccurredAt: args.OccurredAt, SourceID: *row.SourceID, SendLocked: r.SendLocked,
-		}, nil)
+		}, once)
 		if err != nil {
 			return fmt.Errorf("queue the Automations' evaluation of the order Event: %w", err)
 		}
@@ -212,7 +216,7 @@ func queueReactions(ctx context.Context, s *ent.Scoped, q events.Enqueuer, args 
 		err = q.Enqueue(ctx, EvaluateRulesArgs{
 			WorkspaceID: args.WorkspaceID, ContactID: *row.ContactID, Action: args.Action,
 			SourceID: *row.SourceID, RecordedAt: r.RecordedAt, Properties: events.BoundedProperties(row.Properties),
-		}, nil)
+		}, once)
 		if err != nil {
 			return fmt.Errorf("queue the Rules' evaluation of the order Event: %w", err)
 		}

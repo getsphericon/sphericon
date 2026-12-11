@@ -14,10 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// reactionKinds are the jobs that react to an Event: the evaluation against the Rules and against the
-// Automations.
-var reactionKinds = []string{jobkind.RuleEvaluate.Kind, jobkind.EvaluateTrigger.Kind}
-
 // queuedKinds are the kinds of the waiting jobs of kinds, one entry for each job.
 func queuedKinds(t *testing.T, env *testhelper.TestEnv, kinds ...string) []string {
 	t.Helper()
@@ -112,6 +108,20 @@ func TestABackfilledOrderEventQueuesNoReactions(t *testing.T) {
 func TestANonOrderEventQueuesItsReactionsAtPublish(t *testing.T) {
 	env := testhelper.Setup(t)
 	publishEvent(t, env, orderEvent("page_view", nil))
+
+	queued := queuedKinds(t, env, ruleJob, triggerJob)
+	assert.ElementsMatch(t, []string{ruleJob, triggerJob}, queued)
+}
+
+// River redelivers a job, so the orders job of one Event can run more than once: its Rule and Trigger
+// jobs are queued once all the same.
+func TestARetriedOrdersJobQueuesItsReactionsOnce(t *testing.T) {
+	env := testhelper.Setup(t)
+	publishEvent(t, env, orderEvent(orders.ActionCompleted, map[string]any{"order_id": "R-6", "total": 20.0, "currency": "USD"}))
+
+	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+	env.RetryJobs(t, jobs.OrderEventArgs{})
+	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
 	queued := queuedKinds(t, env, ruleJob, triggerJob)
 	assert.ElementsMatch(t, []string{ruleJob, triggerJob}, queued)
