@@ -376,8 +376,9 @@ recent, and which products. It holds no catalogue or payment state.
 _Avoid_: Purchase, transaction, sale
 
 **Revenue**:
-The net amount of Orders in the Workspace's reporting currency: each Order's total minus its refunds,
-a floor of zero per Order, and a cancelled Order counting nothing; late facts can refine past days.
+The net amount of Orders in one currency: each Order's total minus its refunds, a floor of zero per
+Order, and a cancelled Order counting nothing; late facts can refine past days. A report sums it in
+the Workspace's reporting currency, a Condition in the currency it names.
 **Attributed revenue** is the part credited to a Broadcast or an Automation.
 **Captured revenue** is an On-site form's own figure: Orders of Contacts it captured, placed inside the
 Attribution window after their Form submit; it is not attribution and takes nothing from a message.

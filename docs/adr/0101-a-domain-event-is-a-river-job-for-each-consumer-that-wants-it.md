@@ -6,6 +6,10 @@ status: accepted
 
 > **Amended by [[0215-facts-are-never-deleted-by-age]]:** ADR 0019 is superseded whole: no Event is pruned by age.
 
+> **Amended by [[0235-a-rule-or-trigger-of-an-order-event-runs-after-the-order-is-recorded]]:** an
+> order Event's Rule and Trigger jobs are queued by the orders consumer once it has recorded the
+> Event, not by the producer.
+
 > **Extended by [[0116-the-event-journal-retains-explicit-anonymous-replay-inputs]]:** accepted
 > publications also leave journal metadata; explicitly retained anonymous report inputs can be
 > replayed for one consumer. The journal leaves delivery to River and restores no global cursor.
