@@ -4,6 +4,10 @@ status: accepted
 
 # Sign-in providers prove an email and replace only the password
 
+> **Amended by [[0237-sign-up-follows-the-mode-and-a-bot-check-guards-what-anyone-can-trigger]]:**
+> while sign-up is closed, a provider creates a new User only for an address on a verified Join
+> domain with Domain join on; any other new address is refused with `signup_closed` again.
+
 > **Amended by [[0176-linking-a-sign-in-provider-asks-for-a-fresh-proof-and-tells-the-owner]]:**
 > linking a provider while signed in asks for the same fresh proof as adding a Passkey (the password,
 > or a fresh provider login or Passkey check), and every link, not only a silent one, mails the owner

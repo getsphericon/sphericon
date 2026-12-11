@@ -4,6 +4,12 @@ status: accepted
 
 # Every Instance has a Staff console, and sign-up is always open
 
+> **Amended by [[0237-sign-up-follows-the-mode-and-a-bot-check-guards-what-anyone-can-trigger]]:**
+> sign-up is no longer always open. It is a switch in the Staff console, open by default in `saas`
+> and closed by default in `selfhosted`, and open while the Instance has no User. The premise below,
+> that a self-hosted Instance does not face the internet, does not hold: its Tracking domain and
+> Form host must. The Staff console and the rest of this ADR stand.
+
 What belongs to an Instance rather than to a Workspace had no owner of its own: sign-up followed the
 Mode ([[0060-an-instance-runs-in-one-mode]]), and the Telemetry report was set by the Owners of the
 oldest Workspace ([[0032-instance-telemetry-report-and-release-check]]), a rule that depends on who

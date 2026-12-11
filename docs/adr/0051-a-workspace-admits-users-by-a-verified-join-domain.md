@@ -11,6 +11,11 @@ status: accepted
 > **Amended by [[0063-every-instance-has-a-staff-console-and-sign-up-is-always-open]]:** sign-up is
 > always open, so the join decision no longer takes the sign-up gate and has no `signup_closed` reason.
 
+> **Amended by [[0237-sign-up-follows-the-mode-and-a-bot-check-guards-what-anyone-can-trigger]]:**
+> sign-up can be closed again. While it is closed, a Sign-in provider still creates a User for a
+> proven address on a verified Join domain with Domain join on, and the Domain join happens at once;
+> a password sign-up on that domain is refused.
+
 A company that runs its marketing in sphericon invited every colleague by hand. An Owner wants
 "everyone at `@acme.com` can join our Workspace" without managing a list, on a self-hosted Instance
 and a hosted one alike, and without anyone being able to claim a domain they do not own. This is a

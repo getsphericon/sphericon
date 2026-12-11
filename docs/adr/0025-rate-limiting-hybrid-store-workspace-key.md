@@ -8,6 +8,10 @@ status: accepted
 > carry the IETF `RateLimit` and `RateLimit-Policy` headers (one item per policy that counted the
 > request) and no `X-RateLimit-*`; the store and the keys stay.
 
+> **Amended by [[0237-sign-up-follows-the-mode-and-a-bot-check-guards-what-anyone-can-trigger]]:**
+> Sign-up has a per-IP limit of its own, 5 an hour, in place of the human-endpoint limit; the
+> password reset and the Invitation lookup move under the human-endpoint limit.
+
 > [[0223-sign-up-shows-when-verification-mail-can-be-requested-again]] specifies the per-address wait for Sign-up and verification resends. The password recovery budget below still applies.
 
 Public endpoints (login, password recovery, signup, invitation accept, consent, `/e/`,

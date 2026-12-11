@@ -1820,8 +1820,11 @@ each carrying a Role — a Workspace is never owned by a single User directly.
 _Avoid_: Account, member, customer, owner
 
 **Sign-up**:
-A person creating a User for themself, with a password or through a Sign-in provider. Sign-up is
-open on every Instance (ADR 0063). The new User stays an Unverified User until its address is proven.
+A person creating a User for themself, with a password or through a Sign-in provider. A Staff member
+opens or closes it for the whole Instance: open by default in `saas`, closed by default in
+`selfhosted`, and always open while the Instance has no User. A closed sign-up still admits an
+Invitation and a provider-proven address on a Join domain (ADR 0237). The new User stays an
+Unverified User until its address is proven.
 _Avoid_: Registration, register, signup (one word)
 
 **Leaving**:
@@ -2206,7 +2209,7 @@ _Avoid_: Installation, deployment, tenant (that is a Workspace), server
 **Mode**:
 Which kind of deployment an Instance is: `selfhosted` (the default) or `saas`. It alone decides
 what differs between them, such as whether the Instance reports to the project; no separate
-setting does. Sign-up is always open, whatever the Mode. It is not a License key and
+setting does, except that a Staff member may turn Sign-up away from the Mode's default. It is not a License key and
 unlocks no Enterprise feature.
 _Avoid_: Edition (that is core or Enterprise, by License key), plan, tier, flavour
 
