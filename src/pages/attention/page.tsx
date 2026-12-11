@@ -8,6 +8,7 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import type { WorkspacePage } from '../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
+import { HoldReason } from '../../generated/site/types.gen.ts'
 import type { SiteAttentionItem, SiteAttentionSubject } from '../../generated/site/types.gen.ts'
 import { useAttentionRows } from '../../hooks/useAttentionRows.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
@@ -113,6 +114,18 @@ function ActionLink({ action, label, ...subject }: Subject & { action: Action; l
   )
 }
 
+// actionOf is where an item is fixed: its kind's action, except that a Broadcast or an Automation
+// held for an unverified From leads to Domains, where the hold is lifted (ADR 0233).
+function actionOf(item: SiteAttentionItem): Action | null {
+  if (
+    (item.kind === 'broadcastHeld' || item.kind === 'automationCannotSend') &&
+    item.holdReason === HoldReason.UNVERIFIED_DOMAIN
+  ) {
+    return 'domains'
+  }
+  return KINDS[item.kind].action
+}
+
 // Names are the objects of a grouped row, every one of them: each a link to its own page where the
 // row's fix is on the object itself, plain text otherwise.
 function Names({
@@ -158,7 +171,8 @@ function AttentionRowItem({ row, workspaceId }: { row: AttentionRow; workspaceId
   const format = useFormat()
   const [first] = items
   const grouped = items.length > 1
-  const { action, say } = KINDS[first.kind]
+  const { say } = KINDS[first.kind]
+  const action = actionOf(first)
   // Whether the action opens the object an item is about, worked out once for the row: a group's
   // names then link to their objects and the row has no link of its own.
   const linksObjects = action !== null && ACTIONS[action].object

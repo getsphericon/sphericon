@@ -208,6 +208,15 @@ export function chosenIntegration(
   return integrations.find((i) => i.id === integrationId)?.name
 }
 
+// The Integration a Broadcast sends through among those given: the one chosen, else the Channel's
+// default.
+export function sendingIntegration<T extends { id: string; isDefault: boolean }>(
+  integrations: T[],
+  integrationId: string | null,
+) {
+  return integrations.find((i) => (integrationId ? i.id === integrationId : i.isDefault))
+}
+
 // The Integration a Broadcast sends through, among those of its Channel the editor hands it; a
 // form renders it with `fields={{ integrationId: 'integrationId' }}`.
 const noIntegration: Pick<BroadcastBasics, 'integrationId'> = { integrationId: null }

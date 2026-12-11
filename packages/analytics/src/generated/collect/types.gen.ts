@@ -257,6 +257,7 @@ export const ProblemCode = {
   IDEMPOTENCY_KEY_IN_USE: 'idempotency_key_in_use',
   UNKNOWN_API_VERSION: 'unknown_api_version',
   POSTAL_ADDRESS_REQUIRED: 'postal_address_required',
+  UNVERIFIED_FROM: 'unverified_from',
   CONFIRMATION_EMAIL_REQUIRED: 'confirmation_email_required',
   IMAGE_STORAGE_NOT_CONFIGURED: 'image_storage_not_configured'
 } as const;

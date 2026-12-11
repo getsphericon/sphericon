@@ -128,7 +128,10 @@ type Invoker interface {
 	// for the step's channel): a draft may name such an integration, only publishing it is refused. 409
 	// for an archived automation too, and 409 postal_address_required when the version has an email send
 	// step and the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the
-	// console, ADR 0156). Needs the automations:publish scope.
+	// console, ADR 0156). 409 unverified_from when a send step sends from a From on no verified sending
+	// domain (ADR 0233): a step has none of its own, so it is its integration's, and the detail names the
+	// integration and the From; a step through a test inbox is never refused. Needs the
+	// automations:publish scope.
 	//
 	// POST /automations/{id}/publish
 	AutomationsPublish(ctx context.Context, params AutomationsPublishParams) (*AutomationsGetOKHeaders, error)
@@ -229,9 +232,11 @@ type Invoker interface {
 	// BroadcastsReview invokes Broadcasts_review operation.
 	//
 	// Read what scheduling the broadcast would approve (ADR 0132): every author of a change to it since it
-	// was last scheduled or sent, and the revision that was read on. It warns and never blocks: Schedule
-	// does not need it read. A draft whose audience is not chosen has no review: it is a 400 naming
-	// `segmentId`, as Schedule would be. Not send-class: over MCP no mcp:send.
+	// was last scheduled or sent, and the revision that was read on. Schedule does not need it read, but
+	// it refuses what Schedule would refuse for the audience and the From: a draft whose audience is not
+	// chosen is a 400 naming `segmentId`, and an email broadcast whose From (its own, else the
+	// integration's) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233). Not
+	// send-class: over MCP no mcp:send.
 	//
 	// GET /broadcasts/{id}/review
 	BroadcastsReview(ctx context.Context, params BroadcastsReviewParams) (*BroadcastReviewHeaders, error)
@@ -245,8 +250,10 @@ type Invoker interface {
 	// integration it sends through cannot send (disabled or archived, or no default): a draft may name
 	// such an integration, only scheduling it is refused, and so is an archived broadcast, and one past
 	// draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no
-	// postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156). Send-class:
-	// needs the broadcasts:send scope, and mcp:send over MCP.
+	// postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156). An email
+	// broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400
+	// naming `content.fromEmail` (ADR 0233). Send-class: needs the broadcasts:send scope, and mcp:send
+	// over MCP.
 	//
 	// POST /broadcasts/{id}/schedule
 	BroadcastsSchedule(ctx context.Context, request *ScheduleBroadcastInput, params BroadcastsScheduleParams) (*BroadcastSummaryHeaders, error)
@@ -3132,7 +3139,10 @@ func (c *Client) sendAutomationsList(ctx context.Context, params AutomationsList
 // for the step's channel): a draft may name such an integration, only publishing it is refused. 409
 // for an archived automation too, and 409 postal_address_required when the version has an email send
 // step and the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the
-// console, ADR 0156). Needs the automations:publish scope.
+// console, ADR 0156). 409 unverified_from when a send step sends from a From on no verified sending
+// domain (ADR 0233): a step has none of its own, so it is its integration's, and the detail names the
+// integration and the From; a step through a test inbox is never refused. Needs the
+// automations:publish scope.
 //
 // POST /automations/{id}/publish
 func (c *Client) AutomationsPublish(ctx context.Context, params AutomationsPublishParams) (*AutomationsGetOKHeaders, error) {
@@ -5079,9 +5089,11 @@ func (c *Client) sendBroadcastsReport(ctx context.Context, params BroadcastsRepo
 // BroadcastsReview invokes Broadcasts_review operation.
 //
 // Read what scheduling the broadcast would approve (ADR 0132): every author of a change to it since it
-// was last scheduled or sent, and the revision that was read on. It warns and never blocks: Schedule
-// does not need it read. A draft whose audience is not chosen has no review: it is a 400 naming
-// `segmentId`, as Schedule would be. Not send-class: over MCP no mcp:send.
+// was last scheduled or sent, and the revision that was read on. Schedule does not need it read, but
+// it refuses what Schedule would refuse for the audience and the From: a draft whose audience is not
+// chosen is a 400 naming `segmentId`, and an email broadcast whose From (its own, else the
+// integration's) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233). Not
+// send-class: over MCP no mcp:send.
 //
 // GET /broadcasts/{id}/review
 func (c *Client) BroadcastsReview(ctx context.Context, params BroadcastsReviewParams) (*BroadcastReviewHeaders, error) {
@@ -5224,8 +5236,10 @@ func (c *Client) sendBroadcastsReview(ctx context.Context, params BroadcastsRevi
 // integration it sends through cannot send (disabled or archived, or no default): a draft may name
 // such an integration, only scheduling it is refused, and so is an archived broadcast, and one past
 // draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no
-// postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156). Send-class:
-// needs the broadcasts:send scope, and mcp:send over MCP.
+// postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156). An email
+// broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400
+// naming `content.fromEmail` (ADR 0233). Send-class: needs the broadcasts:send scope, and mcp:send
+// over MCP.
 //
 // POST /broadcasts/{id}/schedule
 func (c *Client) BroadcastsSchedule(ctx context.Context, request *ScheduleBroadcastInput, params BroadcastsScheduleParams) (*BroadcastSummaryHeaders, error) {

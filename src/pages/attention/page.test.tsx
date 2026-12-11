@@ -204,7 +204,7 @@ test.each([
     ],
     title: 'Spring launch is on hold',
     detail:
-      'The sender domain is not verified. Publish its DKIM record and verify the domain to resume.',
+      'The sending domain is not verified. Publish its DKIM record and verify the domain to resume.',
   },
   {
     kind: 'broadcastHeld without a reason',
@@ -415,7 +415,7 @@ test.each([
     ),
     title: '2 automations cannot send their emails',
     detail:
-      'The sender domain is not verified. Publish its DKIM record and verify the domain to resume. Each email waits until this is fixed.',
+      'The sending domain is not verified. Publish its DKIM record and verify the domain to resume. Each email waits until this is fixed.',
     names: ['Welcome', 'Onboarding'] as const,
   },
   {
@@ -894,17 +894,17 @@ test('grouped broadcasts link each by its name, and differ by what holds them', 
   await expect
     .element(
       screen.getByText(
-        'The sender domain is not verified. Publish its DKIM record and verify the domain to resume.',
+        'The sending domain is not verified. Publish its DKIM record and verify the domain to resume.',
         { exact: true },
       ),
     )
     .toBeVisible()
+  // An unverified domain is lifted on Domains: the names stay, and the row links there.
+  await expect.element(screen.getByText('Spring launch', { exact: true })).toBeVisible()
+  await expect.element(screen.getByText('Summer launch', { exact: true })).toBeVisible()
   await expect
-    .element(screen.getByRole('link', { name: 'Spring launch' }))
-    .toHaveAttribute('href', report(testId(12)))
-  await expect
-    .element(screen.getByRole('link', { name: 'Summer launch' }))
-    .toHaveAttribute('href', report(testId(13)))
+    .element(screen.getByRole('link', { name: 'Open domains' }))
+    .toHaveAttribute('href', '/workspaces/101/settings/domains')
   await expect.element(screen.getByText('Autumn launch is on hold', { exact: true })).toBeVisible()
   await screen.getByRole('button', { name: 'Autumn launch is on hold' }).click()
   await expect.element(screen.getByText(/^No email integration can send it/)).toBeVisible()
@@ -987,6 +987,69 @@ test('an automation that cannot send says why and links to it', async () => {
   await expect
     .element(screen.getByRole('link', { name: 'Open the automation' }))
     .toHaveAttribute('href', `/workspaces/101/automations/${testId(31)}/report`)
+})
+
+// A hold for an unverified From is lifted on Domains (ADR 0233); every other hold keeps its action.
+test.each([
+  {
+    kind: 'broadcastHeld',
+    name: 'Spring launch',
+    ownAction: 'Open the broadcast',
+    title: 'Spring launch is on hold',
+  },
+  {
+    kind: 'automationCannotSend',
+    name: 'Welcome',
+    ownAction: 'Open the automation',
+    title: 'Welcome cannot send its emails',
+  },
+] as const)(
+  'a %s item held for an unverified domain leads to Domains, any other hold keeps its action',
+  async ({ kind, name, ownAction, title }) => {
+    worker.use(
+      handleSiteAttentionGet({
+        body: {
+          items: [
+            {
+              ...item({ kind, severity: 'blocked' }, testId(1), name),
+              holdReason: 'unverified_domain',
+            },
+          ],
+        },
+      }),
+    )
+    const { screen } = await renderWithRouter(<AttentionPage />, mount)
+    await expect.element(screen.getByText(title, { exact: true })).toBeVisible()
+    await expect
+      .element(screen.getByRole('link', { name: 'Open domains' }))
+      .toHaveAttribute('href', '/workspaces/101/settings/domains')
+    await expect.element(screen.getByRole('link', { name: ownAction })).not.toBeInTheDocument()
+  },
+)
+
+test('grouped items held for an unverified domain name each object and link once to Domains', async () => {
+  worker.use(
+    handleSiteAttentionGet({
+      body: {
+        items: [
+          {
+            ...item({ kind: 'broadcastHeld', severity: 'blocked' }, testId(1), 'Spring launch'),
+            holdReason: 'unverified_domain',
+          },
+          {
+            ...item({ kind: 'broadcastHeld', severity: 'blocked' }, testId(2), 'Summer launch'),
+            holdReason: 'unverified_domain',
+          },
+        ],
+      },
+    }),
+  )
+  const { screen } = await renderWithRouter(<AttentionPage />, mount)
+  await expect.element(screen.getByText('Spring launch', { exact: true })).toBeVisible()
+  await expect.element(screen.getByText('Summer launch', { exact: true })).toBeVisible()
+  await expect
+    .element(screen.getByRole('link', { name: 'Open domains' }))
+    .toHaveAttribute('href', '/workspaces/101/settings/domains')
 })
 
 // An Integration's item opens the settings of the Channel it sends on, where its provider is.

@@ -170,6 +170,12 @@ enum ProblemCode {
    * step are refused until a person sets one in the Workspace settings */
   postalAddressRequired: "postal_address_required",
 
+  /** A send step of the Automation sends from a From on no verified Sending domain (ADR 0233): the
+   * From is its Integration's, since a step has none of its own, and Publish is refused until a
+   * person verifies the domain in Domains. The detail names the Integration and its From. A step
+   * through a Test inbox is never refused */
+  unverifiedFrom: "unverified_from",
+
   /** The Workspace has no confirmation email set up (ADR 0013): confirmed opt-in cannot be turned
    * on, and no confirmation email requested, until a person sets its From in the Workspace
    * settings */

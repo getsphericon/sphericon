@@ -33,6 +33,7 @@ export function DraftControls<TPublished, TPublishError, TReverted, TRevertError
   publishMutation,
   revertMutation,
   messages,
+  handlePublishError,
   beforePublish,
   reviewing,
   children,
@@ -47,6 +48,8 @@ export function DraftControls<TPublished, TPublishError, TReverted, TRevertError
   publishMutation: UseMutationOptions<TPublished, TPublishError, PublishVariables>
   revertMutation: UseMutationOptions<TReverted, TRevertError, ResourcePath>
   messages: { published: string; reverted: string; errorTitle: string }
+  // Takes over a refused Publish before its toast: true when it dealt with the error itself.
+  handlePublishError?: (error: TPublishError) => boolean
   beforePublish: (publish: (revision: number) => void) => void
   reviewing: boolean
   children?: ReactNode
@@ -56,6 +59,7 @@ export function DraftControls<TPublished, TPublishError, TReverted, TRevertError
     mutation: publishMutation,
     successMessage: messages.published,
     errorTitle: messages.errorTitle,
+    ...(handlePublishError && { handleError: handlePublishError }),
   })
   const revert = useResourceMutation({
     mutation: revertMutation,

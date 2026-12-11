@@ -105,6 +105,10 @@ var (
 	// ErrDateTriggerEnrolledInto: a version with a date Trigger cannot go live while an active Rule
 	// enrolls into the Automation (ADR 0126). The message names the Rules.
 	ErrDateTriggerEnrolledInto = validation.Conflict("automations: a rule enrolls into the automation", i18n.ErrorsAutomationDateTriggerEnrolledInto)
+	// ErrUnverifiedFrom: a send step sends from a From on no verified Sending domain, its
+	// Integration's (ADR 0233). A Publish is refused with it; the message names the Integration and
+	// its From, and the console links to Domains.
+	ErrUnverifiedFrom = validation.Conflict("automations: a send step sends from an unverified from", i18n.ErrorsUnverifiedFrom).Coded(validation.CodeUnverifiedFrom)
 
 	// errEventWithoutTime: an Event handed to OnEvent without when it occurred.
 	errEventWithoutTime = errors.New("automations: the Event has no occurred_at")
@@ -1412,7 +1416,8 @@ func rewriteDraft(ctx context.Context, l *ent.WorkspaceLocked, draftID int64, de
 // after it holds the sends at that step instead. A send step whose message, as written, has nothing
 // to send or is over its Channel's limit is refused too (CheckWritten), and so is an email step
 // while the Workspace has no postal
-// address for its footer (outboundmessages.ErrPostalAddressRequired, ADR 0156). A Branch needs an
+// address for its footer (outboundmessages.ErrPostalAddressRequired, ADR 0156), or while the From
+// of its Integration is on no verified Sending domain (ErrUnverifiedFrom, ADR 0233). A Branch needs an
 // unknown path exactly when its Conditions can be unknown (checkUnknownPaths).
 func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, version *ent.AutomationVersion) error {
 	ts := l.Scope()
@@ -1459,8 +1464,28 @@ func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, vers
 		if err := v.m.out.Armable(ctx, ts, st.Channel(), st.Step.Integration()); err != nil {
 			return err
 		}
+		if err := v.requireVerifiedFrom(ctx, ts, st); err != nil {
+			return err
+		}
 	}
 	return nil
+}
+
+// requireVerifiedFrom refuses a send step whose From, its Integration's since a step has none of
+// its own, is on no verified Sending domain (ErrUnverifiedFrom, ADR 0233). The send's own gate
+// answers it, so the start and the send cannot drift; a step through a Test inbox is never
+// refused, and an active Automation whose From later leaves the verified domains is still held at
+// send time.
+func (v versioned) requireVerifiedFrom(ctx context.Context, ts *ent.Scoped, st *SendStep) error {
+	content, err := st.Content()
+	if err != nil {
+		return err
+	}
+	err = v.m.out.RequireVerifiedFrom(ctx, ts, content, st.Step.Integration())
+	if unverified, ok := errors.AsType[*outboundmessages.UnverifiedFromError](err); ok {
+		return ErrUnverifiedFrom.With(fmt.Sprintf("%s sends from %s", unverified.Integration, unverified.Address))
+	}
+	return err
 }
 
 // refuseEnrollers refuses to publish a date Trigger on the Automation while an active Rule enrolls

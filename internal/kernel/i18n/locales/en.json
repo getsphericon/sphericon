@@ -460,6 +460,7 @@
   "errors.token_not_found": "token not found",
   "errors.bootstrap_token_invalid": "invalid bootstrap token",
   "errors.sending_held": "the message was not sent",
+  "errors.unverified_from": "a send step sends from an address on no verified sending domain: verify its domain in Domains",
   "errors.postal_address_required": "the workspace has no postal address, which every marketing email carries in its footer: set one in the workspace settings",
   "errors.confirmation_email_required": "the workspace has no confirmation email set up: set its From address in the workspace settings first",
   "errors.confirmation_request_suppressed": "the address is suppressed: no confirmation email is sent to it",

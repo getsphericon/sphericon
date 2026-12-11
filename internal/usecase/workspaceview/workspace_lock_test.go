@@ -64,6 +64,9 @@ func newPostalAddressRace(t *testing.T) postalAddressRace {
 	member, err := testhelper.Module[*memberships.Module](env).Scope(ctx, env.User(t, fixtures.OwnerJaneID), fixtures.GlobexID)
 	require.NoError(t, err)
 	s, m := member.Scope, member.Membership
+	// Its From is on a verified Sending domain of Globex: a send from another is refused (ADR 0233).
+	env.DB.SendingDomain.UpdateOneID(fixtures.SendingDomainGlobexID).SetVerifiedAt(time.Now()).ExecX(ctx)
+	env.DB.Broadcast.UpdateOneID(fixtures.BroadcastGlobexID).SetFromEmail("hello@" + fixtures.SendingDomainGlobexDomain).ExecX(ctx)
 	sends := testhelper.Module[*broadcasts.Module](env)
 	view := testhelper.Module[*workspaceview.UseCase](env)
 	_, err = sends.UpdateOn(ctx, s, broadcasts.OnChannel{Channel: channels.Email, ID: fixtures.BroadcastGlobexID}, broadcasts.UpdateInput{Revision: new(testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastGlobexID)), IntegrationID: patch.Set[int64](fixtures.IntegrationGlobexID)})

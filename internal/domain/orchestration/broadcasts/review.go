@@ -15,8 +15,10 @@ import (
 // change to it since it was last scheduled or sent, earliest first, the hosts its messages reach
 // with the new ones marked, the revision that was read on, and who decided who receives it: the
 // author of its Segment with the latest write, nil when it goes to every Contact or nobody wrote
-// the Segment. It warns and never blocks: neither Schedule nor Send needs it read. A draft whose
-// audience is not chosen has no review: Send and Schedule would refuse it (ErrAudienceNotChosen).
+// the Segment. Neither Schedule nor Send needs it read, but it refuses what they would refuse for
+// the audience and the From: a draft whose audience is not chosen has no review (ErrAudienceNotChosen),
+// and nor has an email Broadcast whose From is on no verified Sending domain (ErrFromNotVerified,
+// ADR 0233).
 type Review struct {
 	Revision      int64
 	Authors       []ent.AuthorRecord
@@ -25,7 +27,8 @@ type Review struct {
 }
 
 // Review reads the review of the Broadcast id; ErrNotFound for an unknown id, and
-// ErrAudienceNotChosen for a draft with no Segment. The Broadcast is read
+// ErrAudienceNotChosen for a draft with no Segment, ErrFromNotVerified for a From on no verified
+// Sending domain. The Broadcast is read
 // before its authors, so a write that commits in between can only add an author the revision does
 // not hold yet, never hide one it does.
 func (m *Module) Review(ctx context.Context, s *ent.Scoped, id int64) (Review, error) {
@@ -37,6 +40,11 @@ func (m *Module) Review(ctx context.Context, s *ent.Scoped, id int64) (Review, e
 	// audience is refused here, before the confirmation opens (ADR 0203).
 	if b.SegmentID == nil {
 		return Review{}, ErrAudienceNotChosen
+	}
+	// The From is refused with the review too, so the console learns it before the confirmation
+	// opens and places it on the From field (ADR 0233).
+	if err := m.requireVerifiedFrom(ctx, s, b); err != nil {
+		return Review{}, err
 	}
 	authors, err := s.BroadcastAuthor().Unapproved(ctx, id)
 	if err != nil {

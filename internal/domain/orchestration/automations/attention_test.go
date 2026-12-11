@@ -31,8 +31,7 @@ func cannotSend(t *testing.T, env *testhelper.TestEnv, workspaceID int64) map[in
 // Fixtures: the Workspace default's sender sends from hello@codebasics.dev.
 func TestAnActiveAutomationWhoseFromDomainIsNotVerifiedCannotSend(t *testing.T) {
 	env := testhelper.Setup(t)
-	require.NoError(t, env.DB.Scoped(fixtures.AcmeID).SendingDomain().UpdateOneID(fixtures.SendingDomainCodebasicsID).
-		SetVerificationLostAt(time.Now()).Exec(t.Context()))
+	env.LoseAcmeDefaultFromDomain(t)
 
 	held := cannotSend(t, env, fixtures.AcmeID)
 

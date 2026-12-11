@@ -14,6 +14,7 @@ import {
 import { HostUse } from '../../generated/site/types.gen.ts'
 import type { SiteAutomationResource } from '../../generated/site/types.gen.ts'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
+import { Route as domainsRoute } from '../../routes/workspaces/$workspaceId/settings/domains.tsx'
 import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -300,6 +301,31 @@ test('a Publish refused for the missing postal address links to the setting', as
   await expect
     .poll(() => router.state.location.pathname)
     .toBe(routeMount(settingsRoute, { workspaceId: '101' }).initialPath)
+})
+
+test('a Publish refused for an unverified From links to Domains', async () => {
+  worker.use(
+    handleSiteAutomationsList({ body: page([NURTURE]) }),
+    handleSiteAutomationsReview({ body: NO_DRAFT_REVIEW }),
+    handleSiteAutomationsGet({ body: NURTURE }),
+    handleSiteAutomationsPublish(() =>
+      problem(409, {
+        code: 'unverified_from',
+        detail: 'a send step sends from an unverified from: Mailpit sends from hello@example.com',
+      }),
+    ),
+  )
+
+  const { screen, router } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
+  await screen.getByRole('button', { name: 'More actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Publish' }).click()
+  await confirmPublish(screen, PUBLISH_DIALOG)
+
+  await expect.element(screen.getByText(/Mailpit sends from hello@example.com/)).toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Open domains' }).click()
+  await expect
+    .poll(() => router.state.location.pathname)
+    .toBe(routeMount(domainsRoute, { workspaceId: '101' }).initialPath)
 })
 
 test('deactivating an active automation asks first, then calls the API', async () => {

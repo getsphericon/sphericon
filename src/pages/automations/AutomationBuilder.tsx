@@ -59,6 +59,7 @@ import { StepPanel } from './StepPanel.tsx'
 import type { ForkControls } from './StepPanel.tsx'
 import { PanelNode } from './stepValidator.ts'
 import { automationSubmission, editedFlow, flowSnapshot, isUnsaved } from './submission.ts'
+import { usePublishRefusal } from './usePublishRefusal.tsx'
 import { usePublishReview } from './usePublishReview.tsx'
 import { useUnknownPaths } from './useUnknownPaths.ts'
 
@@ -169,6 +170,7 @@ export function AutomationBuilder({ workspaceId, automation, brandStyle }: Autom
     mutation: siteAutomationsPublishMutation(),
     successMessage: t(($) => $.notifications.automationPublished),
     errorTitle: t(($) => $.alerts.automationStatusErrorTitle),
+    handleError: usePublishRefusal(workspaceId),
   })
   const revert = useResourceMutation({
     mutation: siteAutomationsRevertMutation(),

@@ -20,7 +20,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
-	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -254,24 +253,43 @@ func TestABroadcastThroughTheTestInboxWithoutAVerifiedDomainIsCaptured(t *testin
 	assert.Equal(t, broadcast.StatusSent, status)
 }
 
-func TestABroadcastThroughSMTPWithoutAVerifiedDomainIsHeldAndNothingIsCaptured(t *testing.T) {
+func TestABroadcastThroughSMTPWithoutAVerifiedDomainIsRefusedAndNothingIsCaptured(t *testing.T) {
 	env := testhelper.Setup(t)
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	makeDefault(t, jane, fixtures.GlobexID, fixtures.IntegrationGlobexID)
+	id := idStr(fixtures.BroadcastGlobexID)
 
-	_, err := jane.SiteBroadcastsSend(t.Context(), &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(idStr(fixtures.BroadcastGlobexID))))}, siteapi.SiteBroadcastsSendParams{
-		WorkspaceId: fixtures.GlobexID, ID: idStr(fixtures.BroadcastGlobexID),
+	_, err := jane.SiteBroadcastsSend(t.Context(), &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(id)))}, siteapi.SiteBroadcastsSendParams{
+		WorkspaceId: fixtures.GlobexID, ID: id,
 	})
-	require.NoError(t, err)
-	delivered := env.TryDeliverQueuedBroadcasts(t)
+	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	_, reviewErr := jane.SiteBroadcastsReview(t.Context(), siteapi.SiteBroadcastsReviewParams{WorkspaceId: fixtures.GlobexID, ID: id})
 
-	require.ErrorIs(t, delivered, testhelper.ErrBroadcastWaits)
+	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/content/fromEmail", "the refusal is placed on the From")
+	testhelper.SiteRefusal(t, reviewErr, http.StatusBadRequest)
+	delivered := env.TryDeliverQueuedBroadcasts(t)
 	captured := newGlobexCaptures(t, env)
+	require.NoError(t, delivered, "nothing was queued")
 	assert.Empty(t, captured)
-	held := env.DB.Broadcast.GetX(t.Context(), fixtures.BroadcastGlobexID)
-	assert.NotEqual(t, broadcast.StatusSent, held.Status, "held, not sent")
-	require.NotNil(t, held.HoldReason)
-	assert.Equal(t, holdreason.UnverifiedDomain, *held.HoldReason)
+	row := env.DB.Broadcast.GetX(t.Context(), fixtures.BroadcastGlobexID)
+	assert.Equal(t, broadcast.StatusDraft, row.Status)
+}
+
+// A Broadcast through the Test inbox is never refused for its From: the inbox keeps its mail and
+// takes any address (ADR 0233).
+func TestABroadcastThroughTheTestInboxIsNotRefusedForItsFrom(t *testing.T) {
+	env := testhelper.Setup(t)
+	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	makeDefault(t, jane, fixtures.GlobexID, fixtures.IntegrationGlobexInboxID)
+	id := idStr(fixtures.BroadcastGlobexID)
+
+	_, reviewErr := jane.SiteBroadcastsReview(t.Context(), siteapi.SiteBroadcastsReviewParams{WorkspaceId: fixtures.GlobexID, ID: id})
+	_, err := jane.SiteBroadcastsSend(t.Context(), &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(id)))}, siteapi.SiteBroadcastsSendParams{
+		WorkspaceId: fixtures.GlobexID, ID: id,
+	})
+
+	require.NoError(t, reviewErr)
+	require.NoError(t, err)
 }
 
 // Globex's Test inbox as its default: its suppressed bounce@globex.test is not sent to, and once

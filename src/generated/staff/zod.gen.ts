@@ -124,6 +124,7 @@ export const zProblemCode = z.enum([
   'idempotency_key_in_use',
   'unknown_api_version',
   'postal_address_required',
+  'unverified_from',
   'confirmation_email_required',
   'image_storage_not_configured'
 ]);

@@ -7415,8 +7415,9 @@ func (s *BroadcastFigures) SetFailureRate(val float32) {
 }
 
 // What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was
-// last scheduled or sent, and who last changed its segment. It warns and never blocks; a draft whose
-// audience is not chosen has none.
+// last scheduled or sent, and who last changed its segment. It refuses what Schedule and Send would
+// refuse for the audience and the From: a draft whose audience is not chosen, or an email broadcast
+// whose From is on no verified sending domain, has none.
 // Ref: #/components/schemas/BroadcastReview
 type BroadcastReview struct {
 	// The broadcast's revision the review was computed on (ADR 0119): Schedule and Send name the revision
@@ -32141,6 +32142,7 @@ const (
 	ProblemCodeIdempotencyKeyInUse             ProblemCode = "idempotency_key_in_use"
 	ProblemCodeUnknownAPIVersion               ProblemCode = "unknown_api_version"
 	ProblemCodePostalAddressRequired           ProblemCode = "postal_address_required"
+	ProblemCodeUnverifiedFrom                  ProblemCode = "unverified_from"
 	ProblemCodeConfirmationEmailRequired       ProblemCode = "confirmation_email_required"
 	ProblemCodeImageStorageNotConfigured       ProblemCode = "image_storage_not_configured"
 )
@@ -32179,6 +32181,7 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodeIdempotencyKeyInUse,
 		ProblemCodeUnknownAPIVersion,
 		ProblemCodePostalAddressRequired,
+		ProblemCodeUnverifiedFrom,
 		ProblemCodeConfirmationEmailRequired,
 		ProblemCodeImageStorageNotConfigured,
 	}
@@ -32248,6 +32251,8 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodeUnknownAPIVersion:
 		return []byte(s), nil
 	case ProblemCodePostalAddressRequired:
+		return []byte(s), nil
+	case ProblemCodeUnverifiedFrom:
 		return []byte(s), nil
 	case ProblemCodeConfirmationEmailRequired:
 		return []byte(s), nil
@@ -32353,6 +32358,9 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodePostalAddressRequired:
 		*s = ProblemCodePostalAddressRequired
+		return nil
+	case ProblemCodeUnverifiedFrom:
+		*s = ProblemCodeUnverifiedFrom
 		return nil
 	case ProblemCodeConfirmationEmailRequired:
 		*s = ProblemCodeConfirmationEmailRequired

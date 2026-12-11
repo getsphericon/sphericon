@@ -129,11 +129,13 @@ func New(bus *events.Bus, out *outboundmessages.Module, clicks *linkclick.Module
 // Send moves a draft or scheduled Broadcast to sending (dropping any schedule) and queues
 // its send job in the same transaction: either both happen or neither does. revision is the one of
 // what the sender was shown (ADR 0119): a Broadcast that moved past it is ErrRevisionChanged and
-// nothing is sent, so a send never carries content the person has not seen. Sending arms the send,
-// so an email Broadcast of a Workspace with no postal address is refused with
-// outboundmessages.ErrPostalAddressRequired (ADR 0156); a Send route that cannot send holds the plan.
+// nothing is sent, so a send never carries content the person has not seen. Sending arms the send
+// as Schedule does (ADR 0233), counting no Recipients: an email Broadcast of a Workspace with no
+// postal address is refused with outboundmessages.ErrPostalAddressRequired (ADR 0156), a Send route
+// that cannot send with outboundmessages.ErrRouteHeld, a From on no verified Sending domain with
+// ErrFromNotVerified, and content its Channel cannot send with ErrTextBlank or ErrTextTooLong.
 func (m *Module) Send(ctx context.Context, s *ent.Scoped, id, revision int64) (*ent.Broadcast, error) {
-	return m.claim(ctx, s, id, revision, triggerSend, func(u *ent.BroadcastScopedUpdate) { u.ClearScheduledAt() }, nil, m.requirePostalAddress)
+	return m.claim(ctx, s, id, revision, triggerSend, func(u *ent.BroadcastScopedUpdate) { u.ClearScheduledAt() }, nil, m.armable)
 }
 
 // Schedule moves a draft or scheduled Broadcast to scheduled at the input's ScheduledAt and queues a
@@ -181,22 +183,34 @@ type Scheduled struct {
 }
 
 // armable refuses a claimed Broadcast that cannot go out as written: its Workspace has no postal
-// address for an email's footer, its Send route cannot send, or its content breaks its Channel's
-// written-length rule.
+// address for an email's footer, its Send route cannot send, its From is on no verified Sending
+// domain (ADR 0233), or its content breaks its Channel's written-length rule.
 func (m *Module) armable(ctx context.Context, ts *ent.Scoped, b *ent.Broadcast) error {
 	// The Workspace is read in the claim's transaction, under the Workspace lock a clearing of the
 	// postal address takes too.
 	if err := m.out.Armable(ctx, ts, b.Channel, b.IntegrationID); err != nil {
 		return err
 	}
+	if err := m.requireVerifiedFrom(ctx, ts, b); err != nil {
+		return err
+	}
 	return checkWritten(b)
 }
 
-// requirePostalAddress refuses a claimed email Broadcast while its Workspace has no postal address,
-// which the marketing email footer carries (ADR 0156): what Send arms, the Send route being the
-// plan's to hold.
-func (m *Module) requirePostalAddress(ctx context.Context, ts *ent.Scoped, b *ent.Broadcast) error {
-	return m.out.RequirePostalAddress(ctx, ts, b.Channel)
+// requireVerifiedFrom refuses a Broadcast whose From (its own, else its Integration's) is on no
+// verified Sending domain, with the From save check's own refusal on its From field (ADR 0233,
+// ADR 0010). The send's own gate answers it (outboundmessages.Module.RequireVerifiedFrom), so the
+// start and the send cannot drift; a Broadcast through a Test inbox is never refused.
+func (m *Module) requireVerifiedFrom(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) error {
+	content, err := outboundmessages.BroadcastContent(b)
+	if err != nil {
+		return err
+	}
+	err = m.out.RequireVerifiedFrom(ctx, s, content, b.IntegrationID)
+	if unverified, ok := errors.AsType[*outboundmessages.UnverifiedFromError](err); ok {
+		return ErrFromNotVerified.With(unverified.Address)
+	}
+	return err
 }
 
 // checkWritten is the content's own rule at Schedule (Content.CheckWritten, ADR 0078), the one an

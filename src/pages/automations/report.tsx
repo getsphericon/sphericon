@@ -28,6 +28,7 @@ import { AutomationReport } from './AutomationReport.tsx'
 import { automationDraftActions } from './draftActions.ts'
 import { stepLabel } from './stepLabel.ts'
 import { editedFlow } from './submission.ts'
+import { usePublishRefusal } from './usePublishRefusal.tsx'
 import { usePublishReview } from './usePublishReview.tsx'
 
 // The Integration a send step sends through, by name (its id until the name loads), and said to
@@ -184,6 +185,7 @@ function AutomationReportContent() {
   // Publish asks first, with the review of the draft (ADR 0132) and the lint's warnings of the
   // armed version's email steps (ADR 0188).
   const publishReview = usePublishReview()
+  const publishRefusal = usePublishRefusal(workspaceId)
   const flow = editedFlow(automation)
   const enrollments = (
     <PagedTable
@@ -250,6 +252,7 @@ function AutomationReportContent() {
             workspaceId={workspaceId}
             resource={automation}
             {...automationDraftActions(t)}
+            handlePublishError={publishRefusal}
             beforePublish={(publish) =>
               publishReview.review({
                 automationId,

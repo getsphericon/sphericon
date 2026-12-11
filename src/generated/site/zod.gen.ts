@@ -2173,6 +2173,7 @@ export const zProblemCode = z.enum([
   'idempotency_key_in_use',
   'unknown_api_version',
   'postal_address_required',
+  'unverified_from',
   'confirmation_email_required',
   'image_storage_not_configured'
 ]);
@@ -5922,7 +5923,7 @@ export const zBrandKitResource = z.object({
 });
 
 /**
- * What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was last scheduled or sent, and who last changed its segment. It warns and never blocks; a draft whose audience is not chosen has none.
+ * What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was last scheduled or sent, and who last changed its segment. It refuses what Schedule and Send would refuse for the audience and the From: a draft whose audience is not chosen, or an email broadcast whose From is on no verified sending domain, has none.
  */
 export const zBroadcastReview = z.object({
   revision: zRevision,
