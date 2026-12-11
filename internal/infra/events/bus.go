@@ -245,21 +245,19 @@ type txPublisher struct {
 	// purging marks the transaction of an Erasure (WithinScopedPurgeTx), the one PurgeJobsIn
 	// purges in.
 	purging bool
-	// An intake may reserve a collected Event's identity (ClaimCollectedIDIn) before publishing
-	// it. Only this same Event uses the reservation. An alias can reserve an identity without
-	// being published.
-	reserved *CollectedEvent
 }
 
 // Publish claims an external identity, writes the optional Event row, runs mandatory reactions
 // and queues asynchronous consumers in one transaction. A duplicate reaches neither kind of
 // handler. Any publication error prevents the transaction from committing, even if the caller
 // ignores the returned error.
-func (p *txPublisher) Publish(ctx context.Context, ev DomainEvent) (err error) {
-	reserved := ev == p.reserved
-	if reserved {
-		p.reserved = nil
-	}
+func (p *txPublisher) Publish(ctx context.Context, ev DomainEvent) error {
+	return p.publish(ctx, ev, false)
+}
+
+// publish is Publish; reserved says the Event's external identity is claimed already
+// (ReserveAndPublishIn), so it is not claimed again and a taken Event row is a conflict.
+func (p *txPublisher) publish(ctx context.Context, ev DomainEvent, reserved bool) (err error) {
 	defer func() {
 		if err != nil {
 			p.failed = err

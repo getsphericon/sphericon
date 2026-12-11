@@ -162,24 +162,22 @@ func (m *Module) Collect(ctx context.Context, s *ent.Scoped, evts []CollectEvent
 		itemCtx := trackingintake.At(ctx, i)
 		visitorID := ev.VisitorID
 		if err := m.bus.WithinCollectionTx(ctx, s, func(ts *ent.Scoped) error {
-			publish, err := m.orders.AcceptIn(itemCtx, ts, ev)
-			if err != nil || !publish {
-				return err
-			}
-			res, ok := resolved[visitorID]
-			if !ok {
-				var err error
-				if res, err = resolveIdentity(ctx, ts, visitorID, now); err != nil {
-					return err
+			return m.orders.AcceptIn(itemCtx, ts, ev, func(context.Context) error {
+				res, ok := resolved[visitorID]
+				if !ok {
+					var err error
+					if res, err = resolveIdentity(ctx, ts, visitorID, now); err != nil {
+						return err
+					}
+					resolved[visitorID] = res
 				}
-				resolved[visitorID] = res
-			}
-			ev.ContactID = res.contactID
-			ev.SubjectID = res.subjectID
-			ev.Email = res.email
-			ev.Phone = res.phone
-			trackingintake.Attribute(itemCtx, res.contactID)
-			return m.bus.PublishIn(itemCtx, ts, ev)
+				ev.ContactID = res.contactID
+				ev.SubjectID = res.subjectID
+				ev.Email = res.email
+				ev.Phone = res.phone
+				trackingintake.Attribute(itemCtx, res.contactID)
+				return nil
+			})
 		}); err != nil {
 			return err
 		}

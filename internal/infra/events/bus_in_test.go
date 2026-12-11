@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/internal/app/entclient"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -189,4 +190,48 @@ func TestLockInTakesTheKeyInTheScopesTransaction(t *testing.T) {
 	})
 	require.NoError(t, err)
 	assert.ErrorIs(t, env.Bus.LockIn(ctx, scope, 42), events.ErrNotInBusTx)
+}
+
+// ReserveAndPublishIn reserves the identity of an Event, runs prepare, and publishes the Event
+// only when the identity was free and prepare says so.
+func TestReserveAndPublishInPublishesAReservedEventOnce(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	scope := env.DB.Scoped(fixtures.AcmeID)
+	stored := func(action string) int {
+		n, err := scope.Event().Query().Where(event.Action(action)).Count(ctx)
+		require.NoError(t, err)
+		return n
+	}
+	collected := func(action, id string) *events.CollectedEvent {
+		return &events.CollectedEvent{WorkspaceID: fixtures.AcmeID, SubjectID: "reserve-subject", Action: action, DedupID: id}
+	}
+	run := func(ev *events.CollectedEvent, publish bool, prepareErr error) (availables []bool, err error) {
+		err = env.Bus.WithinCollectionTx(ctx, scope, func(ts *ent.Scoped) error {
+			return env.Bus.ReserveAndPublishIn(ctx, ts, ev, func(_ context.Context, available bool) (bool, error) {
+				availables = append(availables, available)
+				return publish, prepareErr
+			})
+		})
+		return availables, err
+	}
+
+	got, err := run(collected("reserve.a", "id-1"), true, nil)
+	require.NoError(t, err)
+	assert.Equal(t, []bool{true}, got)
+	assert.Equal(t, 1, stored("reserve.a"))
+
+	got, err = run(collected("reserve.a", "id-1"), true, nil)
+	require.NoError(t, err)
+	assert.Equal(t, []bool{false}, got, "the identity is taken")
+	assert.Equal(t, 1, stored("reserve.a"), "an Event whose identity is taken is not published")
+
+	_, err = run(collected("reserve.b", "id-2"), false, nil)
+	require.NoError(t, err)
+	assert.Zero(t, stored("reserve.b"), "prepare declined")
+
+	boom := errors.New("prepare failed")
+	_, err = run(collected("reserve.c", "id-3"), true, boom)
+	require.ErrorIs(t, err, boom)
+	assert.Zero(t, stored("reserve.c"))
 }
