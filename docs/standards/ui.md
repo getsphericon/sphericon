@@ -348,8 +348,7 @@ the confirmation.
   read, not managed (`ReportBoundary`).
 - A table's actions are icons with their name in a tooltip at the right of its toolbar
   (`TableToolbarAction`, `src/components/TableRefresh.tsx`), never a menu: what acts on the rows (Export CSV, Delete all, a destructive one not red, behind its
-  confirmation), then Refresh last. Pass the list’s `refreshQueryKey` to `DataTable` for a toolbar with search at the left and Refresh at the right. A grid can supply a filter for its records in place of text search.
-  A grid with a custom toolbar places its search or filter and `TableRefresh` inside its `DataGrid.Toolbar`. Every server-backed grid has Refresh, including embedded
+  confirmation), then Refresh last. `DataTable` and `PagedTable` draw the one toolbar: search and filters at the left, a slot for the page's own switches (`switches`: Live, machine events), then `tableActions` and Refresh at the right. Pass the list’s `refreshQueryKey` for Refresh, which by default brings the grid's text search; `search` turns the search on or off apart from Refresh. A grid can supply a filter for its records in place of text search (`toolbarFilter`). A grid never builds its own toolbar. Every server-backed grid has Refresh, including embedded
   settings lists and console grids; it reloads the displayed query with its current filters and
   page. Creation and import belong to the add control of the page header. A visually hidden polite
   live region announces the last successful refresh. Keep freshness visible on screens where a
@@ -391,8 +390,8 @@ unpublished changes above a live version are a detail of that status, not a seco
 
 - **Empty** (no resource exists, or all were deleted) and **zero results** (a filter matches none)
   are two states. Zero results never invites the person to create something: a list passes
-  `PagedTable` its empty state, and `PagedTable` shows zero results itself while its search or a
-  filter is on ("No matching records", and "Clear filter" takes both out of the route).
+  its table (`DataTable`, `PagedTable`) as its empty state, and the table shows zero results itself, the one
+  state of both, while its search or a filter is on ("No matching records", and "Clear filter" takes both out of the route).
 - A heading that names the state ("No contacts", "No matches"), bold, no end punctuation. A
   description only when it says why it is empty or what to do, below a heading, punctuated as
   "Writing" says, never repeating the heading or the button.
