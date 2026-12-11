@@ -89,7 +89,7 @@ function AcceptInvitation() {
   const blank: SetUpValues = { name: '', password: '', signupItems: blankAnswers(items) }
   const form = useAppForm({
     defaultValues: blank,
-    validators: { onBlur: setUpAccount },
+    validators: { onDynamic: setUpAccount },
     onSubmit: ({ value }) => accept(value),
   })
 

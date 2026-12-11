@@ -192,13 +192,13 @@ always red.
 
 A console form is a TanStack form (ADR 0205): `useAppForm` with the bound Mantine fields of
 `src/forms`, its schema the contract's write as generated, and its values that write's as they are
-(ADR 0206). The validation timing is the library's, and the page writes nothing for it.
+(ADR 0206). The validation timing is one for every form (ADR 0228), set in `useAppForm`, and the
+page writes nothing for it.
 
-- A field first shows a schema error when the person leaves it after editing. The next blur
-  checks the correction. An Automation panel uses TanStack Form's default revalidation on
-  change after Save so a correction clears before the next canvas control is pressed. Submit checks every field and shows all errors, including those in
-  untouched fields. When a pointer press moves focus to Submit, that click runs validation
-  so an error cannot move the button before the press ends.
+- A form is quiet until its first submit: leaving a field shows no error, so no error can move a
+  button under a press. Submit checks every field and shows all errors, including those in untouched
+  fields; from then on each change checks the form, so correcting a field clears its error as it is
+  typed. An Automation panel behaves the same.
 - An error about one field, from the schema or from the server (a name already taken), shows under
   that field. An error with no field (a Permission) is an `ApiErrorAlert` above the submit button,
   or a toast. No "fix all errors" banner.
@@ -213,7 +213,7 @@ A console form is a TanStack form (ADR 0205): `useAppForm` with the bound Mantin
 
 How it is written (the Contact's create modal and edit page, `src/pages/contacts/resource.tsx`):
 
-- **The form.** `useAppForm` with the schema as its `onBlur` validator, and a field as
+- **The form.** `useAppForm` with the schema as its `onDynamic` validator, and a field as
   `<form.AppField name="email">{(field) => <field.TextField label=… />}</form.AppField>`. A part of
   the form that two pages share takes the form through `withForm`. A component reads the form's
   values through `useSelector` or `form.Subscribe`, never `form.state`, which does not re-render it.
@@ -348,8 +348,7 @@ the confirmation.
   read, not managed (`ReportBoundary`).
 - A table's actions are icons with their name in a tooltip at the right of its toolbar
   (`TableToolbarAction`, `src/components/TableRefresh.tsx`), never a menu: what acts on the rows (Export CSV, Delete all, a destructive one not red, behind its
-  confirmation), then Refresh last. Pass the list’s `refreshQueryKey` to `DataTable` for a toolbar with search at the left and Refresh at the right. A grid can supply a filter for its records in place of text search.
-  A grid with a custom toolbar places its search or filter and `TableRefresh` inside its `DataGrid.Toolbar`. Every server-backed grid has Refresh, including embedded
+  confirmation), then Refresh last. `DataTable` and `PagedTable` draw the one toolbar: search and filters at the left, a slot for the page's own switches (`switches`: Live, machine events), then `tableActions` and Refresh at the right. Pass the list’s `refreshQueryKey` for Refresh, which by default brings the grid's text search; `search` turns the search on or off apart from Refresh. A grid can supply a filter for its records in place of text search (`toolbarFilter`). A grid never builds its own toolbar. Every server-backed grid has Refresh, including embedded
   settings lists and console grids; it reloads the displayed query with its current filters and
   page. Creation and import belong to the add control of the page header. A visually hidden polite
   live region announces the last successful refresh. Keep freshness visible on screens where a
@@ -391,8 +390,8 @@ unpublished changes above a live version are a detail of that status, not a seco
 
 - **Empty** (no resource exists, or all were deleted) and **zero results** (a filter matches none)
   are two states. Zero results never invites the person to create something: a list passes
-  `PagedTable` its empty state, and `PagedTable` shows zero results itself while its search or a
-  filter is on ("No matching records", and "Clear filter" takes both out of the route).
+  its table (`DataTable`, `PagedTable`) as its empty state, and the table shows zero results itself, the one
+  state of both, while its search or a filter is on ("No matching records", and "Clear filter" takes both out of the route).
 - A heading that names the state ("No contacts", "No matches"), bold, no end punctuation. A
   description only when it says why it is empty or what to do, below a heading, punctuated as
   "Writing" says, never repeating the heading or the button.

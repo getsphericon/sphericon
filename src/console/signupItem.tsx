@@ -58,7 +58,7 @@ function TitleForm({ item }: { item: StaffSignupItemResource }) {
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { title: item.title },
-    validators: { onBlur: titleSchema },
+    validators: { onDynamic: titleSchema },
     onSubmit: ({ value }) => save(value),
   })
   const mutation = useResourceMutation({
@@ -268,7 +268,7 @@ function PublishForm({ item, unsaved }: { item: StaffSignupItemResource; unsaved
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { label: '' },
-    validators: { onBlur: zStaffLegalDocumentPublishInput },
+    validators: { onDynamic: zStaffLegalDocumentPublishInput },
     onSubmit: ({ value }) => save(value),
   })
   const mutation = useResourceMutation({

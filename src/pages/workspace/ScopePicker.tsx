@@ -4,7 +4,6 @@ import { useState } from 'react'
 import type { FocusEventHandler, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { blurOf } from '../../forms/fieldState.ts'
 import { useBoundField } from '../../forms/useBoundField.ts'
 
 // ScopePicker offers api token scopes ("resource:action") grouped by resource: a checkbox per
@@ -100,7 +99,7 @@ export function ScopePickerField(props: { label: string; options: readonly strin
   return (
     <ScopePicker
       {...props}
-      onBlur={blurOf(field)}
+      onBlur={field.handleBlur}
       value={field.state.value}
       onChange={field.handleChange}
       error={error}

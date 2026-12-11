@@ -1,27 +1,23 @@
-import { EmptyState, Alert, Badge, Button, Menu, Modal, Select, Stack, Text } from '@mantine/core'
+import { Alert, Badge, Button, Menu, Modal, Select, Stack, Text } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
 import { IconKey, IconPower, IconSend, IconTrash } from '@tabler/icons-react'
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { linkOptions } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CopyTextButton } from '../../components/CopyTextButton.tsx'
-import { DataTable } from '../../components/DataTable.tsx'
 import { DetailsBadge } from '../../components/DetailsBadge.tsx'
 import { EventActionNames, EventActionOption } from '../../components/EventActionName.tsx'
-import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { PagedTable } from '../../components/PagedTable.tsx'
 import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
-import { TableSkeleton } from '../../components/Skeletons.tsx'
-import { useRouteGridQuery } from '../../components/useGridQuery.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteWebhooksCreateMutation,
   siteWebhooksDeleteMutation,
-  siteWebhooksListOptions,
   siteWebhooksRegenerateSecretMutation,
   siteWebhooksTestMutation,
   siteWebhooksUpdateMutation,
@@ -43,8 +39,9 @@ import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as listRoute } from '../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
 import { Route as webhookRoute } from '../../routes/workspaces/$workspaceId/settings/webhooks_/$webhookId.tsx'
+import { withPage } from '../../searchSchemas.ts'
 import { AUDIT_TARGET_WEBHOOK_ENDPOINT } from '../../utils/auditFilter.ts'
-import { serverPage } from '../../utils/serverPage.ts'
+import { webhooksListQuery } from '../../utils/listQueries.ts'
 import {
   AUDIT_ENTRY_EVENT,
   CONTACT_CHANGE_ACTIONS,
@@ -216,27 +213,28 @@ function TestEventModal({
   )
 }
 
-// WebhooksTable lists the endpoints; the section's boundary shows the load and its failure.
+// WebhooksTable lists the endpoints: the route's search holds the page and the search text, and
+// its loader loads the list.
 function WebhooksTable({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
-  const grid = useRouteGridQuery(listRoute.useSearch())
-  const listOptions = siteWebhooksListOptions({
-    path: { workspaceId },
-    ...(Object.keys(grid.query).length > 0 && { query: grid.query }),
-  })
-  const page = useSuspenseQuery(listOptions).data
-  const records = page.items
+  const search = listRoute.useSearch()
+  const pageNavigate = listRoute.useNavigate()
   const webhookDetail = (record: { id: string }) =>
     linkOptions({ to: webhookRoute.to, params: { workspaceId, webhookId: record.id } })
-  const historyOffered = useAuditLogOffered(workspaceId, records.length > 0)
+  // Whether the Audit log is offered for the rows' History: asked once the list has rows.
+  const rows = useQuery(webhooksListQuery(workspaceId, search)).data?.items.length ?? 0
+  const historyOffered = useAuditLogOffered(workspaceId, rows > 0)
 
   return (
-    <DataTable
-      searchPlaceholder={t(($) => $.table.searchUrl)}
-      refreshQueryKey={listOptions.queryKey}
-      options={{ ...grid.options, ...serverPage(page, grid.setPage) }}
+    <PagedTable
+      onPageChange={(next) => void pageNavigate({ search: withPage(next) })}
+      options={webhooksListQuery(workspaceId, search)}
+      search={search}
+      searchField={<DataGrid.GlobalFilter placeholder={t(($) => $.table.searchUrl)} />}
+      loadErrorTitle={t(($) => $.settings.webhooks.loadError)}
+      collection={t(($) => $.settings.nav.webhooks)}
+      empty={{ title: t(($) => $.settings.webhooks.empty) }}
       rowClick={{ link: webhookDetail }}
-      data={records}
       columns={[
         {
           accessorKey: 'url',
@@ -284,10 +282,7 @@ function WebhooksTable({ workspaceId }: { workspaceId: string }) {
           ),
         },
       ]}
-      emptyState={<EmptyState title={t(($) => $.settings.webhooks.empty)} />}
-    >
-      {page.totalPages > 1 && <DataGrid.Footer withPageSize={false} />}
-    </DataTable>
+    />
   )
 }
 
@@ -412,12 +407,7 @@ export function WebhooksSection({
 
   return (
     <Stack>
-      <QueryBoundary
-        fallback={<TableSkeleton />}
-        errorTitle={t(($) => $.settings.webhooks.loadError)}
-      >
-        <WebhooksTable workspaceId={workspaceId} />
-      </QueryBoundary>
+      <WebhooksTable workspaceId={workspaceId} />
 
       <Modal
         opened={createOpened}
@@ -441,7 +431,7 @@ function WebhookCreate({ workspaceId, onDone }: { workspaceId: string; onDone: (
   const labelOf = useEventActionLabel()
   const form = useAppForm({
     defaultValues: blankWebhook,
-    validators: { onBlur: webhookCreate },
+    validators: { onDynamic: webhookCreate },
     onSubmit: ({ value }) => save(value),
   })
   const mutation = useResourceMutation({

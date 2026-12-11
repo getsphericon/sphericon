@@ -51,7 +51,7 @@ export function ActivityDestinationCard() {
   const { query: workspaces, items, loading } = useActivityWorkspaceSearch(searchText, opened)
   const form = useAppForm({
     defaultValues: { workspaceId: current?.id ?? '' },
-    validators: { onBlur: zStaffActivityDestinationInput },
+    validators: { onDynamic: zStaffActivityDestinationInput },
     onSubmit: ({ value }) => submit(value),
   })
   const workspaceId = useSelector(form.store, (state) => state.values.workspaceId)

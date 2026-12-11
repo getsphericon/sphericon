@@ -5,11 +5,19 @@ import type {
 import { definitionOf, flowOf, holdsKept, pathInputOf, triggerInputOf } from './definition.ts'
 import type { Flow } from './definition.ts'
 
-// What Save would send, as text: the canvas holds unsaved changes while this differs from the
-// stored Automation's. The server trims the name, so a name typed with spaces around is no change.
-export function automationSnapshot(name: string, flow: Flow): string {
-  return JSON.stringify([name.trim(), definitionOf(flow)])
+// What Save would send of the flow, as text: the canvas holds unsaved changes while this differs from
+// the stored Automation's. The name is compared apart (see sameName), so a keystroke in it
+// serializes nothing.
+export function flowSnapshot(flow: Flow): string {
+  return JSON.stringify(definitionOf(flow))
 }
+
+// Whether a name typed is the stored one: the server trims it, so a name typed with spaces around
+// is no change.
+export function sameName(typed: string, stored: string): boolean {
+  return typed.trim() === stored.trim()
+}
+
 interface Submission {
   body: SiteAutomationsUpdateData['body'] & { name: string }
   // The Trigger's filter is still being typed: there is no filter to save yet.
