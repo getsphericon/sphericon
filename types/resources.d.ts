@@ -1963,7 +1963,6 @@ export default interface Resources {
       "smsNoConsent": "No SMS consent recorded. Texts do not go to this number.",
       "smsOptOutVia": "How they opted out: {{via}}",
       "smsOptedOut": "Opted out of SMS on {{at}}. Texts do not go to this number.",
-      "smsProvenance": "How",
       "smsRecordConsent": "Record consent",
       "smsSource": "Source",
       "smsSourceHint": "Where the consent was collected, such as a checkout form or a phone call",
