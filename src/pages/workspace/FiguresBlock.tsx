@@ -1,12 +1,15 @@
 import { Stack } from '@mantine/core'
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { usePrefetchQuery, useSuspenseQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
-import { siteAnalyticsOverviewOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
+import {
+  siteAnalyticsNewPeopleOptions,
+  siteAnalyticsOverviewOptions,
+} from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteAnalyticsRange } from '../../generated/site/types.gen.ts'
 import { ChannelTable } from './ChannelTable.tsx'
 import { ContactsCard } from './ContactsCard.tsx'
@@ -27,6 +30,8 @@ interface FiguresProps {
 // under it, with the change since; the number of the Contacts is a snapshot and has none.
 function Figures({ workspaceId, range, periodControl }: FiguresProps) {
   const { t } = useTranslation()
+  // The Contacts card's new people do not depend on the overview: they start with it, not after it.
+  usePrefetchQuery(siteAnalyticsNewPeopleOptions({ path: { workspaceId }, query: { range } }))
   const overview = useSuspenseQuery(
     siteAnalyticsOverviewOptions({ path: { workspaceId }, query: { range } }),
   ).data

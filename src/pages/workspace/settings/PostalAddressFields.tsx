@@ -15,6 +15,7 @@ import type {
   SiteWorkspaceUpdateResult,
 } from '../../../generated/site/types.gen.ts'
 import { zSiteUpdateWorkspaceInput } from '../../../generated/site/zod.gen.ts'
+import { PostalFormatPrefetch } from './PostalFormatPrefetch.tsx'
 
 // The Workspace's name and postal address as the General section edits them: its update's input,
 // which the read Workspace is (ADR 0206).
@@ -60,7 +61,10 @@ const CountryFields = withForm({
   render: function Render({ form, country, saved }) {
     const attempts = useSelector(form.store, (state) => state.submissionAttempts)
     const { t } = useTranslation()
-    const { data } = useSuspenseQuery(sitePostalAddressFormatsGetOptions({ path: { country } }))
+    const { data } = useSuspenseQuery({
+      ...sitePostalAddressFormatsGetOptions({ path: { country } }),
+      staleTime: 'static',
+    })
 
     return data.fields.map((name) => {
       const label = t(($) => $.settings.postalAddressFields[name])
@@ -114,45 +118,63 @@ const CountryFields = withForm({
   },
 })
 
+// The country select, from the country list.
+const CountrySelect = withForm({
+  defaultValues: noWorkspace,
+  render: function Render({ form }) {
+    const attempts = useSelector(form.store, (state) => state.submissionAttempts)
+    const { t } = useTranslation()
+    const { data } = useSuspenseQuery({
+      ...sitePostalAddressFormatsListCountriesOptions(),
+      // Reference data of the server's build, not of the Workspace: no write refetches it.
+      staleTime: 'static',
+    })
+
+    return (
+      <form.Field name="postalAddress.country">
+        {(field) => (
+          <Select
+            name={field.name}
+            label={t(($) => $.settings.postalAddressCountry)}
+            description={t(($) => $.settings.postalAddressDescription)}
+            data={data.items.map(({ code, name }) => ({ value: code, label: name }))}
+            searchable
+            clearable
+            clearButtonProps={{
+              'aria-label': t(($) => $.settings.postalAddressClear),
+              'aria-hidden': false,
+              tabIndex: 0,
+            }}
+            // No address has no country: the field reads none.
+            value={field.state.value || null}
+            onChange={(value) => {
+              form.setFieldValue('postalAddress', value ? blankAddress(value) : null)
+            }}
+            onBlur={blurOf(field)}
+            error={shownError(field.state.meta, attempts)}
+          />
+        )}
+      </form.Field>
+    )
+  },
+})
+
 // The postal address of the Workspace's form: the country, then the fields its layout uses, in its
 // order. Choosing another country starts a blank address in it; clearing it clears the
 // address. `saved` is the last Save's answer, whose advice on the postal code it saved shows under
-// the postal code while the form holds that code.
+// the postal code while the form holds that code. The country list and the format of the
+// address's country do not depend on each other: the format's read starts before the list's is
+// waited for.
 export const PostalAddressFields = withForm({
   defaultValues: noWorkspace,
   props: { saved: undefined as SiteWorkspaceUpdateResult | undefined },
   render: function Render({ form, saved }) {
-    const attempts = useSelector(form.store, (state) => state.submissionAttempts)
-    const { t } = useTranslation()
-    const { data } = useSuspenseQuery(sitePostalAddressFormatsListCountriesOptions())
     const country = useSelector(form.store, (state) => state.values.postalAddress?.country)
 
     return (
       <Stack>
-        <form.Field name="postalAddress.country">
-          {(field) => (
-            <Select
-              name={field.name}
-              label={t(($) => $.settings.postalAddressCountry)}
-              description={t(($) => $.settings.postalAddressDescription)}
-              data={data.items.map(({ code, name }) => ({ value: code, label: name }))}
-              searchable
-              clearable
-              clearButtonProps={{
-                'aria-label': t(($) => $.settings.postalAddressClear),
-                'aria-hidden': false,
-                tabIndex: 0,
-              }}
-              // No address has no country: the field reads none.
-              value={field.state.value || null}
-              onChange={(value) => {
-                form.setFieldValue('postalAddress', value ? blankAddress(value) : null)
-              }}
-              onBlur={blurOf(field)}
-              error={shownError(field.state.meta, attempts)}
-            />
-          )}
-        </form.Field>
+        {country && <PostalFormatPrefetch country={country} />}
+        <CountrySelect form={form} />
         {country && <CountryFields form={form} country={country} saved={saved} />}
       </Stack>
     )

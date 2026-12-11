@@ -21,7 +21,6 @@ import {
   siteCustomFieldsListOptions,
   siteEventsActionsOptions,
   siteEventsPropertyKeysOptions,
-  siteTagsListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import {
   ChannelState,
@@ -37,11 +36,11 @@ import {
 import {
   zSiteAutomationsListQuery,
   zSiteBroadcastsListQuery,
-  zSiteTagsListQuery,
 } from '../../generated/site/zod.gen.ts'
 import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
 import { useTimeZone } from '../../hooks/useFormat.ts'
 import { maxPageSize } from '../../utils/bounds.ts'
+import { tagSuggestionsQuery } from '../../utils/listQueries.ts'
 import {
   channelStateFieldId,
   customFieldId,
@@ -417,9 +416,8 @@ export function ConditionBuilder({
   )
 }
 
-// How many Tags, Broadcasts and Automations an Event filter offers: the first page of each list,
+// How many Broadcasts and Automations an Event filter offers: the first page of each list,
 // the most a page of the contract holds, as a suggestion.
-const TAG_SUGGESTIONS = maxPageSize(zSiteTagsListQuery)
 const BROADCAST_SUGGESTIONS = maxPageSize(zSiteBroadcastsListQuery)
 const AUTOMATION_SUGGESTIONS = maxPageSize(zSiteAutomationsListQuery)
 
@@ -488,7 +486,7 @@ export function EventFilterBuilder({
   const keys = useQuery(siteEventsPropertyKeysOptions({ path: { workspaceId }, query: { action } }))
   const message = actions.data?.messageActions.includes(action) ?? false
   const tags = useQuery({
-    ...siteTagsListOptions({ path: { workspaceId }, query: { pageSize: TAG_SUGGESTIONS } }),
+    ...tagSuggestionsQuery(workspaceId),
     enabled: TAG_ACTIONS.has(action),
   })
   const fields = useQuery({
