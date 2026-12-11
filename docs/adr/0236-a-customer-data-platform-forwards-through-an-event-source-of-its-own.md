@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: [2468]
+build: [2481, 2474, 2475, 2476, 2477, 2478, 2479, 2480]
 ---
 
 # A customer data platform forwards through an Event source of its own
