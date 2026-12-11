@@ -68,7 +68,7 @@ func (h *SecurityHandler) HandleApiKeyAuth(ctx context.Context, operation staffe
 	if err != nil {
 		return ctx, err
 	}
-	return ctx, staffmembers.RequirePermission(auth.StaffMember(ctx), permissions[operation])
+	return ctx, staffmembers.RequireOperation(auth.StaffMember(ctx), permissions, operation)
 }
 
 // StaffWorkspacesList is a page of Workspaces, newest first, narrowed by an id or name

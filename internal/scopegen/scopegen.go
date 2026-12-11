@@ -151,7 +151,7 @@ var Tables = []Table{
 	Permissions, StaffPermissions, TokenScopes, CredentialScopes, UserScopes, SystemEventActions, InstanceActivityActions, ProblemCodes, ProblemStatuses, APIVersions, ConditionCombinators, ConditionAttributes, ConditionOperators,
 	AttentionReportKinds, AttentionWebhookKinds, OperationEffects, Weekdays, DateRecurrences, DateFieldKinds, WaitUntilForms, AwaitsKinds,
 	ConditionKinds, SiteRateLimits, ExternalDeprecations, ExternalIdempotent,
-	StaffRateLimits, SiteLinks, APILinks,
+	StaffRateLimits, StaffPermissionsMap, StaffeePermissionsMap, SiteLinks, APILinks,
 }
 
 // Write reads the table's document and writes its Go file.

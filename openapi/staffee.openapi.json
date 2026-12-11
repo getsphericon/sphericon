@@ -65,7 +65,8 @@
             }
           }
         },
-        "tags": ["StaffMember Sign-up survey"]
+        "tags": ["StaffMember Sign-up survey"],
+        "x-required-permissions": ["signup_survey.read"]
       }
     },
     "/signup-survey/users/{userId}": {
@@ -128,7 +129,8 @@
             }
           }
         },
-        "tags": ["StaffMember Sign-up survey"]
+        "tags": ["StaffMember Sign-up survey"],
+        "x-required-permissions": ["signup_survey.read"]
       }
     },
     "/workspaces": {
@@ -226,7 +228,8 @@
             }
           }
         },
-        "tags": ["StaffMember Workspaces"]
+        "tags": ["StaffMember Workspaces"],
+        "x-required-permissions": ["workspaces.read"]
       }
     },
     "/workspaces/{workspaceId}": {
@@ -289,7 +292,8 @@
             }
           }
         },
-        "tags": ["StaffMember Workspaces"]
+        "tags": ["StaffMember Workspaces"],
+        "x-required-permissions": ["workspaces.read"]
       }
     },
     "/workspaces/{workspaceId}/audit-entries": {
@@ -386,7 +390,8 @@
             }
           }
         },
-        "tags": ["StaffMember Workspaces"]
+        "tags": ["StaffMember Workspaces"],
+        "x-required-permissions": ["workspace_audit_log.read"]
       }
     },
     "/workspaces/{workspaceId}/exempt": {
@@ -449,7 +454,8 @@
             }
           }
         },
-        "tags": ["StaffMember Workspaces"]
+        "tags": ["StaffMember Workspaces"],
+        "x-required-permissions": ["workspace_abuse.write"]
       }
     },
     "/workspaces/{workspaceId}/holds/{key}": {
@@ -530,7 +536,8 @@
               }
             }
           }
-        }
+        },
+        "x-required-permissions": ["workspace_holds.write"]
       },
       "delete": {
         "operationId": "StaffWorkspaces_clearHold",
@@ -599,7 +606,8 @@
             }
           }
         },
-        "tags": ["StaffMember Workspaces"]
+        "tags": ["StaffMember Workspaces"],
+        "x-required-permissions": ["workspace_holds.write"]
       }
     },
     "/workspaces/{workspaceId}/send-cap": {
@@ -672,7 +680,8 @@
               }
             }
           }
-        }
+        },
+        "x-required-permissions": ["workspace_send_caps.write"]
       },
       "delete": {
         "operationId": "StaffWorkspaces_clearSendCap",
@@ -733,7 +742,8 @@
             }
           }
         },
-        "tags": ["StaffMember Workspaces"]
+        "tags": ["StaffMember Workspaces"],
+        "x-required-permissions": ["workspace_send_caps.write"]
       }
     },
     "/workspaces/{workspaceId}/suspend": {
@@ -806,7 +816,8 @@
               }
             }
           }
-        }
+        },
+        "x-required-permissions": ["workspace_sending.suspend"]
       }
     },
     "/workspaces/{workspaceId}/unexempt": {
@@ -869,7 +880,8 @@
             }
           }
         },
-        "tags": ["StaffMember Workspaces"]
+        "tags": ["StaffMember Workspaces"],
+        "x-required-permissions": ["workspace_abuse.write"]
       }
     },
     "/workspaces/{workspaceId}/unsuspend": {
@@ -932,7 +944,8 @@
             }
           }
         },
-        "tags": ["StaffMember Workspaces"]
+        "tags": ["StaffMember Workspaces"],
+        "x-required-permissions": ["workspace_sending.resume"]
       }
     }
   },
@@ -1943,6 +1956,38 @@
           }
         },
         "description": "An active Staff hold on a Workspace, as the console shows it"
+      },
+      "StaffPermission": {
+        "type": "string",
+        "enum": [
+          "instance_settings.read",
+          "instance_settings.write",
+          "signup_items.read",
+          "signup_items.write",
+          "instance_audit_log.read",
+          "instance_activity_destination.write",
+          "signup_survey.read",
+          "jobs.read",
+          "jobs.retry",
+          "jobs.cancel",
+          "jobs.delete",
+          "queues.write",
+          "workspaces.read",
+          "workspace_sending.suspend",
+          "workspace_sending.resume",
+          "workspace_holds.write",
+          "workspace_send_caps.write",
+          "workspace_abuse.write",
+          "workspace_audit_log.read",
+          "staff_invitations.read",
+          "staff_invitations.create",
+          "staff_invitations.cancel",
+          "staff_members.read",
+          "staff_members.disable",
+          "staff_grants.grant",
+          "staff_grants.revoke"
+        ],
+        "description": "An action granted directly to a Staff member on an Instance resource."
       },
       "StaffRate": {
         "type": "object",

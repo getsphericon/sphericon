@@ -1,7 +1,8 @@
 // The contract decorators that name no enum of the contract (docs/agents/codegen.md, "Contract
 // decorators"). Each writes the `x-*` extension the Go readers of the OpenAPI documents read;
 // decorators.ts implements and checks them. The ones typed by a contract enum are declared beside
-// it: @requiresPermissions in common/permissions.tsp, @requiresScopes, @grantable and @grantedWith
+// it: @requiresPermissions in common/permissions.tsp, @requiresStaffPermissions in
+// common/staff-permissions.tsp, @requiresScopes, @grantable and @grantedWith
 // in common/scopes.tsp, @requiresServiceScopes in service/resources/identity.tsp.
 import "./decorators.ts";
 
@@ -67,7 +68,9 @@ extern dec sunset(
  * What every operation of the surface declares, checked at compile, one or more rules. `scopes`:
  * its scopes, `#[]` for none. `workspacePermissions`: an operation with `workspaceId` in its path
  * declares its Permissions, `#[]` for any member, and no other operation declares Permissions or
- * `@allowedWhileWithheld`. `problem`: it returns its success type `| Problem`, the one `default`
+ * `@allowedWhileWithheld`. `staffPermissions`: an operation that takes a sign-in declares its Staff
+ * permissions, `#[]` for any signed-in Staff member, and one with `@useAuth(NoAuth)` declares none
+ * (ADR 0230). `problem`: it returns its success type `| Problem`, the one `default`
  * response every refusal and failure is answered with (ADR 0103). `effect`: every non-GET declares
  * its Operation effect, consistent with its method and send-class scopes (ADR 0182). `described`:
  * the operation and each parameter carry a description. `exemplified`: the request body and each
@@ -79,6 +82,7 @@ extern dec everyOperationDeclares(
   ...rules: valueof (
     | "scopes"
     | "workspacePermissions"
+    | "staffPermissions"
     | "problem"
     | "effect"
     | "described"
