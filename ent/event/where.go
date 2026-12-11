@@ -116,6 +116,11 @@ func EmailRunAt(v time.Time) predicate.Event {
 	return predicate.Event(sql.FieldEQ(FieldEmailRunAt, v))
 }
 
+// EmailInComplaintRate applies equality check predicate on the "email_in_complaint_rate" field. It's identical to EmailInComplaintRateEQ.
+func EmailInComplaintRate(v bool) predicate.Event {
+	return predicate.Event(sql.FieldEQ(FieldEmailInComplaintRate, v))
+}
+
 // Machine applies equality check predicate on the "machine" field. It's identical to MachineEQ.
 func Machine(v bool) predicate.Event {
 	return predicate.Event(sql.FieldEQ(FieldMachine, v))
@@ -829,6 +834,16 @@ func EmailRunAtIsNil() predicate.Event {
 // EmailRunAtNotNil applies the NotNil predicate on the "email_run_at" field.
 func EmailRunAtNotNil() predicate.Event {
 	return predicate.Event(sql.FieldNotNull(FieldEmailRunAt))
+}
+
+// EmailInComplaintRateEQ applies the EQ predicate on the "email_in_complaint_rate" field.
+func EmailInComplaintRateEQ(v bool) predicate.Event {
+	return predicate.Event(sql.FieldEQ(FieldEmailInComplaintRate, v))
+}
+
+// EmailInComplaintRateNEQ applies the NEQ predicate on the "email_in_complaint_rate" field.
+func EmailInComplaintRateNEQ(v bool) predicate.Event {
+	return predicate.Event(sql.FieldNEQ(FieldEmailInComplaintRate, v))
 }
 
 // MachineEQ applies the EQ predicate on the "machine" field.

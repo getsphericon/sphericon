@@ -61,7 +61,7 @@ func TestSiteIntegrationRenamesOnOneRevisionAreWrittenOverAQuotaRead(t *testing.
 	ctx := t.Context()
 	env.SES.SetQuota(messaging.Quota{PerSecond: new(14), PerDay: new(50000)})
 	created, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-		Params: sesTopicParams, Name: siteapi.NewOptName("SES"), Config: sesInput("eu-west-1", "AKIA1234", "secret"),
+		Name: siteapi.NewOptName("SES"), Config: sesInput("eu-west-1", "AKIA1234", "secret"),
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	params := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: created.ID}

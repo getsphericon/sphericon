@@ -12,7 +12,7 @@ import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
+import { linkTarget, routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { AttentionPage } from './page.tsx'
@@ -48,6 +48,7 @@ const SUBJECT_TYPE = {
   scheduledBroadcastOverSendCap: 'broadcast',
   integrationProviderProbation: 'integration',
   integrationProviderSandbox: 'integration',
+  integrationNoPreset: 'integration',
   enrollmentsFailed: 'automation',
   broadcastFailed: 'broadcast',
   webhookDisabled: 'webhookEndpoint',
@@ -289,6 +290,13 @@ test.each([
       'It sends only to addresses verified with the provider. Request production access from the provider to send to your contacts.',
   },
   {
+    kind: 'integrationNoPreset',
+    items: [item({ kind: 'integrationNoPreset', severity: 'degraded' }, testId(1), 'Postbox')],
+    title: 'Postbox has no preset',
+    detail:
+      'No bounces or complaints come back from this integration, so they are not suppressed. Set its preset to receive them.',
+  },
+  {
     kind: 'sendingDomainNotBulkReady',
     items: [
       item({ kind: 'sendingDomainNotBulkReady', severity: 'degraded' }, testId(1), 'mail.acme.com'),
@@ -438,6 +446,14 @@ test.each([
     detail:
       'They send only to addresses verified with the provider. Request production access from the provider to send to your contacts.',
     names: ['Main SES', 'Backup SES'] as const,
+  },
+  {
+    kind: 'integrationNoPreset',
+    items: pair({ kind: 'integrationNoPreset', severity: 'degraded' }, ['Postbox', 'Main SES']),
+    title: '2 integrations have no preset',
+    detail:
+      'No bounces or complaints come back from these integrations, so they are not suppressed. Set their presets to receive them.',
+    names: ['Postbox', 'Main SES'] as const,
   },
   {
     kind: 'broadcastFailed',
@@ -662,6 +678,45 @@ test('refused integrations in one row each link to their own credentials', async
   await expect
     .element(screen.getByRole('link', { name: 'Twilio' }))
     .toHaveAttribute('href', `/workspaces/101/settings/integrations/${testId(8)}/credentials`)
+})
+
+const noPreset = (id: string, name: string) => ({
+  since: null,
+  holdReason: null,
+  abuse: null,
+  estimatedCompletionAt: null,
+  kind: 'integrationNoPreset' as const,
+  severity: 'degraded' as const,
+  ...about('integration', id, name),
+})
+
+test('an integration without a preset links to its preset settings', async () => {
+  worker.use(handleSiteAttentionGet({ body: { items: [noPreset(testId(1), 'Postbox')] } }))
+
+  const { screen } = await renderWithRouter(<AttentionPage />, mount)
+
+  const link = screen.getByRole('link', { name: 'Set its preset' })
+  await expect.element(link).toBeInTheDocument()
+  expect(linkTarget(link.element())).toEqual({
+    path: '/workspaces/101/settings/email',
+    search: { inbound: testId(1) },
+  })
+})
+
+test('integrations without a preset in one row each link to their own preset settings', async () => {
+  worker.use(
+    handleSiteAttentionGet({
+      body: { items: [noPreset(testId(1), 'Postbox'), noPreset(testId(2), 'Main SES')] },
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<AttentionPage />, mount)
+
+  const postbox = screen.getByRole('link', { name: 'Postbox' })
+  const ses = screen.getByRole('link', { name: 'Main SES' })
+  await expect.element(postbox).toBeInTheDocument()
+  expect(linkTarget(postbox.element()).search).toEqual({ inbound: testId(1) })
+  expect(linkTarget(ses.element()).search).toEqual({ inbound: testId(2) })
 })
 
 test('items of one kind are one row that names every object, with one link', async () => {

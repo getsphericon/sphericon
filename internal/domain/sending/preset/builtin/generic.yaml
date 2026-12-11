@@ -2,7 +2,9 @@
 version: 1
 name: generic
 description: A body already in the Delivery notice shape, signed with Standard Webhooks.
-reports: [bounce]
+# Bounces, delays and drops are always carried; the source declares in `reports` whether it sends
+# complaints and deliveries, neither by default (ADR 0232).
+reports: { param: reports }
 params:
   type: object
   required: [secret]
@@ -13,6 +15,14 @@ params:
       title: Signing secret
       description: The whsec_ secret the sender signs with.
       writeOnly: true
+    reports:
+      type: array
+      uniqueItems: true
+      title: Also sends
+      description: The kinds of notice, besides bounces, that this source sends. A kind left out is stored but counts in no rate and no run of soft bounces.
+      items:
+        type: string
+        enum: [complaint, delivery]
 verify:
   kind: standard_webhooks
   secret: secret
@@ -37,6 +47,66 @@ tests:
           kind: bounce
           hard: true
           sending_domain: news.example.com
+  - name: a signed complaint notice becomes a Delivery notice
+    now: '2026-01-01T00:00:00Z'
+    params:
+      secret: whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LTAxMjM0NTY3ODk=
+    request:
+      headers:
+        webhook-id: msg_2
+        webhook-timestamp: '1767225600'
+        webhook-signature: v1,SMBY2xcDBdZ2sViTfsFTaY8WzUWmKB4xz0BkINNjKGM=
+      body: '{"id":"evt_2","destination":"Alice@Example.com","kind":"complaint"}'
+    expect:
+      notices:
+        - id: evt_2
+          destination: alice@example.com
+          kind: complaint
+  - name: a signed delivery notice becomes a Delivery notice
+    now: '2026-01-01T00:00:00Z'
+    params:
+      secret: whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LTAxMjM0NTY3ODk=
+    request:
+      headers:
+        webhook-id: msg_3
+        webhook-timestamp: '1767225600'
+        webhook-signature: v1,ZnBrMX386WAWnuWof1XSbf54OGNMZgX9I5DpC5FQqlo=
+      body: '{"id":"evt_3","destination":"Alice@Example.com","kind":"delivery"}'
+    expect:
+      notices:
+        - id: evt_3
+          destination: alice@example.com
+          kind: delivery
+  - name: a signed delay notice becomes a Delivery notice
+    now: '2026-01-01T00:00:00Z'
+    params:
+      secret: whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LTAxMjM0NTY3ODk=
+    request:
+      headers:
+        webhook-id: msg_4
+        webhook-timestamp: '1767225600'
+        webhook-signature: v1,8+r7EeWHF89dte9IwYwD0dJ7H+bIl8pctXXNRcJAKis=
+      body: '{"id":"evt_4","destination":"Alice@Example.com","kind":"delay"}'
+    expect:
+      notices:
+        - id: evt_4
+          destination: alice@example.com
+          kind: delay
+  - name: a signed drop notice becomes a Delivery notice
+    now: '2026-01-01T00:00:00Z'
+    params:
+      secret: whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LTAxMjM0NTY3ODk=
+    request:
+      headers:
+        webhook-id: msg_5
+        webhook-timestamp: '1767225600'
+        webhook-signature: v1,RfKhbfnQYSidzv1++f4633AIOveww3je8KPBOyxruIE=
+      body: '{"id":"evt_5","destination":"Alice@Example.com","kind":"drop"}'
+    expect:
+      notices:
+        - id: evt_5
+          destination: alice@example.com
+          kind: drop
   - name: an unsigned request is refused
     now: '2026-01-01T00:00:00Z'
     params:

@@ -36,6 +36,11 @@ export const listTextSearch = z.object({ search: z.coerce.string().optional().ca
 // holds a filter its chip does not show.
 export const toggleFilterParam = z.literal(true).optional().catch(undefined)
 
+// The Integration whose inbound settings (its Preset) a Channel's page opens on, so a link can open
+// them directly. Absent or unreadable: none. An id of digits reads back from a typed URL as a
+// number, so the value is coerced to the string it names.
+export const inboundSearch = z.object({ inbound: z.coerce.string().optional().catch(undefined) })
+
 // The search of a list of archivable resources: `archived` is the filter of its hidden column
 // `archived`, whose chip lists the archived rows instead of the kept ones.
 export const archivableSearch = pagedSearch.extend({ archived: toggleFilterParam })

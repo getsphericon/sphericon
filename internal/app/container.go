@@ -1063,7 +1063,7 @@ var sendingPackage = do.Package(
 			do.MustInvoke[*privaterelayranges.Detector](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*reputation.Module, error) {
-		return reputation.New(do.MustInvoke[*config.Config](i).ComplaintRateFloor, do.MustInvoke[*preset.Registry](i)), nil
+		return reputation.New(do.MustInvoke[*config.Config](i).ComplaintRateFloor), nil
 	}),
 )
 

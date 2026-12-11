@@ -21,7 +21,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
-	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 )
@@ -49,8 +48,9 @@ func newRate(numerator, denominator, floor int) Rate {
 type DomainRates struct {
 	Domain *ent.SendingDomain
 	// Complaint is complaints over deliveries, both to Mailbox providers that report complaints
-	// and through Presets that report them (ADR 0185): the same mail on both sides, so it stays in
-	// [0, 1]. Undefined while those deliveries are under the volume floor.
+	// and through sources that reported both when the notice arrived (ADR 0185, 0232): the same
+	// mail on both sides, so it stays in [0, 1]. Undefined while those deliveries are under the
+	// volume floor.
 	Complaint Rate
 	// ComplaintCoverage is the share of the window's deliveries the Complaint rate counts: its
 	// denominator over every delivery. Undefined with no delivery.
@@ -71,23 +71,14 @@ func Trailing(d time.Duration, now time.Time) Window {
 
 // Module reads the rates.
 type Module struct {
-	floor     int
-	reporting []string
+	floor int
 }
 
 // New builds the module. complaintFloor is the fewest counted deliveries in a window for the
-// Complaint rate to be defined (ADR 0185); presets are the Presets the Instance offers, of which
-// only those that declare complaints carry mail the Complaint rate counts.
-func New(complaintFloor int, presets *preset.Registry) *Module {
-	var reporting []string
-	for _, name := range presets.Names() {
-		// A name the registry does not hold names no Preset, and no mail it could report a
-		// complaint of.
-		if p, ok := presets.Get(name); ok && p.Reports(preset.Complaint) {
-			reporting = append(reporting, name)
-		}
-	}
-	return &Module{floor: complaintFloor, reporting: reporting}
+// Complaint rate to be defined (ADR 0185). Which mail counts is the mark each Event carries,
+// decided when its notice arrived (ADR 0232).
+func New(complaintFloor int) *Module {
+	return &Module{floor: complaintFloor}
 }
 
 // ComplaintFloor is the fewest counted deliveries in a window for the Complaint rate to be
@@ -170,10 +161,11 @@ type domainCount struct {
 }
 
 // counted selects the mail the Complaint rate counts (ADR 0185): to a recipient domain recorded
-// at a Mailbox provider that reports complaints, through a Preset that declares them. Mail through
-// a Preset that does not, or through none, could never bring a complaint back.
+// at a Mailbox provider that reports complaints, through a source that reported both
+// complaints and deliveries when the notice arrived. Mail through a source that did not, or
+// through no Preset, could never bring a complaint back.
 func (m *Module) counted() []predicate.Event {
-	return []predicate.Event{mailboxproviders.Reporting(), throughPresets(m.reporting)}
+	return []predicate.Event{mailboxproviders.Reporting(), event.EmailInComplaintRate(true)}
 }
 
 // inWindow selects Events by when they happened.
@@ -201,18 +193,6 @@ func sendingDomainOf(sel *sql.Selector) string {
 	var b sql.Builder
 	b.SetDialect(sel.Dialect())
 	return b.Join(sqljson.ValuePath(sel.C(event.FieldProperties), sqljson.Path(sendingDomainProperty), sqljson.Unquote(true))).String()
-}
-
-// throughPresets selects the Events whose Delivery notice came through one of the named Presets;
-// an Event that names none is not selected.
-func throughPresets(names []string) predicate.Event {
-	return func(s *sql.Selector) {
-		if len(names) == 0 {
-			s.Where(sql.False())
-			return
-		}
-		s.Where(sqljson.ValueIn(event.FieldProperties, lo.ToAnySlice(names), sqljson.Path(systemevent.ProviderProperty)))
-	}
 }
 
 func hardBounce() predicate.Event {

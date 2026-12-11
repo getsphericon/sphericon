@@ -241,7 +241,10 @@ type Preset struct {
 	transform            *gojq.Code
 	reportsEmailDelivery bool
 	reports              []Kind
-	tests                []testCase
+	// reportsParam names the param through which the source declares complaints and deliveries; ''
+	// for a Preset with a fixed list (ADR 0232).
+	reportsParam string
+	tests        []testCase
 }
 
 // Name is the Preset's name.
@@ -253,8 +256,30 @@ func (p *Preset) Description() string { return p.description }
 // Reports says whether this provider reports Delivery notices of kind.
 func (p *Preset) Reports(kind Kind) bool { return slices.Contains(p.reports, kind) }
 
-// ReportsEmailDelivery says whether a verified Preset case produces an email delivery.
-func (p *Preset) ReportsEmailDelivery() bool { return p.reportsEmailDelivery }
+// Reporting is what the source behind a Preset reports besides bounces (ADR 0232).
+type Reporting struct {
+	// Deliveries: it reports deliveries of email.
+	Deliveries bool
+	// Complaints: it reports complaints.
+	Complaints bool
+}
+
+// InComplaintRate says whether mail through the source counts in the Complaint rate: it reports
+// both sides, so a complaint is over the deliveries it could have come from.
+func (r Reporting) InComplaintRate() bool { return r.Deliveries && r.Complaints }
+
+// Reporting is what the source behind params reports: the Preset's list, or the source's own
+// declaration when `reports` names a param.
+func (p *Preset) Reporting(params Params) Reporting {
+	if p.reportsParam == "" {
+		return Reporting{Deliveries: p.reportsEmailDelivery, Complaints: p.Reports(Complaint)}
+	}
+	declared, _ := params[p.reportsParam].([]any)
+	return Reporting{
+		Deliveries: slices.Contains(declared, any(string(Delivery))),
+		Complaints: slices.Contains(declared, any(string(Complaint))),
+	}
+}
 
 // ParamsSchema is the JSON Schema of the params, as the Preset file wrote it.
 func (p *Preset) ParamsSchema() map[string]any { return p.params }

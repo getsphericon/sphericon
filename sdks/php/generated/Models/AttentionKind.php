@@ -21,5 +21,6 @@ class AttentionKind extends Enum {
     public const BROADCAST_FAILED = "broadcastFailed";
     public const WEBHOOK_DISABLED = "webhookDisabled";
     public const SENDING_DOMAIN_NOT_BULK_READY = "sendingDomainNotBulkReady";
+    public const INTEGRATION_NO_PRESET = "integrationNoPreset";
     public const POSTAL_ADDRESS_MISSING = "postalAddressMissing";
 }

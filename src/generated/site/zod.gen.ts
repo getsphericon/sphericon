@@ -86,6 +86,7 @@ export const zAttentionKind = z.enum([
   'broadcastFailed',
   'webhookDisabled',
   'sendingDomainNotBulkReady',
+  'integrationNoPreset',
   'postalAddressMissing'
 ]);
 

@@ -37,8 +37,7 @@ func TestSiteIntegrationsSaveDiscoversTheSESQuota(t *testing.T) {
 	env.SES.SetQuota(messaging.Quota{PerSecond: new(14), PerDay: new(50000)})
 
 	created, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-		Params: sesTopicParams,
-		Name:   siteapi.NewOptName("SES"), Config: sesInput("eu-west-1", "AKIA1234", "secret"),
+		Name: siteapi.NewOptName("SES"), Config: sesInput("eu-west-1", "AKIA1234", "secret"),
 		MaxPerDay: siteapi.NewOptNilMaxPerDay(1000),
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
@@ -61,8 +60,7 @@ func TestSiteIntegrationsFailedQuotaLookupWarnsAndLaterSuccessClearsIt(t *testin
 	env.SES.SetQuotaErr(errors.New("AccessDenied: ses:GetSendQuota"))
 
 	created, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-		Params: sesTopicParams,
-		Name:   siteapi.NewOptName("SES"), Config: sesInput("eu-west-1", "AKIA1234", "secret"),
+		Name: siteapi.NewOptName("SES"), Config: sesInput("eu-west-1", "AKIA1234", "secret"),
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	res := created
@@ -110,8 +108,7 @@ func TestSiteIntegrationsReportTheProviderAccountStanding(t *testing.T) {
 	env.SES.SetQuota(messaging.Quota{PerSecond: new(1), Enforcement: providers.EnforcementShutdown, Sandbox: true})
 
 	created, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
-		Params: sesTopicParams,
-		Name:   siteapi.NewOptName("SES"), Config: sesInput("eu-west-1", "AKIA1234", "secret"),
+		Name: siteapi.NewOptName("SES"), Config: sesInput("eu-west-1", "AKIA1234", "secret"),
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 

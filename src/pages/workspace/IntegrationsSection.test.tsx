@@ -655,6 +655,13 @@ const generic = {
         description: 'The whsec_ secret the sender signs with.',
         writeOnly: true,
       },
+      reports: {
+        type: 'array',
+        uniqueItems: true,
+        title: 'Also sends',
+        description: 'The kinds of notice, besides bounces, that this source sends.',
+        items: { type: 'string', enum: ['complaint', 'delivery'] },
+      },
     },
   },
 }
@@ -752,6 +759,27 @@ test('shows the hook URL and chooses a Preset, its params as fields', async () =
     .poll(() => bodies)
     .toEqual([{ ...smtp, preset: 'generic', params: { secret: 'whsec_abc' } }])
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
+})
+
+test('the generic Preset shows what its source may declare, and sends it with the params', async () => {
+  const bodies: unknown[] = []
+  worker.use(...list([smtp]), handleSitePresetsList({ body: PRESETS }), updates(bodies))
+  const screen = await render()
+
+  await openInbound(screen)
+  await choosePreset(screen, 'generic')
+  // Neither is declared by default; a kind is picked from the list like any other choice.
+  await screen.getByLabelText(/^Signing secret/).fill('whsec_abc')
+  await screen.getByRole('combobox', { name: /Also sends/ }).click()
+  await screen.getByRole('option', { name: 'complaint' }).click()
+  await screen.getByText('Hook URL').click() // closes the list
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect
+    .poll(() => bodies)
+    .toEqual([
+      { ...smtp, preset: 'generic', params: { secret: 'whsec_abc', reports: ['complaint'] } },
+    ])
 })
 
 test('a value off its format is shown on its field and nothing is sent', async () => {

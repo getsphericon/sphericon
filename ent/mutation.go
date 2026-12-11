@@ -42995,6 +42995,7 @@ type EventMutation struct {
 	properties                *map[string]interface{}
 	occurred_at               *time.Time
 	email_run_at              *time.Time
+	email_in_complaint_rate   *bool
 	machine                   *bool
 	captured                  *bool
 	automation_step_id        *automationstep.ID
@@ -43693,6 +43694,42 @@ func (m *EventMutation) ResetEmailRunAt() {
 	delete(m.clearedFields, event.FieldEmailRunAt)
 }
 
+// SetEmailInComplaintRate sets the "email_in_complaint_rate" field.
+func (m *EventMutation) SetEmailInComplaintRate(b bool) {
+	m.email_in_complaint_rate = &b
+}
+
+// EmailInComplaintRate returns the value of the "email_in_complaint_rate" field in the mutation.
+func (m *EventMutation) EmailInComplaintRate() (r bool, exists bool) {
+	v := m.email_in_complaint_rate
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEmailInComplaintRate returns the old "email_in_complaint_rate" field's value of the Event entity.
+// If the Event object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventMutation) OldEmailInComplaintRate(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEmailInComplaintRate is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEmailInComplaintRate requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEmailInComplaintRate: %w", err)
+	}
+	return oldValue.EmailInComplaintRate, nil
+}
+
+// ResetEmailInComplaintRate resets all changes to the "email_in_complaint_rate" field.
+func (m *EventMutation) ResetEmailInComplaintRate() {
+	m.email_in_complaint_rate = nil
+}
+
 // SetMachine sets the "machine" field.
 func (m *EventMutation) SetMachine(b bool) {
 	m.machine = &b
@@ -44251,7 +44288,7 @@ func (m *EventMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *EventMutation) Fields() []string {
-	fields := make([]string, 0, 22)
+	fields := make([]string, 0, 23)
 	if m.created_at != nil {
 		fields = append(fields, event.FieldCreatedAt)
 	}
@@ -44290,6 +44327,9 @@ func (m *EventMutation) Fields() []string {
 	}
 	if m.email_run_at != nil {
 		fields = append(fields, event.FieldEmailRunAt)
+	}
+	if m.email_in_complaint_rate != nil {
+		fields = append(fields, event.FieldEmailInComplaintRate)
 	}
 	if m.machine != nil {
 		fields = append(fields, event.FieldMachine)
@@ -44352,6 +44392,8 @@ func (m *EventMutation) Field(name string) (ent.Value, bool) {
 		return m.OccurredAt()
 	case event.FieldEmailRunAt:
 		return m.EmailRunAt()
+	case event.FieldEmailInComplaintRate:
+		return m.EmailInComplaintRate()
 	case event.FieldMachine:
 		return m.Machine()
 	case event.FieldCaptured:
@@ -44405,6 +44447,8 @@ func (m *EventMutation) OldField(ctx context.Context, name string) (ent.Value, e
 		return m.OldOccurredAt(ctx)
 	case event.FieldEmailRunAt:
 		return m.OldEmailRunAt(ctx)
+	case event.FieldEmailInComplaintRate:
+		return m.OldEmailInComplaintRate(ctx)
 	case event.FieldMachine:
 		return m.OldMachine(ctx)
 	case event.FieldCaptured:
@@ -44522,6 +44566,13 @@ func (m *EventMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetEmailRunAt(v)
+		return nil
+	case event.FieldEmailInComplaintRate:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEmailInComplaintRate(v)
 		return nil
 	case event.FieldMachine:
 		v, ok := value.(bool)
@@ -44757,6 +44808,9 @@ func (m *EventMutation) ResetField(name string) error {
 		return nil
 	case event.FieldEmailRunAt:
 		m.ResetEmailRunAt()
+		return nil
+	case event.FieldEmailInComplaintRate:
+		m.ResetEmailInComplaintRate()
 		return nil
 	case event.FieldMachine:
 		m.ResetMachine()

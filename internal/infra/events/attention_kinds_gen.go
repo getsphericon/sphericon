@@ -22,6 +22,7 @@ const (
 	AttentionBroadcastFailed               AttentionKind = "broadcastFailed"
 	AttentionWebhookDisabled               AttentionKind = "webhookDisabled"
 	AttentionSendingDomainNotBulkReady     AttentionKind = "sendingDomainNotBulkReady"
+	AttentionIntegrationNoPreset           AttentionKind = "integrationNoPreset"
 	AttentionPostalAddressMissing          AttentionKind = "postalAddressMissing"
 	AttentionWorkspaceSuspended            AttentionKind = "workspaceSuspended"
 	AttentionStaffHold                     AttentionKind = "staffHold"

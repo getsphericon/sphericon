@@ -1056,6 +1056,7 @@ const (
 	AttentionKindBroadcastFailed               AttentionKind = "broadcastFailed"
 	AttentionKindWebhookDisabled               AttentionKind = "webhookDisabled"
 	AttentionKindSendingDomainNotBulkReady     AttentionKind = "sendingDomainNotBulkReady"
+	AttentionKindIntegrationNoPreset           AttentionKind = "integrationNoPreset"
 	AttentionKindPostalAddressMissing          AttentionKind = "postalAddressMissing"
 )
 
@@ -1078,6 +1079,7 @@ func (AttentionKind) AllValues() []AttentionKind {
 		AttentionKindBroadcastFailed,
 		AttentionKindWebhookDisabled,
 		AttentionKindSendingDomainNotBulkReady,
+		AttentionKindIntegrationNoPreset,
 		AttentionKindPostalAddressMissing,
 	}
 }
@@ -1116,6 +1118,8 @@ func (s AttentionKind) MarshalText() ([]byte, error) {
 	case AttentionKindWebhookDisabled:
 		return []byte(s), nil
 	case AttentionKindSendingDomainNotBulkReady:
+		return []byte(s), nil
+	case AttentionKindIntegrationNoPreset:
 		return []byte(s), nil
 	case AttentionKindPostalAddressMissing:
 		return []byte(s), nil
@@ -1174,6 +1178,9 @@ func (s *AttentionKind) UnmarshalText(data []byte) error {
 		return nil
 	case AttentionKindSendingDomainNotBulkReady:
 		*s = AttentionKindSendingDomainNotBulkReady
+		return nil
+	case AttentionKindIntegrationNoPreset:
+		*s = AttentionKindIntegrationNoPreset
 		return nil
 	case AttentionKindPostalAddressMissing:
 		*s = AttentionKindPostalAddressMissing
