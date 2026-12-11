@@ -24,7 +24,7 @@ export function ResetPasswordPage() {
   const form = useAppForm({
     defaultValues: { password: '', confirm: '' },
     validators: {
-      onBlur: ({ value }) =>
+      onDynamic: ({ value }) =>
         value.confirm === value.password
           ? undefined
           : { fields: { confirm: t(($) => $.resetPassword.mismatch) } },

@@ -205,6 +205,7 @@ var operationRolesApiKeyAuth = map[string][]string{
 	SiteSmsBroadcastsTestSendOperation:                  []string{},
 	SiteSmsBroadcastsUpdateOperation:                    []string{},
 	SiteSmsConsentsConfirmOperation:                     []string{},
+	SiteSmsPreviewRenderOperation:                       []string{},
 	SiteSuppressionsCreateOperation:                     []string{},
 	SiteSuppressionsDeleteOperation:                     []string{},
 	SiteSuppressionsListOperation:                       []string{},

@@ -48,7 +48,7 @@ function AddItemForm({ onClose }: { onClose: () => void }) {
       kind: null as SignupItemKind | null,
       mailingsConsent: false,
     },
-    validators: { onBlur: addItemSchema },
+    validators: { onDynamic: addItemSchema },
     // The schema refused an unchosen kind before the submit gets here: the check only narrows it.
     onSubmit: ({ value }) => {
       const { kind } = value

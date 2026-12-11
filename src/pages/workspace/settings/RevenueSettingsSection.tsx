@@ -49,7 +49,7 @@ function RevenueForm({
   const values: RevenueValues = data
   const form = useAppForm({
     defaultValues: values,
-    validators: { onBlur: zSiteUpdateRevenueSettingsInput },
+    validators: { onDynamic: zSiteUpdateRevenueSettingsInput },
     onSubmit: ({ value }) => save(value),
   })
   const mutation = useResourceMutation({

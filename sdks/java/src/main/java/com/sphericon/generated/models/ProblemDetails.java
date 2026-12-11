@@ -8,6 +8,7 @@ import com.microsoft.kiota.serialization.SerializationWriter;
 import com.microsoft.kiota.store.BackedModel;
 import com.microsoft.kiota.store.BackingStore;
 import com.microsoft.kiota.store.BackingStoreFactorySingleton;
+import java.time.OffsetDateTime;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -97,12 +98,13 @@ public class ProblemDetails extends ApiException implements AdditionalDataHolder
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(11);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(12);
         deserializerMap.put("code", (n) -> { this.setCode(n.getEnumValue(ProblemCode::forValue)); });
         deserializerMap.put("debug", (n) -> { this.setDebug(n.getObjectValue(ProblemDebug::createFromDiscriminatorValue)); });
         deserializerMap.put("detail", (n) -> { this.setDetail(n.getStringValue()); });
         deserializerMap.put("errors", (n) -> { this.setErrors(n.getCollectionOfObjectValues(FieldProblem::createFromDiscriminatorValue)); });
         deserializerMap.put("instance", (n) -> { this.setInstance(n.getStringValue()); });
+        deserializerMap.put("nextRequestAt", (n) -> { this.setNextRequestAt(n.getOffsetDateTimeValue()); });
         deserializerMap.put("retryAfter", (n) -> { this.setRetryAfter(n.getIntegerValue()); });
         deserializerMap.put("status", (n) -> { this.setStatus(n.getIntegerValue()); });
         deserializerMap.put("title", (n) -> { this.setTitle(n.getStringValue()); });
@@ -127,6 +129,14 @@ public class ProblemDetails extends ApiException implements AdditionalDataHolder
     @Override
     public String getMessage() {
         return super.getMessage();
+    }
+    /**
+     * Gets the nextRequestAt property value. When the next request of the kind a 429 refused will be accepted; sent only by the Sign-upaddress wait of a verification mail request (ADR 0223)
+     * @return a {@link OffsetDateTime}
+     */
+    @jakarta.annotation.Nullable
+    public OffsetDateTime getNextRequestAt() {
+        return this.backingStore.get("nextRequestAt");
     }
     /**
      * Gets the retryAfter property value. Seconds to wait before retrying; set on a 429 so a client that only sees the body can show the wait
@@ -187,6 +197,7 @@ public class ProblemDetails extends ApiException implements AdditionalDataHolder
         writer.writeStringValue("detail", this.getDetail());
         writer.writeCollectionOfObjectValues("errors", this.getErrors());
         writer.writeStringValue("instance", this.getInstance());
+        writer.writeOffsetDateTimeValue("nextRequestAt", this.getNextRequestAt());
         writer.writeIntegerValue("retryAfter", this.getRetryAfter());
         writer.writeIntegerValue("status", this.getStatus());
         writer.writeStringValue("title", this.getTitle());
@@ -244,6 +255,13 @@ public class ProblemDetails extends ApiException implements AdditionalDataHolder
      */
     public void setInstance(@jakarta.annotation.Nullable final String value) {
         this.backingStore.set("instance", value);
+    }
+    /**
+     * Sets the nextRequestAt property value. When the next request of the kind a 429 refused will be accepted; sent only by the Sign-upaddress wait of a verification mail request (ADR 0223)
+     * @param value Value to set for the nextRequestAt property.
+     */
+    public void setNextRequestAt(@jakarta.annotation.Nullable final OffsetDateTime value) {
+        this.backingStore.set("nextRequestAt", value);
     }
     /**
      * Sets the retryAfter property value. Seconds to wait before retrying; set on a 429 so a client that only sees the body can show the wait

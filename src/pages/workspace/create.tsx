@@ -29,7 +29,7 @@ export function CreateWorkspacePage() {
   const hasWorkspaces = (workspaces.data?.length ?? 0) > 0
   const form = useAppForm({
     defaultValues: { name: '' },
-    validators: { onBlur: zSiteCreateWorkspaceInput },
+    validators: { onDynamic: zSiteCreateWorkspaceInput },
     onSubmit: ({ value }) => save(value),
   })
   const createMutation = useResourceMutation({

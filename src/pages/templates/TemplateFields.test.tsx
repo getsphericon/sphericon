@@ -216,8 +216,8 @@ test('a pasted picture is uploaded to the image library and saved at its address
 })
 
 // While a picture uploads, the message holds no address for it yet: a save would store an empty
-// picture, so Save refuses and says why until the upload answers.
-test('Save refuses while a picture uploads, and saves it at its address once it has one', async () => {
+// picture, so Save stays disabled until the upload answers.
+test('Save is disabled while a picture uploads, and saves it at its address once it has one', async () => {
   // The upload answers when the test says so.
   const upload = Promise.withResolvers<Response>()
   worker.use(handleSiteImagesUpload(async () => upload.promise))
@@ -226,16 +226,14 @@ test('Save refuses while a picture uploads, and saves it at its address once it 
   files.items.add(new File([new Uint8Array([137, 80, 78, 71])], 'hero.png', { type: 'image/png' }))
   await screen.getByText('Hello there').click()
   paste(screen, files)
-  await screen.getByRole('button', { name: 'Save' }).click()
 
-  await expect
-    .element(screen.getByText('A picture is still uploading.', { exact: false }))
-    .toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
   expect(bodies).toEqual([])
   upload.resolve(HttpResponse.json(UPLOADED))
   await expect
     .poll(() => document.querySelector('.bn-editor img')?.getAttribute('src'))
     .toBe(UPLOADED.url)
+  await expect.element(screen.getByRole('button', { name: 'Save' })).toBeEnabled()
   await screen.getByRole('button', { name: 'Save' }).click()
   await expect
     .poll(() => savedBlocks(bodies))

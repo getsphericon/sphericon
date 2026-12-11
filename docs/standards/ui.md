@@ -192,13 +192,13 @@ always red.
 
 A console form is a TanStack form (ADR 0205): `useAppForm` with the bound Mantine fields of
 `src/forms`, its schema the contract's write as generated, and its values that write's as they are
-(ADR 0206). The validation timing is the library's, and the page writes nothing for it.
+(ADR 0206). The validation timing is one for every form (ADR 0228), set in `useAppForm`, and the
+page writes nothing for it.
 
-- A field first shows a schema error when the person leaves it after editing. The next blur
-  checks the correction. An Automation panel uses TanStack Form's default revalidation on
-  change after Save so a correction clears before the next canvas control is pressed. Submit checks every field and shows all errors, including those in
-  untouched fields. When a pointer press moves focus to Submit, that click runs validation
-  so an error cannot move the button before the press ends.
+- A form is quiet until its first submit: leaving a field shows no error, so no error can move a
+  button under a press. Submit checks every field and shows all errors, including those in untouched
+  fields; from then on each change checks the form, so correcting a field clears its error as it is
+  typed. An Automation panel behaves the same.
 - An error about one field, from the schema or from the server (a name already taken), shows under
   that field. An error with no field (a Permission) is an `ApiErrorAlert` above the submit button,
   or a toast. No "fix all errors" banner.
@@ -213,7 +213,7 @@ A console form is a TanStack form (ADR 0205): `useAppForm` with the bound Mantin
 
 How it is written (the Contact's create modal and edit page, `src/pages/contacts/resource.tsx`):
 
-- **The form.** `useAppForm` with the schema as its `onBlur` validator, and a field as
+- **The form.** `useAppForm` with the schema as its `onDynamic` validator, and a field as
   `<form.AppField name="email">{(field) => <field.TextField label=… />}</form.AppField>`. A part of
   the form that two pages share takes the form through `withForm`. A component reads the form's
   values through `useSelector` or `form.Subscribe`, never `form.state`, which does not re-render it.

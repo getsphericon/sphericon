@@ -1,4 +1,3 @@
-import { revalidateLogic } from '@tanstack/react-form'
 import type { StandardSchemaV1 } from '@tanstack/react-form'
 import { createContext, createRef, useContext, useEffect } from 'react'
 import type { RefObject } from 'react'
@@ -24,8 +23,8 @@ export const PanelNode = createContext<{
   validatorRef: createRef(),
 })
 
-// usePanelForm is the form of a node's panel (ADR 0205), with the library's validation timing: its
-// schema runs on blur and submit. Each change
+// usePanelForm is the form of a node's panel (ADR 0205), with the console's one validation timing
+// (useAppForm): its schema runs on submit and then on each change. Each change
 // (TanStack Form's own listener) touches the node and goes back to the flow as the form's values,
 // the draft the canvas draws and a Save sends. The editor's Save submits it through PanelNode's
 // `validatorRef` while it is open.
@@ -45,9 +44,6 @@ export function usePanelForm<TDraft>({
   const { shown, touch, validatorRef } = useContext(PanelNode)
   const form = useAppForm({
     defaultValues: draft,
-    // After Save, revalidate corrections on change so a disappearing message
-    // cannot move a canvas control during the click that leaves the field.
-    validationLogic: revalidateLogic({ mode: 'blur' }),
     validators: { onDynamic: schema },
     listeners: {
       onMount: ({ formApi }) => {

@@ -2,6 +2,7 @@ import { HttpResponse } from 'msw'
 import { expect, test, vi } from 'vitest'
 import { page } from 'vitest/browser'
 
+import { staffJobsListInfiniteOptions } from '../generated/staff/@tanstack/react-query.gen.ts'
 import {
   handleStaffJobsCancel,
   handleStaffJobsGet,
@@ -12,7 +13,7 @@ import {
 import type { StaffJob } from '../generated/staff/types.gen.ts'
 import { StaffJobState, StaffPermission } from '../generated/staff/types.gen.ts'
 import { handleStaffWorkspacesList } from '../generated/staffee/msw.gen.ts'
-import { Route, staffJobsListQuery } from '../routes/console/_authed/jobs.tsx'
+import { Route } from '../routes/console/_authed/jobs.tsx'
 import { answerOf } from '../test/answers.ts'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { testId } from '../test/payloads.ts'
@@ -86,7 +87,7 @@ test('a Staff member confirms a job cancellation before it is requested', async 
   await expect.poll(() => cancellations).toEqual([`POST /staff/job-queue/jobs/${job.id}/cancel`])
 })
 
-test('the job list opens its cursor URL and Back restores the previous page', async () => {
+test('the job list loads its second page with Load more and a click on a row opens its job', async () => {
   const nextJob = { ...job, id: testId(742), kind: 'telemetry_report' }
   worker.use(
     handleStaffMeGet({
@@ -100,22 +101,33 @@ test('the job list opens its cursor URL and Back restores the previous page', as
     handleStaffJobsList(({ request }) => {
       const cursor = new URL(request.url).searchParams.get('cursor')
       const pages = new Map([
-        [null, { items: [job], nextCursor: 'next' }],
+        ['', { items: [job], nextCursor: 'next' }],
         ['next', { items: [nextJob], nextCursor: null }],
       ])
       return HttpResponse.json(answerOf(pages, cursor))
     }),
+    handleStaffJobsGet(({ params }) =>
+      HttpResponse.json(
+        answerOf(
+          new Map([
+            [job.id, job],
+            [nextJob.id, nextJob],
+          ]),
+          params['id'],
+        ),
+      ),
+    ),
   )
-  const { screen, router } = await renderApp('/console/jobs')
+  const { screen } = await renderApp('/console/jobs')
   await expect.element(screen.getByRole('button', { name: job.id })).toBeVisible()
-  await screen.getByRole('button', { name: 'Next page' }).click()
+  await screen.getByRole('button', { name: 'Load more' }).click()
   await expect.element(screen.getByRole('button', { name: nextJob.id })).toBeVisible()
-  expect(router.state.location.search).toEqual({ cursor: 'next' })
-
-  router.history.back()
   await expect.element(screen.getByRole('button', { name: job.id })).toBeVisible()
-  const direct = await renderApp('/console/jobs?cursor=next')
-  await expect.element(direct.screen.getByRole('button', { name: nextJob.id })).toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'Load more' })).not.toBeInTheDocument()
+
+  await screen.getByRole('cell', { name: 'telemetry_report' }).click()
+  const detail = screen.getByRole('dialog', { name: `Job ${nextJob.id}` })
+  await expect.element(detail.getByText('telemetry_report')).toBeVisible()
 })
 
 test('an idle Staff console closes and discards its queue data when the session becomes invalid', async () => {
@@ -137,7 +149,7 @@ test('an idle Staff console closes and discards its queue data when the session 
     vi.advanceTimersByTime(30_000)
     await expect.element(screen.getByRole('heading', { name: 'Staff sign in' })).toBeVisible()
     expect(
-      router.options.context.queryClient.getQueryData(staffJobsListQuery({}).queryKey),
+      router.options.context.queryClient.getQueryData(staffJobsListInfiniteOptions().queryKey),
     ).toBeUndefined()
   } finally {
     vi.useRealTimers()

@@ -44,8 +44,16 @@ import (
 // database to come back, short enough that a client's events stay fresh.
 const CollectRetryAfter = "5"
 
-// VerificationWaitBudget is the Verification-Wait header value for the exhausted address budget.
-const VerificationWaitBudget = "budget"
+// NextRequestAt is the wire form of the time a verification mail request will be accepted again
+// (ADR 0223). The contract's timestamp has whole seconds, so it rounds up: a client never retries
+// before the server would accept.
+func NextRequestAt(at time.Time) siteapi.OptTimestamp {
+	whole := at.Truncate(time.Second)
+	if whole.Before(at) {
+		whole = whole.Add(time.Second)
+	}
+	return siteapi.NewOptTimestamp(siteapi.Timestamp(whole))
+}
 
 // Error is a handler's answer that no refusal kind gives (the 410 of an expired confirmation
 // link): its status and its detail. A refusal a
@@ -126,10 +134,7 @@ func decide(ctx context.Context, ex *exchange, err error) (int, *siteapi.Problem
 			}
 		}
 		if ex != nil && timedRefusal && wait.Policy == ratelimit.PolicyVerificationAddress {
-			ex.w.Header().Set("Verification-Next-Request-At", wait.At.Add(wait.Wait).Format(time.RFC3339Nano))
-			if wait.BudgetExhausted {
-				ex.w.Header().Set("Verification-Wait", VerificationWaitBudget)
-			}
+			p.NextRequestAt = NextRequestAt(wait.At.Add(wait.Wait))
 		}
 		return http.StatusTooManyRequests, p
 	}

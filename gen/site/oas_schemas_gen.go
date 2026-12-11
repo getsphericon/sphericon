@@ -32444,6 +32444,9 @@ type ProblemDetails struct {
 	Errors []FieldProblem `json:"errors"`
 	// Seconds to wait before retrying; set on a 429 so a client that only sees the body can show the wait.
 	RetryAfter OptInt32 `json:"retryAfter"`
+	// When the next request of the kind a 429 refused will be accepted; sent only by the Sign-up address
+	// wait of a verification mail request (ADR 0223).
+	NextRequestAt OptTimestamp `json:"nextRequestAt"`
 	// Why a 500 happened, sent only by a development server (`SPHERICON_ENV=development`).
 	Debug OptProblemDebug `json:"debug"`
 	// A removal refused because live work still uses the row (a 409, ADR 0049): the rows that use it,
@@ -32492,6 +32495,11 @@ func (s *ProblemDetails) GetErrors() []FieldProblem {
 // GetRetryAfter returns the value of RetryAfter.
 func (s *ProblemDetails) GetRetryAfter() OptInt32 {
 	return s.RetryAfter
+}
+
+// GetNextRequestAt returns the value of NextRequestAt.
+func (s *ProblemDetails) GetNextRequestAt() OptTimestamp {
+	return s.NextRequestAt
 }
 
 // GetDebug returns the value of Debug.
@@ -32549,6 +32557,11 @@ func (s *ProblemDetails) SetRetryAfter(val OptInt32) {
 	s.RetryAfter = val
 }
 
+// SetNextRequestAt sets the value of NextRequestAt.
+func (s *ProblemDetails) SetNextRequestAt(val OptTimestamp) {
+	s.NextRequestAt = val
+}
+
 // SetDebug sets the value of Debug.
 func (s *ProblemDetails) SetDebug(val OptProblemDebug) {
 	s.Debug = val
@@ -32563,79 +32576,6 @@ func (s *ProblemDetails) SetUsedBy(val []UsedBy) {
 func (s *ProblemDetails) SetWorkspaces(val []SoleOwnedWorkspace) {
 	s.Workspaces = val
 }
-
-// ProblemDetailsHeaders wraps ProblemDetails with response headers.
-type ProblemDetailsHeaders struct {
-	RateLimit                 OptString
-	RateLimitPolicy           OptString
-	RetryAfter                OptInt32
-	VerificationNextRequestAt OptString
-	VerificationWait          OptString
-	Response                  ProblemDetails
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *ProblemDetailsHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *ProblemDetailsHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetRetryAfter returns the value of RetryAfter.
-func (s *ProblemDetailsHeaders) GetRetryAfter() OptInt32 {
-	return s.RetryAfter
-}
-
-// GetVerificationNextRequestAt returns the value of VerificationNextRequestAt.
-func (s *ProblemDetailsHeaders) GetVerificationNextRequestAt() OptString {
-	return s.VerificationNextRequestAt
-}
-
-// GetVerificationWait returns the value of VerificationWait.
-func (s *ProblemDetailsHeaders) GetVerificationWait() OptString {
-	return s.VerificationWait
-}
-
-// GetResponse returns the value of Response.
-func (s *ProblemDetailsHeaders) GetResponse() ProblemDetails {
-	return s.Response
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *ProblemDetailsHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *ProblemDetailsHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetRetryAfter sets the value of RetryAfter.
-func (s *ProblemDetailsHeaders) SetRetryAfter(val OptInt32) {
-	s.RetryAfter = val
-}
-
-// SetVerificationNextRequestAt sets the value of VerificationNextRequestAt.
-func (s *ProblemDetailsHeaders) SetVerificationNextRequestAt(val OptString) {
-	s.VerificationNextRequestAt = val
-}
-
-// SetVerificationWait sets the value of VerificationWait.
-func (s *ProblemDetailsHeaders) SetVerificationWait(val OptString) {
-	s.VerificationWait = val
-}
-
-// SetResponse sets the value of Response.
-func (s *ProblemDetailsHeaders) SetResponse(val ProblemDetails) {
-	s.Response = val
-}
-
-func (*ProblemDetailsHeaders) siteAuthResendVerificationRes() {}
-func (*ProblemDetailsHeaders) siteAuthSignUpRes()             {}
 
 // ProblemDetailsStatusCodeWithHeaders wraps ProblemDetails with status code and response headers.
 type ProblemDetailsStatusCodeWithHeaders struct {
@@ -40535,75 +40475,8 @@ func (s *SiteAuthLogoutNoContent) SetSetCookie(val string) {
 	s.SetCookie = val
 }
 
-// SiteAuthResendVerificationAccepted is response for SiteAuthResendVerification operation.
-type SiteAuthResendVerificationAccepted struct {
-	VerificationNextRequestAt OptString
-	VerificationWait          OptString
-}
-
-// GetVerificationNextRequestAt returns the value of VerificationNextRequestAt.
-func (s *SiteAuthResendVerificationAccepted) GetVerificationNextRequestAt() OptString {
-	return s.VerificationNextRequestAt
-}
-
-// GetVerificationWait returns the value of VerificationWait.
-func (s *SiteAuthResendVerificationAccepted) GetVerificationWait() OptString {
-	return s.VerificationWait
-}
-
-// SetVerificationNextRequestAt sets the value of VerificationNextRequestAt.
-func (s *SiteAuthResendVerificationAccepted) SetVerificationNextRequestAt(val OptString) {
-	s.VerificationNextRequestAt = val
-}
-
-// SetVerificationWait sets the value of VerificationWait.
-func (s *SiteAuthResendVerificationAccepted) SetVerificationWait(val OptString) {
-	s.VerificationWait = val
-}
-
-func (*SiteAuthResendVerificationAccepted) siteAuthResendVerificationRes() {}
-
 // SiteAuthResetPasswordOK is response for SiteAuthResetPassword operation.
 type SiteAuthResetPasswordOK struct{}
-
-// SiteAuthSignUpAccepted is response for SiteAuthSignUp operation.
-type SiteAuthSignUpAccepted struct {
-	SetCookie                 OptString
-	VerificationNextRequestAt OptString
-	VerificationWait          OptString
-}
-
-// GetSetCookie returns the value of SetCookie.
-func (s *SiteAuthSignUpAccepted) GetSetCookie() OptString {
-	return s.SetCookie
-}
-
-// GetVerificationNextRequestAt returns the value of VerificationNextRequestAt.
-func (s *SiteAuthSignUpAccepted) GetVerificationNextRequestAt() OptString {
-	return s.VerificationNextRequestAt
-}
-
-// GetVerificationWait returns the value of VerificationWait.
-func (s *SiteAuthSignUpAccepted) GetVerificationWait() OptString {
-	return s.VerificationWait
-}
-
-// SetSetCookie sets the value of SetCookie.
-func (s *SiteAuthSignUpAccepted) SetSetCookie(val OptString) {
-	s.SetCookie = val
-}
-
-// SetVerificationNextRequestAt sets the value of VerificationNextRequestAt.
-func (s *SiteAuthSignUpAccepted) SetVerificationNextRequestAt(val OptString) {
-	s.VerificationNextRequestAt = val
-}
-
-// SetVerificationWait sets the value of VerificationWait.
-func (s *SiteAuthSignUpAccepted) SetVerificationWait(val OptString) {
-	s.VerificationWait = val
-}
-
-func (*SiteAuthSignUpAccepted) siteAuthSignUpRes() {}
 
 // SiteAuthSigninCallbackFound is response for SiteAuthSigninCallback operation.
 type SiteAuthSigninCallbackFound struct {
@@ -49925,6 +49798,66 @@ func (s *SitePreviewSegmentResult) SetUnknownEngagement(val int32) {
 // SetRecipients sets the value of Recipients.
 func (s *SitePreviewSegmentResult) SetRecipients(val OptInt32) {
 	s.Recipients = val
+}
+
+// Request body for a preview: an SMS's content as its editor holds it, unsaved (ADR 0210).
+// Ref: #/components/schemas/SitePreviewSmsInput
+type SitePreviewSmsInput struct {
+	// The text, plain, with Liquid merge tags, as the editor holds it.
+	Text string `json:"text"`
+	// Whether each http(s) link of the text goes out as a short tracked link, which the part count takes
+	// into account.
+	LinkTracking bool `json:"linkTracking"`
+}
+
+// GetText returns the value of Text.
+func (s *SitePreviewSmsInput) GetText() string {
+	return s.Text
+}
+
+// GetLinkTracking returns the value of LinkTracking.
+func (s *SitePreviewSmsInput) GetLinkTracking() bool {
+	return s.LinkTracking
+}
+
+// SetText sets the value of Text.
+func (s *SitePreviewSmsInput) SetText(val string) {
+	s.Text = val
+}
+
+// SetLinkTracking sets the value of LinkTracking.
+func (s *SitePreviewSmsInput) SetLinkTracking(val bool) {
+	s.LinkTracking = val
+}
+
+// An SMS's content rendered for a sample Contact, as it would be sent.
+// Ref: #/components/schemas/SitePreviewSmsResult
+type SitePreviewSmsResult struct {
+	// The text with its merge tags, filters and conditions rendered for the sample Contact; its links as
+	// written.
+	Text string `json:"text"`
+	// The parts the text is sent in, its links counted as short links while link tracking is on.
+	Parts int32 `json:"parts"`
+}
+
+// GetText returns the value of Text.
+func (s *SitePreviewSmsResult) GetText() string {
+	return s.Text
+}
+
+// GetParts returns the value of Parts.
+func (s *SitePreviewSmsResult) GetParts() int32 {
+	return s.Parts
+}
+
+// SetText sets the value of Text.
+func (s *SitePreviewSmsResult) SetText(val string) {
+	s.Text = val
+}
+
+// SetParts sets the value of Parts.
+func (s *SitePreviewSmsResult) SetParts(val int32) {
+	s.Parts = val
 }
 
 // The Brand kit of a public page, as it stands.
@@ -60468,6 +60401,50 @@ func (s *SiteUserSignOutEverywhereNoContent) GetSetCookie() string {
 // SetSetCookie sets the value of SetCookie.
 func (s *SiteUserSignOutEverywhereNoContent) SetSetCookie(val string) {
 	s.SetCookie = val
+}
+
+// The accepted verification mail request (ADR 0223).
+// Ref: #/components/schemas/SiteVerificationRequestAccepted
+type SiteVerificationRequestAccepted struct {
+	// When the next verification mail request will be accepted; the minute wait or, once the address
+	// budget is spent, the hour wait. Absent when the Instance requires no email verification.
+	NextRequestAt OptTimestamp `json:"nextRequestAt"`
+}
+
+// GetNextRequestAt returns the value of NextRequestAt.
+func (s *SiteVerificationRequestAccepted) GetNextRequestAt() OptTimestamp {
+	return s.NextRequestAt
+}
+
+// SetNextRequestAt sets the value of NextRequestAt.
+func (s *SiteVerificationRequestAccepted) SetNextRequestAt(val OptTimestamp) {
+	s.NextRequestAt = val
+}
+
+// SiteVerificationRequestAcceptedHeaders wraps SiteVerificationRequestAccepted with response headers.
+type SiteVerificationRequestAcceptedHeaders struct {
+	SetCookie OptString
+	Response  SiteVerificationRequestAccepted
+}
+
+// GetSetCookie returns the value of SetCookie.
+func (s *SiteVerificationRequestAcceptedHeaders) GetSetCookie() OptString {
+	return s.SetCookie
+}
+
+// GetResponse returns the value of Response.
+func (s *SiteVerificationRequestAcceptedHeaders) GetResponse() SiteVerificationRequestAccepted {
+	return s.Response
+}
+
+// SetSetCookie sets the value of SetCookie.
+func (s *SiteVerificationRequestAcceptedHeaders) SetSetCookie(val OptString) {
+	s.SetCookie = val
+}
+
+// SetResponse sets the value of Response.
+func (s *SiteVerificationRequestAcceptedHeaders) SetResponse(val SiteVerificationRequestAccepted) {
+	s.Response = val
 }
 
 // Prove an email address with the token sent to it.

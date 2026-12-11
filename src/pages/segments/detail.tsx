@@ -1,15 +1,15 @@
 import { Button, EmptyState, Menu, Stack, Text, Tooltip } from '@mantine/core'
-import { DataGrid } from '@mantine/data-grid'
 import { useDisclosure } from '@mantine/hooks'
 import { IconArchive, IconArchiveOff, IconDownload } from '@tabler/icons-react'
-import { useQuery, useSuspenseInfiniteQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { useNavigate } from '@tanstack/react-router'
+import { startTransition } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ContactCell } from '../../components/ContactCell.tsx'
 import { ContactCsvExportModal } from '../../components/ContactCsvExportModal.tsx'
 import { CountryFlag } from '../../components/CountryFlag.tsx'
-import { DataTable } from '../../components/DataTable.tsx'
-import { LoadMore } from '../../components/LoadMore.tsx'
+import { CursorTable } from '../../components/CursorTable.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
@@ -17,15 +17,14 @@ import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
 import { useResourceKind } from '../../components/resourceKind.tsx'
 import { EditLink } from '../../components/ResourceLinks.tsx'
 import { PageSkeleton, TableSkeleton } from '../../components/Skeletons.tsx'
-import { TableRefresh, TableToolbarAction } from '../../components/TableRefresh.tsx'
-import { useRouteGridQuery } from '../../components/useGridQuery.ts'
+import { TableToolbarAction } from '../../components/TableRefresh.tsx'
 import {
   siteSegmentContactsListInfiniteOptions,
   siteSegmentsArchiveMutation,
   siteSegmentsGetOptions,
   siteSegmentsUnarchiveMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteContactResource, SiteSegmentResource } from '../../generated/site/types.gen.ts'
+import type { SiteSegmentResource } from '../../generated/site/types.gen.ts'
 import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
 import { useFormat, useTimeZone } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
@@ -33,7 +32,6 @@ import { Route as segmentsEditRoute } from '../../routes/workspaces/$workspaceId
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
 import { contactProfile } from '../../utils/contactProfile.ts'
 import { can } from '../../utils/permissions.ts'
-import { suspenseInfinite } from '../../utils/suspenseInfinite.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { conditionText } from './conditionText.ts'
 
@@ -147,16 +145,10 @@ function SegmentCondition({ condition }: { condition: SiteSegmentResource['condi
   )
 }
 
-function contactsOptions(workspaceId: string, segmentId: string, search?: string) {
-  const options = {
-    path: { workspaceId, segmentId },
-    query: { limit: PAGE_SIZE, ...(search && { search }) },
-  }
-  return suspenseInfinite(siteSegmentContactsListInfiniteOptions(options))
-}
-
 // The Contacts the Segment matches, read a page at a time by cursor: the first under the page's
-// boundary, each next one beneath the rows already shown.
+// boundary, each next one beneath the rows already shown. The search is the contract's own, from
+// the route's search: a change of it is a navigation, in a transition so the rows shown stay until
+// the list for the new search has come.
 function SegmentContacts({
   workspaceId,
   segmentId,
@@ -167,77 +159,65 @@ function SegmentContacts({
   onExport: (() => void) | undefined
 }) {
   const { t } = useTranslation()
-  const grid = useRouteGridQuery(segmentsDetailRoute.useSearch())
-  const options = contactsOptions(workspaceId, segmentId, grid.query.search)
-  const query = useSuspenseInfiniteQuery({
-    ...options,
-    // The empty cursor is the first Contact.
-    initialPageParam: '',
-    getNextPageParam: (page) => page.nextCursor ?? undefined,
-  })
-  const records = query.data.pages.flatMap((page) => page.items)
+  const navigate = useNavigate()
+  const { search } = segmentsDetailRoute.useSearch()
+  const options = {
+    path: { workspaceId, segmentId },
+    query: { limit: PAGE_SIZE, ...(search && { search }) },
+  }
 
   return (
-    <Stack>
-      <DataTable<SiteContactResource>
-        withTableBorder
-        // Striped, so the eye keeps its row across the columns (docs/standards/ui.md).
-        striped
-        rowClick={{ link: (record) => contactProfile(workspaceId, record.id) }}
-        options={grid.options}
-        data={records}
-        emptyState={
-          <EmptyState
-            title={
-              grid.query.search
-                ? t(($) => $.table.noSearchResults)
-                : t(($) => $.segments.noMatchingContacts)
-            }
+    <CursorTable
+      options={siteSegmentContactsListInfiniteOptions(options)}
+      loadMoreLabel={t(($) => $.segments.loadMoreContacts)}
+      loadErrorTitle={t(($) => $.alerts.loadErrorTitle)}
+      withTableBorder
+      // Striped, so the eye keeps its row across the columns (docs/standards/ui.md).
+      striped
+      serverSearch={{
+        term: search,
+        onChange: (next) =>
+          startTransition(() => {
+            void navigate({ to: '.', search: (prev) => ({ ...prev, search: next }), replace: true })
+          }),
+      }}
+      searchPlaceholder={t(($) => $.contacts.searchNameOrEmail)}
+      switches={<Text fw={600}>{t(($) => $.segments.matchingContacts)}</Text>}
+      rowClick={{ link: (record) => contactProfile(workspaceId, record.id) }}
+      getRowId={(record) => record.id}
+      emptyState={<EmptyState title={t(($) => $.segments.noMatchingContacts)} />}
+      tableActions={
+        onExport && (
+          <TableToolbarAction
+            label={t(($) => $.contactCsvExport.action)}
+            icon={<IconDownload size={16} />}
+            onClick={onExport}
+            size="grid-toolbar"
           />
-        }
-        columns={[
-          {
-            accessorKey: 'email',
-            header: t(($) => $.table.contact),
-            cell: ({ row: { original: record } }) => (
-              <ContactCell workspaceId={workspaceId} contact={record} />
-            ),
-          },
-          {
-            accessorKey: 'country',
-            header: t(($) => $.table.country),
-            // A flag: the header's width, not the grid's default.
-            size: 100,
-            cell: ({ row: { original: record } }) =>
-              record.country ? <CountryFlag code={record.country} /> : '-',
-          },
-          {
-            accessorKey: 'createdAt',
-            header: t(($) => $.table.added),
-            cell: ({ row: { original: record } }) => <RelativeTime value={record.createdAt} />,
-          },
-        ]}
-      >
-        <DataGrid.Toolbar>
-          <Text fw={600}>{t(($) => $.segments.matchingContacts)}</Text>
-          <DataGrid.GlobalFilter placeholder={t(($) => $.contacts.searchNameOrEmail)} />
-          <div data-toolbar-spacer />
-          {onExport && (
-            <TableToolbarAction
-              label={t(($) => $.contactCsvExport.action)}
-              icon={<IconDownload size={16} />}
-              onClick={onExport}
-              size="grid-toolbar"
-            />
-          )}
-          <TableRefresh size="grid-toolbar" queryKey={options.queryKey} />
-        </DataGrid.Toolbar>
-      </DataTable>
-      <LoadMore
-        query={query}
-        label={t(($) => $.segments.loadMoreContacts)}
-        errorTitle={t(($) => $.alerts.loadErrorTitle)}
-      />
-    </Stack>
+        )
+      }
+      columns={[
+        {
+          accessorKey: 'email',
+          header: t(($) => $.table.contact),
+          cell: ({ row: { original: record } }) => (
+            <ContactCell workspaceId={workspaceId} contact={record} />
+          ),
+        },
+        {
+          accessorKey: 'country',
+          header: t(($) => $.table.country),
+          // A flag: the header's width, not the grid's default.
+          size: 100,
+          cell: ({ row: { original: record } }) =>
+            record.country ? <CountryFlag code={record.country} /> : '-',
+        },
+        {
+          accessorKey: 'createdAt',
+          header: t(($) => $.table.added),
+          cell: ({ row: { original: record } }) => <RelativeTime value={record.createdAt} />,
+        },
+      ]}
+    />
   )
 }

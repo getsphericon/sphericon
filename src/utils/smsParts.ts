@@ -1,4 +1,5 @@
 import type { SiteSmsLengthLimit } from '../generated/site/types.gen.ts'
+import { liquidEnd } from './liquid.ts'
 
 // The SMS counter (ADR 0078): what the editor shows as the marketer types. internal/kernel/smsrender
 // counts the same way for the save, and both agree on internal/kernel/smsrender/testdata/parts.json.
@@ -41,9 +42,35 @@ export function tooLongForSms(size: SmsSize, limit: SiteSmsLengthLimit): boolean
 }
 
 // A link as a phone finds it: an absolute http(s) URL up to the next whitespace, a Liquid tag inside
-// it part of it, a lone `{` its end. Whitespace is spelled out, as in internal/kernel/smsrender/links.go:
-// the two regexp engines differ on what `\s` covers.
-const LINK = /https?:\/\/(?:\{\{.*?\}\}|\{%.*?%\}|[^\t\n\f\r {])+/g
+// it, as the shared splitter finds it, part of it, a lone `{` its end. Whitespace is spelled out, as in
+// internal/kernel/smsrender/links.go: the two regexp engines differ on what `\s` covers.
+const SCHEME = /https?:\/\//g
+const LINK_END = new Set('\t\n\f\r {')
+
+// The [start, end) places of the links of text as written, before their trailing punctuation is cut.
+function linkSpans(text: string): [number, number][] {
+  const out: [number, number][] = []
+  SCHEME.lastIndex = 0
+  for (let m = SCHEME.exec(text); m !== null; m = SCHEME.exec(text)) {
+    const start = m.index
+    let at = start + m[0].length
+    for (;;) {
+      const tag = text.charAt(at) === '{' ? liquidEnd(text, at) : -1
+      if (tag !== -1) {
+        at = tag
+      } else if (at < text.length && !LINK_END.has(text.charAt(at))) {
+        at++
+      } else {
+        break
+      }
+    }
+    if (at > start + m[0].length) {
+      out.push([start, at])
+      SCHEME.lastIndex = at
+    }
+  }
+  return out
+}
 // The punctuation that ends a sentence rather than a link.
 const TRAILING = '.,;:!?\'"'
 
@@ -67,10 +94,11 @@ function trim(candidate: string): number {
 // smsLinks are the links of text, in order: what the send turns into short tracked links (ADR 0083).
 export function smsLinks(text: string): string[] {
   const out: string[] = []
-  for (const m of text.matchAll(LINK)) {
-    const end = trim(m[0])
-    if (end > m[0].indexOf('://') + 3) {
-      out.push(m[0].slice(0, end))
+  for (const [start, stop] of linkSpans(text)) {
+    const link = text.slice(start, stop)
+    const end = trim(link)
+    if (end > link.indexOf('://') + 3) {
+      out.push(link.slice(0, end))
     }
   }
   return out
@@ -82,13 +110,19 @@ export function smsLinks(text: string): string[] {
 // one character outside it makes the whole text UCS-2, 70 in one part or 67 per part.
 export function measureSms(written: string, linkLength = 0): SmsSize {
   const short = 'x'.repeat(linkLength)
-  const text =
-    linkLength > 0
-      ? written.replace(LINK, (m) => {
-          const end = trim(m)
-          return end > m.indexOf('://') + 3 ? short + m.slice(end) : m
-        })
-      : written
+  let text = written
+  if (linkLength > 0) {
+    text = ''
+    let from = 0
+    for (const [start, stop] of linkSpans(written)) {
+      const link = written.slice(start, stop)
+      const end = trim(link)
+      const cut = end > link.indexOf('://') + 3
+      text += written.slice(from, start) + (cut ? short + link.slice(end) : link)
+      from = stop
+    }
+    text += written.slice(from)
+  }
   let septets = 0
   for (const char of text) {
     if (GSM7_BASIC.has(char)) {

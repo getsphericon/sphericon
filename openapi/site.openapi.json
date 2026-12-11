@@ -25,6 +25,9 @@
       "name": "Site Email Preview"
     },
     {
+      "name": "Site SMS Preview"
+    },
+    {
       "name": "Site Custom Fields"
     },
     {
@@ -571,7 +574,7 @@
     "/auth/resend-verification": {
       "post": {
         "operationId": "SiteAuth_resendVerification",
-        "description": "Send the verification link again to an Unverified User. Answers 202 the same\nway whether the address is unknown, already verified or unverified, so it adds no\nenumeration; only an Unverified User gets a mail. Uses Sign-up's address wait\n(ADR 0223) when email verification is required and has its own per-IP limit.\nWhen verification is off, the per-address budget is silent and acceptance carries no schedule.",
+        "description": "Send the verification link again to an Unverified User. Answers 202 the same\nway whether the address is unknown, already verified or unverified, so it adds no\nenumeration; only an Unverified User gets a mail. Uses Sign-up's address wait\n(ADR 0223) when email verification is required and has its own per-IP limit.\nWhen verification is off, the per-address budget is silent and acceptance carries no `nextRequestAt`.",
         "parameters": [
           {
             "name": "SIGN_UP_BROWSER",
@@ -587,67 +590,10 @@
         "responses": {
           "202": {
             "description": "The request has been accepted for processing, but processing has not yet completed.",
-            "headers": {
-              "Verification-Next-Request-At": {
-                "required": false,
-                "description": "The next verification mail request time in RFC 3339.",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Verification-Wait": {
-                "required": false,
-                "description": "Set to \"budget\" when the address has an hour wait.",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "An address or IP wait. Only an address wait includes the next verification request time.",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Verification-Next-Request-At": {
-                "required": false,
-                "description": "The next verification mail request time in RFC 3339.",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Verification-Wait": {
-                "required": false,
-                "description": "Set to \"budget\" when the address has an hour wait.",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
+                  "$ref": "#/components/schemas/SiteVerificationRequestAccepted"
                 }
               }
             }
@@ -838,7 +784,7 @@
     "/auth/sign-up": {
       "post": {
         "operationId": "SiteAuth_signUp",
-        "description": "Create an Unverified User (ADR 0030): no session, no Workspace. A verification\nmail request is accepted (202) subject to the same address wait as verification resend\n(ADR 0223). An address wait refuses the request with 429, Retry-After, and the\nsame Verification-Next-Request-At and optional Verification-Wait headers as the\naccepted response. The answer is the same for taken and untaken addresses (ADR 0031): the\nowner of a taken address gets a notice by mail instead. Acceptance sets the Sign-up browser cookie (httpOnly, SameSite=Strict,\nscoped to the auth prefix shared by verify and resend), which binds the link to this browser, so the\nheader does not say whether the address is taken either. The password is required\n(400 otherwise). On an Instance that does not require email verification (the selfhosted Mode) there is no\nmail to carry that notice and no link: the request creates a Verified User with its\nfirst Workspace at once (202, no session and no cookie: the User signs in next), and\na taken address answers 409. Sign-up is open on every Instance (ADR 0063).",
+        "description": "Create an Unverified User (ADR 0030): no session, no Workspace. A verification\nmail request is accepted (202) subject to the same address wait as verification resend\n(ADR 0223). An address wait refuses the request with 429, Retry-After, and the\nproblem's `nextRequestAt`, the field the accepted response carries too. The answer is the same for taken and untaken addresses (ADR 0031): the\nowner of a taken address gets a notice by mail instead. Acceptance sets the Sign-up browser cookie (httpOnly, SameSite=Strict,\nscoped to the auth prefix shared by verify and resend), which binds the link to this browser, so the\nheader does not say whether the address is taken either. The password is required\n(400 otherwise). On an Instance that does not require email verification (the selfhosted Mode) there is no\nmail to carry that notice and no link: the request creates a Verified User with its\nfirst Workspace at once (202, no session and no cookie: the User signs in next), and\na taken address answers 409. Sign-up is open on every Instance (ADR 0063).",
         "parameters": [],
         "responses": {
           "202": {
@@ -850,67 +796,12 @@
                 "schema": {
                   "type": "string"
                 }
-              },
-              "Verification-Next-Request-At": {
-                "required": false,
-                "description": "The next verification mail request time in RFC 3339.",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Verification-Wait": {
-                "required": false,
-                "description": "Set to \"budget\" when the address has an hour wait.",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "An address or IP wait. Only an address wait includes the next verification request time.",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Verification-Next-Request-At": {
-                "required": false,
-                "description": "The next verification mail request time in RFC 3339.",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Verification-Wait": {
-                "required": false,
-                "description": "Set to \"budget\" when the address has an hour wait.",
-                "schema": {
-                  "type": "string"
-                }
               }
             },
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
+                  "$ref": "#/components/schemas/SiteVerificationRequestAccepted"
                 }
               }
             }
@@ -17010,6 +16901,80 @@
         "x-required-permissions": []
       }
     },
+    "/workspaces/{workspaceId}/sms-preview": {
+      "post": {
+        "operationId": "SiteSmsPreview_render",
+        "description": "Render an SMS's text that is not saved, for its editor's Preview: the text a send of it would\ngo out as to a sample Contact, from the same render, and the parts it takes. It writes nothing\nand sends nothing. A text that does not render is a 400 with its reason under `/text`, as a\nsave's. Every Member who may edit a message may preview it.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitePreviewSmsResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site SMS Preview"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SitePreviewSmsInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": []
+      }
+    },
     "/workspaces/{workspaceId}/suppressions": {
       "post": {
         "operationId": "SiteSuppressions_create",
@@ -28713,6 +28678,10 @@
             "format": "int32",
             "description": "Seconds to wait before retrying; set on a 429 so a client that only sees the body can show the wait"
           },
+          "nextRequestAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the next request of the kind a 429 refused will be accepted; sent only by the Sign-up\naddress wait of a verification mail request (ADR 0223)"
+          },
           "debug": {
             "$ref": "#/components/schemas/ProblemDebug",
             "description": "Why a 500 happened, sent only by a development server (`SPHERICON_ENV=development`)"
@@ -36727,6 +36696,39 @@
         },
         "description": "Result of a segment preview: how many deliverable contacts match"
       },
+      "SitePreviewSmsInput": {
+        "type": "object",
+        "required": ["text", "linkTracking"],
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "The text, plain, with Liquid merge tags, as the editor holds it"
+          },
+          "linkTracking": {
+            "type": "boolean",
+            "description": "Whether each http(s) link of the text goes out as a short tracked link, which the part count takes into account"
+          }
+        },
+        "description": "Request body for a preview: an SMS's content as its editor holds it, unsaved (ADR 0210)",
+        "additionalProperties": false
+      },
+      "SitePreviewSmsResult": {
+        "type": "object",
+        "required": ["text", "parts"],
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "The text with its merge tags, filters and conditions rendered for the sample Contact; its links as written",
+            "x-untrusted": true
+          },
+          "parts": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The parts the text is sent in, its links counted as short links while link tracking is on"
+          }
+        },
+        "description": "An SMS's content rendered for a sample Contact, as it would be sent"
+      },
       "SitePublicBrand": {
         "type": "object",
         "required": [
@@ -40898,9 +40900,15 @@
         },
         "description": "The authenticated dashboard user"
       },
-      "SiteVerificationRequestSchedule": {
+      "SiteVerificationRequestAccepted": {
         "type": "object",
-        "description": "The address schedule for a Sign-up verification request when verification is required."
+        "properties": {
+          "nextRequestAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the next verification mail request will be accepted; the minute wait or, once the\naddress budget is spent, the hour wait. Absent when the Instance requires no email\nverification."
+          }
+        },
+        "description": "The accepted verification mail request (ADR 0223)."
       },
       "SiteVerifyEmailInput": {
         "type": "object",

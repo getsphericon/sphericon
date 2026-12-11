@@ -3844,6 +3844,22 @@ export const zSitePreviewSegmentResult = z.object({
 });
 
 /**
+ * Request body for a preview: an SMS's content as its editor holds it, unsaved (ADR 0210)
+ */
+export const zSitePreviewSmsInput = z.strictObject({
+  text: z.string(),
+  linkTracking: z.boolean()
+});
+
+/**
+ * An SMS's content rendered for a sample Contact, as it would be sent
+ */
+export const zSitePreviewSmsResult = z.object({
+  text: z.string(),
+  parts: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
  * The Brand kit of a public page, as it stands
  */
 export const zSitePublicBrand = z.object({
@@ -4788,11 +4804,6 @@ export const zSiteUpdateWorkspaceInput = z.strictObject({
   createdAt: z.unknown().exactOptional(),
   revision: z.unknown().exactOptional()
 });
-
-/**
- * The address schedule for a Sign-up verification request when verification is required.
- */
-export const zSiteVerificationRequestSchedule = z.record(z.string(), z.unknown());
 
 /**
  * Prove an email address with the token sent to it
@@ -7240,6 +7251,13 @@ export const zSiteUserResource = z.object({
 });
 
 /**
+ * The accepted verification mail request (ADR 0223).
+ */
+export const zSiteVerificationRequestAccepted = z.object({
+  nextRequestAt: zTimestamp.exactOptional()
+});
+
+/**
  * A Staff hold on the Workspace's outbound sending (ADR 0009), as the Workspace's
  * members see it. It is not a suspension: it is set from outside, carries its own
  * message, and lifts by itself at its expiry.
@@ -7802,6 +7820,7 @@ export const zProblemDetails = z.object({
   instance: z.string().exactOptional(),
   errors: z.array(zFieldProblem).exactOptional(),
   retryAfter: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
+  nextRequestAt: zTimestamp.exactOptional(),
   debug: zProblemDebug.exactOptional(),
   usedBy: z.array(zUsedBy).exactOptional(),
   workspaces: z.array(zSoleOwnedWorkspace).exactOptional()
@@ -9815,6 +9834,11 @@ export const zSitePasskeyLoginFinishResponse = zSiteLoginResult;
 
 export const zSiteAuthResendVerificationBody = zSiteResendVerificationInput;
 
+/**
+ * The request has been accepted for processing, but processing has not yet completed.
+ */
+export const zSiteAuthResendVerificationResponse = zSiteVerificationRequestAccepted;
+
 export const zSiteAuthResetPasswordBody = zSiteResetPasswordInput;
 
 export const zSiteAuthSecondFactorBody = zSiteLoginSecondFactorInput;
@@ -9825,6 +9849,11 @@ export const zSiteAuthSecondFactorBody = zSiteLoginSecondFactorInput;
 export const zSiteAuthSecondFactorResponse = zSiteLoginResult;
 
 export const zSiteAuthSignUpBody = zSiteSignUpInput;
+
+/**
+ * The request has been accepted for processing, but processing has not yet completed.
+ */
+export const zSiteAuthSignUpResponse = zSiteVerificationRequestAccepted;
 
 export const zSiteAuthSigninNotMeBody = zSiteSigninNotMeInput;
 
@@ -11962,6 +11991,17 @@ export const zSiteSetupChecklistGetPath = z.object({
  * The request has succeeded.
  */
 export const zSiteSetupChecklistGetResponse = zSiteSetupProgress;
+
+export const zSiteSmsPreviewRenderBody = zSitePreviewSmsInput;
+
+export const zSiteSmsPreviewRenderPath = z.object({
+  workspaceId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteSmsPreviewRenderResponse = zSitePreviewSmsResult;
 
 export const zSiteSuppressionsListPath = z.object({
   workspaceId: zEntityId

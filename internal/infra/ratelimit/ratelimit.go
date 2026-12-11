@@ -394,8 +394,6 @@ type WaitError struct {
 
 	Policy string
 	At     time.Time
-	// BudgetExhausted distinguishes the verification address budget from its minute interval.
-	BudgetExhausted bool
 }
 
 func (e *WaitError) Error() string {

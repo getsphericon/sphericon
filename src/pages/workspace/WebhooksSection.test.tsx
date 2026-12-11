@@ -13,6 +13,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import type { SiteWebhookEndpointResource } from '../../generated/site/types.gen.ts'
 import { Route as webhooksRoute } from '../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
+import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId, TIMESTAMPS, workspace } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
@@ -72,6 +73,35 @@ test('lists endpoints, showing all events and the enabled state', async () => {
     .element(screen.getByRole('cell', { name: 'Opened an email', exact: true }))
     .toBeInTheDocument()
   await expect.element(screen.getByText('Disabled', { exact: true })).toBeInTheDocument()
+})
+
+test('pages and searches the endpoints through the route', async () => {
+  const first = endpoint()
+  const second = endpoint({ id: testId(2), url: 'https://example.com/second' })
+  const requests: string[] = []
+  const lists = new Map([
+    ['1|', { items: [first], page: 1, pageSize: 1, totalItems: 2, totalPages: 2 }],
+    ['2|', { items: [second], page: 2, pageSize: 1, totalItems: 2, totalPages: 2 }],
+    ['1|second', { items: [second], page: 1, pageSize: 1, totalItems: 1, totalPages: 1 }],
+  ])
+  worker.use(
+    handleSiteWebhooksList(({ request }) => {
+      const params = new URL(request.url).searchParams
+      const key = `${params.get('page')}|${params.get('search') ?? ''}`
+      requests.push(key)
+      return HttpResponse.json(answerOf(lists, key))
+    }),
+  )
+  const { screen, router } = await renderWithRouter(<WebhooksPage />, mount)
+
+  await expect.element(screen.getByText(first.url)).toBeVisible()
+  await screen.getByRole('button', { name: 'Next page' }).click()
+  await expect.element(screen.getByText(second.url)).toBeVisible()
+  expect(router.state.location.search).toMatchObject({ page: 2 })
+
+  await screen.getByRole('textbox', { name: 'Search by URL' }).fill('second')
+  await expect.poll(() => requests).toContain('1|second')
+  expect(router.state.location.search).toEqual({ search: 'second' })
 })
 
 test('opens the webhook detail from the row and offers a native link', async () => {

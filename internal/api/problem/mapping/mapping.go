@@ -21,6 +21,11 @@ import (
 // goverter:converter
 // goverter:output:file ./converter_gen.go
 // goverter:enum:unknown @panic
+// goverter:extend externalTimestamp
+// goverter:extend collectTimestamp
+// goverter:extend staffTimestamp
+// goverter:extend staffeeTimestamp
+// goverter:extend serviceTimestamp
 // goverter:useZeroValueOnPointerInconsistency
 type Converter interface {
 	SoleOwnedWorkspace(source *ent.Workspace) siteapi.SoleOwnedWorkspace
@@ -58,4 +63,23 @@ type Converter interface {
 	StaffeeUsedByKind(source siteapi.UsedByKind) staffeeapi.UsedByKind
 	// goverter:enum:transform value
 	ServiceUsedByKind(source siteapi.UsedByKind) serviceapi.UsedByKind
+}
+
+// Each contract emits its own Timestamp type over time.Time, which goverter cannot copy field by field.
+func externalTimestamp(source siteapi.Timestamp) externalapi.Timestamp {
+	return externalapi.Timestamp(source)
+}
+
+func collectTimestamp(source siteapi.Timestamp) collectapi.Timestamp {
+	return collectapi.Timestamp(source)
+}
+
+func staffTimestamp(source siteapi.Timestamp) staffapi.Timestamp { return staffapi.Timestamp(source) }
+
+func staffeeTimestamp(source siteapi.Timestamp) staffeeapi.Timestamp {
+	return staffeeapi.Timestamp(source)
+}
+
+func serviceTimestamp(source siteapi.Timestamp) serviceapi.Timestamp {
+	return serviceapi.Timestamp(source)
 }

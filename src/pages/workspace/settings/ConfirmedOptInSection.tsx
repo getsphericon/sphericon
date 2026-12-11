@@ -46,7 +46,7 @@ function ConfirmationEmailForm({
   const values: ConfirmationEmailValues = email
   const form = useAppForm({
     defaultValues: values,
-    validators: { onBlur: zSiteUpdateConfirmationEmailInput },
+    validators: { onDynamic: zSiteUpdateConfirmationEmailInput },
     onSubmit: ({ value }) => save(value),
   })
   const mutation = useResourceMutation({

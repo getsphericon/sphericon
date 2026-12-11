@@ -10,7 +10,7 @@ import type {
 import { DEFAULT_STYLE, paragraphBlocks, stepId, testId } from '../../test/payloads.ts'
 import { definitionOf, flowOf, holdsKept, pathInputOf, stepsBefore } from './definition.ts'
 import type { EventFilterDraft, Flow, FlowStep, TriggerDraft } from './definition.ts'
-import { automationSnapshot } from './submission.ts'
+import { flowSnapshot, sameName } from './submission.ts'
 
 const ROOT = stepId(1)
 
@@ -571,8 +571,8 @@ test('each email step keeps the Integration it names, and one that names none se
   })
 })
 
-test("the saved snapshot changes with the name, the trigger, the steps or a step's Integration", () => {
-  const saved = automationSnapshot('Welcome', flowOf(version(STEPS, 'contact.created')))
+test("the saved snapshot changes with the trigger, the steps or a step's Integration", () => {
+  const saved = flowSnapshot(flowOf(version(STEPS, 'contact.created')))
   const throughRelay: AutomationStep[] = [
     {
       id: stepId(11),
@@ -587,14 +587,16 @@ test("the saved snapshot changes with the name, the trigger, the steps or a step
     ...STEPS.slice(1),
   ]
 
-  const trimmed = automationSnapshot('  Welcome ', flowOf(version(STEPS, 'contact.created')))
-  const renamed = automationSnapshot('Welcome 2', flowOf(version(STEPS, 'contact.created')))
-  const retriggered = automationSnapshot('Welcome', flowOf(version(STEPS, 'email.opened')))
-  const shorter = automationSnapshot('Welcome', flowOf(version(STEPS.slice(1), 'contact.created')))
-  const relayed = automationSnapshot('Welcome', flowOf(version(throughRelay, 'contact.created')))
+  const retriggered = flowSnapshot(flowOf(version(STEPS, 'email.opened')))
+  const shorter = flowSnapshot(flowOf(version(STEPS.slice(1), 'contact.created')))
+  const relayed = flowSnapshot(flowOf(version(throughRelay, 'contact.created')))
 
-  expect(trimmed).toBe(saved)
-  expect([renamed, retriggered, shorter, relayed].filter((other) => other === saved)).toEqual([])
+  expect([retriggered, shorter, relayed].filter((other) => other === saved)).toEqual([])
+})
+
+test('a name typed is the stored one when only spaces around it differ', () => {
+  expect(sameName('  Welcome ', 'Welcome')).toBe(true)
+  expect(sameName('Welcome 2', 'Welcome')).toBe(false)
 })
 
 const PAID: EventFilterInput = {
