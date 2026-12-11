@@ -33,7 +33,7 @@ func finalize(ctx context.Context, s *ent.Scoped, bus *events.Bus, broadcastID i
 		return nil // not all recipients resolved yet
 	}
 
-	err = fire(ctx, s, bus, broadcastID, change{trigger: triggerFinalize}, at, func(u *ent.BroadcastScopedUpdate) {
+	err = moves{bus}.fire(ctx, s, broadcastID, change{trigger: triggerFinalize}, at, func(u *ent.BroadcastScopedUpdate) {
 		u.SetSentAt(at).ClearHoldReason()
 	})
 	if errors.Is(err, lifecycle.ErrInvalidTransition) || errors.Is(err, ErrNotFound) {
