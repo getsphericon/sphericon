@@ -13,6 +13,8 @@ import { PagedTable } from '../../components/PagedTable.tsx'
 import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
+import { refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -431,8 +433,11 @@ function WebhookCreate({ workspaceId, onDone }: { workspaceId: string; onDone: (
   const labelOf = useEventActionLabel()
   const form = useAppForm({
     defaultValues: blankWebhook,
-    validators: { onDynamic: webhookCreate },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onDynamic: webhookCreate,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const mutation = useResourceMutation({
     mutation: siteWebhooksCreateMutation(),
@@ -441,8 +446,8 @@ function WebhookCreate({ workspaceId, onDone }: { workspaceId: string; onDone: (
     onDone,
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function save(body: WebhookValues) {
-    mutation.mutate({ path: { workspaceId }, body })
+  async function save(body: WebhookValues) {
+    await mutation.mutateAsync({ path: { workspaceId }, body })
   }
 
   return (

@@ -10,6 +10,8 @@ import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { PostalAddressNotice } from '../../components/PostalAddressNotice.tsx'
 import { ReportLink } from '../../components/ResourceLinks.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
+import { refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { submitForm } from '../../forms/submitForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -130,8 +132,11 @@ export function AutomationBuilder({ workspaceId, automation, brandStyle }: Autom
   // The bar's name is a form of its own, whose submit is the canvas's Save.
   const form = useAppForm({
     defaultValues: { name: automation.name },
-    validators: { onDynamic: automationName },
-    onSubmit: ({ value }) => send(value.name),
+    validators: {
+      onDynamic: automationName,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, send(value.name)),
+    },
   })
 
   // The canvas as the Automation a write answered holds it, its name with it.
@@ -193,7 +198,7 @@ export function AutomationBuilder({ workspaceId, automation, brandStyle }: Autom
 
   // The Save, once the name passed its form: the flow as it stands, unless a part of it is still
   // being typed.
-  function send(name: string) {
+  async function send(name: string) {
     const submission = automationSubmission(name, flow)
     if (submission === null) {
       return
@@ -207,7 +212,7 @@ export function AutomationBuilder({ workspaceId, automation, brandStyle }: Autom
       return
     }
     sent.current = submission.body
-    update.mutate({ path, body: submission.body })
+    await update.mutateAsync({ path, body: submission.body })
   }
 
   const onSave = () => {
@@ -224,7 +229,7 @@ export function AutomationBuilder({ workspaceId, automation, brandStyle }: Autom
   const storedSnapshot = useMemo(() => flowSnapshot(stored), [stored])
   const flowShown = useMemo(() => flowSnapshot(flow), [flow])
   const unsaved = !sameName(name, automation.name) || flowShown !== storedSnapshot
-  const writing = update.isPending || publish.isPending || revert.isPending
+  const writing = [update, publish, revert].some((write) => write.isPending)
   // A picture still uploading has no address in its step's message yet: Save and Publish wait.
   const uploading = useUploadRunning()
   const held = writing || uploading

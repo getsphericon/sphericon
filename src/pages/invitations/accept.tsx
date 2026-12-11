@@ -10,6 +10,8 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { SigninProviders } from '../../components/SigninProviders.tsx'
 import { SignupItemFields } from '../../components/SignupItemFields.tsx'
+import { refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -89,8 +91,11 @@ function AcceptInvitation() {
   const blank: SetUpValues = { name: '', password: '', signupItems: blankAnswers(items) }
   const form = useAppForm({
     defaultValues: blank,
-    validators: { onDynamic: setUpAccount },
-    onSubmit: ({ value }) => accept(value),
+    validators: {
+      onDynamic: setUpAccount,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, accept(value)),
+    },
   })
 
   const mutation = useResourceMutation({
@@ -111,8 +116,8 @@ function AcceptInvitation() {
   })
 
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function accept(body: SetUpValues) {
-    mutation.mutate({ path: { token }, body })
+  async function accept(body: SetUpValues) {
+    await mutation.mutateAsync({ path: { token }, body })
   }
 
   if (session.isLoading) {

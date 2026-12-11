@@ -13,6 +13,8 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { SigninProviders } from '../../components/SigninProviders.tsx'
 import { SignupItemFields } from '../../components/SignupItemFields.tsx'
+import { refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -122,8 +124,11 @@ function SignUpForm({
   }
   const form = useAppForm({
     defaultValues: blank,
-    validators: { onDynamic: schema },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onDynamic: schema,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const address = useSelector(form.store, (state) => state.values.email)
   const wait = useVerificationMailWait(address)
@@ -157,9 +162,9 @@ function SignUpForm({
   }
 
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function save(value: SignUpValues) {
+  async function save(value: SignUpValues) {
     if (!waiting && !mutation.isPending) {
-      mutation.mutate({ body: omit(value, ['confirm']) })
+      await mutation.mutateAsync({ body: omit(value, ['confirm']) })
     }
   }
 

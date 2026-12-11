@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next'
 
 import { AddButton } from '../../components/PageHeader.tsx'
 import { FormActions } from '../../forms/FormActions.tsx'
+import { refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -46,7 +48,10 @@ function AddPasskeyForm({ passwordless, onClose }: { passwordless: boolean; onCl
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { name: '', currentPassword: '' },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const add = useResourceMutation({
     mutation: { mutationFn: addPasskey },
@@ -56,8 +61,8 @@ function AddPasskeyForm({ passwordless, onClose }: { passwordless: boolean; onCl
     onDone: onClose,
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function save(value: AddPasskey) {
-    add.mutate(value)
+  async function save(value: AddPasskey) {
+    await add.mutateAsync(value)
   }
 
   return (
@@ -142,7 +147,10 @@ function RenamePasskeyForm({ passkey, onClose }: { passkey: SitePasskey; onClose
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { name: passkey.name },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const rename = useResourceMutation({
     mutation: sitePasskeysRenameMutation(),
@@ -151,8 +159,8 @@ function RenamePasskeyForm({ passkey, onClose }: { passkey: SitePasskey; onClose
     form,
     onDone: onClose,
   })
-  function save(body: typeof form.state.values) {
-    rename.mutate({ path: { id: passkey.id }, body })
+  async function save(body: typeof form.state.values) {
+    await rename.mutateAsync({ path: { id: passkey.id }, body })
   }
 
   return (
@@ -191,7 +199,10 @@ function RemovePasskeyForm({
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { currentPassword: '' },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const remove = useResourceMutation({
     mutation: sitePasskeysRemoveMutation(),
@@ -200,8 +211,8 @@ function RemovePasskeyForm({
     form,
     onDone: onClose,
   })
-  function save(body: typeof form.state.values) {
-    remove.mutate({ path: { id: passkey.id }, body })
+  async function save(body: typeof form.state.values) {
+    await remove.mutateAsync({ path: { id: passkey.id }, body })
   }
 
   return (

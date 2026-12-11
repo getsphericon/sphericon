@@ -4,6 +4,8 @@ import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { FormActions } from '../../forms/FormActions.tsx'
+import { refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -47,7 +49,10 @@ export function DeleteUserForm({ token, onCancel }: { token?: string; onCancel?:
   const statusQuery = useQuery(siteSecondFactorGetStatusOptions())
   const form = useAppForm({
     defaultValues: { email: '', currentPassword: '', code: '' },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
 
   const deleteUser = useResourceMutation({
@@ -62,8 +67,8 @@ export function DeleteUserForm({ token, onCancel }: { token?: string; onCancel?:
     },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function save(value: typeof form.state.values) {
-    deleteUser.mutate({ body: { ...value, ...(token === undefined ? {} : { token }) } })
+  async function save(value: typeof form.state.values) {
+    await deleteUser.mutateAsync({ body: { ...value, ...(token === undefined ? {} : { token }) } })
   }
 
   const status = statusQuery.data
@@ -119,7 +124,10 @@ function DeleteUserLinkForm({ onCancel, onSent }: { onCancel: () => void; onSent
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { email: '' },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
 
   const requestLink = useResourceMutation({
@@ -129,8 +137,8 @@ function DeleteUserLinkForm({ onCancel, onSent }: { onCancel: () => void; onSent
     form,
     onDone: onSent,
   })
-  function save(body: typeof form.state.values) {
-    requestLink.mutate({ body })
+  async function save(body: typeof form.state.values) {
+    await requestLink.mutateAsync({ body })
   }
 
   return (

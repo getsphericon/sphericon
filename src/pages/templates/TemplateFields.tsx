@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
 import { EmailContentFields, PreviewTextField } from '../../components/EmailContentFields.tsx'
+import { submitRefusals } from '../../forms/refusals.ts'
 import { withForm } from '../../forms/useAppForm.ts'
 import type { BrandKitResource } from '../../generated/site/types.gen.ts'
 import { zSiteUpdateTemplateInput } from '../../generated/site/zod.gen.ts'
@@ -44,7 +45,7 @@ const noValues: TemplateValues = {
 // builds the body (ADR 0218).
 export const TemplateFields = withForm({
   defaultValues: noValues,
-  validators: { onDynamic: templateUpdate },
+  validators: { onDynamic: templateUpdate, onSubmitAsync: submitRefusals },
   render: function Render({ form }) {
     const { t } = useTranslation()
     return (

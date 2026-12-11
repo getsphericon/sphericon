@@ -20,6 +20,8 @@ import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
+import { refusedBy, submitRefusals } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm, withForm } from '../../forms/useAppForm.ts'
 import {
@@ -183,7 +185,7 @@ const columnProps: {
 // control; a refusal of one of its fields under that field.
 const ColumnFields = withForm({
   defaultValues: blankMapping,
-  validators: { onDynamic: zContactImportMappingInput },
+  validators: { onDynamic: zContactImportMappingInput, onSubmitAsync: submitRefusals },
   props: columnProps,
   render: function Render({ form, at, header, fields, targetData, canSuppress }) {
     const { t } = useTranslation()
@@ -323,8 +325,11 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
   const mapping: ContactImportMappingInput = imp.mapping
   const form = useAppForm({
     defaultValues: mapping,
-    validators: { onDynamic: zContactImportMappingInput },
-    onSubmit: ({ value }) => saveMapping(value),
+    validators: {
+      onDynamic: zContactImportMappingInput,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, saveMapping(value)),
+    },
   })
   const save = useResourceMutation({
     mutation: siteContactImportsSaveMappingMutation(),
@@ -332,8 +337,8 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
     form,
     onDone: (saved) => form.reset(saved.mapping),
   })
-  function saveMapping(value: ContactImportMappingInput) {
-    save.mutate({ path, body: value })
+  async function saveMapping(value: ContactImportMappingInput) {
+    await save.mutateAsync({ path, body: value })
   }
   const run = useMutation(siteContactImportsRunMutation())
   // isDirty stays once a field changed, even when it is typed back; this follows the values.

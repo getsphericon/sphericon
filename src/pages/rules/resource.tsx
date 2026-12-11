@@ -12,6 +12,8 @@ import { useResourceKind } from '../../components/resourceKind.tsx'
 import { ViewLink } from '../../components/ResourceLinks.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
+import { refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -40,8 +42,11 @@ export function RuleCreatePage() {
   const { workspaceId } = workspaceRoute.useParams()
   const form = useAppForm({
     defaultValues: blankRule,
-    validators: { onDynamic: zSiteUpdateRuleInput },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onDynamic: zSiteUpdateRuleInput,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const mutation = useResourceMutation({
     mutation: siteRulesCreateMutation(),
@@ -52,8 +57,8 @@ export function RuleCreatePage() {
       navigate({ to: rulesEditRoute.to, params: { workspaceId, ruleId: created.id } }),
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function save(value: RuleValues) {
-    mutation.mutate({ path: { workspaceId }, body: value })
+  async function save(value: RuleValues) {
+    await mutation.mutateAsync({ path: { workspaceId }, body: value })
   }
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
 
@@ -97,8 +102,11 @@ function RuleEdit() {
   const rule: RuleValues = data
   const form = useAppForm({
     defaultValues: rule,
-    validators: { onDynamic: zSiteUpdateRuleInput },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onDynamic: zSiteUpdateRuleInput,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const update = useResourceMutation({
     mutation: siteRulesUpdateMutation(),
@@ -107,8 +115,8 @@ function RuleEdit() {
     form,
     onDone: (updated) => form.reset(updated),
   })
-  function save(value: RuleValues) {
-    update.mutate({ path, body: value })
+  async function save(value: RuleValues) {
+    await update.mutateAsync({ path, body: value })
   }
   const publish = useResourceMutation({
     mutation: siteRulesPublishMutation(),

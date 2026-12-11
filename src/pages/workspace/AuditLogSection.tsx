@@ -37,6 +37,8 @@ import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
 import { ActiveTableFilters, ResetFiltersButton } from '../../components/TableFilters.tsx'
 import { TableRefresh, TableToolbarAction } from '../../components/TableRefresh.tsx'
+import { refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -451,8 +453,11 @@ function RetentionForm({
   const values: RetentionValues = retention
   const form = useAppForm({
     defaultValues: values,
-    validators: { onDynamic: zSiteAuditRetentionInput },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onDynamic: zSiteAuditRetentionInput,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const mutation = useResourceMutation({
     mutation: siteAuditSetRetentionMutation(),
@@ -462,8 +467,8 @@ function RetentionForm({
     onDone: onClose,
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function save(value: RetentionValues) {
-    mutation.mutate({ path: { workspaceId }, body: value })
+  async function save(value: RetentionValues) {
+    await mutation.mutateAsync({ path: { workspaceId }, body: value })
   }
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)

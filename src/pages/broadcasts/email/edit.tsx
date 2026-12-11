@@ -5,7 +5,10 @@ import { useTranslation } from 'react-i18next'
 import { LintWarnings } from '../../../components/LintWarnings.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { PageSkeleton } from '../../../components/Skeletons.tsx'
+import { refusedBy } from '../../../forms/refusals.ts'
+import type { Refused } from '../../../forms/refusals.ts'
 import { useAppForm } from '../../../forms/useAppForm.ts'
+import { useSubmitActions } from '../../../forms/useSubmitActions.ts'
 import {
   siteEmailBroadcastsGetOptions,
   siteEmailBroadcastsUpdateMutation,
@@ -15,6 +18,7 @@ import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { Route as emailEditRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit.tsx'
 import { broadcastRoutes } from '../../../utils/broadcastRoutes.ts'
 import { BroadcastEditor } from '../BroadcastEditor.tsx'
+import type { BroadcastAction } from '../BroadcastEditor.tsx'
 import { EmailBroadcastForm, emailBroadcastUpdate } from './EmailBroadcastForm.tsx'
 import type { EmailBroadcastValues } from './EmailBroadcastForm.tsx'
 import { EmailTestSendForm } from './EmailTestSendForm.tsx'
@@ -59,10 +63,17 @@ function EmailBroadcastEditForm({ broadcast }: { broadcast: SiteEmailBroadcastRe
 
   // The read Broadcast is the form's values as it is; it is typed as the values its fields edit.
   const values: EmailBroadcastValues = broadcast
+  const submits = useSubmitActions<BroadcastAction>()
   const form = useAppForm({
     defaultValues: values,
-    validators: { onDynamic: emailBroadcastUpdate },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onDynamic: emailBroadcastUpdate,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(
+          formApi,
+          submits.run(async () => save(value)),
+        ),
+    },
   })
   const update = useResourceMutation({
     mutation: siteEmailBroadcastsUpdateMutation(),
@@ -72,8 +83,8 @@ function EmailBroadcastEditForm({ broadcast }: { broadcast: SiteEmailBroadcastRe
     onDone: (updated) => form.reset(updated),
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function save(value: EmailBroadcastValues) {
-    update.mutate({ path, body: value })
+  async function save(value: EmailBroadcastValues) {
+    await update.mutateAsync({ path, body: value })
   }
 
   return (
@@ -81,6 +92,7 @@ function EmailBroadcastEditForm({ broadcast }: { broadcast: SiteEmailBroadcastRe
       broadcast={broadcast}
       channel={broadcast.content.channel}
       form={form}
+      submits={submits}
       saving={update.isPending}
       confirmationNotes={<LintWarnings warnings={broadcast.warnings} />}
       testSend={<EmailTestSendForm path={path} />}

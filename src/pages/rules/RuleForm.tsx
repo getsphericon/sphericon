@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 
 import { ConditionField } from '../../components/conditions/ConditionField.tsx'
 import { EventActionOption } from '../../components/EventActionName.tsx'
+import { submitRefusals } from '../../forms/refusals.ts'
 import { withForm } from '../../forms/useAppForm.ts'
 import {
   siteAutomationsListOptions,
@@ -28,7 +29,7 @@ const groupDescriptionProps = { mb: 'calc(var(--mantine-spacing-xs) / 2)' }
 // (ADR 0206).
 export const RuleFields = withForm({
   defaultValues: blankRule,
-  validators: { onDynamic: zSiteUpdateRuleInput },
+  validators: { onDynamic: zSiteUpdateRuleInput, onSubmitAsync: submitRefusals },
   render: function Render({ form }) {
     const { t } = useTranslation()
     const actionFilter = useEventActionFilter()

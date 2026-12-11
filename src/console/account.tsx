@@ -6,6 +6,8 @@ import { useTranslation } from 'react-i18next'
 import { AuthenticatorSetup } from '../components/AuthenticatorSetup.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 import { FormActions } from '../forms/FormActions.tsx'
+import { refusedBy } from '../forms/refusals.ts'
+import type { Refused } from '../forms/refusals.ts'
 import { SaveForm } from '../forms/SaveForm.tsx'
 import { useAppForm } from '../forms/useAppForm.ts'
 import {
@@ -28,7 +30,10 @@ function ChangePasswordForm({ onClose, onChanged }: ActionProps) {
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { currentPassword: '', newPassword: '', code: '' },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const change = useResourceMutation({
     mutation: { ...staffMeChangePasswordMutation(), gcTime: 0 },
@@ -38,8 +43,8 @@ function ChangePasswordForm({ onClose, onChanged }: ActionProps) {
     errorTitle: t(($) => $.profile.passwordErrorTitle),
     onDone: onChanged,
   })
-  function save(body: typeof form.state.values) {
-    change.mutate({ body })
+  async function save(body: typeof form.state.values) {
+    await change.mutateAsync({ body })
   }
 
   return (
@@ -87,7 +92,10 @@ function ConfirmReplacementForm({
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { currentPassword: '', code: '', newCode: '' },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const replace = useResourceMutation({
     mutation: { ...staffMeReplaceAuthenticatorMutation(), gcTime: 0 },
@@ -97,8 +105,8 @@ function ConfirmReplacementForm({
     errorTitle: t(($) => $.console.account.authenticatorError),
     onDone: onChanged,
   })
-  function save(proof: typeof form.state.values) {
-    replace.mutate({ body: { ...proof, challenge: replacement.challenge } })
+  async function save(proof: typeof form.state.values) {
+    await replace.mutateAsync({ body: { ...proof, challenge: replacement.challenge } })
   }
 
   return (

@@ -27,6 +27,8 @@ import { ResourceActionsMenu } from '../components/ResourceActionsMenu.tsx'
 import { pageKind } from '../components/resourceKind.tsx'
 import { AnchorLink } from '../components/RouterLink.tsx'
 import { PageSkeleton } from '../components/Skeletons.tsx'
+import { refusedBy } from '../forms/refusals.ts'
+import type { Refused } from '../forms/refusals.ts'
 import { SaveForm } from '../forms/SaveForm.tsx'
 import { useAppForm } from '../forms/useAppForm.ts'
 import {
@@ -58,8 +60,11 @@ function TitleForm({ item }: { item: StaffSignupItemResource }) {
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { title: item.title },
-    validators: { onDynamic: titleSchema },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onDynamic: titleSchema,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const mutation = useResourceMutation({
     mutation: staffSignupItemsUpdateMutation(),
@@ -69,8 +74,8 @@ function TitleForm({ item }: { item: StaffSignupItemResource }) {
     onDone: (updated) => form.reset({ title: updated.title }),
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function save(body: typeof form.state.values) {
-    mutation.mutate({ path: { id: item.id }, body })
+  async function save(body: typeof form.state.values) {
+    await mutation.mutateAsync({ path: { id: item.id }, body })
   }
 
   return (
@@ -207,7 +212,10 @@ function DraftEditor({ item }: { item: StaffSignupItemResource }) {
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { draft: item.draft },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const mutation = useResourceMutation({
     mutation: staffSignupItemsSaveDraftMutation(),
@@ -216,8 +224,8 @@ function DraftEditor({ item }: { item: StaffSignupItemResource }) {
     form,
     onDone: (updated) => form.reset({ draft: updated.draft }),
   })
-  function save(body: typeof form.state.values) {
-    mutation.mutate({ path: { id: item.id }, body })
+  async function save(body: typeof form.state.values) {
+    await mutation.mutateAsync({ path: { id: item.id }, body })
   }
   const markdown = useSelector(form.store, (state) => state.values.draft)
   // isDirty stays once the text changed, even when it is typed back; this follows the values.
@@ -268,8 +276,11 @@ function PublishForm({ item, unsaved }: { item: StaffSignupItemResource; unsaved
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { label: '' },
-    validators: { onDynamic: zStaffLegalDocumentPublishInput },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onDynamic: zStaffLegalDocumentPublishInput,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const mutation = useResourceMutation({
     mutation: staffSignupItemsPublishMutation(),
@@ -278,8 +289,8 @@ function PublishForm({ item, unsaved }: { item: StaffSignupItemResource; unsaved
     form,
     onDone: () => form.reset(),
   })
-  function save(body: typeof form.state.values) {
-    mutation.mutate({ path: { id: item.id }, body })
+  async function save(body: typeof form.state.values) {
+    await mutation.mutateAsync({ path: { id: item.id }, body })
   }
   return (
     <SaveForm form={form} pending={mutation.isPending}>
