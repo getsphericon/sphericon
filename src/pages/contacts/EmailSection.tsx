@@ -16,15 +16,14 @@ import {
 import type {
   ChannelConsent,
   ChannelState,
-  DestinationConfirmation,
   StandingOptOut,
 } from '../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
-import { useConfirmationProvenances, useOptOutVias } from '../../hooks/useConsentLabels.ts'
+import { useOptOutVias } from '../../hooks/useConsentLabels.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
-import { AttributeTable } from './AttributeTable.tsx'
 import { channelConsent, channelStateColors } from './channelConsent.ts'
+import { ConfirmationTable } from './ConfirmationTable.tsx'
 import { ConsentHistory, PastConsent } from './ConsentHistory.tsx'
 import type { ConsentNames } from './consentNames.tsx'
 import { OptOutMessageLink, SendingSourceName } from './consentNames.tsx'
@@ -78,7 +77,16 @@ function EmailConsent({ workspaceId, contactId }: Props) {
         </Button.Group>
       </PageHeader>
       <EmailState email={email} />
-      <EmailConfirmation confirmation={email.confirmation} />
+      {email.confirmation ? (
+        <ConfirmationTable
+          confirmation={email.confirmation}
+          confirmedAtLabel={t(($) => $.contacts.emailConfirmedAt)}
+        />
+      ) : (
+        <Text c="dimmed" size="sm">
+          {t(($) => $.contacts.emailNoConfirmation)}
+        </Text>
+      )}
       <OptOutTable workspaceId={workspaceId} names={consent} optOuts={email.optOuts} />
       <ConsentHistory workspaceId={workspaceId} names={consent} history={email.history} />
     </Stack>
@@ -157,41 +165,6 @@ function EmailState({ email }: { email: ChannelConsent }) {
         {t(($) => $.channelStates[email.state])}
       </DetailsBadge>
     </Group>
-  )
-}
-
-// EmailConfirmation is the address's Confirmation: how and when it was given, and the evidence an
-// import or the API brought with it, only when it brought some.
-function EmailConfirmation({ confirmation }: { confirmation: DestinationConfirmation | null }) {
-  const { t } = useTranslation()
-  const { formatDateTime } = useFormat()
-  const provenances = useConfirmationProvenances()
-  if (!confirmation) {
-    return (
-      <Text c="dimmed" size="sm">
-        {t(($) => $.contacts.emailNoConfirmation)}
-      </Text>
-    )
-  }
-  const evidence = [
-    { label: t(($) => $.contacts.emailWording), value: confirmation.wording },
-    { label: t(($) => $.contacts.emailSource), value: confirmation.source },
-    { label: t(($) => $.contacts.emailBrand), value: confirmation.brand },
-  ].flatMap(({ label, value }) => (value ? [{ label, value }] : []))
-  return (
-    <AttributeTable
-      rows={[
-        {
-          label: t(($) => $.contacts.emailConfirmedAt),
-          value: formatDateTime(confirmation.confirmedAt),
-        },
-        {
-          label: t(($) => $.contacts.emailProvenance),
-          value: provenances[confirmation.provenance],
-        },
-        ...evidence,
-      ]}
-    />
   )
 }
 
