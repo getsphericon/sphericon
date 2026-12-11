@@ -62,6 +62,8 @@ func (m *UseCase) NewPeople(ctx context.Context, s *ent.Scoped, w Window) (*NewP
 			report.Total += r.Count
 		case contact.SourceImport:
 			p.Import += r.Count
+		case contact.SourceEventSource:
+			// A Contact a customer data platform created is in no series of the report yet.
 		case contact.SourceInstance:
 			// An Internal Contact stands for one of the Instance's Users, never a new person.
 		}

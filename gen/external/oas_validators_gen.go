@@ -7653,6 +7653,8 @@ func (s ContactExportSource) Validate() error {
 		return nil
 	case "instance":
 		return nil
+	case "event_source":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}

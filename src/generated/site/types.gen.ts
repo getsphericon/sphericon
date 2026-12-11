@@ -2620,7 +2620,8 @@ export const ContactExportSource = {
   API: 'api',
   TRACKER: 'tracker',
   IMPORT: 'import',
-  INSTANCE: 'instance'
+  INSTANCE: 'instance',
+  EVENT_SOURCE: 'event_source'
 } as const;
 
 /**

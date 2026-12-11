@@ -588,7 +588,8 @@ export const zContactExportSource = z.enum([
   'api',
   'tracker',
   'import',
-  'instance'
+  'instance',
+  'event_source'
 ]);
 
 /**

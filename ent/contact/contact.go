@@ -200,11 +200,12 @@ type Source string
 
 // Source values.
 const (
-	SourceManual   Source = "manual"
-	SourceAPI      Source = "api"
-	SourceTracker  Source = "tracker"
-	SourceImport   Source = "import"
-	SourceInstance Source = "instance"
+	SourceManual      Source = "manual"
+	SourceAPI         Source = "api"
+	SourceTracker     Source = "tracker"
+	SourceImport      Source = "import"
+	SourceInstance    Source = "instance"
+	SourceEventSource Source = "event_source"
 )
 
 func (s Source) String() string {
@@ -214,7 +215,7 @@ func (s Source) String() string {
 // SourceValidator is a validator for the "source" field enum values. It is called by the builders before save.
 func SourceValidator(s Source) error {
 	switch s {
-	case SourceManual, SourceAPI, SourceTracker, SourceImport, SourceInstance:
+	case SourceManual, SourceAPI, SourceTracker, SourceImport, SourceInstance, SourceEventSource:
 		return nil
 	default:
 		return fmt.Errorf("contact: invalid enum value for source field: %q", s)
@@ -555,5 +556,5 @@ const (
 
 // Values is every value of the Source enum, in the schema's order.
 func (Source) Values() []string {
-	return []string{"manual", "api", "tracker", "import", "instance"}
+	return []string{"manual", "api", "tracker", "import", "instance", "event_source"}
 }

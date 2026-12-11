@@ -17041,6 +17041,8 @@ func (s *ContactExportSource) Decode(d *jx.Decoder) error {
 		*s = ContactExportSourceImport
 	case ContactExportSourceInstance:
 		*s = ContactExportSourceInstance
+	case ContactExportSourceEventSource:
+		*s = ContactExportSourceEventSource
 	default:
 		*s = ContactExportSource(v)
 	}

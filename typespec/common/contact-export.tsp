@@ -11,6 +11,7 @@ enum ContactExportSource {
   tracker,
   `import`,
   instance,
+  event_source,
 }
 
 /** The contact itself */
