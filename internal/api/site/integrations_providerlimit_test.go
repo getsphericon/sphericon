@@ -126,7 +126,18 @@ func TestSiteIntegrationsReportEffectiveLimitAndUsage(t *testing.T) {
 
 // compatibleInput is an SES Integration with its own endpoint: an SES-compatible service
 // (a self-hosted gateway) that has no quota call, so the user gives its Provider limit.
-func compatibleInput() siteapi.SiteIntegrationConfigInput {
+func compatibleInput() siteapi.SiteCreateIntegrationConfigInput {
+	return siteapi.SiteCreateIntegrationConfigInput{
+		OneOf: siteapi.NewSiteCreateSesConfigInputSiteCreateIntegrationConfigInputSum(siteapi.SiteCreateSesConfigInput{
+			Kind: siteapi.SiteCreateSesConfigInputKindSes, Region: "ru-central1", AccessKeyId: "AKIA1234",
+			SecretAccessKey: "secret", From: "noreply@acme.test",
+			Endpoint: "https://email.example.com",
+		}),
+	}
+}
+
+// saveCompatibleInput is compatibleInput as a save of the credentials writes it.
+func saveCompatibleInput() siteapi.SiteIntegrationConfigInput {
 	return siteapi.SiteIntegrationConfigInput{
 		OneOf: siteapi.NewSiteSesConfigInputSiteIntegrationConfigInputSum(siteapi.SiteSesConfigInput{
 			Kind: siteapi.SiteSesConfigInputKindSes, Region: "ru-central1", AccessKeyId: "AKIA1234",
@@ -190,7 +201,7 @@ func TestSiteIntegrationsSesCompatibleKeepsTheProviderLimit(t *testing.T) {
 	// The fixture's AWS SES Integration has no endpoint and no limit.
 	params := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: fixtures.IntegrationAcmeSesID}
 
-	_, err := saveCredentials(t, c, fixtures.IntegrationAcmeSesID, new(compatibleInput()))
+	_, err := saveCredentials(t, c, fixtures.IntegrationAcmeSesID, new(saveCompatibleInput()))
 	bothMissing := refusedFields(t, err)
 	assert.Equal(t, []string{"/maxPerDay", "/maxPerSecond"}, bothMissing)
 
@@ -199,7 +210,7 @@ func TestSiteIntegrationsSesCompatibleKeepsTheProviderLimit(t *testing.T) {
 		MaxPerDay:    siteapi.NewOptNilMaxPerDay(200),
 	}, params)
 	require.NoError(t, err)
-	_, err = saveCredentials(t, c, fixtures.IntegrationAcmeSesID, new(compatibleInput()))
+	_, err = saveCredentials(t, c, fixtures.IntegrationAcmeSesID, new(saveCompatibleInput()))
 	require.NoError(t, err, "the stored values let the endpoint in")
 
 	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{

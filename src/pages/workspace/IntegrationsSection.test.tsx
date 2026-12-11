@@ -153,6 +153,52 @@ test('connects an SMTP provider as typed', async () => {
     ])
 })
 
+// An empty Submit marks every field the person must fill (ADR 0234) and sends nothing; a field's
+// error clears once it is filled and left.
+const keepDefaults = async (dialog: Locator) => {
+  await expect.element(dialog).toBeVisible()
+}
+const chooseAuthToken = async (dialog: Locator) => {
+  await dialog.getByText('The Auth Token').click()
+}
+const requiredOnCreate: [tile: string, labels: RegExp[], choose: typeof chooseAuthToken][] = [
+  ['SMTP', [/^SMTP host/, /^From address/], keepDefaults],
+  [
+    'Amazon SES',
+    [/^AWS region/, /^Access key ID/, /^Secret access key/, /^From address/],
+    keepDefaults,
+  ],
+  [
+    'SES-compatible service',
+    [/^AWS region/, /^Access key ID/, /^Secret access key/, /^From address/],
+    keepDefaults,
+  ],
+  ['Telegram', [/^Bot token/], keepDefaults],
+  ['Twilio', [/^Account SID/, /^API key secret/, /^Send from/], keepDefaults],
+  ['Twilio', [/^Account SID/, /^Auth Token/, /^Send from/], chooseAuthToken],
+]
+
+test.each(requiredOnCreate)(
+  'an empty Submit of the %s tile marks every required field and sends nothing',
+  async (tile, labels, choose) => {
+    const bodies: unknown[] = []
+    worker.use(...list([]), create(bodies))
+    const screen = await render()
+
+    const dialog = await connect(screen, tile, choose)
+
+    await Promise.all(
+      labels.map(async (label) => expect.element(dialog.getByLabelText(label)).toBeInvalid()),
+    )
+    expect(bodies).toEqual([])
+
+    const first = dialog.getByLabelText(labels.at(0) ?? '')
+    await first.fill('x')
+    await userEvent.tab()
+    await expect.element(first).toBeValid()
+  },
+)
+
 test('a second provider is the default only when asked, and may be named', async () => {
   const bodies: unknown[] = []
   worker.use(...list([smtp]), create(bodies))
@@ -1241,12 +1287,8 @@ test('saves a Twilio account again with its stored secret and Auth Token left bl
 })
 
 test('a Twilio account saved again needs its Account SID', async () => {
-  worker.use(
-    ...list([twilioAccount]),
-    handleSiteIntegrationsSaveCredentials(() =>
-      problem(400, { errors: { 'config.accountSid': ['this field is required'] } }),
-    ),
-  )
+  const bodies: unknown[] = []
+  worker.use(...list([twilioAccount]), saveCredentials(bodies))
   const screen = await render()
 
   const dialog = await openCredentials(screen)
@@ -1255,7 +1297,8 @@ test('a Twilio account saved again needs its Account SID', async () => {
   await dialog.getByRole('button', { name: 'Save credentials' }).click()
 
   await expect.element(accountSid).toBeInvalid()
-  await expect.element(accountSid).toHaveAccessibleDescription(/this field is required/)
+  await expect.element(accountSid).toHaveAccessibleDescription(/This field is required/)
+  expect(bodies).toEqual([])
 })
 
 test("a refusal of a Twilio account's credential shows under its choice", async () => {

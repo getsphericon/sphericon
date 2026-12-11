@@ -252,7 +252,7 @@ func TestAModuleRefusalAnswersByItsKindAlikeOnBothSurfaces(t *testing.T) {
 
 func TestAConflictRefusalAnswers409AlikeOnBothSurfaces(t *testing.T) {
 	k := newKindSurfaces(t)
-	inbox := siteapi.SiteIntegrationConfigInput{OneOf: siteapi.NewInboxConfigInputSiteIntegrationConfigInputSum(
+	inbox := siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewInboxConfigInputSiteCreateIntegrationConfigInputSum(
 		siteapi.InboxConfigInput{Kind: siteapi.InboxConfigInputKindInbox})}
 	params := siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID}
 	_, err := k.site.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{Name: siteapi.NewOptName("Kept inbox"), Config: inbox}, params)

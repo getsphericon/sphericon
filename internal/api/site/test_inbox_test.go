@@ -24,9 +24,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func inboxInput() siteapi.SiteIntegrationConfigInput {
-	return siteapi.SiteIntegrationConfigInput{
-		OneOf: siteapi.NewInboxConfigInputSiteIntegrationConfigInputSum(siteapi.InboxConfigInput{
+func inboxInput() siteapi.SiteCreateIntegrationConfigInput {
+	return siteapi.SiteCreateIntegrationConfigInput{
+		OneOf: siteapi.NewInboxConfigInputSiteCreateIntegrationConfigInputSum(siteapi.InboxConfigInput{
 			Kind: siteapi.InboxConfigInputKindInbox,
 		}),
 	}

@@ -24,6 +24,13 @@ enum TwilioCredential {
 @pattern("^[A-Za-z0-9_-]*$")
 scalar SiteSesConfigurationSet extends string;
 
+/** A write-only secret a create sets: never blank, as a create has no stored one to keep (ADR 0234) */
+@minLength(1)
+scalar NewSecret extends string;
+
+/** A write-only secret a save of the credentials writes: blank keeps the stored one (ADR 0234) */
+scalar KeptSecret extends string;
+
 /** An SMTP server's settings */
 model SiteSmtpConfig {
   kind: "smtp";
@@ -53,6 +60,7 @@ model SiteSmtpConfigInput {
   kind: "smtp";
 
   /** The server's host name */
+  @minLength(1)
   host: string;
 
   /** The server's port */
@@ -105,17 +113,18 @@ model SiteSesConfig {
 
 /** An SES account's settings as the console writes them */
 @takesTheRead(SiteSesConfig)
-model SiteSesConfigInput {
+model SiteSesConfigInputOf<Secret extends string> {
   kind: "ses";
 
   /** The region it sends from */
+  @minLength(1)
   region: string;
 
-  /** The access key ID; blank keeps the stored one */
-  accessKeyId: string;
+  /** The access key ID; a save takes blank as keeping the stored one, a create requires it */
+  accessKeyId: Secret;
 
-  /** The secret access key; blank keeps the stored one while the region, the endpoint and the access key ID stay */
-  secretAccessKey: string;
+  /** The secret access key; a save takes blank as keeping the stored one while the region, the endpoint and the access key ID stay */
+  secretAccessKey: Secret;
 
   /** The From address */
   from: EmailAddress;
@@ -129,6 +138,12 @@ model SiteSesConfigInput {
   /** The SES configuration set every send names, to route it to a dedicated IP pool; blank sends through the account's default pool. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused */
   configurationSet: SiteSesConfigurationSet;
 }
+
+/** An SES account's settings as a save of the credentials writes them: a blank secret keeps the stored one */
+model SiteSesConfigInput is SiteSesConfigInputOf<KeptSecret>;
+
+/** An SES account's settings as a create writes them: its secrets are required */
+model SiteCreateSesConfigInput is SiteSesConfigInputOf<NewSecret>;
 
 /** A Telegram bot of the Workspace's own */
 model SiteTelegramConfig {
@@ -146,12 +161,18 @@ model SiteTelegramConfig {
 
 /** A Telegram bot as the console writes it. Saving it checks the token with Telegram and points the bot's webhook at the integration's hook, replacing any webhook the bot had: use a bot dedicated to sphericon */
 @takesTheRead(SiteTelegramConfig)
-model SiteTelegramConfigInput {
+model SiteTelegramConfigInputOf<Secret extends string> {
   kind: "telegram";
 
-  /** The bot token @BotFather gives (`123456789:AA…`). Blank keeps the stored one; a token of another bot is refused */
-  token: string;
+  /** The bot token @BotFather gives (`123456789:AA…`). A save takes blank as keeping the stored one, a create requires it; a token of another bot is refused */
+  token: Secret;
 }
+
+/** A Telegram bot as a save of the credentials writes it: a blank token keeps the stored one */
+model SiteTelegramConfigInput is SiteTelegramConfigInputOf<KeptSecret>;
+
+/** A Telegram bot as a create writes it: its token is required */
+model SiteCreateTelegramConfigInput is SiteTelegramConfigInputOf<NewSecret>;
 
 /** A Workspace's own Twilio account on the `sms` channel */
 model SiteTwilioConfig {
@@ -181,24 +202,32 @@ model SiteTwilioConfig {
 
 /** A Twilio account as the console writes it. Saving it reads the sender with the credentials (a wrong or revoked key is a 400) and points the sender's inbound messages, and a Messaging Service's delivery reports, at the integration's hook */
 @takesTheRead(SiteTwilioConfig)
-model SiteTwilioConfigInput {
+model SiteTwilioConfigInputOf<Secret extends string> {
   kind: "twilio";
 
   /** How it sends */
   credential: TwilioCredential;
 
   /** The Account SID (`AC…`) */
+  @minLength(1)
   accountSid: string;
 
   /** The API key's SID (`SK…`) to send with; read only with the `apiKey` credential */
   apiKeySid: string;
 
-  /** The API key's secret, or the Auth Token with the `authToken` credential. Blank keeps the stored one while the Account SID and the API key stay. An Auth Token typed here also signs the callbacks: it becomes the `twilio` Preset's `auth_token` */
-  secret: string;
+  /** The API key's secret, or the Auth Token with the `authToken` credential. A save takes blank as keeping the stored one while a create requires it, and the Account SID and the API key stay. An Auth Token typed here also signs the callbacks: it becomes the `twilio` Preset's `auth_token` */
+  secret: Secret;
 
   /** What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`) */
+  @minLength(1)
   from: string;
 }
+
+/** A Twilio account as a save of the credentials writes it: a blank secret keeps the stored one */
+model SiteTwilioConfigInput is SiteTwilioConfigInputOf<KeptSecret>;
+
+/** A Twilio account as a create writes it: its secret is required */
+model SiteCreateTwilioConfigInput is SiteTwilioConfigInputOf<NewSecret>;
 
 /** An Integration's config as the console reads it, discriminated by `kind` */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
@@ -220,6 +249,16 @@ union SiteIntegrationConfigInput {
   twilio: SiteTwilioConfigInput,
 }
 
+/** An Integration's config as a create writes it, discriminated by `kind`: what a save of the credentials takes, with the secrets a create has no stored one of required (ADR 0234) */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union SiteCreateIntegrationConfigInput {
+  smtp: SiteSmtpConfigInput,
+  ses: SiteCreateSesConfigInput,
+  inbox: InboxConfigInput,
+  telegram: SiteCreateTelegramConfigInput,
+  twilio: SiteCreateTwilioConfigInput,
+}
+
 /** Connect a provider from the console. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 400 */
 model SiteCreateIntegrationInput {
   /** Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender */
@@ -237,7 +276,7 @@ model SiteCreateIntegrationInput {
   /** Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES Integration with an `endpoint`, which requires it */
   maxPerDay?: MaxPerDay | null;
 
-  config: SiteIntegrationConfigInput;
+  config: SiteCreateIntegrationConfigInput;
 
   /** Name of a Preset from `presets_list` to read provider callbacks (bounces, complaints) with. A Telegram integration takes none: it always reads its bot's updates with the built-in `telegram` Preset. A Twilio integration always reads its callbacks with the built-in `twilio` Preset, which no other integration takes */
   preset?: string | null;

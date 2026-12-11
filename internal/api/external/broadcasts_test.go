@@ -155,8 +155,8 @@ func TestExternalBroadcastTestSendThroughATestInboxIsCaptured(t *testing.T) {
 	ctx := t.Context()
 	inbox, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
 		Name: siteapi.NewOptName("Test inbox"),
-		Config: siteapi.SiteIntegrationConfigInput{
-			OneOf: siteapi.NewInboxConfigInputSiteIntegrationConfigInputSum(siteapi.InboxConfigInput{Kind: siteapi.InboxConfigInputKindInbox}),
+		Config: siteapi.SiteCreateIntegrationConfigInput{
+			OneOf: siteapi.NewInboxConfigInputSiteCreateIntegrationConfigInputSum(siteapi.InboxConfigInput{Kind: siteapi.InboxConfigInputKindInbox}),
 		},
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)

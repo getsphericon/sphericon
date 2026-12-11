@@ -1498,6 +1498,11 @@ export const zKeptResponse = z.object({
 });
 
 /**
+ * A write-only secret a save of the credentials writes: blank keeps the stored one (ADR 0234)
+ */
+export const zKeptSecret = z.string();
+
+/**
  * The label a Staff member gives a published Legal document version, unique per item
  */
 export const zLegalDocumentLabel = z.string().min(1).max(64);
@@ -1840,6 +1845,11 @@ export const zContactImportMappingInput = z.strictObject({
   onlyAddNew: z.boolean(),
   asNewSignUps: z.boolean()
 });
+
+/**
+ * A write-only secret a create sets: never blank, as a create has no stored one to keep (ADR 0234)
+ */
+export const zNewSecret = z.string().min(1);
 
 /**
  * How a number test compares the value with its own: greater than, greater than or equal, less
@@ -3284,6 +3294,16 @@ export const zSiteCreatePersonalTokenInput = z.strictObject({
 });
 
 /**
+ * A Telegram bot as a create writes it: its token is required
+ */
+export const zSiteCreateTelegramConfigInput = z.strictObject({
+  kind: z.enum(['telegram']),
+  token: zNewSecret,
+  botId: z.unknown().exactOptional(),
+  username: z.unknown().exactOptional()
+});
+
+/**
  * Request body for creating a template from the console: the fields its form holds, a blank text
  * `''` and no document `null` (ADR 0206). A template is written in the editor (`doc`, ADR 0216); the
  * server renders its body.
@@ -4224,6 +4244,22 @@ export const zSiteSendingRulesResource = z.object({
 export const zSiteSesConfigurationSet = z.string().max(64).regex(/^[A-Za-z0-9_-]*$/);
 
 /**
+ * An SES account's settings as a create writes them: its secrets are required
+ */
+export const zSiteCreateSesConfigInput = z.strictObject({
+  kind: z.enum(['ses']),
+  region: z.string().min(1),
+  accessKeyId: zNewSecret,
+  secretAccessKey: zNewSecret,
+  from: zEmailAddress,
+  fromName: z.string(),
+  endpoint: z.string(),
+  configurationSet: zSiteSesConfigurationSet,
+  accessKeyIdLast4: z.unknown().exactOptional(),
+  configurationSetMissing: z.unknown().exactOptional()
+});
+
+/**
  * An Amazon SES account's settings, or an SES-compatible service's at its own endpoint
  */
 export const zSiteSesConfig = z.object({
@@ -4240,13 +4276,13 @@ export const zSiteSesConfig = z.object({
 });
 
 /**
- * An SES account's settings as the console writes them
+ * An SES account's settings as a save of the credentials writes them: a blank secret keeps the stored one
  */
 export const zSiteSesConfigInput = z.strictObject({
   kind: z.enum(['ses']),
-  region: z.string(),
-  accessKeyId: z.string(),
-  secretAccessKey: z.string(),
+  region: z.string().min(1),
+  accessKeyId: zKeptSecret,
+  secretAccessKey: zKeptSecret,
   from: zEmailAddress,
   fromName: z.string(),
   endpoint: z.string(),
@@ -4525,7 +4561,7 @@ export const zSiteSmtpConfig = z.object({
  */
 export const zSiteSmtpConfigInput = z.strictObject({
   kind: z.enum(['smtp']),
-  host: z.string(),
+  host: z.string().min(1),
   port: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   username: z.string(),
   password: z.string(),
@@ -4544,11 +4580,11 @@ export const zSiteTelegramConfig = z.object({
 });
 
 /**
- * A Telegram bot as the console writes it. Saving it checks the token with Telegram and points the bot's webhook at the integration's hook, replacing any webhook the bot had: use a bot dedicated to sphericon
+ * A Telegram bot as a save of the credentials writes it: a blank token keeps the stored one
  */
 export const zSiteTelegramConfigInput = z.strictObject({
   kind: z.enum(['telegram']),
-  token: z.string(),
+  token: zKeptSecret,
   botId: z.unknown().exactOptional(),
   username: z.unknown().exactOptional()
 });
@@ -7626,6 +7662,45 @@ export const zCreateIntegrationInput = z.object({
 export const zTwilioCredential = z.enum(['apiKey', 'authToken']);
 
 /**
+ * A Twilio account as a create writes it: its secret is required
+ */
+export const zSiteCreateTwilioConfigInput = z.strictObject({
+  kind: z.enum(['twilio']),
+  credential: zTwilioCredential,
+  accountSid: z.string().min(1),
+  apiKeySid: z.string(),
+  secret: zNewSecret,
+  from: z.string().min(1),
+  fromKind: z.unknown().exactOptional(),
+  callbacksSet: z.unknown().exactOptional()
+});
+
+/**
+ * An Integration's config as a create writes it, discriminated by `kind`: what a save of the credentials takes, with the secrets a create has no stored one of required (ADR 0234)
+ */
+export const zSiteCreateIntegrationConfigInput = z.discriminatedUnion('kind', [
+  zSiteSmtpConfigInput.extend({ kind: z.literal('smtp') }),
+  zSiteCreateSesConfigInput.extend({ kind: z.literal('ses') }),
+  zInboxConfigInput.extend({ kind: z.literal('inbox') }),
+  zSiteCreateTelegramConfigInput.extend({ kind: z.literal('telegram') }),
+  zSiteCreateTwilioConfigInput.extend({ kind: z.literal('twilio') })
+]);
+
+/**
+ * Connect a provider from the console. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 400
+ */
+export const zSiteCreateIntegrationInput = z.strictObject({
+  name: zName.exactOptional(),
+  enabled: z.boolean().exactOptional(),
+  isDefault: z.boolean().exactOptional(),
+  maxPerSecond: zMaxPerSecond.nullable().exactOptional(),
+  maxPerDay: zMaxPerDay.nullable().exactOptional(),
+  config: zSiteCreateIntegrationConfigInput,
+  preset: z.string().nullable().exactOptional(),
+  params: zJsonObject.exactOptional()
+});
+
+/**
  * A Workspace's own Twilio account on the `sms` channel
  */
 export const zSiteTwilioConfig = z.object({
@@ -7676,15 +7751,15 @@ export const zSiteIntegrationResource = z.object({
 });
 
 /**
- * A Twilio account as the console writes it. Saving it reads the sender with the credentials (a wrong or revoked key is a 400) and points the sender's inbound messages, and a Messaging Service's delivery reports, at the integration's hook
+ * A Twilio account as a save of the credentials writes it: a blank secret keeps the stored one
  */
 export const zSiteTwilioConfigInput = z.strictObject({
   kind: z.enum(['twilio']),
   credential: zTwilioCredential,
-  accountSid: z.string(),
+  accountSid: z.string().min(1),
   apiKeySid: z.string(),
-  secret: z.string(),
-  from: z.string(),
+  secret: zKeptSecret,
+  from: z.string().min(1),
   fromKind: z.unknown().exactOptional(),
   callbacksSet: z.unknown().exactOptional()
 });
@@ -7699,20 +7774,6 @@ export const zSiteIntegrationConfigInput = z.discriminatedUnion('kind', [
   zSiteTelegramConfigInput.extend({ kind: z.literal('telegram') }),
   zSiteTwilioConfigInput.extend({ kind: z.literal('twilio') })
 ]);
-
-/**
- * Connect a provider from the console. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 400
- */
-export const zSiteCreateIntegrationInput = z.strictObject({
-  name: zName.exactOptional(),
-  enabled: z.boolean().exactOptional(),
-  isDefault: z.boolean().exactOptional(),
-  maxPerSecond: zMaxPerSecond.nullable().exactOptional(),
-  maxPerDay: zMaxPerDay.nullable().exactOptional(),
-  config: zSiteIntegrationConfigInput,
-  preset: z.string().nullable().exactOptional(),
-  params: zJsonObject.exactOptional()
-});
 
 /**
  * Save an Integration's credentials from the console: new ones, or the stored ones again (a blank secret), which the provider checks anew

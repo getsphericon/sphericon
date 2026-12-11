@@ -20214,6 +20214,8 @@ func (s *KeptResponse) SetDropped(val OptHttpBodyDropped) {
 	s.Dropped = val
 }
 
+type KeptSecret string
+
 type LegalDocumentLabel string
 
 type LegalDocumentMarkdown string
@@ -21271,6 +21273,8 @@ func (s *MxFailureBehavior) UnmarshalText(data []byte) error {
 }
 
 type Name string
+
+type NewSecret string
 
 // NewNilAbuseWarning returns new NilAbuseWarning with value set to v.
 func NewNilAbuseWarning(v AbuseWarning) NilAbuseWarning {
@@ -43504,6 +43508,176 @@ func (s *SiteCreateEmailBroadcastInput) SetContent(val OptEmailBroadcastContentI
 	s.Content = val
 }
 
+// An Integration's config as a create writes it, discriminated by `kind`: what a save of the
+// credentials takes, with the secrets a create has no stored one of required (ADR 0234).
+// Ref: #/components/schemas/SiteCreateIntegrationConfigInput
+type SiteCreateIntegrationConfigInput struct {
+	OneOf SiteCreateIntegrationConfigInputSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *SiteCreateIntegrationConfigInput) GetOneOf() SiteCreateIntegrationConfigInputSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *SiteCreateIntegrationConfigInput) SetOneOf(val SiteCreateIntegrationConfigInputSum) {
+	s.OneOf = val
+}
+
+// SiteCreateIntegrationConfigInputSum represents sum type.
+type SiteCreateIntegrationConfigInputSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                          SiteCreateIntegrationConfigInputSumType
+	SiteSmtpConfigInput           SiteSmtpConfigInput
+	SiteCreateSesConfigInput      SiteCreateSesConfigInput
+	InboxConfigInput              InboxConfigInput
+	SiteCreateTelegramConfigInput SiteCreateTelegramConfigInput
+	SiteCreateTwilioConfigInput   SiteCreateTwilioConfigInput
+}
+
+// SiteCreateIntegrationConfigInputSumType is oneOf type of SiteCreateIntegrationConfigInputSum.
+type SiteCreateIntegrationConfigInputSumType string
+
+// Possible values for SiteCreateIntegrationConfigInputSumType.
+const (
+	SiteSmtpConfigInputSiteCreateIntegrationConfigInputSum           SiteCreateIntegrationConfigInputSumType = "smtp"
+	SiteCreateSesConfigInputSiteCreateIntegrationConfigInputSum      SiteCreateIntegrationConfigInputSumType = "ses"
+	InboxConfigInputSiteCreateIntegrationConfigInputSum              SiteCreateIntegrationConfigInputSumType = "inbox"
+	SiteCreateTelegramConfigInputSiteCreateIntegrationConfigInputSum SiteCreateIntegrationConfigInputSumType = "telegram"
+	SiteCreateTwilioConfigInputSiteCreateIntegrationConfigInputSum   SiteCreateIntegrationConfigInputSumType = "twilio"
+)
+
+// IsSiteSmtpConfigInput reports whether SiteCreateIntegrationConfigInputSum is SiteSmtpConfigInput.
+func (s SiteCreateIntegrationConfigInputSum) IsSiteSmtpConfigInput() bool {
+	return s.Type == SiteSmtpConfigInputSiteCreateIntegrationConfigInputSum
+}
+
+// IsSiteCreateSesConfigInput reports whether SiteCreateIntegrationConfigInputSum is SiteCreateSesConfigInput.
+func (s SiteCreateIntegrationConfigInputSum) IsSiteCreateSesConfigInput() bool {
+	return s.Type == SiteCreateSesConfigInputSiteCreateIntegrationConfigInputSum
+}
+
+// IsInboxConfigInput reports whether SiteCreateIntegrationConfigInputSum is InboxConfigInput.
+func (s SiteCreateIntegrationConfigInputSum) IsInboxConfigInput() bool {
+	return s.Type == InboxConfigInputSiteCreateIntegrationConfigInputSum
+}
+
+// IsSiteCreateTelegramConfigInput reports whether SiteCreateIntegrationConfigInputSum is SiteCreateTelegramConfigInput.
+func (s SiteCreateIntegrationConfigInputSum) IsSiteCreateTelegramConfigInput() bool {
+	return s.Type == SiteCreateTelegramConfigInputSiteCreateIntegrationConfigInputSum
+}
+
+// IsSiteCreateTwilioConfigInput reports whether SiteCreateIntegrationConfigInputSum is SiteCreateTwilioConfigInput.
+func (s SiteCreateIntegrationConfigInputSum) IsSiteCreateTwilioConfigInput() bool {
+	return s.Type == SiteCreateTwilioConfigInputSiteCreateIntegrationConfigInputSum
+}
+
+// SetSiteSmtpConfigInput sets SiteCreateIntegrationConfigInputSum to SiteSmtpConfigInput.
+func (s *SiteCreateIntegrationConfigInputSum) SetSiteSmtpConfigInput(v SiteSmtpConfigInput) {
+	s.Type = SiteSmtpConfigInputSiteCreateIntegrationConfigInputSum
+	s.SiteSmtpConfigInput = v
+}
+
+// GetSiteSmtpConfigInput returns SiteSmtpConfigInput and true boolean if SiteCreateIntegrationConfigInputSum is SiteSmtpConfigInput.
+func (s SiteCreateIntegrationConfigInputSum) GetSiteSmtpConfigInput() (v SiteSmtpConfigInput, ok bool) {
+	if !s.IsSiteSmtpConfigInput() {
+		return v, false
+	}
+	return s.SiteSmtpConfigInput, true
+}
+
+// NewSiteSmtpConfigInputSiteCreateIntegrationConfigInputSum returns new SiteCreateIntegrationConfigInputSum from SiteSmtpConfigInput.
+func NewSiteSmtpConfigInputSiteCreateIntegrationConfigInputSum(v SiteSmtpConfigInput) SiteCreateIntegrationConfigInputSum {
+	var s SiteCreateIntegrationConfigInputSum
+	s.SetSiteSmtpConfigInput(v)
+	return s
+}
+
+// SetSiteCreateSesConfigInput sets SiteCreateIntegrationConfigInputSum to SiteCreateSesConfigInput.
+func (s *SiteCreateIntegrationConfigInputSum) SetSiteCreateSesConfigInput(v SiteCreateSesConfigInput) {
+	s.Type = SiteCreateSesConfigInputSiteCreateIntegrationConfigInputSum
+	s.SiteCreateSesConfigInput = v
+}
+
+// GetSiteCreateSesConfigInput returns SiteCreateSesConfigInput and true boolean if SiteCreateIntegrationConfigInputSum is SiteCreateSesConfigInput.
+func (s SiteCreateIntegrationConfigInputSum) GetSiteCreateSesConfigInput() (v SiteCreateSesConfigInput, ok bool) {
+	if !s.IsSiteCreateSesConfigInput() {
+		return v, false
+	}
+	return s.SiteCreateSesConfigInput, true
+}
+
+// NewSiteCreateSesConfigInputSiteCreateIntegrationConfigInputSum returns new SiteCreateIntegrationConfigInputSum from SiteCreateSesConfigInput.
+func NewSiteCreateSesConfigInputSiteCreateIntegrationConfigInputSum(v SiteCreateSesConfigInput) SiteCreateIntegrationConfigInputSum {
+	var s SiteCreateIntegrationConfigInputSum
+	s.SetSiteCreateSesConfigInput(v)
+	return s
+}
+
+// SetInboxConfigInput sets SiteCreateIntegrationConfigInputSum to InboxConfigInput.
+func (s *SiteCreateIntegrationConfigInputSum) SetInboxConfigInput(v InboxConfigInput) {
+	s.Type = InboxConfigInputSiteCreateIntegrationConfigInputSum
+	s.InboxConfigInput = v
+}
+
+// GetInboxConfigInput returns InboxConfigInput and true boolean if SiteCreateIntegrationConfigInputSum is InboxConfigInput.
+func (s SiteCreateIntegrationConfigInputSum) GetInboxConfigInput() (v InboxConfigInput, ok bool) {
+	if !s.IsInboxConfigInput() {
+		return v, false
+	}
+	return s.InboxConfigInput, true
+}
+
+// NewInboxConfigInputSiteCreateIntegrationConfigInputSum returns new SiteCreateIntegrationConfigInputSum from InboxConfigInput.
+func NewInboxConfigInputSiteCreateIntegrationConfigInputSum(v InboxConfigInput) SiteCreateIntegrationConfigInputSum {
+	var s SiteCreateIntegrationConfigInputSum
+	s.SetInboxConfigInput(v)
+	return s
+}
+
+// SetSiteCreateTelegramConfigInput sets SiteCreateIntegrationConfigInputSum to SiteCreateTelegramConfigInput.
+func (s *SiteCreateIntegrationConfigInputSum) SetSiteCreateTelegramConfigInput(v SiteCreateTelegramConfigInput) {
+	s.Type = SiteCreateTelegramConfigInputSiteCreateIntegrationConfigInputSum
+	s.SiteCreateTelegramConfigInput = v
+}
+
+// GetSiteCreateTelegramConfigInput returns SiteCreateTelegramConfigInput and true boolean if SiteCreateIntegrationConfigInputSum is SiteCreateTelegramConfigInput.
+func (s SiteCreateIntegrationConfigInputSum) GetSiteCreateTelegramConfigInput() (v SiteCreateTelegramConfigInput, ok bool) {
+	if !s.IsSiteCreateTelegramConfigInput() {
+		return v, false
+	}
+	return s.SiteCreateTelegramConfigInput, true
+}
+
+// NewSiteCreateTelegramConfigInputSiteCreateIntegrationConfigInputSum returns new SiteCreateIntegrationConfigInputSum from SiteCreateTelegramConfigInput.
+func NewSiteCreateTelegramConfigInputSiteCreateIntegrationConfigInputSum(v SiteCreateTelegramConfigInput) SiteCreateIntegrationConfigInputSum {
+	var s SiteCreateIntegrationConfigInputSum
+	s.SetSiteCreateTelegramConfigInput(v)
+	return s
+}
+
+// SetSiteCreateTwilioConfigInput sets SiteCreateIntegrationConfigInputSum to SiteCreateTwilioConfigInput.
+func (s *SiteCreateIntegrationConfigInputSum) SetSiteCreateTwilioConfigInput(v SiteCreateTwilioConfigInput) {
+	s.Type = SiteCreateTwilioConfigInputSiteCreateIntegrationConfigInputSum
+	s.SiteCreateTwilioConfigInput = v
+}
+
+// GetSiteCreateTwilioConfigInput returns SiteCreateTwilioConfigInput and true boolean if SiteCreateIntegrationConfigInputSum is SiteCreateTwilioConfigInput.
+func (s SiteCreateIntegrationConfigInputSum) GetSiteCreateTwilioConfigInput() (v SiteCreateTwilioConfigInput, ok bool) {
+	if !s.IsSiteCreateTwilioConfigInput() {
+		return v, false
+	}
+	return s.SiteCreateTwilioConfigInput, true
+}
+
+// NewSiteCreateTwilioConfigInputSiteCreateIntegrationConfigInputSum returns new SiteCreateIntegrationConfigInputSum from SiteCreateTwilioConfigInput.
+func NewSiteCreateTwilioConfigInputSiteCreateIntegrationConfigInputSum(v SiteCreateTwilioConfigInput) SiteCreateIntegrationConfigInputSum {
+	var s SiteCreateIntegrationConfigInputSum
+	s.SetSiteCreateTwilioConfigInput(v)
+	return s
+}
+
 // Connect a provider from the console. The provider and channel are derived from `config.kind`. A Test
 // inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is
 // refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before
@@ -43523,8 +43697,8 @@ type SiteCreateIntegrationInput struct {
 	MaxPerSecond OptNilMaxPerSecond `json:"maxPerSecond"`
 	// Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit,
 	// except on an SES Integration with an `endpoint`, which requires it.
-	MaxPerDay OptNilMaxPerDay            `json:"maxPerDay"`
-	Config    SiteIntegrationConfigInput `json:"config"`
+	MaxPerDay OptNilMaxPerDay                  `json:"maxPerDay"`
+	Config    SiteCreateIntegrationConfigInput `json:"config"`
 	// Name of a Preset from `presets_list` to read provider callbacks (bounces, complaints) with. A
 	// Telegram integration takes none: it always reads its bot's updates with the built-in `telegram`
 	// Preset. A Twilio integration always reads its callbacks with the built-in `twilio` Preset, which no
@@ -43562,7 +43736,7 @@ func (s *SiteCreateIntegrationInput) GetMaxPerDay() OptNilMaxPerDay {
 }
 
 // GetConfig returns the value of Config.
-func (s *SiteCreateIntegrationInput) GetConfig() SiteIntegrationConfigInput {
+func (s *SiteCreateIntegrationInput) GetConfig() SiteCreateIntegrationConfigInput {
 	return s.Config
 }
 
@@ -43602,7 +43776,7 @@ func (s *SiteCreateIntegrationInput) SetMaxPerDay(val OptNilMaxPerDay) {
 }
 
 // SetConfig sets the value of Config.
-func (s *SiteCreateIntegrationInput) SetConfig(val SiteIntegrationConfigInput) {
+func (s *SiteCreateIntegrationInput) SetConfig(val SiteCreateIntegrationConfigInput) {
 	s.Config = val
 }
 
@@ -43796,6 +43970,165 @@ func (s *SiteCreateRuleInput) SetActions(val []SiteRuleActionInput) {
 	s.Actions = val
 }
 
+// An SES account's settings as a create writes them: its secrets are required.
+// Ref: #/components/schemas/SiteCreateSesConfigInput
+type SiteCreateSesConfigInput struct {
+	Kind SiteCreateSesConfigInputKind `json:"kind"`
+	// The region it sends from.
+	Region string `json:"region"`
+	// The access key ID; a save takes blank as keeping the stored one, a create requires it.
+	AccessKeyId NewSecret `json:"accessKeyId"`
+	// The secret access key; a save takes blank as keeping the stored one while the region, the endpoint
+	// and the access key ID stay.
+	SecretAccessKey NewSecret `json:"secretAccessKey"`
+	// The From address.
+	From EmailAddress `json:"from"`
+	// The From name; blank for none.
+	FromName string `json:"fromName"`
+	// An SES-compatible service's API endpoint, an https URL; blank for AWS.
+	Endpoint string `json:"endpoint"`
+	// The SES configuration set every send names, to route it to a dedicated IP pool; blank sends through
+	// the account's default pool. Saving asks SES whether the set exists, best effort: an unknown set
+	// saves with `configurationSetMissing` and is never refused.
+	ConfigurationSet        SiteSesConfigurationSet `json:"configurationSet"`
+	AccessKeyIdLast4        jx.Raw                  `json:"accessKeyIdLast4"`
+	ConfigurationSetMissing jx.Raw                  `json:"configurationSetMissing"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SiteCreateSesConfigInput) GetKind() SiteCreateSesConfigInputKind {
+	return s.Kind
+}
+
+// GetRegion returns the value of Region.
+func (s *SiteCreateSesConfigInput) GetRegion() string {
+	return s.Region
+}
+
+// GetAccessKeyId returns the value of AccessKeyId.
+func (s *SiteCreateSesConfigInput) GetAccessKeyId() NewSecret {
+	return s.AccessKeyId
+}
+
+// GetSecretAccessKey returns the value of SecretAccessKey.
+func (s *SiteCreateSesConfigInput) GetSecretAccessKey() NewSecret {
+	return s.SecretAccessKey
+}
+
+// GetFrom returns the value of From.
+func (s *SiteCreateSesConfigInput) GetFrom() EmailAddress {
+	return s.From
+}
+
+// GetFromName returns the value of FromName.
+func (s *SiteCreateSesConfigInput) GetFromName() string {
+	return s.FromName
+}
+
+// GetEndpoint returns the value of Endpoint.
+func (s *SiteCreateSesConfigInput) GetEndpoint() string {
+	return s.Endpoint
+}
+
+// GetConfigurationSet returns the value of ConfigurationSet.
+func (s *SiteCreateSesConfigInput) GetConfigurationSet() SiteSesConfigurationSet {
+	return s.ConfigurationSet
+}
+
+// GetAccessKeyIdLast4 returns the value of AccessKeyIdLast4.
+func (s *SiteCreateSesConfigInput) GetAccessKeyIdLast4() jx.Raw {
+	return s.AccessKeyIdLast4
+}
+
+// GetConfigurationSetMissing returns the value of ConfigurationSetMissing.
+func (s *SiteCreateSesConfigInput) GetConfigurationSetMissing() jx.Raw {
+	return s.ConfigurationSetMissing
+}
+
+// SetKind sets the value of Kind.
+func (s *SiteCreateSesConfigInput) SetKind(val SiteCreateSesConfigInputKind) {
+	s.Kind = val
+}
+
+// SetRegion sets the value of Region.
+func (s *SiteCreateSesConfigInput) SetRegion(val string) {
+	s.Region = val
+}
+
+// SetAccessKeyId sets the value of AccessKeyId.
+func (s *SiteCreateSesConfigInput) SetAccessKeyId(val NewSecret) {
+	s.AccessKeyId = val
+}
+
+// SetSecretAccessKey sets the value of SecretAccessKey.
+func (s *SiteCreateSesConfigInput) SetSecretAccessKey(val NewSecret) {
+	s.SecretAccessKey = val
+}
+
+// SetFrom sets the value of From.
+func (s *SiteCreateSesConfigInput) SetFrom(val EmailAddress) {
+	s.From = val
+}
+
+// SetFromName sets the value of FromName.
+func (s *SiteCreateSesConfigInput) SetFromName(val string) {
+	s.FromName = val
+}
+
+// SetEndpoint sets the value of Endpoint.
+func (s *SiteCreateSesConfigInput) SetEndpoint(val string) {
+	s.Endpoint = val
+}
+
+// SetConfigurationSet sets the value of ConfigurationSet.
+func (s *SiteCreateSesConfigInput) SetConfigurationSet(val SiteSesConfigurationSet) {
+	s.ConfigurationSet = val
+}
+
+// SetAccessKeyIdLast4 sets the value of AccessKeyIdLast4.
+func (s *SiteCreateSesConfigInput) SetAccessKeyIdLast4(val jx.Raw) {
+	s.AccessKeyIdLast4 = val
+}
+
+// SetConfigurationSetMissing sets the value of ConfigurationSetMissing.
+func (s *SiteCreateSesConfigInput) SetConfigurationSetMissing(val jx.Raw) {
+	s.ConfigurationSetMissing = val
+}
+
+type SiteCreateSesConfigInputKind string
+
+const (
+	SiteCreateSesConfigInputKindSes SiteCreateSesConfigInputKind = "ses"
+)
+
+// AllValues returns all SiteCreateSesConfigInputKind values.
+func (SiteCreateSesConfigInputKind) AllValues() []SiteCreateSesConfigInputKind {
+	return []SiteCreateSesConfigInputKind{
+		SiteCreateSesConfigInputKindSes,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteCreateSesConfigInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteCreateSesConfigInputKindSes:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteCreateSesConfigInputKind) UnmarshalText(data []byte) error {
+	switch SiteCreateSesConfigInputKind(data) {
+	case SiteCreateSesConfigInputKindSes:
+		*s = SiteCreateSesConfigInputKindSes
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Request body for creating an SMS broadcast: an omitted field takes its default. A Workspace with no
 // SMS integration is refused with 400.
 // Ref: #/components/schemas/SiteCreateSmsBroadcastInput
@@ -43941,6 +44274,90 @@ func (s *SiteCreateTelegramBroadcastInput) SetContent(val OptTelegramBroadcastCo
 	s.Content = val
 }
 
+// A Telegram bot as a create writes it: its token is required.
+// Ref: #/components/schemas/SiteCreateTelegramConfigInput
+type SiteCreateTelegramConfigInput struct {
+	Kind SiteCreateTelegramConfigInputKind `json:"kind"`
+	// The bot token.
+	Token    NewSecret `json:"token"`
+	BotId    jx.Raw    `json:"botId"`
+	Username jx.Raw    `json:"username"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SiteCreateTelegramConfigInput) GetKind() SiteCreateTelegramConfigInputKind {
+	return s.Kind
+}
+
+// GetToken returns the value of Token.
+func (s *SiteCreateTelegramConfigInput) GetToken() NewSecret {
+	return s.Token
+}
+
+// GetBotId returns the value of BotId.
+func (s *SiteCreateTelegramConfigInput) GetBotId() jx.Raw {
+	return s.BotId
+}
+
+// GetUsername returns the value of Username.
+func (s *SiteCreateTelegramConfigInput) GetUsername() jx.Raw {
+	return s.Username
+}
+
+// SetKind sets the value of Kind.
+func (s *SiteCreateTelegramConfigInput) SetKind(val SiteCreateTelegramConfigInputKind) {
+	s.Kind = val
+}
+
+// SetToken sets the value of Token.
+func (s *SiteCreateTelegramConfigInput) SetToken(val NewSecret) {
+	s.Token = val
+}
+
+// SetBotId sets the value of BotId.
+func (s *SiteCreateTelegramConfigInput) SetBotId(val jx.Raw) {
+	s.BotId = val
+}
+
+// SetUsername sets the value of Username.
+func (s *SiteCreateTelegramConfigInput) SetUsername(val jx.Raw) {
+	s.Username = val
+}
+
+type SiteCreateTelegramConfigInputKind string
+
+const (
+	SiteCreateTelegramConfigInputKindTelegram SiteCreateTelegramConfigInputKind = "telegram"
+)
+
+// AllValues returns all SiteCreateTelegramConfigInputKind values.
+func (SiteCreateTelegramConfigInputKind) AllValues() []SiteCreateTelegramConfigInputKind {
+	return []SiteCreateTelegramConfigInputKind{
+		SiteCreateTelegramConfigInputKindTelegram,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteCreateTelegramConfigInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteCreateTelegramConfigInputKindTelegram:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteCreateTelegramConfigInputKind) UnmarshalText(data []byte) error {
+	switch SiteCreateTelegramConfigInputKind(data) {
+	case SiteCreateTelegramConfigInputKindTelegram:
+		*s = SiteCreateTelegramConfigInputKindTelegram
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Request body for creating a template from the console: the fields its form holds, a blank text `”`
 // and no document `null` (ADR 0206). A template is written in the editor (`doc`, ADR 0216); the server
 // renders its body.
@@ -44074,6 +44491,141 @@ func (s *SiteCreateTokenResponse) SetToken(val string) {
 // SetResource sets the value of Resource.
 func (s *SiteCreateTokenResponse) SetResource(val SiteApiTokenResource) {
 	s.Resource = val
+}
+
+// A Twilio account as a create writes it: its secret is required.
+// Ref: #/components/schemas/SiteCreateTwilioConfigInput
+type SiteCreateTwilioConfigInput struct {
+	Kind SiteCreateTwilioConfigInputKind `json:"kind"`
+	// How it sends.
+	Credential TwilioCredential `json:"credential"`
+	// The Account SID (`AC…`).
+	AccountSid string `json:"accountSid"`
+	// The API key's SID (`SK…`) to send with; read only with the `apiKey` credential.
+	ApiKeySid string `json:"apiKeySid"`
+	// The API key's secret, or the Auth Token with the `authToken` credential. A save takes blank as
+	// keeping the stored one while a create requires it, and the Account SID and the API key stay. An Auth
+	// Token typed here also signs the callbacks: it becomes the `twilio` Preset's `auth_token`.
+	Secret NewSecret `json:"secret"`
+	// What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric
+	// sender ID of up to 11 characters, or a Messaging Service SID (`MG…`).
+	From         string `json:"from"`
+	FromKind     jx.Raw `json:"fromKind"`
+	CallbacksSet jx.Raw `json:"callbacksSet"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SiteCreateTwilioConfigInput) GetKind() SiteCreateTwilioConfigInputKind {
+	return s.Kind
+}
+
+// GetCredential returns the value of Credential.
+func (s *SiteCreateTwilioConfigInput) GetCredential() TwilioCredential {
+	return s.Credential
+}
+
+// GetAccountSid returns the value of AccountSid.
+func (s *SiteCreateTwilioConfigInput) GetAccountSid() string {
+	return s.AccountSid
+}
+
+// GetApiKeySid returns the value of ApiKeySid.
+func (s *SiteCreateTwilioConfigInput) GetApiKeySid() string {
+	return s.ApiKeySid
+}
+
+// GetSecret returns the value of Secret.
+func (s *SiteCreateTwilioConfigInput) GetSecret() NewSecret {
+	return s.Secret
+}
+
+// GetFrom returns the value of From.
+func (s *SiteCreateTwilioConfigInput) GetFrom() string {
+	return s.From
+}
+
+// GetFromKind returns the value of FromKind.
+func (s *SiteCreateTwilioConfigInput) GetFromKind() jx.Raw {
+	return s.FromKind
+}
+
+// GetCallbacksSet returns the value of CallbacksSet.
+func (s *SiteCreateTwilioConfigInput) GetCallbacksSet() jx.Raw {
+	return s.CallbacksSet
+}
+
+// SetKind sets the value of Kind.
+func (s *SiteCreateTwilioConfigInput) SetKind(val SiteCreateTwilioConfigInputKind) {
+	s.Kind = val
+}
+
+// SetCredential sets the value of Credential.
+func (s *SiteCreateTwilioConfigInput) SetCredential(val TwilioCredential) {
+	s.Credential = val
+}
+
+// SetAccountSid sets the value of AccountSid.
+func (s *SiteCreateTwilioConfigInput) SetAccountSid(val string) {
+	s.AccountSid = val
+}
+
+// SetApiKeySid sets the value of ApiKeySid.
+func (s *SiteCreateTwilioConfigInput) SetApiKeySid(val string) {
+	s.ApiKeySid = val
+}
+
+// SetSecret sets the value of Secret.
+func (s *SiteCreateTwilioConfigInput) SetSecret(val NewSecret) {
+	s.Secret = val
+}
+
+// SetFrom sets the value of From.
+func (s *SiteCreateTwilioConfigInput) SetFrom(val string) {
+	s.From = val
+}
+
+// SetFromKind sets the value of FromKind.
+func (s *SiteCreateTwilioConfigInput) SetFromKind(val jx.Raw) {
+	s.FromKind = val
+}
+
+// SetCallbacksSet sets the value of CallbacksSet.
+func (s *SiteCreateTwilioConfigInput) SetCallbacksSet(val jx.Raw) {
+	s.CallbacksSet = val
+}
+
+type SiteCreateTwilioConfigInputKind string
+
+const (
+	SiteCreateTwilioConfigInputKindTwilio SiteCreateTwilioConfigInputKind = "twilio"
+)
+
+// AllValues returns all SiteCreateTwilioConfigInputKind values.
+func (SiteCreateTwilioConfigInputKind) AllValues() []SiteCreateTwilioConfigInputKind {
+	return []SiteCreateTwilioConfigInputKind{
+		SiteCreateTwilioConfigInputKindTwilio,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteCreateTwilioConfigInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteCreateTwilioConfigInputKindTwilio:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteCreateTwilioConfigInputKind) UnmarshalText(data []byte) error {
+	switch SiteCreateTwilioConfigInputKind(data) {
+	case SiteCreateTwilioConfigInputKindTwilio:
+		*s = SiteCreateTwilioConfigInputKindTwilio
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // Create a Workspace (ADR 0043).
@@ -52705,17 +53257,18 @@ func (s *SiteSesConfig) SetConfigurationSetMissing(val bool) {
 	s.ConfigurationSetMissing = val
 }
 
-// An SES account's settings as the console writes them.
+// An SES account's settings as a save of the credentials writes them: a blank secret keeps the stored
+// one.
 // Ref: #/components/schemas/SiteSesConfigInput
 type SiteSesConfigInput struct {
 	Kind SiteSesConfigInputKind `json:"kind"`
 	// The region it sends from.
 	Region string `json:"region"`
-	// The access key ID; blank keeps the stored one.
-	AccessKeyId string `json:"accessKeyId"`
-	// The secret access key; blank keeps the stored one while the region, the endpoint and the access key
-	// ID stay.
-	SecretAccessKey string `json:"secretAccessKey"`
+	// The access key ID; a save takes blank as keeping the stored one, a create requires it.
+	AccessKeyId KeptSecret `json:"accessKeyId"`
+	// The secret access key; a save takes blank as keeping the stored one while the region, the endpoint
+	// and the access key ID stay.
+	SecretAccessKey KeptSecret `json:"secretAccessKey"`
 	// The From address.
 	From EmailAddress `json:"from"`
 	// The From name; blank for none.
@@ -52725,11 +53278,9 @@ type SiteSesConfigInput struct {
 	// The SES configuration set every send names, to route it to a dedicated IP pool; blank sends through
 	// the account's default pool. Saving asks SES whether the set exists, best effort: an unknown set
 	// saves with `configurationSetMissing` and is never refused.
-	ConfigurationSet SiteSesConfigurationSet `json:"configurationSet"`
-	// The resource's `accessKeyIdLast4` as read: taken and ignored.
-	AccessKeyIdLast4 jx.Raw `json:"accessKeyIdLast4"`
-	// The resource's `configurationSetMissing` as read: taken and ignored.
-	ConfigurationSetMissing jx.Raw `json:"configurationSetMissing"`
+	ConfigurationSet        SiteSesConfigurationSet `json:"configurationSet"`
+	AccessKeyIdLast4        jx.Raw                  `json:"accessKeyIdLast4"`
+	ConfigurationSetMissing jx.Raw                  `json:"configurationSetMissing"`
 }
 
 // GetKind returns the value of Kind.
@@ -52743,12 +53294,12 @@ func (s *SiteSesConfigInput) GetRegion() string {
 }
 
 // GetAccessKeyId returns the value of AccessKeyId.
-func (s *SiteSesConfigInput) GetAccessKeyId() string {
+func (s *SiteSesConfigInput) GetAccessKeyId() KeptSecret {
 	return s.AccessKeyId
 }
 
 // GetSecretAccessKey returns the value of SecretAccessKey.
-func (s *SiteSesConfigInput) GetSecretAccessKey() string {
+func (s *SiteSesConfigInput) GetSecretAccessKey() KeptSecret {
 	return s.SecretAccessKey
 }
 
@@ -52793,12 +53344,12 @@ func (s *SiteSesConfigInput) SetRegion(val string) {
 }
 
 // SetAccessKeyId sets the value of AccessKeyId.
-func (s *SiteSesConfigInput) SetAccessKeyId(val string) {
+func (s *SiteSesConfigInput) SetAccessKeyId(val KeptSecret) {
 	s.AccessKeyId = val
 }
 
 // SetSecretAccessKey sets the value of SecretAccessKey.
-func (s *SiteSesConfigInput) SetSecretAccessKey(val string) {
+func (s *SiteSesConfigInput) SetSecretAccessKey(val KeptSecret) {
 	s.SecretAccessKey = val
 }
 
@@ -56482,18 +57033,14 @@ func (s *SiteTelegramConfig) SetUsername(val string) {
 	s.Username = val
 }
 
-// A Telegram bot as the console writes it. Saving it checks the token with Telegram and points the
-// bot's webhook at the integration's hook, replacing any webhook the bot had: use a bot dedicated to
-// sphericon.
+// A Telegram bot as a save of the credentials writes it: a blank token keeps the stored one.
 // Ref: #/components/schemas/SiteTelegramConfigInput
 type SiteTelegramConfigInput struct {
 	Kind SiteTelegramConfigInputKind `json:"kind"`
 	// The bot token.
-	Token string `json:"token"`
-	// The resource's `botId` as read: taken and ignored.
-	BotId jx.Raw `json:"botId"`
-	// The resource's `username` as read: taken and ignored.
-	Username jx.Raw `json:"username"`
+	Token    KeptSecret `json:"token"`
+	BotId    jx.Raw     `json:"botId"`
+	Username jx.Raw     `json:"username"`
 }
 
 // GetKind returns the value of Kind.
@@ -56502,7 +57049,7 @@ func (s *SiteTelegramConfigInput) GetKind() SiteTelegramConfigInputKind {
 }
 
 // GetToken returns the value of Token.
-func (s *SiteTelegramConfigInput) GetToken() string {
+func (s *SiteTelegramConfigInput) GetToken() KeptSecret {
 	return s.Token
 }
 
@@ -56522,7 +57069,7 @@ func (s *SiteTelegramConfigInput) SetKind(val SiteTelegramConfigInputKind) {
 }
 
 // SetToken sets the value of Token.
-func (s *SiteTelegramConfigInput) SetToken(val string) {
+func (s *SiteTelegramConfigInput) SetToken(val KeptSecret) {
 	s.Token = val
 }
 
@@ -57305,9 +57852,7 @@ func (s *SiteTwilioConfig) SetCallbacksSet(val bool) {
 	s.CallbacksSet = val
 }
 
-// A Twilio account as the console writes it. Saving it reads the sender with the credentials (a wrong
-// or revoked key is a 400) and points the sender's inbound messages, and a Messaging Service's
-// delivery reports, at the integration's hook.
+// A Twilio account as a save of the credentials writes it: a blank secret keeps the stored one.
 // Ref: #/components/schemas/SiteTwilioConfigInput
 type SiteTwilioConfigInput struct {
 	Kind SiteTwilioConfigInputKind `json:"kind"`
@@ -57317,16 +57862,14 @@ type SiteTwilioConfigInput struct {
 	AccountSid string `json:"accountSid"`
 	// The API key's SID (`SK…`) to send with; read only with the `apiKey` credential.
 	ApiKeySid string `json:"apiKeySid"`
-	// The API key's secret, or the Auth Token with the `authToken` credential. Blank keeps the stored one
-	// while the Account SID and the API key stay. An Auth Token typed here also signs the callbacks: it
-	// becomes the `twilio` Preset's `auth_token`.
-	Secret string `json:"secret"`
+	// The API key's secret, or the Auth Token with the `authToken` credential. A save takes blank as
+	// keeping the stored one while a create requires it, and the Account SID and the API key stay. An Auth
+	// Token typed here also signs the callbacks: it becomes the `twilio` Preset's `auth_token`.
+	Secret KeptSecret `json:"secret"`
 	// What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric
 	// sender ID of up to 11 characters, or a Messaging Service SID (`MG…`).
-	From string `json:"from"`
-	// The resource's `fromKind` as read: taken and ignored.
-	FromKind jx.Raw `json:"fromKind"`
-	// The resource's `callbacksSet` as read: taken and ignored.
+	From         string `json:"from"`
+	FromKind     jx.Raw `json:"fromKind"`
 	CallbacksSet jx.Raw `json:"callbacksSet"`
 }
 
@@ -57351,7 +57894,7 @@ func (s *SiteTwilioConfigInput) GetApiKeySid() string {
 }
 
 // GetSecret returns the value of Secret.
-func (s *SiteTwilioConfigInput) GetSecret() string {
+func (s *SiteTwilioConfigInput) GetSecret() KeptSecret {
 	return s.Secret
 }
 
@@ -57391,7 +57934,7 @@ func (s *SiteTwilioConfigInput) SetApiKeySid(val string) {
 }
 
 // SetSecret sets the value of Secret.
-func (s *SiteTwilioConfigInput) SetSecret(val string) {
+func (s *SiteTwilioConfigInput) SetSecret(val KeptSecret) {
 	s.Secret = val
 }
 

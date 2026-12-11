@@ -83,7 +83,7 @@ func TestSiteIntegrationsFailedQuotaLookupWarnsAndLaterSuccessClearsIt(t *testin
 
 	// The permission is granted and the Integration is saved again: the warning clears.
 	env.SES.SetQuota(messaging.Quota{PerSecond: new(14), PerDay: new(50000)})
-	_, err = saveCredentials(t, c, res.ID, new(sesInput("eu-west-1", "AKIA1234", "")))
+	_, err = saveCredentials(t, c, res.ID, new(saveSesInput("eu-west-1", "AKIA1234", "")))
 	require.NoError(t, err)
 	status = reread(t, env, c, res.ID)
 	assert.Empty(t, status.Warnings)
@@ -93,7 +93,7 @@ func TestSiteIntegrationsFailedQuotaLookupWarnsAndLaterSuccessClearsIt(t *testin
 
 	// A later failed lookup keeps the last known provider values and only warns.
 	env.SES.SetQuotaErr(errors.New("timeout"))
-	_, err = saveCredentials(t, c, res.ID, new(sesInput("eu-west-1", "AKIA1234", "")))
+	_, err = saveCredentials(t, c, res.ID, new(saveSesInput("eu-west-1", "AKIA1234", "")))
 	require.NoError(t, err)
 	status = reread(t, env, c, res.ID)
 	assert.Equal(t, int32(50000), status.PerDay.Limit.Or(0), "a blip must not lift a ceiling that was known")
@@ -121,7 +121,7 @@ func TestSiteIntegrationsReportTheProviderAccountStanding(t *testing.T) {
 	// New credentials may name another account: what the old ones read goes with them, so a
 	// read that then fails holds nothing.
 	env.SES.SetQuotaErr(errors.New("AccessDenied: ses:GetAccount"))
-	_, err = saveCredentials(t, c, id, new(sesInput("eu-west-1", "AKIA5678", "other")))
+	_, err = saveCredentials(t, c, id, new(saveSesInput("eu-west-1", "AKIA5678", "other")))
 	require.NoError(t, err)
 	unavailable := reread(t, env, c, id)
 	assert.Equal(t, []siteapi.ProviderLimitWarning{siteapi.ProviderLimitWarningProviderQuotaUnavailable},

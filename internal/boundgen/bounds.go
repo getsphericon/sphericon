@@ -500,6 +500,17 @@ var TransportOnly = []TransportBound{
 		Spec: collect, Schema: "CollectLinkIdentityInput", Property: "token",
 		Doc: "is a Link identity token, which the use case verifies and never stores: its length caps only what the transport reads.",
 	},
+	{
+		Spec: site, Schema: "NewSecret",
+		Doc: "is a secret a create requires: the contract refuses a blank one at decode (ADR 0234), and the module refuses it again (ADR 0107).",
+	},
+	{Spec: site, Schema: "SiteCreateSesConfigInput", Property: "region", Doc: requiredDoc},
+	{Spec: site, Schema: "SiteSesConfigInput", Property: "region", Doc: requiredDoc},
+	{Spec: site, Schema: "SiteSmtpConfigInput", Property: "host", Doc: requiredDoc},
+	{Spec: site, Schema: "SiteCreateTwilioConfigInput", Property: "accountSid", Doc: requiredDoc},
+	{Spec: site, Schema: "SiteCreateTwilioConfigInput", Property: "from", Doc: requiredDoc},
+	{Spec: site, Schema: "SiteTwilioConfigInput", Property: "accountSid", Doc: requiredDoc},
+	{Spec: site, Schema: "SiteTwilioConfigInput", Property: "from", Doc: requiredDoc},
 	{Spec: telemetry, Schema: telemetryReport, Property: "appVersion", Doc: telemetryDoc},
 	{Spec: telemetry, Schema: telemetryReport, Property: "arch", Doc: telemetryDoc},
 	{Spec: telemetry, Schema: telemetryReport, Property: "instanceAgeDays", Doc: telemetryDoc},
@@ -509,6 +520,11 @@ var TransportOnly = []TransportBound{
 	{Spec: telemetry, Schema: telemetryReport, Property: "postgresMajor", Doc: telemetryDoc},
 	{Spec: telemetry, Schema: telemetryReport, Property: "schemaVersion", Doc: telemetryDoc},
 }
+
+// requiredDoc is why only the transport checks that a config field is not empty: the contract
+// refuses a blank at decode, every field at once (ADR 0234), and the module refuses it again as it
+// always did (ADR 0107).
+const requiredDoc = "is a config field that is never blank: the contract refuses it at decode and the module again."
 
 // telemetryDoc is why only the transport checks a field of the Telemetry report: the Instance sends
 // the report and never receives one, and the report's tests hold what it sends to the published

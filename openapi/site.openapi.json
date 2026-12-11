@@ -27622,6 +27622,10 @@
         },
         "description": "The response an Enrollment keeps of one of its HTTP steps (ADR 0161), which later Steps read as\n`http.<name>`: its status and, when it was a JSON object it could keep, its body."
       },
+      "KeptSecret": {
+        "type": "string",
+        "description": "A write-only secret a save of the credentials writes: blank keeps the stored one (ADR 0234)"
+      },
       "LegalDocumentLabel": {
         "type": "string",
         "minLength": 1,
@@ -28011,6 +28015,11 @@
         "type": "string",
         "maxLength": 100,
         "description": "What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, a\nBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surrounding\nspaces are trimmed before the name is stored, and a name that is empty then is refused (400)."
+      },
+      "NewSecret": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A write-only secret a create sets: never blank, as a create has no stored one to keep (ADR 0234)"
       },
       "NumberOperator": {
         "type": "string",
@@ -34153,6 +34162,37 @@
         "description": "Request body for creating an email broadcast: an omitted field takes its default",
         "additionalProperties": false
       },
+      "SiteCreateIntegrationConfigInput": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SiteSmtpConfigInput"
+          },
+          {
+            "$ref": "#/components/schemas/SiteCreateSesConfigInput"
+          },
+          {
+            "$ref": "#/components/schemas/InboxConfigInput"
+          },
+          {
+            "$ref": "#/components/schemas/SiteCreateTelegramConfigInput"
+          },
+          {
+            "$ref": "#/components/schemas/SiteCreateTwilioConfigInput"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "smtp": "#/components/schemas/SiteSmtpConfigInput",
+            "ses": "#/components/schemas/SiteCreateSesConfigInput",
+            "inbox": "#/components/schemas/InboxConfigInput",
+            "telegram": "#/components/schemas/SiteCreateTelegramConfigInput",
+            "twilio": "#/components/schemas/SiteCreateTwilioConfigInput"
+          }
+        },
+        "description": "An Integration's config as a create writes it, discriminated by `kind`: what a save of the credentials takes, with the secrets a create has no stored one of required (ADR 0234)"
+      },
       "SiteCreateIntegrationInput": {
         "type": "object",
         "required": ["config"],
@@ -34192,7 +34232,7 @@
             "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES Integration with an `endpoint`, which requires it"
           },
           "config": {
-            "$ref": "#/components/schemas/SiteIntegrationConfigInput"
+            "$ref": "#/components/schemas/SiteCreateIntegrationConfigInput"
           },
           "preset": {
             "anyOf": [
@@ -34317,6 +34357,58 @@
         "description": "Request body for creating a rule from the console: the fields it edits, each from its default. It is created inactive, with its definition as the draft.",
         "additionalProperties": false
       },
+      "SiteCreateSesConfigInput": {
+        "type": "object",
+        "required": [
+          "kind",
+          "region",
+          "accessKeyId",
+          "secretAccessKey",
+          "from",
+          "fromName",
+          "endpoint",
+          "configurationSet"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["ses"]
+          },
+          "region": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The region it sends from"
+          },
+          "accessKeyId": {
+            "$ref": "#/components/schemas/NewSecret",
+            "description": "The access key ID; a save takes blank as keeping the stored one, a create requires it"
+          },
+          "secretAccessKey": {
+            "$ref": "#/components/schemas/NewSecret",
+            "description": "The secret access key; a save takes blank as keeping the stored one while the region, the endpoint and the access key ID stay"
+          },
+          "from": {
+            "$ref": "#/components/schemas/EmailAddress",
+            "description": "The From address"
+          },
+          "fromName": {
+            "type": "string",
+            "description": "The From name; blank for none"
+          },
+          "endpoint": {
+            "type": "string",
+            "description": "An SES-compatible service's API endpoint, an https URL; blank for AWS"
+          },
+          "configurationSet": {
+            "$ref": "#/components/schemas/SiteSesConfigurationSet",
+            "description": "The SES configuration set every send names, to route it to a dedicated IP pool; blank sends through the account's default pool. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused"
+          },
+          "accessKeyIdLast4": {},
+          "configurationSetMissing": {}
+        },
+        "description": "An SES account's settings as a create writes them: its secrets are required",
+        "additionalProperties": false
+      },
       "SiteCreateSmsBroadcastInput": {
         "type": "object",
         "required": ["name"],
@@ -34393,6 +34485,24 @@
           }
         },
         "description": "Request body for creating a Telegram broadcast: an omitted field takes its default. A Workspace with no Telegram integration is refused with 400.",
+        "additionalProperties": false
+      },
+      "SiteCreateTelegramConfigInput": {
+        "type": "object",
+        "required": ["kind", "token"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["telegram"]
+          },
+          "token": {
+            "$ref": "#/components/schemas/NewSecret",
+            "description": "The bot token"
+          },
+          "botId": {},
+          "username": {}
+        },
+        "description": "A Telegram bot as a create writes it: its token is required",
         "additionalProperties": false
       },
       "SiteCreateTemplateInput": {
@@ -34472,6 +34582,42 @@
           }
         },
         "description": "Token creation result — `token` is the full secret, shown only once"
+      },
+      "SiteCreateTwilioConfigInput": {
+        "type": "object",
+        "required": ["kind", "credential", "accountSid", "apiKeySid", "secret", "from"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["twilio"]
+          },
+          "credential": {
+            "$ref": "#/components/schemas/TwilioCredential",
+            "description": "How it sends"
+          },
+          "accountSid": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The Account SID (`AC…`)"
+          },
+          "apiKeySid": {
+            "type": "string",
+            "description": "The API key's SID (`SK…`) to send with; read only with the `apiKey` credential"
+          },
+          "secret": {
+            "$ref": "#/components/schemas/NewSecret",
+            "description": "The API key's secret, or the Auth Token with the `authToken` credential. A save takes blank as keeping the stored one while a create requires it, and the Account SID and the API key stay. An Auth Token typed here also signs the callbacks: it becomes the `twilio` Preset's `auth_token`"
+          },
+          "from": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)"
+          },
+          "fromKind": {},
+          "callbacksSet": {}
+        },
+        "description": "A Twilio account as a create writes it: its secret is required",
+        "additionalProperties": false
       },
       "SiteCreateWorkspaceInput": {
         "type": "object",
@@ -38176,15 +38322,16 @@
           },
           "region": {
             "type": "string",
+            "minLength": 1,
             "description": "The region it sends from"
           },
           "accessKeyId": {
-            "type": "string",
-            "description": "The access key ID; blank keeps the stored one"
+            "$ref": "#/components/schemas/KeptSecret",
+            "description": "The access key ID; a save takes blank as keeping the stored one, a create requires it"
           },
           "secretAccessKey": {
-            "type": "string",
-            "description": "The secret access key; blank keeps the stored one while the region, the endpoint and the access key ID stay"
+            "$ref": "#/components/schemas/KeptSecret",
+            "description": "The secret access key; a save takes blank as keeping the stored one while the region, the endpoint and the access key ID stay"
           },
           "from": {
             "$ref": "#/components/schemas/EmailAddress",
@@ -38202,14 +38349,10 @@
             "$ref": "#/components/schemas/SiteSesConfigurationSet",
             "description": "The SES configuration set every send names, to route it to a dedicated IP pool; blank sends through the account's default pool. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused"
           },
-          "accessKeyIdLast4": {
-            "description": "The resource's `accessKeyIdLast4` as read: taken and ignored"
-          },
-          "configurationSetMissing": {
-            "description": "The resource's `configurationSetMissing` as read: taken and ignored"
-          }
+          "accessKeyIdLast4": {},
+          "configurationSetMissing": {}
         },
-        "description": "An SES account's settings as the console writes them",
+        "description": "An SES account's settings as a save of the credentials writes them: a blank secret keeps the stored one",
         "additionalProperties": false
       },
       "SiteSesConfigurationSet": {
@@ -39164,6 +39307,7 @@
           },
           "host": {
             "type": "string",
+            "minLength": 1,
             "description": "The server's host name"
           },
           "port": {
@@ -39636,17 +39780,13 @@
             "enum": ["telegram"]
           },
           "token": {
-            "type": "string",
+            "$ref": "#/components/schemas/KeptSecret",
             "description": "The bot token"
           },
-          "botId": {
-            "description": "The resource's `botId` as read: taken and ignored"
-          },
-          "username": {
-            "description": "The resource's `username` as read: taken and ignored"
-          }
+          "botId": {},
+          "username": {}
         },
-        "description": "A Telegram bot as the console writes it. Saving it checks the token with Telegram and points the bot's webhook at the integration's hook, replacing any webhook the bot had: use a bot dedicated to sphericon",
+        "description": "A Telegram bot as a save of the credentials writes it: a blank token keeps the stored one",
         "additionalProperties": false
       },
       "SiteTestSendEmailBroadcastInput": {
@@ -39875,6 +40015,7 @@
           },
           "accountSid": {
             "type": "string",
+            "minLength": 1,
             "description": "The Account SID (`AC…`)"
           },
           "apiKeySid": {
@@ -39882,21 +40023,18 @@
             "description": "The API key's SID (`SK…`) to send with; read only with the `apiKey` credential"
           },
           "secret": {
-            "type": "string",
-            "description": "The API key's secret, or the Auth Token with the `authToken` credential. Blank keeps the stored one while the Account SID and the API key stay. An Auth Token typed here also signs the callbacks: it becomes the `twilio` Preset's `auth_token`"
+            "$ref": "#/components/schemas/KeptSecret",
+            "description": "The API key's secret, or the Auth Token with the `authToken` credential. A save takes blank as keeping the stored one while a create requires it, and the Account SID and the API key stay. An Auth Token typed here also signs the callbacks: it becomes the `twilio` Preset's `auth_token`"
           },
           "from": {
             "type": "string",
+            "minLength": 1,
             "description": "What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)"
           },
-          "fromKind": {
-            "description": "The resource's `fromKind` as read: taken and ignored"
-          },
-          "callbacksSet": {
-            "description": "The resource's `callbacksSet` as read: taken and ignored"
-          }
+          "fromKind": {},
+          "callbacksSet": {}
         },
-        "description": "A Twilio account as the console writes it. Saving it reads the sender with the credentials (a wrong or revoked key is a 400) and points the sender's inbound messages, and a Messaging Service's delivery reports, at the integration's hook",
+        "description": "A Twilio account as a save of the credentials writes it: a blank secret keeps the stored one",
         "additionalProperties": false
       },
       "SiteUndoEmailChangeInput": {

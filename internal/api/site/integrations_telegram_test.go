@@ -21,11 +21,21 @@ const (
 	acmeBotUsername = "acme_news_bot"
 )
 
-func telegramInput(token string) siteapi.SiteIntegrationConfigInput {
+func telegramInput(token string) siteapi.SiteCreateIntegrationConfigInput {
+	return siteapi.SiteCreateIntegrationConfigInput{
+		OneOf: siteapi.NewSiteCreateTelegramConfigInputSiteCreateIntegrationConfigInputSum(siteapi.SiteCreateTelegramConfigInput{
+			Kind:  siteapi.SiteCreateTelegramConfigInputKindTelegram,
+			Token: siteapi.NewSecret(token),
+		}),
+	}
+}
+
+// saveTelegramInput is the config a save of a bot's credentials writes: a blank token keeps the stored one.
+func saveTelegramInput(token string) siteapi.SiteIntegrationConfigInput {
 	return siteapi.SiteIntegrationConfigInput{
 		OneOf: siteapi.NewSiteTelegramConfigInputSiteIntegrationConfigInputSum(siteapi.SiteTelegramConfigInput{
 			Kind:  siteapi.SiteTelegramConfigInputKindTelegram,
-			Token: token,
+			Token: siteapi.KeptSecret(token),
 		}),
 	}
 }
@@ -150,7 +160,7 @@ func TestSiteTelegramUpdateReconnectsTheSameBotOnly(t *testing.T) {
 	t.Run("a token of another bot is refused", func(t *testing.T) {
 		other := env.Telegram.AddBot(acmeBotID+1, "other_bot")
 
-		_, err := saveCredentials(t, c, row.ID, new(telegramInput(other)))
+		_, err := saveCredentials(t, c, row.ID, new(saveTelegramInput(other)))
 
 		errs := problemOf(t, err)
 		assert.Equal(t, []string{"this token belongs to another bot; add a new Integration"}, errs["/config/token"])
@@ -159,7 +169,7 @@ func TestSiteTelegramUpdateReconnectsTheSameBotOnly(t *testing.T) {
 	t.Run("a new token of the same bot re-registers the webhook", func(t *testing.T) {
 		rotated := env.Telegram.Rotate(acmeBotID)
 
-		updated, err := saveCredentials(t, c, row.ID, new(telegramInput(rotated)))
+		updated, err := saveCredentials(t, c, row.ID, new(saveTelegramInput(rotated)))
 
 		require.NoError(t, err)
 		hook, ok := env.Telegram.Last(telegramtest.SetWebhook)
@@ -172,7 +182,7 @@ func TestSiteTelegramUpdateReconnectsTheSameBotOnly(t *testing.T) {
 	t.Run("a blank token keeps the stored one and calls nothing", func(t *testing.T) {
 		before := env.Telegram.Requests()
 
-		_, err := saveCredentials(t, c, row.ID, new(telegramInput("")))
+		_, err := saveCredentials(t, c, row.ID, new(saveTelegramInput("")))
 
 		require.NoError(t, err)
 		after := env.Telegram.Requests()
@@ -191,7 +201,7 @@ func TestSiteTelegramDeletedIntegrationTouchesNoBot(t *testing.T) {
 	require.NoError(t, err)
 	before := env.Telegram.Requests()
 
-	_, err = saveCredentials(t, c, row.ID, new(telegramInput(env.Telegram.Rotate(acmeBotID))))
+	_, err = saveCredentials(t, c, row.ID, new(saveTelegramInput(env.Telegram.Rotate(acmeBotID))))
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	_, err = updateTelegram(t, c, row.ID, &siteapi.SiteUpdateIntegrationInput{Enabled: siteapi.NewOptBool(true)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)

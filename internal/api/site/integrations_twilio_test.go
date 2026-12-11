@@ -13,7 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func createTwilio(t *testing.T, c *siteapi.Client, cfg *siteapi.SiteIntegrationConfigInput, authToken string) (*siteapi.SiteIntegrationResource, error) {
+func createTwilio(t *testing.T, c *siteapi.Client, cfg *siteapi.SiteCreateIntegrationConfigInput, authToken string) (*siteapi.SiteIntegrationResource, error) {
 	t.Helper()
 	in := &siteapi.SiteCreateIntegrationInput{Name: siteapi.NewOptName("Acme SMS"), Config: *cfg}
 	if authToken != "" {
@@ -116,7 +116,7 @@ func TestSiteTwilioRefusesWhatTwilioRefuses(t *testing.T) {
 
 	cases := []struct {
 		name  string
-		cfg   siteapi.SiteIntegrationConfigInput
+		cfg   siteapi.SiteCreateIntegrationConfigInput
 		token string
 		field string
 	}{
@@ -186,7 +186,7 @@ func TestSiteTwilioRotatingTheWebhookSecretLeavesTheSendCredential(t *testing.T)
 	t.Run("the stored secret still reaches Twilio", func(t *testing.T) {
 		service := env.Twilio.AddMessagingService(sms.Account)
 
-		row, err := saveCredentials(t, c, sms.Integration.ID, new(testhelper.SiteTwilio(sms.Account.SID, sms.Key.SID, "", service)))
+		row, err := saveCredentials(t, c, sms.Integration.ID, new(testhelper.SiteSaveTwilio(sms.Account.SID, sms.Key.SID, "", service)))
 		require.NoError(t, err)
 
 		cfg := twilioConfigOf(t, row)
@@ -198,7 +198,7 @@ func TestSiteTwilioRotatingTheWebhookSecretLeavesTheSendCredential(t *testing.T)
 	t.Run("a blank secret is not kept for another key", func(t *testing.T) {
 		other := env.Twilio.AddAPIKey(sms.Account)
 
-		_, err := saveCredentials(t, c, sms.Integration.ID, new(testhelper.SiteTwilio(sms.Account.SID, other.SID, "", testhelper.TwilioNumber)))
+		_, err := saveCredentials(t, c, sms.Integration.ID, new(testhelper.SiteSaveTwilio(sms.Account.SID, other.SID, "", testhelper.TwilioNumber)))
 
 		problem := problemOf(t, err)
 		assert.Contains(t, problem, "/config/secret")
@@ -207,7 +207,7 @@ func TestSiteTwilioRotatingTheWebhookSecretLeavesTheSendCredential(t *testing.T)
 	t.Run("a revoked key is refused on update", func(t *testing.T) {
 		env.Twilio.RevokeAPIKey(sms.Key)
 
-		_, err := saveCredentials(t, c, sms.Integration.ID, new(testhelper.SiteTwilio(sms.Account.SID, sms.Key.SID, sms.Key.Secret, testhelper.TwilioNumber)))
+		_, err := saveCredentials(t, c, sms.Integration.ID, new(testhelper.SiteSaveTwilio(sms.Account.SID, sms.Key.SID, sms.Key.Secret, testhelper.TwilioNumber)))
 
 		problem := problemOf(t, err)
 		assert.Contains(t, problem, "/config/secret")
