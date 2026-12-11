@@ -230,6 +230,7 @@ model StaffWorkspaceChange {
 namespace StaffWorkspaces {
   /** List all Workspaces, newest first, optionally narrowed by an id or name search */
   @get
+  @requiresStaffPermissions(#[StaffPermission.workspacesRead])
   op list(...StaffWorkspaceSearch, ...PageQuery):
     | Page<StaffWorkspaceResource>
     | Problem;
@@ -237,12 +238,14 @@ namespace StaffWorkspaces {
   /** One Workspace's metadata, suspension state, rates and send volume */
   @route("/{workspaceId}")
   @get
+  @requiresStaffPermissions(#[StaffPermission.workspacesRead])
   op get(@path workspaceId: EntityId): StaffWorkspaceDetailResource | Problem;
 
   /** Suspend a Workspace's outbound sending (ADR 0007) with a required reason, as the
    * signed-in Staff member. Idempotent: an already-suspended Workspace is left as it was. */
   @route("/{workspaceId}/suspend")
   @post
+  @requiresStaffPermissions(#[StaffPermission.workspaceSendingSuspend])
   op suspend(@path workspaceId: EntityId, @body body: StaffSuspendInput):
     | StaffWorkspaceChange
     | Problem;
@@ -251,6 +254,7 @@ namespace StaffWorkspaces {
    * not suspended is left as it was. */
   @route("/{workspaceId}/unsuspend")
   @post
+  @requiresStaffPermissions(#[StaffPermission.workspaceSendingResume])
   op unsuspend(@path workspaceId: EntityId): StaffWorkspaceChange | Problem;
 
   /** Exempt a Workspace from the abuse detector (ADR 0026): it is neither warned nor
@@ -258,16 +262,19 @@ namespace StaffWorkspaces {
    * hand. Audited. Idempotent. */
   @route("/{workspaceId}/exempt")
   @post
+  @requiresStaffPermissions(#[StaffPermission.workspaceAbuseWrite])
   op exempt(@path workspaceId: EntityId): StaffWorkspaceChange | Problem;
 
   /** Police a Workspace by the abuse detector again. Audited. Idempotent. */
   @route("/{workspaceId}/unexempt")
   @post
+  @requiresStaffPermissions(#[StaffPermission.workspaceAbuseWrite])
   op unexempt(@path workspaceId: EntityId): StaffWorkspaceChange | Problem;
 
   /** Set or renew a hold under a Workspace key owned by the signed-in Staff member. */
   @route("/{workspaceId}/holds/{key}")
   @put
+  @requiresStaffPermissions(#[StaffPermission.workspaceHoldsWrite])
   op setHold(
     @path workspaceId: EntityId,
     @path key: string,
@@ -277,6 +284,7 @@ namespace StaffWorkspaces {
   /** Clear a hold owned by the signed-in Staff member. A missing hold changes nothing. */
   @route("/{workspaceId}/holds/{key}")
   @delete
+  @requiresStaffPermissions(#[StaffPermission.workspaceHoldsWrite])
   op clearHold(@path workspaceId: EntityId, @path key: string):
     | StaffWorkspaceChange
     | Problem;
@@ -286,6 +294,7 @@ namespace StaffWorkspaces {
    * has no Send caps. */
   @route("/{workspaceId}/send-cap")
   @put
+  @requiresStaffPermissions(#[StaffPermission.workspaceSendCapsWrite])
   op setSendCap(@path workspaceId: EntityId, @body body: StaffSendCapInput):
     | StaffWorkspaceChange
     | Problem;
@@ -294,5 +303,6 @@ namespace StaffWorkspaces {
    * Idempotent. Not found on an Instance that has no Send caps. */
   @route("/{workspaceId}/send-cap")
   @delete
+  @requiresStaffPermissions(#[StaffPermission.workspaceSendCapsWrite])
   op clearSendCap(@path workspaceId: EntityId): StaffWorkspaceChange | Problem;
 }
