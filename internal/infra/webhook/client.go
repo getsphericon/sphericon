@@ -51,7 +51,10 @@ func NewClient(timeout time.Duration) Doer {
 		}).
 		Build()
 	client := safeurl.Client(cfg)
-	client.Client.Transport = httptelemetry.NewTransport(client.Client.Transport, httptelemetry.WithoutDestination())
+	client.Client = httptelemetry.New(
+		httptelemetry.WithTransport(client.Client.Transport), httptelemetry.WithTimeout(timeout),
+		httptelemetry.WithCheckRedirect(client.Client.CheckRedirect), httptelemetry.WithoutDestination(),
+	)
 	return client
 }
 

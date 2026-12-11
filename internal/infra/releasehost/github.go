@@ -46,9 +46,9 @@ func NewGitHub(baseURL string) (*GitHub, error) {
 	// Read now, not through http.ProxyFromEnvironment, which caches the first read per process.
 	proxy := httpproxy.FromEnvironment().ProxyFunc()
 	t.Proxy = func(r *http.Request) (*url.URL, error) { return proxy(r.URL) }
-	hc := httptelemetry.Instrument(&http.Client{Transport: t, Timeout: 10 * time.Minute})
+	hc := httptelemetry.New(httptelemetry.WithTransport(t), httptelemetry.WithTimeout(10*time.Minute))
 	// Release downloads can redirect to a URL that carries a short-lived credential.
-	downloads := httptelemetry.Instrument(&http.Client{Transport: t, Timeout: hc.Timeout}, httptelemetry.WithoutDestination())
+	downloads := httptelemetry.New(httptelemetry.WithTransport(t), httptelemetry.WithTimeout(hc.Timeout), httptelemetry.WithoutDestination())
 	opts := []github.ClientOptionsFunc{github.WithHTTPClient(hc), github.WithUserAgent("sphericon-upgrade")}
 	if baseURL != "" {
 		base := strings.TrimSuffix(baseURL, "/") + "/"

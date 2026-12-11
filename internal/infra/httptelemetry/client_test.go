@@ -39,7 +39,7 @@ func TestNewClientTracesWithoutTheFullURL(t *testing.T) {
 	srv := httptest.NewServer(http.NotFoundHandler())
 	t.Cleanup(srv.Close)
 
-	res, err := get(t, httptelemetry.NewClient(0), srv.URL+"/hook?token=secret")
+	res, err := get(t, httptelemetry.New(), srv.URL+"/hook?token=secret")
 	require.NoError(t, err)
 	require.NoError(t, res.Body.Close())
 
@@ -64,7 +64,7 @@ func TestWithoutDestinationOmitsTheHostFromMetrics(t *testing.T) {
 			srv := httptest.NewServer(http.NotFoundHandler())
 			t.Cleanup(srv.Close)
 
-			res, err := get(t, httptelemetry.NewClient(0, tc.opts...), srv.URL)
+			res, err := get(t, httptelemetry.New(tc.opts...), srv.URL)
 			require.NoError(t, err)
 			require.NoError(t, res.Body.Close())
 
