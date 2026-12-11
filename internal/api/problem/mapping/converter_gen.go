@@ -87,6 +87,8 @@ func (c *ConverterImpl) Code(source validation.Code) site.ProblemCode {
 		siteapiProblemCode = site.ProblemCodeUnknownAPIVersion
 	case validation.CodeUnknownProperty:
 		siteapiProblemCode = site.ProblemCodeUnknownProperty
+	case validation.CodeUnverifiedFrom:
+		siteapiProblemCode = site.ProblemCodeUnverifiedFrom
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -194,6 +196,8 @@ func (c *ConverterImpl) CollectCode(source site.ProblemCode) collect.ProblemCode
 		collectapiProblemCode = collect.ProblemCodeUnknownAPIVersion
 	case site.ProblemCodeUnknownProperty:
 		collectapiProblemCode = collect.ProblemCodeUnknownProperty
+	case site.ProblemCodeUnverifiedFrom:
+		collectapiProblemCode = collect.ProblemCodeUnverifiedFrom
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -319,6 +323,8 @@ func (c *ConverterImpl) ExternalCode(source site.ProblemCode) external.ProblemCo
 		externalapiProblemCode = external.ProblemCodeUnknownAPIVersion
 	case site.ProblemCodeUnknownProperty:
 		externalapiProblemCode = external.ProblemCodeUnknownProperty
+	case site.ProblemCodeUnverifiedFrom:
+		externalapiProblemCode = external.ProblemCodeUnverifiedFrom
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -444,6 +450,8 @@ func (c *ConverterImpl) ServiceCode(source site.ProblemCode) service.ProblemCode
 		serviceapiProblemCode = service.ProblemCodeUnknownAPIVersion
 	case site.ProblemCodeUnknownProperty:
 		serviceapiProblemCode = service.ProblemCodeUnknownProperty
+	case site.ProblemCodeUnverifiedFrom:
+		serviceapiProblemCode = service.ProblemCodeUnverifiedFrom
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -585,6 +593,8 @@ func (c *ConverterImpl) StaffCode(source site.ProblemCode) staff.ProblemCode {
 		staffapiProblemCode = staff.ProblemCodeUnknownAPIVersion
 	case site.ProblemCodeUnknownProperty:
 		staffapiProblemCode = staff.ProblemCodeUnknownProperty
+	case site.ProblemCodeUnverifiedFrom:
+		staffapiProblemCode = staff.ProblemCodeUnverifiedFrom
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -710,6 +720,8 @@ func (c *ConverterImpl) StaffeeCode(source site.ProblemCode) staffee.ProblemCode
 		staffeeapiProblemCode = staffee.ProblemCodeUnknownAPIVersion
 	case site.ProblemCodeUnknownProperty:
 		staffeeapiProblemCode = staffee.ProblemCodeUnknownProperty
+	case site.ProblemCodeUnverifiedFrom:
+		staffeeapiProblemCode = staffee.ProblemCodeUnverifiedFrom
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}

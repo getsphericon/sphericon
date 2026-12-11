@@ -373,7 +373,10 @@ type Invoker interface {
 	// going live sends through an integration that cannot send (disabled, archived, of another channel, or
 	// no default for the step's channel): a draft may name such an integration, only publishing it is
 	// refused. 409 for an archived automation too, and 409 postal_address_required when the version has an
-	// email send step and the Workspace has no postal address (ADR 0156).
+	// email send step and the Workspace has no postal address (ADR 0156), and 409 unverified_from when a
+	// send step sends from a From on no verified sending domain (ADR 0233): a step has none of its own, so
+	// it is its integration's, and the detail names the integration and the From. A step through a test
+	// inbox is never refused; a publish that changes nothing is not checked again.
 	//
 	// POST /workspaces/{workspaceId}/automations/{id}/publish
 	SiteAutomationsPublish(ctx context.Context, request *RevisionInput, params SiteAutomationsPublishParams) (*SiteAutomationResource, error)
@@ -486,9 +489,11 @@ type Invoker interface {
 	// SiteBroadcastsReview invokes SiteBroadcasts_review operation.
 	//
 	// What sending or scheduling the broadcast would approve (ADR 0132): every author of a change to it
-	// since it was last scheduled or sent, and the revision that was read on. It warns and never blocks:
-	// Send and Schedule do not need it read. A draft whose audience is not chosen has no review: it is a
-	// 400 naming `segmentId`, as Send and Schedule would be (ADR 0203).
+	// since it was last scheduled or sent, and the revision that was read on. Send and Schedule do not
+	// need it read, but it refuses what they would refuse for the audience and the From, before the
+	// confirmation opens: a draft whose audience is not chosen is a 400 naming `segmentId` (ADR 0203), and
+	// an email broadcast whose From (its own, else the integration's) is on no verified sending domain is
+	// a 400 naming `content.fromEmail` (ADR 0233).
 	//
 	// GET /workspaces/{workspaceId}/broadcasts/{id}/review
 	SiteBroadcastsReview(ctx context.Context, params SiteBroadcastsReviewParams) (*BroadcastReview, error)
@@ -501,7 +506,8 @@ type Invoker interface {
 	// refused. 409 when the integration it sends through cannot send (disabled or archived, or no
 	// default): a draft may name such an integration, only scheduling it is refused. An archived broadcast
 	// is a 409 too, and so is one past draft and scheduled, and an email broadcast while the Workspace has
-	// no postal address (postal_address_required, ADR 0156).
+	// no postal address (postal_address_required, ADR 0156). An email broadcast whose From (its own, else
+	// the integration's) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233).
 	//
 	// POST /workspaces/{workspaceId}/broadcasts/{id}/schedule
 	SiteBroadcastsSchedule(ctx context.Context, request *SiteScheduleBroadcastInput, params SiteBroadcastsScheduleParams) (*SiteBroadcastSummary, error)
@@ -510,8 +516,12 @@ type Invoker interface {
 	// Send a broadcast immediately. A draft copies its segment's condition, which its recipients are
 	// resolved from; an archived segment is refused. An archived broadcast is a 409, and so is one past
 	// draft and scheduled, and one changed since the `revision` it names (revision_changed): nothing is
-	// sent. An email broadcast is a 409 postal_address_required while the Workspace has no postal address
-	// (ADR 0156).
+	// sent. Sending arms the broadcast as scheduling does (ADR 0233) and counts no recipients: an email
+	// broadcast is a 409 postal_address_required while the Workspace has no postal address (ADR 0156), a
+	// 409 when the integration it sends through cannot send (disabled or archived, or no default), a 400
+	// naming `content.fromEmail` while its From (its own, else the integration's) is on no verified
+	// sending domain, and a 400 for content its channel cannot send (blank SMS text, Telegram text over
+	// its limit).
 	//
 	// POST /workspaces/{workspaceId}/broadcasts/{id}/send
 	SiteBroadcastsSend(ctx context.Context, request *RevisionInput, params SiteBroadcastsSendParams) (*SiteBroadcastSummary, error)
@@ -8294,7 +8304,10 @@ func (c *Client) sendSiteAutomationsList(ctx context.Context, params SiteAutomat
 // going live sends through an integration that cannot send (disabled, archived, of another channel, or
 // no default for the step's channel): a draft may name such an integration, only publishing it is
 // refused. 409 for an archived automation too, and 409 postal_address_required when the version has an
-// email send step and the Workspace has no postal address (ADR 0156).
+// email send step and the Workspace has no postal address (ADR 0156), and 409 unverified_from when a
+// send step sends from a From on no verified sending domain (ADR 0233): a step has none of its own, so
+// it is its integration's, and the detail names the integration and the From. A step through a test
+// inbox is never refused; a publish that changes nothing is not checked again.
 //
 // POST /workspaces/{workspaceId}/automations/{id}/publish
 func (c *Client) SiteAutomationsPublish(ctx context.Context, request *RevisionInput, params SiteAutomationsPublishParams) (*SiteAutomationResource, error) {
@@ -10694,9 +10707,11 @@ func (c *Client) sendSiteBroadcastsOutsideWindow(ctx context.Context, request *S
 // SiteBroadcastsReview invokes SiteBroadcasts_review operation.
 //
 // What sending or scheduling the broadcast would approve (ADR 0132): every author of a change to it
-// since it was last scheduled or sent, and the revision that was read on. It warns and never blocks:
-// Send and Schedule do not need it read. A draft whose audience is not chosen has no review: it is a
-// 400 naming `segmentId`, as Send and Schedule would be (ADR 0203).
+// since it was last scheduled or sent, and the revision that was read on. Send and Schedule do not
+// need it read, but it refuses what they would refuse for the audience and the From, before the
+// confirmation opens: a draft whose audience is not chosen is a 400 naming `segmentId` (ADR 0203), and
+// an email broadcast whose From (its own, else the integration's) is on no verified sending domain is
+// a 400 naming `content.fromEmail` (ADR 0233).
 //
 // GET /workspaces/{workspaceId}/broadcasts/{id}/review
 func (c *Client) SiteBroadcastsReview(ctx context.Context, params SiteBroadcastsReviewParams) (*BroadcastReview, error) {
@@ -10860,7 +10875,8 @@ func (c *Client) sendSiteBroadcastsReview(ctx context.Context, params SiteBroadc
 // refused. 409 when the integration it sends through cannot send (disabled or archived, or no
 // default): a draft may name such an integration, only scheduling it is refused. An archived broadcast
 // is a 409 too, and so is one past draft and scheduled, and an email broadcast while the Workspace has
-// no postal address (postal_address_required, ADR 0156).
+// no postal address (postal_address_required, ADR 0156). An email broadcast whose From (its own, else
+// the integration's) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233).
 //
 // POST /workspaces/{workspaceId}/broadcasts/{id}/schedule
 func (c *Client) SiteBroadcastsSchedule(ctx context.Context, request *SiteScheduleBroadcastInput, params SiteBroadcastsScheduleParams) (*SiteBroadcastSummary, error) {
@@ -11023,8 +11039,12 @@ func (c *Client) sendSiteBroadcastsSchedule(ctx context.Context, request *SiteSc
 // Send a broadcast immediately. A draft copies its segment's condition, which its recipients are
 // resolved from; an archived segment is refused. An archived broadcast is a 409, and so is one past
 // draft and scheduled, and one changed since the `revision` it names (revision_changed): nothing is
-// sent. An email broadcast is a 409 postal_address_required while the Workspace has no postal address
-// (ADR 0156).
+// sent. Sending arms the broadcast as scheduling does (ADR 0233) and counts no recipients: an email
+// broadcast is a 409 postal_address_required while the Workspace has no postal address (ADR 0156), a
+// 409 when the integration it sends through cannot send (disabled or archived, or no default), a 400
+// naming `content.fromEmail` while its From (its own, else the integration's) is on no verified
+// sending domain, and a 400 for content its channel cannot send (blank SMS text, Telegram text over
+// its limit).
 //
 // POST /workspaces/{workspaceId}/broadcasts/{id}/send
 func (c *Client) SiteBroadcastsSend(ctx context.Context, request *RevisionInput, params SiteBroadcastsSendParams) (*SiteBroadcastSummary, error) {

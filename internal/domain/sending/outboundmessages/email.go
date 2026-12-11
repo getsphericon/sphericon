@@ -283,7 +283,8 @@ func (a emailAdapter) prepare(ctx context.Context, s *ent.Scoped, content Conten
 			return sendAs{}, "", fmt.Errorf("outbound: check sending domain: %w", err)
 		}
 		if key == nil {
-			return sendAs{}, holdreason.UnverifiedDomain, nil
+			// The From stays in the answer: the arming check names it (RequireVerifiedFrom).
+			return as, holdreason.UnverifiedDomain, nil
 		}
 		as.key = key
 	}

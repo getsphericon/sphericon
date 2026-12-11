@@ -3,10 +3,12 @@ package site_test
 import (
 	"net/http"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/broadcast"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -87,4 +89,49 @@ func TestSiteBroadcastsTrimTheFromTheEditorSends(t *testing.T) {
 	assert.Equal(t, "news@"+fixtures.SendingDomainVerifiedDomain, res.Content.FromEmail)
 	assert.Empty(t, res.Content.FromName)
 	assert.Nil(t, env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).FromName)
+}
+
+// A Broadcast is not scheduled from a From on no verified Sending domain (ADR 0233): the site API
+// refuses with a 400 on the From field, naming the From it would send from, and the Broadcast stays
+// a draft.
+func TestSiteSchedulingABroadcastFromAnUnverifiedFromIsRefused(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ctx := t.Context()
+	id := int64(fixtures.BroadcastDraftFromLostDomainID)
+
+	_, err := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, id)), ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour))},
+		siteapi.SiteBroadcastsScheduleParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
+
+	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	details := testhelper.FieldDetails(refused.Errors)
+	require.Contains(t, details, "/content/fromEmail")
+	assert.Contains(t, details["/content/fromEmail"][0], "hello@lost.acme.com")
+	row := env.DB.Broadcast.GetX(ctx, id)
+	assert.Equal(t, broadcast.StatusDraft, row.Status)
+}
+
+// Send arms a Broadcast as Schedule does (ADR 0233): a Send route that cannot send is refused (it
+// was held after the send), and so is an SMS text with nothing to send. Neither starts.
+func TestSiteSendingABroadcastRefusesWhatScheduleRefuses(t *testing.T) {
+	env := testhelper.Setup(t)
+	env.AcmeTwilio(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ctx := t.Context()
+	send := func(id int64) error {
+		_, err := c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, id))},
+			siteapi.SiteBroadcastsSendParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
+		return err
+	}
+	env.DB.Broadcast.UpdateOneID(fixtures.BroadcastDraftID).SetIntegrationID(fixtures.IntegrationAcmeSesID).ExecX(ctx)
+
+	disabled := send(fixtures.BroadcastDraftID)
+	blank := send(fixtures.BroadcastSmsBlankDraftID)
+
+	testhelper.SiteRefusal(t, disabled, http.StatusConflict, "the disabled Send route")
+	testhelper.SiteRefusal(t, blank, http.StatusBadRequest, "the SMS with nothing to send")
+	emailRow := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
+	smsRow := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastSmsBlankDraftID)
+	assert.Equal(t, broadcast.StatusDraft, emailRow.Status)
+	assert.Equal(t, broadcast.StatusDraft, smsRow.Status)
 }

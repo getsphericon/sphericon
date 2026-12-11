@@ -160,7 +160,7 @@ func HoldDetail(reason holdreason.Reason) string {
 	case holdreason.NoIntegration:
 		return "no integration of the channel can send: the one named is disabled, archived or of another channel, or the channel has no default"
 	case holdreason.UnverifiedDomain:
-		return "sender domain is not a verified sending domain"
+		return "the sending domain of the From is not verified"
 	case holdreason.ProviderStopped:
 		return "the email provider has stopped sending from this account"
 	case holdreason.ProviderRefused:
@@ -917,14 +917,17 @@ type PreflightInput struct {
 // PreflightWith is Preflight for a caller that already holds the scope's Workspace row ws, as a
 // report that asks about many sends at once does.
 func (m *Module) PreflightWith(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, in PreflightInput) (holdreason.Reason, error) {
+	g, err := m.preflight(ctx, s, ws, in)
+	return g.hold, err
+}
+
+// preflight is PreflightWith's gate, with what it resolved: a hold keeps the route and the From it
+// stopped at, for a caller that names them (RequireVerifiedFrom).
+func (m *Module) preflight(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, in PreflightInput) (gateResult, error) {
 	if in.Content == nil {
-		return "", errors.New("outbound: content required")
+		return gateResult{}, errors.New("outbound: content required")
 	}
-	g, err := m.gate(ctx, s, ws, in.Content, in.IntegrationID)
-	if err != nil {
-		return "", err
-	}
-	return g.hold, nil
+	return m.gate(ctx, s, ws, in.Content, in.IntegrationID)
 }
 
 // MarkFailed gives up on a pending claim for good (a queue worker calls it when the
@@ -1081,7 +1084,7 @@ func (m *Module) through(ctx context.Context, s *ent.Scoped, route Route, conten
 	}
 	as, hold, err := route.Sender.prepare(ctx, s, content)
 	if err != nil || hold != "" {
-		return gateResult{hold: hold}, err
+		return gateResult{hold: hold, route: route, as: as}, err
 	}
 	return gateResult{route: route, as: as}, nil
 }

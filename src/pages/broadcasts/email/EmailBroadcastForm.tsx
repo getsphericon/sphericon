@@ -29,6 +29,7 @@ import {
   chosenIntegration,
   INTEGRATION,
   IntegrationSelect,
+  sendingIntegration,
   useIntegrations,
 } from '../BroadcastForm.tsx'
 import { FromAddressInputs } from './FromAddressInputs.tsx'
@@ -92,6 +93,9 @@ export const EmailBroadcastForm = withForm({
     const integrationId = useSelector(form.store, (state) => state.values.integrationId)
     const integrations = useIntegrations('email')
     const chosen = chosenIntegration(integrations, integrationId)
+    // The Test inbox takes any From and delivers nothing outside sphericon (ADR 0233): the
+    // Integration named, else the Channel's default.
+    const throughInbox = sendingIntegration(integrations, integrationId)?.provider === 'inbox'
 
     const domainsQuery = useQuery(
       siteSendingDomainsListOptions({
@@ -102,7 +106,7 @@ export const EmailBroadcastForm = withForm({
     const verifiedDomains = (domainsQuery.data?.items ?? [])
       .filter((d) => d.verified)
       .map((d) => d.domain)
-    const noDomain = domainsQuery.isSuccess && verifiedDomains.length === 0
+    const noDomain = domainsQuery.isSuccess && verifiedDomains.length === 0 && !throughInbox
 
     const savedDomain = splitEmail(fromEmail).domain
 

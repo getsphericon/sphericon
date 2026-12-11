@@ -334,9 +334,50 @@ test('a workspace with no verified Sending domain sees a hint with a link to set
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
   await openRow(screen, 'From')
 
-  await expect.element(screen.getByText(/Verify a sending domain/)).toBeInTheDocument()
-  await expect.element(screen.getByRole('link', { name: 'Sending domains' })).toBeInTheDocument()
+  await expect
+    .element(screen.getByText(/A sending domain must be verified to send/))
+    .toBeInTheDocument()
+  await expect.element(screen.getByRole('link', { name: 'Domains' })).toBeInTheDocument()
   await expect.element(screen.getByLabelText('From address')).toBeDisabled()
+})
+
+test('a Broadcast sent through the Test inbox needs no verified Sending domain and shows no hint', async () => {
+  serve('draft', [])
+  worker.use(
+    handleSiteIntegrationsList({
+      body: [...INTEGRATIONS, emailIntegration(testId(40), 'Inbox', { provider: 'inbox' })],
+    }),
+    handleSiteEmailBroadcastsGet(() =>
+      HttpResponse.json({
+        ...broadcast('draft', { fromName: '', fromEmail: '' }),
+        integrationId: testId(40),
+      }),
+    ),
+  )
+
+  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
+  await openRow(screen, 'From')
+
+  await expect.element(screen.getByRole('combobox', { name: 'Send through' })).toBeInTheDocument()
+  await expect.element(screen.getByText(/sending domain must be verified/)).not.toBeInTheDocument()
+})
+
+test('a Broadcast naming no Integration shows no hint when the Channel default is the Test inbox', async () => {
+  serve('draft', [])
+  worker.use(
+    handleSiteIntegrationsList({
+      body: [emailIntegration(testId(40), 'Inbox', { provider: 'inbox', isDefault: true })],
+    }),
+    handleSiteEmailBroadcastsGet(() =>
+      HttpResponse.json(broadcast('draft', { fromName: '', fromEmail: '' })),
+    ),
+  )
+
+  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
+  await openRow(screen, 'From')
+
+  await expect.element(screen.getByRole('combobox', { name: 'Send through' })).toBeInTheDocument()
+  await expect.element(screen.getByText(/sending domain must be verified/)).not.toBeInTheDocument()
 })
 
 test('a saved From whose domain lost verification stays visible, marked, and saves as it is', async () => {
@@ -347,7 +388,7 @@ test('a saved From whose domain lost verification stays visible, marked, and sav
   await openRow(screen, 'From')
   await expect.element(screen.getByLabelText('From address')).toHaveValue('ada')
   await expect
-    .element(screen.getByRole('combobox', { name: 'From domain' }))
+    .element(screen.getByRole('combobox', { name: 'Sending domain' }))
     .toHaveValue('example.com (not verified)')
   await screen.getByRole('button', { name: 'Save' }).click()
 
@@ -963,6 +1004,33 @@ test("a draft with no audience is refused at Send now, in the closed To row's pl
 
   await expect
     .element(screen.getByRole('button', { name: /^To Choose who it goes to/, expanded: false }))
+    .toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('dialog', { name: 'Send this broadcast now?' }))
+    .not.toBeInTheDocument()
+  await expect.element(screen.getByText(SEND_FAILED)).not.toBeInTheDocument()
+})
+
+// The review refuses a From on no verified Sending domain (ADR 0233): it lands on the From field,
+// in the closed From row's place, before any confirmation opens, with no toast.
+test("a From on no verified domain is refused at Send now, in the closed From row's place", async () => {
+  serveDraft()
+  worker.use(
+    handleSiteBroadcastsReview(() =>
+      problem(400, { errors: { 'content.fromEmail': ['From must be on a verified domain'] } }),
+    ),
+  )
+  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
+
+  await screen.getByRole('button', { name: 'Send now…' }).click()
+
+  await expect
+    .element(
+      screen.getByRole('button', {
+        name: /^From From must be on a verified domain/,
+        expanded: false,
+      }),
+    )
     .toBeInTheDocument()
   await expect
     .element(screen.getByRole('dialog', { name: 'Send this broadcast now?' }))

@@ -1,4 +1,4 @@
-import { Anchor, Button, Menu, Stack } from '@mantine/core'
+import { Button, Menu, Stack } from '@mantine/core'
 import { DataGrid, selectFilterFn } from '@mantine/data-grid'
 import { useDisclosure } from '@mantine/hooks'
 import {
@@ -9,7 +9,7 @@ import {
   IconPlayerPause,
   IconUpload,
 } from '@tabler/icons-react'
-import { linkOptions, useNavigate } from '@tanstack/react-router'
+import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { EventActionName } from '../../components/EventActionName.tsx'
@@ -29,18 +29,16 @@ import { SiteAutomationsSort } from '../../generated/site/types.gen.ts'
 import type { SiteAutomationResource, SortDirection } from '../../generated/site/types.gen.ts'
 import { zSiteAutomationState } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
-import { useNotify } from '../../hooks/useNotify.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
 import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
-import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
-import { getApiErrorMessage, isPostalAddressRequiredError } from '../../utils/apiErrors.ts'
 import { draftState } from '../../utils/draftState.ts'
 import { automationsListQuery } from '../../utils/listQueries.ts'
 import { AutomationStatusBadge } from './AutomationStatusBadge.tsx'
 import { AutomationCreateModal } from './create.tsx'
+import { usePublishRefusal } from './usePublishRefusal.tsx'
 import { usePublishReview } from './usePublishReview.tsx'
 
 // The direction a column sorts in until the person turns it: by name A to Z, by creation the
@@ -48,50 +46,16 @@ import { usePublishReview } from './usePublishReview.tsx'
 const defaultDirection = (column: SiteAutomationsSort) =>
   column === SiteAutomationsSort.NAME ? 'asc' : 'desc'
 
-// postalAddressRefusal is the toast message of a Publish refused for the missing postal address
-// (ADR 0156): the API's message and a link to the setting. The toast is rendered outside the
-// router, so the link runs the page's navigate rather than being a router link.
-function postalAddressRefusal(props: { message: string; link: string; onOpen: () => void }) {
-  return (
-    <>
-      {props.message}{' '}
-      <Anchor component="button" fz="inherit" onClick={props.onOpen}>
-        {props.link}
-      </Anchor>
-    </>
-  )
-}
-
 export function AutomationsListPage() {
   const { t } = useTranslation()
   const { workspaceId } = automationsRoute.useParams()
-  const navigate = useNavigate()
 
-  const notify = useNotify()
   const publishMutation = useResourceMutation({
     mutation: siteAutomationsPublishMutation(),
     successMessage: t(($) => $.notifications.automationPublished),
     errorTitle: t(($) => $.alerts.automationStatusErrorTitle),
-    // A Publish refused for the missing postal address (ADR 0156) links to the setting, as the
-    // editor's notice does.
-    handleError: (error) => {
-      if (!isPostalAddressRequiredError(error)) {
-        return false
-      }
-      notify({
-        outcome: 'error',
-        title: t(($) => $.alerts.automationStatusErrorTitle),
-        message: postalAddressRefusal({
-          message: getApiErrorMessage(
-            error,
-            t(($) => $.notifications.errorMessage),
-          ),
-          link: t(($) => $.postalAddressNotice.link),
-          onOpen: () => void navigate({ to: settingsRoute.to, params: { workspaceId } }),
-        }),
-      })
-      return true
-    },
+    // A Publish refused for the missing postal address or an unverified From links to the setting.
+    handleError: usePublishRefusal(workspaceId),
   })
 
   // Publish from a row asks first with the review of the draft (ADR 0132) and the lint's warnings

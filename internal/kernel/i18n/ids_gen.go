@@ -495,6 +495,7 @@ var (
 	ErrorsTrackingLinkInvalid                             = ID{key: "errors.tracking_link_invalid"}
 	ErrorsUnknownApiVersion                               = ID{key: "errors.unknown_api_version"}
 	ErrorsUnsubscribeNotFound                             = ID{key: "errors.unsubscribe_not_found"}
+	ErrorsUnverifiedFrom                                  = ID{key: "errors.unverified_from"}
 	ErrorsVariablesInvalid                                = ID{key: "errors.variables_invalid"}
 	ErrorsVerifyLinkBad                                   = ID{key: "errors.verify_link_bad"}
 	ErrorsVerifyLinkInvalid                               = ID{key: "errors.verify_link_invalid"}

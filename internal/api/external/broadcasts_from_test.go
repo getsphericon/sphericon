@@ -3,7 +3,9 @@ package external_test
 import (
 	"net/http"
 	"testing"
+	"time"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
@@ -37,4 +39,22 @@ func TestExternalBroadcastFromEmailMustBeAVerifiedSendingDomain(t *testing.T) {
 
 	_, err = testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("New subject")})}, externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, int64(fixtures.BroadcastDraftFromLostDomainID))))), ID: fixtures.BroadcastDraftFromLostDomainID})
 	require.NoError(t, err)
+}
+
+// A Broadcast is not scheduled or reviewed from a From on no verified Sending domain (ADR 0233):
+// the external API, and so MCP, refuses both with a 400 on the From, as the From's save check does.
+func TestExternalBroadcastScheduleAndReviewRefuseAnUnverifiedFrom(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	c := env.ExternalScoped(t, apitokens.ScopeBroadcastsSend, apitokens.ScopeBroadcastsRead)
+	id := externalapi.EntityId(fixtures.BroadcastDraftFromLostDomainID)
+
+	_, err := c.BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{ScheduledAt: externalapi.Timestamp(time.Now().Add(time.Hour))},
+		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, int64(id))))), ID: id})
+	scheduled := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	_, err = c.BroadcastsReview(ctx, externalapi.BroadcastsReviewParams{ID: id})
+	reviewed := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+
+	assert.Contains(t, testhelper.FieldDetails(scheduled.Errors), "/content/fromEmail")
+	assert.Contains(t, testhelper.FieldDetails(reviewed.Errors), "/content/fromEmail")
 }

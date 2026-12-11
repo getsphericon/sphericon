@@ -36,6 +36,7 @@ class ProblemCode extends Enum {
     public const IDEMPOTENCY_KEY_IN_USE = "idempotency_key_in_use";
     public const UNKNOWN_API_VERSION = "unknown_api_version";
     public const POSTAL_ADDRESS_REQUIRED = "postal_address_required";
+    public const UNVERIFIED_FROM = "unverified_from";
     public const CONFIRMATION_EMAIL_REQUIRED = "confirmation_email_required";
     public const IMAGE_STORAGE_NOT_CONFIGURED = "image_storage_not_configured";
 }

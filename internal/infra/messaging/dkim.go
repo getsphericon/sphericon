@@ -10,7 +10,7 @@ import (
 // verified domain is required to send. Callers translate it — RFC 7807 on the
 // sync transactional API, a failed recipient/run on the async broadcast and
 // automation surfaces.
-var ErrUnverifiedSendingDomain = errors.New("sender domain is not a verified sending domain")
+var ErrUnverifiedSendingDomain = errors.New("the sending domain of the From is not verified")
 
 // DomainOf returns the lower-cased domain of an email address, or "" when there
 // is no single "@".

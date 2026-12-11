@@ -134,7 +134,11 @@ interface SiteAutomations
    * the version going live sends through an integration that cannot send (disabled, archived, of
    * another channel, or no default for the step's channel): a draft may name such an integration,
    * only publishing it is refused. 409 for an archived automation too, and 409 postal_address_required
-   * when the version has an email send step and the Workspace has no postal address (ADR 0156).
+   * when the version has an email send step and the Workspace has no postal address (ADR 0156), and
+   * 409 unverified_from when a send step sends from a From on no verified sending domain (ADR 0233):
+   * a step has none of its own, so it is its integration's, and the detail names the integration
+   * and the From. A step through a test inbox is never refused; a publish that changes nothing is
+   * not checked again.
    */
   @action("publish")
   @autoRoute

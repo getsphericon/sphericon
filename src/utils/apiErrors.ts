@@ -161,3 +161,9 @@ function fieldNameOf(pointer: string) {
 export function isPostalAddressRequiredError(error: unknown) {
   return isProblem(error, 409, ProblemCode.POSTAL_ADDRESS_REQUIRED)
 }
+
+// A 409 problem with code unverified_from: a send step sends from a From on no verified Sending
+// domain (ADR 0233); the refusal points the person to Domains.
+export function isUnverifiedFromError(error: unknown) {
+  return isProblem(error, 409, ProblemCode.UNVERIFIED_FROM)
+}
