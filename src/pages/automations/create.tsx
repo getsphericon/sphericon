@@ -42,7 +42,7 @@ function AutomationCreateBody({ onClose }: { onClose: () => void }) {
   const blank: CreateAutomationValues = { name: '' }
   const form = useAppForm({
     defaultValues: blank,
-    validators: { onBlur: createAutomation },
+    validators: { onDynamic: createAutomation },
     onSubmit: ({ value }) => create(value),
   })
   const mutation = useResourceMutation({

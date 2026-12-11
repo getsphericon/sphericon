@@ -183,7 +183,7 @@ const columnProps: {
 // control; a refusal of one of its fields under that field.
 const ColumnFields = withForm({
   defaultValues: blankMapping,
-  validators: { onBlur: zContactImportMappingInput },
+  validators: { onDynamic: zContactImportMappingInput },
   props: columnProps,
   render: function Render({ form, at, header, fields, targetData, canSuppress }) {
     const { t } = useTranslation()
@@ -323,7 +323,7 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
   const mapping: ContactImportMappingInput = imp.mapping
   const form = useAppForm({
     defaultValues: mapping,
-    validators: { onBlur: zContactImportMappingInput },
+    validators: { onDynamic: zContactImportMappingInput },
     onSubmit: ({ value }) => saveMapping(value),
   })
   const save = useResourceMutation({

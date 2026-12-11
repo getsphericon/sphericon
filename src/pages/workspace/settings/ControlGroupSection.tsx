@@ -59,7 +59,7 @@ function ShareForm({
   })
   const form = useAppForm({
     defaultValues: { share: group.share },
-    validators: { onBlur: schema },
+    validators: { onDynamic: schema },
     onSubmit: ({ value }) => save(value.share),
   })
   const mutation = useResourceMutation({

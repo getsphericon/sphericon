@@ -1,37 +1,224 @@
+import type { CustomTypeOptions, TFunction } from 'i18next'
+import type { And, IsUnion } from 'type-fest'
+
 import type { AttentionKind, SiteAttentionItem } from '../generated/site/types.gen.ts'
+import type { useFormat } from '../hooks/useFormat.ts'
+import { holdExplanation } from './hold.ts'
 
-// GROUPED is, per kind of Needs attention item, whether its items differ only by the object they
-// are about, and so are said once for several of them: one row names the objects. A held Broadcast
-// and an Automation that cannot send are grouped by their reason too. A kind whose items say more
-// than their object (a count, a rate, a finish time, a broken envelope's effect, which its severity
-// decides) is never grouped, and nor is one about the Workspace as a whole.
-const GROUPED = {
-  sendingDomainEnvelopeBroken: false,
-  sendingDomainVerificationLost: true,
-  integrationProviderStopped: true,
-  integrationProviderRefused: true,
-  broadcastHeld: true,
-  automationCannotSend: true,
-  deliverabilityWarning: false,
-  sendCapSpent: false,
-  scheduledBroadcastOverSendCap: false,
-  providerLimitSpent: true,
-  integrationProviderProbation: true,
-  integrationProviderSandbox: true,
-  integrationNoPreset: true,
-  enrollmentsFailed: false,
-  broadcastFailed: true,
-  webhookDisabled: true,
-  sendingDomainNotBulkReady: true,
-  postalAddressMissing: false,
-} as const satisfies Record<AttentionKind, boolean>
+const nameOf = (item: SiteAttentionItem) => item.subject?.name ?? ''
 
-// GroupedKind is a kind whose items are said once for several objects.
-type GroupedKind = {
-  [K in AttentionKind]: (typeof GROUPED)[K] extends true ? K : never
-}[AttentionKind]
+type Format = ReturnType<typeof useFormat>
 
-const isGroupedKind = (kind: AttentionKind): kind is GroupedKind => GROUPED[kind]
+// RowText is what a row says: its title, what is wrong in one short sentence, and its detail, what
+// follows and how to fix it (ADR 0209).
+interface RowText {
+  title: string
+  detail: string
+}
+
+type Items = AttentionRow['items']
+
+type Say = (t: TFunction, items: Items, format: Format) => RowText
+
+type Kinds = CustomTypeOptions['resources']['translation']['attention']['kinds']
+
+// ObjectKind is a kind whose title and detail both have a plural form (the generated types give
+// such a translation as a union of its forms): they differ only by how many objects its row holds
+// and the name of the first. The type is read from the translations so that it repeats no list of
+// the contract's kinds.
+type ObjectKind = {
+  [K in keyof Kinds]: Kinds[K] extends { title: infer T; detail: infer D }
+    ? And<IsUnion<T>, IsUnion<D>> extends true
+      ? K
+      : never
+    : never
+}[keyof Kinds]
+
+// byObjects says a row of an ObjectKind: its title and detail, given its objects' count and the
+// first one's name.
+const byObjects =
+  (kind: ObjectKind): Say =>
+  (t, items) => {
+    const options = { count: items.length, name: nameOf(items[0]) }
+    return {
+      title: t(($) => $.attention.kinds[kind].title, options),
+      detail: t(($) => $.attention.kinds[kind].detail, options),
+    }
+  }
+
+// Action is a place an item is fixed, named by its label under `attention.actions`; the page says
+// where each opens (ACTIONS).
+export type Action =
+  | 'domains'
+  | 'channel'
+  | 'credentials'
+  | 'inbound'
+  | 'broadcast'
+  | 'automation'
+  | 'postalAddress'
+  | 'webhooks'
+  | 'suppressions'
+
+interface Kind {
+  grouped: boolean
+  action: Action | null
+  say: Say
+}
+
+// KINDS is everything a kind of item says, in one place: whether its items are said once for several
+// objects (`grouped`), where it is fixed (`action`, null for the Send cap, which refills by itself)
+// and its row in words (`say`). A grouped kind is is said once for its row's objects: with one
+// object the title names it, with several it counts them and the row lists them below. An instant
+// it names is shown in the User time zone.
+export const KINDS = {
+  sendingDomainEnvelopeBroken: {
+    grouped: false,
+    action: 'domains',
+    say: (t, [item]) => ({
+      title: t(($) => $.attention.kinds.sendingDomainEnvelopeBroken.title, { name: nameOf(item) }),
+      detail:
+        item.severity === 'blocked'
+          ? t(($) => $.attention.kinds.sendingDomainEnvelopeBroken.detailReject)
+          : t(($) => $.attention.kinds.sendingDomainEnvelopeBroken.detailFallback),
+    }),
+  },
+  sendingDomainVerificationLost: {
+    grouped: true,
+    action: 'domains',
+    say: byObjects('sendingDomainVerificationLost'),
+  },
+  integrationProviderStopped: {
+    grouped: true,
+    action: 'channel',
+    say: byObjects('integrationProviderStopped'),
+  },
+  integrationProviderRefused: {
+    grouped: true,
+    action: 'credentials',
+    say: byObjects('integrationProviderRefused'),
+  },
+  // A hold's detail is what lifts it, and without a reason what follows from it.
+  broadcastHeld: {
+    grouped: true,
+    action: 'broadcast',
+    say: (t, items) => {
+      const options = { count: items.length, name: nameOf(items[0]) }
+      const reason = items[0].holdReason
+      return {
+        title: t(($) => $.attention.kinds.broadcastHeld.title, options),
+        detail: reason
+          ? holdExplanation(t, reason)
+          : t(($) => $.attention.kinds.broadcastHeld.detail, options),
+      }
+    },
+  },
+  automationCannotSend: {
+    grouped: true,
+    action: 'automation',
+    say: (t, items) => {
+      const options = { count: items.length, name: nameOf(items[0]) }
+      const reason = items[0].holdReason
+      return {
+        title: t(($) => $.attention.kinds.automationCannotSend.title, options),
+        detail: reason
+          ? t(($) => $.attention.kinds.automationCannotSend.detailWithReason, {
+              reason: holdExplanation(t, reason),
+            })
+          : t(($) => $.attention.kinds.automationCannotSend.detail),
+      }
+    },
+  },
+  deliverabilityWarning: {
+    grouped: false,
+    action: 'suppressions',
+    say: (t, [item], format) => {
+      const metric = item.abuse?.metric ?? 'bounce'
+      return {
+        title: t(($) => $.attention.kinds.deliverabilityWarning.title, {
+          metric: t(($) => $.attention.metrics[metric]),
+          rate: format.formatPercent(item.abuse?.rate ?? 0),
+          domain: item.abuse?.domain ?? '',
+        }),
+        detail: t(($) => $.attention.kinds.deliverabilityWarning.detail),
+      }
+    },
+  },
+  sendCapSpent: {
+    grouped: false,
+    action: null,
+    say: (t) => ({
+      title: t(($) => $.attention.kinds.sendCapSpent.title),
+      detail: t(($) => $.attention.kinds.sendCapSpent.detail),
+    }),
+  },
+  scheduledBroadcastOverSendCap: {
+    grouped: false,
+    action: 'broadcast',
+    say: (t, [item], format) => ({
+      title: t(($) => $.attention.kinds.scheduledBroadcastOverSendCap.title, {
+        name: nameOf(item),
+      }),
+      detail: t(($) => $.attention.kinds.scheduledBroadcastOverSendCap.detail, {
+        count: item.count,
+        finish: item.estimatedCompletionAt ? format.formatDateTime(item.estimatedCompletionAt) : '',
+      }),
+    }),
+  },
+  providerLimitSpent: {
+    grouped: true,
+    action: 'channel',
+    say: byObjects('providerLimitSpent'),
+  },
+  integrationProviderProbation: {
+    grouped: true,
+    action: 'channel',
+    say: byObjects('integrationProviderProbation'),
+  },
+  integrationProviderSandbox: {
+    grouped: true,
+    action: 'channel',
+    say: byObjects('integrationProviderSandbox'),
+  },
+  integrationNoPreset: {
+    grouped: true,
+    action: 'inbound',
+    say: byObjects('integrationNoPreset'),
+  },
+  enrollmentsFailed: {
+    grouped: false,
+    action: 'automation',
+    say: (t, [item]) => ({
+      title: t(($) => $.attention.kinds.enrollmentsFailed.title, {
+        count: item.count,
+        name: nameOf(item),
+      }),
+      detail: t(($) => $.attention.kinds.enrollmentsFailed.detail),
+    }),
+  },
+  broadcastFailed: {
+    grouped: true,
+    action: 'broadcast',
+    say: byObjects('broadcastFailed'),
+  },
+  webhookDisabled: {
+    grouped: true,
+    action: 'webhooks',
+    say: byObjects('webhookDisabled'),
+  },
+  sendingDomainNotBulkReady: {
+    grouped: true,
+    action: 'domains',
+    say: byObjects('sendingDomainNotBulkReady'),
+  },
+  postalAddressMissing: {
+    grouped: false,
+    action: 'postalAddress',
+    say: (t) => ({
+      title: t(($) => $.attention.kinds.postalAddressMissing.title),
+      detail: t(($) => $.attention.kinds.postalAddressMissing.detail),
+    }),
+  },
+} as const satisfies Record<AttentionKind, Kind>
 
 // AttentionRow is one row of Needs attention: one item, or several of a grouped kind (and hold
 // reason) in the read's order. `key` tells the rows apart.
@@ -47,7 +234,7 @@ export interface AttentionRow {
 export function attentionRows(items: SiteAttentionItem[]): AttentionRow[] {
   // The expanded row keeps its identity when a fresh read changes the order.
   const groups = Map.groupBy(items, (item) => {
-    if (isGroupedKind(item.kind)) {
+    if (KINDS[item.kind].grouped) {
       return `${item.kind}:${item.holdReason ?? ''}`
     }
     if (item.abuse) {

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { EmailContentFields } from '../../components/EmailContentFields.tsx'
 import { withForm } from '../../forms/useAppForm.ts'
-import { useUploadGuard } from '../../hooks/useUploadGuard.ts'
+import { useUploadRunning } from '../../hooks/useUploadRunning.ts'
 import { NOTHING_BOUND } from '../../utils/mergeTags.ts'
 import { BLANK_STYLE } from '../../utils/messageStyle.ts'
 import type { StepDrafts } from './definition.ts'
@@ -28,11 +28,10 @@ export const MessageControl = withForm({
     const { t } = useTranslation()
     const [opened, { open, close }] = useDisclosure(false)
     // Closing the dialog takes the editor away, and with it the address an upload puts into the
-    // message: the dialog stays open until the upload answers. (A Save while one uploads is refused
-    // for every write.)
-    const uploadRunning = useUploadGuard()
+    // message: the dialog stays open until the upload answers, and its Done waits for it.
+    const uploading = useUploadRunning()
     const done = () => {
-      if (!uploadRunning()) {
+      if (!uploading) {
         close()
       }
     }
@@ -62,7 +61,9 @@ export const MessageControl = withForm({
               bound={bound}
               fromTemplate
             />
-            <Button onClick={done}>{t(($) => $.automations.messageDone)}</Button>
+            <Button onClick={done} disabled={uploading}>
+              {t(($) => $.automations.messageDone)}
+            </Button>
           </Stack>
         </Modal>
       </Stack>

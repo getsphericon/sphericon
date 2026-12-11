@@ -62,7 +62,7 @@ function InviteForm({
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: blankInvitation,
-    validators: { onBlur: zSiteCreateInvitationInput },
+    validators: { onDynamic: zSiteCreateInvitationInput },
     onSubmit: ({ value }) => save(value),
   })
   const mutation = useResourceMutation({

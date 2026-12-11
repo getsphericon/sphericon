@@ -1,14 +1,15 @@
-import { Chip, Group, Input, SegmentedControl, Select, Stack } from '@mantine/core'
+import { Chip, Group, Input, Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { blurOf, shownError } from '../../forms/fieldState.ts'
+import { useBoundField } from '../../forms/useBoundField.ts'
 import { siteWorkspacesListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   DateFieldInput,
   DateRecurrence,
   SiteCustomFieldResource,
+  Weekday,
 } from '../../generated/site/types.gen.ts'
 import { zDateFieldInput, zDateRecurrence, zWeekday } from '../../generated/site/zod.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
@@ -108,7 +109,7 @@ export function DateOccurrenceForm({ value, onChange }: MomentFormProps<DateDraf
     onEdit: onChange,
   })
   const birthday = useSelector(form.store, (state) => state.values.field?.kind === 'birthday')
-  const attempts = useSelector(form.store, (state) => state.submissionAttempts)
+  const current = useSelector(form.store, (state) => state.values.field)
   const localTimeHint = useLocalTimeHint()
   const recurrences: Record<DateRecurrence, string> = {
     yearly: t(($) => $.automations.date.recurrence.yearly),
@@ -121,7 +122,7 @@ export function DateOccurrenceForm({ value, onChange }: MomentFormProps<DateDraf
 
   return (
     <Stack>
-      <form.Field
+      <form.AppField
         name="field"
         listeners={{
           // The birthday is always past, so it only comes yearly.
@@ -133,43 +134,28 @@ export function DateOccurrenceForm({ value, onChange }: MomentFormProps<DateDraf
         }}
       >
         {(field) => (
-          <Select
+          <field.SelectOfField<DateFieldInput | null>
             label={t(($) => $.automations.date.fieldLabel)}
-            data={fieldOptions(t, datetimeFields, field.state.value)}
+            data={fieldOptions(t, datetimeFields, current)}
             allowDeselect={false}
-            name={field.name}
-            value={field.state.value === null ? null : pickerValue(field.state.value)}
-            onChange={(picked) => field.handleChange(pickedField(picked))}
-            onBlur={blurOf(field)}
-            error={shownError(field.state.meta, attempts)}
+            toOption={(picked) => (picked === null ? null : pickerValue(picked))}
+            fromOption={pickedField}
           />
         )}
-      </form.Field>
-      <form.Field name="recurrence">
+      </form.AppField>
+      <form.AppField name="recurrence">
         {(field) => (
-          <Input.Wrapper
-            onBlur={blurOf(field)}
+          <field.SegmentedControlField
             label={t(($) => $.automations.date.recurrenceLabel)}
-            error={shownError(field.state.meta, attempts)}
-          >
-            <SegmentedControl
-              display="flex"
-              data={zDateRecurrence.options.map((recurrence) => ({
-                value: recurrence,
-                label: recurrences[recurrence],
-                disabled: birthday && recurrence === zDateRecurrence.enum.once,
-              }))}
-              value={field.state.value}
-              onChange={(picked) => {
-                const parsed = zDateRecurrence.safeParse(picked)
-                if (parsed.success) {
-                  field.handleChange(parsed.data)
-                }
-              }}
-            />
-          </Input.Wrapper>
+            display="flex"
+            data={zDateRecurrence.options.map((recurrence) => ({
+              value: recurrence,
+              label: recurrences[recurrence],
+              disabled: birthday && recurrence === zDateRecurrence.enum.once,
+            }))}
+          />
         )}
-      </form.Field>
+      </form.AppField>
       <Group align="flex-start" grow>
         <form.Subscribe selector={(state) => state.values.sign}>
           {(sign) => (
@@ -186,23 +172,20 @@ export function DateOccurrenceForm({ value, onChange }: MomentFormProps<DateDraf
             </form.AppField>
           )}
         </form.Subscribe>
-        <form.Field name="sign">
+        <form.AppField name="sign">
           {(field) => (
-            <Select
+            <field.SelectOfField<number>
               label={t(($) => $.automations.date.directionLabel)}
               allowDeselect={false}
               data={SIGNS.map((sign) => ({
                 value: String(sign),
                 label: sign < 0 ? sides.before : sides.after,
               }))}
-              name={field.name}
-              value={String(field.state.value)}
-              onChange={(picked) => field.handleChange(Number(picked) < 0 ? -1 : 1)}
-              onBlur={blurOf(field)}
-              error={shownError(field.state.meta, attempts)}
+              toOption={(sign) => String(sign)}
+              fromOption={(picked) => (Number(picked) < 0 ? -1 : 1)}
             />
           )}
-        </form.Field>
+        </form.AppField>
       </Group>
       <form.AppField name="localTime">
         {(field) => (
@@ -219,13 +202,12 @@ export function DateOccurrenceForm({ value, onChange }: MomentFormProps<DateDraf
 // TimeOfDayForm edits a Wait until's time of day: the local time and the weekdays it counts on,
 // none being every day.
 export function TimeOfDayForm({ value, onChange }: MomentFormProps<TimeOfDayDraft>) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const form = usePanelForm({
     draft: value,
     schema: timeOfDaySchema,
     onEdit: onChange,
   })
-  const attempts = useSelector(form.store, (state) => state.submissionAttempts)
   const localTimeHint = useLocalTimeHint()
 
   return (
@@ -238,33 +220,36 @@ export function TimeOfDayForm({ value, onChange }: MomentFormProps<TimeOfDayDraf
           />
         )}
       </form.AppField>
-      <form.Field name="weekdays">
-        {(field) => (
-          <Input.Wrapper
-            onBlur={blurOf(field)}
-            label={t(($) => $.automations.weekdaysLabel)}
-            description={t(($) => $.automations.weekdaysHint)}
-            error={shownError(field.state.meta, attempts)}
-          >
-            <Chip.Group
-              multiple
-              value={field.state.value}
-              // Held in the week's order, whatever order they were chosen in.
-              onChange={(picked) =>
-                field.handleChange(WEEKDAYS.filter((day) => picked.includes(day)))
-              }
-            >
-              <Group gap="xs" mt={4}>
-                {WEEKDAYS.map((day) => (
-                  <Chip key={day} value={day} size="xs">
-                    {weekdayName(day, i18n.language)}
-                  </Chip>
-                ))}
-              </Group>
-            </Chip.Group>
-          </Input.Wrapper>
-        )}
-      </form.Field>
+      <form.AppField name="weekdays">{() => <WeekdaysControl />}</form.AppField>
     </Stack>
+  )
+}
+
+// The weekdays of a Wait until, a Chip group bound to the form's field through useBoundField.
+function WeekdaysControl() {
+  const { t, i18n } = useTranslation()
+  const { field, error } = useBoundField<Weekday[]>()
+  return (
+    <Input.Wrapper
+      onBlur={field.handleBlur}
+      label={t(($) => $.automations.weekdaysLabel)}
+      description={t(($) => $.automations.weekdaysHint)}
+      error={error}
+    >
+      <Chip.Group
+        multiple
+        value={field.state.value}
+        // Held in the week's order, whatever order they were chosen in.
+        onChange={(picked) => field.handleChange(WEEKDAYS.filter((day) => picked.includes(day)))}
+      >
+        <Group gap="xs" mt={4}>
+          {WEEKDAYS.map((day) => (
+            <Chip key={day} value={day} size="xs">
+              {weekdayName(day, i18n.language)}
+            </Chip>
+          ))}
+        </Group>
+      </Chip.Group>
+    </Input.Wrapper>
   )
 }

@@ -117,7 +117,7 @@ function SignUpForm({
   }
   const form = useAppForm({
     defaultValues: blank,
-    validators: { onBlur: schema },
+    validators: { onDynamic: schema },
     onSubmit: ({ value }) => save(value),
   })
   const address = useSelector(form.store, (state) => state.values.email)

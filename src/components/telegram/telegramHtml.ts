@@ -4,33 +4,10 @@
 // the server would drop the tags and run the lines together. These two functions turn one into the
 // other: a line is a paragraph, a quote a blockquote of lines, a pre a code block.
 
+import { splitLiquid } from '../../utils/liquid.ts'
 import { ESCAPES } from '../../utils/telegramContent.ts'
 
 const escapeAttribute = (text: string) => text.replace(/[&<>"]/g, (c) => ESCAPES[c] ?? c)
-
-// splitLiquid cuts text at its Liquid tags and outputs ({% if a > b %}, {{ x | default: "<none>" }}),
-// which stand at the odd places of what it returns. The server renders Liquid before it reads the
-// HTML, so what is inside one is Liquid's, written as it is, never escaped. A scan, not a pattern:
-// an open tag with no close ends the Liquid there, in one pass.
-function splitLiquid(text: string): string[] {
-  const parts: string[] = []
-  let start = 0
-  for (;;) {
-    const opens = [text.indexOf('{{', start), text.indexOf('{%', start)].filter((at) => at !== -1)
-    const open = opens.length === 0 ? -1 : Math.min(...opens)
-    if (open === -1) {
-      break
-    }
-    const end = text.indexOf(text[open + 1] === '{' ? '}}' : '%}', open + 2)
-    if (end === -1) {
-      break
-    }
-    parts.push(text.slice(start, open), text.slice(open, end + 2))
-    start = end + 2
-  }
-  parts.push(text.slice(start))
-  return parts
-}
 
 // escapeHtml escapes text for the editor's HTML, all of it.
 const escapeHtml = (text: string) => text.replace(/[&<>]/g, (c) => ESCAPES[c] ?? c)
