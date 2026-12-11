@@ -3,6 +3,8 @@ import { z } from 'zod'
 
 import { zSiteTrackingSource, zSiteTrackingOutcome } from '../../../generated/site/zod.gen.ts'
 import { pageParam, PAGED_DEFAULTS } from '../../../searchSchemas.ts'
+import { liveEventsListQuery } from '../../../utils/listQueries.ts'
+import { preload } from '../../../utils/preload.ts'
 
 export const Route = createFileRoute('/workspaces/$workspaceId/live-events')({
   validateSearch: z.object({
@@ -13,4 +15,9 @@ export const Route = createFileRoute('/workspaces/$workspaceId/live-events')({
     page: pageParam,
   }),
   search: { middlewares: [stripSearchParams(PAGED_DEFAULTS)] },
+  loaderDeps: ({ search }) => search,
+  // The page's list, loaded before the page shows it.
+  loader: async ({ context, params, deps }) => {
+    await preload(context.queryClient, liveEventsListQuery(params.workspaceId, deps))
+  },
 })

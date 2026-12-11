@@ -1,17 +1,13 @@
-import { EmptyState, Button, Badge, Group, Stack, Switch, Tabs, Title } from '@mantine/core'
-import { DataGrid } from '@mantine/data-grid'
-import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { Button, Badge, Group, Stack, Switch, Tabs, Title } from '@mantine/core'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { functionalUpdate } from '@tanstack/react-table'
-import type { PaginationState } from '@tanstack/react-table'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
 import { CountryFlag } from '../../components/CountryFlag.tsx'
-import { DataTable } from '../../components/DataTable.tsx'
 import { EventRowDetails } from '../../components/EventRowDetails.tsx'
 import { EventSummary } from '../../components/EventSummary.tsx'
+import { PagedTable } from '../../components/PagedTable.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
@@ -20,13 +16,8 @@ import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
 import { useResourceKind } from '../../components/resourceKind.tsx'
 import { EditLink } from '../../components/ResourceLinks.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
-import { RouteFilterReset } from '../../components/TableFilters.tsx'
-import { TableRefresh } from '../../components/TableRefresh.tsx'
-import {
-  siteContactsGetOptions,
-  siteEventsListOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteContactResource, SiteEventResource } from '../../generated/site/types.gen.ts'
+import { siteContactsGetOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
+import type { SiteContactResource } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as channelsRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/channels.tsx'
 import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/edit.tsx'
@@ -37,6 +28,7 @@ import { withPage } from '../../searchSchemas.ts'
 import { contactIdentifier, contactName } from '../../utils/contactName.ts'
 import { countryName } from '../../utils/countries.ts'
 import { displayValue } from '../../utils/displayValue.ts'
+import { contactEventsListQuery } from '../../utils/listQueries.ts'
 import { formatPhone } from '../../utils/phone.ts'
 import { AttributeTable } from './AttributeTable.tsx'
 import { ContactActionItems } from './ContactActionItems.tsx'
@@ -46,8 +38,6 @@ import { SmsSection } from './SmsSection.tsx'
 import { TelegramSection } from './TelegramSection.tsx'
 import { TrackingSection } from './TrackingSection.tsx'
 import { useContactActions } from './useContactActions.ts'
-
-const EVENTS_PAGE_SIZE = 10
 
 interface ContactParams {
   workspaceId: string
@@ -77,91 +67,52 @@ function ContactActions({ workspaceId, contactId, name }: ContactParams & { name
 
 function ContactEvents({ workspaceId, contactId }: { workspaceId: string; contactId: string }) {
   const { t } = useTranslation()
-  const { page, machine: showMachine } = eventsRoute.useSearch()
+  const search = eventsRoute.useSearch()
   const navigate = eventsRoute.useNavigate()
-  const setPage = (next: number) =>
-    void navigate({
-      search: withPage(next),
-    })
-
-  // Activity is keyed by the stable contact_id (ADR 0002): this also surfaces
-  // anonymous events stitched onto the contact at Identify, which an email filter
-  // would miss.
-  const listOptions = siteEventsListOptions({
-    path: { workspaceId },
-    query: { page, pageSize: EVENTS_PAGE_SIZE, contactId, includeMachine: showMachine },
-  })
-  const eventsQuery = useQuery(listOptions)
-
-  // A machine Event (an open or click made by software, ADR 0053) is left out by the API unless
-  // `includeMachine` asks for it.
-  const eventRecords = eventsQuery.data?.items ?? []
-  const eventsTotal = eventsQuery.data?.totalItems ?? 0
-  const pagination: PaginationState = { pageIndex: page - 1, pageSize: EVENTS_PAGE_SIZE }
 
   return (
     <Stack gap="xl">
       <ContactTimeline
         workspaceId={workspaceId}
         contactId={contactId}
-        includeMachine={showMachine}
+        includeMachine={search.machine}
       />
-      <Stack>
-        {eventsQuery.isError ? (
-          <ApiErrorAlert error={eventsQuery.error} title={t(($) => $.activity.loadErrorTitle)} />
-        ) : null}
-
-        <DataTable<SiteEventResource>
-          striped
-          data={eventRecords}
-          getRowId={(record) => record.id}
-          loading={eventsQuery.isFetching}
-          loadingVariant="bar"
-          options={{
-            manualPagination: true,
-            pagination,
-            rowCount: eventsTotal,
-            onPaginationChange: (update) =>
-              setPage(functionalUpdate(update, pagination).pageIndex + 1),
-          }}
-          columns={[
-            {
-              accessorKey: 'createdAt',
-              header: t(($) => $.activity.time),
-              cell: ({ row: { original: record } }) => <RelativeTime value={record.createdAt} />,
-            },
-            {
-              accessorKey: 'action',
-              header: t(($) => $.activity.action),
-              cell: ({ row: { original: record } }) => (
-                <EventSummary workspaceId={workspaceId} event={record} />
-              ),
-            },
-          ]}
-          rowClick={{ expand: { content: (record) => <EventRowDetails record={record} /> } }}
-          emptyState={<EmptyState title={t(($) => $.activity.noRecords)} />}
-        >
-          <DataGrid.Toolbar>
-            <Title order={5}>{t(($) => $.contacts.eventsTitle)}</Title>
-            <div data-toolbar-spacer />
-            <Switch
-              label={t(($) => $.contacts.showMachineEvents)}
-              checked={showMachine}
-              onChange={(e) =>
-                // Another set of events: back to its first page.
-                void navigate({
-                  search: { machine: e.currentTarget.checked },
-                  replace: true,
-                })
-              }
-            />
-            <RouteFilterReset size="grid-toolbar" />
-            <TableRefresh size="grid-toolbar" queryKey={listOptions.queryKey} />
-          </DataGrid.Toolbar>
-
-          <DataGrid.Footer withPageSize={false} />
-        </DataTable>
-      </Stack>
+      {/* Activity is keyed by the stable contact_id (ADR 0002): this also surfaces anonymous
+          events stitched onto the contact at Identify, which an email filter would miss. A
+          machine Event (an open or click made by software, ADR 0053) is left out by the API
+          unless `includeMachine` asks for it. */}
+      <PagedTable
+        options={contactEventsListQuery(workspaceId, contactId, search)}
+        onPageChange={(next) => void navigate({ search: withPage(next) })}
+        loadErrorTitle={t(($) => $.activity.loadErrorTitle)}
+        collection={t(($) => $.contacts.eventsTitle)}
+        switches={
+          <Switch
+            label={t(($) => $.contacts.showMachineEvents)}
+            checked={search.machine}
+            onChange={(e) =>
+              // Another set of events: back to its first page.
+              void navigate({ search: { machine: e.currentTarget.checked }, replace: true })
+            }
+          />
+        }
+        empty={{ title: t(($) => $.activity.noRecords) }}
+        rowClick={{ expand: { content: (record) => <EventRowDetails record={record} /> } }}
+        columns={[
+          {
+            accessorKey: 'createdAt',
+            header: t(($) => $.activity.time),
+            cell: ({ row: { original: record } }) => <RelativeTime value={record.createdAt} />,
+          },
+          {
+            accessorKey: 'action',
+            header: t(($) => $.activity.action),
+            cell: ({ row: { original: record } }) => (
+              <EventSummary workspaceId={workspaceId} event={record} />
+            ),
+          },
+        ]}
+      />
     </Stack>
   )
 }

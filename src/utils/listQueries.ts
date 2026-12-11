@@ -4,6 +4,8 @@ import {
   siteCapturedMessagesListOptions,
   siteContactsListOptions,
   siteEnrollmentsListOptions,
+  siteEventsListOptions,
+  siteLiveEventsListOptions,
   siteRuleFiringsListOptions,
   siteRulesListOptions,
   siteSegmentsListOptions,
@@ -19,6 +21,8 @@ import type {
   SiteAutomationsListData,
   SiteBroadcastsListData,
   SiteContactsListData,
+  SiteEventsListData,
+  SiteLiveEventsListData,
   SiteRuleFiringsListData,
   SiteTransactionalEmailsListData,
 } from '../generated/site/types.gen.ts'
@@ -251,5 +255,50 @@ export const staffWorkspacesListQuery = (
       ...paging(search, 25),
       ...(search.search && { search: search.search }),
       ...(search.review && { review: search.review }),
+    },
+  })
+
+// The activity feed of the Workspace: the action, Broadcast and Automation it is filtered by, in the
+// route's search. Live mode refetches it (a caller adds `refetchInterval`).
+export const eventsListQuery = (
+  workspaceId: string,
+  search: Paged &
+    Filters<Pick<Query<SiteEventsListData>, 'action' | 'broadcastId' | 'automationId'>>,
+) =>
+  siteEventsListOptions({
+    path: { workspaceId },
+    query: {
+      ...paging(search, 25),
+      ...(search.action && { action: search.action }),
+      ...(search.broadcastId && { broadcastId: search.broadcastId }),
+      ...(search.automationId && { automationId: search.automationId }),
+    },
+  })
+
+// The events of one Contact, the machine ones (ADR 0053) only when the switch asks for them.
+export const contactEventsListQuery = (
+  workspaceId: string,
+  contactId: string,
+  search: Paged & { machine: boolean },
+) =>
+  siteEventsListOptions({
+    path: { workspaceId },
+    query: { ...paging(search), contactId, includeMachine: search.machine },
+  })
+
+// The tracking attempts of the live events view, in the server's page size.
+export const liveEventsListQuery = (
+  workspaceId: string,
+  search: Paged &
+    Filters<Pick<Query<SiteLiveEventsListData>, 'action' | 'identifier' | 'source' | 'outcome'>>,
+) =>
+  siteLiveEventsListOptions({
+    path: { workspaceId },
+    query: {
+      page: search.page,
+      ...(search.action && { action: search.action }),
+      ...(search.identifier && { identifier: search.identifier }),
+      ...(search.source && { source: search.source }),
+      ...(search.outcome && { outcome: search.outcome }),
     },
   })
