@@ -35,6 +35,8 @@ const (
 	FieldRegeneratedAt = "regenerated_at"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
+	// EdgeVisitors holds the string denoting the visitors edge name in mutations.
+	EdgeVisitors = "visitors"
 	// Table holds the table name of the eventsource in the database.
 	Table = "event_sources"
 	// WorkspaceTable is the table that holds the workspace relation/edge.
@@ -44,6 +46,13 @@ const (
 	WorkspaceInverseTable = "workspaces"
 	// WorkspaceColumn is the table column denoting the workspace relation/edge.
 	WorkspaceColumn = "workspace_id"
+	// VisitorsTable is the table that holds the visitors relation/edge.
+	VisitorsTable = "visitors"
+	// VisitorsInverseTable is the table name for the Visitor entity.
+	// It exists in this package in order to avoid circular dependency with the "visitor" package.
+	VisitorsInverseTable = "visitors"
+	// VisitorsColumn is the table column denoting the visitors relation/edge.
+	VisitorsColumn = "event_source_id"
 )
 
 // Columns holds all SQL columns for eventsource fields.
@@ -167,11 +176,32 @@ func ByWorkspaceField(field string, opts ...sql.OrderTermOption) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newWorkspaceStep(), sql.OrderByField(field, opts...))
 	}
 }
+
+// ByVisitorsCount orders the results by visitors count.
+func ByVisitorsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newVisitorsStep(), opts...)
+	}
+}
+
+// ByVisitors orders the results by visitors terms.
+func ByVisitors(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newVisitorsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
 func newWorkspaceStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(WorkspaceInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2O, true, WorkspaceTable, WorkspaceColumn),
+	)
+}
+func newVisitorsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(VisitorsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, VisitorsTable, VisitorsColumn),
 	)
 }
 
@@ -181,6 +211,10 @@ const (
 	ReadsOf_HasWorkspace     = ""
 	ReadsOf_HasWorkspaceWith = "Workspace"
 	ReadsOf_ByWorkspaceField = "Workspace"
+	ReadsOf_HasVisitors      = "Visitor"
+	ReadsOf_HasVisitorsWith  = "Visitor"
+	ReadsOf_ByVisitorsCount  = "Visitor"
+	ReadsOf_ByVisitors       = "Visitor"
 )
 
 // Values is every value of the Platform enum, in the schema's order.

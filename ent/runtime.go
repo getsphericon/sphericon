@@ -2576,7 +2576,7 @@ func init() {
 	// visitor.VisitorIDValidator is a validator for the "visitor_id" field. It is called by the builders before save.
 	visitor.VisitorIDValidator = visitorDescVisitorID.Validators[0].(func(string) error)
 	// visitorDescLastSeenAt is the schema descriptor for last_seen_at field.
-	visitorDescLastSeenAt := visitorFields[3].Descriptor()
+	visitorDescLastSeenAt := visitorFields[4].Descriptor()
 	// visitor.DefaultLastSeenAt holds the default value on creation for the last_seen_at field.
 	visitor.DefaultLastSeenAt = visitorDescLastSeenAt.Default.(func() time.Time)
 	webhookattemptMixin := schema.WebhookAttempt{}.Mixin()

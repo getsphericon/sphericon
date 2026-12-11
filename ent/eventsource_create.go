@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/eventsource"
+	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
@@ -126,6 +127,21 @@ func (_c *EventSourceCreate) SetID(v int64) *EventSourceCreate {
 // SetWorkspace sets the "workspace" edge to the Workspace entity.
 func (_c *EventSourceCreate) SetWorkspace(v *Workspace) *EventSourceCreate {
 	return _c.SetWorkspaceID(v.ID)
+}
+
+// AddVisitorIDs adds the "visitors" edge to the Visitor entity by IDs.
+func (_c *EventSourceCreate) AddVisitorIDs(ids ...int64) *EventSourceCreate {
+	_c.mutation.AddVisitorIDs(ids...)
+	return _c
+}
+
+// AddVisitors adds the "visitors" edges to the Visitor entity.
+func (_c *EventSourceCreate) AddVisitors(v ...*Visitor) *EventSourceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddVisitorIDs(ids...)
 }
 
 // Mutation returns the EventSourceMutation object of the builder.
@@ -298,6 +314,22 @@ func (_c *EventSourceCreate) createSpec() (*EventSource, *sqlgraph.CreateSpec) {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.WorkspaceID = nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.VisitorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   eventsource.VisitorsTable,
+			Columns: []string{eventsource.VisitorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(visitor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec

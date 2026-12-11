@@ -67,6 +67,17 @@ func EventSourceNamespace(eventSourceID int64) string {
 	return "event-source-" + strconv.FormatInt(eventSourceID, 10)
 }
 
+// VisitorKey is the `visitor_id` an Event keeps for the Visitor id of an Event source (ADR 0236), so
+// that the stitching, which matches Events by that string, never mixes it with the tracker's Visitor
+// of the same id: the id itself for the tracker's Visitor (no Event source), the Event source's
+// namespace before it otherwise.
+func VisitorKey(eventSourceID *int64, visitorID string) string {
+	if eventSourceID == nil {
+		return visitorID
+	}
+	return EventSourceNamespace(*eventSourceID) + "/" + visitorID
+}
+
 // DedupKey namespaces a client event id by its intake source and Workspace for the public
 // Event source id. The bus independently scopes consumption receipts to the Workspace and fact.
 func DedupKey(source string, workspaceID int64, clientEventID string) string {

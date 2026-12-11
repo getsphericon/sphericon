@@ -8181,6 +8181,22 @@ func (c *EventSourceClient) QueryWorkspace(_m *EventSource) *WorkspaceQuery {
 	return query
 }
 
+// QueryVisitors queries the visitors edge of a EventSource.
+func (c *EventSourceClient) QueryVisitors(_m *EventSource) *VisitorQuery {
+	query := (&VisitorClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(eventsource.Table, eventsource.FieldID, id),
+			sqlgraph.To(visitor.Table, visitor.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, eventsource.VisitorsTable, eventsource.VisitorsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *EventSourceClient) Hooks() []Hook {
 	return c.hooks.EventSource
@@ -18958,6 +18974,22 @@ func (c *VisitorClient) QueryStartTokens(_m *Visitor) *StartTokenQuery {
 			sqlgraph.From(visitor.Table, visitor.FieldID, id),
 			sqlgraph.To(starttoken.Table, starttoken.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, visitor.StartTokensTable, visitor.StartTokensColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryEventSource queries the event_source edge of a Visitor.
+func (c *VisitorClient) QueryEventSource(_m *Visitor) *EventSourceQuery {
+	query := (&EventSourceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(visitor.Table, visitor.FieldID, id),
+			sqlgraph.To(eventsource.Table, eventsource.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, visitor.EventSourceTable, visitor.EventSourceColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil

@@ -14,6 +14,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -70,7 +71,9 @@ func VisitorID(raw string) (string, error) {
 
 // BindInput binds the Visitor VisitorID to the Contact ContactID.
 type BindInput struct {
-	VisitorID string
+	// EventSourceID is the Event source whose Visitor it is; nil for the tracker's.
+	EventSourceID *int64
+	VisitorID     string
 	ContactID int64
 	// Claimed binds as a claim does (ADR 0171): only a Visitor that is anonymous or the Contact's
 	// already. A proven bind moves the Visitor from any Contact.
@@ -88,7 +91,7 @@ func (m *Module) BindIn(ctx context.Context, s *ent.Scoped, in BindInput) (*ent.
 	if err != nil {
 		return nil, err
 	}
-	vis, err := findOrCreateVisitor(ctx, s, visitorID, m.now())
+	vis, err := findOrCreateVisitor(ctx, s, in.EventSourceID, visitorID, m.now())
 	if err != nil {
 		return nil, err
 	}
@@ -98,7 +101,7 @@ func (m *Module) BindIn(ctx context.Context, s *ent.Scoped, in BindInput) (*ent.
 	if err := s.Visitor().UpdateOneID(vis.ID).SetContactID(in.ContactID).SetLastSeenAt(m.now()).Exec(ctx); err != nil {
 		return nil, err
 	}
-	return vis, events.StitchVisitor(ctx, s, visitorID, in.ContactID)
+	return vis, events.StitchVisitor(ctx, s, events.VisitorKey(in.EventSourceID, visitorID), in.ContactID)
 }
 
 // EnsureIn returns the Visitor visitorID (VisitorID), creating it when it has not been seen; a
@@ -111,20 +114,20 @@ func (m *Module) EnsureIn(ctx context.Context, s *ent.Scoped, visitorID string) 
 	}
 	// A Visitor already there is left as it is, and read below like a new one.
 	err = s.Visitor().Create().SetVisitorID(visitorID).SetLastSeenAt(m.now()).
-		OnConflictColumns(visitor.FieldWorkspaceID, visitor.FieldVisitorID).
+		OnConflictColumns(visitor.FieldWorkspaceID, visitor.FieldEventSourceID, visitor.FieldVisitorID).
 		DoNothing().
 		Exec(ctx)
 	_, err = db.Inserted(err)
 	if err != nil {
 		return nil, fmt.Errorf("create visitor: %w", err)
 	}
-	return s.Visitor().Query().Where(visitor.VisitorID(visitorID)).Only(ctx)
+	return s.Visitor().Query().Where(visitor.VisitorID(visitorID), visitor.EventSourceIDIsNil()).Only(ctx)
 }
 
-// The unique constraint of the Visitor's table (ADR 0106): one Visitor per Visitor id, which
-// EnsureIn and SeeIn insert ON CONFLICT on.
+// The unique constraint of the Visitor's table (ADR 0106): one Visitor per Visitor id in the tracker's
+// namespace and in each Event source's, which EnsureIn and findOrCreateVisitor insert ON CONFLICT on.
 var _ = db.Declare(
-	db.Fault("visitors_workspace_id_visitor_id", "a Visitor is inserted ON CONFLICT (workspace_id, visitor_id), and its Visitor id never changes"),
+	db.Fault(schema.VisitorIndex, "a Visitor is inserted ON CONFLICT (workspace_id, event_source_id, visitor_id), and neither its Visitor id nor its Event source ever changes"),
 )
 
 // Collect refuses the whole batch when an event is outside the contract's bounds (its visitor id,
@@ -157,7 +160,7 @@ func (m *Module) Collect(ctx context.Context, s *ent.Scoped, evts []CollectEvent
 	}
 	// A batch is mostly one device's: each Visitor is resolved once, by the batch's time, and its
 	// resolution stands for the batch's later Events of it.
-	resolved := map[string]*identityResolution{}
+	resolved := map[string]*Identity{}
 	for i, ev := range collected {
 		itemCtx := trackingintake.At(ctx, i)
 		visitorID := ev.VisitorID
@@ -166,16 +169,16 @@ func (m *Module) Collect(ctx context.Context, s *ent.Scoped, evts []CollectEvent
 				res, ok := resolved[visitorID]
 				if !ok {
 					var err error
-					if res, err = resolveIdentity(ctx, ts, visitorID, now); err != nil {
+					if res, err = resolveIdentity(ctx, ts, nil, visitorID, now); err != nil {
 						return err
 					}
 					resolved[visitorID] = res
 				}
-				ev.ContactID = res.contactID
-				ev.SubjectID = res.subjectID
-				ev.Email = res.email
-				ev.Phone = res.phone
-				trackingintake.Attribute(itemCtx, res.contactID)
+				ev.ContactID = res.ContactID
+				ev.SubjectID = res.SubjectID
+				ev.Email = res.Email
+				ev.Phone = res.Phone
+				trackingintake.Attribute(itemCtx, res.ContactID)
 				return nil
 			})
 		}); err != nil {
@@ -186,39 +189,57 @@ func (m *Module) Collect(ctx context.Context, s *ent.Scoped, evts []CollectEvent
 	return nil
 }
 
-// identityResolution is the Contact a device resolves to at event-ingest time. A
-// zero contactID means anonymous (the device is not yet identified); the event is
+// Identity is the Contact a device resolves to at event-ingest time. A
+// zero ContactID means anonymous (the device is not yet identified); the event is
 // recorded with a null contact_id and stitched onto a Contact at the next Identify.
-type identityResolution struct {
-	contactID int64
-	subjectID string
-	email     string
-	phone     string
+type Identity struct {
+	ContactID int64
+	SubjectID string
+	Email     string
+	Phone     string
 }
 
-func resolveIdentity(ctx context.Context, s *ent.Scoped, visitorID string, now time.Time) (*identityResolution, error) {
-	vis, err := findOrCreateVisitor(ctx, s, visitorID, now)
+// Ref names a Visitor: its id, in the tracker's namespace (no Event source) or an Event source's.
+type Ref struct {
+	// EventSourceID is the Event source whose anonymousId the Visitor is; nil for the tracker's.
+	EventSourceID *int64
+	VisitorID     string
+}
+
+// SeeIn creates the Visitor ref names when it has not been seen and marks it seen now, inside the
+// transaction ts is bound to, and says which Contact it is, if any: an Event of an anonymousId an
+// identify has bound belongs to its Contact.
+func (m *Module) SeeIn(ctx context.Context, ts *ent.Scoped, ref Ref) (Identity, error) {
+	res, err := resolveIdentity(ctx, ts, ref.EventSourceID, ref.VisitorID, m.now())
+	if err != nil {
+		return Identity{}, err
+	}
+	return *res, nil
+}
+
+func resolveIdentity(ctx context.Context, s *ent.Scoped, eventSourceID *int64, visitorID string, now time.Time) (*Identity, error) {
+	vis, err := findOrCreateVisitor(ctx, s, eventSourceID, visitorID, now)
 	if err != nil {
 		return nil, err
 	}
 	if vis.ContactID == nil {
-		return &identityResolution{}, nil // anonymous
+		return &Identity{}, nil // anonymous
 	}
 	c, err := s.Contact().Query().
 		Where(contact.ID(*vis.ContactID)).
 		Select(contact.FieldID, contact.FieldSubjectID, contact.FieldEmail, contact.FieldPhone).
 		Only(ctx)
 	if ent.IsNotFound(err) {
-		return &identityResolution{}, nil // contact gone; treat as anonymous
+		return &Identity{}, nil // contact gone; treat as anonymous
 	}
 	if err != nil {
 		return nil, err
 	}
-	return &identityResolution{
-		contactID: c.ID,
-		subjectID: lo.FromPtr(c.SubjectID),
-		email:     lo.FromPtr(c.Email),
-		phone:     lo.FromPtr(c.Phone),
+	return &Identity{
+		ContactID: c.ID,
+		SubjectID: lo.FromPtr(c.SubjectID),
+		Email:     lo.FromPtr(c.Email),
+		Phone:     lo.FromPtr(c.Phone),
 	}, nil
 }
 
@@ -239,15 +260,16 @@ func checkEvent(evt CollectEventInput) error {
 
 // findOrCreateVisitor creates the Visitor visitorID seen now, or marks the one there seen now: one
 // statement, so two batches of a new device do not race to create it.
-func findOrCreateVisitor(ctx context.Context, s *ent.Scoped, visitorID string, now time.Time) (*ent.Visitor, error) {
+func findOrCreateVisitor(ctx context.Context, s *ent.Scoped, eventSourceID *int64, visitorID string, now time.Time) (*ent.Visitor, error) {
 	visitorID, err := VisitorID(visitorID)
 	if err != nil {
 		return nil, err
 	}
 	id, err := s.Visitor().Create().
 		SetVisitorID(visitorID).
+		SetNillableEventSourceID(eventSourceID).
 		SetLastSeenAt(now).
-		OnConflictColumns(visitor.FieldWorkspaceID, visitor.FieldVisitorID).
+		OnConflictColumns(visitor.FieldWorkspaceID, visitor.FieldEventSourceID, visitor.FieldVisitorID).
 		Update(func(u *ent.VisitorScopedUpsert) { u.UpdateLastSeenAt().UpdateUpdatedAt() }).
 		ID(ctx)
 	if err != nil {

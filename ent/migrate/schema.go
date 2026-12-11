@@ -4909,6 +4909,7 @@ var (
 		{Name: "visitor_id", Type: field.TypeString},
 		{Name: "last_seen_at", Type: field.TypeTime},
 		{Name: "contact_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "event_source_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
 	// VisitorsTable holds the schema information for the "visitors" table.
@@ -4924,22 +4925,28 @@ var (
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "visitors_workspaces_visitors",
+				Symbol:     "visitors_event_sources_visitors",
 				Columns:    []*schema.Column{VisitorsColumns[6]},
+				RefColumns: []*schema.Column{EventSourcesColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "visitors_workspaces_visitors",
+				Columns:    []*schema.Column{VisitorsColumns[7]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 		},
 		Indexes: []*schema.Index{
 			{
-				Name:    "visitors_workspace_id_visitor_id",
+				Name:    "visitors_workspace_event_source_visitor_id",
 				Unique:  true,
-				Columns: []*schema.Column{VisitorsColumns[6], VisitorsColumns[3]},
+				Columns: []*schema.Column{VisitorsColumns[7], VisitorsColumns[6], VisitorsColumns[3]},
 			},
 			{
 				Name:    "visitor_workspace_id_contact_id",
 				Unique:  false,
-				Columns: []*schema.Column{VisitorsColumns[6], VisitorsColumns[5]},
+				Columns: []*schema.Column{VisitorsColumns[7], VisitorsColumns[5]},
 			},
 		},
 	}
@@ -5744,7 +5751,8 @@ func init() {
 		Table: "user_identities",
 	}
 	VisitorsTable.ForeignKeys[0].RefTable = ContactsTable
-	VisitorsTable.ForeignKeys[1].RefTable = WorkspacesTable
+	VisitorsTable.ForeignKeys[1].RefTable = EventSourcesTable
+	VisitorsTable.ForeignKeys[2].RefTable = WorkspacesTable
 	VisitorsTable.Annotation = &entsql.Annotation{
 		Table: "visitors",
 	}

@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
@@ -137,6 +138,21 @@ func (_u *EventSourceUpdate) SetWorkspace(v *Workspace) *EventSourceUpdate {
 	return _u.SetWorkspaceID(v.ID)
 }
 
+// AddVisitorIDs adds the "visitors" edge to the Visitor entity by IDs.
+func (_u *EventSourceUpdate) AddVisitorIDs(ids ...int64) *EventSourceUpdate {
+	_u.mutation.AddVisitorIDs(ids...)
+	return _u
+}
+
+// AddVisitors adds the "visitors" edges to the Visitor entity.
+func (_u *EventSourceUpdate) AddVisitors(v ...*Visitor) *EventSourceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddVisitorIDs(ids...)
+}
+
 // Mutation returns the EventSourceMutation object of the builder.
 func (_u *EventSourceUpdate) Mutation() *EventSourceMutation {
 	return _u.mutation
@@ -146,6 +162,27 @@ func (_u *EventSourceUpdate) Mutation() *EventSourceMutation {
 func (_u *EventSourceUpdate) ClearWorkspace() *EventSourceUpdate {
 	_u.mutation.ClearWorkspace()
 	return _u
+}
+
+// ClearVisitors clears all "visitors" edges to the Visitor entity.
+func (_u *EventSourceUpdate) ClearVisitors() *EventSourceUpdate {
+	_u.mutation.ClearVisitors()
+	return _u
+}
+
+// RemoveVisitorIDs removes the "visitors" edge to Visitor entities by IDs.
+func (_u *EventSourceUpdate) RemoveVisitorIDs(ids ...int64) *EventSourceUpdate {
+	_u.mutation.RemoveVisitorIDs(ids...)
+	return _u
+}
+
+// RemoveVisitors removes "visitors" edges to Visitor entities.
+func (_u *EventSourceUpdate) RemoveVisitors(v ...*Visitor) *EventSourceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveVisitorIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -266,6 +303,51 @@ func (_u *EventSourceUpdate) sqlSave(ctx context.Context) (_node int, err error)
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.VisitorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   eventsource.VisitorsTable,
+			Columns: []string{eventsource.VisitorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(visitor.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedVisitorsIDs(); len(nodes) > 0 && !_u.mutation.VisitorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   eventsource.VisitorsTable,
+			Columns: []string{eventsource.VisitorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(visitor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.VisitorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   eventsource.VisitorsTable,
+			Columns: []string{eventsource.VisitorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(visitor.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -402,6 +484,21 @@ func (_u *EventSourceUpdateOne) SetWorkspace(v *Workspace) *EventSourceUpdateOne
 	return _u.SetWorkspaceID(v.ID)
 }
 
+// AddVisitorIDs adds the "visitors" edge to the Visitor entity by IDs.
+func (_u *EventSourceUpdateOne) AddVisitorIDs(ids ...int64) *EventSourceUpdateOne {
+	_u.mutation.AddVisitorIDs(ids...)
+	return _u
+}
+
+// AddVisitors adds the "visitors" edges to the Visitor entity.
+func (_u *EventSourceUpdateOne) AddVisitors(v ...*Visitor) *EventSourceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddVisitorIDs(ids...)
+}
+
 // Mutation returns the EventSourceMutation object of the builder.
 func (_u *EventSourceUpdateOne) Mutation() *EventSourceMutation {
 	return _u.mutation
@@ -411,6 +508,27 @@ func (_u *EventSourceUpdateOne) Mutation() *EventSourceMutation {
 func (_u *EventSourceUpdateOne) ClearWorkspace() *EventSourceUpdateOne {
 	_u.mutation.ClearWorkspace()
 	return _u
+}
+
+// ClearVisitors clears all "visitors" edges to the Visitor entity.
+func (_u *EventSourceUpdateOne) ClearVisitors() *EventSourceUpdateOne {
+	_u.mutation.ClearVisitors()
+	return _u
+}
+
+// RemoveVisitorIDs removes the "visitors" edge to Visitor entities by IDs.
+func (_u *EventSourceUpdateOne) RemoveVisitorIDs(ids ...int64) *EventSourceUpdateOne {
+	_u.mutation.RemoveVisitorIDs(ids...)
+	return _u
+}
+
+// RemoveVisitors removes "visitors" edges to Visitor entities.
+func (_u *EventSourceUpdateOne) RemoveVisitors(v ...*Visitor) *EventSourceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveVisitorIDs(ids...)
 }
 
 // Where appends a list predicates to the EventSourceUpdate builder.
@@ -561,6 +679,51 @@ func (_u *EventSourceUpdateOne) sqlSave(ctx context.Context) (_node *EventSource
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.VisitorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   eventsource.VisitorsTable,
+			Columns: []string{eventsource.VisitorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(visitor.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedVisitorsIDs(); len(nodes) > 0 && !_u.mutation.VisitorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   eventsource.VisitorsTable,
+			Columns: []string{eventsource.VisitorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(visitor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.VisitorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   eventsource.VisitorsTable,
+			Columns: []string{eventsource.VisitorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(visitor.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

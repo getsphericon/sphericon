@@ -4,6 +4,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
+	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 )
@@ -58,6 +59,15 @@ func (EventSource) Fields() []ent.Field {
 			Annotations(Attribute(reasonLatest)).
 			Optional().
 			Nillable(),
+	}
+}
+
+func (EventSource) Edges() []ent.Edge {
+	return []ent.Edge{
+		// Its anonymousIds. The row is archived, never deleted: the cascade only keeps a Visitor
+		// from being left to the tracker's namespace by a delete.
+		edge.To("visitors", Visitor.Type).
+			Annotations(entsql.OnDelete(entsql.Cascade)),
 	}
 }
 

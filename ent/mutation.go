@@ -46372,6 +46372,9 @@ type EventSourceMutation struct {
 	clearedFields    map[string]struct{}
 	workspace        *int64
 	clearedworkspace bool
+	visitors         map[int64]struct{}
+	removedvisitors  map[int64]struct{}
+	clearedvisitors  bool
 	done             bool
 	oldValue         func(context.Context) (*EventSource, error)
 	predicates       []predicate.EventSource
@@ -46858,6 +46861,60 @@ func (m *EventSourceMutation) ResetWorkspace() {
 	m.clearedworkspace = false
 }
 
+// AddVisitorIDs adds the "visitors" edge to the Visitor entity by ids.
+func (m *EventSourceMutation) AddVisitorIDs(ids ...int64) {
+	if m.visitors == nil {
+		m.visitors = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.visitors[ids[i]] = struct{}{}
+	}
+}
+
+// ClearVisitors clears the "visitors" edge to the Visitor entity.
+func (m *EventSourceMutation) ClearVisitors() {
+	m.clearedvisitors = true
+}
+
+// VisitorsCleared reports if the "visitors" edge to the Visitor entity was cleared.
+func (m *EventSourceMutation) VisitorsCleared() bool {
+	return m.clearedvisitors
+}
+
+// RemoveVisitorIDs removes the "visitors" edge to the Visitor entity by IDs.
+func (m *EventSourceMutation) RemoveVisitorIDs(ids ...int64) {
+	if m.removedvisitors == nil {
+		m.removedvisitors = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.visitors, ids[i])
+		m.removedvisitors[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedVisitors returns the removed IDs of the "visitors" edge to the Visitor entity.
+func (m *EventSourceMutation) RemovedVisitorsIDs() (ids []int64) {
+	for id := range m.removedvisitors {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// VisitorsIDs returns the "visitors" edge IDs in the mutation.
+func (m *EventSourceMutation) VisitorsIDs() (ids []int64) {
+	for id := range m.visitors {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetVisitors resets all changes to the "visitors" edge.
+func (m *EventSourceMutation) ResetVisitors() {
+	m.visitors = nil
+	m.clearedvisitors = false
+	m.removedvisitors = nil
+}
+
 // Where appends a list predicates to the EventSourceMutation builder.
 func (m *EventSourceMutation) Where(ps ...predicate.EventSource) {
 	m.predicates = append(m.predicates, ps...)
@@ -47145,9 +47202,12 @@ func (m *EventSourceMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *EventSourceMutation) AddedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
 	if m.workspace != nil {
 		edges = append(edges, eventsource.EdgeWorkspace)
+	}
+	if m.visitors != nil {
+		edges = append(edges, eventsource.EdgeVisitors)
 	}
 	return edges
 }
@@ -47160,27 +47220,47 @@ func (m *EventSourceMutation) AddedIDs(name string) []ent.Value {
 		if id := m.workspace; id != nil {
 			return []ent.Value{*id}
 		}
+	case eventsource.EdgeVisitors:
+		ids := make([]ent.Value, 0, len(m.visitors))
+		for id := range m.visitors {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *EventSourceMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
+	if m.removedvisitors != nil {
+		edges = append(edges, eventsource.EdgeVisitors)
+	}
 	return edges
 }
 
 // RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
 // the given name in this mutation.
 func (m *EventSourceMutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case eventsource.EdgeVisitors:
+		ids := make([]ent.Value, 0, len(m.removedvisitors))
+		for id := range m.removedvisitors {
+			ids = append(ids, id)
+		}
+		return ids
+	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *EventSourceMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
 	if m.clearedworkspace {
 		edges = append(edges, eventsource.EdgeWorkspace)
+	}
+	if m.clearedvisitors {
+		edges = append(edges, eventsource.EdgeVisitors)
 	}
 	return edges
 }
@@ -47191,6 +47271,8 @@ func (m *EventSourceMutation) EdgeCleared(name string) bool {
 	switch name {
 	case eventsource.EdgeWorkspace:
 		return m.clearedworkspace
+	case eventsource.EdgeVisitors:
+		return m.clearedvisitors
 	}
 	return false
 }
@@ -47212,6 +47294,9 @@ func (m *EventSourceMutation) ResetEdge(name string) error {
 	switch name {
 	case eventsource.EdgeWorkspace:
 		m.ResetWorkspace()
+		return nil
+	case eventsource.EdgeVisitors:
+		m.ResetVisitors()
 		return nil
 	}
 	return fmt.Errorf("unknown EventSource edge %s", name)
@@ -109459,6 +109544,8 @@ type VisitorMutation struct {
 	start_tokens        map[int64]struct{}
 	removedstart_tokens map[int64]struct{}
 	clearedstart_tokens bool
+	event_source        *int64
+	clearedevent_source bool
 	contact             *int64
 	clearedcontact      bool
 	done                bool
@@ -109714,6 +109801,55 @@ func (m *VisitorMutation) ResetVisitorID() {
 	m.visitor_id = nil
 }
 
+// SetEventSourceID sets the "event_source_id" field.
+func (m *VisitorMutation) SetEventSourceID(i int64) {
+	m.event_source = &i
+}
+
+// EventSourceID returns the value of the "event_source_id" field in the mutation.
+func (m *VisitorMutation) EventSourceID() (r int64, exists bool) {
+	v := m.event_source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEventSourceID returns the old "event_source_id" field's value of the Visitor entity.
+// If the Visitor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *VisitorMutation) OldEventSourceID(ctx context.Context) (v *int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEventSourceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEventSourceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEventSourceID: %w", err)
+	}
+	return oldValue.EventSourceID, nil
+}
+
+// ClearEventSourceID clears the value of the "event_source_id" field.
+func (m *VisitorMutation) ClearEventSourceID() {
+	m.event_source = nil
+	m.clearedFields[visitor.FieldEventSourceID] = struct{}{}
+}
+
+// EventSourceIDCleared returns if the "event_source_id" field was cleared in this mutation.
+func (m *VisitorMutation) EventSourceIDCleared() bool {
+	_, ok := m.clearedFields[visitor.FieldEventSourceID]
+	return ok
+}
+
+// ResetEventSourceID resets all changes to the "event_source_id" field.
+func (m *VisitorMutation) ResetEventSourceID() {
+	m.event_source = nil
+	delete(m.clearedFields, visitor.FieldEventSourceID)
+}
+
 // SetContactID sets the "contact_id" field.
 func (m *VisitorMutation) SetContactID(i int64) {
 	m.contact = &i
@@ -109934,6 +110070,33 @@ func (m *VisitorMutation) ResetStartTokens() {
 	m.removedstart_tokens = nil
 }
 
+// ClearEventSource clears the "event_source" edge to the EventSource entity.
+func (m *VisitorMutation) ClearEventSource() {
+	m.clearedevent_source = true
+	m.clearedFields[visitor.FieldEventSourceID] = struct{}{}
+}
+
+// EventSourceCleared reports if the "event_source" edge to the EventSource entity was cleared.
+func (m *VisitorMutation) EventSourceCleared() bool {
+	return m.EventSourceIDCleared() || m.clearedevent_source
+}
+
+// EventSourceIDs returns the "event_source" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// EventSourceID instead. It exists only for internal usage by the builders.
+func (m *VisitorMutation) EventSourceIDs() (ids []int64) {
+	if id := m.event_source; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetEventSource resets all changes to the "event_source" edge.
+func (m *VisitorMutation) ResetEventSource() {
+	m.event_source = nil
+	m.clearedevent_source = false
+}
+
 // ClearContact clears the "contact" edge to the Contact entity.
 func (m *VisitorMutation) ClearContact() {
 	m.clearedcontact = true
@@ -109995,7 +110158,7 @@ func (m *VisitorMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *VisitorMutation) Fields() []string {
-	fields := make([]string, 0, 6)
+	fields := make([]string, 0, 7)
 	if m.created_at != nil {
 		fields = append(fields, visitor.FieldCreatedAt)
 	}
@@ -110007,6 +110170,9 @@ func (m *VisitorMutation) Fields() []string {
 	}
 	if m.visitor_id != nil {
 		fields = append(fields, visitor.FieldVisitorID)
+	}
+	if m.event_source != nil {
+		fields = append(fields, visitor.FieldEventSourceID)
 	}
 	if m.contact != nil {
 		fields = append(fields, visitor.FieldContactID)
@@ -110030,6 +110196,8 @@ func (m *VisitorMutation) Field(name string) (ent.Value, bool) {
 		return m.WorkspaceID()
 	case visitor.FieldVisitorID:
 		return m.VisitorID()
+	case visitor.FieldEventSourceID:
+		return m.EventSourceID()
 	case visitor.FieldContactID:
 		return m.ContactID()
 	case visitor.FieldLastSeenAt:
@@ -110051,6 +110219,8 @@ func (m *VisitorMutation) OldField(ctx context.Context, name string) (ent.Value,
 		return m.OldWorkspaceID(ctx)
 	case visitor.FieldVisitorID:
 		return m.OldVisitorID(ctx)
+	case visitor.FieldEventSourceID:
+		return m.OldEventSourceID(ctx)
 	case visitor.FieldContactID:
 		return m.OldContactID(ctx)
 	case visitor.FieldLastSeenAt:
@@ -110091,6 +110261,13 @@ func (m *VisitorMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetVisitorID(v)
+		return nil
+	case visitor.FieldEventSourceID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEventSourceID(v)
 		return nil
 	case visitor.FieldContactID:
 		v, ok := value.(int64)
@@ -110139,6 +110316,9 @@ func (m *VisitorMutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *VisitorMutation) ClearedFields() []string {
 	var fields []string
+	if m.FieldCleared(visitor.FieldEventSourceID) {
+		fields = append(fields, visitor.FieldEventSourceID)
+	}
 	if m.FieldCleared(visitor.FieldContactID) {
 		fields = append(fields, visitor.FieldContactID)
 	}
@@ -110156,6 +110336,9 @@ func (m *VisitorMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *VisitorMutation) ClearField(name string) error {
 	switch name {
+	case visitor.FieldEventSourceID:
+		m.ClearEventSourceID()
+		return nil
 	case visitor.FieldContactID:
 		m.ClearContactID()
 		return nil
@@ -110179,6 +110362,9 @@ func (m *VisitorMutation) ResetField(name string) error {
 	case visitor.FieldVisitorID:
 		m.ResetVisitorID()
 		return nil
+	case visitor.FieldEventSourceID:
+		m.ResetEventSourceID()
+		return nil
 	case visitor.FieldContactID:
 		m.ResetContactID()
 		return nil
@@ -110191,7 +110377,7 @@ func (m *VisitorMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *VisitorMutation) AddedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.workspace != nil {
 		edges = append(edges, visitor.EdgeWorkspace)
 	}
@@ -110200,6 +110386,9 @@ func (m *VisitorMutation) AddedEdges() []string {
 	}
 	if m.start_tokens != nil {
 		edges = append(edges, visitor.EdgeStartTokens)
+	}
+	if m.event_source != nil {
+		edges = append(edges, visitor.EdgeEventSource)
 	}
 	if m.contact != nil {
 		edges = append(edges, visitor.EdgeContact)
@@ -110227,6 +110416,10 @@ func (m *VisitorMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case visitor.EdgeEventSource:
+		if id := m.event_source; id != nil {
+			return []ent.Value{*id}
+		}
 	case visitor.EdgeContact:
 		if id := m.contact; id != nil {
 			return []ent.Value{*id}
@@ -110237,7 +110430,7 @@ func (m *VisitorMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *VisitorMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.removedbindings != nil {
 		edges = append(edges, visitor.EdgeBindings)
 	}
@@ -110269,7 +110462,7 @@ func (m *VisitorMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *VisitorMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.clearedworkspace {
 		edges = append(edges, visitor.EdgeWorkspace)
 	}
@@ -110278,6 +110471,9 @@ func (m *VisitorMutation) ClearedEdges() []string {
 	}
 	if m.clearedstart_tokens {
 		edges = append(edges, visitor.EdgeStartTokens)
+	}
+	if m.clearedevent_source {
+		edges = append(edges, visitor.EdgeEventSource)
 	}
 	if m.clearedcontact {
 		edges = append(edges, visitor.EdgeContact)
@@ -110295,6 +110491,8 @@ func (m *VisitorMutation) EdgeCleared(name string) bool {
 		return m.clearedbindings
 	case visitor.EdgeStartTokens:
 		return m.clearedstart_tokens
+	case visitor.EdgeEventSource:
+		return m.clearedevent_source
 	case visitor.EdgeContact:
 		return m.clearedcontact
 	}
@@ -110307,6 +110505,9 @@ func (m *VisitorMutation) ClearEdge(name string) error {
 	switch name {
 	case visitor.EdgeWorkspace:
 		m.ClearWorkspace()
+		return nil
+	case visitor.EdgeEventSource:
+		m.ClearEventSource()
 		return nil
 	case visitor.EdgeContact:
 		m.ClearContact()
@@ -110327,6 +110528,9 @@ func (m *VisitorMutation) ResetEdge(name string) error {
 		return nil
 	case visitor.EdgeStartTokens:
 		m.ResetStartTokens()
+		return nil
+	case visitor.EdgeEventSource:
+		m.ResetEventSource()
 		return nil
 	case visitor.EdgeContact:
 		m.ResetContact()

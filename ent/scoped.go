@@ -44311,7 +44311,9 @@ func (s *Scoped) writeEventSource(ctx context.Context, verb string, where []pred
 // checkEventSource verifies every reference the mutations set against the Workspace of s, in one
 // statement for all of them (verifyRefs).
 func (s *Scoped) checkEventSource(ctx context.Context, ms ...*EventSourceMutation) error {
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "visitors", entity: "Visitor", table: "visitors", ids: refIDs(ms, (*EventSourceMutation).VisitorsIDs)},
+	)
 }
 
 // Archive stamps archived_at, at `at`, on the kept EventSource with the id (ps fence it further); a row of
@@ -44557,6 +44559,22 @@ func (x *EventSourceScopedCreate) SetNillableRegeneratedAt(v *time.Time) *EventS
 }
 
 const RoleOf_EventSourceScopedCreate_SetNillableRegeneratedAt = RoleStep
+
+// AddVisitorIDs adds the "visitors" edge to the Visitor entity by IDs.
+func (x *EventSourceScopedCreate) AddVisitorIDs(ids ...int64) *EventSourceScopedCreate {
+	x.set = append(x.set, func(b *EventSourceCreate) { b.AddVisitorIDs(ids...) })
+	return x
+}
+
+const RoleOf_EventSourceScopedCreate_AddVisitorIDs = RoleStep
+
+// AddVisitors adds the "visitors" edges to the Visitor entity.
+func (x *EventSourceScopedCreate) AddVisitors(v ...*Visitor) *EventSourceScopedCreate {
+	x.set = append(x.set, func(b *EventSourceCreate) { b.AddVisitors(v...) })
+	return x
+}
+
+const RoleOf_EventSourceScopedCreate_AddVisitors = RoleStep
 
 const (
 	TypeOf_EventSourceScopedCreate                        = TypeScopedCreate
@@ -45106,6 +45124,46 @@ func (x *EventSourceScopedUpdateOne) ClearRegeneratedAt() *EventSourceScopedUpda
 
 const RoleOf_EventSourceScopedUpdateOne_ClearRegeneratedAt = RoleStep
 
+// AddVisitorIDs adds the "visitors" edge to the Visitor entity by IDs.
+func (x *EventSourceScopedUpdateOne) AddVisitorIDs(ids ...int64) *EventSourceScopedUpdateOne {
+	x.set = append(x.set, func(b *EventSourceUpdateOne) { b.AddVisitorIDs(ids...) })
+	return x
+}
+
+const RoleOf_EventSourceScopedUpdateOne_AddVisitorIDs = RoleStep
+
+// AddVisitors adds the "visitors" edges to the Visitor entity.
+func (x *EventSourceScopedUpdateOne) AddVisitors(v ...*Visitor) *EventSourceScopedUpdateOne {
+	x.set = append(x.set, func(b *EventSourceUpdateOne) { b.AddVisitors(v...) })
+	return x
+}
+
+const RoleOf_EventSourceScopedUpdateOne_AddVisitors = RoleStep
+
+// ClearVisitors clears the "visitors" edges to the Visitor entity.
+func (x *EventSourceScopedUpdateOne) ClearVisitors() *EventSourceScopedUpdateOne {
+	x.set = append(x.set, func(b *EventSourceUpdateOne) { b.ClearVisitors() })
+	return x
+}
+
+const RoleOf_EventSourceScopedUpdateOne_ClearVisitors = RoleStep
+
+// RemoveVisitorIDs removes the "visitors" edge to Visitor entities by IDs.
+func (x *EventSourceScopedUpdateOne) RemoveVisitorIDs(ids ...int64) *EventSourceScopedUpdateOne {
+	x.set = append(x.set, func(b *EventSourceUpdateOne) { b.RemoveVisitorIDs(ids...) })
+	return x
+}
+
+const RoleOf_EventSourceScopedUpdateOne_RemoveVisitorIDs = RoleStep
+
+// RemoveVisitors removes "visitors" edges to Visitor entities.
+func (x *EventSourceScopedUpdateOne) RemoveVisitors(v ...*Visitor) *EventSourceScopedUpdateOne {
+	x.set = append(x.set, func(b *EventSourceUpdateOne) { b.RemoveVisitors(v...) })
+	return x
+}
+
+const RoleOf_EventSourceScopedUpdateOne_RemoveVisitors = RoleStep
+
 // Save verifies the references against the Workspace, then updates the EventSource.
 func (x *EventSourceScopedUpdateOne) Save(ctx context.Context) (*EventSource, error) {
 	return x.save(ctx, "update", skipUnchanged)
@@ -45308,6 +45366,46 @@ func (x *EventSourceScopedUpdate) ClearRegeneratedAt() *EventSourceScopedUpdate 
 }
 
 const RoleOf_EventSourceScopedUpdate_ClearRegeneratedAt = RoleStep
+
+// AddVisitorIDs adds the "visitors" edge to the Visitor entity by IDs.
+func (x *EventSourceScopedUpdate) AddVisitorIDs(ids ...int64) *EventSourceScopedUpdate {
+	x.set = append(x.set, func(b *EventSourceUpdate) { b.AddVisitorIDs(ids...) })
+	return x
+}
+
+const RoleOf_EventSourceScopedUpdate_AddVisitorIDs = RoleStep
+
+// AddVisitors adds the "visitors" edges to the Visitor entity.
+func (x *EventSourceScopedUpdate) AddVisitors(v ...*Visitor) *EventSourceScopedUpdate {
+	x.set = append(x.set, func(b *EventSourceUpdate) { b.AddVisitors(v...) })
+	return x
+}
+
+const RoleOf_EventSourceScopedUpdate_AddVisitors = RoleStep
+
+// ClearVisitors clears the "visitors" edges to the Visitor entity.
+func (x *EventSourceScopedUpdate) ClearVisitors() *EventSourceScopedUpdate {
+	x.set = append(x.set, func(b *EventSourceUpdate) { b.ClearVisitors() })
+	return x
+}
+
+const RoleOf_EventSourceScopedUpdate_ClearVisitors = RoleStep
+
+// RemoveVisitorIDs removes the "visitors" edge to Visitor entities by IDs.
+func (x *EventSourceScopedUpdate) RemoveVisitorIDs(ids ...int64) *EventSourceScopedUpdate {
+	x.set = append(x.set, func(b *EventSourceUpdate) { b.RemoveVisitorIDs(ids...) })
+	return x
+}
+
+const RoleOf_EventSourceScopedUpdate_RemoveVisitorIDs = RoleStep
+
+// RemoveVisitors removes "visitors" edges to Visitor entities.
+func (x *EventSourceScopedUpdate) RemoveVisitors(v ...*Visitor) *EventSourceScopedUpdate {
+	x.set = append(x.set, func(b *EventSourceUpdate) { b.RemoveVisitors(v...) })
+	return x
+}
+
+const RoleOf_EventSourceScopedUpdate_RemoveVisitors = RoleStep
 
 // build makes the ent update on the client of s and verifies the references it sets.
 func (x *EventSourceScopedUpdate) build(ctx context.Context, s *Scoped) (*EventSourceUpdate, error) {
@@ -94414,6 +94512,7 @@ func (s *Scoped) checkVisitor(ctx context.Context, ms ...*VisitorMutation) error
 	return s.verifyRefs(ctx,
 		scopedRef{name: "bindings", entity: "Binding", table: "bindings", ids: refIDs(ms, (*VisitorMutation).BindingsIDs)},
 		scopedRef{name: "start_tokens", entity: "StartToken", table: "start_tokens", ids: refIDs(ms, (*VisitorMutation).StartTokensIDs)},
+		scopedRef{name: "event_source", entity: "EventSource", table: "event_sources", ids: refIDs(ms, (*VisitorMutation).EventSourceIDs)},
 		scopedRef{name: "contact", entity: "Contact", table: "contacts", ids: refIDs(ms, (*VisitorMutation).ContactIDs)},
 	)
 }
@@ -94564,6 +94663,24 @@ func (x *VisitorScopedCreate) SetVisitorID(v string) *VisitorScopedCreate {
 
 const RoleOf_VisitorScopedCreate_SetVisitorID = RoleStep
 
+// SetEventSourceID sets the "event_source_id" field.
+func (x *VisitorScopedCreate) SetEventSourceID(v int64) *VisitorScopedCreate {
+	x.set = append(x.set, func(b *VisitorCreate) { b.SetEventSourceID(v) })
+	return x
+}
+
+const RoleOf_VisitorScopedCreate_SetEventSourceID = RoleStep
+
+// SetNillableEventSourceID sets the "event_source_id" field if the given value is not nil.
+func (x *VisitorScopedCreate) SetNillableEventSourceID(v *int64) *VisitorScopedCreate {
+	if v != nil {
+		x.SetEventSourceID(*v)
+	}
+	return x
+}
+
+const RoleOf_VisitorScopedCreate_SetNillableEventSourceID = RoleStep
+
 // SetContactID sets the "contact_id" field.
 func (x *VisitorScopedCreate) SetContactID(v int64) *VisitorScopedCreate {
 	x.set = append(x.set, func(b *VisitorCreate) { b.SetContactID(v) })
@@ -94631,6 +94748,14 @@ func (x *VisitorScopedCreate) AddStartTokens(v ...*StartToken) *VisitorScopedCre
 }
 
 const RoleOf_VisitorScopedCreate_AddStartTokens = RoleStep
+
+// SetEventSource sets the "event_source" edge to the EventSource entity.
+func (x *VisitorScopedCreate) SetEventSource(v *EventSource) *VisitorScopedCreate {
+	x.set = append(x.set, func(b *VisitorCreate) { b.SetEventSource(v) })
+	return x
+}
+
+const RoleOf_VisitorScopedCreate_SetEventSource = RoleStep
 
 // SetContact sets the "contact" edge to the Contact entity.
 func (x *VisitorScopedCreate) SetContact(v *Contact) *VisitorScopedCreate {

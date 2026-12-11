@@ -478,6 +478,29 @@ func HasWorkspaceWith(preds ...predicate.Workspace) predicate.EventSource {
 	})
 }
 
+// HasVisitors applies the HasEdge predicate on the "visitors" edge.
+func HasVisitors() predicate.EventSource {
+	return predicate.EventSource(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, VisitorsTable, VisitorsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasVisitorsWith applies the HasEdge predicate on the "visitors" edge with a given conditions (other predicates).
+func HasVisitorsWith(preds ...predicate.Visitor) predicate.EventSource {
+	return predicate.EventSource(func(s *sql.Selector) {
+		step := newVisitorsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // And groups predicates with the AND operator between them.
 func And(predicates ...predicate.EventSource) predicate.EventSource {
 	return predicate.EventSource(sql.AndPredicates(predicates...))

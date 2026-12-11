@@ -2299,7 +2299,14 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				return created.WorkspaceID, nil
 			},
-			Refs: []ScopedRef{},
+			Refs: []ScopedRef{
+				{
+					Name: "visitors", Target: "Visitor",
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.EventSource().UpdateOneID(id).AddVisitorIDs(target).Exec(ctx)
+					},
+				},
+			},
 		},
 		{
 			Kind:         Kinds["FrequencyCap"],
@@ -4698,6 +4705,9 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				b := s.Visitor().Create()
 				b.SetVisitorID(src.VisitorID)
+				if src.EventSourceID != nil {
+					b.SetEventSourceID(remap("EventSource", *src.EventSourceID))
+				}
 				if src.ContactID != nil {
 					b.SetContactID(remap("Contact", *src.ContactID))
 				}

@@ -34,6 +34,12 @@ func (Visitor) Fields() []ent.Field {
 		field.Int64("id").Immutable(),
 		field.String("visitor_id").
 			NotEmpty(),
+		// The Event source whose anonymousId this Visitor is (ADR 0236); null for the tracker's
+		// Visitors. The ids of the tracker and of each Event source are separate namespaces.
+		field.Int64("event_source_id").
+			Optional().
+			Nillable().
+			Immutable(),
 		// Null until Identify resolves who this device is.
 		field.Int64("contact_id").
 			Optional().
@@ -51,6 +57,11 @@ func (Visitor) Edges() []ent.Edge {
 			Annotations(entsql.OnDelete(entsql.Cascade)),
 		edge.To("start_tokens", StartToken.Type).
 			Annotations(entsql.OnDelete(entsql.Cascade)),
+		edge.From("event_source", EventSource.Type).
+			Ref("visitors").
+			Field("event_source_id").
+			Unique().
+			Immutable(),
 		edge.From("contact", Contact.Type).
 			Ref("visitors").
 			Field("contact_id").
@@ -60,7 +71,12 @@ func (Visitor) Edges() []ent.Edge {
 
 func (Visitor) Indexes() []ent.Index {
 	return []ent.Index{
-		index.Fields("workspace_id", "visitor_id").Unique().StorageKey("visitors_workspace_id_visitor_id"),
+		// One Visitor per id in each namespace, the tracker's (no Event source) and each Event
+		// source's: its NULL Event source is one value (NullsNotDistinctIndexes).
+		index.Fields("workspace_id", "event_source_id", "visitor_id").Unique().StorageKey(VisitorIndex),
 		index.Fields("workspace_id", "contact_id"),
 	}
 }
+
+// VisitorIndex is the unique index of a Visitor per Workspace, Event source (or none) and id.
+const VisitorIndex = "visitors_workspace_event_source_visitor_id"

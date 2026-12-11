@@ -2784,6 +2784,9 @@ const (
 	RoleOf_EventSourceClient_QueryWorkspace        = RoleRead
 	RoleOf_EventSource_QueryWorkspace              = RoleRead
 	RoleOf_EventSourceQuery_QueryWorkspace         = RoleRead
+	RoleOf_EventSourceClient_QueryVisitors         = RoleRead
+	RoleOf_EventSource_QueryVisitors               = RoleRead
+	RoleOf_EventSourceQuery_QueryVisitors          = RoleRead
 	RoleOf_EventSource_Update                      = RoleStart
 	RoleOf_EventSourceCreate_OnConflict            = RoleStart
 	RoleOf_EventSourceCreate_OnConflictColumns     = RoleStart
@@ -6968,6 +6971,9 @@ const (
 	RoleOf_VisitorClient_QueryStartTokens      = RoleRead
 	RoleOf_Visitor_QueryStartTokens            = RoleRead
 	RoleOf_VisitorQuery_QueryStartTokens       = RoleRead
+	RoleOf_VisitorClient_QueryEventSource      = RoleRead
+	RoleOf_Visitor_QueryEventSource            = RoleRead
+	RoleOf_VisitorQuery_QueryEventSource       = RoleRead
 	RoleOf_VisitorClient_QueryContact          = RoleRead
 	RoleOf_Visitor_QueryContact                = RoleRead
 	RoleOf_VisitorQuery_QueryContact           = RoleRead

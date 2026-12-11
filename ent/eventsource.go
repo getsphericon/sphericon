@@ -46,9 +46,11 @@ type EventSource struct {
 type EventSourceEdges struct {
 	// Workspace holds the value of the workspace edge.
 	Workspace *Workspace `json:"workspace,omitempty"`
+	// Visitors holds the value of the visitors edge.
+	Visitors []*Visitor `json:"visitors,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [1]bool
+	loadedTypes [2]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -60,6 +62,15 @@ func (e EventSourceEdges) WorkspaceOrErr() (*Workspace, error) {
 		return nil, &NotFoundError{label: workspace.Label}
 	}
 	return nil, &NotLoadedError{edge: "workspace"}
+}
+
+// VisitorsOrErr returns the Visitors value or an error if the edge
+// was not loaded in eager-loading.
+func (e EventSourceEdges) VisitorsOrErr() ([]*Visitor, error) {
+	if e.loadedTypes[1] {
+		return e.Visitors, nil
+	}
+	return nil, &NotLoadedError{edge: "visitors"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -168,6 +179,11 @@ func (_m *EventSource) Value(name string) (ent.Value, error) {
 // QueryWorkspace queries the "workspace" edge of the EventSource entity.
 func (_m *EventSource) QueryWorkspace() *WorkspaceQuery {
 	return NewEventSourceClient(_m.config).QueryWorkspace(_m)
+}
+
+// QueryVisitors queries the "visitors" edge of the EventSource entity.
+func (_m *EventSource) QueryVisitors() *VisitorQuery {
+	return NewEventSourceClient(_m.config).QueryVisitors(_m)
 }
 
 // Update returns a builder for updating this EventSource.
