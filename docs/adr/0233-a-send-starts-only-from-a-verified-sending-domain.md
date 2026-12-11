@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [2455, 2456, 2457, 2458]
 ---
 
 # A send starts only from a verified Sending domain
