@@ -9,6 +9,8 @@ import { AddButton, PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ScopesBadge } from '../../components/ScopesBadge.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
+import { refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -120,8 +122,11 @@ function PersonalTokenCreate({
   const grantable = useQuery(sitePersonalTokensGrantableScopesOptions({ path: { workspaceId } }))
   const form = useAppForm({
     defaultValues: blankPersonalToken,
-    validators: { onDynamic: zSiteCreatePersonalTokenInput },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onDynamic: zSiteCreatePersonalTokenInput,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const mutation = useResourceMutation({
     mutation: sitePersonalTokensCreateMutation(),
@@ -130,8 +135,8 @@ function PersonalTokenCreate({
     onDone: (data) => onCreated(data.token),
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function save(body: SiteCreatePersonalTokenInput) {
-    mutation.mutate({ path: { workspaceId }, body })
+  async function save(body: SiteCreatePersonalTokenInput) {
+    await mutation.mutateAsync({ path: { workspaceId }, body })
   }
 
   return (

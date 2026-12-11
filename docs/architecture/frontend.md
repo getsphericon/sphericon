@@ -45,8 +45,8 @@ for now and is revisited once more Channels exist.
 
 A console form is `@tanstack/react-form` through `src/forms` (ADR 0205): `useAppForm` binds the
 Mantine inputs once (`createFormHook`), `SaveForm` submits the form and disables it while its write
-is pending, and `showFieldErrors`, run by `useResourceMutation` for the form it is handed, puts a
-refused write's messages under the fields they name. Every form has one validation mode, set once
+is pending. A write of a form is its submit: the form's async submit validator makes it
+(`refusedBy`), and a refusal comes back as field errors the library holds, under the fields they name. Every form has one validation mode, set once
 in `useAppForm` (ADR 0228): quiet until the first submit, then checked on each change; the schema is
 the form's `onDynamic` validator, and no form or field sets a timing of its own. No layer converts between the API and a form
 (ADR 0206): an edit form's values are the resource as `/site` reads it, a create form starts from

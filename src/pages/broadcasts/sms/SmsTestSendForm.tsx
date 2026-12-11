@@ -2,6 +2,8 @@ import { Button, Group } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
+import { refusedBy } from '../../../forms/refusals.ts'
+import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import { siteSmsBroadcastsTestSendMutation } from '../../../generated/site/@tanstack/react-query.gen.ts'
@@ -20,8 +22,11 @@ export function SmsTestSendForm({ path }: { path: { workspaceId: string; id: str
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: NO_PHONE,
-    validators: { onDynamic: zSiteTestSendSmsBroadcastInput },
-    onSubmit: ({ value }) => send(value),
+    validators: {
+      onDynamic: zSiteTestSendSmsBroadcastInput,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, send(value)),
+    },
   })
   const mutation = useResourceMutation({
     mutation: siteSmsBroadcastsTestSendMutation(),
@@ -29,8 +34,8 @@ export function SmsTestSendForm({ path }: { path: { workspaceId: string; id: str
     errorTitle: t(($) => $.alerts.broadcastSendErrorTitle),
     form,
   })
-  function send(value: SmsTestSendValues) {
-    mutation.mutate({ path, body: value })
+  async function send(value: SmsTestSendValues) {
+    await mutation.mutateAsync({ path, body: value })
   }
   return (
     <SaveForm form={form} pending={mutation.isPending}>

@@ -217,22 +217,25 @@ How it is written (the Contact's create modal and edit page, `src/pages/contacts
   `<form.AppField name="email">{(field) => <field.TextField label=… />}</form.AppField>`. A part of
   the form that two pages share takes the form through `withForm`. A component reads the form's
   values through `useSelector` or `form.Subscribe`, never `form.state`, which does not re-render it.
-- **The submit.** The form is rendered in `SaveForm` (`src/forms`), whose submit is `submitForm`:
-  the form's `handleSubmit` with the server's last refusal taken off the fields. `handleSubmit`
-  sends nothing while a field holds an error, and a field keeps a refusal until its own value
-  changes: a list refused as a whole changes only through its rows, and would never be sent again.
-  The form's `onSubmit` calls the mutation's `mutate`, never `mutateAsync`, which `handleSubmit`
-  would throw again.
-- **A refusal** reaches its fields through the form handed to `useResourceMutation` as its `form`
-  (`showFieldErrors`): each message shows under the field the form renders at the path the server
-  wrote (`entries[1].name`), or else under the nearest one above it (`params.user` on `params`,
-  `sendingWindows[0].days` on `sendingWindows`), whose next change takes it away; only a message
-  with no field on screen at or above its path is the toast. A field that shows the parts of its
-  value its own way (the generated params form of `InboundModal`) reads them from its error
-  (`refusalsOf`). It comes from the
-  mutation's `onError`, not from a form validator (TanStack Form's `onSubmitAsync` returning
-  `{ fields }`): a write of the form that is not its submit (a Broadcast's Send, its review) is
-  refused onto the same fields.
+- **The submit.** The form is rendered in `SaveForm` (`src/forms`), whose submit is `submitForm`: the
+  form's `handleSubmit`, after a sync validation that takes the last refusal off the fields (a list
+  refused as a whole changes only through its rows, and would otherwise never be sent again). The
+  write is made by the form's async submit validator, never by `onSubmit` (ADR 0228):
+  `onSubmitAsync: async ({ value, formApi }): Promise<Refused> => refusedBy(formApi, save(value))`,
+  where `save` is the mutation's `mutateAsync`. The page's `useResourceMutation` still gets the form
+  as its `form`, which only decides the toast.
+- **Every write of a form is its submit.** A form with more than one (a Broadcast's Save, the review
+  of its Send and the Send itself) names the action in the submit's meta, `submit(form, { action })`
+  of `useSubmitActions`, which also holds it for the validator, since TanStack Form gives the
+  validator no meta.
+- **A refusal** is what the async submit validator returns (`refusedBy`): field errors that the
+  library holds and clears, and no code writes or clears field meta. Each message shows under the
+  field the form renders at the path the server wrote (`entries[1].name`), or else under the nearest
+  one above it (`params.user` on `params`, `sendingWindows[0].days` on `sendingWindows`), at once,
+  until the field's next change (a list's, the next submit); only a message with no field on screen
+  at or above its path is the toast. A field that shows the parts of its value its own way (the
+  generated params form of `InboundModal`) reads them from its error (`refusalsOf`). A part of a
+  form taken through `withForm` names `onSubmitAsync: submitRefusals` in its validators, for the type.
 - **Every field the form renders shows its error**, or a refusal of it is lost: no toast, no
   message. A Mantine input takes it as `error`; a field no input draws (a list's rows, an editor
   that writes two fields) renders `<field.ErrorText />` under what edits it, and a control of a

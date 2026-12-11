@@ -216,7 +216,7 @@ test('a refusal of a window day shows under that day', async () => {
 })
 
 // A window open on no day is the window's as a whole, which no one input shows: it shows under the
-// list of windows (showFieldErrors places it on the nearest field on screen), and no toast repeats
+// list of windows (placeRefusals places it on the nearest field on screen), and no toast repeats
 // it.
 test('a window that never opens is refused under the windows', async () => {
   worker.use(

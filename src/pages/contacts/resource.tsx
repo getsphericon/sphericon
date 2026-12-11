@@ -11,6 +11,8 @@ import { useResourceKind } from '../../components/resourceKind.tsx'
 import { ViewLink } from '../../components/ResourceLinks.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
+import { refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -46,8 +48,11 @@ function ContactCreate({ onClose }: { onClose: () => void }) {
   const { workspaceId } = workspaceRoute.useParams()
   const form = useAppForm({
     defaultValues: blankContact,
-    validators: { onDynamic: zSiteUpdateContactInput },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onDynamic: zSiteUpdateContactInput,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const mutation = useResourceMutation({
     mutation: siteContactsCreateMutation(),
@@ -57,8 +62,8 @@ function ContactCreate({ onClose }: { onClose: () => void }) {
     onDone: onClose,
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function save(value: ContactValues) {
-    mutation.mutate({ path: { workspaceId }, body: value })
+  async function save(value: ContactValues) {
+    await mutation.mutateAsync({ path: { workspaceId }, body: value })
   }
 
   return (
@@ -102,8 +107,11 @@ function ContactEdit() {
   const contact: ContactValues = data
   const form = useAppForm({
     defaultValues: contact,
-    validators: { onDynamic: zSiteUpdateContactInput },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onDynamic: zSiteUpdateContactInput,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const mutation = useResourceMutation({
     mutation: siteContactsUpdateMutation(),
@@ -112,8 +120,8 @@ function ContactEdit() {
     form,
     onDone: (updated) => form.reset(updated),
   })
-  function save(value: ContactValues) {
-    mutation.mutate({ path, body: value })
+  async function save(value: ContactValues) {
+    await mutation.mutateAsync({ path, body: value })
   }
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)

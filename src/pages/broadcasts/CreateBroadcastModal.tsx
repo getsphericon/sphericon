@@ -8,6 +8,8 @@ import type * as z from 'zod'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
+import { refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -74,8 +76,11 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
   }
   const form = useAppForm({
     defaultValues: blank,
-    validators: { onDynamic: createSchema },
-    onSubmit: ({ value }) => create(value),
+    validators: {
+      onDynamic: createSchema,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, create(value)),
+    },
   })
   // Each opens the new draft's editor, its Channel's (broadcastRoutes); the write stays pending
   // until it opens.
@@ -113,8 +118,8 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
     BroadcastChannel,
     unknown
   >
-  function create(value: CreateBroadcastValues) {
-    creates[value.channel].mutate({ path: { workspaceId }, body: { name: value.name } })
+  async function create(value: CreateBroadcastValues) {
+    await creates[value.channel].mutateAsync({ path: { workspaceId }, body: { name: value.name } })
   }
   const channelName = (c: BroadcastChannel) => t(($) => $.broadcasts.channels[c])
 

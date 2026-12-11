@@ -8,6 +8,8 @@ import { useTranslation } from 'react-i18next'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowButton } from '../../components/RowLink.tsx'
+import { refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -200,8 +202,11 @@ function SendingDomainAdd({
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { domain: '' },
-    validators: { onDynamic: zCreateSendingDomainInput },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onDynamic: zCreateSendingDomainInput,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const mutation = useResourceMutation({
     mutation: siteSendingDomainsCreateMutation(),
@@ -211,8 +216,8 @@ function SendingDomainAdd({
     onDone: onCreated,
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function save(body: CreateSendingDomainInput) {
-    mutation.mutate({ path: { workspaceId }, body })
+  async function save(body: CreateSendingDomainInput) {
+    await mutation.mutateAsync({ path: { workspaceId }, body })
   }
 
   return (

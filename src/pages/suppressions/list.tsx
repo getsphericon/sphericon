@@ -11,6 +11,8 @@ import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { AddButton } from '../../components/PageHeader.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
+import { refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -220,8 +222,11 @@ function SuppressionCreate({ workspaceId, onDone }: { workspaceId: string; onDon
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: blankSuppression,
-    validators: { onDynamic: suppressionCreate },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onDynamic: suppressionCreate,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const mutation = useResourceMutation({
     mutation: siteSuppressionsCreateMutation(),
@@ -230,8 +235,8 @@ function SuppressionCreate({ workspaceId, onDone }: { workspaceId: string; onDon
     onDone,
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function save(body: SuppressionValues) {
-    mutation.mutate({ path: { workspaceId }, body })
+  async function save(body: SuppressionValues) {
+    await mutation.mutateAsync({ path: { workspaceId }, body })
   }
   const channel = useSelector(form.store, (state) => state.values.channel)
   const destination = destinationField[channel]

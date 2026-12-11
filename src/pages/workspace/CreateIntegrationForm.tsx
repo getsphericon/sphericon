@@ -3,6 +3,8 @@ import { useDisclosure } from '@mantine/hooks'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
+import { refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { siteIntegrationsCreateMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
@@ -85,8 +87,11 @@ export function CreateIntegrationForm({
   }
   const form = useAppForm({
     defaultValues: values,
-    validators: { onDynamic: zSiteCreateIntegrationInput },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onDynamic: zSiteCreateIntegrationInput,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const mutation = useResourceMutation({
     mutation: siteIntegrationsCreateMutation(),
@@ -96,8 +101,8 @@ export function CreateIntegrationForm({
     onDone,
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function save(body: CreateValues) {
-    mutation.mutate({ path: { workspaceId }, body })
+  async function save(body: CreateValues) {
+    await mutation.mutateAsync({ path: { workspaceId }, body })
   }
   const compatible = tile === 'sesCompatible'
   // An SES-compatible service needs its Provider limit (ADR 0067), so there the fields are required

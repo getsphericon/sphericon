@@ -8,6 +8,8 @@ import { AuthenticatorSetup } from '../../components/AuthenticatorSetup.tsx'
 import { CopyTextButton } from '../../components/CopyTextButton.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { FormActions } from '../../forms/FormActions.tsx'
+import { refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -142,7 +144,10 @@ function SetUp({
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { currentPassword: '' },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const [started, setStarted] = useState<{
     enrollment: SiteSecondFactorEnrollment
@@ -155,8 +160,8 @@ function SetUp({
     onDone: (data, variables) => setStarted({ enrollment: data, proof: variables.body }),
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function save(body: Proof) {
-    start.mutate({ body })
+  async function save(body: Proof) {
+    await start.mutateAsync({ body })
   }
 
   if (started) {
@@ -225,7 +230,10 @@ function Disable({ passwordless, onClose }: { passwordless: boolean; onClose: ()
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { currentPassword: '', code: '' },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const disable = useResourceMutation({
     mutation: siteSecondFactorDisableMutation(),
@@ -234,8 +242,8 @@ function Disable({ passwordless, onClose }: { passwordless: boolean; onClose: ()
     form,
     onDone: onClose,
   })
-  function save(body: typeof form.state.values) {
-    disable.mutate({ body })
+  async function save(body: typeof form.state.values) {
+    await disable.mutateAsync({ body })
   }
 
   return (

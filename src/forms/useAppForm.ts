@@ -68,5 +68,20 @@ export { withFieldGroup, withForm }
 
 const validationLogic = revalidateLogic()
 
+// A refusal of the submit's write is the field errors its async validator returned (`refusedBy`),
+// and TanStack Form takes such errors off a field only when a sync validator of the same kind runs
+// at the next submit, or when that field itself changes. Without one, a list refused as a whole
+// (`entries`), which changes only through the rows (fields of their own), keeps its error and its
+// submit stops before sending. This validator checks nothing and gives every submit that run.
+const dropsRefusals = () => undefined
+
 export const useAppForm: typeof useConfiguredForm = (options) =>
-  useConfiguredForm({ ...options, validationLogic })
+  useConfiguredForm({
+    ...options,
+    validationLogic,
+    // The annotation of useAppForm is the type pages see; what the options are here is not.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the sync validator is no part of that type
+    validators: { onSubmit: dropsRefusals, ...options.validators } as NonNullable<
+      typeof options.validators
+    >,
+  })

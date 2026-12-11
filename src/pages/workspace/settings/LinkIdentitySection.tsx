@@ -6,6 +6,8 @@ import type * as z from 'zod'
 
 import { LeaveDialog } from '../../../components/LeaveDialog.tsx'
 import { FormActions } from '../../../forms/FormActions.tsx'
+import { refusedBy } from '../../../forms/refusals.ts'
+import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import {
@@ -33,8 +35,11 @@ function LinkIdentityForm({ workspaceId, onClose }: { workspaceId: string; onClo
   const values: LinkIdentityValues = data
   const form = useAppForm({
     defaultValues: values,
-    validators: { onDynamic: zSiteSetLinkIdentityInput },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onDynamic: zSiteSetLinkIdentityInput,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const mutation = useResourceMutation({
     mutation: siteWorkspacesSetLinkIdentityMutation(),
@@ -44,8 +49,8 @@ function LinkIdentityForm({ workspaceId, onClose }: { workspaceId: string; onClo
     onDone: onClose,
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function save(value: LinkIdentityValues) {
-    mutation.mutate({ path, body: value })
+  async function save(value: LinkIdentityValues) {
+    await mutation.mutateAsync({ path, body: value })
   }
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)

@@ -8,6 +8,8 @@ import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { SignupItemFields } from '../../components/SignupItemFields.tsx'
+import { refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -91,7 +93,10 @@ function PendingSignup({ pending }: { pending: SitePendingSignup }) {
   const { items } = useSuspenseQuery(siteLegalDocumentsSignupItemsOptions()).data
   const form = useAppForm({
     defaultValues: { signupItems: blankAnswers(items) },
-    onSubmit: ({ value }) => save(value.signupItems),
+    validators: {
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value.signupItems)),
+    },
   })
 
   const submitMutation = useResourceMutation({
@@ -103,8 +108,8 @@ function PendingSignup({ pending }: { pending: SitePendingSignup }) {
     onDone: async () => (redirect ? navigate({ href: redirect }) : navigate({ to: indexRoute.to })),
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function save(signupItems: typeof form.state.values.signupItems) {
-    submitMutation.mutate({ body: { token, signupItems } })
+  async function save(signupItems: typeof form.state.values.signupItems) {
+    await submitMutation.mutateAsync({ body: { token, signupItems } })
   }
   const declineMutation = useMutation({
     ...siteAuthSigninPendingDeclineMutation(),

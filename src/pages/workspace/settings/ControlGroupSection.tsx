@@ -9,6 +9,8 @@ import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { TableRefresh } from '../../../components/TableRefresh.tsx'
 import { FormActions } from '../../../forms/FormActions.tsx'
+import { refusedBy } from '../../../forms/refusals.ts'
+import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import {
@@ -59,8 +61,11 @@ function ShareForm({
   })
   const form = useAppForm({
     defaultValues: { share: group.share },
-    validators: { onDynamic: schema },
-    onSubmit: ({ value }) => save(value.share),
+    validators: {
+      onDynamic: schema,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value.share)),
+    },
   })
   const mutation = useResourceMutation({
     mutation: siteWorkspacesUpdateControlGroupMutation(),
@@ -71,8 +76,8 @@ function ShareForm({
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   // It names no revision: the last write wins (ADR 0205).
-  function save(share: number) {
-    mutation.mutate({
+  async function save(share: number) {
+    await mutation.mutateAsync({
       path: { workspaceId },
       body: group.enabled ? { share } : { enabled: true, share },
     })

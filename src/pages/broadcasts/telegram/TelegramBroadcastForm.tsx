@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
 import { TelegramContentEditor } from '../../../components/telegram/TelegramContentEditor.tsx'
+import { submitRefusals } from '../../../forms/refusals.ts'
 import { withForm } from '../../../forms/useAppForm.ts'
 import { zSiteUpdateTelegramBroadcastInput } from '../../../generated/site/zod.gen.ts'
 import {
@@ -40,7 +41,7 @@ const blankTelegram: TelegramBroadcastValues = {
 // counts that reach.
 export const TelegramBroadcastForm = withForm({
   defaultValues: blankTelegram,
-  validators: { onDynamic: zSiteUpdateTelegramBroadcastInput },
+  validators: { onDynamic: zSiteUpdateTelegramBroadcastInput, onSubmitAsync: submitRefusals },
   props: checklistProps,
   render: function Render({ form, ...checklist }) {
     const { t } = useTranslation()
