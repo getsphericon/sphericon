@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import scan from '../../internal/kernel/liquid/testdata/scan.json' with { type: 'json' }
 import { liquidEnd, splitLiquid } from './liquid.ts'
 
 describe('splitLiquid', () => {
@@ -54,5 +55,12 @@ describe('liquidEnd', () => {
   it('is -1 where no tag opens or it never closes', () => {
     expect(liquidEnd('x{{ a }}y', 0)).toBe(-1)
     expect(liquidEnd('{{ a', 0)).toBe(-1)
+  })
+})
+
+// The table internal/kernel/liquid reads too: where a tag ends is the same on both sides.
+describe('the shared table of tags', () => {
+  it.each(scan.cases)('$name', ({ text, tags }) => {
+    expect(splitLiquid(text).filter((_, i) => i % 2 === 1)).toEqual(tags)
   })
 })

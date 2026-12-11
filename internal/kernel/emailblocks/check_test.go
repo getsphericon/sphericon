@@ -1,7 +1,9 @@
 package emailblocks_test
 
 import (
+	"encoding/json"
 	"errors"
+	"os"
 	"strings"
 	"testing"
 
@@ -362,4 +364,38 @@ func TestAVariableNameTheCheckTakesIsOneLiquidReads(t *testing.T) {
 			assert.Empty(t, out)
 		})
 	}
+}
+
+// An address is taken or refused as src/utils/sendableAddress.ts says on the same table.
+func TestCheckTakesTheAddressesOfTheSharedTable(t *testing.T) {
+	raw, err := os.ReadFile("testdata/addresses.json")
+	require.NoError(t, err)
+	var table struct {
+		Cases []struct {
+			Name    string `json:"name"`
+			Kind    string `json:"kind"`
+			Address string `json:"address"`
+			OK      bool   `json:"ok"`
+		} `json:"cases"`
+	}
+	require.NoError(t, json.Unmarshal(raw, &table))
+	require.NotEmpty(t, table.Cases)
+	for _, c := range table.Cases {
+		t.Run(c.Name, func(t *testing.T) {
+			address, err := json.Marshal(c.Address)
+			require.NoError(t, err)
+
+			err = emailblocks.Check(documentWithAddress(c.Kind, string(address)), style)
+
+			assert.Equal(t, c.OK, err == nil, "refused as %v", err)
+		})
+	}
+}
+
+// documentWithAddress is a document of one link, or of one image, at the JSON string address.
+func documentWithAddress(kind, address string) []byte {
+	if kind == "image" {
+		return []byte(`[{"id":"b1","type":"image","props":{"url":` + address + `}}]`)
+	}
+	return inParagraph(`{"type":"link","href":` + address + `,"content":[]}`)
 }

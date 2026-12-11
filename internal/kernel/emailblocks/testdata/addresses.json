@@ -1,0 +1,68 @@
+{
+  "about": "Which addresses of a link or a picture the email editor takes, read by both checks (internal/kernel/emailblocks, Check, and src/utils/sendableAddress.ts). kind is link or image; ok is whether the address is taken. The Liquid tags in an address are found as internal/kernel/liquid/testdata/scan.json says.",
+  "cases": [
+    { "name": "a plain web link", "kind": "link", "address": "https://shop.example/a", "ok": true },
+    {
+      "name": "a variable of the whole address",
+      "kind": "link",
+      "address": "{{ cta_url }}",
+      "ok": true
+    },
+    {
+      "name": "a variable in the query",
+      "kind": "link",
+      "address": "https://shop.example/?ref={{ email | url_encode }}",
+      "ok": true
+    },
+    {
+      "name": "a mailto link is not a picture",
+      "kind": "image",
+      "address": "mailto:a@shop.example",
+      "ok": false
+    },
+    {
+      "name": "a closing brace in a quoted string of the tag",
+      "kind": "link",
+      "address": "https://shop.example/{{ a | default: '}}' }}",
+      "ok": true
+    },
+    {
+      "name": "an opening brace inside the leading tag",
+      "kind": "link",
+      "address": "{{ a | append: '{' }}/path",
+      "ok": true
+    },
+    { "name": "an empty leading output", "kind": "link", "address": "{{}}/path", "ok": true },
+    {
+      "name": "a scheme after the leading tag is held to the list",
+      "kind": "link",
+      "address": "{{ a }}javascript:alert(1)",
+      "ok": false
+    },
+    {
+      "name": "an angle bracket inside a tag",
+      "kind": "link",
+      "address": "https://shop.example/{% if a > b %}x{% endif %}",
+      "ok": false
+    },
+    {
+      "name": "a tag over several lines",
+      "kind": "link",
+      "address": "https://shop.example/{{ a |\n default: 1 }}",
+      "ok": false
+    },
+    {
+      "name": "a tag never closed is text, and its space is refused",
+      "kind": "link",
+      "address": "https://shop.example/{{ a",
+      "ok": false
+    },
+    {
+      "name": "a space outside a tag",
+      "kind": "link",
+      "address": "https://shop.example/a b",
+      "ok": false
+    },
+    { "name": "a web address without its host", "kind": "link", "address": "https://", "ok": false }
+  ]
+}
