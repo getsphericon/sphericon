@@ -30,7 +30,7 @@ function Table() {
       rowClick="none"
       getRowId={(row) => row.id}
       emptyState={<EmptyState title="Nothing here" />}
-      columns={[{ id: 'actor', header: 'Actor', cell: ({ row }) => row.original.actor.email }]}
+      columns={[{ id: 'actor', header: 'Actor', cell: ({ row }) => row.original.actor?.email }]}
     />
   )
 }

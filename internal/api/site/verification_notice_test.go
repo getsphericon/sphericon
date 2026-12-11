@@ -182,13 +182,9 @@ func TestVerificationNoticeRetriesTheOriginalLinkWithoutSpendingARequest(t *test
 	}, noticeHeaders(messages))
 }
 
-func tryResendVerification(t *testing.T, browser *siteapi.Client, address string) (*siteapi.SiteAuthResendVerificationAccepted, error) {
+func tryResendVerification(t *testing.T, browser *siteapi.Client, address string) (*siteapi.SiteVerificationRequestAccepted, error) {
 	t.Helper()
-	response, err := browser.SiteAuthResendVerification(t.Context(), &siteapi.SiteResendVerificationInput{
+	return browser.SiteAuthResendVerification(t.Context(), &siteapi.SiteResendVerificationInput{
 		Email: siteapi.EmailAddress(address),
 	}, siteapi.SiteAuthResendVerificationParams{})
-	if err != nil {
-		return nil, err
-	}
-	return acceptedResend(t, response), nil
 }
