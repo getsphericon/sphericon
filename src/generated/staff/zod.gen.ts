@@ -316,6 +316,18 @@ export const zStaffInstanceTelemetry = z.object({
 });
 
 /**
+ * The Instance's own settings and state, which belong to no Workspace (ADR 0063): what a Staff
+ * member sees and decides about the Instance itself.
+ */
+export const zStaffInstanceState = z.object({
+  telemetry: zStaffInstanceTelemetry,
+  noticeAcknowledged: z.boolean(),
+  latestRelease: z.string().exactOptional(),
+  telemetrySchemaUrl: z.string(),
+  defaultSendCap: zStaffDefaultSendCap.exactOptional()
+});
+
+/**
  * Which Instance settings a Staff member may write in this deployment.
  */
 export const zStaffInstanceWriteOptions = z.object({
@@ -530,20 +542,6 @@ export const zStaffInstanceAuditEntryList = z.object({
 });
 
 /**
- * The Instance's own settings and state, which belong to no Workspace (ADR 0063): what a Staff
- * member sees and decides about the Instance itself.
- */
-export const zStaffInstanceState = z.object({
-  telemetry: zStaffInstanceTelemetry,
-  noticeAcknowledged: z.boolean(),
-  latestRelease: z.string().exactOptional(),
-  licenseExpiredAt: zTimestamp.exactOptional(),
-  licenseFeatures: z.array(zStaffLicenseFeature),
-  telemetrySchemaUrl: z.string(),
-  defaultSendCap: zStaffDefaultSendCap.exactOptional()
-});
-
-/**
  * A pending Staff invitation, including invitations that expired before activation.
  */
 export const zStaffInvitationResource = z.object({
@@ -610,6 +608,16 @@ export const zStaffLegalDocumentVersion = z.object({
  */
 export const zStaffLegalDocumentVersionList = z.object({
   items: z.array(zStaffLegalDocumentVersion)
+});
+
+/**
+ * The Instance's License as the console needs it: which Enterprise features are on. Every signed-in
+ * Staff member reads it, with no permission (ADR 0226), since which Enterprise sections the console
+ * offers depends on it.
+ */
+export const zStaffLicense = z.object({
+  features: z.array(zStaffLicenseFeature),
+  expiredAt: zTimestamp.exactOptional()
 });
 
 /**
@@ -797,6 +805,11 @@ export const zStaffInstanceSetDefaultSendCapBody = zStaffDefaultSendCapInput;
  * The request has succeeded.
  */
 export const zStaffInstanceSetDefaultSendCapResponse = zStaffDefaultSendCapChange;
+
+/**
+ * The request has succeeded.
+ */
+export const zStaffInstanceGetLicenseResponse = zStaffLicense;
 
 /**
  * There is no content to send for this request, but the headers may be useful.

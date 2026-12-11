@@ -19,7 +19,7 @@ import { Route as generalRoute } from '../../routes/workspaces/$workspaceId/sett
 import { Route as credentialsRoute } from '../../routes/workspaces/$workspaceId/settings/integrations/$integrationId/credentials.tsx'
 import { Route as webhooksRoute } from '../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
 import { Route as suppressionsRoute } from '../../routes/workspaces/$workspaceId/suppressions/index.tsx'
-import { KINDS } from '../../utils/attention.ts'
+import { ACTION_LABELS, KINDS } from '../../utils/attention.ts'
 import type { Action, AttentionRow } from '../../utils/attention.ts'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { channelRoutes } from '../../utils/channelRoutes.ts'
@@ -108,7 +108,7 @@ function ActionLink({ action, label, ...subject }: Subject & { action: Action; l
   }
   return (
     <AnchorLink {...link} size="sm">
-      {label ?? t(($) => $.attention.actions[action])}
+      {label ?? ACTION_LABELS[action](t)}
     </AnchorLink>
   )
 }

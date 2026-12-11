@@ -83,6 +83,13 @@ type Handler interface {
 	//
 	// GET /instance/activity-destination
 	StaffInstanceGetActivityDestination(ctx context.Context) (*StaffActivityDestination, error)
+	// StaffInstanceGetLicense implements StaffInstance_getLicense operation.
+	//
+	// The Instance's License: the features in effect and when the key lapsed. Open to every signed-in
+	// Staff member, with no permission (ADR 0226).
+	//
+	// GET /instance/license
+	StaffInstanceGetLicense(ctx context.Context) (*StaffLicense, error)
 	// StaffInstanceGetState implements StaffInstance_getState operation.
 	//
 	// The Instance's own settings and state.

@@ -9,7 +9,7 @@ import {
   handleSiteWorkspacesList,
 } from './generated/site/msw.gen.ts'
 import { zIntegrationChannel } from './generated/site/zod.gen.ts'
-import { handleStaffInstanceGetState, handleStaffMeGet } from './generated/staff/msw.gen.ts'
+import { handleStaffInstanceGetLicense, handleStaffMeGet } from './generated/staff/msw.gen.ts'
 import { StaffLicenseFeature, StaffPermission } from './generated/staff/types.gen.ts'
 import { handleStaffWorkspacesList } from './generated/staffee/msw.gen.ts'
 import { createAppRouter } from './router.ts'
@@ -26,7 +26,13 @@ import { Route as smsReportRoute } from './routes/workspaces/$workspaceId/analyt
 import { Route as telegramReportRoute } from './routes/workspaces/$workspaceId/analytics/telegram.tsx'
 import { Route as workspaceRoute } from './routes/workspaces/$workspaceId/route.tsx'
 import { Route as newWorkspaceRoute } from './routes/workspaces/new.tsx'
-import { emailIntegration, page, testId, workspace as workspacePayload } from './test/payloads.ts'
+import {
+  emailIntegration,
+  page,
+  staffLicense,
+  testId,
+  workspace as workspacePayload,
+} from './test/payloads.ts'
 import { problem } from './test/problem.ts'
 import { worker } from './test/worker.ts'
 
@@ -115,7 +121,7 @@ test('the console sends a visitor without a staff member session to the console 
   const router = newRouter()
   worker.use(
     handleStaffMeGet(() => problem(401, { detail: 'unauthorized' })),
-    handleStaffInstanceGetState(() => problem(401, { detail: 'unauthorized' })),
+    handleStaffInstanceGetLicense(() => problem(401, { detail: 'unauthorized' })),
   )
 
   await router.navigate({ to: consoleHomeRoute.to })
@@ -127,7 +133,7 @@ test('the console leads to the login on an Instance without the Staff sign-in, w
   const router = newRouter()
   worker.use(
     handleStaffMeGet(() => problem(404, { detail: 'not found' })),
-    handleStaffInstanceGetState(() => problem(404, { detail: 'not found' })),
+    handleStaffInstanceGetLicense(() => problem(404, { detail: 'not found' })),
   )
 
   await router.navigate({ to: consoleHomeRoute.to })
@@ -140,16 +146,9 @@ const signedInStaff = () =>
     body: { id: testId(1), email: 'ops@example.com', permissions: Object.values(StaffPermission) },
   })
 
-// The Instance state with the License features in effect.
-const instanceWith = (...licenseFeatures: StaffLicenseFeature[]) =>
-  handleStaffInstanceGetState({
-    body: {
-      telemetry: { enabled: false, locked: false },
-      noticeAcknowledged: true,
-      licenseFeatures,
-      telemetrySchemaUrl: 'https://example.com/schema',
-    },
-  })
+// The License with its features in effect.
+const instanceWith = (...features: StaffLicenseFeature[]) =>
+  handleStaffInstanceGetLicense({ body: staffLicense({ features }) })
 
 test('the console opens for a signed-in staff member without the staff feature', async () => {
   const router = newRouter()
@@ -198,7 +197,7 @@ test('a Staff member without the section permission cannot open the Enterprise s
   expect(router.state.location.pathname).toBe('/console')
 })
 
-test('a Staff member who may not read the Instance state sees no Enterprise section', async () => {
+test('a Staff member without the Instance settings read grant opens the Enterprise section they may use', async () => {
   const router = newRouter()
   worker.use(
     handleStaffMeGet({
@@ -208,12 +207,13 @@ test('a Staff member who may not read the Instance state sees no Enterprise sect
         permissions: [StaffPermission.WORKSPACES_READ],
       },
     }),
-    handleStaffInstanceGetState(() => problem(403, { detail: 'permission required' })),
+    instanceWith(StaffLicenseFeature.STAFF),
+    handleStaffWorkspacesList({ body: page([]) }),
   )
 
   await router.navigate({ to: consoleWorkspacesRoute.to })
 
-  expect(router.state.location.pathname).toBe('/console')
+  expect(router.state.location.pathname).toBe(consoleWorkspacesRoute.to)
 })
 
 test('a console of an Instance with the staff feature opens on the Workspaces, as before the core home', async () => {
@@ -229,7 +229,7 @@ test('a console of an Instance with the staff feature opens on the Workspaces, a
   expect(router.state.location.pathname).toBe(consoleWorkspacesRoute.to)
 })
 
-test('the console reads the Staff profile and the Instance state together', async () => {
+test('the console reads the Staff profile and the License together', async () => {
   const router = newRouter()
   const started: string[] = []
   worker.use(
@@ -243,15 +243,15 @@ test('the console reads the Staff profile and the Instance state together', asyn
         permissions: Object.values(StaffPermission),
       })
     }),
-    handleStaffInstanceGetState(() => {
-      started.push('instance')
-      return problem(403, { detail: 'permission required' })
+    handleStaffInstanceGetLicense(() => {
+      started.push('license')
+      return HttpResponse.json({ features: [] })
     }),
   )
 
   await router.navigate({ to: consoleHomeRoute.to })
 
-  expect(started).toEqual(['profile', 'instance', 'profile answered'])
+  expect(started).toEqual(['profile', 'license', 'profile answered'])
 })
 
 test('the OAuth consent screen sends a signed-out user to login and remembers where to return', async () => {

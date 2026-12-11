@@ -106,16 +106,21 @@ func Effective(env Environment, stored bool) Setting {
 	return Setting{Enabled: stored}
 }
 
+// License is what a Staff member sees about the Instance's License key.
+type License struct {
+	// Features are the License features in effect: none without a key or once it has lapsed
+	// (ADR 0035).
+	Features []string
+	// ExpiredAt is when the license key expired; zero unless it has lapsed.
+	ExpiredAt time.Time
+}
+
 // State is what a Staff member sees about the Instance.
 type State struct {
 	Telemetry          Setting
 	NoticeAcknowledged bool
 	// LatestRelease is the bare version of a newer stable release, nil when there is none.
 	LatestRelease *string
-	// LicenseExpiredAt is when the license key expired; zero unless it has lapsed (ADR 0035).
-	LicenseExpiredAt time.Time
-	// LicenseFeatures are the License features in effect.
-	LicenseFeatures []string
 	// TelemetrySchemaURL is the page that documents the Telemetry report's schema.
 	TelemetrySchemaURL string
 	// DefaultSendCap is the Send cap of new Workspaces; nil on an Instance that has no Send caps.
@@ -197,6 +202,11 @@ func ensureRow(ctx context.Context, client *ent.Client) (*ent.InstanceState, err
 // Environment is what the deployment says about the Instance, as the module was built with it.
 func (m *Module) Environment() Environment { return m.env }
 
+// License is the License in effect, from what the deployment was built with.
+func (m *Module) License() License {
+	return License{Features: m.env.LicenseFeatures, ExpiredAt: m.env.LicenseExpiredAt}
+}
+
 // holdsReleaseRead is whether the User userID holds the Permission release:read (an owner, ADR
 // 0061) in a live Workspace: who is told of a newer release. It reads the Memberships of every
 // Workspace.
@@ -225,8 +235,6 @@ func (m *Module) State(ctx context.Context) (State, error) {
 		Telemetry:          Effective(m.env, row.TelemetryEnabled),
 		NoticeAcknowledged: row.NoticeAcknowledgedAt != nil,
 		LatestRelease:      lo.EmptyableToPtr(m.newer(row.LatestRelease)),
-		LicenseExpiredAt:   m.env.LicenseExpiredAt,
-		LicenseFeatures:    m.env.LicenseFeatures,
 		TelemetrySchemaURL: m.env.SchemaURL,
 	}
 	if m.defaultSendCap == nil {

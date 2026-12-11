@@ -8,6 +8,7 @@ import { BlockSkeleton } from '../components/Skeletons.tsx'
 import { ReleaseAlert } from '../components/UpdateBanner.tsx'
 import {
   staffInstanceAcknowledgeNoticeMutation,
+  staffInstanceGetLicenseOptions,
   staffInstanceGetStateOptions,
   staffInstanceGetWriteOptionsOptions,
   staffInstanceSetTelemetryMutation,
@@ -64,7 +65,8 @@ function TelemetrySection({ state, canWrite }: { state: StaffInstanceState; canW
 // that has Send caps, that new Workspaces start with none while no default is set (ADR 0067).
 function InstanceAlerts({ state }: { state: StaffInstanceState }) {
   const { t } = useTranslation()
-  const expiredOn = state.licenseExpiredAt ? formatLongDate(state.licenseExpiredAt) : null
+  const license = useSuspenseQuery(staffInstanceGetLicenseOptions()).data
+  const expiredOn = license.expiredAt ? formatLongDate(license.expiredAt) : null
 
   return (
     <>

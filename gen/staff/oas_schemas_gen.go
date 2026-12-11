@@ -2257,12 +2257,6 @@ type StaffInstanceState struct {
 	// than the running version; absent otherwise, and always absent for a build whose version is not a
 	// release or in the saas Mode, which makes no Release check.
 	LatestRelease OptString `json:"latestRelease"`
-	// When the Instance's license key expired, set only while it has lapsed: the Instance then runs the
-	// open-source core, and nothing Enterprise is deleted (ADR 0035).
-	LicenseExpiredAt OptTimestamp `json:"licenseExpiredAt"`
-	// The License features in effect: the ones the License key switches on, none without a key or once it
-	// has lapsed (ADR 0035). The console shows an Enterprise section only while `staff` is among them.
-	LicenseFeatures []StaffLicenseFeature `json:"licenseFeatures"`
 	// The page that documents the schema of the Telemetry report.
 	TelemetrySchemaUrl string `json:"telemetrySchemaUrl"`
 	// The Send cap every new Workspace starts with; absent on an Instance that has no Send caps.
@@ -2282,16 +2276,6 @@ func (s *StaffInstanceState) GetNoticeAcknowledged() bool {
 // GetLatestRelease returns the value of LatestRelease.
 func (s *StaffInstanceState) GetLatestRelease() OptString {
 	return s.LatestRelease
-}
-
-// GetLicenseExpiredAt returns the value of LicenseExpiredAt.
-func (s *StaffInstanceState) GetLicenseExpiredAt() OptTimestamp {
-	return s.LicenseExpiredAt
-}
-
-// GetLicenseFeatures returns the value of LicenseFeatures.
-func (s *StaffInstanceState) GetLicenseFeatures() []StaffLicenseFeature {
-	return s.LicenseFeatures
 }
 
 // GetTelemetrySchemaUrl returns the value of TelemetrySchemaUrl.
@@ -2317,16 +2301,6 @@ func (s *StaffInstanceState) SetNoticeAcknowledged(val bool) {
 // SetLatestRelease sets the value of LatestRelease.
 func (s *StaffInstanceState) SetLatestRelease(val OptString) {
 	s.LatestRelease = val
-}
-
-// SetLicenseExpiredAt sets the value of LicenseExpiredAt.
-func (s *StaffInstanceState) SetLicenseExpiredAt(val OptTimestamp) {
-	s.LicenseExpiredAt = val
-}
-
-// SetLicenseFeatures sets the value of LicenseFeatures.
-func (s *StaffInstanceState) SetLicenseFeatures(val []StaffLicenseFeature) {
-	s.LicenseFeatures = val
 }
 
 // SetTelemetrySchemaUrl sets the value of TelemetrySchemaUrl.
@@ -3093,6 +3067,39 @@ func (s *StaffLegalDocumentVersionList) GetItems() []StaffLegalDocumentVersion {
 // SetItems sets the value of Items.
 func (s *StaffLegalDocumentVersionList) SetItems(val []StaffLegalDocumentVersion) {
 	s.Items = val
+}
+
+// The Instance's License as the console needs it: which Enterprise features are on. Every signed-in
+// Staff member reads it, with no permission (ADR 0226), since which Enterprise sections the console
+// offers depends on it.
+// Ref: #/components/schemas/StaffLicense
+type StaffLicense struct {
+	// The License features in effect: the ones the License key switches on, none without a key or once it
+	// has lapsed (ADR 0035). The console shows an Enterprise section only while `staff` is among them.
+	Features []StaffLicenseFeature `json:"features"`
+	// When the Instance's license key expired, set only while it has lapsed: the Instance then runs the
+	// open-source core, and nothing Enterprise is deleted (ADR 0035).
+	ExpiredAt OptTimestamp `json:"expiredAt"`
+}
+
+// GetFeatures returns the value of Features.
+func (s *StaffLicense) GetFeatures() []StaffLicenseFeature {
+	return s.Features
+}
+
+// GetExpiredAt returns the value of ExpiredAt.
+func (s *StaffLicense) GetExpiredAt() OptTimestamp {
+	return s.ExpiredAt
+}
+
+// SetFeatures sets the value of Features.
+func (s *StaffLicense) SetFeatures(val []StaffLicenseFeature) {
+	s.Features = val
+}
+
+// SetExpiredAt sets the value of ExpiredAt.
+func (s *StaffLicense) SetExpiredAt(val OptTimestamp) {
+	s.ExpiredAt = val
 }
 
 // An Enterprise feature a License key switches on, each on its own (ADR 0035).
