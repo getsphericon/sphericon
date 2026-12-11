@@ -651,14 +651,6 @@
       },
       "byStep": "By step",
       "byVersion": "By version",
-      "change": "Change",
-      "columns": {
-        "bar": "Share as a bar",
-        "base": "Over",
-        "count": "Count",
-        "figure": "Figure",
-        "share": "Share"
-      },
       "enrolledContacts_one": "{{count, number}} contact",
       "enrolledContacts_other": "{{count, number}} contacts",
       "enrollsOn": "Enrolls on",
@@ -889,13 +881,6 @@
       "recipients": "of recipients",
       "sent": "of sent",
       "tracked": "of tracked sent"
-    },
-    "columns": {
-      "bar": "Share as a bar",
-      "base": "Over",
-      "count": "Count",
-      "figure": "Figure",
-      "share": "Share"
     },
     "groups": {
       "delivery": "Delivery",
@@ -2205,6 +2190,16 @@
     "untagged": "Untagged",
     "visited": "Visited \"{{name}}\"",
     "wasSent": "Was sent"
+  },
+  "figureTable": {
+    "columns": {
+      "bar": "Share as a bar",
+      "base": "Over",
+      "change": "Change",
+      "count": "Count",
+      "figure": "Figure",
+      "share": "Share"
+    }
   },
   "forgotPassword": {
     "backToLogin": "Back to sign in",

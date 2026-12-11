@@ -624,14 +624,6 @@ export default interface Resources {
         },
         "byStep": "By step",
         "byVersion": "By version",
-        "change": "Change",
-        "columns": {
-          "bar": "Share as a bar",
-          "base": "Over",
-          "count": "Count",
-          "figure": "Figure",
-          "share": "Share"
-        },
         "enrolledContacts": "{{count, number}} contact" | "{{count, number}} contacts",
         "enrollsOn": "Enrolls on",
         "enrollsOnDate": "Enrolls on a date",
@@ -857,13 +849,6 @@ export default interface Resources {
         "recipients": "of recipients",
         "sent": "of sent",
         "tracked": "of tracked sent"
-      },
-      "columns": {
-        "bar": "Share as a bar",
-        "base": "Over",
-        "count": "Count",
-        "figure": "Figure",
-        "share": "Share"
       },
       "groups": {
         "delivery": "Delivery",
@@ -2160,6 +2145,16 @@ export default interface Resources {
       "untagged": "Untagged",
       "visited": "Visited \"{{name}}\"",
       "wasSent": "Was sent"
+    },
+    "figureTable": {
+      "columns": {
+        "bar": "Share as a bar",
+        "base": "Over",
+        "change": "Change",
+        "count": "Count",
+        "figure": "Figure",
+        "share": "Share"
+      }
     },
     "forgotPassword": {
       "backToLogin": "Back to sign in",

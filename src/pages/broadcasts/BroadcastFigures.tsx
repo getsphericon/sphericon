@@ -1,11 +1,11 @@
-import { Card, Group, Progress, SimpleGrid, Table, Text, VisuallyHidden } from '@mantine/core'
+import { Group, SimpleGrid, Text } from '@mantine/core'
 import type { TFunction } from 'i18next'
-import { isValidElement, useId } from 'react'
-import type { ReactElement, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { FigureTable } from '../../components/figures/FigureTable.tsx'
+import type { FigureGroup, FigureRow } from '../../components/figures/FigureTable.tsx'
+import { HeadlineCard } from '../../components/figures/HeadlineCard.tsx'
 import { OpenFigure } from '../../components/openFigure/OpenFigure.tsx'
-import { OpenFigureBar } from '../../components/openFigure/OpenFigureBar.tsx'
 import { OutcomeLines } from '../../components/OutcomeCounts.tsx'
 import { RevenuePerRecipientFigure } from '../../components/RevenuePerRecipientFigure.tsx'
 import { UnsubscribesLink } from '../../components/UnsubscribesLink.tsx'
@@ -20,7 +20,7 @@ import type {
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { formatMessageRevenue } from '../../utils/messageRevenue.ts'
-import { shareOf } from './shareOf.ts'
+import { shareOf } from '../../utils/shareOf.ts'
 
 // What a share is over, named in its row.
 type Base = 'recipients' | 'sent' | 'delivered' | 'tracked' | 'opened'
@@ -28,24 +28,9 @@ type Base = 'recipients' | 'sent' | 'delivered' | 'tracked' | 'opened'
 // A stage of the table a row is in: the Revenue group is every Channel's alone.
 type Stage = 'sending' | 'delivery' | 'engagement'
 
-interface Row {
-  label: string
-  // An amount is a string formatted in its currency, or the element of a figure drawn by its own
-  // component (Revenue per recipient); undefined is a figure with no count of its own
-  // (click-to-open), shown as a hyphen.
-  count: number | string | OpenCount | ReactElement | undefined
-  // A rate of the contract, or a share of the count over its base the page works out (null where
-  // the base is zero).
-  rate?: number | OpenRate | null
+// A row of the shared figure table, its base named by a key the table words.
+interface Row extends Omit<FigureRow, 'base'> {
   base?: Base
-  // A share that counts against the Broadcast, drawn red while it is above zero.
-  adverse?: boolean
-  details?: ReactNode
-}
-
-interface RowGroup {
-  title: string
-  rows: Row[]
 }
 
 // A key figure as a card: the rate large, its count and base under it; a card whose rate is over
@@ -175,10 +160,10 @@ function rowGroups(
     send: Send
   },
   locale: string,
-): RowGroup[] {
+): { title: string; rows: Row[] }[] {
   const shared = sharedRows(t, { status, stats, send })
   const stage = (key: Stage) => [...shared[key], ...channel.rows[key]]
-  const groups: RowGroup[] = [
+  const groups: { title: string; rows: Row[] }[] = [
     { title: t(($) => $.broadcastReport.groups.sending), rows: stage('sending') },
     { title: t(($) => $.broadcastReport.groups.delivery), rows: stage('delivery') },
     { title: t(($) => $.broadcastReport.groups.engagement), rows: stage('engagement') },
@@ -200,48 +185,6 @@ function rowGroups(
     })
   }
   return groups.filter((group) => group.rows.length > 0)
-}
-
-function CountCell({ count }: { count: Row['count'] }) {
-  const { formatNumber } = useFormat()
-  if (count === undefined) {
-    return '–'
-  }
-  if (isValidElement(count)) {
-    return count
-  }
-  if (typeof count === 'object') {
-    return <OpenFigure figure={count} compact />
-  }
-  return typeof count === 'number' ? formatNumber(count) : count
-}
-
-function RateCell({ rate }: { rate: number | OpenRate | null }) {
-  const { formatRate } = useFormat()
-  return typeof rate === 'object' && rate !== null ? (
-    <OpenFigure figure={rate} percent compact />
-  ) : (
-    formatRate(rate)
-  )
-}
-
-// The bar beside a share: none for a share over nothing. It repeats the share beside it, so it is
-// hidden from assistive technology.
-function RateBar({ rate, adverse }: { rate: number | OpenRate | null; adverse: boolean }) {
-  if (rate === null) {
-    return null
-  }
-  if (typeof rate === 'object') {
-    return <OpenFigureBar figure={rate} />
-  }
-  return (
-    <Progress
-      value={rate * 100}
-      size="sm"
-      color={adverse && rate > 0 ? 'red' : 'blue'}
-      aria-hidden
-    />
-  )
 }
 
 // Every figure of a Broadcast in one table, grouped by stage (sending, delivery, engagement,
@@ -269,58 +212,15 @@ export function BroadcastFigureTable({
     tracked: t(($) => $.broadcastReport.base.tracked),
     opened: t(($) => $.broadcastReport.base.opened),
   }
-  return (
-    <Table.ScrollContainer minWidth={560}>
-      <Table verticalSpacing={6} withTableBorder>
-        <Table.Thead>
-          <Table.Tr>
-            <Table.Th>{t(($) => $.broadcastReport.columns.figure)}</Table.Th>
-            <Table.Th ta="right">{t(($) => $.broadcastReport.columns.count)}</Table.Th>
-            <Table.Th ta="right">{t(($) => $.broadcastReport.columns.share)}</Table.Th>
-            <Table.Th w="20%">
-              <VisuallyHidden>{t(($) => $.broadcastReport.columns.bar)}</VisuallyHidden>
-            </Table.Th>
-            <Table.Th>{t(($) => $.broadcastReport.columns.base)}</Table.Th>
-          </Table.Tr>
-        </Table.Thead>
-        {rowGroups(t, { status, stats, channel, send }, locale).map((group) => (
-          <Table.Tbody key={group.title}>
-            <Table.Tr bg="var(--mantine-color-default-hover)">
-              <Table.Th colSpan={5} scope="colgroup">
-                <Text size="xs" fw={700} tt="uppercase">
-                  {group.title}
-                </Text>
-              </Table.Th>
-            </Table.Tr>
-            {group.rows.map((row) => (
-              <Table.Tr key={row.label}>
-                <Table.Td>
-                  <Text size="sm">{row.label}</Text>
-                  {row.details}
-                </Table.Td>
-                <Table.Td ta="right" fw={600}>
-                  <CountCell count={row.count} />
-                </Table.Td>
-                <Table.Td ta="right">
-                  {row.rate === undefined ? null : <RateCell rate={row.rate} />}
-                </Table.Td>
-                <Table.Td>
-                  {row.rate === undefined ? null : (
-                    <RateBar rate={row.rate} adverse={row.adverse === true} />
-                  )}
-                </Table.Td>
-                <Table.Td>
-                  <Text size="xs" c="dimmed">
-                    {row.base === undefined ? null : bases[row.base]}
-                  </Text>
-                </Table.Td>
-              </Table.Tr>
-            ))}
-          </Table.Tbody>
-        ))}
-      </Table>
-    </Table.ScrollContainer>
+  const groups: FigureGroup[] = rowGroups(t, { status, stats, channel, send }, locale).map(
+    (group) => ({
+      ...group,
+      rows: group.rows.map(({ base, ...row }) =>
+        base === undefined ? row : { ...row, base: bases[base] },
+      ),
+    }),
   )
+  return <FigureTable groups={groups} />
 }
 
 function HeadlineFigure({
@@ -335,30 +235,6 @@ function HeadlineFigure({
     return <OpenFigure figure={figure} percent={percent} compact />
   }
   return percent ? formatPercent(figure) : formatNumber(figure)
-}
-
-// A key figure as a card: the rate large, its count and base under it. The card is an article named
-// by its label, so the rates and bases that read alike on two cards are told apart.
-function HeadlineCard({ headline }: { headline: Headline & { rate: number | OpenRate } }) {
-  const labelId = useId()
-  return (
-    <Card component="article" withBorder padding="md" aria-labelledby={labelId}>
-      <Text id={labelId} size="sm" c="dimmed">
-        {headline.label}
-      </Text>
-      <Text component="div" fz="h1" fw={700} lh={1.2}>
-        <HeadlineFigure figure={headline.rate} percent />
-      </Text>
-      <Group gap={4}>
-        <Text component="div" size="sm" fw={600}>
-          <HeadlineFigure figure={headline.count} percent={false} />
-        </Text>
-        <Text size="sm" c="dimmed">
-          {headline.base}
-        </Text>
-      </Group>
-    </Card>
-  )
 }
 
 // The key figures above the table, a block each: the rate large, its count and base under it. Those
@@ -402,7 +278,20 @@ export function BroadcastHeadline({
   return (
     <SimpleGrid cols={{ base: 2, md: shown.length }}>
       {shown.map((headline) => (
-        <HeadlineCard key={headline.label} headline={headline} />
+        <HeadlineCard
+          key={headline.label}
+          label={headline.label}
+          value={<HeadlineFigure figure={headline.rate} percent />}
+        >
+          <Group gap={4}>
+            <Text component="div" size="sm" fw={600}>
+              <HeadlineFigure figure={headline.count} percent={false} />
+            </Text>
+            <Text size="sm" c="dimmed">
+              {headline.base}
+            </Text>
+          </Group>
+        </HeadlineCard>
       ))}
     </SimpleGrid>
   )
