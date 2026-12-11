@@ -219,6 +219,22 @@ func TestAValidLicenseKeyShowsNoLapse(t *testing.T) {
 	assert.False(t, state.LicenseExpiredAt.Set)
 }
 
+func TestTheInstanceStateListsTheLicenseFeaturesInEffect(t *testing.T) {
+	h := licensed(t, time.Now().Add(24*time.Hour))
+
+	state := instanceState(t, h.console(t))
+
+	assert.Equal(t, []staffapi.StaffLicenseFeature{staffapi.StaffLicenseFeatureStaff}, state.LicenseFeatures)
+}
+
+func TestALapsedLicenseKeyListsNoLicenseFeatures(t *testing.T) {
+	h := licensed(t, time.Now().Add(-24*time.Hour))
+
+	state := instanceState(t, h.console(t))
+
+	assert.Empty(t, state.LicenseFeatures)
+}
+
 func TestTheInstanceSectionNeedsASignedInStaffMember(t *testing.T) {
 	h := newHarness(t)
 	c := h.env.StaffAnonymous(t)

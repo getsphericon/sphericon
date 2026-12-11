@@ -3582,7 +3582,7 @@
       },
       "StaffInstanceState": {
         "type": "object",
-        "required": ["telemetry", "noticeAcknowledged", "telemetrySchemaUrl"],
+        "required": ["telemetry", "noticeAcknowledged", "licenseFeatures", "telemetrySchemaUrl"],
         "properties": {
           "telemetry": {
             "$ref": "#/components/schemas/StaffInstanceTelemetry",
@@ -3599,6 +3599,13 @@
           "licenseExpiredAt": {
             "$ref": "#/components/schemas/Timestamp",
             "description": "When the Instance's license key expired, set only while it has lapsed: the Instance then\nruns the open-source core, and nothing Enterprise is deleted (ADR 0035)."
+          },
+          "licenseFeatures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffLicenseFeature"
+            },
+            "description": "The License features in effect: the ones the License key switches on, none without a key or\nonce it has lapsed (ADR 0035). The console shows an Enterprise section only while `staff` is\namong them."
           },
           "telemetrySchemaUrl": {
             "type": "string",
@@ -3915,6 +3922,11 @@
           }
         },
         "description": "Every published version of an item's Legal document, the latest (the current one) first"
+      },
+      "StaffLicenseFeature": {
+        "type": "string",
+        "enum": ["audit", "retention", "staff", "export"],
+        "description": "An Enterprise feature a License key switches on, each on its own (ADR 0035)"
       },
       "StaffLoginInput": {
         "type": "object",

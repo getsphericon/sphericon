@@ -58,13 +58,17 @@ type Environment struct {
 	Version string
 	// LicenseExpiredAt is when the license key expired; zero unless it has lapsed (ADR 0035).
 	LicenseExpiredAt time.Time
+	// LicenseFeatures are the License features in effect, as the contract names them: none without
+	// a key or once it has lapsed (ADR 0035).
+	LicenseFeatures []string
 }
 
-// EnvironmentOf reads the Instance switches from the configuration, with the version that runs and
-// when its license key lapsed (zero unless it has).
-func EnvironmentOf(cfg *config.Config, version string, licenseExpiredAt time.Time) Environment {
+// EnvironmentOf reads the Instance switches from the configuration, with the version that runs,
+// when its license key lapsed (zero unless it has) and the License features in effect.
+func EnvironmentOf(cfg *config.Config, version string, licenseExpiredAt time.Time, licenseFeatures []string) Environment {
 	return Environment{Telemetry: cfg.Telemetry, DoNotTrack: cfg.DoNotTrack, ReleaseCheck: cfg.ReleaseCheck,
-		Dev: cfg.IsDev, SchemaURL: config.TelemetrySchemaURL, Version: version, LicenseExpiredAt: licenseExpiredAt}
+		Dev: cfg.IsDev, SchemaURL: config.TelemetrySchemaURL, Version: version, LicenseExpiredAt: licenseExpiredAt,
+		LicenseFeatures: licenseFeatures}
 }
 
 // Lock names what decides a setting the Staff member cannot change.
@@ -110,6 +114,8 @@ type State struct {
 	LatestRelease *string
 	// LicenseExpiredAt is when the license key expired; zero unless it has lapsed (ADR 0035).
 	LicenseExpiredAt time.Time
+	// LicenseFeatures are the License features in effect.
+	LicenseFeatures []string
 	// TelemetrySchemaURL is the page that documents the Telemetry report's schema.
 	TelemetrySchemaURL string
 	// DefaultSendCap is the Send cap of new Workspaces; nil on an Instance that has no Send caps.
@@ -220,6 +226,7 @@ func (m *Module) State(ctx context.Context) (State, error) {
 		NoticeAcknowledged: row.NoticeAcknowledgedAt != nil,
 		LatestRelease:      lo.EmptyableToPtr(m.newer(row.LatestRelease)),
 		LicenseExpiredAt:   m.env.LicenseExpiredAt,
+		LicenseFeatures:    m.env.LicenseFeatures,
 		TelemetrySchemaURL: m.env.SchemaURL,
 	}
 	if m.defaultSendCap == nil {

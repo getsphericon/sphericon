@@ -3526,6 +3526,14 @@ func (s *StaffInstanceState) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		e.FieldStart("licenseFeatures")
+		e.ArrStart()
+		for _, elem := range s.LicenseFeatures {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	{
 		e.FieldStart("telemetrySchemaUrl")
 		e.Str(s.TelemetrySchemaUrl)
 	}
@@ -3537,13 +3545,14 @@ func (s *StaffInstanceState) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfStaffInstanceState = [6]string{
+var jsonFieldsNameOfStaffInstanceState = [7]string{
 	0: "telemetry",
 	1: "noticeAcknowledged",
 	2: "latestRelease",
 	3: "licenseExpiredAt",
-	4: "telemetrySchemaUrl",
-	5: "defaultSendCap",
+	4: "licenseFeatures",
+	5: "telemetrySchemaUrl",
+	6: "defaultSendCap",
 }
 
 // Decode decodes StaffInstanceState from json.
@@ -3597,8 +3606,26 @@ func (s *StaffInstanceState) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"licenseExpiredAt\"")
 			}
-		case "telemetrySchemaUrl":
+		case "licenseFeatures":
 			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				s.LicenseFeatures = make([]StaffLicenseFeature, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem StaffLicenseFeature
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.LicenseFeatures = append(s.LicenseFeatures, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"licenseFeatures\"")
+			}
+		case "telemetrySchemaUrl":
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				v, err := d.Str()
 				s.TelemetrySchemaUrl = string(v)
@@ -3629,7 +3656,7 @@ func (s *StaffInstanceState) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00010011,
+		0b00110011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -5860,6 +5887,50 @@ func (s *StaffLegalDocumentVersionList) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *StaffLegalDocumentVersionList) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes StaffLicenseFeature as json.
+func (s StaffLicenseFeature) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes StaffLicenseFeature from json.
+func (s *StaffLicenseFeature) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode StaffLicenseFeature to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch StaffLicenseFeature(v) {
+	case StaffLicenseFeatureAudit:
+		*s = StaffLicenseFeatureAudit
+	case StaffLicenseFeatureRetention:
+		*s = StaffLicenseFeatureRetention
+	case StaffLicenseFeatureStaff:
+		*s = StaffLicenseFeatureStaff
+	case StaffLicenseFeatureExport:
+		*s = StaffLicenseFeatureExport
+	default:
+		*s = StaffLicenseFeature(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s StaffLicenseFeature) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *StaffLicenseFeature) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

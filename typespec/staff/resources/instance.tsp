@@ -13,6 +13,21 @@ enum StaffInstanceTelemetryLock {
   doNotTrack: "do_not_track",
 }
 
+/** An Enterprise feature a License key switches on, each on its own (ADR 0035) */
+enum StaffLicenseFeature {
+  /** The Audit log (ADR 0022) */
+  audit: "audit",
+
+  /** The advanced-retention control (ADR 0014) */
+  retention: "retention",
+
+  /** The Enterprise sections of the Staff console (ADR 0063) */
+  staff: "staff",
+
+  /** The Export streams (ADR 0045) */
+  export: "export",
+}
+
 /** The Telemetry report setting as it applies right now (ADR 0032) */
 model StaffInstanceTelemetry {
   /** Whether the Instance sends the Telemetry report */
@@ -43,6 +58,11 @@ model StaffInstanceState {
   /** When the Instance's license key expired, set only while it has lapsed: the Instance then
    * runs the open-source core, and nothing Enterprise is deleted (ADR 0035). */
   licenseExpiredAt?: Timestamp;
+
+  /** The License features in effect: the ones the License key switches on, none without a key or
+   * once it has lapsed (ADR 0035). The console shows an Enterprise section only while `staff` is
+   * among them. */
+  licenseFeatures: StaffLicenseFeature[];
 
   /** The page that documents the schema of the Telemetry report */
   telemetrySchemaUrl: string;

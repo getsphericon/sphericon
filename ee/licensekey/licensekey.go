@@ -71,6 +71,18 @@ func (l *License) Has(f Feature) bool {
 	return l != nil && l.features[f]
 }
 
+// Features lists the licensed features in the order the constants are declared. Safe on a nil
+// License.
+func (l *License) Features() []Feature {
+	var out []Feature
+	for _, f := range []Feature{FeatureAudit, FeatureRetention, FeatureStaff, FeatureExport} {
+		if l.Has(f) {
+			out = append(out, f)
+		}
+	}
+	return out
+}
+
 type claims struct {
 	jwt.RegisteredClaims
 

@@ -1161,7 +1161,7 @@ var instancePackage = do.Package(
 		if err != nil {
 			return nil, err
 		}
-		return instancestates.New(do.MustInvoke[*ent.Client](i), instancestates.EnvironmentOf(cfg, version, lapsedAt), do.MustInvoke[Clock](i),
+		return instancestates.New(do.MustInvoke[*ent.Client](i), instancestates.EnvironmentOf(cfg, version, lapsedAt, licenseFeatures(lic)), do.MustInvoke[Clock](i),
 			do.MustInvoke[*suspension.DefaultSendCap](i), do.MustInvoke[*instanceauditentries.Log](i), source, instancestates.HostOf(version, lic.Active()), receiver, slog.Default()), nil
 	}),
 )
@@ -1536,4 +1536,14 @@ func dnsResolver(addr string) *net.Resolver {
 			return (&net.Dialer{}).DialContext(ctx, network, addr)
 		},
 	}
+}
+
+// licenseFeatures names the License features in effect as the Staff contract does.
+func licenseFeatures(lic *licensekey.License) []string {
+	features := lic.Features()
+	names := make([]string, len(features))
+	for i, f := range features {
+		names[i] = string(f)
+	}
+	return names
 }

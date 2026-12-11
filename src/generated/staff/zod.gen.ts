@@ -376,6 +376,16 @@ export const zStaffLegalDocumentPublishInput = z.strictObject({
 });
 
 /**
+ * An Enterprise feature a License key switches on, each on its own (ADR 0035)
+ */
+export const zStaffLicenseFeature = z.enum([
+  'audit',
+  'retention',
+  'staff',
+  'export'
+]);
+
+/**
  * Sign in with an email and password. The email is a plain string: a malformed
  * address must answer like an unknown one.
  */
@@ -528,6 +538,7 @@ export const zStaffInstanceState = z.object({
   noticeAcknowledged: z.boolean(),
   latestRelease: z.string().exactOptional(),
   licenseExpiredAt: zTimestamp.exactOptional(),
+  licenseFeatures: z.array(zStaffLicenseFeature),
   telemetrySchemaUrl: z.string(),
   defaultSendCap: zStaffDefaultSendCap.exactOptional()
 });
