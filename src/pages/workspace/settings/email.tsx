@@ -7,12 +7,11 @@ import { Route as route } from '../../../routes/workspaces/$workspaceId/settings
 import { can } from '../../../utils/permissions.ts'
 import { IntegrationsSection } from '../IntegrationsSection.tsx'
 import { ConfirmedOptInSection } from './ConfirmedOptInSection.tsx'
-import { DomainsNote } from './DomainsNote.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
 
 // The Channel's providers open the page: their Add is in the page's header and they draw no title
 // under it; the sections below keep their own headers. The Sending domains are on Domains (ADR 0220),
-// which the page links to.
+// an entry of the sidebar of its own.
 export function EmailSettingsPage() {
   const { workspaceId } = route.useParams()
   const { inbound } = route.useSearch()
@@ -40,7 +39,6 @@ export function EmailSettingsPage() {
               onChange: (id) => void navigate({ search: { inbound: id }, replace: true }),
             }}
           />
-          <DomainsNote workspaceId={workspaceId} note={t(($) => $.settings.domainsNote.sending)} />
           <ConfirmedOptInSection workspace={workspace} />
         </Stack>
       )}

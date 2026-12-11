@@ -2987,11 +2987,6 @@ export default interface Resources {
         "title": "Danger zone",
         "warning": "The workspace is frozen at once: nothing is sent, and its API tokens, collect key and tracking hosts stop working. Only an owner can restore it, within 30 days."
       },
-      "domainsNote": {
-        "open": "Open domains",
-        "sending": "Sending domains are set up on Domains",
-        "tracking": "The tracking domain is set up on Domains"
-      },
       "editName": "Edit workspace name",
       "editPostalAddress": "Edit postal address",
       "editTimezone": "Edit time zone",
@@ -3505,6 +3500,7 @@ export default interface Resources {
         "verifyDone": "Checked the host",
         "verifyError": "Could not check the host"
       },
+      "trackingDomainNote": "The tracking domain is set up on <domains>Domains</domains>.",
       "trackingTitle": "Embed snippet",
       "viewActivity": "Open Live Events",
       "webhooks": {

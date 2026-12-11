@@ -48,13 +48,11 @@ test('shows the providers and links to the sending domains on Domains', async ()
   await expectAccessible()
   // The providers open the page under its own title: no second title above them.
   await expect.element(screen.getByRole('heading', { name: 'Providers' })).not.toBeInTheDocument()
-  // The Sending domains are on Domains (ADR 0220), not here.
+  // The Sending domains are on Domains (ADR 0220), an entry of the sidebar of its own: nothing of them here.
   await expect
     .element(screen.getByRole('heading', { name: 'Sending domains' }))
     .not.toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('link', { name: 'Open domains' }))
-    .toHaveAttribute('href', '/workspaces/101/settings/domains')
+  await expect.element(screen.getByRole('link', { name: 'Domains' })).not.toBeInTheDocument()
 })
 
 const telegramBot: SiteIntegrationResource = {
