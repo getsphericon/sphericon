@@ -139,7 +139,10 @@ test('pages the live events and refreshes them while live mode is on', async () 
     await vi.advanceTimersByTimeAsync(5000)
     await expect.element(screen.getByText('reason-3')).toBeVisible()
 
-    await screen.getByRole('switch').click()
+    const live = screen.getByRole('switch', { name: 'Live' })
+    live.element().focus()
+    await userEvent.keyboard(' ')
+    await expect.element(live).not.toBeChecked()
     const paused = [...reads]
     await vi.advanceTimersByTimeAsync(15_000)
     expect(reads).toEqual(paused)
