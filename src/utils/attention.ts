@@ -72,7 +72,7 @@ interface Kind {
 
 // KINDS is everything a kind of item says, in one place: whether its items are said once for several
 // objects (`grouped`), where it is fixed (`action`, null for the Send cap, which refills by itself)
-// and its row in words (`say`). A grouped kind is is said once for its row's objects: with one
+// and its row in words (`say`). A grouped kind is said once for its row's objects: with one
 // object the title names it, with several it counts them and the row lists them below. An instant
 // it names is shown in the User time zone.
 export const KINDS = {

@@ -111,6 +111,42 @@
       "encoding": "GSM-7",
       "characters": 222,
       "parts": 2
+    },
+    {
+      "name": "a closing brace in a quoted string of a tag stays in the link",
+      "text": [["Go https://shop.example/{{ a | default: '}}' }}/x now", 1]],
+      "links": ["https://shop.example/{{ a | default: '}}' }}/x"],
+      "linkLength": 30,
+      "encoding": "GSM-7",
+      "characters": 37,
+      "parts": 1
+    },
+    {
+      "name": "a tag over several lines stays in the link",
+      "text": [["See https://shop.example/{{ a |\n default: 1 }}/x ok", 1]],
+      "links": ["https://shop.example/{{ a |\n default: 1 }}/x"],
+      "linkLength": 30,
+      "encoding": "GSM-7",
+      "characters": 37,
+      "parts": 1
+    },
+    {
+      "name": "an angle bracket inside a tag stays in the link",
+      "text": [["Go https://shop.example/{% if a > b %}x{% endif %}", 1]],
+      "links": ["https://shop.example/{% if a > b %}x{% endif %}"],
+      "linkLength": 30,
+      "encoding": "GSM-7",
+      "characters": 33,
+      "parts": 1
+    },
+    {
+      "name": "a tag never closed ends the link at its brace",
+      "text": [["Go https://shop.example/{{ a", 1]],
+      "links": ["https://shop.example/"],
+      "linkLength": 30,
+      "encoding": "GSM-7",
+      "characters": 39,
+      "parts": 1
     }
   ]
 }

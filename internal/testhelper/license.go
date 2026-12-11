@@ -23,7 +23,7 @@ func License(tb testing.TB, features ...licensekey.Feature) *licensekey.License 
 
 // testLicense is the harness's License, minted once per process: every feature.
 var testLicense = sync.OnceValues(func() (*licensekey.License, error) {
-	return mintLicense(licensekey.FeatureAudit, licensekey.FeatureRetention, licensekey.FeatureStaff, licensekey.FeatureExport)
+	return mintLicense(licensekey.All()...)
 })
 
 func mintLicense(features ...licensekey.Feature) (*licensekey.License, error) {

@@ -159,7 +159,7 @@ func (m *UseCase) Items(ctx context.Context, s *ent.Scoped) ([]Item, error) {
 	if err != nil {
 		return nil, err
 	}
-	return m.items(ctx, s, ws, m.readers(), true)
+	return m.items(ctx, s, ws, m.readers(), allTogether)
 }
 
 // at is what the readers of one report read against: the scope's Workspace row, read once for all
@@ -202,18 +202,22 @@ func (m *UseCase) readers() []reader {
 	}
 }
 
+// How many readers run at a time (errgroup's limit): a negative one is no limit.
+const (
+	allTogether = -1
+	oneAtATime  = 1
+)
+
 // items is the items the readers find in the Workspace behind s, whose row is ws, in the report's
-// order. With concurrent the readers run together, so a read costs about as much as its slowest
-// reader, and the first error fails the read; the observer reads inside a transaction, whose one
-// connection cannot serve readers together, and passes false. The items keep the readers' order
-// either way, which the stable sort below relies on.
-func (m *UseCase) items(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, readers []reader, concurrent bool) ([]Item, error) {
+// order. The readers run at most `limit` at a time: allTogether, so a read costs about as much as
+// its slowest reader, and the first error fails the read; the observer reads inside a transaction,
+// whose one connection cannot serve readers together, and passes oneAtATime. The items keep the
+// readers' order either way, which the stable sort below relies on.
+func (m *UseCase) items(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, readers []reader, limit int) ([]Item, error) {
 	report := at{ws: ws, now: m.now()}
 	found := make([][]Item, len(readers))
 	g, gctx := errgroup.WithContext(ctx)
-	if !concurrent {
-		g.SetLimit(1)
-	}
+	g.SetLimit(limit)
 	for i, r := range readers {
 		g.Go(func() error {
 			got, err := r.read(gctx, s, report)

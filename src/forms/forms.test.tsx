@@ -82,6 +82,41 @@ test("a refusal's next change of its field takes it away", async () => {
   await expect.element(screen.getByText('Taken')).not.toBeInTheDocument()
 })
 
+test('a refusal that names a path no field renders still shows the messages of the fields that are', async () => {
+  const writes: Write[] = [
+    async () => refuse({ firstName: ['Taken'], 'entries[1].name': ['Unknown'] }),
+  ]
+  const screen = await renderWithProviders(<Probe sent={[]} writes={writes} />)
+
+  await screen.getByRole('button', { name: SAVE }).click()
+
+  await expect.element(screen.getByText('Taken')).toBeVisible()
+  await expect.element(screen.getByText('Unknown')).not.toBeInTheDocument()
+})
+
+test('a problem that names no field comes back whole for the toast', async () => {
+  const unplaced: unknown[] = []
+  function Place() {
+    const form = useAppForm({ defaultValues: READ })
+    return (
+      <Button
+        onClick={() => {
+          unplaced.push(
+            placeRefusals(form, { code: 'invalid_request', status: 400, errors: [] }).unplaced,
+          )
+        }}
+      >
+        {PLACE}
+      </Button>
+    )
+  }
+  const screen = await renderWithProviders(<Place />)
+
+  await screen.getByRole('button', { name: PLACE }).click()
+
+  expect(unplaced).toEqual([{}])
+})
+
 test('the messages of paths no field renders come back as the server wrote them', async () => {
   const unplaced: unknown[] = []
   const refusal = { 'entries[1].name': ['Unknown'], firstName: ['Taken'] }

@@ -58,14 +58,14 @@ type Environment struct {
 	Version string
 	// LicenseExpiredAt is when the license key expired; zero unless it has lapsed (ADR 0035).
 	LicenseExpiredAt time.Time
-	// LicenseFeatures are the License features in effect, as the contract names them: none without
-	// a key or once it has lapsed (ADR 0035).
-	LicenseFeatures []string
+	// LicenseFeatures are the License features in effect: none without a key or once it has lapsed
+	// (ADR 0035).
+	LicenseFeatures []LicenseFeature
 }
 
 // EnvironmentOf reads the Instance switches from the configuration, with the version that runs,
 // when its license key lapsed (zero unless it has) and the License features in effect.
-func EnvironmentOf(cfg *config.Config, version string, licenseExpiredAt time.Time, licenseFeatures []string) Environment {
+func EnvironmentOf(cfg *config.Config, version string, licenseExpiredAt time.Time, licenseFeatures []LicenseFeature) Environment {
 	return Environment{Telemetry: cfg.Telemetry, DoNotTrack: cfg.DoNotTrack, ReleaseCheck: cfg.ReleaseCheck,
 		Dev: cfg.IsDev, SchemaURL: config.TelemetrySchemaURL, Version: version, LicenseExpiredAt: licenseExpiredAt,
 		LicenseFeatures: licenseFeatures}
@@ -106,11 +106,16 @@ func Effective(env Environment, stored bool) Setting {
 	return Setting{Enabled: stored}
 }
 
+// LicenseFeature names one feature a License key switches on, as the key names it (the Enterprise
+// edition's ee/licensekey Feature, which the core does not import); the Staff API's resource maps
+// it to the contract's enum.
+type LicenseFeature string
+
 // License is what a Staff member sees about the Instance's License key.
 type License struct {
 	// Features are the License features in effect: none without a key or once it has lapsed
 	// (ADR 0035).
-	Features []string
+	Features []LicenseFeature
 	// ExpiredAt is when the license key expired; zero unless it has lapsed.
 	ExpiredAt time.Time
 }

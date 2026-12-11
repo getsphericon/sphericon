@@ -1,11 +1,12 @@
 import { Button, Drawer, Text } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
 import { useDisclosure } from '@mantine/hooks'
-import { useQuery } from '@tanstack/react-query'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
+import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as editRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
 import { withPage } from '../../searchSchemas.ts'
@@ -16,7 +17,21 @@ import { failedEnrollmentsListQuery } from '../../utils/listQueries.ts'
  * A button with the number of Enrollments an HTTP step failed, opening the reason each recorded.
  * Renders nothing while none failed.
  */
-export function FailedEnrollments({
+export function FailedEnrollments(props: { workspaceId: string; automationId: string }) {
+  const { t } = useTranslation()
+  // A count that fails to load leaves no button, as a count of none does.
+  return (
+    <QueryBoundary
+      fallback={null}
+      errorTitle={t(($) => $.automations.failedEnrollmentsLoadError)}
+      renderError={() => null}
+    >
+      <FailedEnrollmentsButton {...props} />
+    </QueryBoundary>
+  )
+}
+
+function FailedEnrollmentsButton({
   workspaceId,
   automationId,
 }: {
@@ -29,9 +44,10 @@ export function FailedEnrollments({
   const search = editRoute.useSearch()
   const pageNavigate = editRoute.useNavigate()
   // The count on the button is the total of the list unsearched, which the route's loader has read.
-  const total =
-    useQuery(failedEnrollmentsListQuery(workspaceId, automationId, { page: 1 })).data?.totalItems ??
-    0
+  const unsearched = useSuspenseQuery(
+    failedEnrollmentsListQuery(workspaceId, automationId, { page: 1 }),
+  ).data
+  const total = unsearched.totalItems
   if (total === 0) {
     return null
   }

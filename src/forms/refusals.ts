@@ -44,15 +44,18 @@ export function placeRefusals(form: AnyFormApi, error: unknown) {
   }
 }
 
-// What the submit's validator answers, as TypeScript reads it: nothing. A refusal is field errors
+// What the submit's validator answers, as TypeScript reads it: anything. A refusal is field errors
 // the form takes on at run time, by names the contract's types do not list, so no static type of
 // the form's errors holds them; the page names this as its validator's return type, which also
 // keeps TypeScript from reading the form's type out of the write the validator calls (the write's
 // own types come from the form).
-export type Refused = undefined
+export type Refused = unknown
 
 // What a part of a form taken through `withForm` names as its form's submit validator, for the
-// type's sake: `withForm` reads the form's validators from its options and takes no other kind.
+// type's sake: `withForm` reads the form's validators from its options and takes no other kind, and
+// the form it is given must have been made with a validator of this return type. The parameter is
+// `any`, the narrowest type that is no part of the check: a validator's argument carries the
+// form's own values, which a module that serves every form cannot name.
 // oxlint-disable-next-line typescript/no-explicit-any -- the type of the form's values is the form's own
 export const submitRefusals = async (_props: any): Promise<Refused> =>
   await Promise.resolve(undefined)
@@ -72,8 +75,7 @@ export async function refusedBy(
     await write
     return undefined
   } catch (error) {
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the errors are known at run time only (see Refused)
-    return { form: 'refused', fields: placeRefusals(form, error).fields } as unknown as Refused
+    return { form: 'refused', fields: placeRefusals(form, error).fields }
   }
 }
 

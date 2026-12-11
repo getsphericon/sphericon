@@ -1,13 +1,15 @@
 import { Button, Menu, Modal, Stack } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
 import { IconListDetails, IconRefresh, IconTrash } from '@tabler/icons-react'
-import { useQuery } from '@tanstack/react-query'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { PagedTable } from '../../components/PagedTable.tsx'
+import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowButton } from '../../components/RowLink.tsx'
+import { TableSkeleton } from '../../components/Skeletons.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
@@ -58,7 +60,8 @@ function SendingDomainsTable({
   const pageNavigate = listRoute.useNavigate()
   const list = sendingDomainsListQuery(workspaceId, search)
   // The opened domain's records are read from the list as it is now (a check changes them).
-  const records = useQuery(list).data?.items ?? []
+  const domains = useSuspenseQuery(list).data
+  const records = domains.items
   const recordsDomain =
     records.find((record) => record.id === selected?.id) ?? selected ?? undefined
 
@@ -159,19 +162,24 @@ export function SendingDomainsSection({
 
   return (
     <>
-      <SendingDomainsTable
-        workspaceId={workspaceId}
-        canEdit={canEdit}
-        selected={selected}
-        onShowRecords={setSelected}
-        onCloseRecords={() => setSelected(null)}
-        onVerified={(updated) =>
-          setSelected((current) => (current?.id === updated.id ? updated : current))
-        }
-        verifying={verifyMutation.isPending}
-        onVerify={(id) => verifyMutation.mutate({ path: { workspaceId, id } })}
-        onDelete={(record) => deleteDomain(record.id, record.domain)}
-      />
+      <QueryBoundary
+        fallback={<TableSkeleton />}
+        errorTitle={t(($) => $.settings.sendingDomains.loadError)}
+      >
+        <SendingDomainsTable
+          workspaceId={workspaceId}
+          canEdit={canEdit}
+          selected={selected}
+          onShowRecords={setSelected}
+          onCloseRecords={() => setSelected(null)}
+          onVerified={(updated) =>
+            setSelected((current) => (current?.id === updated.id ? updated : current))
+          }
+          verifying={verifyMutation.isPending}
+          onVerify={(id) => verifyMutation.mutate({ path: { workspaceId, id } })}
+          onDelete={(record) => deleteDomain(record.id, record.domain)}
+        />
+      </QueryBoundary>
 
       <Modal
         opened={create.opened}

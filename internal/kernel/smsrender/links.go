@@ -5,14 +5,55 @@ import (
 	"strings"
 
 	"github.com/samber/lo"
+
+	"github.com/getsphericon/sphericon/internal/kernel/liquid"
 )
 
 // link is an absolute http(s) URL as a phone finds it in a text: the scheme, then everything up to
-// the next whitespace. A Liquid tag inside it (`{{ contact.id }}`, which holds spaces) is part of
-// it, so a written text and its rendered form have the same links. A lone `{` ends it.
-// src/utils/smsParts.ts finds the same links, and both agree on testdata/links.json.
-// Whitespace is spelled out: the two regexp engines differ on what `\s` covers.
-var link = regexp.MustCompile(`https?://(?:\{\{.*?\}\}|\{%.*?%\}|[^\t\n\f\r {])+`)
+// the next whitespace. A Liquid tag inside it (`{{ contact.id }}`, which holds spaces, as
+// liquid.End finds it) is part of it, so a written text and its rendered form have the same links.
+// A lone `{` ends it. src/utils/smsParts.ts finds the same links, and both agree on
+// testdata/links.json. Whitespace is spelled out: the two regexp engines differ on what `\s` covers.
+var scheme = regexp.MustCompile(`https?://`)
+
+// linkEnd is the byte offset where the link that begins at start, after its scheme, ends.
+func linkEnd(text string, start int) int {
+	at := start
+	for at < len(text) {
+		if text[at] == '{' {
+			if end := liquid.End(text, at); end != -1 {
+				at = end
+				continue
+			}
+		}
+		if strings.IndexByte("\t\n\f\r {", text[at]) != -1 {
+			break
+		}
+		at++
+	}
+	return at
+}
+
+// linkMatches are the [start, end) byte offsets of the links of text before their trailing
+// punctuation is cut, in order.
+func linkMatches(text string) [][2]int {
+	var out [][2]int
+	for from := 0; from < len(text); {
+		m := scheme.FindStringIndex(text[from:])
+		if m == nil {
+			break
+		}
+		start := from + m[0]
+		end := linkEnd(text, from+m[1])
+		if end == from+m[1] {
+			from = end
+			continue // a scheme with nothing after it
+		}
+		out = append(out, [2]int{start, end})
+		from = end
+	}
+	return out
+}
 
 // trailing is the punctuation that ends a sentence rather than a link: a phone leaves it out too.
 const trailing = `.,;:!?'"`
@@ -20,7 +61,7 @@ const trailing = `.,;:!?'"`
 // spans are the [start, end) byte offsets of the links of text, in order.
 func spans(text string) [][2]int {
 	var out [][2]int
-	for _, m := range link.FindAllStringIndex(text, -1) {
+	for _, m := range linkMatches(text) {
 		candidate := text[m[0]:m[1]]
 		end := trim(candidate)
 		if end <= strings.Index(candidate, "://")+len("://") {

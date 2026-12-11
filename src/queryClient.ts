@@ -10,10 +10,10 @@ declare module '@tanstack/react-query' {
       // false for a mutation that changes nothing stored (a dry run, a preview, an export) or ends
       // the session: it invalidates nothing, whether it succeeds or is refused.
       invalidates?: false
-      // true for the upload of a picture put into a message being written: while one runs, the
-      // message holds no address for it, and that message's own Save and Send wait for it
-      // (useUploadRunning).
-      messagePicture?: true
+      // The editor (its page's path) of the upload of a picture put into a message being written:
+      // while one runs, the message holds no address for it, and that editor's own Save and Send
+      // wait for it (useUploadRunning).
+      messagePicture?: string
     }
   }
 }
@@ -38,6 +38,9 @@ function isStaffKey(key: readonly unknown[] | undefined) {
   return typeof head === 'object' && head !== null && 'baseUrl' in head && head.baseUrl === '/staff'
 }
 
+// The router is made over this client (its context) and the client's cache callbacks need the
+// router: the cycle is broken by late binding, once, here. A handler passed to createQueryClient
+// would have to name the router before it exists, which `no-use-before-define` refuses.
 const staffSessionHandlers = new WeakMap<QueryClient, () => Promise<unknown>>()
 
 // onStaffSessionEnded sets what the client does when a Staff session ends: the router's

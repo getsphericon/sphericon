@@ -30,7 +30,8 @@ interface FiguresProps {
 // under it, with the change since; the number of the Contacts is a snapshot and has none.
 function Figures({ workspaceId, range, periodControl }: FiguresProps) {
   const { t } = useTranslation()
-  // The Contacts card's new people do not depend on the overview: they start with it, not after it.
+  // The Contacts card's new people start with the overview, not after it: nothing loaded before the
+  // overview says whether the Workspace has Contacts, so a Workspace with none costs one cheap read.
   usePrefetchQuery(siteAnalyticsNewPeopleOptions({ path: { workspaceId }, query: { range } }))
   const overview = useSuspenseQuery(
     siteAnalyticsOverviewOptions({ path: { workspaceId }, query: { range } }),
