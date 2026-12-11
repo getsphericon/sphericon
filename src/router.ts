@@ -4,11 +4,12 @@ import type { RouterHistory } from '@tanstack/react-router'
 
 import { AppErrorPage } from './components/AppErrorPage.tsx'
 import { NotFoundPage } from './components/NotFoundPage.tsx'
+import { onStaffSessionEnded } from './queryClient.ts'
 import { routeTree } from './routeTree.gen.ts'
 
 // The router of the app over `history`: the browser's in the app, one in memory in a test.
 export function createAppRouter(queryClient: QueryClient, history: RouterHistory) {
-  return createRouter({
+  const router = createRouter({
     routeTree,
     history,
     context: { queryClient },
@@ -17,6 +18,8 @@ export function createAppRouter(queryClient: QueryClient, history: RouterHistory
     defaultPreload: 'intent',
     defaultPreloadStaleTime: 0,
   })
+  onStaffSessionEnded(queryClient, async () => router.invalidate())
+  return router
 }
 
 export type AppRouter = ReturnType<typeof createAppRouter>

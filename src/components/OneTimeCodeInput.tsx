@@ -27,6 +27,8 @@ interface Props {
   onBlur?: FocusEventHandler
   error?: ReactNode
   gap?: PinInputProps['gap']
+  // focusOnMount puts the focus on the first box when the field mounts.
+  focusOnMount?: boolean
   // data-autofocus marks the first box for the focus of the page or modal, as on any field.
   'data-autofocus'?: boolean
   // recovery lets the field take a Recovery code instead: a link swaps the boxes for a text field.
@@ -46,6 +48,7 @@ export function OneTimeCodeInput({
   onBlur,
   error,
   gap,
+  focusOnMount,
   'data-autofocus': dataAutofocus,
   recovery,
 }: Props) {
@@ -110,6 +113,7 @@ export function OneTimeCodeInput({
         {...(gap !== undefined && { gap })}
         type="number"
         oneTimeCode
+        {...(focusOnMount && { autoFocus: true })}
         value={value}
         onChange={onChange}
         {...(onComplete && { onComplete })}

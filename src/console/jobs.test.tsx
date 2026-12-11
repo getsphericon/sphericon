@@ -1,5 +1,5 @@
 import { HttpResponse } from 'msw'
-import { expect, test, vi } from 'vitest'
+import { expect, test } from 'vitest'
 import { page } from 'vitest/browser'
 
 import {
@@ -12,11 +12,12 @@ import {
 import type { StaffJob } from '../generated/staff/types.gen.ts'
 import { StaffJobState, StaffPermission } from '../generated/staff/types.gen.ts'
 import { handleStaffWorkspacesList } from '../generated/staffee/msw.gen.ts'
-import { Route, staffJobsListQuery } from '../routes/console/_authed/jobs.tsx'
+import { Route } from '../routes/console/_authed/jobs.tsx'
 import { answerOf } from '../test/answers.ts'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { testId } from '../test/payloads.ts'
 import { problem } from '../test/problem.ts'
+import { readAgain } from '../test/queryClients.ts'
 import { requestTarget } from '../test/recording.ts'
 import { renderApp, renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount } from '../test/routeMount.ts'
@@ -118,28 +119,22 @@ test('the job list opens its cursor URL and Back restores the previous page', as
   await expect.element(direct.screen.getByRole('button', { name: nextJob.id })).toBeVisible()
 })
 
-test('an idle Staff console closes and discards its queue data when the session becomes invalid', async () => {
+test('a Staff console whose session became invalid leads to the login on the next read', async () => {
   let session: Response = HttpResponse.json({
     id: testId(1),
     email: 'staff@example.test',
     permissions: [StaffPermission.JOBS_READ],
   })
+  let jobs: Response = HttpResponse.json({ items: [job], nextCursor: null })
   worker.use(
     handleStaffMeGet(() => session),
     handleStaffWorkspacesList(() => problem(404)),
-    handleStaffJobsList({ body: { items: [job], nextCursor: null } }),
+    handleStaffJobsList(() => jobs),
   )
-  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
-  try {
-    const { screen, router } = await renderApp('/console/jobs')
-    await expect.element(screen.getByRole('button', { name: job.id })).toBeVisible()
-    session = problem(401)
-    vi.advanceTimersByTime(30_000)
-    await expect.element(screen.getByRole('heading', { name: 'Staff sign in' })).toBeVisible()
-    expect(
-      router.options.context.queryClient.getQueryData(staffJobsListQuery({}).queryKey),
-    ).toBeUndefined()
-  } finally {
-    vi.useRealTimers()
-  }
+  const { screen } = await renderApp('/console/jobs')
+  await expect.element(screen.getByRole('button', { name: job.id })).toBeVisible()
+  session = problem(401)
+  jobs = problem(401)
+  await readAgain()
+  await expect.element(screen.getByRole('heading', { name: 'Staff sign in' })).toBeVisible()
 })

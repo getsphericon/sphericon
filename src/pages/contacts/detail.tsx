@@ -16,7 +16,7 @@ import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { RemoteAvatar } from '../../components/RemoteAvatar.tsx'
-import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
+import { ResourceActionsChevron } from '../../components/ResourceActionsChevron.tsx'
 import { useResourceKind } from '../../components/resourceKind.tsx'
 import { EditLink } from '../../components/ResourceLinks.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
@@ -67,9 +67,9 @@ function ContactActions({ workspaceId, contactId, name }: ContactParams & { name
     <Button.Group>
       <EditLink target={{ to: contactsEditRoute.to, params: { workspaceId, contactId } }} />
       {(actions.canExport || actions.canErase) && (
-        <ResourceActionsMenu hasPrimaryAction label={t(($) => $.contacts.actions)}>
+        <ResourceActionsChevron label={t(($) => $.contacts.actions)}>
           <ContactActionItems actions={actions} contactId={contactId} name={name} />
-        </ResourceActionsMenu>
+        </ResourceActionsChevron>
       )}
     </Button.Group>
   )

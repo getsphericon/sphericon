@@ -1,3 +1,4 @@
+import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
@@ -16,8 +17,14 @@ import { worker } from '../test/worker.ts'
 
 test('Staff account settings open directly and confirm a replacement authenticator', async () => {
   const bodies: unknown[] = []
+  // The server ends the session with the replacement: the next read of it is refused.
+  let session: Response = HttpResponse.json({
+    id: testId(1),
+    email: 'ops@example.com',
+    permissions: [],
+  })
   worker.use(
-    handleStaffMeGet({ body: { id: testId(1), email: 'ops@example.com', permissions: [] } }),
+    handleStaffMeGet(() => session),
     handleStaffWorkspacesList(() => problem(404, 'Not found')),
     handleStaffInstanceGetState({
       body: {
@@ -32,7 +39,10 @@ test('Staff account settings open directly and confirm a replacement authenticat
         enrolment: { secret: 'JBSWY3DPEHPK3PXP', uri: 'otpauth://totp/staff' },
       },
     }),
-    handleStaffMeReplaceAuthenticator(recording(bodies)),
+    handleStaffMeReplaceAuthenticator(async (info) => {
+      session = problem(401, { detail: 'unauthorized' })
+      return await recording(bodies)(info)
+    }),
   )
   const { screen, router } = await renderApp('/console/account')
   await expect.element(screen.getByRole('heading', { name: 'Account settings' })).toBeVisible()
@@ -56,4 +66,25 @@ test('Staff account settings open directly and confirm a replacement authenticat
       newCode: '654321',
     },
   ])
+})
+
+test('a Staff session that ended during a write leads to the login', async () => {
+  let session: Response = HttpResponse.json({
+    id: testId(1),
+    email: 'ops@example.com',
+    permissions: [],
+  })
+  worker.use(
+    handleStaffMeGet(() => session),
+    handleStaffWorkspacesList(() => problem(404, 'Not found')),
+    handleStaffMeStartAuthenticatorReplacement(() => {
+      session = problem(401, { detail: 'unauthorized' })
+      return problem(401, { detail: 'unauthorized' })
+    }),
+  )
+  const { screen, router } = await renderApp('/console/account')
+  await screen.getByRole('button', { name: 'Replace authenticator' }).click()
+  await screen.getByRole('button', { name: 'Generate setup key' }).click()
+
+  await expect.poll(() => router.state.location.pathname).toBe('/console/login')
 })
