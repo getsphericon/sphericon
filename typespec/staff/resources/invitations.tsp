@@ -71,10 +71,12 @@ model StaffActivationConfirmInput {
 namespace StaffInvitations {
   /** List pending invitations without their activation links. */
   @get
+  @requiresStaffPermissions(#[StaffPermission.staffInvitationsRead])
   op list(): StaffInvitationList | Problem;
 
   /** Invite a Staff member. An active invitation for this address must be reissued or canceled. */
   @post
+  @requiresStaffPermissions(#[StaffPermission.staffInvitationsCreate])
   op create(@body body: StaffInvitationInput):
     | {
         @statusCode statusCode: 201;
@@ -85,11 +87,13 @@ namespace StaffInvitations {
   /** Invalidate an invitation and any activation in progress. */
   @delete
   @route("/{id}")
+  @requiresStaffPermissions(#[StaffPermission.staffInvitationsCancel])
   op cancel(@path id: EntityId): NoContentResponse | Problem;
 
   /** Replace an unconsumed invitation's link, keeping the address and initial permissions. */
   @post
   @route("/{id}/reissue")
+  @requiresStaffPermissions(#[StaffPermission.staffInvitationsCreate])
   op reissue(@path id: EntityId): StaffInvitationIssued | Problem;
 }
 
