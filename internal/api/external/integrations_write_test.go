@@ -290,6 +290,12 @@ func TestExternalIntegrationsCreateListsEveryBlankRequiredField(t *testing.T) {
 			})},
 			[]string{"/config/region", "/config/accessKeyId", "/config/secretAccessKey"},
 		},
+		"sesCompatible": {
+			externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewCreateSesCompatibleConfigInputCreateIntegrationConfigInputSum(externalapi.CreateSesCompatibleConfigInput{
+				Kind: externalapi.CreateSesCompatibleConfigInputKindSesCompatible, From: "sender@acme.test",
+			})},
+			[]string{"/config/endpoint", "/config/region", "/config/accessKeyId", "/config/secretAccessKey"},
+		},
 		"telegram": {
 			externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewCreateTelegramConfigInputCreateIntegrationConfigInputSum(externalapi.CreateTelegramConfigInput{
 				Kind: externalapi.CreateTelegramConfigInputKindTelegram,
@@ -345,4 +351,52 @@ func TestExternalIntegrationsUpdateTakesABlankSecretButNotABlankRegionOrHost(t *
 	_, err = save("", "")
 	refusal := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, []string{"/config/region"}, lo.Map(refusal.Errors, func(e externalapi.FieldProblem, _ int) string { return e.Pointer }))
+}
+
+// An SES service is read as `ses` (Amazon SES, no endpoint) or `sesCompatible`, and its kind is
+// fixed at creation (ADR 0234): a save of the other kind is refused on `config`, and within
+// `sesCompatible` the endpoint may change, with its secret given again.
+func TestExternalIntegrationsSesKindIsFixedAtCreation(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
+	created, err := c.IntegrationsCreate(ctx, &externalapi.CreateIntegrationInput{
+		Name: "gateway", MaxPerSecond: externalapi.NewOptNilMaxPerSecond(1), MaxPerDay: externalapi.NewOptNilMaxPerDay(200),
+		Config: externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewCreateSesCompatibleConfigInputCreateIntegrationConfigInputSum(externalapi.CreateSesCompatibleConfigInput{
+			Kind: externalapi.CreateSesCompatibleConfigInputKindSesCompatible, Endpoint: "https://email.example.com",
+			Region: "eu-west-1", AccessKeyId: "AKIAXXXX", SecretAccessKey: "s", From: "sender@acme.test",
+		})},
+	}, externalapi.IntegrationsCreateParams{})
+	require.NoError(t, err)
+	_, ok := created.Response.Config.OneOf.GetSesCompatibleConfig()
+	require.True(t, ok, "an SES-compatible service is read as sesCompatible")
+
+	aws, err := c.IntegrationsGet(ctx, externalapi.IntegrationsGetParams{ID: entityIDString(fixtures.IntegrationAcmeSesID)})
+	require.NoError(t, err)
+	_, ok = aws.Response.Config.OneOf.GetSesConfig()
+	require.True(t, ok, "Amazon SES is read as ses")
+
+	save := func(id externalapi.EntityId, cfg externalapi.IntegrationConfigInput) error {
+		_, err := c.IntegrationsUpdate(ctx, &externalapi.UpdateIntegrationInput{Config: externalapi.NewOptIntegrationConfigInput(cfg)},
+			externalapi.IntegrationsUpdateParams{ID: id, IfMatch: testhelper.ETag(env.IntegrationRevision(ctx, t, int64(id)))})
+		return err
+	}
+	amazon := externalapi.IntegrationConfigInput{OneOf: externalapi.NewSesConfigInputIntegrationConfigInputSum(externalapi.SesConfigInput{
+		Kind: externalapi.SesConfigInputKindSes, Region: "eu-west-1", AccessKeyId: "AKIAXXXX", SecretAccessKey: "s", From: "sender@acme.test",
+	})}
+	compatible := func(endpoint, secret string) externalapi.IntegrationConfigInput {
+		return externalapi.IntegrationConfigInput{OneOf: externalapi.NewSesCompatibleConfigInputIntegrationConfigInputSum(externalapi.SesCompatibleConfigInput{
+			Kind: externalapi.SesCompatibleConfigInputKindSesCompatible, Endpoint: externalapi.SesEndpoint(endpoint),
+			Region: "eu-west-1", AccessKeyId: "AKIAXXXX", SecretAccessKey: externalapi.KeptSecret(secret), From: "sender@acme.test",
+		})}
+	}
+	pointers := func(err error) []string {
+		refusal := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+		return lo.Map(refusal.Errors, func(e externalapi.FieldProblem, _ int) string { return e.Pointer })
+	}
+
+	assert.Equal(t, []string{"/config"}, pointers(save(created.Response.ID, amazon)), "Amazon SES credentials onto a compatible service")
+	assert.Equal(t, []string{"/config"}, pointers(save(entityIDString(fixtures.IntegrationAcmeSesID), compatible("https://email.example.com", "s"))), "compatible credentials onto Amazon SES")
+	require.NoError(t, save(created.Response.ID, compatible("https://other.example.com", "s")), "another endpoint with its secret given again")
+	assert.Error(t, save(created.Response.ID, compatible("https://third.example.com", "")), "another endpoint without its secret")
 }

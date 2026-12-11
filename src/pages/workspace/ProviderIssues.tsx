@@ -33,7 +33,10 @@ function useProviderIssues(record: SiteIntegrationResource) {
     t(($) => $.settings.integrations.providerLimit.stoppedWarning),
   )
   const { config } = record
-  if (config.kind === 'ses' && config.configurationSetMissing) {
+  if (
+    (config.kind === 'ses' || config.kind === 'sesCompatible') &&
+    config.configurationSetMissing
+  ) {
     issues.push({
       title: t(($) => $.settings.integrations.configurationSetMissing.title),
       body: t(($) => $.settings.integrations.configurationSetMissing.body, {

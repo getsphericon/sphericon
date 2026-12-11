@@ -756,6 +756,8 @@ type Converter interface {
 	SmtpConfigToResource(source integrations.RedactedSMTP) externalapi.SmtpConfig
 	// goverter:map . Kind | sesConfigKind
 	SesConfigToResource(source integrations.RedactedSES) externalapi.SesConfig
+	// goverter:map . Kind | sesCompatibleConfigKind
+	SesCompatibleConfigToResource(source integrations.RedactedSES) externalapi.SesCompatibleConfig
 	// goverter:map . Kind | telegramConfigKind
 	// goverter:map BotID BotId
 	TelegramConfigToResource(source integrations.RedactedTelegram) externalapi.TelegramConfig
@@ -1652,6 +1654,10 @@ func smtpConfigKind(integrations.RedactedSMTP) externalapi.SmtpConfigKind {
 
 func sesConfigKind(integrations.RedactedSES) externalapi.SesConfigKind {
 	return externalapi.SesConfigKindSes
+}
+
+func sesCompatibleConfigKind(integrations.RedactedSES) externalapi.SesCompatibleConfigKind {
+	return externalapi.SesCompatibleConfigKindSesCompatible
 }
 
 func twilioConfigKind(integrations.RedactedTwilio) externalapi.TwilioConfigKind {

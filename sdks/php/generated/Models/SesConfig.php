@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * SES config without the secret access key
+ * Amazon SES config without the secret access key
 */
 class SesConfig implements AdditionalDataHolder, BackedModel, Parsable 
 {
@@ -95,18 +95,6 @@ class SesConfig implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the endpoint property value. Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS
-     * @return SesConfig_endpoint|null
-    */
-    public function getEndpoint(): ?SesConfig_endpoint {
-        $val = $this->getBackingStore()->get('endpoint');
-        if (is_null($val) || $val instanceof SesConfig_endpoint) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'endpoint'");
-    }
-
-    /**
      * The deserialization information for the current model
      * @return array<string, callable(ParseNode): void>
     */
@@ -116,7 +104,6 @@ class SesConfig implements AdditionalDataHolder, BackedModel, Parsable
             'accessKeyIdLast4' => fn(ParseNode $n) => $o->setAccessKeyIdLast4($n->getObjectValue([SesConfig_accessKeyIdLast4::class, 'createFromDiscriminatorValue'])),
             'configurationSet' => fn(ParseNode $n) => $o->setConfigurationSet($n->getObjectValue([SesConfigurationSetName::class, 'createFromDiscriminatorValue'])),
             'configurationSetMissing' => fn(ParseNode $n) => $o->setConfigurationSetMissing($n->getBooleanValue()),
-            'endpoint' => fn(ParseNode $n) => $o->setEndpoint($n->getObjectValue([SesConfig_endpoint::class, 'createFromDiscriminatorValue'])),
             'from' => fn(ParseNode $n) => $o->setFrom($n->getStringValue()),
             'fromName' => fn(ParseNode $n) => $o->setFromName($n->getObjectValue([SesConfig_fromName::class, 'createFromDiscriminatorValue'])),
             'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(SesConfig_kind::class)),
@@ -180,7 +167,6 @@ class SesConfig implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeObjectValue('accessKeyIdLast4', $this->getAccessKeyIdLast4());
         $writer->writeObjectValue('configurationSet', $this->getConfigurationSet());
         $writer->writeBooleanValue('configurationSetMissing', $this->getConfigurationSetMissing());
-        $writer->writeObjectValue('endpoint', $this->getEndpoint());
         $writer->writeStringValue('from', $this->getFrom());
         $writer->writeObjectValue('fromName', $this->getFromName());
         $writer->writeEnumValue('kind', $this->getKind());
@@ -226,14 +212,6 @@ class SesConfig implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setConfigurationSetMissing(?bool $value): void {
         $this->getBackingStore()->set('configurationSetMissing', $value);
-    }
-
-    /**
-     * Sets the endpoint property value. Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS
-     * @param SesConfig_endpoint|null $value Value to set for the endpoint property.
-    */
-    public function setEndpoint(?SesConfig_endpoint $value): void {
-        $this->getBackingStore()->set('endpoint', $value);
     }
 
     /**

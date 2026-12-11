@@ -79,25 +79,18 @@ func TestSiteIntegrationsSesEndpointRoundTrips(t *testing.T) {
 		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(1),
 		MaxPerDay:    siteapi.NewOptNilMaxPerDay(200),
 		Config: siteapi.SiteCreateIntegrationConfigInput{
-			OneOf: siteapi.NewSiteCreateSesConfigInputSiteCreateIntegrationConfigInputSum(siteapi.SiteCreateSesConfigInput{
-				Kind:            siteapi.SiteCreateSesConfigInputKindSes,
-				Region:          "ru-central1",
-				AccessKeyId:     "AKIA1234",
-				SecretAccessKey: "secret",
-				From:            "noreply@acme.test",
-				Endpoint:        "https://email.example.com",
-			}),
+			OneOf: compatibleInput("https://email.example.com").OneOf,
 		},
 	}, params)
 	require.NoError(t, err)
 	res := created
 
 	// The endpoint is not a secret, so it round-trips on read.
-	sesOut, ok := res.Config.OneOf.GetSiteSesConfig()
-	require.Truef(t, ok, "config is ses")
+	sesOut, ok := res.Config.OneOf.GetSiteSesCompatibleConfig()
+	require.Truef(t, ok, "config is sesCompatible")
 	assert.Equal(t, "https://email.example.com", sesOut.Endpoint)
 
-	// An SES integration without an endpoint reads back with the endpoint unset.
+	// An Amazon SES integration reads back as ses, which has no endpoint.
 	plain, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
 		Name:   siteapi.NewOptName("AWS"),
 		Config: sesInput("eu-west-1", "AKIA5678", "secret"),
@@ -105,7 +98,7 @@ func TestSiteIntegrationsSesEndpointRoundTrips(t *testing.T) {
 	require.NoError(t, err)
 	plainSes, ok := plain.Config.OneOf.GetSiteSesConfig()
 	require.Truef(t, ok, "config is ses")
-	assert.Empty(t, plainSes.Endpoint)
+	assert.Equal(t, "eu-west-1", plainSes.Region)
 }
 
 func TestSiteIntegrationsCRUD(t *testing.T) {
@@ -303,17 +296,15 @@ func TestSiteIntegrationsSesBlankSecretFollowsRegionAndKey(t *testing.T) {
 	}
 }
 
-func TestSiteIntegrationsRefuseAnInsecureSesEndpoint(t *testing.T) {
+func TestSiteIntegrationsRefuseABlankOrInsecureSesEndpoint(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	_, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
-		Name: siteapi.NewOptName("Bad"),
-		Config: siteapi.SiteCreateIntegrationConfigInput{
-			OneOf: siteapi.NewSiteCreateSesConfigInputSiteCreateIntegrationConfigInputSum(siteapi.SiteCreateSesConfigInput{
-				Kind: siteapi.SiteCreateSesConfigInputKindSes, Region: "r", AccessKeyId: "AKIA1", SecretAccessKey: "s",
-				From: "noreply@acme.test", Endpoint: "http://169.254.169.254",
-			}),
-		},
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	for _, endpoint := range []string{"http://169.254.169.254", ""} {
+		_, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
+			Name:   siteapi.NewOptName("Bad"),
+			Config: compatibleInput(endpoint),
+		}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
+		problem := problemOf(t, err)
+		assert.Contains(t, problem, "/config/endpoint", "endpoint %q", endpoint)
+	}
 }

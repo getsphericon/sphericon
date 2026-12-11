@@ -26,14 +26,13 @@ const BLANK_SES: ConfigValues = {
   secretAccessKey: '',
   from: '',
   fromName: '',
-  endpoint: '',
   configurationSet: '',
 }
 
 // Each provider's blank credentials, by tile.
 const BLANK_CONFIG: Record<ConnectTile, ConfigValues> = {
   ses: BLANK_SES,
-  sesCompatible: BLANK_SES,
+  sesCompatible: { ...BLANK_SES, kind: 'sesCompatible', endpoint: '' },
   smtp: {
     kind: 'smtp',
     host: '',
@@ -131,7 +130,6 @@ export function CreateIntegrationForm({
           form={form}
           fields={{ config: 'config' }}
           stored={false}
-          compatible={compatible}
           accessKeyIdLast4=""
           authToken={
             <form.AppField name="params.auth_token">

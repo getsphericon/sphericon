@@ -9,13 +9,29 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.CreateSesConfigInput"/>, <see cref="global::Sphericon.Generated.Models.CreateTelegramConfigInput"/>, <see cref="global::Sphericon.Generated.Models.CreateTwilioConfigInput"/>, <see cref="global::Sphericon.Generated.Models.InboxConfigInput"/>, <see cref="global::Sphericon.Generated.Models.SmtpConfigInput"/>
+    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.CreateSesCompatibleConfigInput"/>, <see cref="global::Sphericon.Generated.Models.CreateSesConfigInput"/>, <see cref="global::Sphericon.Generated.Models.CreateTelegramConfigInput"/>, <see cref="global::Sphericon.Generated.Models.CreateTwilioConfigInput"/>, <see cref="global::Sphericon.Generated.Models.InboxConfigInput"/>, <see cref="global::Sphericon.Generated.Models.SmtpConfigInput"/>
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class CreateIntegrationConfigInput : IBackedModel, IComposedTypeWrapper, IParsable
     {
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
+        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.CreateSesCompatibleConfigInput"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.CreateSesCompatibleConfigInput? CreateSesCompatibleConfigInput
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CreateSesCompatibleConfigInput?>("CreateSesCompatibleConfigInput"); }
+            set { BackingStore?.Set("CreateSesCompatibleConfigInput", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.CreateSesCompatibleConfigInput CreateSesCompatibleConfigInput
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CreateSesCompatibleConfigInput>("CreateSesCompatibleConfigInput"); }
+            set { BackingStore?.Set("CreateSesCompatibleConfigInput", value); }
+        }
+#endif
         /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.CreateSesConfigInput"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -113,7 +129,11 @@ namespace Sphericon.Generated.Models
             if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
             var mappingValue = parseNode.GetChildNode("kind")?.GetStringValue();
             var result = new global::Sphericon.Generated.Models.CreateIntegrationConfigInput();
-            if("ses".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            if("sesCompatible".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            {
+                result.CreateSesCompatibleConfigInput = new global::Sphericon.Generated.Models.CreateSesCompatibleConfigInput();
+            }
+            else if("ses".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
                 result.CreateSesConfigInput = new global::Sphericon.Generated.Models.CreateSesConfigInput();
             }
@@ -141,7 +161,11 @@ namespace Sphericon.Generated.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            if(CreateSesConfigInput != null)
+            if(CreateSesCompatibleConfigInput != null)
+            {
+                return CreateSesCompatibleConfigInput.GetFieldDeserializers();
+            }
+            else if(CreateSesConfigInput != null)
             {
                 return CreateSesConfigInput.GetFieldDeserializers();
             }
@@ -170,7 +194,11 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            if(CreateSesConfigInput != null)
+            if(CreateSesCompatibleConfigInput != null)
+            {
+                writer.WriteObjectValue<global::Sphericon.Generated.Models.CreateSesCompatibleConfigInput>(null, CreateSesCompatibleConfigInput);
+            }
+            else if(CreateSesConfigInput != null)
             {
                 writer.WriteObjectValue<global::Sphericon.Generated.Models.CreateSesConfigInput>(null, CreateSesConfigInput);
             }

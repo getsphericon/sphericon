@@ -1022,14 +1022,18 @@ var errUnknownProvider = errors.New("unsupported provider")
 
 // integrationConfigIn maps the typed config union of an update onto the module's provider-neutral
 // input; a oneOf is beyond goverter, so only the switch is written here.
-func integrationConfigIn(in externalapi.IntegrationConfigInput) (integrations.ConfigInput, error) {
+func integrationConfigIn(in externalapi.IntegrationConfigInput) (integrations.ConfigInput, error) { //nolint:gocritic // hugeParam: goverter hands an extend the field by value
 	switch in.OneOf.Type {
 	case externalapi.SmtpConfigInputIntegrationConfigInputSum:
 		return smtpConfigIn(in.OneOf.SmtpConfigInput), nil
 	case externalapi.SesConfigInputIntegrationConfigInputSum:
 		c := in.OneOf.SesConfigInput
 		return sesConfigIn(c.Region, string(c.AccessKeyId), string(c.SecretAccessKey), string(c.From),
-			c.FromName.Or(""), c.Endpoint.Or(""), string(c.ConfigurationSet.Or(""))), nil
+			c.FromName.Or(""), "", string(c.ConfigurationSet.Or(""))), nil
+	case externalapi.SesCompatibleConfigInputIntegrationConfigInputSum:
+		c := in.OneOf.SesCompatibleConfigInput
+		return sesConfigIn(c.Region, string(c.AccessKeyId), string(c.SecretAccessKey), string(c.From),
+			c.FromName.Or(""), string(c.Endpoint), string(c.ConfigurationSet.Or(""))), nil
 	case externalapi.InboxConfigInputIntegrationConfigInputSum:
 		return integrations.ConfigInput{Inbox: &integrations.InboxConfig{}}, nil
 	case externalapi.TelegramConfigInputIntegrationConfigInputSum:
@@ -1043,14 +1047,18 @@ func integrationConfigIn(in externalapi.IntegrationConfigInput) (integrations.Co
 
 // integrationCreateConfigIn is integrationConfigIn for a create, whose union differs from an
 // update's in the secrets it requires (ADR 0234).
-func integrationCreateConfigIn(in externalapi.CreateIntegrationConfigInput) (integrations.ConfigInput, error) {
+func integrationCreateConfigIn(in externalapi.CreateIntegrationConfigInput) (integrations.ConfigInput, error) { //nolint:gocritic // hugeParam: goverter hands an extend the field by value
 	switch in.OneOf.Type {
 	case externalapi.SmtpConfigInputCreateIntegrationConfigInputSum:
 		return smtpConfigIn(in.OneOf.SmtpConfigInput), nil
 	case externalapi.CreateSesConfigInputCreateIntegrationConfigInputSum:
 		c := in.OneOf.CreateSesConfigInput
 		return sesConfigIn(c.Region, string(c.AccessKeyId), string(c.SecretAccessKey), string(c.From),
-			c.FromName.Or(""), c.Endpoint.Or(""), string(c.ConfigurationSet.Or(""))), nil
+			c.FromName.Or(""), "", string(c.ConfigurationSet.Or(""))), nil
+	case externalapi.CreateSesCompatibleConfigInputCreateIntegrationConfigInputSum:
+		c := in.OneOf.CreateSesCompatibleConfigInput
+		return sesConfigIn(c.Region, string(c.AccessKeyId), string(c.SecretAccessKey), string(c.From),
+			c.FromName.Or(""), string(c.Endpoint), string(c.ConfigurationSet.Or(""))), nil
 	case externalapi.InboxConfigInputCreateIntegrationConfigInputSum:
 		return integrations.ConfigInput{Inbox: &integrations.InboxConfig{}}, nil
 	case externalapi.CreateTelegramConfigInputCreateIntegrationConfigInputSum:
@@ -1086,7 +1094,7 @@ func twilioConfigIn(accountSID, apiKeySID, secret, from string) integrations.Con
 	}}
 }
 
-func integrationConfigPatch(o externalapi.OptIntegrationConfigInput) (patch.Field[integrations.ConfigInput], error) {
+func integrationConfigPatch(o externalapi.OptIntegrationConfigInput) (patch.Field[integrations.ConfigInput], error) { //nolint:gocritic // hugeParam: goverter hands an extend the field by value
 	v, ok := o.Get()
 	if !ok {
 		return patch.Keep[integrations.ConfigInput](), nil

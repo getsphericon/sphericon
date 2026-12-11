@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * Composed type wrapper for classes CreateSesConfigInput, CreateTelegramConfigInput, CreateTwilioConfigInput, InboxConfigInput, SmtpConfigInput
+ * Composed type wrapper for classes CreateSesCompatibleConfigInput, CreateSesConfigInput, CreateTelegramConfigInput, CreateTwilioConfigInput, InboxConfigInput, SmtpConfigInput
 */
 class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, Parsable 
 {
@@ -37,7 +37,9 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
         $mappingValueNode = $parseNode->getChildNode("kind");
         if ($mappingValueNode !== null) {
             $mappingValue = $mappingValueNode->getStringValue();
-            if ('ses' === $mappingValue) {
+            if ('sesCompatible' === $mappingValue) {
+                $result->setCreateSesCompatibleConfigInput(new CreateSesCompatibleConfigInput());
+            } else if ('ses' === $mappingValue) {
                 $result->setCreateSesConfigInput(new CreateSesConfigInput());
             } else if ('telegram' === $mappingValue) {
                 $result->setCreateTelegramConfigInput(new CreateTelegramConfigInput());
@@ -58,6 +60,18 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
     */
     public function getBackingStore(): BackingStore {
         return $this->backingStore;
+    }
+
+    /**
+     * Gets the CreateSesCompatibleConfigInput property value. Composed type representation for type CreateSesCompatibleConfigInput
+     * @return CreateSesCompatibleConfigInput|null
+    */
+    public function getCreateSesCompatibleConfigInput(): ?CreateSesCompatibleConfigInput {
+        $val = $this->getBackingStore()->get('createSesCompatibleConfigInput');
+        if (is_null($val) || $val instanceof CreateSesCompatibleConfigInput) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'createSesCompatibleConfigInput'");
     }
 
     /**
@@ -101,7 +115,9 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
      * @return array<string, callable(ParseNode): void>
     */
     public function getFieldDeserializers(): array {
-        if ($this->getCreateSesConfigInput() !== null) {
+        if ($this->getCreateSesCompatibleConfigInput() !== null) {
+            return $this->getCreateSesCompatibleConfigInput()->getFieldDeserializers();
+        } else if ($this->getCreateSesConfigInput() !== null) {
             return $this->getCreateSesConfigInput()->getFieldDeserializers();
         } else if ($this->getCreateTelegramConfigInput() !== null) {
             return $this->getCreateTelegramConfigInput()->getFieldDeserializers();
@@ -144,7 +160,9 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        if ($this->getCreateSesConfigInput() !== null) {
+        if ($this->getCreateSesCompatibleConfigInput() !== null) {
+            $writer->writeObjectValue(null, $this->getCreateSesCompatibleConfigInput());
+        } else if ($this->getCreateSesConfigInput() !== null) {
             $writer->writeObjectValue(null, $this->getCreateSesConfigInput());
         } else if ($this->getCreateTelegramConfigInput() !== null) {
             $writer->writeObjectValue(null, $this->getCreateTelegramConfigInput());
@@ -163,6 +181,14 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
     */
     public function setBackingStore(BackingStore $value): void {
         $this->backingStore = $value;
+    }
+
+    /**
+     * Sets the CreateSesCompatibleConfigInput property value. Composed type representation for type CreateSesCompatibleConfigInput
+     * @param CreateSesCompatibleConfigInput|null $value Value to set for the CreateSesCompatibleConfigInput property.
+    */
+    public function setCreateSesCompatibleConfigInput(?CreateSesCompatibleConfigInput $value): void {
+        $this->getBackingStore()->set('createSesCompatibleConfigInput', $value);
     }
 
     /**

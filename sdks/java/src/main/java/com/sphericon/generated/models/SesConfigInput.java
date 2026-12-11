@@ -12,7 +12,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * SES credentials as an update writes them: a blank secret keeps the stored one
+ * Amazon SES credentials as an update writes them: a blank secret keeps the stored one
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class SesConfigInput implements BackedModel, Parsable {
@@ -62,23 +62,14 @@ public class SesConfigInput implements BackedModel, Parsable {
         return this.backingStore.get("configurationSet");
     }
     /**
-     * Gets the endpoint property value. Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS
-     * @return a {@link SesConfigInputEndpoint}
-     */
-    @jakarta.annotation.Nullable
-    public SesConfigInputEndpoint getEndpoint() {
-        return this.backingStore.get("endpoint");
-    }
-    /**
      * The deserialization information for the current model
      * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(8);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(7);
         deserializerMap.put("accessKeyId", (n) -> { this.setAccessKeyId(n.getStringValue()); });
         deserializerMap.put("configurationSet", (n) -> { this.setConfigurationSet(n.getObjectValue(SesConfigurationSetName::createFromDiscriminatorValue)); });
-        deserializerMap.put("endpoint", (n) -> { this.setEndpoint(n.getObjectValue(SesConfigInputEndpoint::createFromDiscriminatorValue)); });
         deserializerMap.put("from", (n) -> { this.setFrom(n.getStringValue()); });
         deserializerMap.put("fromName", (n) -> { this.setFromName(n.getObjectValue(SesConfigInputFromName::createFromDiscriminatorValue)); });
         deserializerMap.put("kind", (n) -> { this.setKind(n.getEnumValue(SesConfigInputKind::forValue)); });
@@ -134,7 +125,6 @@ public class SesConfigInput implements BackedModel, Parsable {
         Objects.requireNonNull(writer);
         writer.writeStringValue("accessKeyId", this.getAccessKeyId());
         writer.writeObjectValue("configurationSet", this.getConfigurationSet());
-        writer.writeObjectValue("endpoint", this.getEndpoint());
         writer.writeStringValue("from", this.getFrom());
         writer.writeObjectValue("fromName", this.getFromName());
         writer.writeEnumValue("kind", this.getKind());
@@ -162,13 +152,6 @@ public class SesConfigInput implements BackedModel, Parsable {
      */
     public void setConfigurationSet(@jakarta.annotation.Nullable final SesConfigurationSetName value) {
         this.backingStore.set("configurationSet", value);
-    }
-    /**
-     * Sets the endpoint property value. Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS
-     * @param value Value to set for the endpoint property.
-     */
-    public void setEndpoint(@jakarta.annotation.Nullable final SesConfigInputEndpoint value) {
-        this.backingStore.set("endpoint", value);
     }
     /**
      * Sets the from property value. The from property
@@ -204,108 +187,6 @@ public class SesConfigInput implements BackedModel, Parsable {
      */
     public void setSecretAccessKey(@jakarta.annotation.Nullable final String value) {
         this.backingStore.set("secretAccessKey", value);
-    }
-    /**
-     * Composed type wrapper for classes {@link SesConfigInputEndpointMember1}, {@link String}
-     */
-    @jakarta.annotation.Generated("com.microsoft.kiota")
-    public static class SesConfigInputEndpoint implements BackedModel, ComposedTypeWrapper, Parsable {
-        /**
-         * Stores model information.
-         */
-        @jakarta.annotation.Nonnull
-        protected BackingStore backingStore;
-        /**
-         * Instantiates a new {@link SesConfigInputEndpoint} and sets the default values.
-         */
-        public SesConfigInputEndpoint() {
-            this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
-        }
-        /**
-         * Creates a new instance of the appropriate class based on discriminator value
-         * @param parseNode The parse node to use to read the discriminator value and create the object
-         * @return a {@link SesConfigInputEndpoint}
-         */
-        @jakarta.annotation.Nonnull
-        public static SesConfigInputEndpoint createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
-            Objects.requireNonNull(parseNode);
-            final SesConfigInputEndpoint result = new SesConfigInputEndpoint();
-            if (parseNode.getStringValue() != null) {
-                result.setString(parseNode.getStringValue());
-            } else {
-                result.setSesConfigInputEndpointMember1(new SesConfigInputEndpointMember1());
-            }
-            return result;
-        }
-        /**
-         * Gets the backingStore property value. Stores model information.
-         * @return a {@link BackingStore}
-         */
-        @jakarta.annotation.Nonnull
-        public BackingStore getBackingStore() {
-            return this.backingStore;
-        }
-        /**
-         * The deserialization information for the current model
-         * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
-         */
-        @jakarta.annotation.Nonnull
-        public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-            if (this.getSesConfigInputEndpointMember1() != null) {
-                return ParseNodeHelper.mergeDeserializersForIntersectionWrapper(this.getSesConfigInputEndpointMember1());
-            }
-            return new HashMap<String, java.util.function.Consumer<ParseNode>>();
-        }
-        /**
-         * Gets the SesConfigInput_endpointMember1 property value. Composed type representation for type {@link SesConfigInputEndpointMember1}
-         * @return a {@link SesConfigInputEndpointMember1}
-         */
-        @jakarta.annotation.Nullable
-        public SesConfigInputEndpointMember1 getSesConfigInputEndpointMember1() {
-            return this.backingStore.get("sesConfigInputEndpointMember1");
-        }
-        /**
-         * Gets the string property value. Composed type representation for type {@link String}
-         * @return a {@link String}
-         */
-        @jakarta.annotation.Nullable
-        public String getString() {
-            return this.backingStore.get("string");
-        }
-        /**
-         * Serializes information the current object
-         * @param writer Serialization writer to use to serialize this model
-         */
-        public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
-            Objects.requireNonNull(writer);
-            if (this.getString() != null) {
-                writer.writeStringValue(null, this.getString());
-            } else {
-                writer.writeObjectValue(null, this.getSesConfigInputEndpointMember1());
-            }
-        }
-        /**
-         * Sets the backingStore property value. Stores model information.
-         * @param value Value to set for the backingStore property.
-         */
-        public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
-            Objects.requireNonNull(value);
-            this.backingStore = value;
-        }
-        /**
-         * Sets the SesConfigInput_endpointMember1 property value. Composed type representation for type {@link SesConfigInputEndpointMember1}
-         * @param value Value to set for the SesConfigInput_endpointMember1 property.
-         */
-        public void setSesConfigInputEndpointMember1(@jakarta.annotation.Nullable final SesConfigInputEndpointMember1 value) {
-            this.backingStore.set("sesConfigInputEndpointMember1", value);
-        }
-        /**
-         * Sets the string property value. Composed type representation for type {@link String}
-         * @param value Value to set for the string property.
-         */
-        public void setString(@jakarta.annotation.Nullable final String value) {
-            this.backingStore.set("string", value);
-        }
     }
     /**
      * Composed type wrapper for classes {@link SesConfigInputFromNameMember1}, {@link String}

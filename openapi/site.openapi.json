@@ -25270,6 +25270,9 @@
             "$ref": "#/components/schemas/CreateSesConfigInput"
           },
           {
+            "$ref": "#/components/schemas/CreateSesCompatibleConfigInput"
+          },
+          {
             "$ref": "#/components/schemas/InboxConfigInput"
           },
           {
@@ -25284,6 +25287,7 @@
           "mapping": {
             "smtp": "#/components/schemas/SmtpConfigInput",
             "ses": "#/components/schemas/CreateSesConfigInput",
+            "sesCompatible": "#/components/schemas/CreateSesCompatibleConfigInput",
             "inbox": "#/components/schemas/InboxConfigInput",
             "telegram": "#/components/schemas/CreateTelegramConfigInput",
             "twilio": "#/components/schemas/CreateTwilioConfigInput"
@@ -25315,7 +25319,7 @@
                 "type": "null"
               }
             ],
-            "description": "Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES Integration with an `endpoint`, which requires it"
+            "description": "Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it"
           },
           "maxPerDay": {
             "anyOf": [
@@ -25326,7 +25330,7 @@
                 "type": "null"
               }
             ],
-            "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES Integration with an `endpoint`, which requires it"
+            "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it"
           },
           "config": {
             "$ref": "#/components/schemas/CreateIntegrationConfigInput"
@@ -25460,6 +25464,58 @@
         ],
         "additionalProperties": false
       },
+      "CreateSesCompatibleConfigInput": {
+        "type": "object",
+        "required": ["kind", "endpoint", "region", "accessKeyId", "secretAccessKey", "from"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["sesCompatible"]
+          },
+          "endpoint": {
+            "$ref": "#/components/schemas/SesEndpoint",
+            "description": "The service's API endpoint, an https URL"
+          },
+          "region": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The region it sends from"
+          },
+          "accessKeyId": {
+            "$ref": "#/components/schemas/NewSecret",
+            "description": "The access key ID; an update takes blank as keeping the stored one, a create requires it"
+          },
+          "secretAccessKey": {
+            "$ref": "#/components/schemas/NewSecret",
+            "description": "The secret access key; an update takes blank as keeping the stored one, a create requires it"
+          },
+          "from": {
+            "$ref": "#/components/schemas/EmailAddress"
+          },
+          "fromName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "configurationSet": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SesConfigurationSetName"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The SES configuration set every send through the Integration names, to route it to a dedicated IP pool. Omit or null to send through the account's default pool; an update that omits it clears it. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused"
+          }
+        },
+        "description": "An SES-compatible service's credentials as a create writes them: its secrets are required"
+      },
       "CreateSesConfigInput": {
         "type": "object",
         "required": ["kind", "region", "accessKeyId", "secretAccessKey", "from"],
@@ -25494,17 +25550,6 @@
               }
             ]
           },
-          "endpoint": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS"
-          },
           "configurationSet": {
             "anyOf": [
               {
@@ -25517,7 +25562,7 @@
             "description": "The SES configuration set every send through the Integration names, to route it to a dedicated IP pool. Omit or null to send through the account's default pool; an update that omits it clears it. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused"
           }
         },
-        "description": "SES credentials as a create writes them: its secrets are required"
+        "description": "Amazon SES credentials as a create writes them: its secrets are required"
       },
       "CreateTelegramConfigInput": {
         "type": "object",
@@ -27632,6 +27677,9 @@
             "$ref": "#/components/schemas/SesConfig"
           },
           {
+            "$ref": "#/components/schemas/SesCompatibleConfig"
+          },
+          {
             "$ref": "#/components/schemas/InboxConfig"
           },
           {
@@ -27646,6 +27694,7 @@
           "mapping": {
             "smtp": "#/components/schemas/SmtpConfig",
             "ses": "#/components/schemas/SesConfig",
+            "sesCompatible": "#/components/schemas/SesCompatibleConfig",
             "inbox": "#/components/schemas/InboxConfig",
             "telegram": "#/components/schemas/TelegramConfig",
             "twilio": "#/components/schemas/TwilioConfig"
@@ -27663,6 +27712,9 @@
             "$ref": "#/components/schemas/SesConfigInput"
           },
           {
+            "$ref": "#/components/schemas/SesCompatibleConfigInput"
+          },
+          {
             "$ref": "#/components/schemas/InboxConfigInput"
           },
           {
@@ -27677,6 +27729,7 @@
           "mapping": {
             "smtp": "#/components/schemas/SmtpConfigInput",
             "ses": "#/components/schemas/SesConfigInput",
+            "sesCompatible": "#/components/schemas/SesCompatibleConfigInput",
             "inbox": "#/components/schemas/InboxConfigInput",
             "telegram": "#/components/schemas/TelegramConfigInput",
             "twilio": "#/components/schemas/TwilioConfigInput"
@@ -30500,14 +30553,14 @@
         "description": "A test of what sent the message a message's sent, delivery or engagement System event is about\n(ADR 0153, ADR 0180): the Broadcast or the Automation named by its id, archived or not, which the\nEvent carries as its `broadcastId` or `automationId`. A filter of any other action refuses it, and\nso does one that names a Broadcast or Automation the Workspace does not have.",
         "additionalProperties": false
       },
-      "SesConfig": {
+      "SesCompatibleConfig": {
         "type": "object",
         "required": [
           "kind",
+          "endpoint",
           "region",
           "from",
           "fromName",
-          "endpoint",
           "accessKeyIdLast4",
           "configurationSet",
           "configurationSetMissing"
@@ -30515,7 +30568,11 @@
         "properties": {
           "kind": {
             "type": "string",
-            "enum": ["ses"]
+            "enum": ["sesCompatible"]
+          },
+          "endpoint": {
+            "type": "string",
+            "description": "The service's API endpoint"
           },
           "region": {
             "type": "string"
@@ -30532,17 +30589,6 @@
                 "type": "null"
               }
             ]
-          },
-          "endpoint": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS"
           },
           "accessKeyIdLast4": {
             "anyOf": [
@@ -30571,7 +30617,120 @@
             "description": "True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer"
           }
         },
-        "description": "SES config without the secret access key"
+        "description": "An SES-compatible service's config without the secret access key"
+      },
+      "SesCompatibleConfigInput": {
+        "type": "object",
+        "required": ["kind", "endpoint", "region", "accessKeyId", "secretAccessKey", "from"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["sesCompatible"]
+          },
+          "endpoint": {
+            "$ref": "#/components/schemas/SesEndpoint",
+            "description": "The service's API endpoint, an https URL"
+          },
+          "region": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The region it sends from"
+          },
+          "accessKeyId": {
+            "$ref": "#/components/schemas/KeptSecret",
+            "description": "The access key ID; an update takes blank as keeping the stored one, a create requires it"
+          },
+          "secretAccessKey": {
+            "$ref": "#/components/schemas/KeptSecret",
+            "description": "The secret access key; an update takes blank as keeping the stored one, a create requires it"
+          },
+          "from": {
+            "$ref": "#/components/schemas/EmailAddress"
+          },
+          "fromName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "configurationSet": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SesConfigurationSetName"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The SES configuration set every send through the Integration names, to route it to a dedicated IP pool. Omit or null to send through the account's default pool; an update that omits it clears it. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused"
+          }
+        },
+        "description": "An SES-compatible service's credentials as an update writes them: a blank secret keeps the stored one while the region, the endpoint and the access key ID stay"
+      },
+      "SesConfig": {
+        "type": "object",
+        "required": [
+          "kind",
+          "region",
+          "from",
+          "fromName",
+          "accessKeyIdLast4",
+          "configurationSet",
+          "configurationSetMissing"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["ses"]
+          },
+          "region": {
+            "type": "string"
+          },
+          "from": {
+            "$ref": "#/components/schemas/EmailAddress"
+          },
+          "fromName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accessKeyIdLast4": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Last 4 chars of the access key id, for recognition"
+          },
+          "configurationSet": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SesConfigurationSetName"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The SES configuration set every send names; empty when sends go through the account's default pool"
+          },
+          "configurationSetMissing": {
+            "type": "boolean",
+            "description": "True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer"
+          }
+        },
+        "description": "Amazon SES config without the secret access key"
       },
       "SesConfigInput": {
         "type": "object",
@@ -30607,17 +30766,6 @@
               }
             ]
           },
-          "endpoint": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS"
-          },
           "configurationSet": {
             "anyOf": [
               {
@@ -30630,7 +30778,7 @@
             "description": "The SES configuration set every send through the Integration names, to route it to a dedicated IP pool. Omit or null to send through the account's default pool; an update that omits it clears it. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused"
           }
         },
-        "description": "SES credentials as an update writes them: a blank secret keeps the stored one"
+        "description": "Amazon SES credentials as an update writes them: a blank secret keeps the stored one"
       },
       "SesConfigurationSetName": {
         "type": "string",
@@ -30638,6 +30786,12 @@
         "maxLength": 64,
         "pattern": "^[A-Za-z0-9_-]+$",
         "description": "The name of an SES configuration set, as SES names one: letters, digits, hyphens and underscores"
+      },
+      "SesEndpoint": {
+        "type": "string",
+        "maxLength": 2048,
+        "pattern": "^https://\\S+$",
+        "description": "The https URL of an SES-compatible service's API (e.g. a self-hosted gateway)"
       },
       "SetTrackingDomainInput": {
         "type": "object",
@@ -34317,6 +34471,9 @@
             "$ref": "#/components/schemas/SiteCreateSesConfigInput"
           },
           {
+            "$ref": "#/components/schemas/SiteCreateSesCompatibleConfigInput"
+          },
+          {
             "$ref": "#/components/schemas/InboxConfigInput"
           },
           {
@@ -34331,6 +34488,7 @@
           "mapping": {
             "smtp": "#/components/schemas/SiteSmtpConfigInput",
             "ses": "#/components/schemas/SiteCreateSesConfigInput",
+            "sesCompatible": "#/components/schemas/SiteCreateSesCompatibleConfigInput",
             "inbox": "#/components/schemas/InboxConfigInput",
             "telegram": "#/components/schemas/SiteCreateTelegramConfigInput",
             "twilio": "#/components/schemas/SiteCreateTwilioConfigInput"
@@ -34363,7 +34521,7 @@
                 "type": "null"
               }
             ],
-            "description": "Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES Integration with an `endpoint`, which requires it"
+            "description": "Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it"
           },
           "maxPerDay": {
             "anyOf": [
@@ -34374,7 +34532,7 @@
                 "type": "null"
               }
             ],
-            "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES Integration with an `endpoint`, which requires it"
+            "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it"
           },
           "config": {
             "$ref": "#/components/schemas/SiteCreateIntegrationConfigInput"
@@ -34502,6 +34660,58 @@
         "description": "Request body for creating a rule from the console: the fields it edits, each from its default. It is created inactive, with its definition as the draft.",
         "additionalProperties": false
       },
+      "SiteCreateSesCompatibleConfigInput": {
+        "type": "object",
+        "required": [
+          "kind",
+          "endpoint",
+          "region",
+          "accessKeyId",
+          "secretAccessKey",
+          "from",
+          "fromName",
+          "configurationSet"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["sesCompatible"]
+          },
+          "endpoint": {
+            "$ref": "#/components/schemas/SesEndpoint",
+            "description": "The service's API endpoint, an https URL"
+          },
+          "region": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The region it sends from"
+          },
+          "accessKeyId": {
+            "$ref": "#/components/schemas/NewSecret",
+            "description": "The access key ID; a save takes blank as keeping the stored one, a create requires it"
+          },
+          "secretAccessKey": {
+            "$ref": "#/components/schemas/NewSecret",
+            "description": "The secret access key; a save takes blank as keeping the stored one while the region, the endpoint and the access key ID stay"
+          },
+          "from": {
+            "$ref": "#/components/schemas/EmailAddress",
+            "description": "The From address"
+          },
+          "fromName": {
+            "type": "string",
+            "description": "The From name; blank for none"
+          },
+          "configurationSet": {
+            "$ref": "#/components/schemas/SiteSesConfigurationSet",
+            "description": "The SES configuration set every send names, to route it to a dedicated IP pool; blank sends through the account's default pool. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused"
+          },
+          "accessKeyIdLast4": {},
+          "configurationSetMissing": {}
+        },
+        "description": "An SES-compatible service's settings as a create writes them: its secrets are required",
+        "additionalProperties": false
+      },
       "SiteCreateSesConfigInput": {
         "type": "object",
         "required": [
@@ -34511,7 +34721,6 @@
           "secretAccessKey",
           "from",
           "fromName",
-          "endpoint",
           "configurationSet"
         ],
         "properties": {
@@ -34540,10 +34749,6 @@
             "type": "string",
             "description": "The From name; blank for none"
           },
-          "endpoint": {
-            "type": "string",
-            "description": "An SES-compatible service's API endpoint, an https URL; blank for AWS"
-          },
           "configurationSet": {
             "$ref": "#/components/schemas/SiteSesConfigurationSet",
             "description": "The SES configuration set every send names, to route it to a dedicated IP pool; blank sends through the account's default pool. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused"
@@ -34551,7 +34756,7 @@
           "accessKeyIdLast4": {},
           "configurationSetMissing": {}
         },
-        "description": "An SES account's settings as a create writes them: its secrets are required",
+        "description": "An Amazon SES account's settings as a create writes them: its secrets are required",
         "additionalProperties": false
       },
       "SiteCreateSmsBroadcastInput": {
@@ -35825,6 +36030,9 @@
             "$ref": "#/components/schemas/SiteSesConfig"
           },
           {
+            "$ref": "#/components/schemas/SiteSesCompatibleConfig"
+          },
+          {
             "$ref": "#/components/schemas/InboxConfig"
           },
           {
@@ -35839,6 +36047,7 @@
           "mapping": {
             "smtp": "#/components/schemas/SiteSmtpConfig",
             "ses": "#/components/schemas/SiteSesConfig",
+            "sesCompatible": "#/components/schemas/SiteSesCompatibleConfig",
             "inbox": "#/components/schemas/InboxConfig",
             "telegram": "#/components/schemas/SiteTelegramConfig",
             "twilio": "#/components/schemas/SiteTwilioConfig"
@@ -35856,6 +36065,9 @@
             "$ref": "#/components/schemas/SiteSesConfigInput"
           },
           {
+            "$ref": "#/components/schemas/SiteSesCompatibleConfigInput"
+          },
+          {
             "$ref": "#/components/schemas/InboxConfigInput"
           },
           {
@@ -35870,6 +36082,7 @@
           "mapping": {
             "smtp": "#/components/schemas/SiteSmtpConfigInput",
             "ses": "#/components/schemas/SiteSesConfigInput",
+            "sesCompatible": "#/components/schemas/SiteSesCompatibleConfigInput",
             "inbox": "#/components/schemas/InboxConfigInput",
             "telegram": "#/components/schemas/SiteTelegramConfigInput",
             "twilio": "#/components/schemas/SiteTwilioConfigInput"
@@ -38390,6 +38603,116 @@
         },
         "description": "One of the Workspace's Sending windows (ADR 0134) as the console reads and replaces it: each day\nof the week, open or not, with its hours"
       },
+      "SiteSesCompatibleConfig": {
+        "type": "object",
+        "required": [
+          "kind",
+          "endpoint",
+          "region",
+          "accessKeyId",
+          "secretAccessKey",
+          "accessKeyIdLast4",
+          "from",
+          "fromName",
+          "configurationSet",
+          "configurationSetMissing"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["sesCompatible"]
+          },
+          "endpoint": {
+            "type": "string",
+            "description": "The service's API endpoint, an https URL"
+          },
+          "region": {
+            "type": "string",
+            "description": "The region it sends from"
+          },
+          "accessKeyId": {
+            "type": "string",
+            "description": "Never read back: always `''`; `accessKeyIdLast4` names the stored one"
+          },
+          "secretAccessKey": {
+            "type": "string",
+            "description": "Never read back: always `''`"
+          },
+          "accessKeyIdLast4": {
+            "type": "string",
+            "description": "The last 4 characters of the stored access key ID, for recognition"
+          },
+          "from": {
+            "$ref": "#/components/schemas/EmailAddress",
+            "description": "The From address"
+          },
+          "fromName": {
+            "type": "string",
+            "description": "The From name; `''` while none is set"
+          },
+          "configurationSet": {
+            "$ref": "#/components/schemas/SiteSesConfigurationSet",
+            "description": "The SES configuration set every send names; `''` when sends go through the account's default pool"
+          },
+          "configurationSetMissing": {
+            "type": "boolean",
+            "description": "True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer"
+          }
+        },
+        "description": "An SES-compatible service's settings, at its own endpoint"
+      },
+      "SiteSesCompatibleConfigInput": {
+        "type": "object",
+        "required": [
+          "kind",
+          "endpoint",
+          "region",
+          "accessKeyId",
+          "secretAccessKey",
+          "from",
+          "fromName",
+          "configurationSet"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["sesCompatible"]
+          },
+          "endpoint": {
+            "$ref": "#/components/schemas/SesEndpoint",
+            "description": "The service's API endpoint, an https URL"
+          },
+          "region": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The region it sends from"
+          },
+          "accessKeyId": {
+            "$ref": "#/components/schemas/KeptSecret",
+            "description": "The access key ID; a save takes blank as keeping the stored one, a create requires it"
+          },
+          "secretAccessKey": {
+            "$ref": "#/components/schemas/KeptSecret",
+            "description": "The secret access key; a save takes blank as keeping the stored one while the region, the endpoint and the access key ID stay"
+          },
+          "from": {
+            "$ref": "#/components/schemas/EmailAddress",
+            "description": "The From address"
+          },
+          "fromName": {
+            "type": "string",
+            "description": "The From name; blank for none"
+          },
+          "configurationSet": {
+            "$ref": "#/components/schemas/SiteSesConfigurationSet",
+            "description": "The SES configuration set every send names, to route it to a dedicated IP pool; blank sends through the account's default pool. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused"
+          },
+          "accessKeyIdLast4": {},
+          "configurationSetMissing": {}
+        },
+        "description": "An SES-compatible service's settings as a save of the credentials writes them: a blank secret keeps the stored one while the region, the endpoint and the access key ID stay",
+        "additionalProperties": false
+      },
       "SiteSesConfig": {
         "type": "object",
         "required": [
@@ -38400,7 +38723,6 @@
           "accessKeyIdLast4",
           "from",
           "fromName",
-          "endpoint",
           "configurationSet",
           "configurationSetMissing"
         ],
@@ -38433,10 +38755,6 @@
             "type": "string",
             "description": "The From name; `''` while none is set"
           },
-          "endpoint": {
-            "type": "string",
-            "description": "An SES-compatible service's API endpoint (e.g. a self-hosted gateway); `''` for AWS"
-          },
           "configurationSet": {
             "$ref": "#/components/schemas/SiteSesConfigurationSet",
             "description": "The SES configuration set every send names; `''` when sends go through the account's default pool"
@@ -38446,7 +38764,7 @@
             "description": "True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer"
           }
         },
-        "description": "An Amazon SES account's settings, or an SES-compatible service's at its own endpoint"
+        "description": "An Amazon SES account's settings"
       },
       "SiteSesConfigInput": {
         "type": "object",
@@ -38457,7 +38775,6 @@
           "secretAccessKey",
           "from",
           "fromName",
-          "endpoint",
           "configurationSet"
         ],
         "properties": {
@@ -38486,10 +38803,6 @@
             "type": "string",
             "description": "The From name; blank for none"
           },
-          "endpoint": {
-            "type": "string",
-            "description": "An SES-compatible service's API endpoint, an https URL; blank for AWS"
-          },
           "configurationSet": {
             "$ref": "#/components/schemas/SiteSesConfigurationSet",
             "description": "The SES configuration set every send names, to route it to a dedicated IP pool; blank sends through the account's default pool. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused"
@@ -38497,7 +38810,7 @@
           "accessKeyIdLast4": {},
           "configurationSetMissing": {}
         },
-        "description": "An SES account's settings as a save of the credentials writes them: a blank secret keeps the stored one",
+        "description": "An Amazon SES account's settings as a save of the credentials writes them: a blank secret keeps the stored one",
         "additionalProperties": false
       },
       "SiteSesConfigurationSet": {
@@ -40559,7 +40872,7 @@
                 "type": "null"
               }
             ],
-            "description": "Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An SES Integration with an `endpoint` cannot be left without it"
+            "description": "Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An SES-compatible service (`sesCompatible`) cannot be left without it"
           },
           "maxPerDay": {
             "anyOf": [
@@ -40570,7 +40883,7 @@
                 "type": "null"
               }
             ],
-            "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep. An SES Integration with an `endpoint` cannot be left without it"
+            "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep. An SES-compatible service (`sesCompatible`) cannot be left without it"
           },
           "preset": {
             "anyOf": [
@@ -43456,7 +43769,7 @@
                 "type": "null"
               }
             ],
-            "description": "Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An SES Integration with an `endpoint` cannot be left without it"
+            "description": "Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An SES-compatible service (`sesCompatible`) cannot be left without it"
           },
           "maxPerDay": {
             "anyOf": [
@@ -43467,7 +43780,7 @@
                 "type": "null"
               }
             ],
-            "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep. An SES Integration with an `endpoint` cannot be left without it"
+            "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep. An SES-compatible service (`sesCompatible`) cannot be left without it"
           },
           "config": {
             "$ref": "#/components/schemas/IntegrationConfigInput"

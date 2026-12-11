@@ -119,6 +119,9 @@ func integrationResource(v integrations.View) siteapi.SiteIntegrationResource {
 	switch {
 	case cfg.SMTP != nil:
 		res.Config = siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteSmtpConfigSiteIntegrationConfigSum(mapper.SmtpConfigToResource(*cfg.SMTP))}
+	case cfg.SES != nil && cfg.SES.Endpoint != "":
+		// An SES-compatible service names its endpoint, Amazon SES none (ADR 0234).
+		res.Config = siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteSesCompatibleConfigSiteIntegrationConfigSum(mapper.SesCompatibleConfigToResource(*cfg.SES))}
 	case cfg.SES != nil:
 		res.Config = siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteSesConfigSiteIntegrationConfigSum(mapper.SesConfigToResource(*cfg.SES))}
 	case cfg.Inbox != nil:

@@ -180,6 +180,7 @@ func TestSiteIntegrationsCreateListsEveryBlankRequiredField(t *testing.T) {
 	}{
 		"smtp":            {smtpInput("", ""), []string{"/config/host"}},
 		"ses":             {sesInput("", "", ""), []string{"/config/region", "/config/accessKeyId", "/config/secretAccessKey"}},
+		"ses compatible":  {compatibleInput(""), []string{"/config/endpoint"}},
 		"telegram":        {telegramInput(""), []string{"/config/token"}},
 		"twilio key":      {blankKey, []string{"/config/accountSid", "/config/secret", "/config/from"}},
 		"twilio the auth": {blankTwilio, []string{"/config/accountSid", "/config/secret", "/config/from"}},

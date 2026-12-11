@@ -5,7 +5,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # SES credentials as a create writes them: its secrets are required
+      # Amazon SES credentials as a create writes them: its secrets are required
       class CreateSesConfigInput
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
@@ -29,15 +29,6 @@ module Sphericon
 
         def configuration_set=(value)
           @backing_store.set("configurationSet", value)
-        end
-
-        # Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS
-        def endpoint
-          @backing_store.get("endpoint")
-        end
-
-        def endpoint=(value)
-          @backing_store.set("endpoint", value)
         end
 
         # The from property
@@ -106,7 +97,6 @@ module Sphericon
           {
             "accessKeyId" => ->(n) { @backing_store.set("accessKeyId", n.get_string_value) },
             "configurationSet" => ->(n) { @backing_store.set("configurationSet", n.get_object_value(->(pn) { Sphericon::Generated::Models::SesConfigurationSetName.create_from_discriminator_value(pn) })) },
-            "endpoint" => ->(n) { @backing_store.set("endpoint", n.get_object_value(->(pn) { Sphericon::Generated::Models::CreateSesConfigInputEndpoint.create_from_discriminator_value(pn) })) },
             "from" => ->(n) { @backing_store.set("from", n.get_string_value) },
             "fromName" => ->(n) { @backing_store.set("fromName", n.get_object_value(->(pn) { Sphericon::Generated::Models::CreateSesConfigInputFromName.create_from_discriminator_value(pn) })) },
             "kind" => ->(n) { @backing_store.set("kind", n.get_enum_value(Sphericon::Generated::Models::CreateSesConfigInputKind)) },
@@ -123,7 +113,6 @@ module Sphericon
 
           writer.write_string_value("accessKeyId", @backing_store.get("accessKeyId"))
           writer.write_object_value("configurationSet", @backing_store.get("configurationSet"))
-          writer.write_object_value("endpoint", @backing_store.get("endpoint"))
           writer.write_string_value("from", @backing_store.get("from"))
           writer.write_object_value("fromName", @backing_store.get("fromName"))
           writer.write_enum_value("kind", @backing_store.get("kind"))

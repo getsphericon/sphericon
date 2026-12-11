@@ -72,7 +72,7 @@ model SiteSmtpConfigInput {
   fromName: string;
 }
 
-/** An Amazon SES account's settings, or an SES-compatible service's at its own endpoint */
+/** An Amazon SES account's settings */
 model SiteSesConfig {
   kind: "ses";
 
@@ -94,8 +94,37 @@ model SiteSesConfig {
   /** The From name; `''` while none is set */
   fromName: string;
 
-  /** An SES-compatible service's API endpoint (e.g. a self-hosted gateway); `''` for AWS */
+  /** The SES configuration set every send names; `''` when sends go through the account's default pool */
+  configurationSet: SiteSesConfigurationSet;
+
+  /** True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer */
+  configurationSetMissing: boolean;
+}
+
+/** An SES-compatible service's settings, at its own endpoint */
+model SiteSesCompatibleConfig {
+  kind: "sesCompatible";
+
+  /** The service's API endpoint, an https URL */
   endpoint: string;
+
+  /** The region it sends from */
+  region: string;
+
+  /** Never read back: always `''`; `accessKeyIdLast4` names the stored one */
+  accessKeyId: string;
+
+  /** Never read back: always `''` */
+  secretAccessKey: string;
+
+  /** The last 4 characters of the stored access key ID, for recognition */
+  accessKeyIdLast4: string;
+
+  /** The From address */
+  from: EmailAddress;
+
+  /** The From name; `''` while none is set */
+  fromName: string;
 
   /** The SES configuration set every send names; `''` when sends go through the account's default pool */
   configurationSet: SiteSesConfigurationSet;
@@ -104,11 +133,40 @@ model SiteSesConfig {
   configurationSetMissing: boolean;
 }
 
-/** An SES account's settings as the console writes them */
+/** An Amazon SES account's settings as the console writes them */
 @takesTheRead(SiteSesConfig)
 model SiteSesConfigInputOf<Secret extends string> {
   kind: "ses";
+  ...SiteSesAccountInputOf<Secret>;
+}
 
+/** An Amazon SES account's settings as a save of the credentials writes them: a blank secret keeps the stored one */
+model SiteSesConfigInput is SiteSesConfigInputOf<KeptSecret>;
+
+/** An Amazon SES account's settings as a create writes them: its secrets are required */
+model SiteCreateSesConfigInput is SiteSesConfigInputOf<NewSecret>;
+
+/** An SES-compatible service's settings as the console writes them: the Amazon SES ones and its endpoint, required on every write */
+@takesTheRead(SiteSesCompatibleConfig)
+model SiteSesCompatibleConfigInputOf<Secret extends string> {
+  kind: "sesCompatible";
+
+  /** The service's API endpoint, an https URL */
+  endpoint: SesEndpoint;
+
+  ...SiteSesAccountInputOf<Secret>;
+}
+
+/** An SES-compatible service's settings as a save of the credentials writes them: a blank secret keeps the stored one while the region, the endpoint and the access key ID stay */
+model SiteSesCompatibleConfigInput
+  is SiteSesCompatibleConfigInputOf<KeptSecret>;
+
+/** An SES-compatible service's settings as a create writes them: its secrets are required */
+model SiteCreateSesCompatibleConfigInput
+  is SiteSesCompatibleConfigInputOf<NewSecret>;
+
+/** What an Amazon SES account and an SES-compatible service share, as the console writes it */
+model SiteSesAccountInputOf<Secret extends string> {
   /** The region it sends from */
   @minLength(1)
   region: string;
@@ -125,18 +183,9 @@ model SiteSesConfigInputOf<Secret extends string> {
   /** The From name; blank for none */
   fromName: string;
 
-  /** An SES-compatible service's API endpoint, an https URL; blank for AWS */
-  endpoint: string;
-
   /** The SES configuration set every send names, to route it to a dedicated IP pool; blank sends through the account's default pool. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused */
   configurationSet: SiteSesConfigurationSet;
 }
-
-/** An SES account's settings as a save of the credentials writes them: a blank secret keeps the stored one */
-model SiteSesConfigInput is SiteSesConfigInputOf<KeptSecret>;
-
-/** An SES account's settings as a create writes them: its secrets are required */
-model SiteCreateSesConfigInput is SiteSesConfigInputOf<NewSecret>;
 
 /** A Telegram bot of the Workspace's own */
 model SiteTelegramConfig {
@@ -227,6 +276,7 @@ model SiteCreateTwilioConfigInput is SiteTwilioConfigInputOf<NewSecret>;
 union SiteIntegrationConfig {
   smtp: SiteSmtpConfig,
   ses: SiteSesConfig,
+  sesCompatible: SiteSesCompatibleConfig,
   inbox: InboxConfig,
   telegram: SiteTelegramConfig,
   twilio: SiteTwilioConfig,
@@ -237,6 +287,7 @@ union SiteIntegrationConfig {
 union SiteIntegrationConfigInput {
   smtp: SiteSmtpConfigInput,
   ses: SiteSesConfigInput,
+  sesCompatible: SiteSesCompatibleConfigInput,
   inbox: InboxConfigInput,
   telegram: SiteTelegramConfigInput,
   twilio: SiteTwilioConfigInput,
@@ -247,6 +298,7 @@ union SiteIntegrationConfigInput {
 union SiteCreateIntegrationConfigInput {
   smtp: SiteSmtpConfigInput,
   ses: SiteCreateSesConfigInput,
+  sesCompatible: SiteCreateSesCompatibleConfigInput,
   inbox: InboxConfigInput,
   telegram: SiteCreateTelegramConfigInput,
   twilio: SiteCreateTwilioConfigInput,
@@ -263,10 +315,10 @@ model SiteCreateIntegrationInput {
   /** Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Test inbox */
   isDefault?: boolean;
 
-  /** Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES Integration with an `endpoint`, which requires it */
+  /** Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it */
   maxPerSecond?: MaxPerSecond | null;
 
-  /** Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES Integration with an `endpoint`, which requires it */
+  /** Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it */
   maxPerDay?: MaxPerDay | null;
 
   config: SiteCreateIntegrationConfigInput;

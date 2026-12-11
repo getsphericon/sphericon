@@ -10,7 +10,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * SES credentials as an update writes them: a blank secret keeps the stored one
+ * Amazon SES credentials as an update writes them: a blank secret keeps the stored one
 */
 class SesConfigInput implements BackedModel, Parsable 
 {
@@ -68,18 +68,6 @@ class SesConfigInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the endpoint property value. Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS
-     * @return SesConfigInput_endpoint|null
-    */
-    public function getEndpoint(): ?SesConfigInput_endpoint {
-        $val = $this->getBackingStore()->get('endpoint');
-        if (is_null($val) || $val instanceof SesConfigInput_endpoint) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'endpoint'");
-    }
-
-    /**
      * The deserialization information for the current model
      * @return array<string, callable(ParseNode): void>
     */
@@ -88,7 +76,6 @@ class SesConfigInput implements BackedModel, Parsable
         return  [
             'accessKeyId' => fn(ParseNode $n) => $o->setAccessKeyId($n->getStringValue()),
             'configurationSet' => fn(ParseNode $n) => $o->setConfigurationSet($n->getObjectValue([SesConfigurationSetName::class, 'createFromDiscriminatorValue'])),
-            'endpoint' => fn(ParseNode $n) => $o->setEndpoint($n->getObjectValue([SesConfigInput_endpoint::class, 'createFromDiscriminatorValue'])),
             'from' => fn(ParseNode $n) => $o->setFrom($n->getStringValue()),
             'fromName' => fn(ParseNode $n) => $o->setFromName($n->getObjectValue([SesConfigInput_fromName::class, 'createFromDiscriminatorValue'])),
             'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(SesConfigInput_kind::class)),
@@ -164,7 +151,6 @@ class SesConfigInput implements BackedModel, Parsable
     public function serialize(SerializationWriter $writer): void {
         $writer->writeStringValue('accessKeyId', $this->getAccessKeyId());
         $writer->writeObjectValue('configurationSet', $this->getConfigurationSet());
-        $writer->writeObjectValue('endpoint', $this->getEndpoint());
         $writer->writeStringValue('from', $this->getFrom());
         $writer->writeObjectValue('fromName', $this->getFromName());
         $writer->writeEnumValue('kind', $this->getKind());
@@ -194,14 +180,6 @@ class SesConfigInput implements BackedModel, Parsable
     */
     public function setConfigurationSet(?SesConfigurationSetName $value): void {
         $this->getBackingStore()->set('configurationSet', $value);
-    }
-
-    /**
-     * Sets the endpoint property value. Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS
-     * @param SesConfigInput_endpoint|null $value Value to set for the endpoint property.
-    */
-    public function setEndpoint(?SesConfigInput_endpoint $value): void {
-        $this->getBackingStore()->set('endpoint', $value);
     }
 
     /**

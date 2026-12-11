@@ -78,8 +78,11 @@ function CredentialsForm({
             form={form}
             fields={{ config: 'config' }}
             stored
-            compatible={config.kind === 'ses' && config.endpoint !== ''}
-            accessKeyIdLast4={config.kind === 'ses' ? config.accessKeyIdLast4 : ''}
+            accessKeyIdLast4={
+              config.kind === 'ses' || config.kind === 'sesCompatible'
+                ? config.accessKeyIdLast4
+                : ''
+            }
             // A Twilio account's Auth Token beside its API key is rotated in its inbound settings.
             authToken={null}
           />

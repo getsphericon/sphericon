@@ -684,6 +684,11 @@ type Converter interface {
 	// goverter:map ConfigurationSet | siteSesConfigurationSet
 	// goverter:ignore AccessKeyId SecretAccessKey
 	SesConfigToResource(source integrations.RedactedSES) siteapi.SiteSesConfig
+	// goverter:map . Kind | sesCompatibleConfigKind
+	// goverter:map AccessKeyIDLast4 AccessKeyIdLast4
+	// goverter:map ConfigurationSet | siteSesConfigurationSet
+	// goverter:ignore AccessKeyId SecretAccessKey
+	SesCompatibleConfigToResource(source integrations.RedactedSES) siteapi.SiteSesCompatibleConfig
 	// goverter:map . Kind | telegramConfigKind
 	// goverter:map BotID BotId
 	// goverter:ignore Token
@@ -2087,6 +2092,10 @@ func smtpConfigKind(integrations.RedactedSMTP) siteapi.SiteSmtpConfigKind {
 
 func sesConfigKind(integrations.RedactedSES) siteapi.SiteSesConfigKind {
 	return siteapi.SiteSesConfigKindSes
+}
+
+func sesCompatibleConfigKind(integrations.RedactedSES) siteapi.SiteSesCompatibleConfigKind {
+	return siteapi.SiteSesCompatibleConfigKindSesCompatible
 }
 
 // siteSesConfigurationSet is an SES Integration's configuration set, ” when it names none.

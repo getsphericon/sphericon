@@ -18,18 +18,17 @@ const noConfig: { config: ConfigValues } = { config: { kind: 'inbox' } }
 // The fields of an Integration's credentials, shared by the form that connects a provider and the
 // one that saves an Integration's credentials again (`stored`). A secret is never read back: the
 // second shows each blank, and a blank one keeps the stored secret, which its description says. A
-// form renders it with `fields={{ config: 'config' }}`; an SES-compatible service (`compatible`)
-// shows its endpoint, and a Twilio account that sends with an API key shows `authToken` (the
+// form renders it with `fields={{ config: 'config' }}`; an SES-compatible service (the kind
+// `sesCompatible`) shows its endpoint, and a Twilio account that sends with an API key shows `authToken` (the
 // signing Auth Token, which only a new account asks for here) after its key.
 export const ConfigFields = withFieldGroup({
   defaultValues: noConfig,
   props: {
     stored: false,
-    compatible: false,
     accessKeyIdLast4: '',
     authToken: undefined as ReactNode,
   },
-  render: function Render({ group, stored, compatible, accessKeyIdLast4, authToken }) {
+  render: function Render({ group, stored, accessKeyIdLast4, authToken }) {
     const { t } = useTranslation()
     const kind = useSelector(group.store, (state) => state.values.config.kind)
     const withAPIKey = useSelector(
@@ -134,10 +133,10 @@ export const ConfigFields = withFieldGroup({
         </>
       )
     }
-    if (kind === 'ses') {
+    if (kind === 'ses' || kind === 'sesCompatible') {
       return (
         <>
-          {compatible ? (
+          {kind === 'sesCompatible' ? (
             <group.AppField name="config.endpoint">
               {(field) => (
                 <field.TextField
@@ -258,7 +257,10 @@ export const FromNameField = withFieldGroup({
     const { t } = useTranslation()
     const email = useSelector(
       group.store,
-      (state) => state.values.config.kind === 'smtp' || state.values.config.kind === 'ses',
+      (state) =>
+        state.values.config.kind === 'smtp' ||
+        state.values.config.kind === 'ses' ||
+        state.values.config.kind === 'sesCompatible',
     )
     return email ? (
       <group.AppField name="config.fromName">

@@ -4136,6 +4136,20 @@ func (c *ConverterImpl) SendingWindowToResource(source workspaces.SendingWindow)
 	siteapiSiteSendingWindow.Days = c.workspacesWindowWeekToSiteapiSendingWindowWeek(source.Days())
 	return siteapiSiteSendingWindow
 }
+func (c *ConverterImpl) SesCompatibleConfigToResource(source integrations.RedactedSES) site.SiteSesCompatibleConfig {
+	var siteapiSiteSesCompatibleConfig site.SiteSesCompatibleConfig
+	siteapiSiteSesCompatibleConfig.Kind = sesCompatibleConfigKind(source)
+	siteapiSiteSesCompatibleConfig.Endpoint = source.Endpoint
+	siteapiSiteSesCompatibleConfig.Region = source.Region
+	// siteapiSiteSesCompatibleConfig.AccessKeyId: ignore
+	// siteapiSiteSesCompatibleConfig.SecretAccessKey: ignore
+	siteapiSiteSesCompatibleConfig.AccessKeyIdLast4 = source.AccessKeyIDLast4
+	siteapiSiteSesCompatibleConfig.From = site.EmailAddress(source.From)
+	siteapiSiteSesCompatibleConfig.FromName = source.FromName
+	siteapiSiteSesCompatibleConfig.ConfigurationSet = siteSesConfigurationSet(source.ConfigurationSet)
+	siteapiSiteSesCompatibleConfig.ConfigurationSetMissing = source.ConfigurationSetMissing
+	return siteapiSiteSesCompatibleConfig
+}
 func (c *ConverterImpl) SesConfigToResource(source integrations.RedactedSES) site.SiteSesConfig {
 	var siteapiSiteSesConfig site.SiteSesConfig
 	siteapiSiteSesConfig.Kind = sesConfigKind(source)
@@ -4145,7 +4159,6 @@ func (c *ConverterImpl) SesConfigToResource(source integrations.RedactedSES) sit
 	siteapiSiteSesConfig.AccessKeyIdLast4 = source.AccessKeyIDLast4
 	siteapiSiteSesConfig.From = site.EmailAddress(source.From)
 	siteapiSiteSesConfig.FromName = source.FromName
-	siteapiSiteSesConfig.Endpoint = source.Endpoint
 	siteapiSiteSesConfig.ConfigurationSet = siteSesConfigurationSet(source.ConfigurationSet)
 	siteapiSiteSesConfig.ConfigurationSetMissing = source.ConfigurationSetMissing
 	return siteapiSiteSesConfig

@@ -5,7 +5,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # Composed type wrapper for classes InboxConfigInput, SesConfigInput, SmtpConfigInput, TelegramConfigInput, TwilioConfigInput
+      # Composed type wrapper for classes InboxConfigInput, SesCompatibleConfigInput, SesConfigInput, SmtpConfigInput, TelegramConfigInput, TwilioConfigInput
       class IntegrationConfigInput
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
@@ -20,6 +20,15 @@ module Sphericon
 
         def inbox_config_input=(value)
           @backing_store.set("InboxConfigInput", value)
+        end
+
+        # Composed type representation for type SesCompatibleConfigInput
+        def ses_compatible_config_input
+          @backing_store.get("SesCompatibleConfigInput")
+        end
+
+        def ses_compatible_config_input=(value)
+          @backing_store.set("SesCompatibleConfigInput", value)
         end
 
         # Composed type representation for type SesConfigInput
@@ -74,6 +83,8 @@ module Sphericon
           mapping_value = parse_node.get_child_node("kind")&.get_string_value
           if mapping_value&.downcase == "inbox".downcase
             result.inbox_config_input = Sphericon::Generated::Models::InboxConfigInput.new
+          elsif mapping_value&.downcase == "sesCompatible".downcase
+            result.ses_compatible_config_input = Sphericon::Generated::Models::SesCompatibleConfigInput.new
           elsif mapping_value&.downcase == "ses".downcase
             result.ses_config_input = Sphericon::Generated::Models::SesConfigInput.new
           elsif mapping_value&.downcase == "smtp".downcase
@@ -84,6 +95,7 @@ module Sphericon
             result.twilio_config_input = Sphericon::Generated::Models::TwilioConfigInput.new
           else
             result.inbox_config_input = Sphericon::Generated::Models::InboxConfigInput.new
+            result.ses_compatible_config_input = Sphericon::Generated::Models::SesCompatibleConfigInput.new
             result.ses_config_input = Sphericon::Generated::Models::SesConfigInput.new
             result.smtp_config_input = Sphericon::Generated::Models::SmtpConfigInput.new
             result.telegram_config_input = Sphericon::Generated::Models::TelegramConfigInput.new
@@ -95,7 +107,7 @@ module Sphericon
         # The deserialization information for the current model
         # @return a i_dictionary
         def get_field_deserializers
-          return MicrosoftKiotaAbstractions::ParseNodeHelper.merge_deserializers_for_intersection_wrapper(@backing_store.get("InboxConfigInput"), @backing_store.get("SesConfigInput"), @backing_store.get("SmtpConfigInput"), @backing_store.get("TelegramConfigInput"), @backing_store.get("TwilioConfigInput")) if @backing_store.get("InboxConfigInput") || @backing_store.get("SesConfigInput") || @backing_store.get("SmtpConfigInput") || @backing_store.get("TelegramConfigInput") || @backing_store.get("TwilioConfigInput")
+          return MicrosoftKiotaAbstractions::ParseNodeHelper.merge_deserializers_for_intersection_wrapper(@backing_store.get("InboxConfigInput"), @backing_store.get("SesCompatibleConfigInput"), @backing_store.get("SesConfigInput"), @backing_store.get("SmtpConfigInput"), @backing_store.get("TelegramConfigInput"), @backing_store.get("TwilioConfigInput")) if @backing_store.get("InboxConfigInput") || @backing_store.get("SesCompatibleConfigInput") || @backing_store.get("SesConfigInput") || @backing_store.get("SmtpConfigInput") || @backing_store.get("TelegramConfigInput") || @backing_store.get("TwilioConfigInput")
 
           {}
         end
@@ -106,7 +118,7 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          composed_values = [@backing_store.get("InboxConfigInput"), @backing_store.get("SesConfigInput"), @backing_store.get("SmtpConfigInput"), @backing_store.get("TelegramConfigInput"), @backing_store.get("TwilioConfigInput")].compact
+          composed_values = [@backing_store.get("InboxConfigInput"), @backing_store.get("SesCompatibleConfigInput"), @backing_store.get("SesConfigInput"), @backing_store.get("SmtpConfigInput"), @backing_store.get("TelegramConfigInput"), @backing_store.get("TwilioConfigInput")].compact
           writer.write_object_value(nil, *composed_values) unless composed_values.empty?
         end
       end

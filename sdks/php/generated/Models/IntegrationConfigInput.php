@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * Composed type wrapper for classes InboxConfigInput, SesConfigInput, SmtpConfigInput, TelegramConfigInput, TwilioConfigInput
+ * Composed type wrapper for classes InboxConfigInput, SesCompatibleConfigInput, SesConfigInput, SmtpConfigInput, TelegramConfigInput, TwilioConfigInput
 */
 class IntegrationConfigInput implements BackedModel, ComposedTypeWrapper, Parsable 
 {
@@ -39,6 +39,8 @@ class IntegrationConfigInput implements BackedModel, ComposedTypeWrapper, Parsab
             $mappingValue = $mappingValueNode->getStringValue();
             if ('inbox' === $mappingValue) {
                 $result->setInboxConfigInput(new InboxConfigInput());
+            } else if ('sesCompatible' === $mappingValue) {
+                $result->setSesCompatibleConfigInput(new SesCompatibleConfigInput());
             } else if ('ses' === $mappingValue) {
                 $result->setSesConfigInput(new SesConfigInput());
             } else if ('smtp' === $mappingValue) {
@@ -67,6 +69,8 @@ class IntegrationConfigInput implements BackedModel, ComposedTypeWrapper, Parsab
     public function getFieldDeserializers(): array {
         if ($this->getInboxConfigInput() !== null) {
             return $this->getInboxConfigInput()->getFieldDeserializers();
+        } else if ($this->getSesCompatibleConfigInput() !== null) {
+            return $this->getSesCompatibleConfigInput()->getFieldDeserializers();
         } else if ($this->getSesConfigInput() !== null) {
             return $this->getSesConfigInput()->getFieldDeserializers();
         } else if ($this->getSmtpConfigInput() !== null) {
@@ -89,6 +93,18 @@ class IntegrationConfigInput implements BackedModel, ComposedTypeWrapper, Parsab
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'inboxConfigInput'");
+    }
+
+    /**
+     * Gets the SesCompatibleConfigInput property value. Composed type representation for type SesCompatibleConfigInput
+     * @return SesCompatibleConfigInput|null
+    */
+    public function getSesCompatibleConfigInput(): ?SesCompatibleConfigInput {
+        $val = $this->getBackingStore()->get('sesCompatibleConfigInput');
+        if (is_null($val) || $val instanceof SesCompatibleConfigInput) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'sesCompatibleConfigInput'");
     }
 
     /**
@@ -146,6 +162,8 @@ class IntegrationConfigInput implements BackedModel, ComposedTypeWrapper, Parsab
     public function serialize(SerializationWriter $writer): void {
         if ($this->getInboxConfigInput() !== null) {
             $writer->writeObjectValue(null, $this->getInboxConfigInput());
+        } else if ($this->getSesCompatibleConfigInput() !== null) {
+            $writer->writeObjectValue(null, $this->getSesCompatibleConfigInput());
         } else if ($this->getSesConfigInput() !== null) {
             $writer->writeObjectValue(null, $this->getSesConfigInput());
         } else if ($this->getSmtpConfigInput() !== null) {
@@ -171,6 +189,14 @@ class IntegrationConfigInput implements BackedModel, ComposedTypeWrapper, Parsab
     */
     public function setInboxConfigInput(?InboxConfigInput $value): void {
         $this->getBackingStore()->set('inboxConfigInput', $value);
+    }
+
+    /**
+     * Sets the SesCompatibleConfigInput property value. Composed type representation for type SesCompatibleConfigInput
+     * @param SesCompatibleConfigInput|null $value Value to set for the SesCompatibleConfigInput property.
+    */
+    public function setSesCompatibleConfigInput(?SesCompatibleConfigInput $value): void {
+        $this->getBackingStore()->set('sesCompatibleConfigInput', $value);
     }
 
     /**

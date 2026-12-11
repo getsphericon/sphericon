@@ -28,6 +28,7 @@ const (
 	emailAddress       = "EmailAddress"
 	email              = "email"
 	sendingWindowOwner = "SendingWindow"
+	region             = "region"
 )
 
 // Bounds are the contract's bounds on the input of a domain write, in the order they are written.
@@ -504,15 +505,20 @@ var TransportOnly = []TransportBound{
 		Spec: site, Schema: "NewSecret",
 		Doc: "is a secret a create requires: the contract refuses a blank one at decode (ADR 0234), and the module refuses it again (ADR 0107).",
 	},
-	{Spec: external, Schema: "CreateSesConfigInput", Property: "region", Doc: requiredDoc},
-	{Spec: external, Schema: "SesConfigInput", Property: "region", Doc: requiredDoc},
+	{Spec: external, Schema: "CreateSesConfigInput", Property: region, Doc: requiredDoc},
+	{Spec: external, Schema: "SesConfigInput", Property: region, Doc: requiredDoc},
+	{Spec: external, Schema: "CreateSesCompatibleConfigInput", Property: region, Doc: requiredDoc},
+	{Spec: external, Schema: "SesCompatibleConfigInput", Property: region, Doc: requiredDoc},
 	{Spec: external, Schema: "SmtpConfigInput", Property: "host", Doc: requiredDoc},
 	{Spec: external, Schema: "CreateTwilioConfigInput", Property: "accountSid", Doc: requiredDoc},
 	{Spec: external, Schema: "CreateTwilioConfigInput", Property: "from", Doc: requiredDoc},
 	{Spec: external, Schema: "TwilioConfigInput", Property: "accountSid", Doc: requiredDoc},
 	{Spec: external, Schema: "TwilioConfigInput", Property: "from", Doc: requiredDoc},
-	{Spec: site, Schema: "SiteCreateSesConfigInput", Property: "region", Doc: requiredDoc},
-	{Spec: site, Schema: "SiteSesConfigInput", Property: "region", Doc: requiredDoc},
+	{Spec: site, Schema: "SiteCreateSesConfigInput", Property: region, Doc: requiredDoc},
+	{Spec: site, Schema: "SiteSesConfigInput", Property: region, Doc: requiredDoc},
+	{Spec: site, Schema: "SiteCreateSesCompatibleConfigInput", Property: region, Doc: requiredDoc},
+	{Spec: site, Schema: "SiteSesCompatibleConfigInput", Property: region, Doc: requiredDoc},
+	{Spec: site, Schema: "SesEndpoint", Doc: sesEndpointDoc},
 	{Spec: site, Schema: "SiteSmtpConfigInput", Property: "host", Doc: requiredDoc},
 	{Spec: site, Schema: "SiteCreateTwilioConfigInput", Property: "accountSid", Doc: requiredDoc},
 	{Spec: site, Schema: "SiteCreateTwilioConfigInput", Property: "from", Doc: requiredDoc},
@@ -532,6 +538,11 @@ var TransportOnly = []TransportBound{
 // refuses a blank at decode, every field at once (ADR 0234), and the module refuses it again as it
 // always did (ADR 0107).
 const requiredDoc = "is a config field that is never blank: the contract refuses it at decode and the module again."
+
+// sesEndpointDoc is why only the transport checks the form of an SES-compatible service's endpoint:
+// the contract refuses a value that is no https URL at decode, and the SES client refuses one with
+// no host or one that resolves to a private address.
+const sesEndpointDoc = "is an SES-compatible service's endpoint: the contract refuses a non-https value at decode and the SES client checks the rest."
 
 // telemetryDoc is why only the transport checks a field of the Telemetry report: the Instance sends
 // the report and never receives one, and the report's tests hold what it sends to the published

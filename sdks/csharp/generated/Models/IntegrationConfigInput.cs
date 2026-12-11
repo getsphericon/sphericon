@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.InboxConfigInput"/>, <see cref="global::Sphericon.Generated.Models.SesConfigInput"/>, <see cref="global::Sphericon.Generated.Models.SmtpConfigInput"/>, <see cref="global::Sphericon.Generated.Models.TelegramConfigInput"/>, <see cref="global::Sphericon.Generated.Models.TwilioConfigInput"/>
+    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.InboxConfigInput"/>, <see cref="global::Sphericon.Generated.Models.SesCompatibleConfigInput"/>, <see cref="global::Sphericon.Generated.Models.SesConfigInput"/>, <see cref="global::Sphericon.Generated.Models.SmtpConfigInput"/>, <see cref="global::Sphericon.Generated.Models.TelegramConfigInput"/>, <see cref="global::Sphericon.Generated.Models.TwilioConfigInput"/>
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class IntegrationConfigInput : IBackedModel, IComposedTypeWrapper, IParsable
@@ -30,6 +30,22 @@ namespace Sphericon.Generated.Models
         {
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.InboxConfigInput>("InboxConfigInput"); }
             set { BackingStore?.Set("InboxConfigInput", value); }
+        }
+#endif
+        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.SesCompatibleConfigInput"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.SesCompatibleConfigInput? SesCompatibleConfigInput
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SesCompatibleConfigInput?>("SesCompatibleConfigInput"); }
+            set { BackingStore?.Set("SesCompatibleConfigInput", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.SesCompatibleConfigInput SesCompatibleConfigInput
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SesCompatibleConfigInput>("SesCompatibleConfigInput"); }
+            set { BackingStore?.Set("SesCompatibleConfigInput", value); }
         }
 #endif
         /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.SesConfigInput"/></summary>
@@ -117,6 +133,10 @@ namespace Sphericon.Generated.Models
             {
                 result.InboxConfigInput = new global::Sphericon.Generated.Models.InboxConfigInput();
             }
+            else if("sesCompatible".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            {
+                result.SesCompatibleConfigInput = new global::Sphericon.Generated.Models.SesCompatibleConfigInput();
+            }
             else if("ses".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
                 result.SesConfigInput = new global::Sphericon.Generated.Models.SesConfigInput();
@@ -144,6 +164,10 @@ namespace Sphericon.Generated.Models
             if(InboxConfigInput != null)
             {
                 return InboxConfigInput.GetFieldDeserializers();
+            }
+            else if(SesCompatibleConfigInput != null)
+            {
+                return SesCompatibleConfigInput.GetFieldDeserializers();
             }
             else if(SesConfigInput != null)
             {
@@ -173,6 +197,10 @@ namespace Sphericon.Generated.Models
             if(InboxConfigInput != null)
             {
                 writer.WriteObjectValue<global::Sphericon.Generated.Models.InboxConfigInput>(null, InboxConfigInput);
+            }
+            else if(SesCompatibleConfigInput != null)
+            {
+                writer.WriteObjectValue<global::Sphericon.Generated.Models.SesCompatibleConfigInput>(null, SesCompatibleConfigInput);
             }
             else if(SesConfigInput != null)
             {

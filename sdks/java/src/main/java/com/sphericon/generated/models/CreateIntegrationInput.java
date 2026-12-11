@@ -87,7 +87,7 @@ public class CreateIntegrationInput implements BackedModel, Parsable {
         return this.backingStore.get("isDefault");
     }
     /**
-     * Gets the maxPerDay property value. Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES Integration with an `endpoint`, which requires it
+     * Gets the maxPerDay property value. Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it
      * @return a {@link MaxPerDay}
      */
     @jakarta.annotation.Nullable
@@ -95,7 +95,7 @@ public class CreateIntegrationInput implements BackedModel, Parsable {
         return this.backingStore.get("maxPerDay");
     }
     /**
-     * Gets the maxPerSecond property value. Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES Integration with an `endpoint`, which requires it
+     * Gets the maxPerSecond property value. Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it
      * @return a {@link MaxPerSecond}
      */
     @jakarta.annotation.Nullable
@@ -171,14 +171,14 @@ public class CreateIntegrationInput implements BackedModel, Parsable {
         this.backingStore.set("isDefault", value);
     }
     /**
-     * Sets the maxPerDay property value. Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES Integration with an `endpoint`, which requires it
+     * Sets the maxPerDay property value. Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it
      * @param value Value to set for the maxPerDay property.
      */
     public void setMaxPerDay(@jakarta.annotation.Nullable final MaxPerDay value) {
         this.backingStore.set("maxPerDay", value);
     }
     /**
-     * Sets the maxPerSecond property value. Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES Integration with an `endpoint`, which requires it
+     * Sets the maxPerSecond property value. Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it
      * @param value Value to set for the maxPerSecond property.
      */
     public void setMaxPerSecond(@jakarta.annotation.Nullable final MaxPerSecond value) {

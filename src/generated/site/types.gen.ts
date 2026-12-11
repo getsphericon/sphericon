@@ -3666,6 +3666,8 @@ export type CreateIntegrationConfigInput = ({
 } & SmtpConfigInput) | ({
   kind: 'ses';
 } & CreateSesConfigInput) | ({
+  kind: 'sesCompatible';
+} & CreateSesCompatibleConfigInput) | ({
   kind: 'inbox';
 } & InboxConfigInput) | ({
   kind: 'telegram';
@@ -3687,11 +3689,11 @@ export type CreateIntegrationInput = {
    */
   isDefault?: boolean;
   /**
-   * Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES Integration with an `endpoint`, which requires it
+   * Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it
    */
   maxPerSecond?: MaxPerSecond | null;
   /**
-   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES Integration with an `endpoint`, which requires it
+   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it
    */
   maxPerDay?: MaxPerDay | null;
   config: CreateIntegrationConfigInput;
@@ -3750,7 +3752,36 @@ export type CreateSendingDomainInput = {
 };
 
 /**
- * SES credentials as a create writes them: its secrets are required
+ * An SES-compatible service's credentials as a create writes them: its secrets are required
+ */
+export type CreateSesCompatibleConfigInput = {
+  kind: 'sesCompatible';
+  /**
+   * The service's API endpoint, an https URL
+   */
+  endpoint: SesEndpoint;
+  /**
+   * The region it sends from
+   */
+  region: string;
+  /**
+   * The access key ID; an update takes blank as keeping the stored one, a create requires it
+   */
+  accessKeyId: NewSecret;
+  /**
+   * The secret access key; an update takes blank as keeping the stored one, a create requires it
+   */
+  secretAccessKey: NewSecret;
+  from: EmailAddress;
+  fromName?: string | null;
+  /**
+   * The SES configuration set every send through the Integration names, to route it to a dedicated IP pool. Omit or null to send through the account's default pool; an update that omits it clears it. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused
+   */
+  configurationSet?: SesConfigurationSetName | null;
+};
+
+/**
+ * Amazon SES credentials as a create writes them: its secrets are required
  */
 export type CreateSesConfigInput = {
   kind: 'ses';
@@ -3768,10 +3799,6 @@ export type CreateSesConfigInput = {
   secretAccessKey: NewSecret;
   from: EmailAddress;
   fromName?: string | null;
-  /**
-   * Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS
-   */
-  endpoint?: string | null;
   /**
    * The SES configuration set every send through the Integration names, to route it to a dedicated IP pool. Omit or null to send through the account's default pool; an update that omits it clears it. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused
    */
@@ -5554,6 +5581,8 @@ export type IntegrationConfig = ({
 } & SmtpConfig) | ({
   kind: 'ses';
 } & SesConfig) | ({
+  kind: 'sesCompatible';
+} & SesCompatibleConfig) | ({
   kind: 'inbox';
 } & InboxConfig) | ({
   kind: 'telegram';
@@ -5569,6 +5598,8 @@ export type IntegrationConfigInput = ({
 } & SmtpConfigInput) | ({
   kind: 'ses';
 } & SesConfigInput) | ({
+  kind: 'sesCompatible';
+} & SesCompatibleConfigInput) | ({
   kind: 'inbox';
 } & InboxConfigInput) | ({
   kind: 'telegram';
@@ -7768,17 +7799,17 @@ export type SentByLeafInput = {
 };
 
 /**
- * SES config without the secret access key
+ * An SES-compatible service's config without the secret access key
  */
-export type SesConfig = {
-  kind: 'ses';
+export type SesCompatibleConfig = {
+  kind: 'sesCompatible';
+  /**
+   * The service's API endpoint
+   */
+  endpoint: string;
   region: string;
   from: EmailAddress;
   fromName: string | null;
-  /**
-   * Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS
-   */
-  endpoint: string | null;
   /**
    * Last 4 chars of the access key id, for recognition
    */
@@ -7794,7 +7825,58 @@ export type SesConfig = {
 };
 
 /**
- * SES credentials as an update writes them: a blank secret keeps the stored one
+ * An SES-compatible service's credentials as an update writes them: a blank secret keeps the stored one while the region, the endpoint and the access key ID stay
+ */
+export type SesCompatibleConfigInput = {
+  kind: 'sesCompatible';
+  /**
+   * The service's API endpoint, an https URL
+   */
+  endpoint: SesEndpoint;
+  /**
+   * The region it sends from
+   */
+  region: string;
+  /**
+   * The access key ID; an update takes blank as keeping the stored one, a create requires it
+   */
+  accessKeyId: KeptSecret;
+  /**
+   * The secret access key; an update takes blank as keeping the stored one, a create requires it
+   */
+  secretAccessKey: KeptSecret;
+  from: EmailAddress;
+  fromName?: string | null;
+  /**
+   * The SES configuration set every send through the Integration names, to route it to a dedicated IP pool. Omit or null to send through the account's default pool; an update that omits it clears it. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused
+   */
+  configurationSet?: SesConfigurationSetName | null;
+};
+
+/**
+ * Amazon SES config without the secret access key
+ */
+export type SesConfig = {
+  kind: 'ses';
+  region: string;
+  from: EmailAddress;
+  fromName: string | null;
+  /**
+   * Last 4 chars of the access key id, for recognition
+   */
+  accessKeyIdLast4: string | null;
+  /**
+   * The SES configuration set every send names; empty when sends go through the account's default pool
+   */
+  configurationSet: SesConfigurationSetName | null;
+  /**
+   * True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer
+   */
+  configurationSetMissing: boolean;
+};
+
+/**
+ * Amazon SES credentials as an update writes them: a blank secret keeps the stored one
  */
 export type SesConfigInput = {
   kind: 'ses';
@@ -7813,10 +7895,6 @@ export type SesConfigInput = {
   from: EmailAddress;
   fromName?: string | null;
   /**
-   * Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS
-   */
-  endpoint?: string | null;
-  /**
    * The SES configuration set every send through the Integration names, to route it to a dedicated IP pool. Omit or null to send through the account's default pool; an update that omits it clears it. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused
    */
   configurationSet?: SesConfigurationSetName | null;
@@ -7826,6 +7904,11 @@ export type SesConfigInput = {
  * The name of an SES configuration set, as SES names one: letters, digits, hyphens and underscores
  */
 export type SesConfigurationSetName = string;
+
+/**
+ * The https URL of an SES-compatible service's API (e.g. a self-hosted gateway)
+ */
+export type SesEndpoint = string;
 
 /**
  * Set the Workspace's Tracking domain
@@ -10433,6 +10516,8 @@ export type SiteCreateIntegrationConfigInput = ({
 } & SiteSmtpConfigInput) | ({
   kind: 'ses';
 } & SiteCreateSesConfigInput) | ({
+  kind: 'sesCompatible';
+} & SiteCreateSesCompatibleConfigInput) | ({
   kind: 'inbox';
 } & InboxConfigInput) | ({
   kind: 'telegram';
@@ -10457,11 +10542,11 @@ export type SiteCreateIntegrationInput = {
    */
   isDefault?: boolean;
   /**
-   * Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES Integration with an `endpoint`, which requires it
+   * Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it
    */
   maxPerSecond?: MaxPerSecond | null;
   /**
-   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES Integration with an `endpoint`, which requires it
+   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it
    */
   maxPerDay?: MaxPerDay | null;
   config: SiteCreateIntegrationConfigInput;
@@ -10543,7 +10628,44 @@ export type SiteCreateRuleInput = {
 };
 
 /**
- * An SES account's settings as a create writes them: its secrets are required
+ * An SES-compatible service's settings as a create writes them: its secrets are required
+ */
+export type SiteCreateSesCompatibleConfigInput = {
+  kind: 'sesCompatible';
+  /**
+   * The service's API endpoint, an https URL
+   */
+  endpoint: SesEndpoint;
+  /**
+   * The region it sends from
+   */
+  region: string;
+  /**
+   * The access key ID; a save takes blank as keeping the stored one, a create requires it
+   */
+  accessKeyId: NewSecret;
+  /**
+   * The secret access key; a save takes blank as keeping the stored one while the region, the endpoint and the access key ID stay
+   */
+  secretAccessKey: NewSecret;
+  /**
+   * The From address
+   */
+  from: EmailAddress;
+  /**
+   * The From name; blank for none
+   */
+  fromName: string;
+  /**
+   * The SES configuration set every send names, to route it to a dedicated IP pool; blank sends through the account's default pool. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused
+   */
+  configurationSet: SiteSesConfigurationSet;
+  accessKeyIdLast4?: unknown;
+  configurationSetMissing?: unknown;
+};
+
+/**
+ * An Amazon SES account's settings as a create writes them: its secrets are required
  */
 export type SiteCreateSesConfigInput = {
   kind: 'ses';
@@ -10567,10 +10689,6 @@ export type SiteCreateSesConfigInput = {
    * The From name; blank for none
    */
   fromName: string;
-  /**
-   * An SES-compatible service's API endpoint, an https URL; blank for AWS
-   */
-  endpoint: string;
   /**
    * The SES configuration set every send names, to route it to a dedicated IP pool; blank sends through the account's default pool. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused
    */
@@ -11468,6 +11586,8 @@ export type SiteIntegrationConfig = ({
 } & SiteSmtpConfig) | ({
   kind: 'ses';
 } & SiteSesConfig) | ({
+  kind: 'sesCompatible';
+} & SiteSesCompatibleConfig) | ({
   kind: 'inbox';
 } & InboxConfig) | ({
   kind: 'telegram';
@@ -11483,6 +11603,8 @@ export type SiteIntegrationConfigInput = ({
 } & SiteSmtpConfigInput) | ({
   kind: 'ses';
 } & SiteSesConfigInput) | ({
+  kind: 'sesCompatible';
+} & SiteSesCompatibleConfigInput) | ({
   kind: 'inbox';
 } & InboxConfigInput) | ({
   kind: 'telegram';
@@ -13511,7 +13633,87 @@ export type SiteSendingWindow = {
 };
 
 /**
- * An Amazon SES account's settings, or an SES-compatible service's at its own endpoint
+ * An SES-compatible service's settings, at its own endpoint
+ */
+export type SiteSesCompatibleConfig = {
+  kind: 'sesCompatible';
+  /**
+   * The service's API endpoint, an https URL
+   */
+  endpoint: string;
+  /**
+   * The region it sends from
+   */
+  region: string;
+  /**
+   * Never read back: always `''`; `accessKeyIdLast4` names the stored one
+   */
+  accessKeyId: string;
+  /**
+   * Never read back: always `''`
+   */
+  secretAccessKey: string;
+  /**
+   * The last 4 characters of the stored access key ID, for recognition
+   */
+  accessKeyIdLast4: string;
+  /**
+   * The From address
+   */
+  from: EmailAddress;
+  /**
+   * The From name; `''` while none is set
+   */
+  fromName: string;
+  /**
+   * The SES configuration set every send names; `''` when sends go through the account's default pool
+   */
+  configurationSet: SiteSesConfigurationSet;
+  /**
+   * True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer
+   */
+  configurationSetMissing: boolean;
+};
+
+/**
+ * An SES-compatible service's settings as a save of the credentials writes them: a blank secret keeps the stored one while the region, the endpoint and the access key ID stay
+ */
+export type SiteSesCompatibleConfigInput = {
+  kind: 'sesCompatible';
+  /**
+   * The service's API endpoint, an https URL
+   */
+  endpoint: SesEndpoint;
+  /**
+   * The region it sends from
+   */
+  region: string;
+  /**
+   * The access key ID; a save takes blank as keeping the stored one, a create requires it
+   */
+  accessKeyId: KeptSecret;
+  /**
+   * The secret access key; a save takes blank as keeping the stored one while the region, the endpoint and the access key ID stay
+   */
+  secretAccessKey: KeptSecret;
+  /**
+   * The From address
+   */
+  from: EmailAddress;
+  /**
+   * The From name; blank for none
+   */
+  fromName: string;
+  /**
+   * The SES configuration set every send names, to route it to a dedicated IP pool; blank sends through the account's default pool. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused
+   */
+  configurationSet: SiteSesConfigurationSet;
+  accessKeyIdLast4?: unknown;
+  configurationSetMissing?: unknown;
+};
+
+/**
+ * An Amazon SES account's settings
  */
 export type SiteSesConfig = {
   kind: 'ses';
@@ -13540,10 +13742,6 @@ export type SiteSesConfig = {
    */
   fromName: string;
   /**
-   * An SES-compatible service's API endpoint (e.g. a self-hosted gateway); `''` for AWS
-   */
-  endpoint: string;
-  /**
    * The SES configuration set every send names; `''` when sends go through the account's default pool
    */
   configurationSet: SiteSesConfigurationSet;
@@ -13554,7 +13752,7 @@ export type SiteSesConfig = {
 };
 
 /**
- * An SES account's settings as a save of the credentials writes them: a blank secret keeps the stored one
+ * An Amazon SES account's settings as a save of the credentials writes them: a blank secret keeps the stored one
  */
 export type SiteSesConfigInput = {
   kind: 'ses';
@@ -13578,10 +13776,6 @@ export type SiteSesConfigInput = {
    * The From name; blank for none
    */
   fromName: string;
-  /**
-   * An SES-compatible service's API endpoint, an https URL; blank for AWS
-   */
-  endpoint: string;
   /**
    * The SES configuration set every send names, to route it to a dedicated IP pool; blank sends through the account's default pool. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused
    */
@@ -15283,11 +15477,11 @@ export type SiteUpdateIntegrationInput = {
   enabled?: boolean;
   isDefault?: boolean;
   /**
-   * Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An SES Integration with an `endpoint` cannot be left without it
+   * Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An SES-compatible service (`sesCompatible`) cannot be left without it
    */
   maxPerSecond?: MaxPerSecond | null;
   /**
-   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep. An SES Integration with an `endpoint` cannot be left without it
+   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep. An SES-compatible service (`sesCompatible`) cannot be left without it
    */
   maxPerDay?: MaxPerDay | null;
   /**
@@ -17687,11 +17881,11 @@ export type UpdateIntegrationInput = {
   enabled?: boolean;
   isDefault?: boolean;
   /**
-   * Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An SES Integration with an `endpoint` cannot be left without it
+   * Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An SES-compatible service (`sesCompatible`) cannot be left without it
    */
   maxPerSecond?: MaxPerSecond | null;
   /**
-   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep. An SES Integration with an `endpoint` cannot be left without it
+   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep. An SES-compatible service (`sesCompatible`) cannot be left without it
    */
   maxPerDay?: MaxPerDay | null;
   config?: IntegrationConfigInput;

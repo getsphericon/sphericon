@@ -24462,9 +24462,41 @@ func (s CreateIntegrationConfigInputSum) encodeFields(e *jx.Encoder) {
 				}
 			}
 			{
-				if s.Endpoint.Set {
-					e.FieldStart("endpoint")
-					s.Endpoint.Encode(e)
+				if s.ConfigurationSet.Set {
+					e.FieldStart("configurationSet")
+					s.ConfigurationSet.Encode(e)
+				}
+			}
+		}
+	case CreateSesCompatibleConfigInputCreateIntegrationConfigInputSum:
+		e.FieldStart("kind")
+		e.Str("sesCompatible")
+		{
+			s := s.CreateSesCompatibleConfigInput
+			{
+				e.FieldStart("endpoint")
+				s.Endpoint.Encode(e)
+			}
+			{
+				e.FieldStart("region")
+				e.Str(s.Region)
+			}
+			{
+				e.FieldStart("accessKeyId")
+				s.AccessKeyId.Encode(e)
+			}
+			{
+				e.FieldStart("secretAccessKey")
+				s.SecretAccessKey.Encode(e)
+			}
+			{
+				e.FieldStart("from")
+				s.From.Encode(e)
+			}
+			{
+				if s.FromName.Set {
+					e.FieldStart("fromName")
+					s.FromName.Encode(e)
 				}
 			}
 			{
@@ -24543,6 +24575,9 @@ func (s *CreateIntegrationConfigInputSum) Decode(d *jx.Decoder) error {
 				case "ses":
 					s.Type = CreateSesConfigInputCreateIntegrationConfigInputSum
 					found = true
+				case "sesCompatible":
+					s.Type = CreateSesCompatibleConfigInputCreateIntegrationConfigInputSum
+					found = true
 				case "inbox":
 					s.Type = InboxConfigInputCreateIntegrationConfigInputSum
 					found = true
@@ -24572,6 +24607,10 @@ func (s *CreateIntegrationConfigInputSum) Decode(d *jx.Decoder) error {
 		}
 	case CreateSesConfigInputCreateIntegrationConfigInputSum:
 		if err := s.CreateSesConfigInput.Decode(d); err != nil {
+			return err
+		}
+	case CreateSesCompatibleConfigInputCreateIntegrationConfigInputSum:
+		if err := s.CreateSesCompatibleConfigInput.Decode(d); err != nil {
 			return err
 		}
 	case InboxConfigInputCreateIntegrationConfigInputSum:
@@ -25207,6 +25246,249 @@ func (s *CreateSendingDomainInput) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *CreateSesCompatibleConfigInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *CreateSesCompatibleConfigInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("endpoint")
+		s.Endpoint.Encode(e)
+	}
+	{
+		e.FieldStart("region")
+		e.Str(s.Region)
+	}
+	{
+		e.FieldStart("accessKeyId")
+		s.AccessKeyId.Encode(e)
+	}
+	{
+		e.FieldStart("secretAccessKey")
+		s.SecretAccessKey.Encode(e)
+	}
+	{
+		e.FieldStart("from")
+		s.From.Encode(e)
+	}
+	{
+		if s.FromName.Set {
+			e.FieldStart("fromName")
+			s.FromName.Encode(e)
+		}
+	}
+	{
+		if s.ConfigurationSet.Set {
+			e.FieldStart("configurationSet")
+			s.ConfigurationSet.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfCreateSesCompatibleConfigInput = [8]string{
+	0: "kind",
+	1: "endpoint",
+	2: "region",
+	3: "accessKeyId",
+	4: "secretAccessKey",
+	5: "from",
+	6: "fromName",
+	7: "configurationSet",
+}
+
+// Decode decodes CreateSesCompatibleConfigInput from json.
+func (s *CreateSesCompatibleConfigInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CreateSesCompatibleConfigInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "endpoint":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Endpoint.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"endpoint\"")
+			}
+		case "region":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Str()
+				s.Region = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"region\"")
+			}
+		case "accessKeyId":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.AccessKeyId.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"accessKeyId\"")
+			}
+		case "secretAccessKey":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				if err := s.SecretAccessKey.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"secretAccessKey\"")
+			}
+		case "from":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				if err := s.From.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"from\"")
+			}
+		case "fromName":
+			if err := func() error {
+				s.FromName.Reset()
+				if err := s.FromName.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"fromName\"")
+			}
+		case "configurationSet":
+			if err := func() error {
+				s.ConfigurationSet.Reset()
+				if err := s.ConfigurationSet.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"configurationSet\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode CreateSesCompatibleConfigInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00111111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfCreateSesCompatibleConfigInput) {
+					name = jsonFieldsNameOfCreateSesCompatibleConfigInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *CreateSesCompatibleConfigInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CreateSesCompatibleConfigInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes CreateSesCompatibleConfigInputKind as json.
+func (s CreateSesCompatibleConfigInputKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes CreateSesCompatibleConfigInputKind from json.
+func (s *CreateSesCompatibleConfigInputKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CreateSesCompatibleConfigInputKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch CreateSesCompatibleConfigInputKind(v) {
+	case CreateSesCompatibleConfigInputKindSesCompatible:
+		*s = CreateSesCompatibleConfigInputKindSesCompatible
+	default:
+		*s = CreateSesCompatibleConfigInputKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s CreateSesCompatibleConfigInputKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CreateSesCompatibleConfigInputKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *CreateSesConfigInput) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -25242,12 +25524,6 @@ func (s *CreateSesConfigInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.Endpoint.Set {
-			e.FieldStart("endpoint")
-			s.Endpoint.Encode(e)
-		}
-	}
-	{
 		if s.ConfigurationSet.Set {
 			e.FieldStart("configurationSet")
 			s.ConfigurationSet.Encode(e)
@@ -25255,15 +25531,14 @@ func (s *CreateSesConfigInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfCreateSesConfigInput = [8]string{
+var jsonFieldsNameOfCreateSesConfigInput = [7]string{
 	0: "kind",
 	1: "region",
 	2: "accessKeyId",
 	3: "secretAccessKey",
 	4: "from",
 	5: "fromName",
-	6: "endpoint",
-	7: "configurationSet",
+	6: "configurationSet",
 }
 
 // Decode decodes CreateSesConfigInput from json.
@@ -25336,16 +25611,6 @@ func (s *CreateSesConfigInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"fromName\"")
-			}
-		case "endpoint":
-			if err := func() error {
-				s.Endpoint.Reset()
-				if err := s.Endpoint.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"endpoint\"")
 			}
 		case "configurationSet":
 			if err := func() error {
@@ -39990,9 +40255,41 @@ func (s IntegrationConfigInputSum) encodeFields(e *jx.Encoder) {
 				}
 			}
 			{
-				if s.Endpoint.Set {
-					e.FieldStart("endpoint")
-					s.Endpoint.Encode(e)
+				if s.ConfigurationSet.Set {
+					e.FieldStart("configurationSet")
+					s.ConfigurationSet.Encode(e)
+				}
+			}
+		}
+	case SesCompatibleConfigInputIntegrationConfigInputSum:
+		e.FieldStart("kind")
+		e.Str("sesCompatible")
+		{
+			s := s.SesCompatibleConfigInput
+			{
+				e.FieldStart("endpoint")
+				s.Endpoint.Encode(e)
+			}
+			{
+				e.FieldStart("region")
+				e.Str(s.Region)
+			}
+			{
+				e.FieldStart("accessKeyId")
+				s.AccessKeyId.Encode(e)
+			}
+			{
+				e.FieldStart("secretAccessKey")
+				s.SecretAccessKey.Encode(e)
+			}
+			{
+				e.FieldStart("from")
+				s.From.Encode(e)
+			}
+			{
+				if s.FromName.Set {
+					e.FieldStart("fromName")
+					s.FromName.Encode(e)
 				}
 			}
 			{
@@ -40071,6 +40368,9 @@ func (s *IntegrationConfigInputSum) Decode(d *jx.Decoder) error {
 				case "ses":
 					s.Type = SesConfigInputIntegrationConfigInputSum
 					found = true
+				case "sesCompatible":
+					s.Type = SesCompatibleConfigInputIntegrationConfigInputSum
+					found = true
 				case "inbox":
 					s.Type = InboxConfigInputIntegrationConfigInputSum
 					found = true
@@ -40100,6 +40400,10 @@ func (s *IntegrationConfigInputSum) Decode(d *jx.Decoder) error {
 		}
 	case SesConfigInputIntegrationConfigInputSum:
 		if err := s.SesConfigInput.Decode(d); err != nil {
+			return err
+		}
+	case SesCompatibleConfigInputIntegrationConfigInputSum:
+		if err := s.SesCompatibleConfigInput.Decode(d); err != nil {
 			return err
 		}
 	case InboxConfigInputIntegrationConfigInputSum:
@@ -40186,8 +40490,38 @@ func (s IntegrationConfigSum) encodeFields(e *jx.Encoder) {
 				s.FromName.Encode(e)
 			}
 			{
+				e.FieldStart("accessKeyIdLast4")
+				s.AccessKeyIdLast4.Encode(e)
+			}
+			{
+				e.FieldStart("configurationSet")
+				s.ConfigurationSet.Encode(e)
+			}
+			{
+				e.FieldStart("configurationSetMissing")
+				e.Bool(s.ConfigurationSetMissing)
+			}
+		}
+	case SesCompatibleConfigIntegrationConfigSum:
+		e.FieldStart("kind")
+		e.Str("sesCompatible")
+		{
+			s := s.SesCompatibleConfig
+			{
 				e.FieldStart("endpoint")
-				s.Endpoint.Encode(e)
+				e.Str(s.Endpoint)
+			}
+			{
+				e.FieldStart("region")
+				e.Str(s.Region)
+			}
+			{
+				e.FieldStart("from")
+				s.From.Encode(e)
+			}
+			{
+				e.FieldStart("fromName")
+				s.FromName.Encode(e)
 			}
 			{
 				e.FieldStart("accessKeyIdLast4")
@@ -40277,6 +40611,9 @@ func (s *IntegrationConfigSum) Decode(d *jx.Decoder) error {
 				case "ses":
 					s.Type = SesConfigIntegrationConfigSum
 					found = true
+				case "sesCompatible":
+					s.Type = SesCompatibleConfigIntegrationConfigSum
+					found = true
 				case "inbox":
 					s.Type = InboxConfigIntegrationConfigSum
 					found = true
@@ -40306,6 +40643,10 @@ func (s *IntegrationConfigSum) Decode(d *jx.Decoder) error {
 		}
 	case SesConfigIntegrationConfigSum:
 		if err := s.SesConfig.Decode(d); err != nil {
+			return err
+		}
+	case SesCompatibleConfigIntegrationConfigSum:
+		if err := s.SesCompatibleConfig.Decode(d); err != nil {
 			return err
 		}
 	case InboxConfigIntegrationConfigSum:
@@ -62117,6 +62458,492 @@ func (s *SentByLeafKind) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *SesCompatibleConfig) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SesCompatibleConfig) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("endpoint")
+		e.Str(s.Endpoint)
+	}
+	{
+		e.FieldStart("region")
+		e.Str(s.Region)
+	}
+	{
+		e.FieldStart("from")
+		s.From.Encode(e)
+	}
+	{
+		e.FieldStart("fromName")
+		s.FromName.Encode(e)
+	}
+	{
+		e.FieldStart("accessKeyIdLast4")
+		s.AccessKeyIdLast4.Encode(e)
+	}
+	{
+		e.FieldStart("configurationSet")
+		s.ConfigurationSet.Encode(e)
+	}
+	{
+		e.FieldStart("configurationSetMissing")
+		e.Bool(s.ConfigurationSetMissing)
+	}
+}
+
+var jsonFieldsNameOfSesCompatibleConfig = [8]string{
+	0: "kind",
+	1: "endpoint",
+	2: "region",
+	3: "from",
+	4: "fromName",
+	5: "accessKeyIdLast4",
+	6: "configurationSet",
+	7: "configurationSetMissing",
+}
+
+// Decode decodes SesCompatibleConfig from json.
+func (s *SesCompatibleConfig) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SesCompatibleConfig to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "endpoint":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.Endpoint = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"endpoint\"")
+			}
+		case "region":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Str()
+				s.Region = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"region\"")
+			}
+		case "from":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.From.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"from\"")
+			}
+		case "fromName":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				if err := s.FromName.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"fromName\"")
+			}
+		case "accessKeyIdLast4":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				if err := s.AccessKeyIdLast4.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"accessKeyIdLast4\"")
+			}
+		case "configurationSet":
+			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ConfigurationSet.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"configurationSet\"")
+			}
+		case "configurationSetMissing":
+			requiredBitSet[0] |= 1 << 7
+			if err := func() error {
+				v, err := d.Bool()
+				s.ConfigurationSetMissing = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"configurationSetMissing\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SesCompatibleConfig")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b11111111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSesCompatibleConfig) {
+					name = jsonFieldsNameOfSesCompatibleConfig[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SesCompatibleConfig) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SesCompatibleConfig) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SesCompatibleConfigInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SesCompatibleConfigInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("endpoint")
+		s.Endpoint.Encode(e)
+	}
+	{
+		e.FieldStart("region")
+		e.Str(s.Region)
+	}
+	{
+		e.FieldStart("accessKeyId")
+		s.AccessKeyId.Encode(e)
+	}
+	{
+		e.FieldStart("secretAccessKey")
+		s.SecretAccessKey.Encode(e)
+	}
+	{
+		e.FieldStart("from")
+		s.From.Encode(e)
+	}
+	{
+		if s.FromName.Set {
+			e.FieldStart("fromName")
+			s.FromName.Encode(e)
+		}
+	}
+	{
+		if s.ConfigurationSet.Set {
+			e.FieldStart("configurationSet")
+			s.ConfigurationSet.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfSesCompatibleConfigInput = [8]string{
+	0: "kind",
+	1: "endpoint",
+	2: "region",
+	3: "accessKeyId",
+	4: "secretAccessKey",
+	5: "from",
+	6: "fromName",
+	7: "configurationSet",
+}
+
+// Decode decodes SesCompatibleConfigInput from json.
+func (s *SesCompatibleConfigInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SesCompatibleConfigInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "endpoint":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Endpoint.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"endpoint\"")
+			}
+		case "region":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Str()
+				s.Region = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"region\"")
+			}
+		case "accessKeyId":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.AccessKeyId.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"accessKeyId\"")
+			}
+		case "secretAccessKey":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				if err := s.SecretAccessKey.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"secretAccessKey\"")
+			}
+		case "from":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				if err := s.From.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"from\"")
+			}
+		case "fromName":
+			if err := func() error {
+				s.FromName.Reset()
+				if err := s.FromName.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"fromName\"")
+			}
+		case "configurationSet":
+			if err := func() error {
+				s.ConfigurationSet.Reset()
+				if err := s.ConfigurationSet.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"configurationSet\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SesCompatibleConfigInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00111111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSesCompatibleConfigInput) {
+					name = jsonFieldsNameOfSesCompatibleConfigInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SesCompatibleConfigInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SesCompatibleConfigInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes SesCompatibleConfigInputKind as json.
+func (s SesCompatibleConfigInputKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes SesCompatibleConfigInputKind from json.
+func (s *SesCompatibleConfigInputKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SesCompatibleConfigInputKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch SesCompatibleConfigInputKind(v) {
+	case SesCompatibleConfigInputKindSesCompatible:
+		*s = SesCompatibleConfigInputKindSesCompatible
+	default:
+		*s = SesCompatibleConfigInputKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s SesCompatibleConfigInputKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SesCompatibleConfigInputKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes SesCompatibleConfigKind as json.
+func (s SesCompatibleConfigKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes SesCompatibleConfigKind from json.
+func (s *SesCompatibleConfigKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SesCompatibleConfigKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch SesCompatibleConfigKind(v) {
+	case SesCompatibleConfigKindSesCompatible:
+		*s = SesCompatibleConfigKindSesCompatible
+	default:
+		*s = SesCompatibleConfigKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s SesCompatibleConfigKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SesCompatibleConfigKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *SesConfig) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -62142,10 +62969,6 @@ func (s *SesConfig) encodeFields(e *jx.Encoder) {
 		s.FromName.Encode(e)
 	}
 	{
-		e.FieldStart("endpoint")
-		s.Endpoint.Encode(e)
-	}
-	{
 		e.FieldStart("accessKeyIdLast4")
 		s.AccessKeyIdLast4.Encode(e)
 	}
@@ -62159,15 +62982,14 @@ func (s *SesConfig) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSesConfig = [8]string{
+var jsonFieldsNameOfSesConfig = [7]string{
 	0: "kind",
 	1: "region",
 	2: "from",
 	3: "fromName",
-	4: "endpoint",
-	5: "accessKeyIdLast4",
-	6: "configurationSet",
-	7: "configurationSetMissing",
+	4: "accessKeyIdLast4",
+	5: "configurationSet",
+	6: "configurationSetMissing",
 }
 
 // Decode decodes SesConfig from json.
@@ -62221,18 +63043,8 @@ func (s *SesConfig) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"fromName\"")
 			}
-		case "endpoint":
-			requiredBitSet[0] |= 1 << 4
-			if err := func() error {
-				if err := s.Endpoint.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"endpoint\"")
-			}
 		case "accessKeyIdLast4":
-			requiredBitSet[0] |= 1 << 5
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				if err := s.AccessKeyIdLast4.Decode(d); err != nil {
 					return err
@@ -62242,7 +63054,7 @@ func (s *SesConfig) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"accessKeyIdLast4\"")
 			}
 		case "configurationSet":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				if err := s.ConfigurationSet.Decode(d); err != nil {
 					return err
@@ -62252,7 +63064,7 @@ func (s *SesConfig) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"configurationSet\"")
 			}
 		case "configurationSetMissing":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				v, err := d.Bool()
 				s.ConfigurationSetMissing = bool(v)
@@ -62273,7 +63085,7 @@ func (s *SesConfig) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b11111111,
+		0b01111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -62355,12 +63167,6 @@ func (s *SesConfigInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.Endpoint.Set {
-			e.FieldStart("endpoint")
-			s.Endpoint.Encode(e)
-		}
-	}
-	{
 		if s.ConfigurationSet.Set {
 			e.FieldStart("configurationSet")
 			s.ConfigurationSet.Encode(e)
@@ -62368,15 +63174,14 @@ func (s *SesConfigInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSesConfigInput = [8]string{
+var jsonFieldsNameOfSesConfigInput = [7]string{
 	0: "kind",
 	1: "region",
 	2: "accessKeyId",
 	3: "secretAccessKey",
 	4: "from",
 	5: "fromName",
-	6: "endpoint",
-	7: "configurationSet",
+	6: "configurationSet",
 }
 
 // Decode decodes SesConfigInput from json.
@@ -62449,16 +63254,6 @@ func (s *SesConfigInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"fromName\"")
-			}
-		case "endpoint":
-			if err := func() error {
-				s.Endpoint.Reset()
-				if err := s.Endpoint.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"endpoint\"")
 			}
 		case "configurationSet":
 			if err := func() error {
@@ -62638,6 +63433,46 @@ func (s SesConfigurationSetName) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *SesConfigurationSetName) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes SesEndpoint as json.
+func (s SesEndpoint) Encode(e *jx.Encoder) {
+	unwrapped := string(s)
+
+	e.Str(unwrapped)
+}
+
+// Decode decodes SesEndpoint from json.
+func (s *SesEndpoint) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SesEndpoint to nil")
+	}
+	var unwrapped string
+	if err := func() error {
+		v, err := d.Str()
+		unwrapped = string(v)
+		if err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "alias")
+	}
+	*s = SesEndpoint(unwrapped)
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s SesEndpoint) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SesEndpoint) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

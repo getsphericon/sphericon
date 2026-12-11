@@ -2567,7 +2567,7 @@ export const zSentByLeafInput = z.strictObject({
 export const zSesConfigurationSetName = z.string().min(1).max(64).regex(/^[A-Za-z0-9_-]+$/);
 
 /**
- * SES credentials as a create writes them: its secrets are required
+ * Amazon SES credentials as a create writes them: its secrets are required
  */
 export const zCreateSesConfigInput = z.object({
   kind: z.enum(['ses']),
@@ -2576,26 +2576,38 @@ export const zCreateSesConfigInput = z.object({
   secretAccessKey: zNewSecret,
   from: zEmailAddress,
   fromName: z.string().nullable().exactOptional(),
-  endpoint: z.string().nullable().exactOptional(),
   configurationSet: zSesConfigurationSetName.nullable().exactOptional()
 });
 
 /**
- * SES config without the secret access key
+ * An SES-compatible service's config without the secret access key
  */
-export const zSesConfig = z.object({
-  kind: z.enum(['ses']),
+export const zSesCompatibleConfig = z.object({
+  kind: z.enum(['sesCompatible']),
+  endpoint: z.string(),
   region: z.string(),
   from: zEmailAddress,
   fromName: z.string().nullable(),
-  endpoint: z.string().nullable(),
   accessKeyIdLast4: z.string().nullable(),
   configurationSet: zSesConfigurationSetName.nullable(),
   configurationSetMissing: z.boolean()
 });
 
 /**
- * SES credentials as an update writes them: a blank secret keeps the stored one
+ * Amazon SES config without the secret access key
+ */
+export const zSesConfig = z.object({
+  kind: z.enum(['ses']),
+  region: z.string(),
+  from: zEmailAddress,
+  fromName: z.string().nullable(),
+  accessKeyIdLast4: z.string().nullable(),
+  configurationSet: zSesConfigurationSetName.nullable(),
+  configurationSetMissing: z.boolean()
+});
+
+/**
+ * Amazon SES credentials as an update writes them: a blank secret keeps the stored one
  */
 export const zSesConfigInput = z.object({
   kind: z.enum(['ses']),
@@ -2604,7 +2616,39 @@ export const zSesConfigInput = z.object({
   secretAccessKey: zKeptSecret,
   from: zEmailAddress,
   fromName: z.string().nullable().exactOptional(),
-  endpoint: z.string().nullable().exactOptional(),
+  configurationSet: zSesConfigurationSetName.nullable().exactOptional()
+});
+
+/**
+ * The https URL of an SES-compatible service's API (e.g. a self-hosted gateway)
+ */
+export const zSesEndpoint = z.string().max(2048).regex(/^https:\/\/\S+$/);
+
+/**
+ * An SES-compatible service's credentials as a create writes them: its secrets are required
+ */
+export const zCreateSesCompatibleConfigInput = z.object({
+  kind: z.enum(['sesCompatible']),
+  endpoint: zSesEndpoint,
+  region: z.string().min(1),
+  accessKeyId: zNewSecret,
+  secretAccessKey: zNewSecret,
+  from: zEmailAddress,
+  fromName: z.string().nullable().exactOptional(),
+  configurationSet: zSesConfigurationSetName.nullable().exactOptional()
+});
+
+/**
+ * An SES-compatible service's credentials as an update writes them: a blank secret keeps the stored one while the region, the endpoint and the access key ID stay
+ */
+export const zSesCompatibleConfigInput = z.object({
+  kind: z.enum(['sesCompatible']),
+  endpoint: zSesEndpoint,
+  region: z.string().min(1),
+  accessKeyId: zKeptSecret,
+  secretAccessKey: zKeptSecret,
+  from: zEmailAddress,
+  fromName: z.string().nullable().exactOptional(),
   configurationSet: zSesConfigurationSetName.nullable().exactOptional()
 });
 
@@ -4277,7 +4321,23 @@ export const zSiteSendingRulesResource = z.object({
 export const zSiteSesConfigurationSet = z.string().max(64).regex(/^[A-Za-z0-9_-]*$/);
 
 /**
- * An SES account's settings as a create writes them: its secrets are required
+ * An SES-compatible service's settings as a create writes them: its secrets are required
+ */
+export const zSiteCreateSesCompatibleConfigInput = z.strictObject({
+  kind: z.enum(['sesCompatible']),
+  endpoint: zSesEndpoint,
+  region: z.string().min(1),
+  accessKeyId: zNewSecret,
+  secretAccessKey: zNewSecret,
+  from: zEmailAddress,
+  fromName: z.string(),
+  configurationSet: zSiteSesConfigurationSet,
+  accessKeyIdLast4: z.unknown().exactOptional(),
+  configurationSetMissing: z.unknown().exactOptional()
+});
+
+/**
+ * An Amazon SES account's settings as a create writes them: its secrets are required
  */
 export const zSiteCreateSesConfigInput = z.strictObject({
   kind: z.enum(['ses']),
@@ -4286,14 +4346,45 @@ export const zSiteCreateSesConfigInput = z.strictObject({
   secretAccessKey: zNewSecret,
   from: zEmailAddress,
   fromName: z.string(),
-  endpoint: z.string(),
   configurationSet: zSiteSesConfigurationSet,
   accessKeyIdLast4: z.unknown().exactOptional(),
   configurationSetMissing: z.unknown().exactOptional()
 });
 
 /**
- * An Amazon SES account's settings, or an SES-compatible service's at its own endpoint
+ * An SES-compatible service's settings, at its own endpoint
+ */
+export const zSiteSesCompatibleConfig = z.object({
+  kind: z.enum(['sesCompatible']),
+  endpoint: z.string(),
+  region: z.string(),
+  accessKeyId: z.string(),
+  secretAccessKey: z.string(),
+  accessKeyIdLast4: z.string(),
+  from: zEmailAddress,
+  fromName: z.string(),
+  configurationSet: zSiteSesConfigurationSet,
+  configurationSetMissing: z.boolean()
+});
+
+/**
+ * An SES-compatible service's settings as a save of the credentials writes them: a blank secret keeps the stored one while the region, the endpoint and the access key ID stay
+ */
+export const zSiteSesCompatibleConfigInput = z.strictObject({
+  kind: z.enum(['sesCompatible']),
+  endpoint: zSesEndpoint,
+  region: z.string().min(1),
+  accessKeyId: zKeptSecret,
+  secretAccessKey: zKeptSecret,
+  from: zEmailAddress,
+  fromName: z.string(),
+  configurationSet: zSiteSesConfigurationSet,
+  accessKeyIdLast4: z.unknown().exactOptional(),
+  configurationSetMissing: z.unknown().exactOptional()
+});
+
+/**
+ * An Amazon SES account's settings
  */
 export const zSiteSesConfig = z.object({
   kind: z.enum(['ses']),
@@ -4303,13 +4394,12 @@ export const zSiteSesConfig = z.object({
   accessKeyIdLast4: z.string(),
   from: zEmailAddress,
   fromName: z.string(),
-  endpoint: z.string(),
   configurationSet: zSiteSesConfigurationSet,
   configurationSetMissing: z.boolean()
 });
 
 /**
- * An SES account's settings as a save of the credentials writes them: a blank secret keeps the stored one
+ * An Amazon SES account's settings as a save of the credentials writes them: a blank secret keeps the stored one
  */
 export const zSiteSesConfigInput = z.strictObject({
   kind: z.enum(['ses']),
@@ -4318,7 +4408,6 @@ export const zSiteSesConfigInput = z.strictObject({
   secretAccessKey: zKeptSecret,
   from: zEmailAddress,
   fromName: z.string(),
-  endpoint: z.string(),
   configurationSet: zSiteSesConfigurationSet,
   accessKeyIdLast4: z.unknown().exactOptional(),
   configurationSetMissing: z.unknown().exactOptional()
@@ -5047,6 +5136,7 @@ export const zSmtpConfigInput = z.object({
 export const zCreateIntegrationConfigInput = z.discriminatedUnion('kind', [
   zSmtpConfigInput.extend({ kind: z.literal('smtp') }),
   zCreateSesConfigInput.extend({ kind: z.literal('ses') }),
+  zCreateSesCompatibleConfigInput.extend({ kind: z.literal('sesCompatible') }),
   zInboxConfigInput.extend({ kind: z.literal('inbox') }),
   zCreateTelegramConfigInput.extend({ kind: z.literal('telegram') }),
   zCreateTwilioConfigInput.extend({ kind: z.literal('twilio') })
@@ -7673,6 +7763,7 @@ export const zTwilioConfig = z.object({
 export const zIntegrationConfig = z.discriminatedUnion('kind', [
   zSmtpConfig.extend({ kind: z.literal('smtp') }),
   zSesConfig.extend({ kind: z.literal('ses') }),
+  zSesCompatibleConfig.extend({ kind: z.literal('sesCompatible') }),
   zInboxConfig.extend({ kind: z.literal('inbox') }),
   zTelegramConfig.extend({ kind: z.literal('telegram') }),
   zTwilioConfig.extend({ kind: z.literal('twilio') })
@@ -7695,6 +7786,7 @@ export const zTwilioConfigInput = z.object({
 export const zIntegrationConfigInput = z.discriminatedUnion('kind', [
   zSmtpConfigInput.extend({ kind: z.literal('smtp') }),
   zSesConfigInput.extend({ kind: z.literal('ses') }),
+  zSesCompatibleConfigInput.extend({ kind: z.literal('sesCompatible') }),
   zInboxConfigInput.extend({ kind: z.literal('inbox') }),
   zTelegramConfigInput.extend({ kind: z.literal('telegram') }),
   zTwilioConfigInput.extend({ kind: z.literal('twilio') })
@@ -7725,6 +7817,7 @@ export const zSiteCreateTwilioConfigInput = z.strictObject({
 export const zSiteCreateIntegrationConfigInput = z.discriminatedUnion('kind', [
   zSiteSmtpConfigInput.extend({ kind: z.literal('smtp') }),
   zSiteCreateSesConfigInput.extend({ kind: z.literal('ses') }),
+  zSiteCreateSesCompatibleConfigInput.extend({ kind: z.literal('sesCompatible') }),
   zInboxConfigInput.extend({ kind: z.literal('inbox') }),
   zSiteCreateTelegramConfigInput.extend({ kind: z.literal('telegram') }),
   zSiteCreateTwilioConfigInput.extend({ kind: z.literal('twilio') })
@@ -7764,6 +7857,7 @@ export const zSiteTwilioConfig = z.object({
 export const zSiteIntegrationConfig = z.discriminatedUnion('kind', [
   zSiteSmtpConfig.extend({ kind: z.literal('smtp') }),
   zSiteSesConfig.extend({ kind: z.literal('ses') }),
+  zSiteSesCompatibleConfig.extend({ kind: z.literal('sesCompatible') }),
   zInboxConfig.extend({ kind: z.literal('inbox') }),
   zSiteTelegramConfig.extend({ kind: z.literal('telegram') }),
   zSiteTwilioConfig.extend({ kind: z.literal('twilio') })
@@ -7814,6 +7908,7 @@ export const zSiteTwilioConfigInput = z.strictObject({
 export const zSiteIntegrationConfigInput = z.discriminatedUnion('kind', [
   zSiteSmtpConfigInput.extend({ kind: z.literal('smtp') }),
   zSiteSesConfigInput.extend({ kind: z.literal('ses') }),
+  zSiteSesCompatibleConfigInput.extend({ kind: z.literal('sesCompatible') }),
   zInboxConfigInput.extend({ kind: z.literal('inbox') }),
   zSiteTelegramConfigInput.extend({ kind: z.literal('telegram') }),
   zSiteTwilioConfigInput.extend({ kind: z.literal('twilio') })

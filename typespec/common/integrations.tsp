@@ -36,10 +36,13 @@ model SmtpConfigInput {
   fromName?: string | null;
 }
 
-/** SES credentials */
-model SesConfigInputOf<Secret extends string> {
-  kind: "ses";
+/** The https URL of an SES-compatible service's API (e.g. a self-hosted gateway) */
+@pattern("^https://\\S+$")
+@maxLength(2048)
+scalar SesEndpoint extends string;
 
+/** What Amazon SES and an SES-compatible service share, as an update or a create writes it */
+model SesAccountInputOf<Secret extends string> {
   /** The region it sends from */
   @minLength(1)
   region: string;
@@ -53,18 +56,37 @@ model SesConfigInputOf<Secret extends string> {
   from: EmailAddress;
   fromName?: string | null;
 
-  /** Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS */
-  endpoint?: string | null;
-
   /** The SES configuration set every send through the Integration names, to route it to a dedicated IP pool. Omit or null to send through the account's default pool; an update that omits it clears it. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused */
   configurationSet?: SesConfigurationSetName | null;
 }
 
-/** SES credentials as an update writes them: a blank secret keeps the stored one */
+/** Amazon SES credentials */
+model SesConfigInputOf<Secret extends string> {
+  kind: "ses";
+  ...SesAccountInputOf<Secret>;
+}
+
+/** Amazon SES credentials as an update writes them: a blank secret keeps the stored one */
 model SesConfigInput is SesConfigInputOf<KeptSecret>;
 
-/** SES credentials as a create writes them: its secrets are required */
+/** Amazon SES credentials as a create writes them: its secrets are required */
 model CreateSesConfigInput is SesConfigInputOf<NewSecret>;
+
+/** An SES-compatible service's credentials: the Amazon SES ones and its endpoint, required on every write. Its Provider limit is required (the service has no quota call) */
+model SesCompatibleConfigInputOf<Secret extends string> {
+  kind: "sesCompatible";
+
+  /** The service's API endpoint, an https URL */
+  endpoint: SesEndpoint;
+
+  ...SesAccountInputOf<Secret>;
+}
+
+/** An SES-compatible service's credentials as an update writes them: a blank secret keeps the stored one while the region, the endpoint and the access key ID stay */
+model SesCompatibleConfigInput is SesCompatibleConfigInputOf<KeptSecret>;
+
+/** An SES-compatible service's credentials as a create writes them: its secrets are required */
+model CreateSesCompatibleConfigInput is SesCompatibleConfigInputOf<NewSecret>;
 
 /** The Test inbox takes no credentials: a Workspace has at most one */
 model InboxConfigInput {
@@ -127,6 +149,7 @@ enum SmsFromKind {
 union IntegrationConfigInput {
   smtp: SmtpConfigInput,
   ses: SesConfigInput,
+  sesCompatible: SesCompatibleConfigInput,
   inbox: InboxConfigInput,
   telegram: TelegramConfigInput,
   twilio: TwilioConfigInput,
@@ -137,6 +160,7 @@ union IntegrationConfigInput {
 union CreateIntegrationConfigInput {
   smtp: SmtpConfigInput,
   ses: CreateSesConfigInput,
+  sesCompatible: CreateSesCompatibleConfigInput,
   inbox: InboxConfigInput,
   telegram: CreateTelegramConfigInput,
   twilio: CreateTwilioConfigInput,
@@ -167,10 +191,10 @@ model CreateIntegrationInput {
   /** Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Test inbox */
   isDefault?: boolean;
 
-  /** Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES Integration with an `endpoint`, which requires it */
+  /** Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it */
   maxPerSecond?: MaxPerSecond | null;
 
-  /** Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES Integration with an `endpoint`, which requires it */
+  /** Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it */
   maxPerDay?: MaxPerDay | null;
 
   config: CreateIntegrationConfigInput;
@@ -189,10 +213,10 @@ model UpdateIntegrationInput {
   enabled?: boolean;
   isDefault?: boolean;
 
-  /** Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An SES Integration with an `endpoint` cannot be left without it */
+  /** Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An SES-compatible service (`sesCompatible`) cannot be left without it */
   maxPerSecond?: MaxPerSecond | null;
 
-  /** Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep. An SES Integration with an `endpoint` cannot be left without it */
+  /** Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep. An SES-compatible service (`sesCompatible`) cannot be left without it */
   maxPerDay?: MaxPerDay | null;
 
   config?: IntegrationConfigInput;
@@ -292,15 +316,33 @@ model SmtpConfig {
   fromName: string | null;
 }
 
-/** SES config without the secret access key */
+/** Amazon SES config without the secret access key */
 model SesConfig {
   kind: "ses";
   region: string;
   from: EmailAddress;
   fromName: string | null;
 
-  /** Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS */
-  endpoint: string | null;
+  /** Last 4 chars of the access key id, for recognition */
+  accessKeyIdLast4: string | null;
+
+  /** The SES configuration set every send names; empty when sends go through the account's default pool */
+  configurationSet: SesConfigurationSetName | null;
+
+  /** True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer */
+  configurationSetMissing: boolean;
+}
+
+/** An SES-compatible service's config without the secret access key */
+model SesCompatibleConfig {
+  kind: "sesCompatible";
+
+  /** The service's API endpoint */
+  endpoint: string;
+
+  region: string;
+  from: EmailAddress;
+  fromName: string | null;
 
   /** Last 4 chars of the access key id, for recognition */
   accessKeyIdLast4: string | null;
@@ -353,6 +395,7 @@ model TwilioConfig {
 union IntegrationConfig {
   smtp: SmtpConfig,
   ses: SesConfig,
+  sesCompatible: SesCompatibleConfig,
   inbox: InboxConfig,
   telegram: TelegramConfig,
   twilio: TwilioConfig,

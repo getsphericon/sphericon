@@ -7,6 +7,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .inbox_config import InboxConfig
+    from .ses_compatible_config import SesCompatibleConfig
     from .ses_config import SesConfig
     from .smtp_config import SmtpConfig
     from .telegram_config import TelegramConfig
@@ -15,13 +16,15 @@ if TYPE_CHECKING:
 @dataclass
 class IntegrationConfig(BackedModel, ComposedTypeWrapper, Parsable):
     """
-    Composed type wrapper for classes InboxConfig, SesConfig, SmtpConfig, TelegramConfig, TwilioConfig
+    Composed type wrapper for classes InboxConfig, SesCompatibleConfig, SesConfig, SmtpConfig, TelegramConfig, TwilioConfig
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
     # Composed type representation for type InboxConfig
     inbox_config: Optional[InboxConfig] = None
+    # Composed type representation for type SesCompatibleConfig
+    ses_compatible_config: Optional[SesCompatibleConfig] = None
     # Composed type representation for type SesConfig
     ses_config: Optional[SesConfig] = None
     # Composed type representation for type SmtpConfig
@@ -50,6 +53,10 @@ class IntegrationConfig(BackedModel, ComposedTypeWrapper, Parsable):
             from .inbox_config import InboxConfig
 
             result.inbox_config = InboxConfig()
+        elif mapping_value and mapping_value.casefold() == "sesCompatible".casefold():
+            from .ses_compatible_config import SesCompatibleConfig
+
+            result.ses_compatible_config = SesCompatibleConfig()
         elif mapping_value and mapping_value.casefold() == "ses".casefold():
             from .ses_config import SesConfig
 
@@ -74,6 +81,7 @@ class IntegrationConfig(BackedModel, ComposedTypeWrapper, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         from .inbox_config import InboxConfig
+        from .ses_compatible_config import SesCompatibleConfig
         from .ses_config import SesConfig
         from .smtp_config import SmtpConfig
         from .telegram_config import TelegramConfig
@@ -81,6 +89,8 @@ class IntegrationConfig(BackedModel, ComposedTypeWrapper, Parsable):
 
         if self.inbox_config:
             return self.inbox_config.get_field_deserializers()
+        if self.ses_compatible_config:
+            return self.ses_compatible_config.get_field_deserializers()
         if self.ses_config:
             return self.ses_config.get_field_deserializers()
         if self.smtp_config:
@@ -101,6 +111,8 @@ class IntegrationConfig(BackedModel, ComposedTypeWrapper, Parsable):
             raise TypeError("writer cannot be null.")
         if self.inbox_config is not None:
             writer.write_object_value(None, self.inbox_config)
+        elif self.ses_compatible_config is not None:
+            writer.write_object_value(None, self.ses_compatible_config)
         elif self.ses_config is not None:
             writer.write_object_value(None, self.ses_config)
         elif self.smtp_config is not None:

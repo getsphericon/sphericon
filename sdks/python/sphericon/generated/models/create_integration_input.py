@@ -26,9 +26,9 @@ class CreateIntegrationInput(BackedModel, Parsable):
     enabled: Optional[bool] = None
     # Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Test inbox
     is_default: Optional[bool] = None
-    # Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES Integration with an `endpoint`, which requires it
+    # Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it
     max_per_day: Optional[MaxPerDay] = None
-    # Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES Integration with an `endpoint`, which requires it
+    # Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES-compatible service (`sesCompatible`), which requires it
     max_per_second: Optional[MaxPerSecond] = None
     # Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender
     name: Optional[str] = None

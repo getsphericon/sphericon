@@ -910,6 +910,11 @@ func mergeSES(next, prev []byte) ([]byte, error) {
 	if err := json.Unmarshal(prev, &p); err != nil {
 		return nil, err
 	}
+	// Whether the config has an endpoint tells an SES-compatible service from Amazon SES, and which
+	// of the two an Integration is, is fixed when it is created (ADR 0234).
+	if (n.Endpoint == "") != (p.Endpoint == "") {
+		return nil, refuse(fieldname.Config, i18n.ErrorsIntegrationKindMismatch, nil)
+	}
 	if n.AccessKeyID == "" {
 		n.AccessKeyID = p.AccessKeyID
 	}

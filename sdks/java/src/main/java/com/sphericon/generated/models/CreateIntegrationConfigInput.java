@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Composed type wrapper for classes {@link CreateSesConfigInput}, {@link CreateTelegramConfigInput}, {@link CreateTwilioConfigInput}, {@link InboxConfigInput}, {@link SmtpConfigInput}
+ * Composed type wrapper for classes {@link CreateSesCompatibleConfigInput}, {@link CreateSesConfigInput}, {@link CreateTelegramConfigInput}, {@link CreateTwilioConfigInput}, {@link InboxConfigInput}, {@link SmtpConfigInput}
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, Parsable {
@@ -38,7 +38,9 @@ public class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWr
         final ParseNode mappingValueNode = parseNode.getChildNode("kind");
         if (mappingValueNode != null) {
             final String mappingValue = mappingValueNode.getStringValue();
-            if ("ses".equalsIgnoreCase(mappingValue)) {
+            if ("sesCompatible".equalsIgnoreCase(mappingValue)) {
+                result.setCreateSesCompatibleConfigInput(new CreateSesCompatibleConfigInput());
+            } else if ("ses".equalsIgnoreCase(mappingValue)) {
                 result.setCreateSesConfigInput(new CreateSesConfigInput());
             } else if ("telegram".equalsIgnoreCase(mappingValue)) {
                 result.setCreateTelegramConfigInput(new CreateTelegramConfigInput());
@@ -59,6 +61,14 @@ public class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWr
     @jakarta.annotation.Nonnull
     public BackingStore getBackingStore() {
         return this.backingStore;
+    }
+    /**
+     * Gets the CreateSesCompatibleConfigInput property value. Composed type representation for type {@link CreateSesCompatibleConfigInput}
+     * @return a {@link CreateSesCompatibleConfigInput}
+     */
+    @jakarta.annotation.Nullable
+    public CreateSesCompatibleConfigInput getCreateSesCompatibleConfigInput() {
+        return this.backingStore.get("createSesCompatibleConfigInput");
     }
     /**
      * Gets the CreateSesConfigInput property value. Composed type representation for type {@link CreateSesConfigInput}
@@ -90,7 +100,9 @@ public class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWr
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        if (this.getCreateSesConfigInput() != null) {
+        if (this.getCreateSesCompatibleConfigInput() != null) {
+            return this.getCreateSesCompatibleConfigInput().getFieldDeserializers();
+        } else if (this.getCreateSesConfigInput() != null) {
             return this.getCreateSesConfigInput().getFieldDeserializers();
         } else if (this.getCreateTelegramConfigInput() != null) {
             return this.getCreateTelegramConfigInput().getFieldDeserializers();
@@ -125,7 +137,9 @@ public class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWr
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        if (this.getCreateSesConfigInput() != null) {
+        if (this.getCreateSesCompatibleConfigInput() != null) {
+            writer.writeObjectValue(null, this.getCreateSesCompatibleConfigInput());
+        } else if (this.getCreateSesConfigInput() != null) {
             writer.writeObjectValue(null, this.getCreateSesConfigInput());
         } else if (this.getCreateTelegramConfigInput() != null) {
             writer.writeObjectValue(null, this.getCreateTelegramConfigInput());
@@ -144,6 +158,13 @@ public class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWr
     public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
         Objects.requireNonNull(value);
         this.backingStore = value;
+    }
+    /**
+     * Sets the CreateSesCompatibleConfigInput property value. Composed type representation for type {@link CreateSesCompatibleConfigInput}
+     * @param value Value to set for the CreateSesCompatibleConfigInput property.
+     */
+    public void setCreateSesCompatibleConfigInput(@jakarta.annotation.Nullable final CreateSesCompatibleConfigInput value) {
+        this.backingStore.set("createSesCompatibleConfigInput", value);
     }
     /**
      * Sets the CreateSesConfigInput property value. Composed type representation for type {@link CreateSesConfigInput}

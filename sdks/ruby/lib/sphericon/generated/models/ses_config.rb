@@ -5,7 +5,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # SES config without the secret access key
+      # Amazon SES config without the secret access key
       class SesConfig
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
@@ -48,15 +48,6 @@ module Sphericon
 
         def configuration_set_missing=(value)
           @backing_store.set("configurationSetMissing", value)
-        end
-
-        # Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS
-        def endpoint
-          @backing_store.get("endpoint")
-        end
-
-        def endpoint=(value)
-          @backing_store.set("endpoint", value)
         end
 
         # The from property
@@ -118,7 +109,6 @@ module Sphericon
             "accessKeyIdLast4" => ->(n) { @backing_store.set("accessKeyIdLast4", n.get_object_value(->(pn) { Sphericon::Generated::Models::SesConfigAccessKeyIdLast4.create_from_discriminator_value(pn) })) },
             "configurationSet" => ->(n) { @backing_store.set("configurationSet", n.get_object_value(->(pn) { Sphericon::Generated::Models::SesConfigurationSetName.create_from_discriminator_value(pn) })) },
             "configurationSetMissing" => ->(n) { @backing_store.set("configurationSetMissing", n.get_boolean_value) },
-            "endpoint" => ->(n) { @backing_store.set("endpoint", n.get_object_value(->(pn) { Sphericon::Generated::Models::SesConfigEndpoint.create_from_discriminator_value(pn) })) },
             "from" => ->(n) { @backing_store.set("from", n.get_string_value) },
             "fromName" => ->(n) { @backing_store.set("fromName", n.get_object_value(->(pn) { Sphericon::Generated::Models::SesConfigFromName.create_from_discriminator_value(pn) })) },
             "kind" => ->(n) { @backing_store.set("kind", n.get_enum_value(Sphericon::Generated::Models::SesConfigKind)) },
@@ -135,7 +125,6 @@ module Sphericon
           writer.write_object_value("accessKeyIdLast4", @backing_store.get("accessKeyIdLast4"))
           writer.write_object_value("configurationSet", @backing_store.get("configurationSet"))
           writer.write_boolean_value("configurationSetMissing", @backing_store.get("configurationSetMissing"))
-          writer.write_object_value("endpoint", @backing_store.get("endpoint"))
           writer.write_string_value("from", @backing_store.get("from"))
           writer.write_object_value("fromName", @backing_store.get("fromName"))
           writer.write_enum_value("kind", @backing_store.get("kind"))

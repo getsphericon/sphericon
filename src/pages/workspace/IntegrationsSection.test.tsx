@@ -170,7 +170,7 @@ const requiredOnCreate: [tile: string, labels: RegExp[], choose: typeof chooseAu
   ],
   [
     'SES-compatible service',
-    [/^AWS region/, /^Access key ID/, /^Secret access key/, /^From address/],
+    [/^Custom endpoint/, /^AWS region/, /^Access key ID/, /^Secret access key/, /^From address/],
     keepDefaults,
   ],
   ['Telegram', [/^Bot token/], keepDefaults],
@@ -193,7 +193,8 @@ test.each(requiredOnCreate)(
     expect(bodies).toEqual([])
 
     const first = dialog.getByLabelText(labels.at(0) ?? '')
-    await first.fill('x')
+    // Any text is valid for the first field of a tile, an endpoint's being an https URL.
+    await first.fill('https://x.example.com')
     await userEvent.tab()
     await expect.element(first).toBeValid()
   },
@@ -243,7 +244,6 @@ test('connects an Amazon SES provider, which asks for no endpoint', async () => 
           region: 'eu-west-1',
           accessKeyId: 'AKIA',
           secretAccessKey: 'shh',
-          endpoint: '',
           configurationSet: '',
           from: 'hi@acme.com',
           fromName: 'Acme',
@@ -302,7 +302,7 @@ test('connects an SES-compatible service at its own endpoint, with its Provider 
         maxPerSecond: 1,
         maxPerDay: 200,
         config: {
-          kind: 'ses',
+          kind: 'sesCompatible',
           endpoint: 'https://email.example.com',
           region: 'ru-central1',
         },
@@ -459,7 +459,7 @@ test('saves the limits over the provider as read, and a blank clears one', async
   await expect.poll(() => bodies).toEqual([{ ...limited, maxPerSecond: 20, maxPerDay: null }])
 })
 
-const compatibleConfig = {
+const amazonConfig = {
   kind: 'ses',
   region: 'ru-central1',
   accessKeyId: '',
@@ -467,9 +467,14 @@ const compatibleConfig = {
   accessKeyIdLast4: 'WXYZ',
   from: 'hi@acme.com',
   fromName: '',
-  endpoint: 'https://email.example.com',
   configurationSet: '',
   configurationSetMissing: false,
+} as const
+
+const compatibleConfig = {
+  ...amazonConfig,
+  kind: 'sesCompatible',
+  endpoint: 'https://email.example.com',
 } as const
 
 test('a stopped provider leads with the hold and explains its other issues in the same dialog', async () => {
@@ -479,8 +484,7 @@ test('a stopped provider leads with the hold and explains its other issues in th
     name: 'Amazon SES',
     provider: 'ses',
     config: {
-      ...compatibleConfig,
-      endpoint: '',
+      ...amazonConfig,
       configurationSet: 'marketing',
       configurationSetMissing: true,
     },
@@ -557,7 +561,7 @@ test('an SES account is saved again with its access key ID left blank, which kee
   const ses: SiteIntegrationResource = {
     ...smtp,
     provider: 'ses',
-    config: { ...compatibleConfig, endpoint: '', configurationSet: 'marketing' },
+    config: { ...amazonConfig, configurationSet: 'marketing' },
   }
   worker.use(...list([ses]), saveCredentials(bodies))
   const screen = await render()
@@ -571,6 +575,45 @@ test('an SES account is saved again with its access key ID left blank, which kee
 
   await expect.poll(() => bodies).toEqual([ses])
   await expect.element(dialog).not.toBeInTheDocument()
+})
+
+// The kind of an SES service is fixed at creation (ADR 0234): the credentials page of an
+// SES-compatible service shows its endpoint, required, and an Amazon SES one shows none.
+test('the credentials of an SES-compatible service show its endpoint, required', async () => {
+  const bodies: unknown[] = []
+  const compatible: SiteIntegrationResource = {
+    ...smtp,
+    provider: 'ses',
+    config: compatibleConfig,
+  }
+  worker.use(...list([compatible]), saveCredentials(bodies))
+  const screen = await render()
+
+  const dialog = await openCredentials(screen)
+  const endpoint = dialog.getByLabelText(/^Custom endpoint/)
+  await expect.element(endpoint).toHaveValue('https://email.example.com')
+  await endpoint.clear()
+  await dialog.getByRole('button', { name: 'Save credentials' }).click()
+  await expect.element(endpoint).toBeInvalid()
+  expect(bodies).toEqual([])
+
+  await endpoint.fill('https://other.example.com')
+  await dialog.getByRole('button', { name: 'Save credentials' }).click()
+  await expect
+    .poll(() => bodies)
+    .toEqual([
+      { ...compatible, config: { ...compatibleConfig, endpoint: 'https://other.example.com' } },
+    ])
+})
+
+test('the credentials of an Amazon SES account show no endpoint', async () => {
+  const ses: SiteIntegrationResource = { ...smtp, provider: 'ses', config: amazonConfig }
+  worker.use(...list([ses]))
+  const screen = await render()
+
+  const dialog = await openCredentials(screen)
+  await expect.element(dialog.getByLabelText(/^AWS region/)).toBeVisible()
+  await expect.element(dialog.getByLabelText(/^Custom endpoint/)).not.toBeInTheDocument()
 })
 
 test('the Test inbox has no credentials to save', async () => {

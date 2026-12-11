@@ -1109,7 +1109,10 @@ func integrationConfigIn(in siteapi.SiteIntegrationConfigInput) (integrations.Co
 		return smtpConfigIn(in.OneOf.SiteSmtpConfigInput), nil
 	case siteapi.SiteSesConfigInputSiteIntegrationConfigInputSum:
 		c := in.OneOf.SiteSesConfigInput
-		return sesConfigIn(c.Region, string(c.AccessKeyId), string(c.SecretAccessKey), string(c.From), c.FromName, c.Endpoint, string(c.ConfigurationSet)), nil
+		return sesConfigIn(c.Region, string(c.AccessKeyId), string(c.SecretAccessKey), string(c.From), c.FromName, "", string(c.ConfigurationSet)), nil
+	case siteapi.SiteSesCompatibleConfigInputSiteIntegrationConfigInputSum:
+		c := in.OneOf.SiteSesCompatibleConfigInput
+		return sesConfigIn(c.Region, string(c.AccessKeyId), string(c.SecretAccessKey), string(c.From), c.FromName, string(c.Endpoint), string(c.ConfigurationSet)), nil
 	case siteapi.InboxConfigInputSiteIntegrationConfigInputSum:
 		return integrations.ConfigInput{Inbox: &integrations.InboxConfig{}}, nil
 	case siteapi.SiteTelegramConfigInputSiteIntegrationConfigInputSum:
@@ -1129,7 +1132,10 @@ func integrationCreateConfigIn(in siteapi.SiteCreateIntegrationConfigInput) (int
 		return smtpConfigIn(in.OneOf.SiteSmtpConfigInput), nil
 	case siteapi.SiteCreateSesConfigInputSiteCreateIntegrationConfigInputSum:
 		c := in.OneOf.SiteCreateSesConfigInput
-		return sesConfigIn(c.Region, string(c.AccessKeyId), string(c.SecretAccessKey), string(c.From), c.FromName, c.Endpoint, string(c.ConfigurationSet)), nil
+		return sesConfigIn(c.Region, string(c.AccessKeyId), string(c.SecretAccessKey), string(c.From), c.FromName, "", string(c.ConfigurationSet)), nil
+	case siteapi.SiteCreateSesCompatibleConfigInputSiteCreateIntegrationConfigInputSum:
+		c := in.OneOf.SiteCreateSesCompatibleConfigInput
+		return sesConfigIn(c.Region, string(c.AccessKeyId), string(c.SecretAccessKey), string(c.From), c.FromName, string(c.Endpoint), string(c.ConfigurationSet)), nil
 	case siteapi.InboxConfigInputSiteCreateIntegrationConfigInputSum:
 		return integrations.ConfigInput{Inbox: &integrations.InboxConfig{}}, nil
 	case siteapi.SiteCreateTelegramConfigInputSiteCreateIntegrationConfigInputSum:

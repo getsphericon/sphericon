@@ -6,6 +6,7 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
+    from .create_ses_compatible_config_input import CreateSesCompatibleConfigInput
     from .create_ses_config_input import CreateSesConfigInput
     from .create_telegram_config_input import CreateTelegramConfigInput
     from .create_twilio_config_input import CreateTwilioConfigInput
@@ -15,11 +16,13 @@ if TYPE_CHECKING:
 @dataclass
 class CreateIntegrationConfigInput(BackedModel, ComposedTypeWrapper, Parsable):
     """
-    Composed type wrapper for classes CreateSesConfigInput, CreateTelegramConfigInput, CreateTwilioConfigInput, InboxConfigInput, SmtpConfigInput
+    Composed type wrapper for classes CreateSesCompatibleConfigInput, CreateSesConfigInput, CreateTelegramConfigInput, CreateTwilioConfigInput, InboxConfigInput, SmtpConfigInput
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
+    # Composed type representation for type CreateSesCompatibleConfigInput
+    create_ses_compatible_config_input: Optional[CreateSesCompatibleConfigInput] = None
     # Composed type representation for type CreateSesConfigInput
     create_ses_config_input: Optional[CreateSesConfigInput] = None
     # Composed type representation for type CreateTelegramConfigInput
@@ -46,7 +49,11 @@ class CreateIntegrationConfigInput(BackedModel, ComposedTypeWrapper, Parsable):
         except AttributeError:
             mapping_value = None
         result = CreateIntegrationConfigInput()
-        if mapping_value and mapping_value.casefold() == "ses".casefold():
+        if mapping_value and mapping_value.casefold() == "sesCompatible".casefold():
+            from .create_ses_compatible_config_input import CreateSesCompatibleConfigInput
+
+            result.create_ses_compatible_config_input = CreateSesCompatibleConfigInput()
+        elif mapping_value and mapping_value.casefold() == "ses".casefold():
             from .create_ses_config_input import CreateSesConfigInput
 
             result.create_ses_config_input = CreateSesConfigInput()
@@ -73,12 +80,15 @@ class CreateIntegrationConfigInput(BackedModel, ComposedTypeWrapper, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .create_ses_compatible_config_input import CreateSesCompatibleConfigInput
         from .create_ses_config_input import CreateSesConfigInput
         from .create_telegram_config_input import CreateTelegramConfigInput
         from .create_twilio_config_input import CreateTwilioConfigInput
         from .inbox_config_input import InboxConfigInput
         from .smtp_config_input import SmtpConfigInput
 
+        if self.create_ses_compatible_config_input:
+            return self.create_ses_compatible_config_input.get_field_deserializers()
         if self.create_ses_config_input:
             return self.create_ses_config_input.get_field_deserializers()
         if self.create_telegram_config_input:
@@ -99,7 +109,9 @@ class CreateIntegrationConfigInput(BackedModel, ComposedTypeWrapper, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        if self.create_ses_config_input is not None:
+        if self.create_ses_compatible_config_input is not None:
+            writer.write_object_value(None, self.create_ses_compatible_config_input)
+        elif self.create_ses_config_input is not None:
             writer.write_object_value(None, self.create_ses_config_input)
         elif self.create_telegram_config_input is not None:
             writer.write_object_value(None, self.create_telegram_config_input)

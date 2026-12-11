@@ -123,6 +123,9 @@ func integrationResource(v integrations.View) externalapi.IntegrationResource {
 	switch {
 	case cfg.SMTP != nil:
 		res.Config = externalapi.IntegrationConfig{OneOf: externalapi.NewSmtpConfigIntegrationConfigSum(mapper.SmtpConfigToResource(*cfg.SMTP))}
+	case cfg.SES != nil && cfg.SES.Endpoint != "":
+		// An SES-compatible service names its endpoint, Amazon SES none (ADR 0234).
+		res.Config = externalapi.IntegrationConfig{OneOf: externalapi.NewSesCompatibleConfigIntegrationConfigSum(mapper.SesCompatibleConfigToResource(*cfg.SES))}
 	case cfg.SES != nil:
 		res.Config = externalapi.IntegrationConfig{OneOf: externalapi.NewSesConfigIntegrationConfigSum(mapper.SesConfigToResource(*cfg.SES))}
 	case cfg.Inbox != nil:

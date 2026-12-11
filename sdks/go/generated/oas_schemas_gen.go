@@ -15615,12 +15615,13 @@ func (s *CreateIntegrationConfigInput) SetOneOf(val CreateIntegrationConfigInput
 // CreateIntegrationConfigInputSum represents sum type.
 type CreateIntegrationConfigInputSum struct {
 	// Type selects the active sum variant, switch on this field.
-	Type                      CreateIntegrationConfigInputSumType
-	SmtpConfigInput           SmtpConfigInput
-	CreateSesConfigInput      CreateSesConfigInput
-	InboxConfigInput          InboxConfigInput
-	CreateTelegramConfigInput CreateTelegramConfigInput
-	CreateTwilioConfigInput   CreateTwilioConfigInput
+	Type                           CreateIntegrationConfigInputSumType
+	SmtpConfigInput                SmtpConfigInput
+	CreateSesConfigInput           CreateSesConfigInput
+	CreateSesCompatibleConfigInput CreateSesCompatibleConfigInput
+	InboxConfigInput               InboxConfigInput
+	CreateTelegramConfigInput      CreateTelegramConfigInput
+	CreateTwilioConfigInput        CreateTwilioConfigInput
 }
 
 // CreateIntegrationConfigInputSumType is oneOf type of CreateIntegrationConfigInputSum.
@@ -15628,11 +15629,12 @@ type CreateIntegrationConfigInputSumType string
 
 // Possible values for CreateIntegrationConfigInputSumType.
 const (
-	SmtpConfigInputCreateIntegrationConfigInputSum           CreateIntegrationConfigInputSumType = "smtp"
-	CreateSesConfigInputCreateIntegrationConfigInputSum      CreateIntegrationConfigInputSumType = "ses"
-	InboxConfigInputCreateIntegrationConfigInputSum          CreateIntegrationConfigInputSumType = "inbox"
-	CreateTelegramConfigInputCreateIntegrationConfigInputSum CreateIntegrationConfigInputSumType = "telegram"
-	CreateTwilioConfigInputCreateIntegrationConfigInputSum   CreateIntegrationConfigInputSumType = "twilio"
+	SmtpConfigInputCreateIntegrationConfigInputSum                CreateIntegrationConfigInputSumType = "smtp"
+	CreateSesConfigInputCreateIntegrationConfigInputSum           CreateIntegrationConfigInputSumType = "ses"
+	CreateSesCompatibleConfigInputCreateIntegrationConfigInputSum CreateIntegrationConfigInputSumType = "sesCompatible"
+	InboxConfigInputCreateIntegrationConfigInputSum               CreateIntegrationConfigInputSumType = "inbox"
+	CreateTelegramConfigInputCreateIntegrationConfigInputSum      CreateIntegrationConfigInputSumType = "telegram"
+	CreateTwilioConfigInputCreateIntegrationConfigInputSum        CreateIntegrationConfigInputSumType = "twilio"
 )
 
 // IsSmtpConfigInput reports whether CreateIntegrationConfigInputSum is SmtpConfigInput.
@@ -15643,6 +15645,11 @@ func (s CreateIntegrationConfigInputSum) IsSmtpConfigInput() bool {
 // IsCreateSesConfigInput reports whether CreateIntegrationConfigInputSum is CreateSesConfigInput.
 func (s CreateIntegrationConfigInputSum) IsCreateSesConfigInput() bool {
 	return s.Type == CreateSesConfigInputCreateIntegrationConfigInputSum
+}
+
+// IsCreateSesCompatibleConfigInput reports whether CreateIntegrationConfigInputSum is CreateSesCompatibleConfigInput.
+func (s CreateIntegrationConfigInputSum) IsCreateSesCompatibleConfigInput() bool {
+	return s.Type == CreateSesCompatibleConfigInputCreateIntegrationConfigInputSum
 }
 
 // IsInboxConfigInput reports whether CreateIntegrationConfigInputSum is InboxConfigInput.
@@ -15699,6 +15706,27 @@ func (s CreateIntegrationConfigInputSum) GetCreateSesConfigInput() (v CreateSesC
 func NewCreateSesConfigInputCreateIntegrationConfigInputSum(v CreateSesConfigInput) CreateIntegrationConfigInputSum {
 	var s CreateIntegrationConfigInputSum
 	s.SetCreateSesConfigInput(v)
+	return s
+}
+
+// SetCreateSesCompatibleConfigInput sets CreateIntegrationConfigInputSum to CreateSesCompatibleConfigInput.
+func (s *CreateIntegrationConfigInputSum) SetCreateSesCompatibleConfigInput(v CreateSesCompatibleConfigInput) {
+	s.Type = CreateSesCompatibleConfigInputCreateIntegrationConfigInputSum
+	s.CreateSesCompatibleConfigInput = v
+}
+
+// GetCreateSesCompatibleConfigInput returns CreateSesCompatibleConfigInput and true boolean if CreateIntegrationConfigInputSum is CreateSesCompatibleConfigInput.
+func (s CreateIntegrationConfigInputSum) GetCreateSesCompatibleConfigInput() (v CreateSesCompatibleConfigInput, ok bool) {
+	if !s.IsCreateSesCompatibleConfigInput() {
+		return v, false
+	}
+	return s.CreateSesCompatibleConfigInput, true
+}
+
+// NewCreateSesCompatibleConfigInputCreateIntegrationConfigInputSum returns new CreateIntegrationConfigInputSum from CreateSesCompatibleConfigInput.
+func NewCreateSesCompatibleConfigInputCreateIntegrationConfigInputSum(v CreateSesCompatibleConfigInput) CreateIntegrationConfigInputSum {
+	var s CreateIntegrationConfigInputSum
+	s.SetCreateSesCompatibleConfigInput(v)
 	return s
 }
 
@@ -15778,11 +15806,11 @@ type CreateIntegrationInput struct {
 	// Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever
 	// this says, except a Test inbox.
 	IsDefault OptBool `json:"isDefault"`
-	// Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES
-	// Integration with an `endpoint`, which requires it.
+	// Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an
+	// SES-compatible service (`sesCompatible`), which requires it.
 	MaxPerSecond OptNilMaxPerSecond `json:"maxPerSecond"`
 	// Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit,
-	// except on an SES Integration with an `endpoint`, which requires it.
+	// except on an SES-compatible service (`sesCompatible`), which requires it.
 	MaxPerDay OptNilMaxPerDay              `json:"maxPerDay"`
 	Config    CreateIntegrationConfigInput `json:"config"`
 	// Name of a Preset from `presets_list` to read provider callbacks (bounces, complaints) with. A
@@ -15986,7 +16014,142 @@ func (s *CreateSendingDomainInput) SetDkimSelector(val OptString) {
 	s.DkimSelector = val
 }
 
-// SES credentials as a create writes them: its secrets are required.
+// An SES-compatible service's credentials as a create writes them: its secrets are required.
+// Ref: #/components/schemas/CreateSesCompatibleConfigInput
+type CreateSesCompatibleConfigInput struct {
+	Kind CreateSesCompatibleConfigInputKind `json:"kind"`
+	// The service's API endpoint, an https URL.
+	Endpoint SesEndpoint `json:"endpoint"`
+	// The region it sends from.
+	Region string `json:"region"`
+	// The access key ID; an update takes blank as keeping the stored one, a create requires it.
+	AccessKeyId NewSecret `json:"accessKeyId"`
+	// The secret access key; an update takes blank as keeping the stored one, a create requires it.
+	SecretAccessKey NewSecret    `json:"secretAccessKey"`
+	From            EmailAddress `json:"from"`
+	FromName        OptNilString `json:"fromName"`
+	// The SES configuration set every send through the Integration names, to route it to a dedicated IP
+	// pool. Omit or null to send through the account's default pool; an update that omits it clears it.
+	// Saving asks SES whether the set exists, best effort: an unknown set saves with
+	// `configurationSetMissing` and is never refused.
+	ConfigurationSet OptNilSesConfigurationSetName `json:"configurationSet"`
+}
+
+// GetKind returns the value of Kind.
+func (s *CreateSesCompatibleConfigInput) GetKind() CreateSesCompatibleConfigInputKind {
+	return s.Kind
+}
+
+// GetEndpoint returns the value of Endpoint.
+func (s *CreateSesCompatibleConfigInput) GetEndpoint() SesEndpoint {
+	return s.Endpoint
+}
+
+// GetRegion returns the value of Region.
+func (s *CreateSesCompatibleConfigInput) GetRegion() string {
+	return s.Region
+}
+
+// GetAccessKeyId returns the value of AccessKeyId.
+func (s *CreateSesCompatibleConfigInput) GetAccessKeyId() NewSecret {
+	return s.AccessKeyId
+}
+
+// GetSecretAccessKey returns the value of SecretAccessKey.
+func (s *CreateSesCompatibleConfigInput) GetSecretAccessKey() NewSecret {
+	return s.SecretAccessKey
+}
+
+// GetFrom returns the value of From.
+func (s *CreateSesCompatibleConfigInput) GetFrom() EmailAddress {
+	return s.From
+}
+
+// GetFromName returns the value of FromName.
+func (s *CreateSesCompatibleConfigInput) GetFromName() OptNilString {
+	return s.FromName
+}
+
+// GetConfigurationSet returns the value of ConfigurationSet.
+func (s *CreateSesCompatibleConfigInput) GetConfigurationSet() OptNilSesConfigurationSetName {
+	return s.ConfigurationSet
+}
+
+// SetKind sets the value of Kind.
+func (s *CreateSesCompatibleConfigInput) SetKind(val CreateSesCompatibleConfigInputKind) {
+	s.Kind = val
+}
+
+// SetEndpoint sets the value of Endpoint.
+func (s *CreateSesCompatibleConfigInput) SetEndpoint(val SesEndpoint) {
+	s.Endpoint = val
+}
+
+// SetRegion sets the value of Region.
+func (s *CreateSesCompatibleConfigInput) SetRegion(val string) {
+	s.Region = val
+}
+
+// SetAccessKeyId sets the value of AccessKeyId.
+func (s *CreateSesCompatibleConfigInput) SetAccessKeyId(val NewSecret) {
+	s.AccessKeyId = val
+}
+
+// SetSecretAccessKey sets the value of SecretAccessKey.
+func (s *CreateSesCompatibleConfigInput) SetSecretAccessKey(val NewSecret) {
+	s.SecretAccessKey = val
+}
+
+// SetFrom sets the value of From.
+func (s *CreateSesCompatibleConfigInput) SetFrom(val EmailAddress) {
+	s.From = val
+}
+
+// SetFromName sets the value of FromName.
+func (s *CreateSesCompatibleConfigInput) SetFromName(val OptNilString) {
+	s.FromName = val
+}
+
+// SetConfigurationSet sets the value of ConfigurationSet.
+func (s *CreateSesCompatibleConfigInput) SetConfigurationSet(val OptNilSesConfigurationSetName) {
+	s.ConfigurationSet = val
+}
+
+type CreateSesCompatibleConfigInputKind string
+
+const (
+	CreateSesCompatibleConfigInputKindSesCompatible CreateSesCompatibleConfigInputKind = "sesCompatible"
+)
+
+// AllValues returns all CreateSesCompatibleConfigInputKind values.
+func (CreateSesCompatibleConfigInputKind) AllValues() []CreateSesCompatibleConfigInputKind {
+	return []CreateSesCompatibleConfigInputKind{
+		CreateSesCompatibleConfigInputKindSesCompatible,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s CreateSesCompatibleConfigInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case CreateSesCompatibleConfigInputKindSesCompatible:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *CreateSesCompatibleConfigInputKind) UnmarshalText(data []byte) error {
+	switch CreateSesCompatibleConfigInputKind(data) {
+	case CreateSesCompatibleConfigInputKindSesCompatible:
+		*s = CreateSesCompatibleConfigInputKindSesCompatible
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Amazon SES credentials as a create writes them: its secrets are required.
 // Ref: #/components/schemas/CreateSesConfigInput
 type CreateSesConfigInput struct {
 	Kind CreateSesConfigInputKind `json:"kind"`
@@ -15998,8 +16161,6 @@ type CreateSesConfigInput struct {
 	SecretAccessKey NewSecret    `json:"secretAccessKey"`
 	From            EmailAddress `json:"from"`
 	FromName        OptNilString `json:"fromName"`
-	// Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS.
-	Endpoint OptNilString `json:"endpoint"`
 	// The SES configuration set every send through the Integration names, to route it to a dedicated IP
 	// pool. Omit or null to send through the account's default pool; an update that omits it clears it.
 	// Saving asks SES whether the set exists, best effort: an unknown set saves with
@@ -16037,11 +16198,6 @@ func (s *CreateSesConfigInput) GetFromName() OptNilString {
 	return s.FromName
 }
 
-// GetEndpoint returns the value of Endpoint.
-func (s *CreateSesConfigInput) GetEndpoint() OptNilString {
-	return s.Endpoint
-}
-
 // GetConfigurationSet returns the value of ConfigurationSet.
 func (s *CreateSesConfigInput) GetConfigurationSet() OptNilSesConfigurationSetName {
 	return s.ConfigurationSet
@@ -16075,11 +16231,6 @@ func (s *CreateSesConfigInput) SetFrom(val EmailAddress) {
 // SetFromName sets the value of FromName.
 func (s *CreateSesConfigInput) SetFromName(val OptNilString) {
 	s.FromName = val
-}
-
-// SetEndpoint sets the value of Endpoint.
-func (s *CreateSesConfigInput) SetEndpoint(val OptNilString) {
-	s.Endpoint = val
 }
 
 // SetConfigurationSet sets the value of ConfigurationSet.
@@ -24320,12 +24471,13 @@ func (s *IntegrationConfigInput) SetOneOf(val IntegrationConfigInputSum) {
 // IntegrationConfigInputSum represents sum type.
 type IntegrationConfigInputSum struct {
 	// Type selects the active sum variant, switch on this field.
-	Type                IntegrationConfigInputSumType
-	SmtpConfigInput     SmtpConfigInput
-	SesConfigInput      SesConfigInput
-	InboxConfigInput    InboxConfigInput
-	TelegramConfigInput TelegramConfigInput
-	TwilioConfigInput   TwilioConfigInput
+	Type                     IntegrationConfigInputSumType
+	SmtpConfigInput          SmtpConfigInput
+	SesConfigInput           SesConfigInput
+	SesCompatibleConfigInput SesCompatibleConfigInput
+	InboxConfigInput         InboxConfigInput
+	TelegramConfigInput      TelegramConfigInput
+	TwilioConfigInput        TwilioConfigInput
 }
 
 // IntegrationConfigInputSumType is oneOf type of IntegrationConfigInputSum.
@@ -24333,11 +24485,12 @@ type IntegrationConfigInputSumType string
 
 // Possible values for IntegrationConfigInputSumType.
 const (
-	SmtpConfigInputIntegrationConfigInputSum     IntegrationConfigInputSumType = "smtp"
-	SesConfigInputIntegrationConfigInputSum      IntegrationConfigInputSumType = "ses"
-	InboxConfigInputIntegrationConfigInputSum    IntegrationConfigInputSumType = "inbox"
-	TelegramConfigInputIntegrationConfigInputSum IntegrationConfigInputSumType = "telegram"
-	TwilioConfigInputIntegrationConfigInputSum   IntegrationConfigInputSumType = "twilio"
+	SmtpConfigInputIntegrationConfigInputSum          IntegrationConfigInputSumType = "smtp"
+	SesConfigInputIntegrationConfigInputSum           IntegrationConfigInputSumType = "ses"
+	SesCompatibleConfigInputIntegrationConfigInputSum IntegrationConfigInputSumType = "sesCompatible"
+	InboxConfigInputIntegrationConfigInputSum         IntegrationConfigInputSumType = "inbox"
+	TelegramConfigInputIntegrationConfigInputSum      IntegrationConfigInputSumType = "telegram"
+	TwilioConfigInputIntegrationConfigInputSum        IntegrationConfigInputSumType = "twilio"
 )
 
 // IsSmtpConfigInput reports whether IntegrationConfigInputSum is SmtpConfigInput.
@@ -24348,6 +24501,11 @@ func (s IntegrationConfigInputSum) IsSmtpConfigInput() bool {
 // IsSesConfigInput reports whether IntegrationConfigInputSum is SesConfigInput.
 func (s IntegrationConfigInputSum) IsSesConfigInput() bool {
 	return s.Type == SesConfigInputIntegrationConfigInputSum
+}
+
+// IsSesCompatibleConfigInput reports whether IntegrationConfigInputSum is SesCompatibleConfigInput.
+func (s IntegrationConfigInputSum) IsSesCompatibleConfigInput() bool {
+	return s.Type == SesCompatibleConfigInputIntegrationConfigInputSum
 }
 
 // IsInboxConfigInput reports whether IntegrationConfigInputSum is InboxConfigInput.
@@ -24404,6 +24562,27 @@ func (s IntegrationConfigInputSum) GetSesConfigInput() (v SesConfigInput, ok boo
 func NewSesConfigInputIntegrationConfigInputSum(v SesConfigInput) IntegrationConfigInputSum {
 	var s IntegrationConfigInputSum
 	s.SetSesConfigInput(v)
+	return s
+}
+
+// SetSesCompatibleConfigInput sets IntegrationConfigInputSum to SesCompatibleConfigInput.
+func (s *IntegrationConfigInputSum) SetSesCompatibleConfigInput(v SesCompatibleConfigInput) {
+	s.Type = SesCompatibleConfigInputIntegrationConfigInputSum
+	s.SesCompatibleConfigInput = v
+}
+
+// GetSesCompatibleConfigInput returns SesCompatibleConfigInput and true boolean if IntegrationConfigInputSum is SesCompatibleConfigInput.
+func (s IntegrationConfigInputSum) GetSesCompatibleConfigInput() (v SesCompatibleConfigInput, ok bool) {
+	if !s.IsSesCompatibleConfigInput() {
+		return v, false
+	}
+	return s.SesCompatibleConfigInput, true
+}
+
+// NewSesCompatibleConfigInputIntegrationConfigInputSum returns new IntegrationConfigInputSum from SesCompatibleConfigInput.
+func NewSesCompatibleConfigInputIntegrationConfigInputSum(v SesCompatibleConfigInput) IntegrationConfigInputSum {
+	var s IntegrationConfigInputSum
+	s.SetSesCompatibleConfigInput(v)
 	return s
 }
 
@@ -24473,12 +24652,13 @@ func NewTwilioConfigInputIntegrationConfigInputSum(v TwilioConfigInput) Integrat
 // IntegrationConfigSum represents sum type.
 type IntegrationConfigSum struct {
 	// Type selects the active sum variant, switch on this field.
-	Type           IntegrationConfigSumType
-	SmtpConfig     SmtpConfig
-	SesConfig      SesConfig
-	InboxConfig    InboxConfig
-	TelegramConfig TelegramConfig
-	TwilioConfig   TwilioConfig
+	Type                IntegrationConfigSumType
+	SmtpConfig          SmtpConfig
+	SesConfig           SesConfig
+	SesCompatibleConfig SesCompatibleConfig
+	InboxConfig         InboxConfig
+	TelegramConfig      TelegramConfig
+	TwilioConfig        TwilioConfig
 }
 
 // IntegrationConfigSumType is oneOf type of IntegrationConfigSum.
@@ -24486,11 +24666,12 @@ type IntegrationConfigSumType string
 
 // Possible values for IntegrationConfigSumType.
 const (
-	SmtpConfigIntegrationConfigSum     IntegrationConfigSumType = "smtp"
-	SesConfigIntegrationConfigSum      IntegrationConfigSumType = "ses"
-	InboxConfigIntegrationConfigSum    IntegrationConfigSumType = "inbox"
-	TelegramConfigIntegrationConfigSum IntegrationConfigSumType = "telegram"
-	TwilioConfigIntegrationConfigSum   IntegrationConfigSumType = "twilio"
+	SmtpConfigIntegrationConfigSum          IntegrationConfigSumType = "smtp"
+	SesConfigIntegrationConfigSum           IntegrationConfigSumType = "ses"
+	SesCompatibleConfigIntegrationConfigSum IntegrationConfigSumType = "sesCompatible"
+	InboxConfigIntegrationConfigSum         IntegrationConfigSumType = "inbox"
+	TelegramConfigIntegrationConfigSum      IntegrationConfigSumType = "telegram"
+	TwilioConfigIntegrationConfigSum        IntegrationConfigSumType = "twilio"
 )
 
 // IsSmtpConfig reports whether IntegrationConfigSum is SmtpConfig.
@@ -24498,6 +24679,11 @@ func (s IntegrationConfigSum) IsSmtpConfig() bool { return s.Type == SmtpConfigI
 
 // IsSesConfig reports whether IntegrationConfigSum is SesConfig.
 func (s IntegrationConfigSum) IsSesConfig() bool { return s.Type == SesConfigIntegrationConfigSum }
+
+// IsSesCompatibleConfig reports whether IntegrationConfigSum is SesCompatibleConfig.
+func (s IntegrationConfigSum) IsSesCompatibleConfig() bool {
+	return s.Type == SesCompatibleConfigIntegrationConfigSum
+}
 
 // IsInboxConfig reports whether IntegrationConfigSum is InboxConfig.
 func (s IntegrationConfigSum) IsInboxConfig() bool { return s.Type == InboxConfigIntegrationConfigSum }
@@ -24551,6 +24737,27 @@ func (s IntegrationConfigSum) GetSesConfig() (v SesConfig, ok bool) {
 func NewSesConfigIntegrationConfigSum(v SesConfig) IntegrationConfigSum {
 	var s IntegrationConfigSum
 	s.SetSesConfig(v)
+	return s
+}
+
+// SetSesCompatibleConfig sets IntegrationConfigSum to SesCompatibleConfig.
+func (s *IntegrationConfigSum) SetSesCompatibleConfig(v SesCompatibleConfig) {
+	s.Type = SesCompatibleConfigIntegrationConfigSum
+	s.SesCompatibleConfig = v
+}
+
+// GetSesCompatibleConfig returns SesCompatibleConfig and true boolean if IntegrationConfigSum is SesCompatibleConfig.
+func (s IntegrationConfigSum) GetSesCompatibleConfig() (v SesCompatibleConfig, ok bool) {
+	if !s.IsSesCompatibleConfig() {
+		return v, false
+	}
+	return s.SesCompatibleConfig, true
+}
+
+// NewSesCompatibleConfigIntegrationConfigSum returns new IntegrationConfigSum from SesCompatibleConfig.
+func NewSesCompatibleConfigIntegrationConfigSum(v SesCompatibleConfig) IntegrationConfigSum {
+	var s IntegrationConfigSum
+	s.SetSesCompatibleConfig(v)
 	return s
 }
 
@@ -43018,15 +43225,282 @@ func (s *SentByLeafKind) UnmarshalText(data []byte) error {
 	}
 }
 
-// SES config without the secret access key.
+// An SES-compatible service's config without the secret access key.
+// Ref: #/components/schemas/SesCompatibleConfig
+type SesCompatibleConfig struct {
+	Kind SesCompatibleConfigKind `json:"kind"`
+	// The service's API endpoint.
+	Endpoint string       `json:"endpoint"`
+	Region   string       `json:"region"`
+	From     EmailAddress `json:"from"`
+	FromName NilString    `json:"fromName"`
+	// Last 4 chars of the access key id, for recognition.
+	AccessKeyIdLast4 NilString `json:"accessKeyIdLast4"`
+	// The SES configuration set every send names; empty when sends go through the account's default pool.
+	ConfigurationSet NilSesConfigurationSetName `json:"configurationSet"`
+	// True when SES said, at the last save, that it has no configuration set of that name: SES refuses
+	// every message that names it, and a refused message is not sent again, until the set exists. False
+	// when no set is named or SES did not answer.
+	ConfigurationSetMissing bool `json:"configurationSetMissing"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SesCompatibleConfig) GetKind() SesCompatibleConfigKind {
+	return s.Kind
+}
+
+// GetEndpoint returns the value of Endpoint.
+func (s *SesCompatibleConfig) GetEndpoint() string {
+	return s.Endpoint
+}
+
+// GetRegion returns the value of Region.
+func (s *SesCompatibleConfig) GetRegion() string {
+	return s.Region
+}
+
+// GetFrom returns the value of From.
+func (s *SesCompatibleConfig) GetFrom() EmailAddress {
+	return s.From
+}
+
+// GetFromName returns the value of FromName.
+func (s *SesCompatibleConfig) GetFromName() NilString {
+	return s.FromName
+}
+
+// GetAccessKeyIdLast4 returns the value of AccessKeyIdLast4.
+func (s *SesCompatibleConfig) GetAccessKeyIdLast4() NilString {
+	return s.AccessKeyIdLast4
+}
+
+// GetConfigurationSet returns the value of ConfigurationSet.
+func (s *SesCompatibleConfig) GetConfigurationSet() NilSesConfigurationSetName {
+	return s.ConfigurationSet
+}
+
+// GetConfigurationSetMissing returns the value of ConfigurationSetMissing.
+func (s *SesCompatibleConfig) GetConfigurationSetMissing() bool {
+	return s.ConfigurationSetMissing
+}
+
+// SetKind sets the value of Kind.
+func (s *SesCompatibleConfig) SetKind(val SesCompatibleConfigKind) {
+	s.Kind = val
+}
+
+// SetEndpoint sets the value of Endpoint.
+func (s *SesCompatibleConfig) SetEndpoint(val string) {
+	s.Endpoint = val
+}
+
+// SetRegion sets the value of Region.
+func (s *SesCompatibleConfig) SetRegion(val string) {
+	s.Region = val
+}
+
+// SetFrom sets the value of From.
+func (s *SesCompatibleConfig) SetFrom(val EmailAddress) {
+	s.From = val
+}
+
+// SetFromName sets the value of FromName.
+func (s *SesCompatibleConfig) SetFromName(val NilString) {
+	s.FromName = val
+}
+
+// SetAccessKeyIdLast4 sets the value of AccessKeyIdLast4.
+func (s *SesCompatibleConfig) SetAccessKeyIdLast4(val NilString) {
+	s.AccessKeyIdLast4 = val
+}
+
+// SetConfigurationSet sets the value of ConfigurationSet.
+func (s *SesCompatibleConfig) SetConfigurationSet(val NilSesConfigurationSetName) {
+	s.ConfigurationSet = val
+}
+
+// SetConfigurationSetMissing sets the value of ConfigurationSetMissing.
+func (s *SesCompatibleConfig) SetConfigurationSetMissing(val bool) {
+	s.ConfigurationSetMissing = val
+}
+
+// An SES-compatible service's credentials as an update writes them: a blank secret keeps the stored
+// one while the region, the endpoint and the access key ID stay.
+// Ref: #/components/schemas/SesCompatibleConfigInput
+type SesCompatibleConfigInput struct {
+	Kind SesCompatibleConfigInputKind `json:"kind"`
+	// The service's API endpoint, an https URL.
+	Endpoint SesEndpoint `json:"endpoint"`
+	// The region it sends from.
+	Region string `json:"region"`
+	// The access key ID; an update takes blank as keeping the stored one, a create requires it.
+	AccessKeyId KeptSecret `json:"accessKeyId"`
+	// The secret access key; an update takes blank as keeping the stored one, a create requires it.
+	SecretAccessKey KeptSecret   `json:"secretAccessKey"`
+	From            EmailAddress `json:"from"`
+	FromName        OptNilString `json:"fromName"`
+	// The SES configuration set every send through the Integration names, to route it to a dedicated IP
+	// pool. Omit or null to send through the account's default pool; an update that omits it clears it.
+	// Saving asks SES whether the set exists, best effort: an unknown set saves with
+	// `configurationSetMissing` and is never refused.
+	ConfigurationSet OptNilSesConfigurationSetName `json:"configurationSet"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SesCompatibleConfigInput) GetKind() SesCompatibleConfigInputKind {
+	return s.Kind
+}
+
+// GetEndpoint returns the value of Endpoint.
+func (s *SesCompatibleConfigInput) GetEndpoint() SesEndpoint {
+	return s.Endpoint
+}
+
+// GetRegion returns the value of Region.
+func (s *SesCompatibleConfigInput) GetRegion() string {
+	return s.Region
+}
+
+// GetAccessKeyId returns the value of AccessKeyId.
+func (s *SesCompatibleConfigInput) GetAccessKeyId() KeptSecret {
+	return s.AccessKeyId
+}
+
+// GetSecretAccessKey returns the value of SecretAccessKey.
+func (s *SesCompatibleConfigInput) GetSecretAccessKey() KeptSecret {
+	return s.SecretAccessKey
+}
+
+// GetFrom returns the value of From.
+func (s *SesCompatibleConfigInput) GetFrom() EmailAddress {
+	return s.From
+}
+
+// GetFromName returns the value of FromName.
+func (s *SesCompatibleConfigInput) GetFromName() OptNilString {
+	return s.FromName
+}
+
+// GetConfigurationSet returns the value of ConfigurationSet.
+func (s *SesCompatibleConfigInput) GetConfigurationSet() OptNilSesConfigurationSetName {
+	return s.ConfigurationSet
+}
+
+// SetKind sets the value of Kind.
+func (s *SesCompatibleConfigInput) SetKind(val SesCompatibleConfigInputKind) {
+	s.Kind = val
+}
+
+// SetEndpoint sets the value of Endpoint.
+func (s *SesCompatibleConfigInput) SetEndpoint(val SesEndpoint) {
+	s.Endpoint = val
+}
+
+// SetRegion sets the value of Region.
+func (s *SesCompatibleConfigInput) SetRegion(val string) {
+	s.Region = val
+}
+
+// SetAccessKeyId sets the value of AccessKeyId.
+func (s *SesCompatibleConfigInput) SetAccessKeyId(val KeptSecret) {
+	s.AccessKeyId = val
+}
+
+// SetSecretAccessKey sets the value of SecretAccessKey.
+func (s *SesCompatibleConfigInput) SetSecretAccessKey(val KeptSecret) {
+	s.SecretAccessKey = val
+}
+
+// SetFrom sets the value of From.
+func (s *SesCompatibleConfigInput) SetFrom(val EmailAddress) {
+	s.From = val
+}
+
+// SetFromName sets the value of FromName.
+func (s *SesCompatibleConfigInput) SetFromName(val OptNilString) {
+	s.FromName = val
+}
+
+// SetConfigurationSet sets the value of ConfigurationSet.
+func (s *SesCompatibleConfigInput) SetConfigurationSet(val OptNilSesConfigurationSetName) {
+	s.ConfigurationSet = val
+}
+
+type SesCompatibleConfigInputKind string
+
+const (
+	SesCompatibleConfigInputKindSesCompatible SesCompatibleConfigInputKind = "sesCompatible"
+)
+
+// AllValues returns all SesCompatibleConfigInputKind values.
+func (SesCompatibleConfigInputKind) AllValues() []SesCompatibleConfigInputKind {
+	return []SesCompatibleConfigInputKind{
+		SesCompatibleConfigInputKindSesCompatible,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SesCompatibleConfigInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SesCompatibleConfigInputKindSesCompatible:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SesCompatibleConfigInputKind) UnmarshalText(data []byte) error {
+	switch SesCompatibleConfigInputKind(data) {
+	case SesCompatibleConfigInputKindSesCompatible:
+		*s = SesCompatibleConfigInputKindSesCompatible
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type SesCompatibleConfigKind string
+
+const (
+	SesCompatibleConfigKindSesCompatible SesCompatibleConfigKind = "sesCompatible"
+)
+
+// AllValues returns all SesCompatibleConfigKind values.
+func (SesCompatibleConfigKind) AllValues() []SesCompatibleConfigKind {
+	return []SesCompatibleConfigKind{
+		SesCompatibleConfigKindSesCompatible,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SesCompatibleConfigKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SesCompatibleConfigKindSesCompatible:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SesCompatibleConfigKind) UnmarshalText(data []byte) error {
+	switch SesCompatibleConfigKind(data) {
+	case SesCompatibleConfigKindSesCompatible:
+		*s = SesCompatibleConfigKindSesCompatible
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Amazon SES config without the secret access key.
 // Ref: #/components/schemas/SesConfig
 type SesConfig struct {
 	Kind     SesConfigKind `json:"kind"`
 	Region   string        `json:"region"`
 	From     EmailAddress  `json:"from"`
 	FromName NilString     `json:"fromName"`
-	// Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS.
-	Endpoint NilString `json:"endpoint"`
 	// Last 4 chars of the access key id, for recognition.
 	AccessKeyIdLast4 NilString `json:"accessKeyIdLast4"`
 	// The SES configuration set every send names; empty when sends go through the account's default pool.
@@ -43055,11 +43529,6 @@ func (s *SesConfig) GetFrom() EmailAddress {
 // GetFromName returns the value of FromName.
 func (s *SesConfig) GetFromName() NilString {
 	return s.FromName
-}
-
-// GetEndpoint returns the value of Endpoint.
-func (s *SesConfig) GetEndpoint() NilString {
-	return s.Endpoint
 }
 
 // GetAccessKeyIdLast4 returns the value of AccessKeyIdLast4.
@@ -43097,11 +43566,6 @@ func (s *SesConfig) SetFromName(val NilString) {
 	s.FromName = val
 }
 
-// SetEndpoint sets the value of Endpoint.
-func (s *SesConfig) SetEndpoint(val NilString) {
-	s.Endpoint = val
-}
-
 // SetAccessKeyIdLast4 sets the value of AccessKeyIdLast4.
 func (s *SesConfig) SetAccessKeyIdLast4(val NilString) {
 	s.AccessKeyIdLast4 = val
@@ -43117,7 +43581,7 @@ func (s *SesConfig) SetConfigurationSetMissing(val bool) {
 	s.ConfigurationSetMissing = val
 }
 
-// SES credentials as an update writes them: a blank secret keeps the stored one.
+// Amazon SES credentials as an update writes them: a blank secret keeps the stored one.
 // Ref: #/components/schemas/SesConfigInput
 type SesConfigInput struct {
 	Kind SesConfigInputKind `json:"kind"`
@@ -43129,8 +43593,6 @@ type SesConfigInput struct {
 	SecretAccessKey KeptSecret   `json:"secretAccessKey"`
 	From            EmailAddress `json:"from"`
 	FromName        OptNilString `json:"fromName"`
-	// Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS.
-	Endpoint OptNilString `json:"endpoint"`
 	// The SES configuration set every send through the Integration names, to route it to a dedicated IP
 	// pool. Omit or null to send through the account's default pool; an update that omits it clears it.
 	// Saving asks SES whether the set exists, best effort: an unknown set saves with
@@ -43168,11 +43630,6 @@ func (s *SesConfigInput) GetFromName() OptNilString {
 	return s.FromName
 }
 
-// GetEndpoint returns the value of Endpoint.
-func (s *SesConfigInput) GetEndpoint() OptNilString {
-	return s.Endpoint
-}
-
 // GetConfigurationSet returns the value of ConfigurationSet.
 func (s *SesConfigInput) GetConfigurationSet() OptNilSesConfigurationSetName {
 	return s.ConfigurationSet
@@ -43206,11 +43663,6 @@ func (s *SesConfigInput) SetFrom(val EmailAddress) {
 // SetFromName sets the value of FromName.
 func (s *SesConfigInput) SetFromName(val OptNilString) {
 	s.FromName = val
-}
-
-// SetEndpoint sets the value of Endpoint.
-func (s *SesConfigInput) SetEndpoint(val OptNilString) {
-	s.Endpoint = val
 }
 
 // SetConfigurationSet sets the value of ConfigurationSet.
@@ -43287,6 +43739,8 @@ func (s *SesConfigKind) UnmarshalText(data []byte) error {
 }
 
 type SesConfigurationSetName string
+
+type SesEndpoint string
 
 // Request body for setting a broadcast's Segment. The broadcast's Revision is the request's
 // `If-Match`.
@@ -50198,11 +50652,11 @@ type UpdateIntegrationInput struct {
 	Name      OptName `json:"name"`
 	Enabled   OptBool `json:"enabled"`
 	IsDefault OptBool `json:"isDefault"`
-	// Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An SES
-	// Integration with an `endpoint` cannot be left without it.
+	// Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An
+	// SES-compatible service (`sesCompatible`) cannot be left without it.
 	MaxPerSecond OptNilMaxPerSecond `json:"maxPerSecond"`
 	// Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit
-	// to keep. An SES Integration with an `endpoint` cannot be left without it.
+	// to keep. An SES-compatible service (`sesCompatible`) cannot be left without it.
 	MaxPerDay OptNilMaxPerDay           `json:"maxPerDay"`
 	Config    OptIntegrationConfigInput `json:"config"`
 	// Name of a Preset from `presets_list`; null removes it. Changing it requires `params` in full: no
