@@ -35,18 +35,25 @@ function ActivateTOTP({
 }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const form = useAppForm({
+    defaultValues: { code: '' },
+    validators: {
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value.code)),
+    },
+  })
   const confirm = useResourceMutation({
     mutation: { ...staffActivationConfirmMutation(), gcTime: 0 },
     errorTitle: t(($) => $.console.activation.errorTitle),
+    form,
     onDone: async () => {
       await navigate({ to: consoleHomeRoute.to, replace: true })
     },
   })
-  const form = useAppForm({
-    defaultValues: { code: '' },
-    onSubmit: ({ value }) =>
-      confirm.mutate({ body: { challenge: attempt.challenge, code: value.code } }),
-  })
+  // The form's submit and the mutation each name the other: a function declaration is hoisted.
+  async function save(code: string) {
+    await confirm.mutateAsync({ body: { challenge: attempt.challenge, code } })
+  }
   return (
     <Stack>
       <Text variant="description">{t(($) => $.console.login.enrolmentDescription)}</Text>
