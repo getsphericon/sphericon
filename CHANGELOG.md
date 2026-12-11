@@ -1,5 +1,64 @@
 # Changelog
 
+## [0.11.0](https://github.com/getsphericon/sphericon/compare/v0.10.0...v0.11.0) (2026-12-11)
+
+
+### ⚠ BREAKING CHANGES
+
+* a Contact an earlier build created from a User keeps its subject_id as an ordinary alias and loses its link to the User. Upgrade: none; run the migrations.
+* **api:** the external API is served under /api, not /api/v1, and the contract's servers name no version in the path. A request to /api/v1 is a 404. Upgrade: run `sphericon migrate` as usual; it adds api_version to api tokens and webhook endpoints with the current version as the default. Point API clients at /api (the edge rewrites /* to /api/*, so https://api.sphericon.app/v1 becomes https://api.sphericon.app) and update the SDKs.
+* **api:** the external API moved to versioned /api/v1 paths. Updates are PATCH requests that take If-Match, lists are cursor pages, errors carry new problem codes and statuses (a bad request is 400), broadcasts are one /broadcasts resource, events are one POST /events, erasure and export address the contact in the body, writes take an Idempotency-Key, and responses carry RateLimit headers. A client written against the old paths and shapes must be updated. Upgrade: run `sphericon migrate` as usual; the migration drops outbound_messages.request_digest and adds the idempotency keys table. Update API clients and SDKs to the new /api/v1 contract.
+* **config:** the DO_NOT_TRACK environment variable has been renamed.
+
+### Features
+
+* **account:** switch the second factor on and off and show codes in its modal ([#2393](https://github.com/getsphericon/sphericon/issues/2393)) ([5d6343c](https://github.com/getsphericon/sphericon/commit/5d6343c40e5f9fd5fcf8a6b53a9a8a98eb177ccf))
+* **api:** the external API follows HTTP's standards, then Stripe's practice ([#2348](https://github.com/getsphericon/sphericon/issues/2348)) ([5e06d4c](https://github.com/getsphericon/sphericon/commit/5e06d4c690b2cd4db2f3bc6d5b577f81d6791d9c))
+* **api:** the external API's version travels in a Sphericon-Version header pinned per credential ([#2446](https://github.com/getsphericon/sphericon/issues/2446)) ([c327253](https://github.com/getsphericon/sphericon/commit/c327253615c25001296f9181ec9d67d6c009a8c1))
+* **auth:** count a minute down on every resend-verification button ([#2354](https://github.com/getsphericon/sphericon/issues/2354)) ([7deae0b](https://github.com/getsphericon/sphericon/commit/7deae0beb56ce3f1f2631773973f03de4c22cb98))
+* **auth:** show verification mail waits and recover failed sends ([#2369](https://github.com/getsphericon/sphericon/issues/2369)) ([a645b19](https://github.com/getsphericon/sphericon/commit/a645b194f6398cb61bd8dfb16d92754ec83bbb97))
+* collect Instance activity in a Staff-selected Workspace ([#2386](https://github.com/getsphericon/sphericon/issues/2386)) ([ce21a24](https://github.com/getsphericon/sphericon/commit/ce21a24982ecb9d887af9b25d7426731259e1e0b))
+* **console:** add Staff account settings ([1937cad](https://github.com/getsphericon/sphericon/commit/1937cad0687c3f7f2d1ab3f398a2a4c9b220e46d))
+* **console:** organize workspace details in tabs ([9c88e62](https://github.com/getsphericon/sphericon/commit/9c88e623e8fe2aa161a76eb854f44e23765f9771))
+* **integrations:** an Integration may take no events, and a generic source declares what it sends ([#2442](https://github.com/getsphericon/sphericon/issues/2442)) ([48ffdf0](https://github.com/getsphericon/sphericon/commit/48ffdf005e1c8479034847fe882718028b64f658))
+* simplify the Workspace setup checklist ([#2389](https://github.com/getsphericon/sphericon/issues/2389)) ([8b34a08](https://github.com/getsphericon/sphericon/commit/8b34a08bc01e6fded2b4b77a6b12e06c18c7ed21))
+* **staff:** delegate permissions and invite Staff ([#2388](https://github.com/getsphericon/sphericon/issues/2388)) ([feee9e1](https://github.com/getsphericon/sphericon/commit/feee9e1851ab38e4018bd9062ddbc0d7a5171f80))
+* **staff:** manage Staff access by resource and action ([feee9e1](https://github.com/getsphericon/sphericon/commit/feee9e1851ab38e4018bd9062ddbc0d7a5171f80))
+* **telemetry:** trace database queries, outbound calls, and recovered panics ([#2370](https://github.com/getsphericon/sphericon/issues/2370)) ([059636f](https://github.com/getsphericon/sphericon/commit/059636fc9ec2909c6e457fa5513cac1212ea4156))
+* **ui:** stack the toasts instead of listing them ([db85ef5](https://github.com/getsphericon/sphericon/commit/db85ef5ac65f0ed89d82b810d82723a314a194a9))
+
+
+### Bug Fixes
+
+* **auth:** clarify the sign-up survey and its answers ([aca55a0](https://github.com/getsphericon/sphericon/commit/aca55a0fa8bedfbd1aad3dec34860716a48da956))
+* **auth:** explain why email verification asks for a password ([b404ac6](https://github.com/getsphericon/sphericon/commit/b404ac640e58cd6da9dd8799e0cc6807288c24ba))
+* **auth:** keep email verification and password reset steps across page loads ([#2371](https://github.com/getsphericon/sphericon/issues/2371)) ([e23dd99](https://github.com/getsphericon/sphericon/commit/e23dd99fecda96d1a4e9dfa69cc720ac4e1d2c0e))
+* bring main's CI back to green after the external API change ([#2445](https://github.com/getsphericon/sphericon/issues/2445)) ([094e31b](https://github.com/getsphericon/sphericon/commit/094e31b7452c1428acd4245afe81f9094598531b))
+* **config:** use SPHERICON_DO_NOT_TRACK for telemetry and release checks ([#2391](https://github.com/getsphericon/sphericon/issues/2391)) ([e6a3337](https://github.com/getsphericon/sphericon/commit/e6a33371c70bf966596d84661ae3abec62e00b9e))
+* **console:** add workspace row actions ([16ce39e](https://github.com/getsphericon/sphericon/commit/16ce39e18cac1319400ecf1004cc0c2d83711b17))
+* **console:** autocomplete the Instance activity workspace ([#2392](https://github.com/getsphericon/sphericon/issues/2392)) ([6c6f7ee](https://github.com/getsphericon/sphericon/commit/6c6f7ee4cf97395654d63da96f08c6c0db39d949))
+* **console:** derive the job queue link from the server route ([701ea53](https://github.com/getsphericon/sphericon/commit/701ea539624a37899b51a7a268a3184be9e6c225))
+* **console:** hide the verification code label ([9ad0456](https://github.com/getsphericon/sphericon/commit/9ad045645b91d62985857cd16136b66f379c50df))
+* **console:** improve two-step verification ([5d0347e](https://github.com/getsphericon/sphericon/commit/5d0347ebdb9e204e563f544b9bbbb9e5ced545a8))
+* **console:** move job queue to the sidebar footer ([6e2afa6](https://github.com/getsphericon/sphericon/commit/6e2afa64f9c7124e2c1fe87c9ce89f4dcdb04eba))
+* **console:** regenerate links for Staff account settings ([3c38de3](https://github.com/getsphericon/sphericon/commit/3c38de3bf8f274c35e3786774bcfece23e576b78))
+* **console:** show workspace creation date last ([058abee](https://github.com/getsphericon/sphericon/commit/058abeef3f85fcbf59686f58053e21d033d325cf))
+* **dev:** mark Air builds as development on release tags ([6b48b1a](https://github.com/getsphericon/sphericon/commit/6b48b1ac6b1e67ee1ef42295af661365930c2f2e))
+* **devtools:** restore the combined TanStack panel ([5677787](https://github.com/getsphericon/sphericon/commit/56777878bb313ac34166570eef769bf76e03df5d))
+* **settings:** drop the Domains note from Email, inline the link on Tracking ([521c830](https://github.com/getsphericon/sphericon/commit/521c830d8603aec61e4d564f5f118901dde34056))
+* **staff:** streamline authenticator code verification ([#2390](https://github.com/getsphericon/sphericon/issues/2390)) ([3ed0fc3](https://github.com/getsphericon/sphericon/commit/3ed0fc3a83868fe3b74c1d27dc995bd2bb852346))
+* **ui:** drop the doubled divider in the user menu without a workspace ([3e2b2a9](https://github.com/getsphericon/sphericon/commit/3e2b2a9d9f53491c7f55f53c2d3156ddab1aec0c))
+* **ui:** drop the header's search on the settings pages ([c407abd](https://github.com/getsphericon/sphericon/commit/c407abdfa74585d94f227e864ac2fdd6200d37cb))
+* **ui:** explain a disabled setting and a note on one control with an inline hint ([33e7797](https://github.com/getsphericon/sphericon/commit/33e77977de11258799a82c198bc146351857cd6d))
+* **ui:** put a field's description under its input ([0fc2b82](https://github.com/getsphericon/sphericon/commit/0fc2b829ac55b22099294415ba5d95483f74d9a3))
+* validate console fields when they lose focus ([#2355](https://github.com/getsphericon/sphericon/issues/2355)) ([161c03c](https://github.com/getsphericon/sphericon/commit/161c03c80ca24abc8d4502d9612e34f89fd7d2a2))
+* **web:** keep fieldNameOf private to apiErrors ([d2b083d](https://github.com/getsphericon/sphericon/commit/d2b083dddaa57e9ec0b0e00f46c2a51741112c42))
+
+
+### Code Refactoring
+
+* architecture review follow-ups of the backend (ADR 0229, 0230, 0231) ([#2448](https://github.com/getsphericon/sphericon/issues/2448)) ([474608a](https://github.com/getsphericon/sphericon/commit/474608a979e5be2d36c8081cfa480cba7077d78b))
+
 ## [0.10.0](https://github.com/getsphericon/sphericon/compare/v0.9.0...v0.10.0) (2026-12-09)
 
 
