@@ -15,16 +15,16 @@ import { recording } from '../test/recording.ts'
 import { renderApp } from '../test/renderWithRouter.tsx'
 import { worker } from '../test/worker.ts'
 
+// Built per request: a Response body is read once.
+const signedIn = () =>
+  HttpResponse.json({ id: testId(1), email: 'ops@example.com', permissions: [] })
+
 test('Staff account settings open directly and confirm a replacement authenticator', async () => {
   const bodies: unknown[] = []
   // The server ends the session with the replacement: the next read of it is refused.
-  let session: Response = HttpResponse.json({
-    id: testId(1),
-    email: 'ops@example.com',
-    permissions: [],
-  })
+  let session = signedIn
   worker.use(
-    handleStaffMeGet(() => session),
+    handleStaffMeGet(() => session()),
     handleStaffWorkspacesList(() => problem(404, 'Not found')),
     handleStaffInstanceGetState({
       body: {
@@ -40,7 +40,7 @@ test('Staff account settings open directly and confirm a replacement authenticat
       },
     }),
     handleStaffMeReplaceAuthenticator(async (info) => {
-      session = problem(401, { detail: 'unauthorized' })
+      session = () => problem(401, { detail: 'unauthorized' })
       return await recording(bodies)(info)
     }),
   )
@@ -69,16 +69,12 @@ test('Staff account settings open directly and confirm a replacement authenticat
 })
 
 test('a Staff session that ended during a write leads to the login', async () => {
-  let session: Response = HttpResponse.json({
-    id: testId(1),
-    email: 'ops@example.com',
-    permissions: [],
-  })
+  let session = signedIn
   worker.use(
-    handleStaffMeGet(() => session),
+    handleStaffMeGet(() => session()),
     handleStaffWorkspacesList(() => problem(404, 'Not found')),
     handleStaffMeStartAuthenticatorReplacement(() => {
-      session = problem(401, { detail: 'unauthorized' })
+      session = () => problem(401, { detail: 'unauthorized' })
       return problem(401, { detail: 'unauthorized' })
     }),
   )

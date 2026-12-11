@@ -2,6 +2,7 @@ import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import { page } from 'vitest/browser'
 
+import { staffJobsListInfiniteOptions } from '../generated/staff/@tanstack/react-query.gen.ts'
 import {
   handleStaffJobsCancel,
   handleStaffJobsGet,
@@ -130,22 +131,32 @@ test('the job list loads its second page with Load more and a click on a row ope
   await expect.element(detail.getByText('telemetry_report')).toBeVisible()
 })
 
-test('a Staff console whose session became invalid leads to the login on the next read', async () => {
-  let session: Response = HttpResponse.json({
+// Each answer is built per request: a Response body is read once.
+const signedIn = () =>
+  HttpResponse.json({
     id: testId(1),
     email: 'staff@example.test',
     permissions: [StaffPermission.JOBS_READ],
   })
-  let jobs: Response = HttpResponse.json({ items: [job], nextCursor: null })
+const jobsPage = () => HttpResponse.json({ items: [job], nextCursor: null })
+
+test('a Staff console whose session became invalid leads to the login on the next read', async () => {
+  let session = signedIn
+  let jobs = jobsPage
   worker.use(
-    handleStaffMeGet(() => session),
+    handleStaffMeGet(() => session()),
     handleStaffWorkspacesList(() => problem(404)),
-    handleStaffJobsList(() => jobs),
+    handleStaffJobsList(() => jobs()),
   )
-  const { screen } = await renderApp('/console/jobs')
+  const { screen, router } = await renderApp('/console/jobs')
   await expect.element(screen.getByRole('button', { name: job.id })).toBeVisible()
-  session = problem(401)
-  jobs = problem(401)
+  session = () => problem(401)
+  jobs = () => problem(401)
   await readAgain()
   await expect.element(screen.getByRole('heading', { name: 'Staff sign in' })).toBeVisible()
+  await expect
+    .poll(() =>
+      router.options.context.queryClient.getQueryData(staffJobsListInfiniteOptions().queryKey),
+    )
+    .toBeUndefined()
 })
