@@ -46,10 +46,23 @@ const byObjects =
     }
   }
 
-// Action is a place an item is fixed, named by its label under `attention.actions`; the page says
-// where each opens (ACTIONS). The type is read from the translations, as ObjectKind's is, so that it
-// repeats no list.
-export type Action = keyof CustomTypeOptions['resources']['translation']['attention']['actions']
+// ACTION_LABELS is every place an item is fixed, each with its label in words: a lookup of one
+// `t` call per action, so that the translation extractor sees every key. The page says where each
+// opens (ACTIONS). The keys are the closed set of Action; a list of them as string literals would
+// match the values of a contract enum by chance (rule 6).
+export const ACTION_LABELS = {
+  domains: (t: TFunction) => t(($) => $.attention.actions.domains),
+  channel: (t: TFunction) => t(($) => $.attention.actions.channel),
+  credentials: (t: TFunction) => t(($) => $.attention.actions.credentials),
+  inbound: (t: TFunction) => t(($) => $.attention.actions.inbound),
+  broadcast: (t: TFunction) => t(($) => $.attention.actions.broadcast),
+  automation: (t: TFunction) => t(($) => $.attention.actions.automation),
+  postalAddress: (t: TFunction) => t(($) => $.attention.actions.postalAddress),
+  webhooks: (t: TFunction) => t(($) => $.attention.actions.webhooks),
+  suppressions: (t: TFunction) => t(($) => $.attention.actions.suppressions),
+}
+
+export type Action = keyof typeof ACTION_LABELS
 
 interface Kind {
   grouped: boolean
