@@ -17,7 +17,6 @@ import (
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/riverdriver/riverdatabasesql"
 	"github.com/samber/do/v2"
-	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 	"gocloud.dev/blob"
 
 	sphericon "github.com/getsphericon/sphericon"
@@ -117,11 +116,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/blobstore"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/httptelemetry"
 	"github.com/getsphericon/sphericon/internal/infra/jobqueue"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/registry"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/systemmail"
-	"github.com/getsphericon/sphericon/internal/infra/noticequeue"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/infra/releasehost"
 	"github.com/getsphericon/sphericon/internal/infra/telemetry"
@@ -147,6 +146,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
 	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	"github.com/getsphericon/sphericon/internal/usecase/imageupload"
+	"github.com/getsphericon/sphericon/internal/usecase/instanceactivity"
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
@@ -422,8 +422,6 @@ var infraPackage = do.Package(
 		clock := do.MustInvoke[Clock](i)
 		bus := events.New(database.DB, do.MustInvoke[entclient.Clients](i).NewTx, clock)
 		bus.UseJobs(do.MustInvoke[*river.Client[*sql.Tx]](i))
-		bus.UseActivityDestination(do.MustInvoke[*instancestates.Module](i))
-		bus.UseActivityContact(resolveActivityContact)
 		unsubs := unsubscribes.New()
 		confs := confirmations.New(bus, unsubs, clock)
 		stops := channelstop.New(bus, confs, unsubs, clock)
@@ -483,42 +481,43 @@ var infraPackage = do.Package(
 		edition := do.MustInvoke[*ee.Edition](i)
 		pool := do.MustInvoke[*riverPool](i)
 		jc, err := jobs.NewClient(riverdatabasesql.NewWithPgxListener(pool.DB, pool.listener), jobs.Deps{
-			Ent:                     do.MustInvoke[*ent.Client](i),
-			Outbound:                do.MustInvoke[*outboundmessages.Module](i),
-			Broadcasts:              do.MustInvoke[*broadcasts.Module](i),
-			BroadcastDelivery:       do.MustInvoke[*broadcasts.Delivery](i),
-			ConfirmationRequests:    do.MustInvoke[*confirmationrequests.Module](i),
-			SystemSender:            do.MustInvoke[SystemSender](i).EmailSender,
-			Notices:                 do.MustInvoke[*noticedelivery.Module](i),
-			VerificationRecovery:    do.MustInvoke[*noticedelivery.VerificationRecovery](i),
-			StaffInvitationDelivery: do.MustInvoke[*noticedelivery.StaffInvitationDelivery](i),
-			Callbacks:               do.MustInvoke[*callbackinterpretation.Module](i),
-			Rules:                   do.MustInvoke[*rules.Module](i),
-			Users:                   do.MustInvoke[*users.Module](i),
-			SecondFactor:            do.MustInvoke[*secondfactors.Module](i),
-			Passkeys:                do.MustInvoke[*passkeys.Module](i),
-			Idempotency:             do.MustInvoke[*idempotencykeys.Module](i),
-			Orders:                  do.MustInvoke[*orderrecording.UseCase](i),
-			ContactImports:          do.MustInvoke[*contactimports.Module](i),
-			CapturedMessages:        do.MustInvoke[*capturedmessages.Module](i),
-			Deletion:                do.MustInvoke[*workspacedeletion.UseCase](i),
-			Workspaces:              do.MustInvoke[*workspaces.Module](i),
-			Attention:               do.MustInvoke[*needsattentionreport.UseCase](i),
-			Endpoints:               do.MustInvoke[*webhookendpoints.Module](i),
-			TrackingWithdrawal:      do.MustInvoke[*trackingwithdrawal.UseCase](i),
-			SendingDomains:          do.MustInvoke[*sendingdomains.Module](i),
-			StepExecution:           do.MustInvoke[*automations.StepExecution](i),
-			Automations:             do.MustInvoke[*automations.Module](i),
-			FrequencyCaps:           do.MustInvoke[*frequencycap.Module](i),
-			JoinDomains:             do.MustInvoke[*joindomains.Module](i),
-			Integrations:            do.MustInvoke[*integrations.Module](i),
-			Chats:                   do.MustInvoke[*bindings.Chats](i),
-			TrackingDomains:         do.MustInvoke[*trackingdomains.Module](i),
-			Machine:                 do.MustInvoke[*privaterelayranges.Detector](i),
-			MailboxProviders:        do.MustInvoke[*mailboxproviders.Module](i),
-			Clock:                   do.MustInvoke[Clock](i),
-			Retention:               jobs.Retention{UnverifiedUsers: cfg.UnverifiedUserRetention, CapturedMessages: cfg.TestInboxRetention},
-			Webhooks:                edition.Webhooks,
+			Ent:                  do.MustInvoke[*ent.Client](i),
+			Outbound:             do.MustInvoke[*outboundmessages.Module](i),
+			Broadcasts:           do.MustInvoke[*broadcasts.Module](i),
+			BroadcastDelivery:    do.MustInvoke[*broadcasts.Delivery](i),
+			ConfirmationRequests: do.MustInvoke[*confirmationrequests.Module](i),
+			Images:               do.MustInvoke[*images.Module](i),
+			SystemSender:         do.MustInvoke[SystemSender](i).EmailSender,
+			Notices:              do.MustInvoke[*noticedelivery.Module](i),
+			Staff:                do.MustInvoke[*staffmembers.Module](i),
+			Callbacks:            do.MustInvoke[*callbackinterpretation.Module](i),
+			Rules:                do.MustInvoke[*rules.Module](i),
+			Users:                do.MustInvoke[*users.Module](i),
+			SecondFactor:         do.MustInvoke[*secondfactors.Module](i),
+			Passkeys:             do.MustInvoke[*passkeys.Module](i),
+			Idempotency:          do.MustInvoke[*idempotencykeys.Module](i),
+			Orders:               do.MustInvoke[*orderrecording.UseCase](i),
+			InstanceActivity:     do.MustInvoke[*instanceactivity.UseCase](i),
+			ContactImports:       do.MustInvoke[*contactimports.Module](i),
+			CapturedMessages:     do.MustInvoke[*capturedmessages.Module](i),
+			Deletion:             do.MustInvoke[*workspacedeletion.UseCase](i),
+			Workspaces:           do.MustInvoke[*workspaces.Module](i),
+			Attention:            do.MustInvoke[*needsattentionreport.UseCase](i),
+			Endpoints:            do.MustInvoke[*webhookendpoints.Module](i),
+			TrackingWithdrawal:   do.MustInvoke[*trackingwithdrawal.UseCase](i),
+			SendingDomains:       do.MustInvoke[*sendingdomains.Module](i),
+			StepExecution:        do.MustInvoke[*automations.StepExecution](i),
+			Automations:          do.MustInvoke[*automations.Module](i),
+			FrequencyCaps:        do.MustInvoke[*frequencycap.Module](i),
+			JoinDomains:          do.MustInvoke[*joindomains.Module](i),
+			Integrations:         do.MustInvoke[*integrations.Module](i),
+			Chats:                do.MustInvoke[*bindings.Chats](i),
+			TrackingDomains:      do.MustInvoke[*trackingdomains.Module](i),
+			Machine:              do.MustInvoke[*privaterelayranges.Detector](i),
+			MailboxProviders:     do.MustInvoke[*mailboxproviders.Module](i),
+			Clock:                do.MustInvoke[Clock](i),
+			Retention:            jobs.Retention{UnverifiedUsers: cfg.UnverifiedUserRetention, CapturedMessages: cfg.TestInboxRetention},
+			Webhooks:             edition.Webhooks,
 		}, jobs.InstanceExtension(do.MustInvoke[*instancestates.Module](i)), eejobs.Extension(eejobs.Deps{
 			Retention: do.MustInvoke[*auditlogretention.UseCase](i),
 			Detector:  do.MustInvoke[*abusedetector.Detector](i),
@@ -638,9 +637,8 @@ var identityPackage = do.Package(
 			InvitationURL: func(token string) string { return pagelinks.ConsoleActivate().WithFragment(token).On(cfg.AppURL) },
 			RecordAudit:   do.MustInvoke[*instanceauditentries.Log](i).RecordStaffAccess,
 			AccessBus:     do.MustInvoke[*events.Bus](i),
-		}
-		if do.MustInvoke[SystemSender](i).EmailSender != nil {
-			members.InvitationDelivery = noticedelivery.ScheduleStaffInvitation(members.AccessBus)
+			// Nil without outbound mail: the inviter copies the link.
+			InvitationSender: do.MustInvoke[SystemSender](i).EmailSender,
 		}
 		if err := members.Validate(cfg.JWTSecret, cfg.JWTVerifySecrets()...); err != nil {
 			return nil, err
@@ -684,6 +682,7 @@ var identityPackage = do.Package(
 			users.Modules{
 				Memberships: do.MustInvoke[*memberships.Module](i), Invitations: do.MustInvoke[*invitations.Module](i),
 				JoinDomains: do.MustInvoke[*joindomains.Module](i),
+				Erasure:     internalContactErasure{injector: i},
 			},
 			do.MustInvoke[Clock](i)), nil
 	}),
@@ -721,14 +720,6 @@ var identityPackage = do.Package(
 				Support:        cfg.SupportEmail,
 				TrackingTarget: do.MustInvoke[*trackingdomains.Module](i).Target(),
 			}), nil
-	}),
-	do.Lazy(func(i do.Injector) (*noticedelivery.StaffInvitationDelivery, error) {
-		return noticedelivery.NewStaffInvitationDelivery(do.MustInvoke[*staffmembers.Module](i),
-			do.MustInvoke[SystemSender](i).EmailSender), nil
-	}),
-	do.Lazy(func(i do.Injector) (*noticedelivery.VerificationRecovery, error) {
-		queue := noticequeue.New(do.MustInvoke[Database](i).DB, do.MustInvoke[*river.Client[*sql.Tx]](i))
-		return noticedelivery.NewVerificationRecovery(queue, do.MustInvoke[*noticedelivery.Module](i)), nil
 	}),
 	// The Sign-up survey is on only with an explicit switch and the `staff` license; the warning for
 	// a switch without the license is logged here, once, at start.
@@ -796,7 +787,7 @@ var identityPackage = do.Package(
 		cfg := do.MustInvoke[*config.Config](i)
 		return signinprovider.New(
 			signinprovider.Config{Credentials: cfg.Signin, AppURL: cfg.AppURL, Endpoints: do.MustInvoke[SigninEndpoints](i)},
-			&http.Client{Transport: otelhttp.NewTransport(nil), Timeout: signinprovider.ProviderTimeout},
+			httptelemetry.NewClient(signinprovider.ProviderTimeout),
 			signinprovider.NewFlowCodec(cfg.JWTSecret, do.MustInvoke[Clock](i)),
 		), nil
 	}),
@@ -981,7 +972,7 @@ var sendingPackage = do.Package(
 	}),
 	// Apple's published Private Relay list, which the refresh job reads.
 	do.Lazy(func(do.Injector) (privaterelayranges.Source, error) {
-		return privaterelayranges.NewHTTPSource(privaterelayranges.RangesURL), nil
+		return privaterelayranges.NewHTTPSource(privaterelayranges.RangesURL, httptelemetry.NewClient(privaterelayranges.FetchTimeout)), nil
 	}),
 	// Machine engagement (ADR 0053): the detector tracking judges hits by and the refresh job
 	// keeps current.
@@ -1157,7 +1148,7 @@ var instancePackage = do.Package(
 		if err != nil {
 			return nil, err
 		}
-		receiver, err := instancestates.NewTelemetryReceiver(config.TelemetryReceiverURL)
+		receiver, err := instancestates.NewTelemetryReceiver(config.TelemetryReceiverURL, httptelemetry.NewClient(0))
 		if err != nil {
 			return nil, err
 		}
@@ -1170,6 +1161,11 @@ var instancePackage = do.Package(
 var usecasePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*orderrecording.UseCase, error) {
 		return orderrecording.New(do.MustInvoke[*orders.Module](i), do.MustInvoke[*outboundmessages.Module](i)), nil
+	}),
+	// The Instance activity (ADR 0231): the one consumer that records the facts of adoption.
+	do.Lazy(func(i do.Injector) (*instanceactivity.UseCase, error) {
+		return instanceactivity.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*instancestates.Module](i),
+			do.MustInvoke[*eventrecording.Module](i)), nil
 	}),
 	// The withdrawals of tracking (ADR 0120): a refusal's reach-back and the withdrawal by the
 	// default.

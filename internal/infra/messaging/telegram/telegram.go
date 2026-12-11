@@ -103,7 +103,7 @@ func New(apiURL, token string, opts ...Option) (*Bot, error) {
 	for _, opt := range opts {
 		opt(client)
 	}
-	client.Transport = httptelemetry.NewPrivateURLTransport(client.Transport)
+	client.Transport = httptelemetry.NewTransport(client.Transport, httptelemetry.WithoutDestination())
 	b, err := telego.NewBot(token,
 		telego.WithAPIServer(strings.TrimRight(apiURL, "/")),
 		telego.WithHTTPClient(client),

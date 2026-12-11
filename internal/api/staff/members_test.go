@@ -141,8 +141,8 @@ func TestDisablingAStaffMemberEndsAllSessionsAndOutstandingLoginChallenges(t *te
 		Action: staffapi.NewOptString(string(staffapi.InstanceAuditActionInstanceStaffInvitationCreate)),
 	})
 	require.NotEmpty(t, entries.Items)
-	assert.EqualValues(t, fixtures.StaffAlsoCustomerID, entries.Items[0].Actor.ID)
-	assert.EqualValues(t, fixtures.StaffAlsoCustomerEmail, entries.Items[0].Actor.Email)
+	assert.EqualValues(t, fixtures.StaffAlsoCustomerID, entries.Items[0].Actor.Value.ID)
+	assert.EqualValues(t, fixtures.StaffAlsoCustomerEmail, entries.Items[0].Actor.Value.Email)
 }
 
 func TestPendingInvitationsAndUnconfirmedAccountsDoNotReplaceLastAccessManager(t *testing.T) {
@@ -238,7 +238,7 @@ func requireStaffAccessAudit(t *testing.T, reader *staffapi.Client, action staff
 	})
 	require.NotEmpty(t, entries.Items)
 	entry := entries.Items[0]
-	assert.EqualValues(t, actorID, entry.Actor.ID)
+	assert.EqualValues(t, actorID, entry.Actor.Value.ID)
 	assert.Equal(t, action, entry.Action)
 	diff, err := json.Marshal(entry.Diff)
 	require.NoError(t, err)

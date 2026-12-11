@@ -34,13 +34,13 @@ func (Contact) Fields() []ent.Field {
 		field.String("subject_id").
 			Optional().
 			Nillable(),
-		// The User whose activity created this Contact (ADR 0225). Its subject_id is
-		// the User ID, in a separate namespace from customer-assigned aliases.
-		field.Int64("activity_user_id").
+		// The User an Internal Contact stands for (ADR 0231). Only the Instance sets it, once, at
+		// creation; the foreign key refuses the User's deletion while it is set, so the Contact is
+		// erased first. A Workspace holds at most one Contact per User.
+		field.Int64("user_id").
 			Optional().
 			Nillable().
-			Immutable().
-			Annotations(ScopedRef{Unchecked: true, Reason: "User ID snapshot that identifies the projection-owned Contact for cleanup after User deletion (ADR 0225)"}),
+			Immutable(),
 		field.String("email").
 			Optional().
 			Nillable(),
@@ -79,7 +79,7 @@ func (Contact) Fields() []ent.Field {
 		// How the Contact first came to exist (GLOSSARY: Contact source). Set once at
 		// creation and never rewritten.
 		field.Enum("source").
-			Values("manual", "api", "tracker", "import").
+			Values("manual", "api", "tracker", "import", "instance").
 			Immutable(),
 		// Typed Custom field values keyed by the field's machine key. The typed
 		// definitions live in CustomField; values are widened to any to carry
@@ -94,6 +94,13 @@ func (Contact) Edges() []ent.Edge {
 		// The anonymous devices seen as this person. A Visitor may belong to no
 		// Contact before Identify; once bound, one Contact owns many Visitors.
 		edge.To("visitors", Visitor.Type),
+		// The User an Internal Contact stands for (ADR 0231): the foreign key refuses the User's
+		// deletion while the Contact exists.
+		edge.From("user", User.Type).
+			Ref("internal_contacts").
+			Field("user_id").
+			Unique().
+			Immutable(),
 		// Its Telegram chats and the Start tokens issued for it die with it.
 		edge.To("bindings", Binding.Type).
 			Annotations(entsql.OnDelete(entsql.Cascade)),
@@ -121,12 +128,12 @@ func (Contact) Indexes() []ent.Index {
 		// Customer alias keys are unique per Workspace; all three are nullable and Postgres
 		// treats nulls as distinct, so any may be absent without colliding.
 		index.Fields("email", "workspace_id").Unique().StorageKey("contacts_email_workspace_id"),
-		index.Fields("subject_id", "workspace_id").Unique().StorageKey("contacts_subject_id_workspace_id").
-			Annotations(entsql.IndexWhere("activity_user_id IS NULL")),
+		index.Fields("subject_id", "workspace_id").Unique().StorageKey("contacts_subject_id_workspace_id"),
 		index.Fields("phone", "workspace_id").Unique().StorageKey("contacts_phone_workspace_id"),
-		index.Fields("activity_user_id", "workspace_id").Unique().
-			StorageKey("contacts_activity_user_id_workspace_id").
-			Annotations(entsql.IndexWhere("activity_user_id IS NOT NULL")),
+		// At most one Internal Contact per User and Workspace (ADR 0231); the nulls of every other
+		// Contact are distinct. It leads with user_id, which serves the User's foreign key.
+		index.Fields("user_id", "workspace_id").Unique().
+			StorageKey("contacts_user_id_workspace_id"),
 		// The identified Contacts of a Workspace: the usage peak counts them on every
 		// mutation that can move the count, and this keeps that an index-only scan of the
 		// Workspace's own rows instead of a scan of the whole table.

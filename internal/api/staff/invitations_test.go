@@ -20,7 +20,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -67,7 +66,7 @@ func TestStaffCanIssueAnInvitationAndCopyItsLink(t *testing.T) {
 	})
 	require.NotEmpty(t, entries.Items)
 	entry := entries.Items[0]
-	assert.EqualValues(t, fixtures.StaffEnrolledID, entry.Actor.ID)
+	assert.EqualValues(t, fixtures.StaffEnrolledID, entry.Actor.Value.ID)
 	assert.Equal(t, staffapi.InstanceAuditActionInstanceStaffInvitationCreate, entry.Action)
 	audit, err := json.Marshal(entry.Diff)
 	require.NoError(t, err)
@@ -385,7 +384,7 @@ func TestStaffInvitationDeliveryFailureIsVisibleAndRetriesTheSameInvitation(t *t
 
 	list, err := operator.StaffJobsList(t.Context(), staffapi.StaffJobsListParams{State: staffapi.NewOptString("retryable")})
 	require.NoError(t, err)
-	index := slices.IndexFunc(list.Items, func(row staffapi.StaffJob) bool { return row.Kind == (jobs.SendNoticeArgs{}).Kind() })
+	index := slices.IndexFunc(list.Items, func(row staffapi.StaffJob) bool { return row.Kind == (staffmembers.DeliverInvitationArgs{}).Kind() })
 	require.NotEqual(t, -1, index, "the job queue lists the failed invitation send")
 	id := list.Items[index].ID
 	detail, err := operator.StaffJobsGet(t.Context(), staffapi.StaffJobsGetParams{ID: id})

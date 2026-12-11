@@ -121,9 +121,9 @@ func TestExternalContactsExportMembersCoverEveryStoredColumn(t *testing.T) {
 		assert.ElementsMatch(t, want, keys, dto.Name())
 	}
 	// The revision counts the row's writes for editors (ADR 0119).
-	// The activity User ID is internal projection ownership (ADR 0225). The projected User ID is
-	// already exported as subjectId.
-	covered(reflect.TypeFor[externalapi.ContactExportContact](), contact.Columns, "workspace_id", contact.FieldRevision, contact.FieldActivityUserID)
+	// The User an Internal Contact refers to is the Instance's own, never shown to a customer's API
+	// or export (ADR 0231).
+	covered(reflect.TypeFor[externalapi.ContactExportContact](), contact.Columns, "workspace_id", contact.FieldRevision, contact.FieldUserID)
 	// The name's key is the name lower-cased (tagname): the name itself is exported.
 	covered(reflect.TypeFor[externalapi.ContactExportTag](), tag.Columns, "workspace_id", "updated_at", tag.FieldNameKey)
 	covered(reflect.TypeFor[externalapi.ContactExportVisitor](), visitor.Columns, "workspace_id", "contact_id", "updated_at")

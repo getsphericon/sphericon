@@ -3379,7 +3379,7 @@ export type ContactErasedWebhookData = {
    */
   subjectId: string;
   /**
-   * What the request named the person by: `email`, `visitor_id` or `id`
+   * What the request named the person by: `email`, `visitor_id`, `contact_id` or `user_id` (the Instance erasing the Internal Contact of a deleted User)
    */
   identifierKind: string;
   /**
@@ -3839,7 +3839,8 @@ export const ContactExportSource = {
   MANUAL: 'manual',
   API: 'api',
   TRACKER: 'tracker',
-  IMPORT: 'import'
+  IMPORT: 'import',
+  INSTANCE: 'instance'
 } as const;
 
 /**

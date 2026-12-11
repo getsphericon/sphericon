@@ -117,11 +117,13 @@ They take a `*ent.Scoped` (modules: an explicit `s *ent.Scoped` parameter) and n
    client to the same Workspace;
    `events.Bus.WithinHandOverTx` also scopes it to the Workspace a Join domain moves away from
    (acting as the system), after `joindomains` has read that Workspace off the holder's row;
-   Instance activity recording (`events.Bus.RecordActivityIn`, ADR 0225) scopes to the destination
-   Workspace read under the Instance setting lock to resolve the projected User's Contact. The bus
-   stores the Event in the source change's transaction. The User activity erasure use case scopes the same
-   transaction to each destination read from the User's locked projection-owned Contacts to erase
-   their Event history and remove the Contacts;
+   Instance activity recording (`internal/usecase/instanceactivity`, ADR 0231) scopes its transaction to the
+   Activity Workspace it reads under a share lock of the Instance setting when it handles a fact, to resolve
+   the User's Internal Contact and record the Event through the ordinary Event intake; it is a consumer of
+   ordinary domain events, and the bus stores nothing for it. User deletion and the prune of Unverified
+   Users scope their transaction to each Workspace that holds an Internal Contact of the User
+   (`InternalContacts.OfUserIn`), to erase the Contact with its Events through Contact Erasure
+   before the User row goes;
    the domain-join step of the verification transaction (`applyDomainJoin` in
    `internal/domain/identity/users/join.go`, ADR 0051), which builds `tx.Scoped(...)` for the Workspace a
    verified Join domain names, right after `joindomains.Module.HolderIn` has loaded that row, to add
@@ -176,8 +178,9 @@ They take a `*ent.Scoped` (modules: an explicit `s *ent.Scoped` parameter) and n
 ## Raw-client holders
 
 **The raw `*ent.Client` is allowed only in:** `internal/domain/contacts/contacts/activity.go` (User deletion's
-`ActivityContacts.LockOwnedIn` finds and locks the projection-owned Contacts of the User across
-current and former destinations in the deletion's transaction, ADR 0225),
+`InternalContacts.OfUserIn` lists the Internal Contacts of the User in every Workspace that holds
+one, in the deletion's transaction, which the wiring's `internalContactErasure` (`internal/app`)
+erases before the User, ADR 0231),
 `internal/domain/contacts/bindings` (only `Chats.PruneStartTokens`, the Instance-wide purge of lapsed and used Start tokens, ADR 0076, called by a river job; every other function takes a `*ent.Scoped`), `internal/domain/sending/capturedmessages` (only `Purge`, the Instance-wide age purge of Captured messages, ADR 0058, called by a river job; every other function takes a `*ent.Scoped`), `internal/domain/contacts/contactimports` (only `Module.Expire`, the Instance-wide expiry of the CSV imports' abandoned uploads and old reports, ADR 0138, which takes the raw client its river job hands it; every other function takes a `*ent.Scoped`), `internal/domain/sending/frequencycap` (only `Module.Prune`, the Instance-wide age prune of the Frequency cap's count rows, ADR 0178, called by a river job; every other function takes a `*ent.Scoped` or the `*ent.DestinationLocked` of its lock transaction), `internal/domain/identity/idempotencykeys` (only `Module.Prune`, the Instance-wide age prune of Idempotency keys, ADR 0222, called by a river job; every other function takes a `*ent.Scoped`), `internal/domain/identity/users` (the User,
 ADR 0102, and the Pending sign-up of a Sign-in provider, ADR 0062: no User
 or Workspace exists yet, and its completion creates them, its Consent records and an Invitation's Membership in one
@@ -211,12 +214,12 @@ set up before it, ADR 0170),
 the unchecked operations of the identity modules that join their use case's raw transaction
 (ADR 0110: `workspacesunchecked`, `membershipsunchecked` and `usersunchecked`, in the component
 `domain-identity-unchecked`, which only a use case imports), the use cases
+`internal/usecase/instanceactivity` (the Instance activity consumer, ADR 0231: the Activity Workspace is read from the Instance
+setting inside its transaction, so it scopes to a Workspace it names and the facts it records belong to no Workspace of their own),
 `internal/usecase/workspaceview` (a Workspace created with its Owner Membership, ADR 0043: no Workspace
 exists yet, so it opens the raw transaction `memberships.Module.CreateWorkspaceIn` writes on; a deleted
 one restored, which has no scope its Owner can reach yet; and a deletion, which locks the Workspace
-while reading the Instance-level activity setting), `internal/usecase/useractivityerasure`
-(the User deletion hook supplies its raw transaction; the use case scopes to each Contact it locks),
-`internal/usecase/userdeletion` (User deletion,
+and clears the Instance-level activity setting when it names it), `internal/usecase/userdeletion` (User deletion,
 ADR 0050: the User belongs to no Workspace, and its one transaction is scoped in turn to each
 Workspace the User leaves) and `internal/usecase/workspacedeletion` (the Workspace deletion cycle's erase, ADR 0043: for each
 Workspace past its window, which has no scope yet (`workspaces.Module.DueForErase`), it opens a

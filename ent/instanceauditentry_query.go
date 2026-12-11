@@ -411,7 +411,10 @@ func (_q *InstanceAuditEntryQuery) loadStaffMember(ctx context.Context, query *S
 	ids := make([]int64, 0, len(nodes))
 	nodeids := make(map[int64][]*InstanceAuditEntry)
 	for i := range nodes {
-		fk := nodes[i].StaffMemberID
+		if nodes[i].StaffMemberID == nil {
+			continue
+		}
+		fk := *nodes[i].StaffMemberID
 		if _, ok := nodeids[fk]; !ok {
 			ids = append(ids, fk)
 		}

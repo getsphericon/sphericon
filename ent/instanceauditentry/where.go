@@ -175,6 +175,16 @@ func StaffMemberIDNotIn(vs ...int64) predicate.InstanceAuditEntry {
 	return predicate.InstanceAuditEntry(sql.FieldNotIn(FieldStaffMemberID, vs...))
 }
 
+// StaffMemberIDIsNil applies the IsNil predicate on the "staff_member_id" field.
+func StaffMemberIDIsNil() predicate.InstanceAuditEntry {
+	return predicate.InstanceAuditEntry(sql.FieldIsNull(FieldStaffMemberID))
+}
+
+// StaffMemberIDNotNil applies the NotNil predicate on the "staff_member_id" field.
+func StaffMemberIDNotNil() predicate.InstanceAuditEntry {
+	return predicate.InstanceAuditEntry(sql.FieldNotNull(FieldStaffMemberID))
+}
+
 // ActionEQ applies the EQ predicate on the "action" field.
 func ActionEQ(v string) predicate.InstanceAuditEntry {
 	return predicate.InstanceAuditEntry(sql.FieldEQ(FieldAction, v))

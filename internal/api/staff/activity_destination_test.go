@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -116,7 +117,7 @@ func TestStaffSelectChangesAndClearsActivityDestination(t *testing.T) {
 				activityAuditAction + ` {"activity_workspace_id":{"from":` + initech + `}}`,
 			}, recorded)
 			for _, entry := range log {
-				assert.EqualValues(t, fixtures.StaffActivityDestinationID, entry.Actor.ID)
+				assert.EqualValues(t, fixtures.StaffActivityDestinationID, entry.Actor.Value.ID)
 			}
 		})
 	}
@@ -245,28 +246,46 @@ func TestActivityDestinationRequiresStaff(t *testing.T) {
 	assertActivityDestinationCleared(t, h.console(t))
 }
 
-func TestSelectedActivityWorkspaceCannotBeDeletedUntilStaffMovesTheDestination(t *testing.T) {
+func TestSelectedActivityWorkspaceIsDeletedLikeAnyOtherAndStopsCollection(t *testing.T) {
 	h := newHarness(t)
 	c := h.console(t)
 	owner := h.env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
 	setActivityDestination(t, c, fixtures.InitechID)
 
-	err := deleteActivityWorkspace(t.Context(), owner)
-	refusal := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Contains(t, refusal.Detail.Or(""), "Ask Staff to clear or change")
+	require.NoError(t, deleteActivityWorkspace(t.Context(), owner))
+
+	assertActivityDestinationCleared(t, c)
+	initech := strconv.FormatInt(fixtures.InitechID, 10)
+	log := activityAudit(t, c)
+	recorded := diffs(t, log)
+	assert.Equal(t, []string{
+		activityAuditAction + ` {"activity_workspace_id":{"to":` + initech + `}}`,
+		activityAuditAction + ` {"activity_workspace_id":{"from":` + initech + `}}`,
+	}, recorded)
+	byInstance := lo.Filter(log, func(e staffapi.StaffInstanceAuditEntryResource, _ int) bool { return !e.Actor.IsSet() })
+	clearing := diffs(t, byInstance)
+	assert.Equal(t, []string{activityAuditAction + ` {"activity_workspace_id":{"from":` + initech + `}}`}, clearing,
+		"the Instance made the clearing, no Staff member did")
 
 	setActivityDestination(t, c, fixtures.AcmeID)
-	err = deleteActivityWorkspace(t.Context(), owner)
-	require.NoError(t, err)
-	err = c.StaffInstanceSetActivityDestination(t.Context(), &staffapi.StaffActivityDestinationInput{WorkspaceId: fixtures.InitechID})
+	err := c.StaffInstanceSetActivityDestination(t.Context(), &staffapi.StaffActivityDestinationInput{WorkspaceId: fixtures.InitechID})
 	testhelper.StaffRefusal(t, err, http.StatusNotFound)
 	assertActivityDestination(t, c, fixtures.AcmeID)
+}
 
-	options, err := c.StaffInstanceListActivityWorkspaces(t.Context(), staffapi.StaffInstanceListActivityWorkspacesParams{
-		Search: staffapi.NewOptString(fixtures.InitechName),
-	})
-	require.NoError(t, err)
-	assert.Empty(t, options.Items)
+func TestDeletingAWorkspaceThatIsNotSelectedLeavesTheSelectionAndTheAuditLog(t *testing.T) {
+	h := newHarness(t)
+	c := h.console(t)
+	owner := h.env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+	setActivityDestination(t, c, fixtures.AcmeID)
+
+	require.NoError(t, deleteActivityWorkspace(t.Context(), owner))
+
+	assertActivityDestination(t, c, fixtures.AcmeID)
+	log := activityAudit(t, c)
+	recorded := diffs(t, log)
+	acme := strconv.FormatInt(fixtures.AcmeID, 10)
+	assert.Equal(t, []string{activityAuditAction + ` {"activity_workspace_id":{"to":` + acme + `}}`}, recorded)
 }
 
 func TestSelectingActivityDestinationAndDeletingThatWorkspaceSerialize(t *testing.T) {
@@ -284,8 +303,9 @@ func TestSelectingActivityDestinationAndDeletingThatWorkspaceSerialize(t *testin
 	}}
 	errs := env.QueueBehind(t, release, set, del)
 	require.NoError(t, errs[set.Name])
-	testhelper.SiteRefusal(t, errs[del.Name], http.StatusConflict)
-	assertActivityDestination(t, c, fixtures.InitechID)
+	require.NoError(t, errs[del.Name])
+	// The deletion queued behind the selection found it and cleared it.
+	assertActivityDestinationCleared(t, c)
 }
 
 func holdActivityWorkspace(t *testing.T, env *testhelper.TestEnv) func() {
@@ -334,6 +354,7 @@ func runInitechVerification(t *testing.T, env *testhelper.TestEnv) {
 	job := jobs.VerifySendingDomainArgs{WorkspaceID: fixtures.InitechID, SendingDomainID: fixtures.SendingDomainInitechID}
 	env.EnqueueJob(t, job)
 	env.PerformEnqueuedJobs(t, job)
+	env.PerformEnqueuedJobs(t, jobs.InstanceActivityEventArgs{})
 }
 
 func TestBackgroundSendingDomainVerificationRecordsOneEventInTheSelectedWorkspace(t *testing.T) {

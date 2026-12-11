@@ -12,11 +12,11 @@ import (
 
 // The System events the bus records are exactly the contract's SystemEventAction, generated into
 // systemevent.Actions: every bus type whose events are stored as Events, but for a customer's
-// collected event and the private Instance activity envelope, which carry their own actions.
+// collected event, which carries its own action.
 // A new contract System event, on either side, fails here until the other side has it too.
 func TestEverySystemEventIsTheContracts(t *testing.T) {
 	recorded := lo.Filter(events.Names(), func(name string, _ int) bool {
-		return !events.IsUnprojected(name) && name != events.NameCollected && !events.IsInstanceActivity(name)
+		return !events.IsUnprojected(name) && name != events.NameCollected
 	})
 
 	assert.ElementsMatch(t, systemevent.Actions, recorded)

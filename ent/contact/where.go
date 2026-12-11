@@ -80,9 +80,9 @@ func SubjectID(v string) predicate.Contact {
 	return predicate.Contact(sql.FieldEQ(FieldSubjectID, v))
 }
 
-// ActivityUserID applies equality check predicate on the "activity_user_id" field. It's identical to ActivityUserIDEQ.
-func ActivityUserID(v int64) predicate.Contact {
-	return predicate.Contact(sql.FieldEQ(FieldActivityUserID, v))
+// UserID applies equality check predicate on the "user_id" field. It's identical to UserIDEQ.
+func UserID(v int64) predicate.Contact {
+	return predicate.Contact(sql.FieldEQ(FieldUserID, v))
 }
 
 // Email applies equality check predicate on the "email" field. It's identical to EmailEQ.
@@ -350,54 +350,34 @@ func SubjectIDContainsFold(v string) predicate.Contact {
 	return predicate.Contact(sql.FieldContainsFold(FieldSubjectID, v))
 }
 
-// ActivityUserIDEQ applies the EQ predicate on the "activity_user_id" field.
-func ActivityUserIDEQ(v int64) predicate.Contact {
-	return predicate.Contact(sql.FieldEQ(FieldActivityUserID, v))
+// UserIDEQ applies the EQ predicate on the "user_id" field.
+func UserIDEQ(v int64) predicate.Contact {
+	return predicate.Contact(sql.FieldEQ(FieldUserID, v))
 }
 
-// ActivityUserIDNEQ applies the NEQ predicate on the "activity_user_id" field.
-func ActivityUserIDNEQ(v int64) predicate.Contact {
-	return predicate.Contact(sql.FieldNEQ(FieldActivityUserID, v))
+// UserIDNEQ applies the NEQ predicate on the "user_id" field.
+func UserIDNEQ(v int64) predicate.Contact {
+	return predicate.Contact(sql.FieldNEQ(FieldUserID, v))
 }
 
-// ActivityUserIDIn applies the In predicate on the "activity_user_id" field.
-func ActivityUserIDIn(vs ...int64) predicate.Contact {
-	return predicate.Contact(sql.FieldIn(FieldActivityUserID, vs...))
+// UserIDIn applies the In predicate on the "user_id" field.
+func UserIDIn(vs ...int64) predicate.Contact {
+	return predicate.Contact(sql.FieldIn(FieldUserID, vs...))
 }
 
-// ActivityUserIDNotIn applies the NotIn predicate on the "activity_user_id" field.
-func ActivityUserIDNotIn(vs ...int64) predicate.Contact {
-	return predicate.Contact(sql.FieldNotIn(FieldActivityUserID, vs...))
+// UserIDNotIn applies the NotIn predicate on the "user_id" field.
+func UserIDNotIn(vs ...int64) predicate.Contact {
+	return predicate.Contact(sql.FieldNotIn(FieldUserID, vs...))
 }
 
-// ActivityUserIDGT applies the GT predicate on the "activity_user_id" field.
-func ActivityUserIDGT(v int64) predicate.Contact {
-	return predicate.Contact(sql.FieldGT(FieldActivityUserID, v))
+// UserIDIsNil applies the IsNil predicate on the "user_id" field.
+func UserIDIsNil() predicate.Contact {
+	return predicate.Contact(sql.FieldIsNull(FieldUserID))
 }
 
-// ActivityUserIDGTE applies the GTE predicate on the "activity_user_id" field.
-func ActivityUserIDGTE(v int64) predicate.Contact {
-	return predicate.Contact(sql.FieldGTE(FieldActivityUserID, v))
-}
-
-// ActivityUserIDLT applies the LT predicate on the "activity_user_id" field.
-func ActivityUserIDLT(v int64) predicate.Contact {
-	return predicate.Contact(sql.FieldLT(FieldActivityUserID, v))
-}
-
-// ActivityUserIDLTE applies the LTE predicate on the "activity_user_id" field.
-func ActivityUserIDLTE(v int64) predicate.Contact {
-	return predicate.Contact(sql.FieldLTE(FieldActivityUserID, v))
-}
-
-// ActivityUserIDIsNil applies the IsNil predicate on the "activity_user_id" field.
-func ActivityUserIDIsNil() predicate.Contact {
-	return predicate.Contact(sql.FieldIsNull(FieldActivityUserID))
-}
-
-// ActivityUserIDNotNil applies the NotNil predicate on the "activity_user_id" field.
-func ActivityUserIDNotNil() predicate.Contact {
-	return predicate.Contact(sql.FieldNotNull(FieldActivityUserID))
+// UserIDNotNil applies the NotNil predicate on the "user_id" field.
+func UserIDNotNil() predicate.Contact {
+	return predicate.Contact(sql.FieldNotNull(FieldUserID))
 }
 
 // EmailEQ applies the EQ predicate on the "email" field.
@@ -1193,6 +1173,29 @@ func HasVisitors() predicate.Contact {
 func HasVisitorsWith(preds ...predicate.Visitor) predicate.Contact {
 	return predicate.Contact(func(s *sql.Selector) {
 		step := newVisitorsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasUser applies the HasEdge predicate on the "user" edge.
+func HasUser() predicate.Contact {
+	return predicate.Contact(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, UserTable, UserColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasUserWith applies the HasEdge predicate on the "user" edge with a given conditions (other predicates).
+func HasUserWith(preds ...predicate.User) predicate.Contact {
+	return predicate.Contact(func(s *sql.Selector) {
+		step := newUserStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

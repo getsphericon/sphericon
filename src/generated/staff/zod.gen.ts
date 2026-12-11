@@ -501,12 +501,12 @@ export const zTimestamp = z.iso.datetime();
 
 /**
  * One entry of the Instance audit log (ADR 0070): a Staff member changed a setting of the
- * Instance itself
+ * Instance itself, or the Instance changed it
  */
 export const zStaffInstanceAuditEntryResource = z.object({
   id: zEntityId,
   occurredAt: zTimestamp,
-  actor: zStaffResource,
+  actor: zStaffResource.exactOptional(),
   action: zInstanceAuditAction,
   diff: zJsonObject
 });

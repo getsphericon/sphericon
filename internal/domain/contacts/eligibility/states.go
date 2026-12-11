@@ -95,25 +95,68 @@ var broadcastMode = Marketing(sendingsource.Broadcasts())
 // On Telegram a Contact is reached at each of its Bindings, and its Destination and state are those
 // of the Binding that fares best.
 func (m *Module) ChannelStates(ctx context.Context, s *ent.Scoped, contacts []*ent.Contact) (map[int64]ContactStates, error) {
-	out := make(map[int64]ContactStates, len(contacts))
-	if len(contacts) == 0 {
-		return out, nil
-	}
-	ids := lo.Map(contacts, func(c *ent.Contact, _ int) int64 { return c.ID })
-	contactRows, err := contactStates(ctx, s, ids)
+	sel, err := m.Select(ctx, s, contacts)
 	if err != nil {
 		return nil, err
 	}
+	rows, err := m.ConsentRows(ctx, s, RowsInput{Keys: sel.Keys()})
+	if err != nil {
+		return nil, err
+	}
+	return sel.StatesFrom(rows, contacts)
+}
+
+// Selected is the Destination and the State of each of a set of Contacts on each Channel as the
+// layers select them, before the consent rows behind them are read: ChannelStates in two steps, for a
+// caller that reads more rows than the states' own (ConsentRows) and derives the states from them.
+type Selected struct {
+	rows []contactRow
+}
+
+// Select selects the Destination and the State of each of contacts on email, sms and Telegram, in
+// one query. On Telegram both are those of the Binding that fares best.
+func (m *Module) Select(ctx context.Context, s *ent.Scoped, contacts []*ent.Contact) (Selected, error) {
+	if len(contacts) == 0 {
+		return Selected{}, nil
+	}
+	rows, err := contactStates(ctx, s, lo.Map(contacts, func(c *ent.Contact, _ int) int64 { return c.ID }))
+	if err != nil {
+		return Selected{}, err
+	}
+	return Selected{rows: rows}, nil
+}
+
+// Destinations is the Destination of the Contact on each Channel it has one on.
+func (sel Selected) Destinations(contactID int64) map[channels.Channel]string {
+	out := map[channels.Channel]string{}
+	for _, r := range sel.rows {
+		if r.ContactID != contactID {
+			continue
+		}
+		for ch, sr := range r.byChannel() {
+			out[ch] = sr.Destination
+		}
+	}
+	return out
+}
+
+// Keys are the keys the rows behind the selected Destinations are kept by (destkey), what
+// ConsentRows reads them by.
+func (sel Selected) Keys() map[channels.Channel][]string {
 	dests := map[channels.Channel][]string{}
-	for _, r := range contactRows {
+	for _, r := range sel.rows {
 		for ch, sr := range r.byChannel() {
 			dests[ch] = append(dests[ch], destkey.Keys(ch, sr.Destination)...)
 		}
 	}
-	rows, err := m.ConsentRows(ctx, s, RowsInput{Keys: dests})
-	if err != nil {
-		return nil, err
-	}
+	return dests
+}
+
+// StatesFrom is the standing of each of contacts, keyed by Contact id, as ChannelStates reads it,
+// with the rows behind each Destination taken from rows: the ones ConsentRows read for keys that
+// include Keys. A Suppression lifted is no Suppression that stands.
+func (sel Selected) StatesFrom(rows ConsentRows, contacts []*ent.Contact) (map[int64]ContactStates, error) {
+	out := make(map[int64]ContactStates, len(contacts))
 	f, err := factsOf(rows)
 	if err != nil {
 		return nil, err
@@ -124,7 +167,7 @@ func (m *Module) ChannelStates(ctx context.Context, s *ent.Scoped, contacts []*e
 			out[c.ID][ch] = ChannelState{State: StateNone}
 		}
 	}
-	for _, r := range contactRows {
+	for _, r := range sel.rows {
 		for ch, sr := range r.byChannel() {
 			out[r.ContactID][ch] = f.state(ch, sr)
 		}
@@ -269,8 +312,9 @@ type optOutRow struct {
 func factsOf(rows ConsentRows) (facts, error) {
 	keyOf := func(ch channels.Channel, d string) destKey { return destKey{ch, d} }
 	f := facts{
-		optOuts:       map[destKey][]optOutRow{},
-		suppressions:  lo.GroupBy(rows.Suppressions, func(u *ent.Suppression) destKey { return keyOf(u.Channel, u.Destination) }),
+		optOuts: map[destKey][]optOutRow{},
+		// Only a Suppression that stands: the rows may hold the lifted ones too.
+		suppressions:  lo.GroupBy(lo.Filter(rows.Suppressions, func(u *ent.Suppression, _ int) bool { return u.LiftedAt == nil }), func(u *ent.Suppression) destKey { return keyOf(u.Channel, u.Destination) }),
 		confirmations: lo.GroupBy(rows.Confirmations, func(u *ent.Confirmation) destKey { return keyOf(u.Channel, u.Destination) }),
 		stamps:        map[destKey]map[sendingsource.Source]*ent.ConsentStamp{},
 	}

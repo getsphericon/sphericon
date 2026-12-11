@@ -58,8 +58,8 @@ func (ms *Module) CreateWorkspaceIn(ctx context.Context, tx *ent.Client, in Crea
 	if err := ms.bus.RecordAuditIn(ctx, tx, events.WorkspaceAudit(ws, actor, events.ActionWorkspaceCreate, nil)); err != nil {
 		return nil, err
 	}
-	if err := ms.bus.RecordActivityIn(ctx, tx, events.Activity{
-		Kind: events.InstanceActivityWorkspaceCreated, OccurredAt: ws.CreatedAt, WorkspaceID: ws.ID, UserID: creator.ID,
+	if err := ms.bus.PublishIn(ctx, tx, &events.WorkspaceCreated{
+		WorkspaceID: ws.ID, UserID: creator.ID, OccurredAt: ws.CreatedAt,
 	}); err != nil {
 		return nil, err
 	}

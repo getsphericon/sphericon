@@ -120,15 +120,14 @@ func BoundedProperties(props map[string]any) map[string]any {
 
 // WebhookTypes are the event types a Webhook endpoint may receive besides a customer's own
 // actions, sorted: the System events' actions and the events an endpoint opts into. Each is a
-// variant of the contract's WebhookEvent. The Instance activity's event is kept for Event reads and
-// never delivered (journalAndQueueConsumers), so it is no type.
+// variant of the contract's WebhookEvent.
 func WebhookTypes() []string {
 	var types []string
 	for _, name := range Names() {
 		ev := registry[name]()
 		_, projected := ev.(Projected)
 		_, optIn := ev.(optInWebhook)
-		if (projected && name != NameCollected && name != nameActivityRecorded) || optIn {
+		if (projected && name != NameCollected) || optIn {
 			types = append(types, name)
 		}
 	}

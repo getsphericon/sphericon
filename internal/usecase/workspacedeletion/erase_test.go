@@ -370,26 +370,27 @@ func downStorage(t *testing.T) *images.Module {
 	return images.New(bucket, 1024)
 }
 
-// A stored file that fails to go keeps the Workspace pending its erase, with the Image's row that
-// names the file; the next erase deletes the file and finishes. Umbrella's fixture Image is stored.
-func TestAFileThatFailsToGoIsRetriedByTheNextErase(t *testing.T) {
+// The erase transaction makes no object store call: it queues the deletion of the batch's keys, so
+// a storage that is down does not hold the erase, and the files go when the job runs. Umbrella's
+// fixture Image is stored.
+func TestEraseQueuesTheDeletionOfTheImageFilesAndCallsNoStorage(t *testing.T) {
 	env := testhelper.Setup(t)
 	deleteUmbrella(t, env, testhelper.DeletionWindow+time.Hour)
 	working := testhelper.Module[*images.Module](env)
 
-	failed := eraseWith(t, env, downStorage(t))
-	pending := env.DB.Workspace.GetX(t.Context(), fixtures.UmbrellaID)
-	kept := rowsOf(t, env, fixtures.UmbrellaID)["Image"]
-	retried := eraseWith(t, env, working)
+	err := eraseWith(t, env, downStorage(t))
 	erased := env.DB.Workspace.GetX(t.Context(), fixtures.UmbrellaID)
 	left := rowsOf(t, env, fixtures.UmbrellaID)["Image"]
-	_, gone := working.Open(t.Context(), fixtures.ImageUmbrellaBannerKey)
+	queued := env.JobsOf(t, images.DeleteFilesArgs{}.Kind())
+	_, stored := working.Open(t.Context(), fixtures.ImageUmbrellaBannerKey)
 
-	require.Error(t, failed)
-	assert.Nil(t, pending.ErasedAt)
-	assert.Equal(t, []int64{fixtures.ImageUmbrellaBannerID}, kept)
-	require.NoError(t, retried)
+	require.NoError(t, err)
 	assert.NotNil(t, erased.ErasedAt)
 	assert.Empty(t, left)
+	assert.Equal(t, []map[string]any{{"keys": []any{fixtures.ImageUmbrellaBannerKey}}}, queued)
+	require.NoError(t, stored, "the file stays until the job runs")
+
+	env.PerformEnqueuedJobs(t, images.DeleteFilesArgs{})
+	_, gone := working.Open(t.Context(), fixtures.ImageUmbrellaBannerKey)
 	assert.ErrorIs(t, gone, images.ErrNotFound)
 }

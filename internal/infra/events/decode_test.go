@@ -42,7 +42,6 @@ func TestDecodeKnowsEveryEventName(t *testing.T) {
 		events.NameUserPasskeyRemoved,
 		events.NameUserSecondFactorReset,
 		events.NameInvitationCreated,
-		events.NameStaffInvitationIssued,
 		events.NameWorkspaceSecondFactorRequired,
 		events.NameMembershipSecondFactorReminderDue,
 		events.NameWorkspaceSuspended,

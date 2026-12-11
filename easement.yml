@@ -87,7 +87,7 @@ forbid_symbol:
       - internal/domain/orchestration/webhookendpoints/*.go
       - internal/domain/instance/instancestates/*.go
       - internal/domain/instance/instanceauditentries/*.go
-      - internal/usecase/useractivityerasure/*.go
+      - internal/usecase/instanceactivity/*.go
       - internal/usecase/userdeletion/*.go
       - internal/usecase/workspacedeletion/*.go
       - internal/usecase/workspaceview/*.go

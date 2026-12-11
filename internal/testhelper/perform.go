@@ -11,6 +11,7 @@ import (
 	"github.com/riverqueue/river/rivertype"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/jobs"
 )
@@ -57,9 +58,10 @@ func (env *TestEnv) TryPerformEnqueuedJobs(t *testing.T, only ...river.JobArgs) 
 	env.performEnqueuedJobs(t, false, nil, river.SortOrderAsc, only...)
 }
 
-// mailKinds are the jobs of the Notices (ADR 0105), which SystemMail runs before a read: the
+// mailKinds are the jobs that send mail, which SystemMail runs before a read: the Staff invitation
+// delivery, and the Notices (ADR 0105): the
 // Notices' event consumer, which queues the sends, and the sends.
-var mailKinds = []river.JobArgs{jobs.NoticeEventArgs{}, jobs.SendNoticeArgs{}}
+var mailKinds = []river.JobArgs{jobs.NoticeEventArgs{}, jobs.SendNoticeArgs{}, staffmembers.DeliverInvitationArgs{}}
 
 // performMail works the queued Notices (mailKinds) for SystemMail, leaving one whose worker fails
 // to retry.

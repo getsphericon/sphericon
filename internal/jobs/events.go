@@ -34,6 +34,7 @@ func EventConsumers() []events.Consumer {
 			return BroadcastUnsubscribeEventArgs{WorkspaceID: p.Envelope.WorkspaceID, MessageID: e.OutboundMessageID, ObservedAt: e.ObservedAt}, nil
 		}, Replay: events.RetainForReplay[BroadcastUnsubscribeEventArgs](1)},
 		{Wants: callsForNotices, Job: events.EnvelopeJob[NoticeEventArgs]},
+		{Wants: recordsInstanceActivity, Job: events.EnvelopeJob[InstanceActivityEventArgs]},
 		{Wants: withdrawsTracking, Job: withdrawTracking},
 	}
 }

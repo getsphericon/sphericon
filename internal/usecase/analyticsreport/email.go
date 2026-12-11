@@ -3,6 +3,8 @@ package analyticsreport
 import (
 	"context"
 
+	"entgo.io/ent/dialect/sql"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
@@ -49,35 +51,27 @@ type emailRow struct {
 
 // Email computes the email report for the Workspace behind s over the window.
 func (m *UseCase) Email(ctx context.Context, s *ent.Scoped, w Window) (*EmailReport, error) {
-	now := m.now()
-	days, err := daysAt(ctx, s, w, now)
+	days, err := daysAt(ctx, s, w, m.now())
 	if err != nil {
 		return nil, err
 	}
-	byDay, err := emailCounts(ctx, s, days, true)
+	hygiene, err := listHygieneIn(ctx, s, days)
 	if err != nil {
 		return nil, err
 	}
-	current, err := emailPeriod(ctx, s, days, byDay)
+	machine, err := machineOpenedCount(ctx, s, days)
 	if err != nil {
 		return nil, err
 	}
-	prev := days.Previous()
-	before, err := emailCounts(ctx, s, prev, false)
+	own := []ownCount{{alias: "opened", matching: outboundmessage.OpenedAtNotNil(), ofCohort: true}}
+	current, previous, series, err := channelReport(ctx, s, channels.Email, days, own,
+		func(w reportday.Window, rows []emailRow, at side) (EmailPeriod, error) {
+			return emailPeriod(w, rows, hygiene.at(at), machine.at(at)), nil
+		}, emailPoint)
 	if err != nil {
 		return nil, err
 	}
-	previous, err := emailPeriod(ctx, s, prev, before)
-	if err != nil {
-		return nil, err
-	}
-	return &EmailReport{Current: current, Previous: previous, Series: dailySeries(days, byDay, emailPoint)}, nil
-}
-
-func emailCounts(ctx context.Context, s *ent.Scoped, w reportday.Window, byDay bool) ([]emailRow, error) {
-	return channelCounts[emailRow](ctx, s, channels.Email, w, byDay,
-		ownCount{alias: "opened", matching: outboundmessage.OpenedAtNotNil(), ofCohort: true},
-	)
+	return &EmailReport{Current: current, Previous: previous, Series: series}, nil
 }
 
 // listHygiene is the bounce and complaint stamps among every email sent in w, through a surface or
@@ -88,41 +82,52 @@ type listHygiene struct {
 	Complained int `sql:"complained"`
 }
 
-func listHygieneIn(ctx context.Context, s *ent.Scoped, w reportday.Window) (listHygiene, error) {
-	var rows []listHygiene
+// listHygieneIn reads the stamps of each period of days in one read over both.
+func listHygieneIn(ctx context.Context, s *ent.Scoped, days reportday.Window) (pair[listHygiene], error) {
+	w := both(days)
+	type dayRow struct {
+		Day        string `sql:"day"`
+		Bounced    int    `sql:"bounced"`
+		Complained int    `sql:"complained"`
+	}
+	var rows []dayRow
 	err := s.OutboundMessage().Query().
 		Where(outboundmessage.ChannelEQ(channels.Email), sentIn(w.Since, w.Until)).
-		Aggregate(
-			aggregates.CountSet(outboundmessage.FieldBouncedAt, "bounced"),
-			aggregates.CountSet(outboundmessage.FieldComplainedAt, "complained"),
-		).
+		Modify(func(sel *sql.Selector) {
+			sel.Select().AppendSelectExprAs(reportday.Label(sel.C(outboundmessage.FieldSentAt), w.Loc), "day").
+				AppendSelectExprAs(aggregates.CountMatching(sel, outboundmessage.BouncedAtNotNil()), "bounced").
+				AppendSelectExprAs(aggregates.CountMatching(sel, outboundmessage.ComplainedAtNotNil()), "complained").
+				GroupBy("day")
+		}).
 		Scan(ctx, &rows)
 	if err != nil {
-		return listHygiene{}, err
+		return pair[listHygiene]{}, err
 	}
-	// An aggregate with no GROUP BY answers one row, of zeros when nothing was sent.
-	return rows[0], nil
+	split := splitByDay(days, rows, func(r dayRow) string { return r.Day })
+	sum := func(rows []dayRow) (out listHygiene) {
+		for _, r := range rows {
+			out.Bounced += r.Bounced
+			out.Complained += r.Complained
+		}
+		return out
+	}
+	return pair[listHygiene]{Current: sum(split.Current), Previous: sum(split.Previous)}, nil
 }
 
 // emailPeriod is the period w from its rows, with its list hygiene and its machine opens read
 // beside them.
-func emailPeriod(ctx context.Context, s *ent.Scoped, w reportday.Window, rows []emailRow) (EmailPeriod, error) {
-	hygiene, err := listHygieneIn(ctx, s, w)
-	if err != nil {
-		return EmailPeriod{}, err
-	}
+func emailPeriod(w reportday.Window, rows []emailRow, hygiene listHygiene, machineOpened int) EmailPeriod {
 	shared := sendsOf(rows)
-	p := EmailPeriod{ChannelPeriod: periodOfSends(w, shared), Bounced: hygiene.Bounced, Complained: hygiene.Complained}
+	p := EmailPeriod{
+		ChannelPeriod: periodOfSends(w, shared), Bounced: hygiene.Bounced, Complained: hygiene.Complained,
+		MachineOpened: machineOpened,
+	}
 	for _, r := range rows {
 		p.Opened += r.Opened
 	}
 	p.OpenRate = ratio.Of(p.Opened, p.Cohort.Tracked)
 	p.ClickToOpenRate = ratio.Of(p.Cohort.Clicked, p.Opened)
-	p.MachineOpened, err = machineOpenedCount(ctx, s, w)
-	if err != nil {
-		return EmailPeriod{}, err
-	}
-	return p, nil
+	return p
 }
 
 func emailPoint(day string, rows []emailRow) EmailPoint {

@@ -12,6 +12,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 )
 
+// DestinationProperty is the property of a Telegram consent Event that holds the Telegram user id it
+// is of, the way an sms Event's phone column holds the number.
+const DestinationProperty = "destination"
+
 // ConsentFactKind is what a consent Event says of its Destination (ConsentFact).
 type ConsentFactKind string
 
@@ -42,10 +46,10 @@ func IsConsentFact() predicate.Event {
 }
 
 // ConsentFact is a consent Event read back: its Channel, what it says, and the Destination it names
-// there, the Event's email on email and its phone on sms. A Telegram consent Event names its
-// Contact, not the Telegram user: Destination is empty and IntegrationID names the bot it came
-// through, when it says. An Event's email column is not its Channel's on sms and Telegram (it is the
-// Contact's address), so the Channel decides which column is read.
+// there, the Event's email on email, its phone on sms and its Telegram user id on Telegram
+// (DestinationProperty). IntegrationID names the bot a Telegram Event came through, when it says. An
+// Event's email column is not its Channel's on sms and Telegram (it is the Contact's address), so the
+// Channel decides which is read.
 type ConsentFact struct {
 	Channel     channels.Channel
 	Kind        ConsentFactKind
@@ -113,7 +117,7 @@ func ConsentFactOf(e *ent.Event) (ConsentFact, bool) {
 	case channels.SMS:
 		f.Destination = lo.FromPtr(e.Phone)
 	case channels.Telegram:
-		// Named by its Contact.
+		f.Destination = text(DestinationProperty)
 	}
 	return f, true
 }

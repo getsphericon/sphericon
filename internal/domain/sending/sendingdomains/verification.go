@@ -121,10 +121,9 @@ func (m *Module) recordDKIM(ctx context.Context, s *ent.Scoped, pub events.Publi
 		return false, err
 	}
 	if verified {
-		return false, m.bus.RecordActivityIn(ctx, s, events.Activity{
-			Kind: events.InstanceActivitySendingDomainVerified, OccurredAt: now,
-			WorkspaceID: dom.WorkspaceID, ObjectID: dom.ID,
-		}.WithActor(actor))
+		return false, pub.Publish(ctx, &events.SendingDomainVerified{
+			WorkspaceID: dom.WorkspaceID, SendingDomainID: dom.ID, UserID: events.UserOf(actor), OccurredAt: now,
+		})
 	}
 	return true, pub.Publish(ctx, &events.SendingDomainVerificationLost{
 		WorkspaceID: dom.WorkspaceID, SendingDomainID: dom.ID, Domain: dom.Domain,

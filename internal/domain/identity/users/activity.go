@@ -3,28 +3,39 @@ package users
 import (
 	"context"
 
+	entsql "entgo.io/ent/dialect/sql"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/user"
-	"github.com/getsphericon/sphericon/internal/infra/postgres"
 )
 
-// ActivityIdentity orders activity recording against User deletion.
+// ActivityIdentity orders recording an Internal Contact (ADR 0231) against User deletion.
 type ActivityIdentity struct{}
 
-// NewActivityIdentity builds the activity projection's User lock.
+// NewActivityIdentity builds the User hold of Instance activity.
 func NewActivityIdentity() *ActivityIdentity { return &ActivityIdentity{} }
 
-// HoldIn serializes recording activity with erasing its User's identity. Read
-// existence in a fresh statement after taking the fence. A row lock here would reverse the
-// order of User deletion, which locks the User before taking the fence.
-func (a *ActivityIdentity) HoldIn(ctx context.Context, tx *ent.Client, userID int64) (bool, error) {
-	if err := a.LockIn(ctx, tx, userID); err != nil {
-		return false, err
+// EraseInternalContactsIn erases the Internal Contacts (ADR 0231) of the Users, in every Workspace
+// that holds one, in the purging transaction tx is bound to. The caller holds the Users'
+// rows, and deletes the Users after it returns.
+func (a *Module) EraseInternalContactsIn(ctx context.Context, tx *ent.Client, userIDs []int64) error {
+	for _, id := range userIDs {
+		if err := a.mods.Erasure.EraseIn(ctx, tx, id); err != nil {
+			return err
+		}
 	}
-	return tx.User.Query().Where(user.ID(userID)).Exist(ctx)
+	return nil
 }
 
-// LockIn fences changes to the projected identity until the transaction ends.
-func (*ActivityIdentity) LockIn(ctx context.Context, tx *ent.Client, userID int64) error {
-	return postgres.LockTx(ctx, tx, postgres.WorkspaceKey("instance-activity-user", userID))
+// HoldIn takes the User's row with a key share until the transaction ends and returns it, nil when
+// the User does not exist. User deletion locks the row for update, so a recording that holds it
+// keeps the deletion waiting, which then finds the Internal Contact it records and erases it; a
+// recording that comes after finds no User and records nothing.
+func (*ActivityIdentity) HoldIn(ctx context.Context, tx *ent.Client, userID int64) (*ent.User, error) {
+	usr, err := tx.User.Query().Where(user.ID(userID)).
+		ForShare(func(options *entsql.LockOptions) { options.Strength = entsql.LockKeyShare }).Only(ctx)
+	if ent.IsNotFound(err) {
+		return nil, nil
+	}
+	return usr, err
 }

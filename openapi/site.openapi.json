@@ -23654,7 +23654,7 @@
       },
       "ContactExportSource": {
         "type": "string",
-        "enum": ["manual", "api", "tracker", "import"],
+        "enum": ["manual", "api", "tracker", "import", "instance"],
         "description": "How the contact first came to exist"
       },
       "ContactExportSuppression": {

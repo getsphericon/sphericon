@@ -24,7 +24,7 @@ type InstanceAuditEntry struct {
 	// UpdatedAt holds the value of the "updated_at" field.
 	UpdatedAt time.Time `json:"updated_at,omitempty"`
 	// StaffMemberID holds the value of the "staff_member_id" field.
-	StaffMemberID int64 `json:"staff_member_id,omitempty"`
+	StaffMemberID *int64 `json:"staff_member_id,omitempty"`
 	// Action holds the value of the "action" field.
 	Action string `json:"action,omitempty"`
 	// Diff holds the value of the "diff" field.
@@ -105,7 +105,8 @@ func (_m *InstanceAuditEntry) assignValues(columns []string, values []any) error
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field staff_member_id", values[i])
 			} else if value.Valid {
-				_m.StaffMemberID = value.Int64
+				_m.StaffMemberID = new(int64)
+				*_m.StaffMemberID = value.Int64
 			}
 		case instanceauditentry.FieldAction:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -168,8 +169,10 @@ func (_m *InstanceAuditEntry) String() string {
 	builder.WriteString("updated_at=")
 	builder.WriteString(_m.UpdatedAt.Format(time.ANSIC))
 	builder.WriteString(", ")
-	builder.WriteString("staff_member_id=")
-	builder.WriteString(fmt.Sprintf("%v", _m.StaffMemberID))
+	if v := _m.StaffMemberID; v != nil {
+		builder.WriteString("staff_member_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteString(", ")
 	builder.WriteString("action=")
 	builder.WriteString(_m.Action)

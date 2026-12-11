@@ -5,8 +5,7 @@
 // the Erasure. It also holds the deletion of the opens and clicks a refusal's reach-back takes
 // back. Only a use case may
 // import this one, or an unchecked operation of orchestration that only a use case imports in
-// turn, the reach-back (ADR 0110). User activity erasure also applies the Event step to projected
-// Contacts (ADR 0225). The events module does not import it.
+// turn, the reach-back (ADR 0110). The events module does not import it.
 package eventsunchecked
 
 import (
@@ -113,7 +112,7 @@ func (m *Module) EraseSubject(ctx context.Context, s *ent.Scoped, subj Subject) 
 		return err
 	}
 
-	var activity, doomed []int64
+	var doomed []int64
 	// Anonymized Events grouped by the properties they keep, so each distinct property
 	// set is one bulk update.
 	type keptGroup struct {
@@ -122,10 +121,6 @@ func (m *Module) EraseSubject(ctx context.Context, s *ent.Scoped, subj Subject) 
 	}
 	kept := map[string]*keptGroup{}
 	for _, e := range rows {
-		if events.IsInstanceActivity(e.Action) {
-			activity = append(activity, e.ID)
-			continue
-		}
 		if !events.KeptOnErasure(e.Action) {
 			doomed = append(doomed, e.ID)
 			continue
@@ -143,13 +138,6 @@ func (m *Module) EraseSubject(ctx context.Context, s *ent.Scoped, subj Subject) 
 		g.ids = append(g.ids, e.ID)
 	}
 
-	// Instance activity stores only allowlisted, non-personal properties and source IDs.
-	for _, ids := range lo.Chunk(activity, eraseChunk) {
-		if _, err := s.Event().Update().Where(event.IDIn(ids...)).
-			ClearContactID().ClearVisitorID().ClearEmail().ClearPhone().ClearSubjectID().Save(ctx); err != nil {
-			return err
-		}
-	}
 	for _, ids := range lo.Chunk(doomed, eraseChunk) {
 		if _, err := s.Event().Delete().Where(event.IDIn(ids...)).Exec(ctx); err != nil {
 			return err

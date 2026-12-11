@@ -57,6 +57,14 @@ func (_c *InstanceAuditEntryCreate) SetStaffMemberID(v int64) *InstanceAuditEntr
 	return _c
 }
 
+// SetNillableStaffMemberID sets the "staff_member_id" field if the given value is not nil.
+func (_c *InstanceAuditEntryCreate) SetNillableStaffMemberID(v *int64) *InstanceAuditEntryCreate {
+	if v != nil {
+		_c.SetStaffMemberID(*v)
+	}
+	return _c
+}
+
 // SetAction sets the "action" field.
 func (_c *InstanceAuditEntryCreate) SetAction(v string) *InstanceAuditEntryCreate {
 	_c.mutation.SetAction(v)
@@ -133,9 +141,6 @@ func (_c *InstanceAuditEntryCreate) check() error {
 	if _, ok := _c.mutation.UpdatedAt(); !ok {
 		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "InstanceAuditEntry.updated_at"`)}
 	}
-	if _, ok := _c.mutation.StaffMemberID(); !ok {
-		return &ValidationError{Name: "staff_member_id", err: errors.New(`ent: missing required field "InstanceAuditEntry.staff_member_id"`)}
-	}
 	if _, ok := _c.mutation.Action(); !ok {
 		return &ValidationError{Name: "action", err: errors.New(`ent: missing required field "InstanceAuditEntry.action"`)}
 	}
@@ -146,9 +151,6 @@ func (_c *InstanceAuditEntryCreate) check() error {
 	}
 	if _, ok := _c.mutation.Diff(); !ok {
 		return &ValidationError{Name: "diff", err: errors.New(`ent: missing required field "InstanceAuditEntry.diff"`)}
-	}
-	if len(_c.mutation.StaffMemberIDs()) == 0 {
-		return &ValidationError{Name: "staff_member", err: errors.New(`ent: missing required edge "InstanceAuditEntry.staff_member"`)}
 	}
 	return nil
 }
@@ -213,7 +215,7 @@ func (_c *InstanceAuditEntryCreate) createSpec() (*InstanceAuditEntry, *sqlgraph
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		_node.StaffMemberID = nodes[0]
+		_node.StaffMemberID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec

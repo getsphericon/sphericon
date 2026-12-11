@@ -39,6 +39,7 @@ import (
 // goverter:extend optLapse
 // goverter:extend optLock
 // goverter:extend optDefaultSendCap
+// goverter:extend optStaffMember
 // goverter:extend nilMaxPerDay
 // goverter:extend instanceAuditDiff
 // goverter:extend nilTimestamp
@@ -82,7 +83,8 @@ type Converter interface {
 	DefaultSendCapToResource(source instancestates.DefaultSendCap) staffapi.StaffDefaultSendCap
 	DefaultSendCapChangeToResource(source instancestates.DefaultSendCapChange) staffapi.StaffDefaultSendCapChange
 
-	// An entry's actor is the Staff member it was loaded with; it is never deleted (ADR 0026).
+	// An entry's actor is the Staff member it was loaded with, never deleted (ADR 0026), none for a
+	// change the Instance made itself.
 	// goverter:map CreatedAt OccurredAt
 	// goverter:map Edges.StaffMember Actor
 	InstanceAuditEntryToResource(source *ent.InstanceAuditEntry) staffapi.StaffInstanceAuditEntryResource
@@ -145,6 +147,13 @@ func optLock(c Converter, l instancestates.Lock) staffapi.OptStaffInstanceTeleme
 // optDefaultSendCap is the default Send cap, absent on an Instance that has no Send caps.
 func optDefaultSendCap(c Converter, d *instancestates.DefaultSendCap) staffapi.OptStaffDefaultSendCap {
 	return convert.OptVia[staffapi.OptStaffDefaultSendCap](d, c.DefaultSendCapToResource)
+}
+
+// optStaffMember is the Staff member of an entry, absent for a change the Instance made itself.
+func optStaffMember(c Converter, m *ent.StaffMember) staffapi.OptStaffResource {
+	return convert.OptVia[staffapi.OptStaffResource](m, func(member ent.StaffMember) staffapi.StaffResource {
+		return c.StaffMemberToResource(&member)
+	})
 }
 
 // nilMaxPerDay renders a Send cap: null when there is none.

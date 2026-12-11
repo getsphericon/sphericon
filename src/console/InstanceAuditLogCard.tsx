@@ -95,7 +95,8 @@ function AuditRows() {
           {
             id: 'actor',
             header: t(($) => $.console.instance.auditLog.actor),
-            cell: ({ row: { original: entry } }) => entry.actor.email,
+            cell: ({ row: { original: entry } }) =>
+              entry.actor?.email ?? t(($) => $.console.instance.auditLog.actorSystem),
           },
           {
             id: 'action',

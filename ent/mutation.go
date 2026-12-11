@@ -26994,8 +26994,6 @@ type ContactMutation struct {
 	revision            *int64
 	addrevision         *int64
 	subject_id          *string
-	activity_user_id    *int64
-	addactivity_user_id *int64
 	email               *string
 	phone               *string
 	first_name          *string
@@ -27014,6 +27012,8 @@ type ContactMutation struct {
 	visitors            map[int64]struct{}
 	removedvisitors     map[int64]struct{}
 	clearedvisitors     bool
+	user                *int64
+	cleareduser         bool
 	bindings            map[int64]struct{}
 	removedbindings     map[int64]struct{}
 	clearedbindings     bool
@@ -27354,74 +27354,53 @@ func (m *ContactMutation) ResetSubjectID() {
 	delete(m.clearedFields, contact.FieldSubjectID)
 }
 
-// SetActivityUserID sets the "activity_user_id" field.
-func (m *ContactMutation) SetActivityUserID(i int64) {
-	m.activity_user_id = &i
-	m.addactivity_user_id = nil
+// SetUserID sets the "user_id" field.
+func (m *ContactMutation) SetUserID(i int64) {
+	m.user = &i
 }
 
-// ActivityUserID returns the value of the "activity_user_id" field in the mutation.
-func (m *ContactMutation) ActivityUserID() (r int64, exists bool) {
-	v := m.activity_user_id
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *ContactMutation) UserID() (r int64, exists bool) {
+	v := m.user
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldActivityUserID returns the old "activity_user_id" field's value of the Contact entity.
+// OldUserID returns the old "user_id" field's value of the Contact entity.
 // If the Contact object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ContactMutation) OldActivityUserID(ctx context.Context) (v *int64, err error) {
+func (m *ContactMutation) OldUserID(ctx context.Context) (v *int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldActivityUserID is only allowed on UpdateOne operations")
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldActivityUserID requires an ID field in the mutation")
+		return v, errors.New("OldUserID requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldActivityUserID: %w", err)
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
 	}
-	return oldValue.ActivityUserID, nil
+	return oldValue.UserID, nil
 }
 
-// AddActivityUserID adds i to the "activity_user_id" field.
-func (m *ContactMutation) AddActivityUserID(i int64) {
-	if m.addactivity_user_id != nil {
-		*m.addactivity_user_id += i
-	} else {
-		m.addactivity_user_id = &i
-	}
+// ClearUserID clears the value of the "user_id" field.
+func (m *ContactMutation) ClearUserID() {
+	m.user = nil
+	m.clearedFields[contact.FieldUserID] = struct{}{}
 }
 
-// AddedActivityUserID returns the value that was added to the "activity_user_id" field in this mutation.
-func (m *ContactMutation) AddedActivityUserID() (r int64, exists bool) {
-	v := m.addactivity_user_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearActivityUserID clears the value of the "activity_user_id" field.
-func (m *ContactMutation) ClearActivityUserID() {
-	m.activity_user_id = nil
-	m.addactivity_user_id = nil
-	m.clearedFields[contact.FieldActivityUserID] = struct{}{}
-}
-
-// ActivityUserIDCleared returns if the "activity_user_id" field was cleared in this mutation.
-func (m *ContactMutation) ActivityUserIDCleared() bool {
-	_, ok := m.clearedFields[contact.FieldActivityUserID]
+// UserIDCleared returns if the "user_id" field was cleared in this mutation.
+func (m *ContactMutation) UserIDCleared() bool {
+	_, ok := m.clearedFields[contact.FieldUserID]
 	return ok
 }
 
-// ResetActivityUserID resets all changes to the "activity_user_id" field.
-func (m *ContactMutation) ResetActivityUserID() {
-	m.activity_user_id = nil
-	m.addactivity_user_id = nil
-	delete(m.clearedFields, contact.FieldActivityUserID)
+// ResetUserID resets all changes to the "user_id" field.
+func (m *ContactMutation) ResetUserID() {
+	m.user = nil
+	delete(m.clearedFields, contact.FieldUserID)
 }
 
 // SetEmail sets the "email" field.
@@ -28080,6 +28059,33 @@ func (m *ContactMutation) ResetVisitors() {
 	m.removedvisitors = nil
 }
 
+// ClearUser clears the "user" edge to the User entity.
+func (m *ContactMutation) ClearUser() {
+	m.cleareduser = true
+	m.clearedFields[contact.FieldUserID] = struct{}{}
+}
+
+// UserCleared reports if the "user" edge to the User entity was cleared.
+func (m *ContactMutation) UserCleared() bool {
+	return m.UserIDCleared() || m.cleareduser
+}
+
+// UserIDs returns the "user" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// UserID instead. It exists only for internal usage by the builders.
+func (m *ContactMutation) UserIDs() (ids []int64) {
+	if id := m.user; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetUser resets all changes to the "user" edge.
+func (m *ContactMutation) ResetUser() {
+	m.user = nil
+	m.cleareduser = false
+}
+
 // AddBindingIDs adds the "bindings" edge to the Binding entity by ids.
 func (m *ContactMutation) AddBindingIDs(ids ...int64) {
 	if m.bindings == nil {
@@ -28454,8 +28460,8 @@ func (m *ContactMutation) Fields() []string {
 	if m.subject_id != nil {
 		fields = append(fields, contact.FieldSubjectID)
 	}
-	if m.activity_user_id != nil {
-		fields = append(fields, contact.FieldActivityUserID)
+	if m.user != nil {
+		fields = append(fields, contact.FieldUserID)
 	}
 	if m.email != nil {
 		fields = append(fields, contact.FieldEmail)
@@ -28511,8 +28517,8 @@ func (m *ContactMutation) Field(name string) (ent.Value, bool) {
 		return m.Revision()
 	case contact.FieldSubjectID:
 		return m.SubjectID()
-	case contact.FieldActivityUserID:
-		return m.ActivityUserID()
+	case contact.FieldUserID:
+		return m.UserID()
 	case contact.FieldEmail:
 		return m.Email()
 	case contact.FieldPhone:
@@ -28556,8 +28562,8 @@ func (m *ContactMutation) OldField(ctx context.Context, name string) (ent.Value,
 		return m.OldRevision(ctx)
 	case contact.FieldSubjectID:
 		return m.OldSubjectID(ctx)
-	case contact.FieldActivityUserID:
-		return m.OldActivityUserID(ctx)
+	case contact.FieldUserID:
+		return m.OldUserID(ctx)
 	case contact.FieldEmail:
 		return m.OldEmail(ctx)
 	case contact.FieldPhone:
@@ -28626,12 +28632,12 @@ func (m *ContactMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetSubjectID(v)
 		return nil
-	case contact.FieldActivityUserID:
+	case contact.FieldUserID:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetActivityUserID(v)
+		m.SetUserID(v)
 		return nil
 	case contact.FieldEmail:
 		v, ok := value.(string)
@@ -28728,9 +28734,6 @@ func (m *ContactMutation) AddedFields() []string {
 	if m.addrevision != nil {
 		fields = append(fields, contact.FieldRevision)
 	}
-	if m.addactivity_user_id != nil {
-		fields = append(fields, contact.FieldActivityUserID)
-	}
 	return fields
 }
 
@@ -28741,8 +28744,6 @@ func (m *ContactMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
 	case contact.FieldRevision:
 		return m.AddedRevision()
-	case contact.FieldActivityUserID:
-		return m.AddedActivityUserID()
 	}
 	return nil, false
 }
@@ -28759,13 +28760,6 @@ func (m *ContactMutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddRevision(v)
 		return nil
-	case contact.FieldActivityUserID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddActivityUserID(v)
-		return nil
 	}
 	return fmt.Errorf("unknown Contact numeric field %s", name)
 }
@@ -28777,8 +28771,8 @@ func (m *ContactMutation) ClearedFields() []string {
 	if m.FieldCleared(contact.FieldSubjectID) {
 		fields = append(fields, contact.FieldSubjectID)
 	}
-	if m.FieldCleared(contact.FieldActivityUserID) {
-		fields = append(fields, contact.FieldActivityUserID)
+	if m.FieldCleared(contact.FieldUserID) {
+		fields = append(fields, contact.FieldUserID)
 	}
 	if m.FieldCleared(contact.FieldEmail) {
 		fields = append(fields, contact.FieldEmail)
@@ -28830,8 +28824,8 @@ func (m *ContactMutation) ClearField(name string) error {
 	case contact.FieldSubjectID:
 		m.ClearSubjectID()
 		return nil
-	case contact.FieldActivityUserID:
-		m.ClearActivityUserID()
+	case contact.FieldUserID:
+		m.ClearUserID()
 		return nil
 	case contact.FieldEmail:
 		m.ClearEmail()
@@ -28889,8 +28883,8 @@ func (m *ContactMutation) ResetField(name string) error {
 	case contact.FieldSubjectID:
 		m.ResetSubjectID()
 		return nil
-	case contact.FieldActivityUserID:
-		m.ResetActivityUserID()
+	case contact.FieldUserID:
+		m.ResetUserID()
 		return nil
 	case contact.FieldEmail:
 		m.ResetEmail()
@@ -28934,12 +28928,15 @@ func (m *ContactMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *ContactMutation) AddedEdges() []string {
-	edges := make([]string, 0, 8)
+	edges := make([]string, 0, 9)
 	if m.workspace != nil {
 		edges = append(edges, contact.EdgeWorkspace)
 	}
 	if m.visitors != nil {
 		edges = append(edges, contact.EdgeVisitors)
+	}
+	if m.user != nil {
+		edges = append(edges, contact.EdgeUser)
 	}
 	if m.bindings != nil {
 		edges = append(edges, contact.EdgeBindings)
@@ -28976,6 +28973,10 @@ func (m *ContactMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case contact.EdgeUser:
+		if id := m.user; id != nil {
+			return []ent.Value{*id}
+		}
 	case contact.EdgeBindings:
 		ids := make([]ent.Value, 0, len(m.bindings))
 		for id := range m.bindings {
@@ -29018,7 +29019,7 @@ func (m *ContactMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *ContactMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 8)
+	edges := make([]string, 0, 9)
 	if m.removedvisitors != nil {
 		edges = append(edges, contact.EdgeVisitors)
 	}
@@ -29095,12 +29096,15 @@ func (m *ContactMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *ContactMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 8)
+	edges := make([]string, 0, 9)
 	if m.clearedworkspace {
 		edges = append(edges, contact.EdgeWorkspace)
 	}
 	if m.clearedvisitors {
 		edges = append(edges, contact.EdgeVisitors)
+	}
+	if m.cleareduser {
+		edges = append(edges, contact.EdgeUser)
 	}
 	if m.clearedbindings {
 		edges = append(edges, contact.EdgeBindings)
@@ -29131,6 +29135,8 @@ func (m *ContactMutation) EdgeCleared(name string) bool {
 		return m.clearedworkspace
 	case contact.EdgeVisitors:
 		return m.clearedvisitors
+	case contact.EdgeUser:
+		return m.cleareduser
 	case contact.EdgeBindings:
 		return m.clearedbindings
 	case contact.EdgeStartTokens:
@@ -29154,6 +29160,9 @@ func (m *ContactMutation) ClearEdge(name string) error {
 	case contact.EdgeWorkspace:
 		m.ClearWorkspace()
 		return nil
+	case contact.EdgeUser:
+		m.ClearUser()
+		return nil
 	}
 	return fmt.Errorf("unknown Contact unique edge %s", name)
 }
@@ -29167,6 +29176,9 @@ func (m *ContactMutation) ResetEdge(name string) error {
 		return nil
 	case contact.EdgeVisitors:
 		m.ResetVisitors()
+		return nil
+	case contact.EdgeUser:
+		m.ResetUser()
 		return nil
 	case contact.EdgeBindings:
 		m.ResetBindings()
@@ -52482,7 +52494,7 @@ func (m *InstanceAuditEntryMutation) StaffMemberID() (r int64, exists bool) {
 // OldStaffMemberID returns the old "staff_member_id" field's value of the InstanceAuditEntry entity.
 // If the InstanceAuditEntry object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *InstanceAuditEntryMutation) OldStaffMemberID(ctx context.Context) (v int64, err error) {
+func (m *InstanceAuditEntryMutation) OldStaffMemberID(ctx context.Context) (v *int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldStaffMemberID is only allowed on UpdateOne operations")
 	}
@@ -52496,9 +52508,22 @@ func (m *InstanceAuditEntryMutation) OldStaffMemberID(ctx context.Context) (v in
 	return oldValue.StaffMemberID, nil
 }
 
+// ClearStaffMemberID clears the value of the "staff_member_id" field.
+func (m *InstanceAuditEntryMutation) ClearStaffMemberID() {
+	m.staff_member = nil
+	m.clearedFields[instanceauditentry.FieldStaffMemberID] = struct{}{}
+}
+
+// StaffMemberIDCleared returns if the "staff_member_id" field was cleared in this mutation.
+func (m *InstanceAuditEntryMutation) StaffMemberIDCleared() bool {
+	_, ok := m.clearedFields[instanceauditentry.FieldStaffMemberID]
+	return ok
+}
+
 // ResetStaffMemberID resets all changes to the "staff_member_id" field.
 func (m *InstanceAuditEntryMutation) ResetStaffMemberID() {
 	m.staff_member = nil
+	delete(m.clearedFields, instanceauditentry.FieldStaffMemberID)
 }
 
 // SetAction sets the "action" field.
@@ -52581,7 +52606,7 @@ func (m *InstanceAuditEntryMutation) ClearStaffMember() {
 
 // StaffMemberCleared reports if the "staff_member" edge to the StaffMember entity was cleared.
 func (m *InstanceAuditEntryMutation) StaffMemberCleared() bool {
-	return m.clearedstaff_member
+	return m.StaffMemberIDCleared() || m.clearedstaff_member
 }
 
 // StaffMemberIDs returns the "staff_member" edge IDs in the mutation.
@@ -52763,7 +52788,11 @@ func (m *InstanceAuditEntryMutation) AddField(name string, value ent.Value) erro
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *InstanceAuditEntryMutation) ClearedFields() []string {
-	return nil
+	var fields []string
+	if m.FieldCleared(instanceauditentry.FieldStaffMemberID) {
+		fields = append(fields, instanceauditentry.FieldStaffMemberID)
+	}
+	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -52776,6 +52805,11 @@ func (m *InstanceAuditEntryMutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *InstanceAuditEntryMutation) ClearField(name string) error {
+	switch name {
+	case instanceauditentry.FieldStaffMemberID:
+		m.ClearStaffMemberID()
+		return nil
+	}
 	return fmt.Errorf("unknown InstanceAuditEntry nullable field %s", name)
 }
 
@@ -105314,6 +105348,9 @@ type UserMutation struct {
 	memberships                    map[int64]struct{}
 	removedmemberships             map[int64]struct{}
 	clearedmemberships             bool
+	internal_contacts              map[int64]struct{}
+	removedinternal_contacts       map[int64]struct{}
+	clearedinternal_contacts       bool
 	sent_invitations               map[int64]struct{}
 	removedsent_invitations        map[int64]struct{}
 	clearedsent_invitations        bool
@@ -106047,6 +106084,60 @@ func (m *UserMutation) ResetMemberships() {
 	m.memberships = nil
 	m.clearedmemberships = false
 	m.removedmemberships = nil
+}
+
+// AddInternalContactIDs adds the "internal_contacts" edge to the Contact entity by ids.
+func (m *UserMutation) AddInternalContactIDs(ids ...int64) {
+	if m.internal_contacts == nil {
+		m.internal_contacts = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.internal_contacts[ids[i]] = struct{}{}
+	}
+}
+
+// ClearInternalContacts clears the "internal_contacts" edge to the Contact entity.
+func (m *UserMutation) ClearInternalContacts() {
+	m.clearedinternal_contacts = true
+}
+
+// InternalContactsCleared reports if the "internal_contacts" edge to the Contact entity was cleared.
+func (m *UserMutation) InternalContactsCleared() bool {
+	return m.clearedinternal_contacts
+}
+
+// RemoveInternalContactIDs removes the "internal_contacts" edge to the Contact entity by IDs.
+func (m *UserMutation) RemoveInternalContactIDs(ids ...int64) {
+	if m.removedinternal_contacts == nil {
+		m.removedinternal_contacts = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.internal_contacts, ids[i])
+		m.removedinternal_contacts[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedInternalContacts returns the removed IDs of the "internal_contacts" edge to the Contact entity.
+func (m *UserMutation) RemovedInternalContactsIDs() (ids []int64) {
+	for id := range m.removedinternal_contacts {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// InternalContactsIDs returns the "internal_contacts" edge IDs in the mutation.
+func (m *UserMutation) InternalContactsIDs() (ids []int64) {
+	for id := range m.internal_contacts {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetInternalContacts resets all changes to the "internal_contacts" edge.
+func (m *UserMutation) ResetInternalContacts() {
+	m.internal_contacts = nil
+	m.clearedinternal_contacts = false
+	m.removedinternal_contacts = nil
 }
 
 // AddSentInvitationIDs adds the "sent_invitations" edge to the Invitation entity by ids.
@@ -106837,9 +106928,12 @@ func (m *UserMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *UserMutation) AddedEdges() []string {
-	edges := make([]string, 0, 9)
+	edges := make([]string, 0, 10)
 	if m.memberships != nil {
 		edges = append(edges, user.EdgeMemberships)
+	}
+	if m.internal_contacts != nil {
+		edges = append(edges, user.EdgeInternalContacts)
 	}
 	if m.sent_invitations != nil {
 		edges = append(edges, user.EdgeSentInvitations)
@@ -106875,6 +106969,12 @@ func (m *UserMutation) AddedIDs(name string) []ent.Value {
 	case user.EdgeMemberships:
 		ids := make([]ent.Value, 0, len(m.memberships))
 		for id := range m.memberships {
+			ids = append(ids, id)
+		}
+		return ids
+	case user.EdgeInternalContacts:
+		ids := make([]ent.Value, 0, len(m.internal_contacts))
+		for id := range m.internal_contacts {
 			ids = append(ids, id)
 		}
 		return ids
@@ -106928,9 +107028,12 @@ func (m *UserMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *UserMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 9)
+	edges := make([]string, 0, 10)
 	if m.removedmemberships != nil {
 		edges = append(edges, user.EdgeMemberships)
+	}
+	if m.removedinternal_contacts != nil {
+		edges = append(edges, user.EdgeInternalContacts)
 	}
 	if m.removedsent_invitations != nil {
 		edges = append(edges, user.EdgeSentInvitations)
@@ -106960,6 +107063,12 @@ func (m *UserMutation) RemovedIDs(name string) []ent.Value {
 	case user.EdgeMemberships:
 		ids := make([]ent.Value, 0, len(m.removedmemberships))
 		for id := range m.removedmemberships {
+			ids = append(ids, id)
+		}
+		return ids
+	case user.EdgeInternalContacts:
+		ids := make([]ent.Value, 0, len(m.removedinternal_contacts))
+		for id := range m.removedinternal_contacts {
 			ids = append(ids, id)
 		}
 		return ids
@@ -107005,9 +107114,12 @@ func (m *UserMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *UserMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 9)
+	edges := make([]string, 0, 10)
 	if m.clearedmemberships {
 		edges = append(edges, user.EdgeMemberships)
+	}
+	if m.clearedinternal_contacts {
+		edges = append(edges, user.EdgeInternalContacts)
 	}
 	if m.clearedsent_invitations {
 		edges = append(edges, user.EdgeSentInvitations)
@@ -107042,6 +107154,8 @@ func (m *UserMutation) EdgeCleared(name string) bool {
 	switch name {
 	case user.EdgeMemberships:
 		return m.clearedmemberships
+	case user.EdgeInternalContacts:
+		return m.clearedinternal_contacts
 	case user.EdgeSentInvitations:
 		return m.clearedsent_invitations
 	case user.EdgeSecondFactor:
@@ -107082,6 +107196,9 @@ func (m *UserMutation) ResetEdge(name string) error {
 	switch name {
 	case user.EdgeMemberships:
 		m.ResetMemberships()
+		return nil
+	case user.EdgeInternalContacts:
+		m.ResetInternalContacts()
 		return nil
 	case user.EdgeSentInvitations:
 		m.ResetSentInvitations()

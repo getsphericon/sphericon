@@ -7219,13 +7219,12 @@
   workspace_id: 2232
   occurred_at: '2025-07-01 00:00:00'
   created_at: '2025-07-01 00:00:00'
-# Lacuna: Dee's two Telegram stops. A telegram.unsubscribed names the Contact and the bot, not the
-# Telegram user: the one by hand names no bot, the later one by the button names the third bot and
-# the Broadcast whose message it was pressed on.
+# Lacuna: Dee's two Telegram stops, each naming its Telegram user: the one by hand names no bot, the
+# later one by the button names the third bot and the Broadcast whose message it was pressed on.
 - id: 7760
   contact_id: 7756
   action: telegram.unsubscribed
-  properties: '{"via":"manual"}'
+  properties: '{"via":"manual","destination":"77409"}'
   workspace_id: 96
   occurred_at: '2026-02-01 00:00:00'
   created_at: '2026-02-01 00:00:00'
@@ -7233,17 +7232,16 @@
   contact_id: 7756
   action: telegram.unsubscribed
   broadcast_id: 7910
-  properties: '{"via":"button","integrationId":7743,"broadcastId":7910}'
+  properties: '{"via":"button","integrationId":7743,"broadcastId":7910,"destination":"77410"}'
   workspace_id: 96
   occurred_at: '2026-02-02 00:00:00'
   created_at: '2026-02-02 00:00:00'
-# Bo's stop: the Broadcast's button, with no bot named. The history places it with Bo's one user;
-# the standing opt-out names no message from it.
+# Bo's stop: the Broadcast's button, with no bot named, of Bo's user 77411.
 - id: 7762
   contact_id: 7757
   action: telegram.unsubscribed
   broadcast_id: 7910
-  properties: '{"via":"button","broadcastId":7910}'
+  properties: '{"via":"button","broadcastId":7910,"destination":"77411"}'
   workspace_id: 96
   occurred_at: '2026-02-03 00:00:00'
   created_at: '2026-02-03 00:00:00'

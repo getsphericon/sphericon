@@ -138,7 +138,7 @@ func TestEveryChangeOfTheItemsIsRecordedInTheInstanceAuditLog(t *testing.T) {
 	})
 	slices.Reverse(ours)
 	got := lo.Map(ours, func(e *ent.InstanceAuditEntry, _ int) string {
-		assert.Equal(t, staff, e.StaffMemberID)
+		assert.Equal(t, staff, lo.FromPtr(e.StaffMemberID))
 		diff, err := json.Marshal(e.Diff)
 		require.NoError(t, err)
 		return e.Action + " " + string(diff)

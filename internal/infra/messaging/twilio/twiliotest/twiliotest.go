@@ -117,6 +117,23 @@ var (
 	FromNotCapable = Refusal{Status: http.StatusBadRequest, Code: 21606, Message: "The 'From' phone number provided is not a valid message-capable Twilio phone number for this destination"}
 )
 
+// New makes a fake API, closed when the test ends. It listens at once but serves from the first
+// account a test adds: a test that never uses it, such as one inside a testing/synctest bubble,
+// runs no goroutine of its own.
+func New(tb testing.TB) *Server {
+	tb.Helper()
+	s := &Server{
+		accounts:  map[string]Account{},
+		keys:      map[string]struct{ account, secret string }{},
+		numbers:   map[string]*sender{},
+		services:  map[string]*sender{},
+		forbidden: map[string]bool{},
+	}
+	s.srv = httptest.NewUnstartedServer(http.HandlerFunc(s.serve))
+	tb.Cleanup(s.srv.Close)
+	return s
+}
+
 // RefuseSends makes every message create answer r, after the credentials are checked, until
 // AcceptSends.
 func (s *Server) RefuseSends(r Refusal) {
@@ -137,23 +154,6 @@ func (s *Server) AcceptSends() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.refusal = nil
-}
-
-// New makes a fake API, closed when the test ends. It listens at once but serves from the first
-// account a test adds: a test that never uses it, such as one inside a testing/synctest bubble,
-// runs no goroutine of its own.
-func New(tb testing.TB) *Server {
-	tb.Helper()
-	s := &Server{
-		accounts:  map[string]Account{},
-		keys:      map[string]struct{ account, secret string }{},
-		numbers:   map[string]*sender{},
-		services:  map[string]*sender{},
-		forbidden: map[string]bool{},
-	}
-	s.srv = httptest.NewUnstartedServer(http.HandlerFunc(s.serve))
-	tb.Cleanup(s.srv.Close)
-	return s
 }
 
 // serving starts serving, once.

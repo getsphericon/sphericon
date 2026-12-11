@@ -354,16 +354,6 @@ type Config struct {
 	Lease time.Duration
 }
 
-// Now reads the module's clock (New's now): the moment a Deferral's Wait is measured from, so a
-// caller that records when the deferred send is due uses the same clock.
-func (m *Module) Now() time.Time { return m.now() }
-
-// AsSystem returns s acting as the `system` actor (ADR 0022), for a job or automation
-// step that changes an audited entity in the normal course of work.
-func (m *Module) AsSystem(s *ent.Scoped) *ent.Scoped {
-	return m.bus.Act(s, events.Actor{Kind: events.ActorSystem})
-}
-
 // New builds the module. tracker may be nil only if no marketing Request is sent; mods are the
 // modules every send goes through, deps the collaborators of its optional parts and cfg its
 // settings. now is the Instance clock (app.Clock)
@@ -382,6 +372,16 @@ func New(bus *events.Bus, hs *holds.Holds, senders Senders, tracker *messagetoke
 	}
 	m.channels = map[channels.Channel]channel{channels.Email: emailChannel{m: m}, channels.Telegram: telegramChannel{m: m}, channels.SMS: smsChannel{m: m}}
 	return m
+}
+
+// Now reads the module's clock (New's now): the moment a Deferral's Wait is measured from, so a
+// caller that records when the deferred send is due uses the same clock.
+func (m *Module) Now() time.Time { return m.now() }
+
+// AsSystem returns s acting as the `system` actor (ADR 0022), for a job or automation
+// step that changes an audited entity in the normal course of work.
+func (m *Module) AsSystem(s *ent.Scoped) *ent.Scoped {
+	return m.bus.Act(s, events.Actor{Kind: events.ActorSystem})
 }
 
 // channel is the part of the send of ch, an error for a Channel no message is sent on.

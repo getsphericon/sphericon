@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/consentrecord"
+	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/emailchangerecovery"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/membership"
@@ -249,6 +250,21 @@ func (_u *UserUpdate) AddMemberships(v ...*Membership) *UserUpdate {
 	return _u.AddMembershipIDs(ids...)
 }
 
+// AddInternalContactIDs adds the "internal_contacts" edge to the Contact entity by IDs.
+func (_u *UserUpdate) AddInternalContactIDs(ids ...int64) *UserUpdate {
+	_u.mutation.AddInternalContactIDs(ids...)
+	return _u
+}
+
+// AddInternalContacts adds the "internal_contacts" edges to the Contact entity.
+func (_u *UserUpdate) AddInternalContacts(v ...*Contact) *UserUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddInternalContactIDs(ids...)
+}
+
 // AddSentInvitationIDs adds the "sent_invitations" edge to the Invitation entity by IDs.
 func (_u *UserUpdate) AddSentInvitationIDs(ids ...int64) *UserUpdate {
 	_u.mutation.AddSentInvitationIDs(ids...)
@@ -401,6 +417,27 @@ func (_u *UserUpdate) RemoveMemberships(v ...*Membership) *UserUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveMembershipIDs(ids...)
+}
+
+// ClearInternalContacts clears all "internal_contacts" edges to the Contact entity.
+func (_u *UserUpdate) ClearInternalContacts() *UserUpdate {
+	_u.mutation.ClearInternalContacts()
+	return _u
+}
+
+// RemoveInternalContactIDs removes the "internal_contacts" edge to Contact entities by IDs.
+func (_u *UserUpdate) RemoveInternalContactIDs(ids ...int64) *UserUpdate {
+	_u.mutation.RemoveInternalContactIDs(ids...)
+	return _u
+}
+
+// RemoveInternalContacts removes "internal_contacts" edges to Contact entities.
+func (_u *UserUpdate) RemoveInternalContacts(v ...*Contact) *UserUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveInternalContactIDs(ids...)
 }
 
 // ClearSentInvitations clears all "sent_invitations" edges to the Invitation entity.
@@ -715,6 +752,51 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(membership.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.InternalContactsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.InternalContactsTable,
+			Columns: []string{user.InternalContactsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedInternalContactsIDs(); len(nodes) > 0 && !_u.mutation.InternalContactsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.InternalContactsTable,
+			Columns: []string{user.InternalContactsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.InternalContactsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.InternalContactsTable,
+			Columns: []string{user.InternalContactsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -1283,6 +1365,21 @@ func (_u *UserUpdateOne) AddMemberships(v ...*Membership) *UserUpdateOne {
 	return _u.AddMembershipIDs(ids...)
 }
 
+// AddInternalContactIDs adds the "internal_contacts" edge to the Contact entity by IDs.
+func (_u *UserUpdateOne) AddInternalContactIDs(ids ...int64) *UserUpdateOne {
+	_u.mutation.AddInternalContactIDs(ids...)
+	return _u
+}
+
+// AddInternalContacts adds the "internal_contacts" edges to the Contact entity.
+func (_u *UserUpdateOne) AddInternalContacts(v ...*Contact) *UserUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddInternalContactIDs(ids...)
+}
+
 // AddSentInvitationIDs adds the "sent_invitations" edge to the Invitation entity by IDs.
 func (_u *UserUpdateOne) AddSentInvitationIDs(ids ...int64) *UserUpdateOne {
 	_u.mutation.AddSentInvitationIDs(ids...)
@@ -1435,6 +1532,27 @@ func (_u *UserUpdateOne) RemoveMemberships(v ...*Membership) *UserUpdateOne {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveMembershipIDs(ids...)
+}
+
+// ClearInternalContacts clears all "internal_contacts" edges to the Contact entity.
+func (_u *UserUpdateOne) ClearInternalContacts() *UserUpdateOne {
+	_u.mutation.ClearInternalContacts()
+	return _u
+}
+
+// RemoveInternalContactIDs removes the "internal_contacts" edge to Contact entities by IDs.
+func (_u *UserUpdateOne) RemoveInternalContactIDs(ids ...int64) *UserUpdateOne {
+	_u.mutation.RemoveInternalContactIDs(ids...)
+	return _u
+}
+
+// RemoveInternalContacts removes "internal_contacts" edges to Contact entities.
+func (_u *UserUpdateOne) RemoveInternalContacts(v ...*Contact) *UserUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveInternalContactIDs(ids...)
 }
 
 // ClearSentInvitations clears all "sent_invitations" edges to the Invitation entity.
@@ -1779,6 +1897,51 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(membership.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.InternalContactsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.InternalContactsTable,
+			Columns: []string{user.InternalContactsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedInternalContactsIDs(); len(nodes) > 0 && !_u.mutation.InternalContactsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.InternalContactsTable,
+			Columns: []string{user.InternalContactsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.InternalContactsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.InternalContactsTable,
+			Columns: []string{user.InternalContactsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

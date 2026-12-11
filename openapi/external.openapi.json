@@ -20643,7 +20643,7 @@
           },
           "identifierKind": {
             "type": "string",
-            "description": "What the request named the person by: `email`, `visitor_id` or `id`"
+            "description": "What the request named the person by: `email`, `visitor_id`, `contact_id` or `user_id` (the Instance erasing the Internal Contact of a deleted User)"
           },
           "requesterKind": {
             "type": "string",
@@ -21591,7 +21591,7 @@
       },
       "ContactExportSource": {
         "type": "string",
-        "enum": ["manual", "api", "tracker", "import"],
+        "enum": ["manual", "api", "tracker", "import", "instance"],
         "description": "How the contact first came to exist"
       },
       "ContactExportSuppression": {

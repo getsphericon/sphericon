@@ -22,10 +22,6 @@ import (
 var ConsentFactEventPredicate = "action IN ('" +
 	strings.Join(systemevent.ConsentFactActions, "', '") + "')"
 
-// InstanceActivityEventPredicate is shared by the projection's partial index and identity erasure
-// so erasing a User's identity can find their Events across destinations without a table scan.
-const InstanceActivityEventPredicate = "starts_with(action, '" + systemevent.InstanceActivityPrefix + "')"
-
 type Event struct {
 	ent.Schema
 }
@@ -195,9 +191,6 @@ func (Event) Indexes() []ent.Index {
 		// subscriptions by day): a Workspace's Events of an action in [since, until), so a report
 		// reads its window, not the Workspace's whole history.
 		index.Fields("workspace_id", "action", "occurred_at"),
-		index.Fields("subject_id").
-			StorageKey("events_instance_activity_subject_id").
-			Annotations(entsql.IndexWhere(InstanceActivityEventPredicate)),
 		// Counts a Destination's qualifying soft bounces after its latest delivery or lift.
 		index.Fields("workspace_id", "email", "action", "email_run_at").
 			Annotations(entsql.IndexWhere("email_run_at IS NOT NULL")),

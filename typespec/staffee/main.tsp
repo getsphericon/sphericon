@@ -3,6 +3,7 @@ import "@typespec/rest";
 import "@typespec/openapi";
 
 import "../common/scalars.tsp";
+import "../common/staff-permissions.tsp";
 import "../common/audit.tsp";
 import "../common/errors.tsp";
 import "../common/pagination.tsp";
@@ -20,5 +21,5 @@ using TypeSpec.Http;
 @server("http://localhost:3000/staff", "Local development staff API")
 @useAuth(ApiKeyAuth<ApiKeyLocation.cookie, "STAFF_JWT">)
 @closedRequestBodies
-@everyOperationDeclares("problem")
+@everyOperationDeclares("problem", "staffPermissions")
 namespace Sphericon;

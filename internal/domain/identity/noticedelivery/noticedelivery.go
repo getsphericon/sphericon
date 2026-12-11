@@ -49,18 +49,10 @@ import (
 // Notice is one message to one person: the address it goes to, its subject and its plain-text
 // body, worded in the Instance's locale.
 type Notice struct {
-	To              string
-	Subject         string
-	Text            string
-	Verification    *Verification
-	StaffInvitation *events.StaffInvitationIssued
-}
-
-// Verification carries the original Sign-up credential and its intended User. The queue retains
-// both for the operator to revalidate before recovery.
-type Verification struct {
-	UserID int64
-	Token  string
+	To           string
+	Subject      string
+	Text         string
+	Verification bool
 }
 
 // Config is what the copy of the Notices needs from the Instance's configuration.
@@ -139,8 +131,6 @@ func issuerOf(ev events.DomainEvent) issuer {
 		return func(context.Context, *Module) ([]Notice, error) { return passkeyChanged(e) }
 	case *events.SecondFactorReset:
 		return func(context.Context, *Module) ([]Notice, error) { return []Notice{secondFactorReset(e)}, nil }
-	case *events.StaffInvitationIssued:
-		return func(context.Context, *Module) ([]Notice, error) { return []Notice{{StaffInvitation: e}}, nil }
 	case *events.InvitationCreated:
 		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.invitation(ctx, e) }
 	case *events.SecondFactorRequired:
@@ -274,7 +264,7 @@ func (u *Module) link(ctx context.Context, e *events.LinkRequested) ([]Notice, e
 	body := fmt.Sprintf("%s\n\n%s\n\n%s\n", i18n.T(c.intro, nil), c.page().With(url.Values{"token": {token}}).On(u.cfg.AppURL), accountFooter())
 	notice := Notice{To: e.Email, Subject: i18n.T(c.subject, nil), Text: body}
 	if e.Action == events.NameUserVerificationRequested {
-		notice.Verification = &Verification{UserID: usr.ID, Token: token}
+		notice.Verification = true
 	}
 	return []Notice{notice}, nil
 }

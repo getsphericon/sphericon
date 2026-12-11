@@ -7,7 +7,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/user"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
 )
 
@@ -25,7 +24,7 @@ func (a *Module) PruneUnverified(ctx context.Context, retention time.Duration, b
 	}
 	total, err := drain.Batches(batch, func() (int, error) {
 		var n int
-		err := a.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+		err := a.bus.WithinPurgeTx(ctx, func(tx *ent.Client) error {
 			// Recheck the stale predicates under the User lock, so verification and
 			// pruning agree on which Users are deleted and receive tombstones.
 			ids, err := tx.User.Query().
@@ -35,6 +34,10 @@ func (a *Module) PruneUnverified(ctx context.Context, retention time.Duration, b
 				ForUpdate().
 				IDs(ctx)
 			if err != nil || len(ids) == 0 {
+				return err
+			}
+			// The Instance's Internal Contacts of these Users are erased first (ADR 0231).
+			if err := a.EraseInternalContactsIn(ctx, tx, ids); err != nil {
 				return err
 			}
 			n, err = tx.User.Delete().Where(user.IDIn(ids...)).Exec(ctx)

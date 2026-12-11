@@ -660,9 +660,6 @@ func (_u *ContactUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.SubjectIDCleared() {
 		_spec.ClearField(contact.FieldSubjectID, field.TypeString)
 	}
-	if _u.mutation.ActivityUserIDCleared() {
-		_spec.ClearField(contact.FieldActivityUserID, field.TypeInt64)
-	}
 	if value, ok := _u.mutation.Email(); ok {
 		_spec.SetField(contact.FieldEmail, field.TypeString, value)
 	}
@@ -1747,9 +1744,6 @@ func (_u *ContactUpdateOne) sqlSave(ctx context.Context) (_node *Contact, err er
 	}
 	if _u.mutation.SubjectIDCleared() {
 		_spec.ClearField(contact.FieldSubjectID, field.TypeString)
-	}
-	if _u.mutation.ActivityUserIDCleared() {
-		_spec.ClearField(contact.FieldActivityUserID, field.TypeInt64)
 	}
 	if value, ok := _u.mutation.Email(); ok {
 		_spec.SetField(contact.FieldEmail, field.TypeString, value)
