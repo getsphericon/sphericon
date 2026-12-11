@@ -105,10 +105,11 @@ many run at once (default: a quarter of the cores, at least one); `heavy --statu
 them. In CI a heavy command runs at once with no queue, and so does one started inside a held slot
 (`HEAVY_HELD`). Wrap a new heavy command the same way: `heavy -- <command>`.
 
-CI runs the Go tests with `-shuffle=on` (the seed is printed; reproduce an order with
-`mise run test -- -shuffle=<seed>`), so a test must not depend on another's side effects. Locally
-`mise run test` leaves shuffling off because any `-shuffle` flag disables Go's test result cache: an
-unchanged package is `(cached)` on the next run (`-count=1` forces a run).
+`mise run test` leaves shuffling off, on a pull request and on `main` too: any `-shuffle` flag
+disables Go's test result cache, and without it an unchanged package is `(cached)` on the next run,
+in CI from the build cache `main` saves (`-count=1` forces a run). The nightly `test:cover` and
+`test:race` run with `-shuffle=on` (the seed is printed; reproduce an order with
+`mise run test -- -shuffle=<seed>`), so a test must not depend on another's side effects.
 
 **Nightly, not per PR.** `.github/workflows/nightly.yml` runs `mise run test:cover`,
 `mise run test:frontend` and `mise run check:vulns` (govulncheck) once a night and on demand

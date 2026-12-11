@@ -440,10 +440,10 @@ echo "trimmed the Go build cache by its $count least recently used entries ($use
 # --- tests -----------------------------------------------------------------------
 
 [test]
-description = "Go tests, packages in parallel, each on a database of its own (creates the test DB first); shuffled when CI is set, cached results otherwise; pass packages/flags after `--`"
+description = "Go tests, packages in parallel, each on a database of its own (creates the test DB first); results cached, also in CI (the nightly test:cover and test:race shuffle); pass packages/flags after `--`"
 extends = "test-db"
 usage = 'arg "[go_test_args]" var=#true default="./..." help="packages and flags for go test"'
-run = 'eval "set -- $usage_go_test_args"; heavy -- go test ${CI:+-shuffle=on} "$@"'
+run = 'eval "set -- $usage_go_test_args"; heavy -- go test "$@"'
 
 ["test:race"]
 description = "Go tests under the race detector, two packages at a time (slow, so this runs nightly, not per pull request)"
