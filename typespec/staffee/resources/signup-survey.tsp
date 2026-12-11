@@ -92,10 +92,12 @@ model StaffSignupSurveyCounts {
 namespace StaffSignupSurvey {
   /** The Sign-up survey answers, counted per question. Read only. */
   @get
+  @requiresStaffPermissions(#[StaffPermission.signupSurveyRead])
   op counts(): StaffSignupSurveyCounts | Problem;
 
   /** One User's answers. 404 when the User is unknown or has not answered the survey. */
   @get
   @route("/users/{userId}")
+  @requiresStaffPermissions(#[StaffPermission.signupSurveyRead])
   op get(@path userId: EntityId): StaffSignupSurveyResponseResource | Problem;
 }

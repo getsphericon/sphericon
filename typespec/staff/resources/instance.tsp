@@ -167,16 +167,19 @@ model StaffInstanceTelemetryInput {
 namespace StaffInstance {
   /** The Instance's own settings and state */
   @get
+  @requiresStaffPermissions(#[StaffPermission.instanceSettingsRead])
   op getState(): StaffInstanceState | Problem;
 
   /** Which write controls the deployment supports. */
   @get
   @route("/write-options")
+  @requiresStaffPermissions(#[StaffPermission.instanceSettingsWrite])
   op getWriteOptions(): StaffInstanceWriteOptions | Problem;
 
   /** Switch the Telemetry report on or off. Answers 409 while the environment decides. */
   @put
   @route("/telemetry")
+  @requiresStaffPermissions(#[StaffPermission.instanceSettingsWrite])
   op setTelemetry(@body body: StaffInstanceTelemetryInput):
     | NoContentResponse
     | Problem;
@@ -185,6 +188,7 @@ namespace StaffInstance {
    * acknowledgement stands, and a repeat changes nothing. */
   @post
   @route("/notice/acknowledge")
+  @requiresStaffPermissions(#[StaffPermission.instanceSettingsWrite])
   op acknowledgeNotice(): NoContentResponse | Problem;
 
   /**
@@ -194,6 +198,7 @@ namespace StaffInstance {
    */
   @get
   @route("/telemetry/preview")
+  @requiresStaffPermissions(#[StaffPermission.instanceSettingsRead])
   op previewTelemetryReport(): JsonObject | Problem;
 
   /** Set the default Send cap (ADR 0067) as the signed-in Staff member: every Workspace created
@@ -201,6 +206,7 @@ namespace StaffInstance {
    * log. Idempotent. Not found on an Instance that has no Send caps. */
   @put
   @route("/default-send-cap")
+  @requiresStaffPermissions(#[StaffPermission.instanceSettingsWrite])
   op setDefaultSendCap(@body body: StaffDefaultSendCapInput):
     | StaffDefaultSendCapChange
     | Problem;
@@ -210,11 +216,13 @@ namespace StaffInstance {
    * Instance that has no Send caps. */
   @delete
   @route("/default-send-cap")
+  @requiresStaffPermissions(#[StaffPermission.instanceSettingsWrite])
   op clearDefaultSendCap(): StaffDefaultSendCapChange | Problem;
 
   /** Find live Workspaces by name or identifier for the Instance activity setting. */
   @get
   @route("/activity-workspaces")
+  @requiresStaffPermissions(#[StaffPermission.instanceActivityDestinationWrite])
   op listActivityWorkspaces(@query search?: string):
     | StaffActivityWorkspaceList
     | Problem;
@@ -222,12 +230,14 @@ namespace StaffInstance {
   /** Read the Workspace receiving Instance activity Events. */
   @get
   @route("/activity-destination")
+  @requiresStaffPermissions(#[StaffPermission.instanceActivityDestinationWrite])
   op getActivityDestination(): StaffActivityDestination | Problem;
 
   /** Record new Instance activity Events in the selected live Workspace. A recent TOTP
    * confirmation is required. */
   @put
   @route("/activity-destination")
+  @requiresStaffPermissions(#[StaffPermission.instanceActivityDestinationWrite])
   op setActivityDestination(@body body: StaffActivityDestinationInput):
     | NoContentResponse
     | Problem;
@@ -236,12 +246,14 @@ namespace StaffInstance {
    * A recent TOTP confirmation is required. */
   @delete
   @route("/activity-destination")
+  @requiresStaffPermissions(#[StaffPermission.instanceActivityDestinationWrite])
   op clearActivityDestination(): NoContentResponse | Problem;
 
   /** The Instance audit log (ADR 0070), newest first: the changes Staff members made to the
    * Instance's own settings */
   @get
   @route("/audit-entries")
+  @requiresStaffPermissions(#[StaffPermission.instanceAuditLogRead])
   op listAuditEntries(
     ...CursorQuery,
 

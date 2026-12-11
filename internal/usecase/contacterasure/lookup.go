@@ -1,7 +1,9 @@
 package contacterasure
 
 import (
+	"cmp"
 	"context"
+	"slices"
 	"strings"
 
 	"github.com/samber/lo"
@@ -12,8 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
-	"github.com/getsphericon/sphericon/ent/suppression"
-	"github.com/getsphericon/sphericon/ent/unsubscribe"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/destkey"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -83,19 +84,19 @@ func (u *UseCase) Lookup(ctx context.Context, s *ent.Scoped, address string) (Ho
 		if err != nil {
 			return Holdings{}, ErrInvalidAddress
 		}
-		return lookupNumber(ctx, s, number)
+		return u.lookupNumber(ctx, s, number)
 	}
 	email, err := validation.Email(fieldname.Address, address)
 	if err != nil {
 		return Holdings{}, ErrInvalidAddress
 	}
-	return lookupEmail(ctx, s, email)
+	return u.lookupEmail(ctx, s, email)
 }
 
 // lookupEmail counts what the Workspace holds for an address: the Contact with it, that Contact's
 // Events and the Events carrying it, the delivery records to it, the Captured messages sent to it,
 // and the Unsubscribes and Suppressions on it; and lists the refusals that stand for it on email.
-func lookupEmail(ctx context.Context, s *ent.Scoped, address string) (Holdings, error) {
+func (u *UseCase) lookupEmail(ctx context.Context, s *ent.Scoped, address string) (Holdings, error) {
 	h := Holdings{AddressKind: AddressEmail}
 	c, err := s.Contact().Query().Where(contact.Email(address)).Only(ctx)
 	if err != nil && !ent.IsNotFound(err) {
@@ -119,47 +120,58 @@ func lookupEmail(ctx context.Context, s *ent.Scoped, address string) (Holdings, 
 	if err != nil {
 		return h, err
 	}
-	return standing(ctx, s, h, channels.Email, address)
+	return u.standing(ctx, s, h, channels.Email, address)
 }
 
 // lookupNumber reads what stands for a phone number on sms, by the number and by its hash, the
 // form an Erasure keeps it in (ADR 0021). It reads no Contact, Event or delivery record: Export
 // and Erasure find a person by email address, so the counts that lead to them stay zero.
-func lookupNumber(ctx context.Context, s *ent.Scoped, number string) (Holdings, error) {
-	return standing(ctx, s, Holdings{AddressKind: AddressPhone}, channels.SMS, number)
+func (u *UseCase) lookupNumber(ctx context.Context, s *ent.Scoped, number string) (Holdings, error) {
+	return u.standing(ctx, s, Holdings{AddressKind: AddressPhone}, channels.SMS, number)
 }
 
 // standing adds to h the Unsubscribes and Suppressions on destination as counts, and the opt-outs,
 // active Suppressions and tracking refusals that stand for it on channel as rows, matched by every
-// key the rows keep it by (destkey).
-func standing(ctx context.Context, s *ent.Scoped, h Holdings, channel channels.Channel, destination string) (Holdings, error) {
-	keys := destkey.Keys(channel, destination)
-	var err error
-	h.OptOuts, err = s.Unsubscribe().Query().
-		Where(unsubscribe.ChannelEQ(channel), unsubscribe.DestinationIn(keys...)).
-		WithAutomation().
-		Order(ent.Asc(unsubscribe.FieldCreatedAt), ent.Asc(unsubscribe.FieldID)).
-		All(ctx)
+// key the rows keep it by (destkey): the consent rows are read once, through their owner.
+func (u *UseCase) standing(ctx context.Context, s *ent.Scoped, h Holdings, channel channels.Channel, destination string) (Holdings, error) {
+	rows, err := eligibility.New().ConsentRows(ctx, s, eligibility.RowsInput{
+		// Only the Destination's Channel names keys; the others are listed, empty, for every Channel to be named.
+		Keys: map[channels.Channel][]string{
+			channels.Email: nil, channels.SMS: nil, channels.Telegram: nil, channel: destkey.Keys(channel, destination),
+		},
+		Lifted: true, Tracking: true,
+	})
 	if err != nil {
 		return h, err
 	}
+	// The oldest first, as the rows were first recorded.
+	h.OptOuts = rows.OptOuts
+	slices.SortStableFunc(h.OptOuts, func(a, b *ent.Unsubscribe) int {
+		return cmp.Or(a.CreatedAt.Compare(b.CreatedAt), cmp.Compare(a.ID, b.ID))
+	})
 	h.Unsubscribes = len(h.OptOuts)
-	suppressions, err := s.Suppression().Query().
-		Where(suppression.ChannelEQ(channel), suppression.DestinationIn(keys...)).
-		Order(ent.Asc(suppression.FieldCreatedAt), ent.Asc(suppression.FieldID)).
-		All(ctx)
+	named, err := u.automationsRead.ByIDs(ctx, s, lo.FilterMap(h.OptOuts, func(o *ent.Unsubscribe, _ int) (int64, bool) {
+		return lo.FromPtr(o.AutomationID), o.AutomationID != nil
+	}))
 	if err != nil {
 		return h, err
 	}
+	for _, o := range h.OptOuts {
+		if o.AutomationID != nil {
+			o.Edges.Automation = named[*o.AutomationID]
+		}
+	}
+	suppressions := rows.Suppressions
+	slices.SortStableFunc(suppressions, func(a, b *ent.Suppression) int {
+		return cmp.Or(a.CreatedAt.Compare(b.CreatedAt), cmp.Compare(a.ID, b.ID))
+	})
 	h.Suppressions = len(suppressions)
 	h.ActiveSuppressions = lo.Filter(suppressions, func(r *ent.Suppression, _ int) bool { return r.LiftedAt == nil })
-	h.TrackingRefusals, err = s.EngagementTrackingConsent().Query().
-		Where(
-			engagementtrackingconsent.ChannelEQ(channel),
-			engagementtrackingconsent.DestinationIn(keys...),
-			engagementtrackingconsent.StateEQ(engagementtrackingconsent.StateDenied),
-		).
-		Order(ent.Asc(engagementtrackingconsent.FieldCreatedAt), ent.Asc(engagementtrackingconsent.FieldID)).
-		All(ctx)
-	return h, err
+	h.TrackingRefusals = lo.Filter(rows.Tracking, func(r *ent.EngagementTrackingConsent, _ int) bool {
+		return r.State == engagementtrackingconsent.StateDenied
+	})
+	slices.SortStableFunc(h.TrackingRefusals, func(a, b *ent.EngagementTrackingConsent) int {
+		return cmp.Or(a.CreatedAt.Compare(b.CreatedAt), cmp.Compare(a.ID, b.ID))
+	})
+	return h, nil
 }

@@ -18,3 +18,19 @@ func RequirePermission(member *ent.StaffMember, permission staffpermission.Permi
 	}
 	return nil
 }
+
+// RequireOperation authorizes an operation against the permissions the contract declares for it
+// (ADR 0230): the member must hold all of them, and an operation with none declared is open to any
+// signed-in member. An operation the table does not list is refused to everyone.
+func RequireOperation[K comparable](member *ent.StaffMember, table map[K][]staffpermission.Permission, operation K) error {
+	required, declared := table[operation]
+	if member == nil || !declared {
+		return errPermission
+	}
+	for _, permission := range required {
+		if err := RequirePermission(member, permission); err != nil {
+			return err
+		}
+	}
+	return nil
+}

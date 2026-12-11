@@ -1,12 +1,15 @@
 package contactconsent_test
 
 import (
+	"context"
+	"sync/atomic"
 	"testing"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
@@ -64,4 +67,37 @@ func TestATelegramStopIsInTheHistoryOfItsUser(t *testing.T) {
 		"77409": {contactconsent.HistoryOptedOut},
 		"77410": {contactconsent.HistoryOptedOut},
 	}, byUser)
+}
+
+// The consent read loads the consent rows once: the Channel states, the history and the tracking
+// consents all come from them, so every table they are read from is queried once.
+func TestTheConsentReadLoadsTheConsentRowsOnce(t *testing.T) {
+	env := testhelper.Setup(t)
+	var tracking, stamps, optOuts, confirmations, suppressions atomic.Int64
+	env.DB.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {
+		return ent.QuerierFunc(func(ctx context.Context, q ent.Query) (ent.Value, error) {
+			switch q.(type) {
+			case *ent.EngagementTrackingConsentQuery:
+				tracking.Add(1)
+			case *ent.ConsentStampQuery:
+				stamps.Add(1)
+			case *ent.UnsubscribeQuery:
+				optOuts.Add(1)
+			case *ent.ConfirmationQuery:
+				confirmations.Add(1)
+			case *ent.SuppressionQuery:
+				suppressions.Add(1)
+			}
+			return next.Query(ctx, q)
+		})
+	}))
+
+	_, err := testhelper.Module[*contactconsent.Module](env).Read(t.Context(), env.DB.Scoped(fixtures.LacunaID), fixtures.ContactLacunaTwoBotsID)
+
+	require.NoError(t, err)
+	assert.EqualValues(t, 1, tracking.Load(), "tracking consents")
+	assert.EqualValues(t, 1, stamps.Load(), "consent stamps")
+	assert.EqualValues(t, 1, optOuts.Load(), "opt-outs")
+	assert.EqualValues(t, 1, confirmations.Load(), "confirmations")
+	assert.EqualValues(t, 1, suppressions.Load(), "suppressions")
 }

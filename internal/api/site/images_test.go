@@ -24,6 +24,7 @@ import (
 	entimage "github.com/getsphericon/sphericon/ent/image"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/content/images"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -337,14 +338,16 @@ func TestOnlyAMemberListsTheLibrary(t *testing.T) {
 
 // A Workspace's pictures go with its erase, once its deletion window has passed: their addresses
 // are not found, while another Workspace's pictures still serve. The image route reads only the
-// storage, so an address that is not found is a key the storage no longer holds. Umbrella's and
-// Globex's fixture Images are stored.
+// storage, so an address that is not found is a key the storage no longer holds: the erase queues
+// the deletion of the files, and the job removes them. Umbrella's and Globex's fixture Images are
+// stored.
 func TestADeletedWorkspacesPicturesAreErasedWithIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.DeleteWorkspace(t, fixtures.UmbrellaID, time.Now().Add(-testhelper.DeletionWindow-time.Hour))
 
 	_, err := testhelper.Module[*workspacedeletion.UseCase](env).EraseDue(t.Context())
 	require.NoError(t, err)
+	env.PerformEnqueuedJobs(t, images.DeleteFilesArgs{})
 	erased := fetch(t, env, onAppRoute(env, fixtures.ImageUmbrellaBannerKey))
 	kept := fetch(t, env, onAppRoute(env, fixtures.ImageGlobexLogoKey))
 

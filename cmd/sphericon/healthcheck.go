@@ -2,12 +2,12 @@ package main
 
 import (
 	"context"
-	"net/http"
 
 	"github.com/urfave/cli/v3"
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/healthcheck"
+	"github.com/getsphericon/sphericon/internal/infra/httptelemetry"
 )
 
 // healthcheckCommand is `sphericon healthcheck`: the image's HEALTHCHECK. It exits non-zero
@@ -21,7 +21,7 @@ func healthcheckCommand() *cli.Command {
 			if err != nil {
 				return err
 			}
-			return healthcheck.Probe(ctx, http.DefaultClient, port)
+			return healthcheck.Probe(ctx, httptelemetry.NewClient(0), port)
 		},
 	}
 }

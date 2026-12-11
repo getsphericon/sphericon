@@ -28,7 +28,6 @@ import (
 
 	"github.com/gaissmai/bart"
 	agents "github.com/monperrus/crawler-user-agents"
-	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/privaterelayrange"
@@ -64,9 +63,12 @@ type HTTPSource struct {
 	client *http.Client
 }
 
+// FetchTimeout bounds one fetch of the list.
+const FetchTimeout = 2 * time.Minute
+
 // NewHTTPSource builds an HTTP source for the published Private Relay ranges.
-func NewHTTPSource(url string) *HTTPSource {
-	return &HTTPSource{url: url, client: &http.Client{Transport: otelhttp.NewTransport(nil), Timeout: 2 * time.Minute}}
+func NewHTTPSource(url string, client *http.Client) *HTTPSource {
+	return &HTTPSource{url: url, client: client}
 }
 
 // Fetch implements Source.
