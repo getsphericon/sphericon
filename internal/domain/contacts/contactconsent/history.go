@@ -134,18 +134,15 @@ type factEvent struct {
 }
 
 // readHistory reads the Destinations of the Contact's on each Channel and their consent rows and
-// Events; current is each Channel's Destinations it holds now.
+// Events; current is each Channel's Destinations it holds now. The consent rows are read once: those
+// of the Destinations held now, of the ones the Contact's own Events name, and of the ones its own
+// rows name, which eligibility.ConsentRows finds itself.
 func (m *Module) readHistory(ctx context.Context, s *ent.Scoped, c *ent.Contact, current map[channels.Channel][]string) (historyRead, error) {
 	r := historyRead{destinations: map[channels.Channel][]held{}, facts: map[destKey][]factEvent{}}
 	for _, ch := range channels.All() {
 		for _, d := range current[ch] {
 			r.add(ch, d, true)
 		}
-	}
-	// The Destinations the Contact's rows name: an opt-out, a Confirmation or a Suppression keeps its
-	// Contact (an Engagement tracking consent does not, its Events do).
-	if err := r.addRowsOf(ctx, s, c.ID); err != nil {
-		return r, err
 	}
 	// Every consent Event of the Contact's, and every one that names one of its Destinations, whoever's
 	// it was: those its rows name, and those its own consent Events name.
@@ -161,6 +158,8 @@ func (m *Module) readHistory(ctx context.Context, s *ent.Scoped, c *ent.Contact,
 			event.PhoneIn(destinationsOf(r.destinations[channels.SMS])...),
 			func(sel *sql.Selector) { sel.Where(sql.In(sel.C(event.FieldEmail), ownEvents(event.FieldEmail))) },
 			func(sel *sql.Selector) { sel.Where(sql.In(sel.C(event.FieldPhone), ownEvents(event.FieldPhone))) },
+			func(sel *sql.Selector) { sel.Where(namedByRows(sel, c.ID, event.FieldEmail, channels.Email)) },
+			func(sel *sql.Selector) { sel.Where(namedByRows(sel, c.ID, event.FieldPhone, channels.SMS)) },
 		)).
 		Order(ent.Asc(event.FieldOccurredAt), ent.Asc(event.FieldID)).
 		All(ctx)
@@ -168,6 +167,7 @@ func (m *Module) readHistory(ctx context.Context, s *ent.Scoped, c *ent.Contact,
 		return r, fmt.Errorf("read the consent events: %w", err)
 	}
 	read := make([]factEvent, 0, len(all))
+	var ownDestinations []eligibility.NamedDestination
 	for _, e := range all {
 		f, ok := events.ConsentFactOf(e)
 		if !ok {
@@ -176,7 +176,7 @@ func (m *Module) readHistory(ctx context.Context, s *ent.Scoped, c *ent.Contact,
 		// Every Event names its Destination: the Contact's own name its past ones.
 		mine := e.ContactID != nil && *e.ContactID == c.ID
 		if mine {
-			r.add(f.Channel, f.Destination, false)
+			ownDestinations = append(ownDestinations, eligibility.NamedDestination{Channel: f.Channel, Destination: f.Destination})
 		}
 		fe := factEvent{event: e, fact: f}
 		read = append(read, fe)
@@ -184,15 +184,58 @@ func (m *Module) readHistory(ctx context.Context, s *ent.Scoped, c *ent.Contact,
 			r.own = append(r.own, fe)
 		}
 	}
+	// The rows of every Destination named so far, the Destinations the Contact's rows name too.
+	in := eligibility.RowsInput{Keys: map[channels.Channel][]string{}, Lifted: true, Tracking: true, ContactID: c.ID}
+	for _, d := range slices.Concat(r.pairs(), ownDestinations) {
+		in.Keys[d.Channel] = append(in.Keys[d.Channel], destkey.Keys(d.Channel, d.Destination)...)
+	}
+	if r.rows, err = m.states.ConsentRows(ctx, s, in); err != nil {
+		return r, err
+	}
+	// The Contact's Destinations: those it holds now, then those its rows name (an opt-out, a
+	// Confirmation or a Suppression keeps its Contact; an Engagement tracking consent does not, its
+	// Events do), then those its own Events name.
+	for _, d := range r.rows.ContactDestinations(c.ID) {
+		r.add(d.Channel, d.Destination, false)
+	}
+	for _, d := range ownDestinations {
+		r.add(d.Channel, d.Destination, false)
+	}
 	for i := range read {
 		if k := (destKey{read[i].fact.Channel, read[i].fact.Destination}); r.holds(k.channel, k.destination) {
 			r.facts[k] = append(r.facts[k], read[i])
 		}
 	}
-	if err := r.readRows(ctx, m.states, s); err != nil {
-		return r, err
-	}
+	r.group()
 	return r, nil
+}
+
+// namedByRows matches the Events whose column (the email or the phone, of ch) holds a Destination
+// that an opt-out, a Confirmation or a Suppression of the Contact contactID names.
+func namedByRows(sel *sql.Selector, contactID int64, column string, ch channels.Channel) *sql.Predicate {
+	tables := []struct{ table, contact, channel, destination string }{
+		{unsubscribe.Table, unsubscribe.FieldContactID, unsubscribe.FieldChannel, unsubscribe.FieldDestination},
+		{confirmation.Table, confirmation.FieldContactID, confirmation.FieldChannel, confirmation.FieldDestination},
+		{suppression.Table, suppression.FieldContactID, suppression.FieldChannel, suppression.FieldDestination},
+	}
+	ps := make([]*sql.Predicate, 0, len(tables))
+	for _, t := range tables {
+		sub := sql.Select(t.destination).From(sql.Table(t.table))
+		sub.Where(sql.And(sql.EQ(sub.C(t.contact), contactID), sql.EQ(sub.C(t.channel), string(ch))))
+		ps = append(ps, sql.In(sel.C(column), sub))
+	}
+	return sql.Or(ps...)
+}
+
+// pairs are the Destinations held so far.
+func (r *historyRead) pairs() []eligibility.NamedDestination {
+	var out []eligibility.NamedDestination
+	for ch, hs := range r.destinations {
+		for _, h := range hs {
+			out = append(out, eligibility.NamedDestination{Channel: ch, Destination: h.destination})
+		}
+	}
+	return out
 }
 
 // add adds dest to the Contact's Destinations on ch, once.
@@ -203,65 +246,29 @@ func (r *historyRead) add(ch channels.Channel, dest string, isCurrent bool) {
 	r.destinations[ch] = append(r.destinations[ch], held{destination: dest, current: isCurrent})
 }
 
-// addRowsOf adds the Destinations the consent rows of the Contact contactID name, reading only the
-// Channel and the Destination of each.
-func (r *historyRead) addRowsOf(ctx context.Context, s *ent.Scoped, contactID int64) error {
-	var optOuts, confirmations, suppressions []namedDestination
-	if err := s.Unsubscribe().Query().Where(unsubscribe.ContactID(contactID)).
-		Select(unsubscribe.FieldChannel, unsubscribe.FieldDestination).Scan(ctx, &optOuts); err != nil {
-		return fmt.Errorf("read the contact's opt-outs: %w", err)
-	}
-	if err := s.Confirmation().Query().Where(confirmation.ContactID(contactID)).
-		Select(confirmation.FieldChannel, confirmation.FieldDestination).Scan(ctx, &confirmations); err != nil {
-		return fmt.Errorf("read the contact's confirmations: %w", err)
-	}
-	if err := s.Suppression().Query().Where(suppression.ContactID(contactID)).
-		Select(suppression.FieldChannel, suppression.FieldDestination).Scan(ctx, &suppressions); err != nil {
-		return fmt.Errorf("read the contact's suppressions: %w", err)
-	}
-	for _, d := range slices.Concat(optOuts, confirmations, suppressions) {
-		r.add(d.Channel, d.Destination, false)
-	}
-	return nil
-}
-
-// namedDestination is the Destination a consent row names, on its Channel.
-type namedDestination struct {
-	Channel     channels.Channel `json:"channel"`
-	Destination string           `json:"destination"`
-}
-
 // holds reports whether dest is one of the Contact's Destinations on ch.
 func (r *historyRead) holds(ch channels.Channel, dest string) bool {
 	return slices.ContainsFunc(r.destinations[ch], func(h held) bool { return h.destination == dest })
 }
 
-// readRows reads the consent rows of the Destinations (eligibility.ConsentRows), the lifted
-// Suppressions and the Engagement tracking consents too, by the Destination each is kept for: on sms
-// by the number or its hash (destkey).
-func (r *historyRead) readRows(ctx context.Context, states *eligibility.Module, s *ent.Scoped) error {
+// group groups the consent rows read by the Destination each is kept for: on sms by the number or
+// its hash (destkey).
+func (r *historyRead) group() {
 	keys := map[destKey]string{}
-	in := eligibility.RowsInput{Keys: map[channels.Channel][]string{}, Lifted: true, Tracking: true}
 	for ch, hs := range r.destinations {
 		for _, h := range hs {
 			for _, k := range destkey.Keys(ch, h.destination) {
 				keys[destKey{ch, k}] = h.destination
-				in.Keys[ch] = append(in.Keys[ch], k)
 			}
 		}
 	}
-	rows, err := states.ConsentRows(ctx, s, in)
-	if err != nil {
-		return err
-	}
+	rows := r.rows
 	key := func(ch channels.Channel, stored string) destKey { return destKey{ch, keys[destKey{ch, stored}]} }
 	r.optOuts = lo.GroupBy(rows.OptOuts, func(optOut *ent.Unsubscribe) destKey { return key(optOut.Channel, optOut.Destination) })
 	r.confirmations = lo.GroupBy(rows.Confirmations, func(conf *ent.Confirmation) destKey { return key(conf.Channel, conf.Destination) })
 	r.suppressions = lo.GroupBy(rows.Suppressions, func(sup *ent.Suppression) destKey { return key(sup.Channel, sup.Destination) })
 	r.tracking = lo.GroupBy(rows.Tracking, func(consent *ent.EngagementTrackingConsent) destKey { return key(consent.Channel, consent.Destination) })
-	r.rows = rows
 	r.stamps = lo.GroupBy(rows.Stamps, func(st *ent.ConsentStamp) destKey { return key(st.Channel, st.Destination) })
-	return nil
 }
 
 // optOutEvent is the latest of the Contact's own Events that opted destination out of src on ch;

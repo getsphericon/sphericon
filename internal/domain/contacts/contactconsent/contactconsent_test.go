@@ -70,10 +70,10 @@ func TestATelegramStopIsInTheHistoryOfItsUser(t *testing.T) {
 }
 
 // The consent read loads the consent rows once: the Channel states, the history and the tracking
-// consents all come from them, so the tables only those rows are read from are queried once.
+// consents all come from them, so every table they are read from is queried once.
 func TestTheConsentReadLoadsTheConsentRowsOnce(t *testing.T) {
 	env := testhelper.Setup(t)
-	var tracking, stamps atomic.Int64
+	var tracking, stamps, optOuts, confirmations, suppressions atomic.Int64
 	env.DB.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {
 		return ent.QuerierFunc(func(ctx context.Context, q ent.Query) (ent.Value, error) {
 			switch q.(type) {
@@ -81,6 +81,12 @@ func TestTheConsentReadLoadsTheConsentRowsOnce(t *testing.T) {
 				tracking.Add(1)
 			case *ent.ConsentStampQuery:
 				stamps.Add(1)
+			case *ent.UnsubscribeQuery:
+				optOuts.Add(1)
+			case *ent.ConfirmationQuery:
+				confirmations.Add(1)
+			case *ent.SuppressionQuery:
+				suppressions.Add(1)
 			}
 			return next.Query(ctx, q)
 		})
@@ -91,4 +97,7 @@ func TestTheConsentReadLoadsTheConsentRowsOnce(t *testing.T) {
 	require.NoError(t, err)
 	assert.EqualValues(t, 1, tracking.Load(), "tracking consents")
 	assert.EqualValues(t, 1, stamps.Load(), "consent stamps")
+	assert.EqualValues(t, 1, optOuts.Load(), "opt-outs")
+	assert.EqualValues(t, 1, confirmations.Load(), "confirmations")
+	assert.EqualValues(t, 1, suppressions.Load(), "suppressions")
 }
