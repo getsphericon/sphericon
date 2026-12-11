@@ -64,14 +64,14 @@ func (u *UseCase) Record(ctx context.Context, env events.Envelope) error {
 	if err != nil {
 		return err
 	}
+	f := factOf(ev, env.ID)
+	if f == nil {
+		return fmt.Errorf("instance activity: %q is no fact of it", env.Name)
+	}
 	return u.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 		// The selection is held to the end of the transaction, so a change of it waits for the Event.
 		destination, err := u.instance.HoldActivityDestinationIn(ctx, tx)
 		if err != nil || destination == nil {
-			return err
-		}
-		f, err := u.factOf(ctx, tx, env, ev)
-		if err != nil || f == nil {
 			return err
 		}
 		s := events.Unaudited(tx.Scoped(*destination))
@@ -94,51 +94,55 @@ func (u *UseCase) Record(ctx context.Context, env events.Envelope) error {
 			Action:        string(f.kind),
 			OccurredAt:    f.occurredAt,
 			Properties:    f.properties,
-			ClientEventID: "instance:" + f.key,
+			ClientEventID: f.key,
 		})
 	})
 }
 
-// factOf is the fact ev tells, nil when it tells none now (a User who is gone proves nothing).
-func (u *UseCase) factOf(ctx context.Context, tx *ent.Client, env events.Envelope, ev events.DomainEvent) (*fact, error) {
+// Tells reports whether ev tells a fact of the Instance activity, reading the event alone, as a
+// consumer's filter must.
+func Tells(ev events.DomainEvent) bool {
+	return factOf(ev, "") != nil
+}
+
+// factOf is the one place that says which events tell a fact of the Instance activity and what
+// each tells: nil for an event that tells none. envID is the id of the event's envelope, which
+// names an occurrence. A new fact is added here, and both Tells and Record follow.
+func factOf(ev events.DomainEvent, envID string) *fact {
 	id := func(n int64) string { return strconv.FormatInt(n, 10) }
 	// per occurrence: each delivery of one event is one occurrence, each event another.
-	occurrence := func(kind systemevent.ActivityKind) string { return string(kind) + ":" + env.ID }
+	occurrence := func(kind systemevent.ActivityKind) string { return string(kind) + ":" + envID }
 	switch e := ev.(type) {
-	case *events.LinkRequested:
-		usr, err := u.users.HoldIn(ctx, tx, e.UserID)
-		if err != nil || usr == nil {
-			return nil, err
-		}
+	case *events.UserSignUpStarted:
 		kind := systemevent.InstanceActivitySignupStarted
-		return &fact{kind: kind, occurredAt: usr.CreatedAt, userID: usr.ID, userOnly: true, key: string(kind) + ":" + id(usr.ID)}, nil
+		return &fact{kind: kind, occurredAt: e.OccurredAt, userID: e.UserID, userOnly: true, key: string(kind) + ":" + id(e.UserID)}
 	case *events.UserEmailConfirmed:
 		kind := systemevent.InstanceActivityEmailConfirmed
-		return &fact{kind: kind, occurredAt: e.OccurredAt, userID: e.UserID, userOnly: true, key: string(kind) + ":" + id(e.UserID)}, nil
+		return &fact{kind: kind, occurredAt: e.OccurredAt, userID: e.UserID, userOnly: true, key: string(kind) + ":" + id(e.UserID)}
 	case *events.WorkspaceCreated:
 		kind := systemevent.InstanceActivityWorkspaceCreated
 		return &fact{kind: kind, occurredAt: e.OccurredAt, userID: e.UserID, key: string(kind) + ":" + id(e.WorkspaceID),
-			properties: map[string]any{sourceWorkspaceProperty: id(e.WorkspaceID)}}, nil
+			properties: map[string]any{sourceWorkspaceProperty: id(e.WorkspaceID)}}
 	case *events.SendingDomainVerified:
 		kind := systemevent.InstanceActivitySendingDomainVerified
 		return &fact{kind: kind, occurredAt: e.OccurredAt, userID: e.UserID, key: occurrence(kind),
-			properties: map[string]any{sourceWorkspaceProperty: id(e.WorkspaceID), "sendingDomainId": id(e.SendingDomainID)}}, nil
+			properties: map[string]any{sourceWorkspaceProperty: id(e.WorkspaceID), "sendingDomainId": id(e.SendingDomainID)}}
 	case *events.AutomationCreated:
 		kind := systemevent.InstanceActivityAutomationCreated
 		return &fact{kind: kind, occurredAt: e.OccurredAt, userID: e.UserID, key: occurrence(kind),
-			properties: map[string]any{sourceWorkspaceProperty: id(e.WorkspaceID), "automationId": id(e.AutomationID)}}, nil
+			properties: map[string]any{sourceWorkspaceProperty: id(e.WorkspaceID), "automationId": id(e.AutomationID)}}
 	case *events.AutomationPublished:
 		kind := systemevent.InstanceActivityAutomationPublished
 		return &fact{kind: kind, occurredAt: e.OccurredAt, userID: e.UserID, key: occurrence(kind),
-			properties: map[string]any{sourceWorkspaceProperty: id(e.WorkspaceID), "automationId": id(e.AutomationID), "wasActive": e.WasActive}}, nil
+			properties: map[string]any{sourceWorkspaceProperty: id(e.WorkspaceID), "automationId": id(e.AutomationID), "wasActive": e.WasActive}}
 	case *events.BroadcastCreated:
 		kind := systemevent.InstanceActivityBroadcastCreated
 		return &fact{kind: kind, occurredAt: e.OccurredAt, userID: e.UserID, key: occurrence(kind),
-			properties: map[string]any{sourceWorkspaceProperty: id(e.WorkspaceID), "broadcastId": id(e.BroadcastID)}}, nil
+			properties: map[string]any{sourceWorkspaceProperty: id(e.WorkspaceID), "broadcastId": id(e.BroadcastID)}}
 	case *events.BroadcastSendingStarted:
 		kind := systemevent.InstanceActivityBroadcastSendingStarted
 		return &fact{kind: kind, occurredAt: e.OccurredAt, userID: e.UserID, key: occurrence(kind),
-			properties: map[string]any{sourceWorkspaceProperty: id(e.WorkspaceID), "broadcastId": id(e.BroadcastID)}}, nil
+			properties: map[string]any{sourceWorkspaceProperty: id(e.WorkspaceID), "broadcastId": id(e.BroadcastID)}}
 	}
-	return nil, fmt.Errorf("instance activity: %q is no fact of it", env.Name)
+	return nil
 }

@@ -217,6 +217,9 @@ func (a *Module) CreateUnverified(ctx context.Context, n NewUser) (*ent.User, er
 	if err != nil {
 		return nil, err
 	}
+		if err := pub.Publish(ctx, &events.UserSignUpStarted{UserID: created.ID, OccurredAt: created.CreatedAt}); err != nil {
+			return err
+		}
 	var created *ent.User
 	err = a.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 		err := constraints.Write(ctx, tx, func() error {

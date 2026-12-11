@@ -118,7 +118,7 @@ func (m *Module) record(ctx context.Context, s *ent.Scoped, inputs []Input, offs
 	}
 	return m.bus.WithinCollectionTx(ctx, s, func(ts *ent.Scoped) error {
 		for i, in := range inputs {
-			collected := m.collected(ts, in)
+			collected := m.collected(ts, in, events.SourceAPI)
 			itemCtx := trackingintake.At(ctx, offset+i)
 			contactID, err := m.contacts.ResolveID(ctx, ts, contacts.AliasKeys{SubjectID: &in.SubjectID, Email: in.Email, Phone: in.Phone})
 			if err != nil {
@@ -135,11 +135,11 @@ func (m *Module) record(ctx context.Context, s *ent.Scoped, inputs []Input, offs
 }
 
 // collected is the Event in as the intake publishes it, before its Contact is resolved. External
-// API and tracker receipts have separate namespaces in the Workspace.
-func (m *Module) collected(ts *ent.Scoped, in Input) *events.CollectedEvent {
+// API, tracker and Instance receipts have separate namespaces in the Workspace; source names the one.
+func (m *Module) collected(ts *ent.Scoped, in Input, source string) *events.CollectedEvent {
 	dedupID := ""
 	if in.ClientEventID != "" {
-		dedupID = events.DedupKey(events.SourceAPI, ts.WorkspaceID(), in.ClientEventID)
+		dedupID = events.DedupKey(source, ts.WorkspaceID(), in.ClientEventID)
 	}
 	collected := &events.CollectedEvent{
 		WorkspaceID: ts.WorkspaceID(),
@@ -174,9 +174,10 @@ func (m *Module) accept(ctx context.Context, ts *ent.Scoped, in Input, collected
 // transaction ts is bound to. It is how the Instance records what one of its Users did, through the
 // Contact that refers to the User (ADR 0231): the Event takes the same intake as a customer's, with
 // no alias key to resolve, and the action is the Instance's own, which Record would refuse as
-// reserved. A repeat of in.ClientEventID is no new Event.
+// reserved. A repeat of in.ClientEventID is no new Event, and the id is in the Instance's own
+// namespace, which no customer's Event can take.
 func (m *Module) RecordFor(ctx context.Context, ts *ent.Scoped, contactID int64, in Input) error {
-	collected := m.collected(ts, in)
+	collected := m.collected(ts, in, events.SourceInstance)
 	collected.ContactID = contactID
 	return m.accept(ctx, ts, in, collected)
 }

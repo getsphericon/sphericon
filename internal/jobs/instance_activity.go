@@ -21,22 +21,6 @@ type InstanceActivityEventArgs struct {
 
 func (InstanceActivityEventArgs) Kind() string { return "event_instance_activity" }
 
-// recordsInstanceActivity wants an event that tells a fact of the Instance activity, reading the
-// event alone, as a consumer's filter must.
-func recordsInstanceActivity(p events.Published) bool {
-	switch e := p.Event.(type) {
-	case *events.WorkspaceCreated, *events.SendingDomainVerified, *events.AutomationCreated,
-		*events.AutomationPublished, *events.BroadcastCreated, *events.BroadcastSendingStarted,
-		*events.UserEmailConfirmed:
-		return true
-	case *events.LinkRequested:
-		// A Sign-up asks for the link of the User it created; a request for another link asks for it
-		// again, and the fact is recorded once per User all the same.
-		return e.Action == events.NameUserVerificationRequested && e.UserID != 0 && e.Deliver
-	}
-	return false
-}
-
 // InstanceActivityEventWorker records the fact an event tells.
 type InstanceActivityEventWorker struct {
 	river.WorkerDefaults[InstanceActivityEventArgs]

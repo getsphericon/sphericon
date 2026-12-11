@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
+	"github.com/getsphericon/sphericon/internal/usecase/instanceactivity"
 )
 
 // The consumers of the domain events that core owns (ADR 0101). Each is an entry of EventConsumers,
@@ -34,7 +35,7 @@ func EventConsumers() []events.Consumer {
 			return BroadcastUnsubscribeEventArgs{WorkspaceID: p.Envelope.WorkspaceID, MessageID: e.OutboundMessageID, ObservedAt: e.ObservedAt}, nil
 		}, Replay: events.RetainForReplay[BroadcastUnsubscribeEventArgs](1)},
 		{Wants: callsForNotices, Job: events.EnvelopeJob[NoticeEventArgs]},
-		{Wants: recordsInstanceActivity, Job: events.EnvelopeJob[InstanceActivityEventArgs]},
+		{Wants: func(p events.Published) bool { return instanceactivity.Tells(p.Event) }, Job: events.EnvelopeJob[InstanceActivityEventArgs]},
 		{Wants: withdrawsTracking, Job: withdrawTracking},
 	}
 }

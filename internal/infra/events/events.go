@@ -51,10 +51,13 @@ func ReservedAction(action string) bool {
 	return slices.ContainsFunc(reservedPrefixes, func(prefix string) bool { return strings.HasPrefix(a, prefix) })
 }
 
-// The surfaces a customer's client event id arrives on; each has its own id space.
+// The surfaces a client event id arrives on, and the Instance itself; each has its own id space.
 const (
 	SourceCollect = "collect"
 	SourceAPI     = "api"
+	// SourceInstance is the Instance's own Events (the Instance activity), whose ids no customer's
+	// client can name.
+	SourceInstance = "instance"
 )
 
 // DedupKey namespaces a client event id by its intake source and Workspace for the public
@@ -365,6 +368,7 @@ var registry = map[string]func() DomainEvent{
 	NameUserEmailChangeRequested:   func() DomainEvent { return &LinkRequested{} },
 	NameUserDeletionRequested:      func() DomainEvent { return &LinkRequested{} },
 	NameUserAddressClaimed:         func() DomainEvent { return &AddressClaimed{} },
+	NameUserSignUpStarted:          func() DomainEvent { return &UserSignUpStarted{} },
 	NameUserSignedUp:               func() DomainEvent { return &UserSignedUp{} },
 	NameUserEmailConfirmed:         func() DomainEvent { return &UserEmailConfirmed{} },
 	NameUserEmailChanged:           func() DomainEvent { return &EmailChanged{} },
