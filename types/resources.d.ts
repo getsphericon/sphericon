@@ -55,7 +55,6 @@ export default interface Resources {
       "details": "Event details",
       "live": "Live",
       "loadErrorTitle": "Failed to load activity",
-      "noMatches": "No events match",
       "noRecords": "No events yet",
       "occurredAt": "Occurred at",
       "openContact": "Open contact profile",

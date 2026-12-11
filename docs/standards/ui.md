@@ -101,9 +101,9 @@ tables and controls use the width their layout provides.
   it ("Disabled actions").
 - **A page of one resource** has, at the right of its title: Publish, the filled action of its
   state, then one `Button.Group` of Revert (while a draft is pending), Edit
-  (`EditLink`, a pencil) and its menu (`ResourceActionsMenu`). When the menu is the only header action, its
+  (`EditLink`, a pencil) and its menu. When the menu is the only header action, it is a `ResourceActionsMenu`, whose
   button shows the resource-specific label ("Message actions"). Beside Edit or Preview, it is a
-  compact chevron with the resource-specific label in its tooltip and accessible name. When the
+  `ResourceActionsChevron`, a compact chevron with the resource-specific label in its tooltip and accessible name. When the
   title and controls need more than one line, the controls wrap below the title with their labels
   visible. `DraftControls` draws Publish and Revert and takes the rest of the group as its children.
   The menu holds what is rare (an export of the resource's data, Archive and Restore), a stop
@@ -287,6 +287,9 @@ the confirmation.
   title, with the add control at its right ("Page header"). The row under it, the table's toolbar,
   holds search and filters at the left and the table's actions at the right: it is
   the grid's own toolbar. The grid's footer shows the range and total, and its pagination.
+- A list the contract pages by cursor is a `CursorTable`, which has no pagination: Load more beneath
+  the rows loads the next page below them, spins while it loads, and shows a failed page's alert
+  above the button, which tries it again. The rows already shown stay.
 - Every row of a list opens something, by a click anywhere on it but on a control. The table
   declares what (`rowClick` of `DataTable` and `PagedTable`, which they require): `link` for a row
   with a page of its own (a resource, its report, a Contact it is about), whose name is a `RowLink`

@@ -2,7 +2,7 @@ import { EmptyState, Stack, Text, VisuallyHidden } from '@mantine/core'
 import type { TitleOrder } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
 import type { DataGridColumnDef, UseDataGridOptions } from '@mantine/data-grid'
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import type { QueryKey, UseQueryOptions } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { functionalUpdate } from '@tanstack/react-table'
@@ -90,13 +90,12 @@ interface PageHeaderSlots {
 }
 
 // A server-paged DataGrid over a generated list query: owns the page, the load states and the
-// error alert, so a list page only describes its columns. The grid stays on screen while its list
-// loads, so its toolbar (the search, the filters) takes input from the start: it shows its skeleton
-// rows on the first load, and the rows it has under its loading bar while another page, order or
-// filter loads (TanStack Query's keepPreviousData). Only a failed first load is the boundary's. The page, the order and the filters live
-// in the route's search, so they are linkable and Back returns to them; the grid holds none of its
-// own. A link that changes the list (a filter, the Archived chip) sets the first page, which the
-// route leaves out of the URL.
+// error alert, so a list page only describes its columns. The list is preloaded by its route (the
+// router keeps the page on screen until the next list is in), so the grid shows its skeleton rows
+// only for a list the route did not preload, and keeps no previous data. Only a failed first load
+// is the boundary's. The page, the order and the filters live in the route's search, so they are
+// linkable and Back returns to them; the grid holds none of its own. A link that changes the list
+// (a filter, the Archived chip) sets the first page, which the route leaves out of the URL.
 export function PagedTable<TPage extends Page, TError extends ApiErrorLike, TKey extends QueryKey>({
   collection,
   pageHeader,
@@ -142,7 +141,6 @@ function PagedTableBody<TPage extends Page, TError extends ApiErrorLike, TKey ex
   const { t } = useTranslation()
   const list = useQuery({
     ...options,
-    placeholderData: keepPreviousData,
     // A failed first load goes to the QueryBoundary; a failed refresh keeps the rows under its
     // alert.
     throwOnError: (_error, query) => query.state.data === undefined,
@@ -181,6 +179,8 @@ function PagedTableBody<TPage extends Page, TError extends ApiErrorLike, TKey ex
       <DataTable<TPage['items'][number]>
         // Striped, so the eye keeps its row across the columns (docs/standards/ui.md).
         striped
+        // The table is named by its collection, whether or not a page header shows the title.
+        attributes={{ table: { 'aria-label': collection } }}
         rowClick={rowClick}
         data={items}
         columns={columns}

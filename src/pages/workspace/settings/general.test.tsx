@@ -53,8 +53,8 @@ const countries = handleSitePostalAddressFormatsListCountries({
   },
 })
 
-const formats = handleSitePostalAddressFormatsGet(({ params }) => {
-  if (params.country === 'DE') {
+const formatOf = (country: string) => {
+  if (country === 'DE') {
     return HttpResponse.json({
       fields: [
         PostalAddressField.LINE1,
@@ -71,7 +71,7 @@ const formats = handleSitePostalAddressFormatsGet(({ params }) => {
       regions: [],
     })
   }
-  if (params.country === 'US') {
+  if (country === 'US') {
     return HttpResponse.json({
       fields: [
         PostalAddressField.LINE1,
@@ -90,7 +90,7 @@ const formats = handleSitePostalAddressFormatsGet(({ params }) => {
       regions: [{ code: 'CA', name: 'California' }],
     })
   }
-  if (params.country === 'HK') {
+  if (country === 'HK') {
     return HttpResponse.json({
       fields: [
         PostalAddressField.LINE1,
@@ -104,7 +104,9 @@ const formats = handleSitePostalAddressFormatsGet(({ params }) => {
     })
   }
   return problem(404)
-})
+}
+
+const formats = handleSitePostalAddressFormatsGet(({ params }) => formatOf(params.country))
 
 beforeEach(() => {
   worker.use(countries, formats)
@@ -549,6 +551,41 @@ test('renames a workspace with its address as read', async () => {
   await expect
     .poll(() => writes)
     .toEqual([expect.objectContaining({ name: 'Renamed', postalAddress: stored.postalAddress })])
+})
+
+test('the country list and the address format are read together, and a save does not read them again', async () => {
+  const reads: string[] = []
+  const held = Promise.withResolvers<undefined>()
+  worker.use(
+    revenueSettings,
+    sendingRules,
+    ...controlGroup,
+    handleSiteWorkspacesList({ body: [california] }),
+    handleSiteWorkspacesGet({ body: california }),
+    handleSitePostalAddressFormatsListCountries(async () => {
+      reads.push('countries')
+      await held.promise
+      return HttpResponse.json({ items: [{ code: 'US', name: 'United States' }] })
+    }),
+    handleSitePostalAddressFormatsGet(({ params }) => {
+      reads.push(`format ${params.country}`)
+      return formatOf(params.country)
+    }),
+    handleSiteWorkspacesUpdate(() =>
+      HttpResponse.json({ workspace: { ...california, name: 'Renamed' }, warnings: {} }),
+    ),
+  )
+  const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
+  const dialog = await openSetting(screen, 'Edit postal address')
+
+  // The format is asked for while the country list is still out.
+  await expect.poll(() => reads).toEqual(expect.arrayContaining(['countries', 'format US']))
+  held.resolve(undefined)
+  await expect.element(dialog.getByLabelText(/^Postal code/)).toHaveValue('94612')
+  await dialog.getByRole('button', { name: 'Save' }).click()
+  await expect.element(dialog).not.toBeInTheDocument()
+  // The save invalidated every query; the reference data is static, so it was not read again.
+  expect(reads.toSorted()).toEqual(['countries', 'format US'])
 })
 
 test('choosing another country starts a blank address in it', async () => {

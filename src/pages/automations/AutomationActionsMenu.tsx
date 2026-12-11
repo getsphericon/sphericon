@@ -2,6 +2,7 @@ import { Menu } from '@mantine/core'
 import { IconArchive, IconArchiveOff, IconPlayerPause } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
+import { ResourceActionsChevron } from '../../components/ResourceActionsChevron.tsx'
 import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
 import {
   siteAutomationsArchiveMutation,
@@ -58,7 +59,7 @@ export function AutomationActionsMenu({
     )
   }
   return (
-    <ResourceActionsMenu hasPrimaryAction label={label}>
+    <ResourceActionsChevron label={label}>
       {automation.status === 'active' ? (
         <Menu.Item
           leftSection={<IconPlayerPause size={16} />}
@@ -82,6 +83,6 @@ export function AutomationActionsMenu({
       >
         {t(($) => $.actions.archive)}
       </Menu.Item>
-    </ResourceActionsMenu>
+    </ResourceActionsChevron>
   )
 }

@@ -83,6 +83,27 @@ test('shows who signs up, asks the items unticked and completes the sign-up with
   ])
 })
 
+test('the Sign-up items are read while the pending sign-up is', async () => {
+  const reads: string[] = []
+  const held = Promise.withResolvers<undefined>()
+  worker.use(
+    handleSiteAuthSigninPending(async () => {
+      reads.push('pending')
+      await held.promise
+      return HttpResponse.json({ provider: 'Google', email: 'nina@gmail.com', name: 'Nina' })
+    }),
+    handleSiteLegalDocumentsSignupItems(() => {
+      reads.push('items')
+      return HttpResponse.json({ items: SIGNUP_ITEMS })
+    }),
+  )
+  const { screen } = await renderWithRouter(<SigninPendingPage />, MOUNT)
+
+  await expect.poll(() => reads).toEqual(expect.arrayContaining(['pending', 'items']))
+  held.resolve(undefined)
+  await expect.element(screen.getByText(/nina@gmail\.com with Google/)).toBeInTheDocument()
+})
+
 test('shows the refusal of a required acceptance under its box, and clears it once ticked', async () => {
   pendingSignup()
   worker.use(

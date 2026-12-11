@@ -13,9 +13,10 @@ import {
 import { IconArrowLeft, IconShieldLock } from '@tabler/icons-react'
 import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { ApiErrorAlert } from '../components/ApiErrorAlert.tsx'
 import { AuthenticatorSetup } from '../components/AuthenticatorSetup.tsx'
 import { CenteredLayout } from '../components/CenteredLayout.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
@@ -31,8 +32,7 @@ import type {
   StaffLoginInput,
   StaffLoginResult,
 } from '../generated/staff/types.gen.ts'
-import { useApiErrorMessage } from '../hooks/useApiErrorMessage.ts'
-import { useNotify } from '../hooks/useNotify.ts'
+import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import { Route as consoleHomeRoute } from '../routes/console/_authed/index.tsx'
 
 // What the password step granted: a code to enter, plus the secret to add to an
@@ -45,9 +45,7 @@ interface CodeStep {
 
 export function ConsoleLoginPage() {
   const { t } = useTranslation()
-  const notify = useNotify()
   const navigate = useNavigate()
-  const apiErrorMessage = useApiErrorMessage()
 
   const form = useAppForm({
     defaultValues: { email: '', password: '' },
@@ -55,26 +53,19 @@ export function ConsoleLoginPage() {
   })
   const [step, setStep] = useState<CodeStep | null>(null)
   const [expired, setExpired] = useState(false)
-  const firstDigit = useRef<HTMLInputElement>(null)
   const codeForm = useAppForm({
     defaultValues: { code: '' },
     onSubmit: ({ value }) => verify(value.code),
   })
 
-  const showError = (error: unknown) => {
-    notify({
-      outcome: 'error',
-      title: t(($) => $.console.login.errorTitle),
-      message: apiErrorMessage(
-        error,
-        t(($) => $.console.login.errorMessage),
-      ),
-    })
-  }
-
-  const loginMutation = useMutation({
-    ...staffAuthLoginMutation(),
-    onSuccess: (result: StaffLoginResult) => {
+  const loginMutation = useResourceMutation({
+    mutation: staffAuthLoginMutation(),
+    errorTitle: t(($) => $.console.login.errorTitle),
+    handleError: () => {
+      form.setFieldValue('password', '')
+      return false
+    },
+    onDone: (result: StaffLoginResult) => {
       form.setFieldValue('password', '')
       setExpired(false)
       setStep({
@@ -82,10 +73,6 @@ export function ConsoleLoginPage() {
         enrolment: result.enrolment,
         expiresAt: performance.now() + result.challengeLifetimeSeconds * 1000,
       })
-    },
-    onError: (error) => {
-      form.setFieldValue('password', '')
-      showError(error)
     },
   })
 
@@ -96,12 +83,6 @@ export function ConsoleLoginPage() {
       codeForm.setFieldValue('code', '')
     },
   })
-
-  useEffect(() => {
-    if (step && !secondStepMutation.isPending) {
-      firstDigit.current?.focus()
-    }
-  }, [step, secondStepMutation.isPending])
 
   useEffect(() => {
     if (!step || secondStepMutation.isPending) {
@@ -179,18 +160,17 @@ export function ConsoleLoginPage() {
                         hideLabel
                         gap="xs"
                         onComplete={() => void submitForm(codeForm)}
-                        inputRef={firstDigit}
+                        focusOnMount
                       />
                     )}
                   </codeForm.AppField>
                 </Stack>
                 {secondStepMutation.isError && (
-                  <Alert role="alert" color="red">
-                    {apiErrorMessage(
-                      secondStepMutation.error,
-                      t(($) => $.console.login.errorMessage),
-                    )}
-                  </Alert>
+                  <ApiErrorAlert
+                    error={secondStepMutation.error}
+                    title={t(($) => $.console.login.errorTitle)}
+                    fallback={t(($) => $.console.login.errorMessage)}
+                  />
                 )}
                 <Group justify="space-between">
                   <Button
