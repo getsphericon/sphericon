@@ -2,7 +2,6 @@ import { Modal } from '@mantine/core'
 import type { AnyFormApi } from '@tanstack/react-form'
 import { useQueryClient } from '@tanstack/react-query'
 import type { QueryExecuteOptions, QueryKey } from '@tanstack/react-query'
-import { useState } from 'react'
 import type { ReactNode } from 'react'
 
 import { useResourceMutation } from './useResourceMutation.ts'
@@ -16,7 +15,8 @@ type ReadAfresh = <TData, TError, TKey extends QueryKey>(
 // useReviewModal asks a move to be confirmed with the review of what it arms (ADR 0132): a
 // Broadcast's Schedule or Send now, an Automation's or a Rule's Publish. `open(request)` reads the
 // request's review afresh, with any other read the confirmation shows (`also`, read alongside it),
-// and opens the confirmation once they are in, with the revision the review was read on: the move
+// and opens the confirmation once they are in, rendered from the read's own result (the mutation's
+// data, not a copy in state), with the revision the review was read on: the move
 // names it (ADR 0205), so a draft changed since is refused. The read stores nothing
 // (useResourceMutation's `invalidate`), `reading` is its pending state for the button that asked,
 // and its refusal is the `errorTitle` toast, or lands on the fields of `form` it names. The
@@ -44,8 +44,6 @@ export function useReviewModal<
   render: (request: T, revision: number, close: () => void) => ReactNode
 }) {
   const queryClient = useQueryClient()
-  const [pending, setPending] = useState<{ request: T; revision: number } | null>(null)
-  const close = () => setPending(null)
   const readAfresh: ReadAfresh = async (options) =>
     await queryClient.query({ ...options, staleTime: 0 })
   const read = useResourceMutation({
@@ -61,11 +59,12 @@ export function useReviewModal<
     invalidate: false,
     errorTitle,
     ...(form && { form }),
-    onDone: setPending,
   })
+  const opened = read.isSuccess
+  const close = read.reset
   const modal = (
-    <Modal opened={pending !== null} onClose={close} title={title}>
-      {pending !== null && render(pending.request, pending.revision, close)}
+    <Modal opened={opened} onClose={close} title={title}>
+      {opened && render(read.data.request, read.data.revision, close)}
     </Modal>
   )
   return { open: read.mutate, reading: read.isPending, modal }
