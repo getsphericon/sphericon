@@ -1,7 +1,10 @@
 import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
-import { handleSiteIntegrationsList } from '../../generated/site/msw.gen.ts'
+import {
+  handleSiteIntegrationsList,
+  handleSiteTelegramPreviewRender,
+} from '../../generated/site/msw.gen.ts'
 import type { AutomationStep, AutomationStepInput } from '../../generated/site/types.gen.ts'
 import {
   draftAutomation,
@@ -13,6 +16,7 @@ import {
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { emailIntegration, stepId, testId } from '../../test/payloads.ts'
 import { pickPicture, servePictureUploads, UPLOADED_PICTURE } from '../../test/pictureUpload.ts'
+import { worker } from '../../test/worker.ts'
 
 const STEP: AutomationStep = {
   id: stepId(11),
@@ -95,6 +99,7 @@ test('a Telegram text over the limit is flagged by the counter', async () => {
 
 test('an image, buttons and the preview switch round-trip', async () => {
   servePictureUploads()
+  worker.use(handleSiteTelegramPreviewRender({ body: { text: 'Hello Alex' } }))
   const { screen, saved } = await editing([{ ...STEP, text: 'Hello {{ first_name }}' }])
 
   await nodeButton(screen, 'Send Telegram message').click()

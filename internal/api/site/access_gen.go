@@ -224,6 +224,7 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteTelegramBroadcastsUpdateOperation:               {workspace: true},
 	siteapi.SiteTelegramIssueStartLinkOperation:                 {workspace: true},
 	siteapi.SiteTelegramListBindingsOperation:                   {workspace: true},
+	siteapi.SiteTelegramPreviewRenderOperation:                  {workspace: true},
 	siteapi.SiteTemplatesCreateOperation:                        {workspace: true},
 	siteapi.SiteTemplatesDeleteOperation:                        {workspace: true},
 	siteapi.SiteTemplatesGetOperation:                           {workspace: true},

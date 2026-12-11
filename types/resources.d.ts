@@ -3779,6 +3779,8 @@ export default interface Resources {
       "linkPreviewCard": "Telegram shows the page's title, description and picture here",
       "placeholder": "Write the message",
       "placeholderWithImage": "Write the message, or drop a picture here",
+      "previewFailedTitle": "The preview failed",
+      "previewRefusedTitle": "The text cannot be rendered",
       "removeButton": "Remove button {{n, number}}",
       "spoiler": "Spoiler",
       "tooLong": "Telegram takes up to {{limit, number}} characters in {{what}}: it cannot go out until it is shorter",

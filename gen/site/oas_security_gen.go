@@ -219,6 +219,7 @@ var operationRolesApiKeyAuth = map[string][]string{
 	SiteTelegramBroadcastsUpdateOperation:               []string{},
 	SiteTelegramIssueStartLinkOperation:                 []string{},
 	SiteTelegramListBindingsOperation:                   []string{},
+	SiteTelegramPreviewRenderOperation:                  []string{},
 	SiteTemplatesCreateOperation:                        []string{},
 	SiteTemplatesDeleteOperation:                        []string{},
 	SiteTemplatesGetOperation:                           []string{},

@@ -2218,6 +2218,18 @@ func (UnimplementedHandler) SiteTelegramListBindings(ctx context.Context, params
 	return r, ht.ErrNotImplemented
 }
 
+// SiteTelegramPreviewRender implements SiteTelegramPreview_render operation.
+//
+// Render a Telegram message's text that is not saved, for its editor's Preview: the text a send of it
+// would go out as to a sample Contact, from the same render. It writes nothing and sends nothing. A
+// text that does not render is a 400 with its reason under `/text`, as a save's. Every Member who may
+// edit a message may preview it.
+//
+// POST /workspaces/{workspaceId}/telegram-preview
+func (UnimplementedHandler) SiteTelegramPreviewRender(ctx context.Context, req *SitePreviewTelegramInput, params SiteTelegramPreviewRenderParams) (r *SitePreviewTelegramResult, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteTemplatesCreate implements SiteTemplates_create operation.
 //
 // Create a resource from the site UI.
