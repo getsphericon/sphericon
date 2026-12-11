@@ -8,15 +8,15 @@ import {
   handleStaffJobsGet,
   handleStaffJobsList,
   handleStaffJobsRetry,
+  handleStaffInstanceGetState,
   handleStaffMeGet,
 } from '../generated/staff/msw.gen.ts'
 import type { StaffJob } from '../generated/staff/types.gen.ts'
 import { StaffJobState, StaffPermission } from '../generated/staff/types.gen.ts'
-import { handleStaffWorkspacesList } from '../generated/staffee/msw.gen.ts'
 import { Route } from '../routes/console/_authed/jobs.tsx'
 import { answerOf } from '../test/answers.ts'
 import { expectAccessible } from '../test/expectAccessible.ts'
-import { testId } from '../test/payloads.ts'
+import { staffInstanceState, testId } from '../test/payloads.ts'
 import { problem } from '../test/problem.ts'
 import { readAgain } from '../test/queryClients.ts'
 import { requestTarget } from '../test/recording.ts'
@@ -98,7 +98,7 @@ test('the job list loads its second page with Load more and a click on a row ope
         permissions: [StaffPermission.JOBS_READ],
       },
     }),
-    handleStaffWorkspacesList(() => problem(404)),
+    handleStaffInstanceGetState({ body: staffInstanceState() }),
     handleStaffJobsList(({ request }) => {
       const cursor = new URL(request.url).searchParams.get('cursor')
       const pages = new Map([
@@ -145,7 +145,7 @@ test('a Staff console whose session became invalid leads to the login on the nex
   let jobs = jobsPage
   worker.use(
     handleStaffMeGet(() => session()),
-    handleStaffWorkspacesList(() => problem(404)),
+    handleStaffInstanceGetState({ body: staffInstanceState() }),
     handleStaffJobsList(() => jobs()),
   )
   const { screen, router } = await renderApp('/console/jobs')

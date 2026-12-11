@@ -27,7 +27,6 @@ import type {
   StaffDefaultSendCapInput,
   StaffInstanceState,
 } from '../generated/staff/types.gen.ts'
-import { handleStaffWorkspacesList } from '../generated/staffee/msw.gen.ts'
 import { Route as consoleInstanceRoute } from '../routes/console/_authed/instance.tsx'
 import { answerOf, inTurn } from '../test/answers.ts'
 import { expectAccessible } from '../test/expectAccessible.ts'
@@ -46,6 +45,7 @@ const SWITCH = 'Send the anonymous usage report'
 const state = (over: Partial<StaffInstanceState> = {}): StaffInstanceState => ({
   telemetry: { enabled: true, locked: false },
   noticeAcknowledged: true,
+  licenseFeatures: [],
   telemetrySchemaUrl: 'https://docs.example.test/telemetry-schema',
   ...over,
 })
@@ -325,7 +325,7 @@ test('the Instance audit log says who changed which setting from what to what', 
 test('a Staff member with just the destination grant opens its editor from the console', async () => {
   worker.use(
     staffWithPermissions(StaffPermission.INSTANCE_ACTIVITY_DESTINATION_WRITE),
-    handleStaffWorkspacesList(() => problem(404)),
+    handleStaffInstanceGetState(() => problem(403)),
   )
   const { screen } = await renderApp('/console')
 
@@ -345,15 +345,11 @@ test('a Staff member with just the destination grant opens its editor from the c
 const acme = { id: testId(21), name: 'Acme' }
 
 test('an Instance settings writer can make changes without reading settings', async () => {
-  const reads: string[] = []
   const writes: boolean[] = []
   worker.use(
     staffWithPermissions(StaffPermission.INSTANCE_SETTINGS_WRITE),
-    handleStaffWorkspacesList(() => problem(404)),
-    handleStaffInstanceGetState(({ request }) => {
-      reads.push(request.url)
-      return problem(403)
-    }),
+    // The console guard reads the state for the License features and is refused.
+    handleStaffInstanceGetState(() => problem(403)),
     handleStaffInstanceGetWriteOptions({
       body: { telemetryEditable: true, noticeAvailable: true, defaultSendCapAvailable: true },
     }),
@@ -374,7 +370,6 @@ test('an Instance settings writer can make changes without reading settings', as
   await expect
     .element(screen.getByRole('button', { name: 'Acknowledge usage report notice' }))
     .toBeVisible()
-  expect(reads).toEqual([])
 })
 
 test('Instance settings permission leaves the destination editor unavailable', async () => {

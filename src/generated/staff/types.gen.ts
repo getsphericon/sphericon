@@ -497,6 +497,12 @@ export type StaffInstanceState = {
    */
   licenseExpiredAt?: Timestamp;
   /**
+   * The License features in effect: the ones the License key switches on, none without a key or
+   * once it has lapsed (ADR 0035). The console shows an Enterprise section only while `staff` is
+   * among them.
+   */
+  licenseFeatures: Array<StaffLicenseFeature>;
+  /**
    * The page that documents the schema of the Telemetry report
    */
   telemetrySchemaUrl: string;
@@ -714,6 +720,21 @@ export type StaffLegalDocumentVersion = {
 export type StaffLegalDocumentVersionList = {
   items: Array<StaffLegalDocumentVersion>;
 };
+
+/**
+ * An Enterprise feature a License key switches on, each on its own (ADR 0035)
+ */
+export const StaffLicenseFeature = {
+  AUDIT: 'audit',
+  RETENTION: 'retention',
+  STAFF: 'staff',
+  EXPORT: 'export'
+} as const;
+
+/**
+ * An Enterprise feature a License key switches on, each on its own (ADR 0035)
+ */
+export type StaffLicenseFeature = typeof StaffLicenseFeature[keyof typeof StaffLicenseFeature];
 
 /**
  * Sign in with an email and password. The email is a plain string: a malformed

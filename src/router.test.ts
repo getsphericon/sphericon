@@ -1,5 +1,6 @@
 import { QueryClient } from '@tanstack/react-query'
 import { createMemoryHistory } from '@tanstack/react-router'
+import { delay, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
@@ -8,8 +9,8 @@ import {
   handleSiteWorkspacesList,
 } from './generated/site/msw.gen.ts'
 import { zIntegrationChannel } from './generated/site/zod.gen.ts'
-import { handleStaffMeGet } from './generated/staff/msw.gen.ts'
-import { StaffPermission } from './generated/staff/types.gen.ts'
+import { handleStaffInstanceGetState, handleStaffMeGet } from './generated/staff/msw.gen.ts'
+import { StaffLicenseFeature, StaffPermission } from './generated/staff/types.gen.ts'
 import { handleStaffWorkspacesList } from './generated/staffee/msw.gen.ts'
 import { createAppRouter } from './router.ts'
 import { Route as consoleWorkspacesRoute } from './routes/console/_authed/_enterprise/workspaces.index.tsx'
@@ -112,7 +113,10 @@ test('an unknown workspace workspaceId with no workspaces goes to the create scr
 
 test('the console sends a visitor without a staff member session to the console login', async () => {
   const router = newRouter()
-  worker.use(handleStaffMeGet(() => problem(401, { detail: 'unauthorized' })))
+  worker.use(
+    handleStaffMeGet(() => problem(401, { detail: 'unauthorized' })),
+    handleStaffInstanceGetState(() => problem(401, { detail: 'unauthorized' })),
+  )
 
   await router.navigate({ to: consoleHomeRoute.to })
 
@@ -121,7 +125,10 @@ test('the console sends a visitor without a staff member session to the console 
 
 test('the console leads to the login on an Instance without the Staff sign-in, whose surface is a 404', async () => {
   const router = newRouter()
-  worker.use(handleStaffMeGet(() => problem(404, { detail: 'not found' })))
+  worker.use(
+    handleStaffMeGet(() => problem(404, { detail: 'not found' })),
+    handleStaffInstanceGetState(() => problem(404, { detail: 'not found' })),
+  )
 
   await router.navigate({ to: consoleHomeRoute.to })
 
@@ -133,37 +140,41 @@ const signedInStaff = () =>
     body: { id: testId(1), email: 'ops@example.com', permissions: Object.values(StaffPermission) },
   })
 
-test('the console opens for a signed-in staff member without the license', async () => {
+// The Instance state with the License features in effect.
+const instanceWith = (...licenseFeatures: StaffLicenseFeature[]) =>
+  handleStaffInstanceGetState({
+    body: {
+      telemetry: { enabled: false, locked: false },
+      noticeAcknowledged: true,
+      licenseFeatures,
+      telemetrySchemaUrl: 'https://example.com/schema',
+    },
+  })
+
+test('the console opens for a signed-in staff member without the staff feature', async () => {
   const router = newRouter()
-  worker.use(
-    signedInStaff(),
-    handleStaffWorkspacesList(() => problem(404, { detail: 'not found' })),
-  )
+  worker.use(signedInStaff(), instanceWith())
 
   await router.navigate({ to: consoleHomeRoute.to })
 
   expect(router.state.location.pathname).toBe('/console')
 })
 
-test('the console sends an Enterprise section the server does not serve to the console home', async () => {
+test('the console sends an Enterprise section of an Instance without the staff feature to the console home', async () => {
   const router = newRouter()
-  worker.use(
-    signedInStaff(),
-    handleStaffWorkspacesList(() => problem(404, { detail: 'not found' })),
-  )
+  worker.use(signedInStaff(), instanceWith(StaffLicenseFeature.AUDIT))
 
   await router.navigate({ to: consoleWorkspacesRoute.to })
 
   expect(router.state.location.pathname).toBe('/console')
 })
 
-test('the console opens an Enterprise section the server serves', async () => {
+test('the console opens an Enterprise section of an Instance with the staff feature', async () => {
   const router = newRouter()
   worker.use(
     signedInStaff(),
-    handleStaffWorkspacesList({
-      body: page([]),
-    }),
+    instanceWith(StaffLicenseFeature.STAFF),
+    handleStaffWorkspacesList({ body: page([]) }),
   )
 
   await router.navigate({ to: consoleWorkspacesRoute.to })
@@ -171,13 +182,13 @@ test('the console opens an Enterprise section the server serves', async () => {
   expect(router.state.location.pathname).toBe(consoleWorkspacesRoute.to)
 })
 
-test('a licensed Staff member without Workspace viewing permission can open the console home', async () => {
+test('a Staff member without the section permission cannot open the Enterprise section of a licensed Instance', async () => {
   const router = newRouter()
   worker.use(
     handleStaffMeGet({
       body: { id: testId(1), email: 'ops@example.com', permissions: [] },
     }),
-    handleStaffWorkspacesList(() => problem(403, { detail: 'permission required' })),
+    instanceWith(StaffLicenseFeature.STAFF),
   )
 
   await router.navigate({ to: consoleHomeRoute.to })
@@ -187,18 +198,60 @@ test('a licensed Staff member without Workspace viewing permission can open the 
   expect(router.state.location.pathname).toBe('/console')
 })
 
-test('a console that serves the Enterprise sections opens on the Workspaces, as before the core home', async () => {
+test('a Staff member who may not read the Instance state sees no Enterprise section', async () => {
+  const router = newRouter()
+  worker.use(
+    handleStaffMeGet({
+      body: {
+        id: testId(1),
+        email: 'ops@example.com',
+        permissions: [StaffPermission.WORKSPACES_READ],
+      },
+    }),
+    handleStaffInstanceGetState(() => problem(403, { detail: 'permission required' })),
+  )
+
+  await router.navigate({ to: consoleWorkspacesRoute.to })
+
+  expect(router.state.location.pathname).toBe('/console')
+})
+
+test('a console of an Instance with the staff feature opens on the Workspaces, as before the core home', async () => {
   const router = newRouter()
   worker.use(
     signedInStaff(),
-    handleStaffWorkspacesList({
-      body: page([]),
-    }),
+    instanceWith(StaffLicenseFeature.STAFF),
+    handleStaffWorkspacesList({ body: page([]) }),
   )
 
   await router.navigate({ to: consoleHomeRoute.to })
 
   expect(router.state.location.pathname).toBe(consoleWorkspacesRoute.to)
+})
+
+test('the console reads the Staff profile and the Instance state together', async () => {
+  const router = newRouter()
+  const started: string[] = []
+  worker.use(
+    handleStaffMeGet(async () => {
+      started.push('profile')
+      await delay(50)
+      started.push('profile answered')
+      return HttpResponse.json({
+        id: testId(1),
+        email: 'ops@example.com',
+        permissions: Object.values(StaffPermission),
+      })
+    }),
+    handleStaffInstanceGetState(() => {
+      started.push('instance')
+      return problem(403, { detail: 'permission required' })
+    }),
+  )
+
+  await router.navigate({ to: consoleHomeRoute.to })
+
+  expect(started).toEqual(['profile', 'instance', 'profile answered'])
 })
 
 test('the OAuth consent screen sends a signed-out user to login and remembers where to return', async () => {

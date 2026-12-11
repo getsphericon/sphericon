@@ -2260,6 +2260,9 @@ type StaffInstanceState struct {
 	// When the Instance's license key expired, set only while it has lapsed: the Instance then runs the
 	// open-source core, and nothing Enterprise is deleted (ADR 0035).
 	LicenseExpiredAt OptTimestamp `json:"licenseExpiredAt"`
+	// The License features in effect: the ones the License key switches on, none without a key or once it
+	// has lapsed (ADR 0035). The console shows an Enterprise section only while `staff` is among them.
+	LicenseFeatures []StaffLicenseFeature `json:"licenseFeatures"`
 	// The page that documents the schema of the Telemetry report.
 	TelemetrySchemaUrl string `json:"telemetrySchemaUrl"`
 	// The Send cap every new Workspace starts with; absent on an Instance that has no Send caps.
@@ -2284,6 +2287,11 @@ func (s *StaffInstanceState) GetLatestRelease() OptString {
 // GetLicenseExpiredAt returns the value of LicenseExpiredAt.
 func (s *StaffInstanceState) GetLicenseExpiredAt() OptTimestamp {
 	return s.LicenseExpiredAt
+}
+
+// GetLicenseFeatures returns the value of LicenseFeatures.
+func (s *StaffInstanceState) GetLicenseFeatures() []StaffLicenseFeature {
+	return s.LicenseFeatures
 }
 
 // GetTelemetrySchemaUrl returns the value of TelemetrySchemaUrl.
@@ -2314,6 +2322,11 @@ func (s *StaffInstanceState) SetLatestRelease(val OptString) {
 // SetLicenseExpiredAt sets the value of LicenseExpiredAt.
 func (s *StaffInstanceState) SetLicenseExpiredAt(val OptTimestamp) {
 	s.LicenseExpiredAt = val
+}
+
+// SetLicenseFeatures sets the value of LicenseFeatures.
+func (s *StaffInstanceState) SetLicenseFeatures(val []StaffLicenseFeature) {
+	s.LicenseFeatures = val
 }
 
 // SetTelemetrySchemaUrl sets the value of TelemetrySchemaUrl.
@@ -3080,6 +3093,63 @@ func (s *StaffLegalDocumentVersionList) GetItems() []StaffLegalDocumentVersion {
 // SetItems sets the value of Items.
 func (s *StaffLegalDocumentVersionList) SetItems(val []StaffLegalDocumentVersion) {
 	s.Items = val
+}
+
+// An Enterprise feature a License key switches on, each on its own (ADR 0035).
+// Ref: #/components/schemas/StaffLicenseFeature
+type StaffLicenseFeature string
+
+const (
+	StaffLicenseFeatureAudit     StaffLicenseFeature = "audit"
+	StaffLicenseFeatureRetention StaffLicenseFeature = "retention"
+	StaffLicenseFeatureStaff     StaffLicenseFeature = "staff"
+	StaffLicenseFeatureExport    StaffLicenseFeature = "export"
+)
+
+// AllValues returns all StaffLicenseFeature values.
+func (StaffLicenseFeature) AllValues() []StaffLicenseFeature {
+	return []StaffLicenseFeature{
+		StaffLicenseFeatureAudit,
+		StaffLicenseFeatureRetention,
+		StaffLicenseFeatureStaff,
+		StaffLicenseFeatureExport,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s StaffLicenseFeature) MarshalText() ([]byte, error) {
+	switch s {
+	case StaffLicenseFeatureAudit:
+		return []byte(s), nil
+	case StaffLicenseFeatureRetention:
+		return []byte(s), nil
+	case StaffLicenseFeatureStaff:
+		return []byte(s), nil
+	case StaffLicenseFeatureExport:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *StaffLicenseFeature) UnmarshalText(data []byte) error {
+	switch StaffLicenseFeature(data) {
+	case StaffLicenseFeatureAudit:
+		*s = StaffLicenseFeatureAudit
+		return nil
+	case StaffLicenseFeatureRetention:
+		*s = StaffLicenseFeatureRetention
+		return nil
+	case StaffLicenseFeatureStaff:
+		*s = StaffLicenseFeatureStaff
+		return nil
+	case StaffLicenseFeatureExport:
+		*s = StaffLicenseFeatureExport
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // Sign in with an email and password. The email is a plain string: a malformed address must answer

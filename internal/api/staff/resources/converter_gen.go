@@ -78,6 +78,10 @@ func (c *ConverterImpl) InstanceStateToResource(source instancestates.State) sta
 	staffapiStaffInstanceState.NoticeAcknowledged = source.NoticeAcknowledged
 	staffapiStaffInstanceState.LatestRelease = staff.NewOptStringFromPtr(source.LatestRelease)
 	staffapiStaffInstanceState.LicenseExpiredAt = optLapse(source.LicenseExpiredAt)
+	staffapiStaffInstanceState.LicenseFeatures = make([]staff.StaffLicenseFeature, len(source.LicenseFeatures))
+	for i := 0; i < len(source.LicenseFeatures); i++ {
+		staffapiStaffInstanceState.LicenseFeatures[i] = staff.StaffLicenseFeature(source.LicenseFeatures[i])
+	}
 	staffapiStaffInstanceState.TelemetrySchemaUrl = source.TelemetrySchemaURL
 	staffapiStaffInstanceState.DefaultSendCap = optDefaultSendCap(c, source.DefaultSendCap)
 	return staffapiStaffInstanceState

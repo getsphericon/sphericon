@@ -29,6 +29,7 @@ import type {
   SiteRuleResource,
   SiteWorkspaceResource,
 } from '../generated/site/types.gen.ts'
+import type { StaffInstanceState } from '../generated/staff/types.gen.ts'
 
 // Typed building blocks for the contract-typed `{ body }` responses of the generated MSW handlers.
 
@@ -598,4 +599,15 @@ export function telegramBroadcast(fields: Record<string, unknown> = {}) {
     unsubscribeButton: '',
   }
   return broadcastRead(TELEGRAM_BROADCAST_FIGURES, content, fields)
+}
+
+// The Instance state of a console with the open-source core: no License feature in effect.
+export function staffInstanceState(over: Partial<StaffInstanceState> = {}): StaffInstanceState {
+  return {
+    telemetry: { enabled: true, locked: false },
+    noticeAcknowledged: true,
+    licenseFeatures: [],
+    telemetrySchemaUrl: 'https://docs.example.test/telemetry-schema',
+    ...over,
+  }
 }
