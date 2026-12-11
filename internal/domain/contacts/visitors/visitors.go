@@ -161,7 +161,7 @@ func (m *Module) Collect(ctx context.Context, s *ent.Scoped, evts []CollectEvent
 	for i, ev := range collected {
 		itemCtx := trackingintake.At(ctx, i)
 		visitorID := ev.VisitorID
-		if err := m.bus.WithinCollectionTx(ctx, s, orders.IsOrderAction(ev.Action), func(ts *ent.Scoped) error {
+		if err := m.bus.WithinCollectionTx(ctx, s, func(ts *ent.Scoped) error {
 			publish, err := m.orders.AcceptIn(itemCtx, ts, ev)
 			if err != nil || !publish {
 				return err

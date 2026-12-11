@@ -245,8 +245,9 @@ type txPublisher struct {
 	// purging marks the transaction of an Erasure (WithinScopedPurgeTx), the one PurgeJobsIn
 	// purges in.
 	purging bool
-	// The intake may claim a collected Event's receipt before publishing it. Only this same
-	// Event uses the reservation. An alias can reserve a receipt without being published.
+	// An intake may reserve a collected Event's identity (ClaimCollectedIDIn) before publishing
+	// it. Only this same Event uses the reservation. An alias can reserve an identity without
+	// being published.
 	reserved *CollectedEvent
 }
 
@@ -316,7 +317,7 @@ func (p *txPublisher) Publish(ctx context.Context, ev DomainEvent) (err error) {
 		}
 		if rowID == 0 {
 			if reserved {
-				return Reject("order fact conflicts with an accepted Event identity")
+				return Reject("event conflicts with an accepted Event identity")
 			}
 			trackingintake.Duplicate(ctx)
 			return nil // a repeat: published when it first arrived

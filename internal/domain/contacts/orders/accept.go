@@ -11,10 +11,15 @@ import (
 	"github.com/getsphericon/sphericon/ent/orderfactidentity"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 )
 
 var _ = db.Declare(db.Fault("orderfactidentity_workspace_id_identity_key", "financial identity bindings are inserted under the Workspace's Orders lock"))
+
+// LockKey is the advisory lock of a Workspace's order facts: the intake (AcceptIn) and the
+// recorder (events.RecordOrder) hold it to the end of their transactions.
+func LockKey(workspaceID int64) int64 { return postgres.WorkspaceKey("orders", workspaceID) }
 
 // AcceptIn checks the financial identities in the same transaction that publishes the Event.
 // It returns false for an identical retry, including a fresh client ID bound to an existing
@@ -22,6 +27,11 @@ var _ = db.Declare(db.Fault("orderfactidentity_workspace_id_identity_key", "fina
 func (m *Module) AcceptIn(ctx context.Context, s *ent.Scoped, ev *events.CollectedEvent) (bool, error) {
 	if !IsOrderAction(ev.Action) {
 		return m.ordinary(ctx, s, ev)
+	}
+	// One transaction at a time takes order facts into a Workspace, as the recorder does: the
+	// lock comes before the identity checks and writes.
+	if err := m.bus.LockIn(ctx, s, LockKey(s.WorkspaceID())); err != nil {
+		return false, fmt.Errorf("lock the orders of the Workspace for intake: %w", err)
 	}
 	input, err := inspect(ctx, s, ev)
 	if err != nil {

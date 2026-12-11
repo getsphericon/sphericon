@@ -6,18 +6,12 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
-	"github.com/getsphericon/sphericon/internal/infra/postgres"
 )
 
-// WithinCollectionTx gives an intake the same Orders lock as its asynchronous projection when
-// this batch contains an order Event. It precedes every item and its identity and Contact writes.
-func (b *Bus) WithinCollectionTx(ctx context.Context, s *ent.Scoped, hasOrders bool, fn func(*ent.Scoped) error) error {
+// WithinCollectionTx runs an intake in one transaction: fn gets the scope bound to it, whose
+// Events publish in it. A module that needs a lock takes it itself (LockIn).
+func (b *Bus) WithinCollectionTx(ctx context.Context, s *ent.Scoped, fn func(*ent.Scoped) error) error {
 	return b.within(ctx, func(tx *ent.Client, pub *txPublisher) error {
-		if hasOrders {
-			if err := postgres.LockTx(ctx, tx, postgres.WorkspaceKey("orders", s.WorkspaceID())); err != nil {
-				return fmt.Errorf("lock Orders for intake: %w", err)
-			}
-		}
 		return fn(s.InTx(tx, auditPublisher{pub: pub}))
 	})
 }

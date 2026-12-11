@@ -176,3 +176,17 @@ func TestRecordAuditInRecordsInTheTransactionOfItsClient(t *testing.T) {
 	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 	assert.Equal(t, []*events.AuditEntry{auditEntry(events.ActorUser)}, entries, "the entry commits with it, and the ingest actor's is skipped")
 }
+
+// LockIn takes a lock key inside the bus transaction its scope is bound to, and refuses a scope
+// the bus did not open a transaction for.
+func TestLockInTakesTheKeyInTheScopesTransaction(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	scope := env.DB.Scoped(fixtures.AcmeID)
+
+	err := env.Bus.WithinScopedTx(ctx, scope, func(ts *ent.Scoped, _ events.Publisher) error {
+		return env.Bus.LockIn(ctx, ts, 42)
+	})
+	require.NoError(t, err)
+	assert.ErrorIs(t, env.Bus.LockIn(ctx, scope, 42), events.ErrNotInBusTx)
+}
