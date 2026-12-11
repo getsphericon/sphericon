@@ -65,7 +65,7 @@ func (w *Workspace) SignUpColleague(domain string) *Colleague {
 	signedUp, err := anonymous.SiteAuthSignUp(ctx, &siteapi.SiteSignUpInput{
 		Name: "Colleague", Email: siteapi.EmailAddress(email), Password: siteapi.NewOptString(colleaguePassword),
 	})
-	ok[siteapi.SiteAuthSignUpAccepted](w.t, "sign up", signedUp, err)
+	ok[siteapi.SiteVerificationRequestAcceptedHeaders](w.t, "sign up", signedUp, err)
 
 	// The link opens the verify page, which reads its token from its own address and sends it
 	// with the password it asks for.
