@@ -198,9 +198,9 @@ func TestExternalIntegrationsAreWorkspaceIsolated(t *testing.T) {
 	assert.Equal(t, fixtures.IntegrationGlobexName, row.Name)
 }
 
-// An SES Integration reads its callbacks with the `ses` Preset without being told so, and
-// the SNS topic it accepts is a param of that Preset: returned on read, and refused when it
-// is not a topic ARN.
+// An SES Integration with the `ses` Preset takes its SNS topic as a param of that Preset:
+// returned on read, and refused when it is not a topic ARN. Without a Preset it is saved with
+// none (ADR 0232).
 func TestExternalIntegrationsSESNamesItsSNSTopicInTheParams(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
@@ -211,6 +211,7 @@ func TestExternalIntegrationsSESNamesItsSNSTopicInTheParams(t *testing.T) {
 			Config: externalapi.IntegrationConfigInput{OneOf: externalapi.NewSesConfigInputIntegrationConfigInputSum(externalapi.SesConfigInput{
 				Kind: externalapi.SesConfigInputKindSes, Region: "eu-west-1", AccessKeyId: "AKIAXXXX", SecretAccessKey: "s", From: "a@acme.test",
 			})},
+			Preset: externalapi.NewOptNilString("ses"),
 			Params: externalapi.NewOptJsonObject(externalapi.JsonObject{"topic_arn": jx.Raw(strconv.Quote(topic))}),
 		}
 	}
@@ -218,10 +219,16 @@ func TestExternalIntegrationsSESNamesItsSNSTopicInTheParams(t *testing.T) {
 	_, err := c.IntegrationsCreate(ctx, ses("not-an-arn"), externalapi.IntegrationsCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
-	// An SES Integration without a topic could never receive a bounce: it is refused at save.
-	noTopic := ses("unused")
-	noTopic.Params = externalapi.OptJsonObject{}
-	_, err = c.IntegrationsCreate(ctx, noTopic, externalapi.IntegrationsCreateParams{})
+	// Without a Preset an SES Integration is saved with none, and params without one are refused.
+	bare := ses("unused")
+	bare.Preset, bare.Params = externalapi.OptNilString{}, externalapi.OptJsonObject{}
+	none, err := c.IntegrationsCreate(ctx, bare, externalapi.IntegrationsCreateParams{})
+	require.NoError(t, err)
+	assert.Empty(t, none.Response.Preset.Or(""))
+
+	paramsOnly := ses("arn:aws:sns:eu-west-1:123456789012:ses-events")
+	paramsOnly.Preset = externalapi.OptNilString{}
+	_, err = c.IntegrationsCreate(ctx, paramsOnly, externalapi.IntegrationsCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
 	const topic = "arn:aws:sns:eu-west-1:123456789012:ses-events"
@@ -245,7 +252,6 @@ func TestExternalIntegrationsSESConfigurationSet(t *testing.T) {
 			Kind: externalapi.SesConfigInputKindSes, Region: "eu-west-1", AccessKeyId: "AKIAXXXX", SecretAccessKey: "s", From: "a@acme.test",
 			ConfigurationSet: externalapi.NewOptNilSesConfigurationSetName("marketing"),
 		})},
-		Params: externalapi.NewOptJsonObject(externalapi.JsonObject{"topic_arn": jx.Raw(`"arn:aws:sns:eu-west-1:123456789012:ses-events"`)}),
 	}, externalapi.IntegrationsCreateParams{})
 	require.NoError(t, err)
 	assert.Equal(t, "marketing", string(created.Response.Config.OneOf.SesConfig.ConfigurationSet.Or("")))

@@ -44,21 +44,21 @@ minimumReleaseAgeExclude:
   - '@oxlint-tsgolint/linux-x64@7.0.2008 || 7.0.2009'
   - '@oxlint-tsgolint/win32-arm64@7.0.2008 || 7.0.2009'
   - '@oxlint-tsgolint/win32-x64@7.0.2008 || 7.0.2009'
-  - '@sentry/browser-utils@11.16.0 || 11.19.0 || 11.25.0'
-  - '@sentry/browser@11.16.0 || 11.19.0 || 11.25.0'
-  - '@sentry/core@11.16.0 || 11.19.0 || 11.25.0'
-  - '@sentry/feedback@11.16.0 || 11.19.0 || 11.25.0'
-  - '@sentry/react@11.16.0 || 11.19.0 || 11.25.0'
-  - '@sentry/replay-canvas@11.16.0 || 11.19.0 || 11.25.0'
-  - '@sentry/replay@11.16.0 || 11.19.0 || 11.25.0'
+  - '@sentry/browser-utils@11.16.0 || 11.19.0 || 11.25.0 || 11.26.0'
+  - '@sentry/browser@11.16.0 || 11.19.0 || 11.25.0 || 11.26.0'
+  - '@sentry/core@11.16.0 || 11.19.0 || 11.25.0 || 11.26.0'
+  - '@sentry/feedback@11.16.0 || 11.19.0 || 11.25.0 || 11.26.0'
+  - '@sentry/react@11.16.0 || 11.19.0 || 11.25.0 || 11.26.0'
+  - '@sentry/replay-canvas@11.16.0 || 11.19.0 || 11.25.0 || 11.26.0'
+  - '@sentry/replay@11.16.0 || 11.19.0 || 11.25.0 || 11.26.0'
   - '@tanstack/query-core@5.108.2 || 5.108.6'
   - '@tanstack/query-devtools@5.108.2 || 5.108.6'
   - '@tanstack/react-query-devtools@5.108.2 || 5.108.6'
   - '@tanstack/react-query@5.108.2 || 5.108.6'
   - i18next-cli@1.93.1
   - oxlint-tsgolint@7.0.2008 || 7.0.2009
-  - '@types/node@26.6.11'
-  - hono@4.13.23
+  - '@types/node@26.6.11 || 26.6.12'
+  - hono@4.13.23 || 5.0.1
   - msw@3.0.8
   - numeric-quantity@3.3.9
   - vite@8.4.0
@@ -88,6 +88,12 @@ minimumReleaseAgeExclude:
   - '@typespec/rest@0.89.0'
   - '@typespec/versioning@0.89.0'
   - flag-icons@7.7.0
+  - '@tabler/icons-react@3.57.0'
+  - '@tabler/icons@3.57.0'
+  - '@tanstack/react-virtual@3.14.34'
+  - '@tanstack/virtual-core@3.20.0'
+  - '@xyflow/react@13.1.0'
+  - '@xyflow/system@1.0.2'
 # BlockNote 0.57.1 declares Mantine ^8.3.11 || ^9.0.2 as its peer, and the app is on Mantine 10
 # (#2279): the Email blocks editor takes BlockNote's Mantine view on 10 all the same (`-0` takes in
 # 10's pre-releases). Drop these once BlockNote's range covers Mantine 10.

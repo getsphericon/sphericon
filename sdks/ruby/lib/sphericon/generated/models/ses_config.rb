@@ -50,7 +50,7 @@ module Sphericon
           @backing_store.set("configurationSetMissing", value)
         end
 
-        # Custom SES-compatible API endpoint (e.g. Yandex Cloud Postbox); empty for AWS
+        # Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS
         def endpoint
           @backing_store.get("endpoint")
         end

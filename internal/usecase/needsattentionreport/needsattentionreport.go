@@ -110,7 +110,7 @@ func severitiesOf(kind Kind) []Severity {
 		KindBroadcastHeld, KindAutomationCannotSend, KindPostalAddressMissing:
 		return []Severity{SeverityBlocked}
 	case KindDeliverabilityWarning, KindSendCapSpent, KindScheduledBroadcastOverSendCap, KindProviderLimitSpent,
-		KindIntegrationProviderProbation, KindIntegrationProviderSandbox, KindSendingDomainNotBulkReady:
+		KindIntegrationProviderProbation, KindIntegrationProviderSandbox, KindSendingDomainNotBulkReady, KindIntegrationNoPreset:
 		return []Severity{SeverityDegraded}
 	case KindEnrollmentsFailed, KindBroadcastFailed, KindWebhookDisabled:
 		return []Severity{SeverityNotice}
@@ -188,6 +188,7 @@ func (m *UseCase) readers() []reader {
 		{m.brokenEnvelopes, []Kind{KindSendingDomainEnvelopeBroken}},
 		{m.integrationStandings, []Kind{KindIntegrationProviderRefused, KindIntegrationProviderStopped,
 			KindIntegrationProviderProbation, KindIntegrationProviderSandbox, KindProviderLimitSpent}},
+		{m.integrationsWithoutPreset, []Kind{KindIntegrationNoPreset}},
 		{m.heldBroadcasts, []Kind{KindBroadcastHeld}},
 		{m.automationsCannotSend, []Kind{KindAutomationCannotSend}},
 		{m.deliverability, []Kind{KindDeliverabilityWarning}},
@@ -299,6 +300,21 @@ func (m *UseCase) integrationStandings(ctx context.Context, s *ent.Scoped, _ at)
 		}
 	}
 	return items, nil
+}
+
+// integrationsWithoutPreset reads the enabled email Integrations with no Preset: their mail goes
+// out, but no bounce or complaint of it comes back (ADR 0232). Nothing stores since when.
+func (m *UseCase) integrationsWithoutPreset(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
+	integs, err := m.integrations.WithoutPreset(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	return lo.Map(integs, func(i *ent.Integration, _ int) Item {
+		return Item{
+			Kind: KindIntegrationNoPreset, Count: 1,
+			Subject: &Subject{Type: ObjectIntegration, ID: i.ID, Name: i.Name, Channel: i.Channel},
+		}
+	}), nil
 }
 
 // heldBroadcasts reads the Broadcasts held by a check of their own source. A Workspace-level hold

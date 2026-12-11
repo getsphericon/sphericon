@@ -62,12 +62,11 @@ test('confirmed opt-in cannot be turned on before the confirmation email is set 
 
   const { screen } = await renderWithRouter(<ConfirmedOptInSection workspace={workspace()} />)
 
+  const toggle = screen.getByRole('switch', { name: 'Require confirmed opt-in' })
+  await expect.element(toggle).toBeDisabled()
   await expect
-    .element(screen.getByRole('switch', { name: 'Require confirmed opt-in' }))
-    .toBeDisabled()
-  await expect
-    .element(screen.getByText('Set up the confirmation email below before turning this on'))
-    .toBeInTheDocument()
+    .element(toggle)
+    .toHaveAccessibleDescription('Set up the confirmation email above to turn this on')
   await expect.element(emailSetting(screen).getByText('—')).toBeInTheDocument()
   await expect.element(screen.getByRole('textbox')).not.toBeInTheDocument()
 })

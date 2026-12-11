@@ -1,3 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-export const Route = createFileRoute('/workspaces/$workspaceId/settings/email')()
+import { inboundSearch } from '../../../../searchSchemas.ts'
+
+export const Route = createFileRoute('/workspaces/$workspaceId/settings/email')({
+  validateSearch: inboundSearch,
+})

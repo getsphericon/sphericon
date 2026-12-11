@@ -281,12 +281,16 @@ interface IntegrationsSectionProps {
   // opens the create modal through `create`; the section then draws no header of its own, so a
   // second title does not sit under the page's (docs/standards/ui.md, "Page header").
   create?: { opened: boolean; close: () => void }
+  // The Integration whose inbound settings are open, when the page holds that choice in its URL so
+  // that a link opens them (the Needs attention page does); otherwise the section holds it.
+  inbound?: { id: string | undefined; onChange: (id: string | undefined) => void }
 }
 
 export function IntegrationsSection({
   workspace,
   channelFilter,
   create,
+  inbound: inboundLink,
 }: IntegrationsSectionProps) {
   const workspaceId = workspace.id
   const { t } = useTranslation()
@@ -302,7 +306,12 @@ export function IntegrationsSection({
   const integrationsQuery = useQuery(integrationsOptions(workspaceId))
 
   const [editing, setEditing] = useState<SiteIntegrationResource | null>(null)
-  const [inbound, setInbound] = useState<SiteIntegrationResource | null>(null)
+  const [ownInboundId, setOwnInboundId] = useState<string | undefined>(undefined)
+  const { id: inboundId, onChange: setInboundId } = inboundLink ?? {
+    id: ownInboundId,
+    onChange: setOwnInboundId,
+  }
+  const inbound = (integrationsQuery.data ?? []).find((r) => r.id === inboundId) ?? null
   function dismissCreate() {
     setTile(null)
     closeCreate()
@@ -397,7 +406,7 @@ export function IntegrationsSection({
             })
           }
           onEditLimits={setEditing}
-          onInbound={setInbound}
+          onInbound={(record) => setInboundId(record.id)}
           onDelete={(record) => deleteIntegration(record.id, record.name)}
         />
       </QueryBoundary>
@@ -474,7 +483,7 @@ export function IntegrationsSection({
       <InboundModal
         workspaceId={workspaceId}
         integration={inbound}
-        onClose={() => setInbound(null)}
+        onClose={() => setInboundId(undefined)}
       />
     </Box>
   )

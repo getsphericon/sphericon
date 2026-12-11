@@ -212,18 +212,16 @@ func TestSESHookCountsOutcomesAndDedupesRedelivery(t *testing.T) {
 	assert.InDelta(t, 1, complaints, 0)
 }
 
-// An SES Integration that names no Preset reads its callbacks with `ses`: the Preset is implied by
-// the provider.
-func TestSESHookIsImpliedForAnSESIntegrationWithNoPreset(t *testing.T) {
+// An SES Integration that names no Preset has no hook that reads SNS callbacks: the provider
+// implies no Preset, so a notice posted to its key is refused and changes nothing.
+func TestSESIntegrationWithNoPresetReadsNoSNSCallbacks(t *testing.T) {
 	env := setupHooks(t)
 
-	rec := postSNS(t, env, fixtures.IntegrationAcmeSesImpliedIngestKey, snsNotification(t, "hard-bounce"))
-	require.Equal(t, http.StatusOK, rec.Code)
+	rec := postSNS(t, env, fixtures.IntegrationAcmeSesNoPresetIngestKey, snsNotification(t, "hard-bounce"))
 
-	got := failuresFor(t, env, fixtures.ContactAliceEmail)
-	actions := deliveryActions(got)
-	require.Equal(t, []string{systemevent.EmailBounced}, actions)
-	assert.Equal(t, "ses", got[0].Provider)
+	require.Equal(t, http.StatusNotFound, rec.Code)
+	failures := failuresFor(t, env, fixtures.ContactAliceEmail)
+	assert.Empty(t, failures)
 }
 
 // unreachable is a certificate host that fails every fetch with err.

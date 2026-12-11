@@ -629,6 +629,7 @@ const (
 	AttentionKindBroadcastFailed               AttentionKind = "broadcastFailed"
 	AttentionKindWebhookDisabled               AttentionKind = "webhookDisabled"
 	AttentionKindSendingDomainNotBulkReady     AttentionKind = "sendingDomainNotBulkReady"
+	AttentionKindIntegrationNoPreset           AttentionKind = "integrationNoPreset"
 	AttentionKindPostalAddressMissing          AttentionKind = "postalAddressMissing"
 )
 
@@ -651,6 +652,7 @@ func (AttentionKind) AllValues() []AttentionKind {
 		AttentionKindBroadcastFailed,
 		AttentionKindWebhookDisabled,
 		AttentionKindSendingDomainNotBulkReady,
+		AttentionKindIntegrationNoPreset,
 		AttentionKindPostalAddressMissing,
 	}
 }
@@ -689,6 +691,8 @@ func (s AttentionKind) MarshalText() ([]byte, error) {
 	case AttentionKindWebhookDisabled:
 		return []byte(s), nil
 	case AttentionKindSendingDomainNotBulkReady:
+		return []byte(s), nil
+	case AttentionKindIntegrationNoPreset:
 		return []byte(s), nil
 	case AttentionKindPostalAddressMissing:
 		return []byte(s), nil
@@ -747,6 +751,9 @@ func (s *AttentionKind) UnmarshalText(data []byte) error {
 		return nil
 	case AttentionKindSendingDomainNotBulkReady:
 		*s = AttentionKindSendingDomainNotBulkReady
+		return nil
+	case AttentionKindIntegrationNoPreset:
+		*s = AttentionKindIntegrationNoPreset
 		return nil
 	case AttentionKindPostalAddressMissing:
 		*s = AttentionKindPostalAddressMissing
@@ -52612,7 +52619,7 @@ type SiteSesConfig struct {
 	From EmailAddress `json:"from"`
 	// The From name; `''` while none is set.
 	FromName string `json:"fromName"`
-	// An SES-compatible service's API endpoint (e.g. Yandex Cloud Postbox); `''` for AWS.
+	// An SES-compatible service's API endpoint (e.g. a self-hosted gateway); `''` for AWS.
 	Endpoint string `json:"endpoint"`
 	// The SES configuration set every send names; `''` when sends go through the account's default pool.
 	ConfigurationSet SiteSesConfigurationSet `json:"configurationSet"`

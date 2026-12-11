@@ -1,9 +1,11 @@
 import { DataList, Stack, Switch, Text, Title } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
+import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
+import { InlineHint } from '../../../components/InlineHint.tsx'
 import { LeaveDialog } from '../../../components/LeaveDialog.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
@@ -126,8 +128,9 @@ function ConfirmationEmailLines({ email }: { email: SiteConfirmationEmailResourc
   )
 }
 
-// The switch and the confirmation email it needs, for an Owner or Admin: turning it on asks them to
-// affirm that the list they can email now consented, which is what grandfathers it (ADR 0013).
+// The confirmation email and, after it, the switch that needs it, for an Owner or Admin: the page
+// reads in the order it is set up. Turning the switch on asks them to affirm that the list they can
+// email now consented, which is what grandfathers it (ADR 0013).
 function ConfirmedOptInSettings({ workspace }: { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()
   const confirm = useConfirmation()
@@ -141,6 +144,8 @@ function ConfirmedOptInSettings({ workspace }: { workspace: SiteWorkspaceResourc
   )
   const setUp = email.fromEmail !== ''
   const enabled = workspace.requireConfirmedOptIn
+  const blocked = !enabled && !setUp
+  const reasonId = useId()
   const set = (on: boolean) =>
     mutation.mutate({
       path: { workspaceId: workspace.id },
@@ -149,12 +154,26 @@ function ConfirmedOptInSettings({ workspace }: { workspace: SiteWorkspaceResourc
 
   return (
     <Stack gap="lg">
+      <DataList labelWidth="max-content">
+        <Setting
+          label={t(($) => $.settings.confirmedOptIn.emailTitle)}
+          value={setUp ? <ConfirmationEmailLines email={email} /> : null}
+          editLabel={t(($) => $.settings.confirmedOptIn.editEmail)}
+          errorTitle={t(($) => $.settings.confirmedOptIn.loadError)}
+          renderForm={(close) => (
+            <ConfirmationEmailForm workspaceId={workspace.id} onClose={close} />
+          )}
+        />
+      </DataList>
       <Stack gap="xs">
         <Switch
           label={t(($) => $.settings.confirmedOptIn.switchLabel)}
           checked={enabled}
           // Turning it off is always offered; on needs the confirmation email (409 otherwise).
-          disabled={mutation.isPending || (!enabled && !setUp)}
+          disabled={mutation.isPending || blocked}
+          // The reason it is off is not the switch's description, which says what it is, and
+          // Mantine's label holds that description: it would join the switch's name.
+          aria-describedby={blocked ? reasonId : undefined}
           onChange={(event) => {
             if (!event.currentTarget.checked) {
               set(false)
@@ -168,23 +187,10 @@ function ConfirmedOptInSettings({ workspace }: { workspace: SiteWorkspaceResourc
             })
           }}
         />
-        {!enabled && !setUp ? (
-          <Text variant="description" size="sm" c="dimmed">
-            {t(($) => $.settings.confirmedOptIn.emailRequired)}
-          </Text>
+        {blocked ? (
+          <InlineHint id={reasonId}>{t(($) => $.settings.confirmedOptIn.emailRequired)}</InlineHint>
         ) : null}
       </Stack>
-      <DataList labelWidth="max-content">
-        <Setting
-          label={t(($) => $.settings.confirmedOptIn.emailTitle)}
-          value={setUp ? <ConfirmationEmailLines email={email} /> : null}
-          editLabel={t(($) => $.settings.confirmedOptIn.editEmail)}
-          errorTitle={t(($) => $.settings.confirmedOptIn.loadError)}
-          renderForm={(close) => (
-            <ConfirmationEmailForm workspaceId={workspace.id} onClose={close} />
-          )}
-        />
-      </DataList>
     </Stack>
   )
 }

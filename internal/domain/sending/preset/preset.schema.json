@@ -29,10 +29,22 @@
       "maxLength": 16384
     },
     "reports": {
-      "description": "Delivery notice kinds this provider reports. The Preset's test cases must produce exactly these kinds.",
-      "type": "array",
-      "uniqueItems": true,
-      "items": { "$ref": "#/$defs/noticeKind" }
+      "description": "Delivery notice kinds this provider reports. Either the list of them, or {param: name}: the name of a param of this Preset (a list whose items are drawn from complaint and delivery) through which the source declares which of those it sends; bounces are always reported. The Preset's test cases must produce exactly the kinds listed, or, for a param, a bounce and each kind the param may declare (delay and drop may also appear).",
+      "oneOf": [
+        {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/noticeKind" }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["param"],
+          "properties": {
+            "param": { "type": "string", "minLength": 1 }
+          }
+        }
+      ]
     },
     "tests": {
       "description": "Cases the Preset carries as its proof, run by `sphericon preset test`.",

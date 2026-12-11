@@ -1587,6 +1587,8 @@ func (s *AttentionKind) Decode(d *jx.Decoder) error {
 		*s = AttentionKindWebhookDisabled
 	case AttentionKindSendingDomainNotBulkReady:
 		*s = AttentionKindSendingDomainNotBulkReady
+	case AttentionKindIntegrationNoPreset:
+		*s = AttentionKindIntegrationNoPreset
 	case AttentionKindPostalAddressMissing:
 		*s = AttentionKindPostalAddressMissing
 	default:

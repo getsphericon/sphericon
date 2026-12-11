@@ -59,9 +59,11 @@ type Tx struct {
 	Integration *ent.Integration
 	// Preset is the name of the Preset that parsed the request: the provider an email delivery
 	// Event names.
-	Preset               string
-	reportsEmailDelivery bool
-	Now                  time.Time
+	Preset string
+	// reporting is what the Integration's source reports, read from its Preset and params when the
+	// notice arrives (ADR 0232).
+	reporting preset.Reporting
+	Now       time.Time
 
 	after *[]func(context.Context)
 	// queue queues a job in the transaction: a notice deferred until its message is committed.
@@ -170,10 +172,19 @@ func (m *Module) interpret(ctx context.Context, s *ent.Scoped, row *ent.Integrat
 	case channels.SMS, channels.Telegram: // Neither channel tracks email bounce runs.
 	}
 	p, known := m.integ.Presets().Get(presetName)
+	var reporting preset.Reporting
+	if known {
+		// A source may declare what it sends through a param of the Integration (ADR 0232).
+		params, err := m.integ.Params(row)
+		if err != nil {
+			return fmt.Errorf("read the params of integration %d: %w", row.ID, err)
+		}
+		reporting = p.Reporting(params)
+	}
 	err := m.bus.WithinDestinationLockEnqueueTx(ctx, s, keys, func(l *ent.DestinationLocked, pub events.Publisher, q events.Enqueuer) error {
 		ts := l.Scope()
 		after = after[:0]
-		tx := Tx{Scoped: ts, Pub: pub, Integration: row, Preset: presetName, reportsEmailDelivery: known && p.ReportsEmailDelivery(), Now: now, after: &after, queue: q, attempt: attempt}
+		tx := Tx{Scoped: ts, Pub: pub, Integration: row, Preset: presetName, reporting: reporting, Now: now, after: &after, queue: q, attempt: attempt}
 		for i := range res.Notices {
 			n := &res.Notices[i]
 			if string(n.Channel) != string(row.Channel) {

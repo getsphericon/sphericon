@@ -1,6 +1,6 @@
 import { Anchor, Box, Badge, Group, Stack, Text, Title } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 
 import { HighlightedCode } from '../../../components/HighlightedCode.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
@@ -11,10 +11,10 @@ import {
 import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
 import { Route as liveEventsRoute } from '../../../routes/workspaces/$workspaceId/live-events.tsx'
+import { Route as domainsRoute } from '../../../routes/workspaces/$workspaceId/settings/domains.tsx'
 import { Route as trackingRoute } from '../../../routes/workspaces/$workspaceId/settings/tracking.tsx'
 import { DOCS_URL, REPOSITORY_DOCS_URL } from '../../../utils/docs.ts'
 import { can } from '../../../utils/permissions.ts'
-import { DomainsNote } from './DomainsNote.tsx'
 import { IdentitySecretSection } from './IdentitySecretSection.tsx'
 import { LinkIdentitySection } from './LinkIdentitySection.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
@@ -182,7 +182,17 @@ function TrackerSetup({ workspace }: { workspace: SiteWorkspaceResource }) {
       {can(workspace, 'tokens:manage') && <IdentitySecretSection workspaceId={workspace.id} />}
       <LinkIdentitySection workspace={workspace} />
       {workspace.trackingTarget ? (
-        <DomainsNote workspaceId={workspace.id} note={t(($) => $.settings.domainsNote.tracking)} />
+        <Text size="sm" c="dimmed">
+          <Trans
+            t={t}
+            i18nKey={($) => $.settings.trackingDomainNote}
+            components={{
+              domains: (
+                <AnchorLink to={domainsRoute.to} params={{ workspaceId: workspace.id }} size="sm" />
+              ),
+            }}
+          />
+        </Text>
       ) : null}
       <SendEvents />
     </Stack>

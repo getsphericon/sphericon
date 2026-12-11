@@ -977,20 +977,24 @@ func init() {
 	eventDescOccurredAt := eventFields[9].Descriptor()
 	// event.DefaultOccurredAt holds the default value on creation for the occurred_at field.
 	event.DefaultOccurredAt = eventDescOccurredAt.Default.(func() time.Time)
+	// eventDescEmailInComplaintRate is the schema descriptor for email_in_complaint_rate field.
+	eventDescEmailInComplaintRate := eventFields[11].Descriptor()
+	// event.DefaultEmailInComplaintRate holds the default value on creation for the email_in_complaint_rate field.
+	event.DefaultEmailInComplaintRate = eventDescEmailInComplaintRate.Default.(bool)
 	// eventDescMachine is the schema descriptor for machine field.
-	eventDescMachine := eventFields[11].Descriptor()
+	eventDescMachine := eventFields[12].Descriptor()
 	// event.DefaultMachine holds the default value on creation for the machine field.
 	event.DefaultMachine = eventDescMachine.Default.(bool)
 	// eventDescCaptured is the schema descriptor for captured field.
-	eventDescCaptured := eventFields[12].Descriptor()
+	eventDescCaptured := eventFields[13].Descriptor()
 	// event.DefaultCaptured holds the default value on creation for the captured field.
 	event.DefaultCaptured = eventDescCaptured.Default.(bool)
 	// eventDescBackfill is the schema descriptor for backfill field.
-	eventDescBackfill := eventFields[18].Descriptor()
+	eventDescBackfill := eventFields[19].Descriptor()
 	// event.DefaultBackfill holds the default value on creation for the backfill field.
 	event.DefaultBackfill = eventDescBackfill.Default.(bool)
 	// eventDescSendLocked is the schema descriptor for send_locked field.
-	eventDescSendLocked := eventFields[19].Descriptor()
+	eventDescSendLocked := eventFields[20].Descriptor()
 	// event.DefaultSendLocked holds the default value on creation for the send_locked field.
 	event.DefaultSendLocked = eventDescSendLocked.Default.(bool)
 	eventjournalentryMixin := schema.EventJournalEntry{}.Mixin()

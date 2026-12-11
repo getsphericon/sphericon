@@ -1056,6 +1056,7 @@ const (
 	AttentionKindBroadcastFailed               AttentionKind = "broadcastFailed"
 	AttentionKindWebhookDisabled               AttentionKind = "webhookDisabled"
 	AttentionKindSendingDomainNotBulkReady     AttentionKind = "sendingDomainNotBulkReady"
+	AttentionKindIntegrationNoPreset           AttentionKind = "integrationNoPreset"
 	AttentionKindPostalAddressMissing          AttentionKind = "postalAddressMissing"
 )
 
@@ -1078,6 +1079,7 @@ func (AttentionKind) AllValues() []AttentionKind {
 		AttentionKindBroadcastFailed,
 		AttentionKindWebhookDisabled,
 		AttentionKindSendingDomainNotBulkReady,
+		AttentionKindIntegrationNoPreset,
 		AttentionKindPostalAddressMissing,
 	}
 }
@@ -1116,6 +1118,8 @@ func (s AttentionKind) MarshalText() ([]byte, error) {
 	case AttentionKindWebhookDisabled:
 		return []byte(s), nil
 	case AttentionKindSendingDomainNotBulkReady:
+		return []byte(s), nil
+	case AttentionKindIntegrationNoPreset:
 		return []byte(s), nil
 	case AttentionKindPostalAddressMissing:
 		return []byte(s), nil
@@ -1174,6 +1178,9 @@ func (s *AttentionKind) UnmarshalText(data []byte) error {
 		return nil
 	case AttentionKindSendingDomainNotBulkReady:
 		*s = AttentionKindSendingDomainNotBulkReady
+		return nil
+	case AttentionKindIntegrationNoPreset:
+		*s = AttentionKindIntegrationNoPreset
 		return nil
 	case AttentionKindPostalAddressMissing:
 		*s = AttentionKindPostalAddressMissing
@@ -42525,7 +42532,7 @@ type SesConfig struct {
 	Region   string        `json:"region"`
 	From     EmailAddress  `json:"from"`
 	FromName NilString     `json:"fromName"`
-	// Custom SES-compatible API endpoint (e.g. Yandex Cloud Postbox); empty for AWS.
+	// Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS.
 	Endpoint NilString `json:"endpoint"`
 	// Last 4 chars of the access key id, for recognition.
 	AccessKeyIdLast4 NilString `json:"accessKeyIdLast4"`
@@ -42626,7 +42633,7 @@ type SesConfigInput struct {
 	SecretAccessKey string             `json:"secretAccessKey"`
 	From            EmailAddress       `json:"from"`
 	FromName        OptNilString       `json:"fromName"`
-	// Custom SES-compatible API endpoint (e.g. Yandex Cloud Postbox); empty for AWS.
+	// Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS.
 	Endpoint OptNilString `json:"endpoint"`
 	// The SES configuration set every send through the Integration names, to route it to a dedicated IP
 	// pool. Omit or null to send through the account's default pool; an update that omits it clears it.

@@ -130,7 +130,10 @@ func TestExternalContactsExportMembersCoverEveryStoredColumn(t *testing.T) {
 	// Whether an Agent connection without mcp:send wrote the Event (ADR 0132) says what the Event may start,
 	// nothing about the person. email_run_at orders suppression evidence by the linked send time
 	// (exported on the Outbound message), or the Event's own occurred_at (ADR 0186).
+	// Whether the Complaint rate counts the Event (ADR 0232) is the Workspace's reputation accounting,
+	// nothing about the person.
 	covered(reflect.TypeFor[externalapi.ContactExportEvent](), event.Columns, "workspace_id", "contact_id", "updated_at",
+		event.FieldEmailInComplaintRate,
 		event.FieldMachine, event.FieldCaptured, event.FieldBroadcastID, event.FieldAutomationID,
 		event.FieldAutomationVersionID, event.FieldAutomationStepID, event.FieldURL, event.FieldSendLocked, event.FieldEmailRunAt)
 	// The Automation an opt-out names is exported inside its sendingSource, not as a field of its own.

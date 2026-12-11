@@ -6,7 +6,7 @@
 //
 // The client is built directly on aws-sdk-go-v2's sesv2 client with an optional
 // BaseEndpoint override so the same provider can target AWS SES or an
-// SES-compatible service such as Yandex Cloud Postbox.
+// SES-compatible service such as a self-hosted gateway.
 package ses
 
 import (
@@ -46,7 +46,7 @@ type Config struct {
 	FromName        string `json:"fromName,omitempty"`
 	// ReplyTo is the default Reply-To of a message that names none; empty sets no header.
 	ReplyTo string `json:"replyTo,omitempty"`
-	// Endpoint targets an SES-compatible API (e.g. Yandex Cloud Postbox) instead
+	// Endpoint targets an SES-compatible API (e.g. a self-hosted gateway) instead
 	// of AWS. Empty ⇒ AWS default endpoint for Region. Not a secret.
 	Endpoint string `json:"endpoint,omitempty"`
 	// ConfigurationSet is the SES configuration set every send through the Integration names

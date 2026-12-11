@@ -719,11 +719,10 @@ func TestMCPIntegrationsSesCompatibleRequiresTheProviderLimit(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite))
 	res := call(t, s, "integrations_create", map[string]any{
-		"name":   "Postbox",
-		"params": map[string]any{"topic_arn": "arn:aws:sns:eu-west-1:123456789012:acme-ses-events"},
+		"name": "Custom SES",
 		"config": map[string]any{
 			"kind": "ses", "region": "ru-central1", "accessKeyId": "AKIA1234", "secretAccessKey": "secret",
-			"from": "a@acme.test", "endpoint": "https://postbox.cloud.yandex.net",
+			"from": "a@acme.test", "endpoint": "https://email.example.com",
 		},
 	})
 	require.True(t, res.IsError)

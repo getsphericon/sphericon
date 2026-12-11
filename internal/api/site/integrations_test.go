@@ -4,8 +4,6 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/go-faster/jx"
-
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -29,12 +27,6 @@ func smtpInput(host, password string) siteapi.SiteIntegrationConfigInput {
 	}
 }
 
-// sesTopicParams names the SNS topic an SES Integration needs to be saved (the `ses`
-// Preset requires one).
-var sesTopicParams = siteapi.NewOptJsonObject(siteapi.JsonObject{
-	"topic_arn": jx.Raw(`"arn:aws:sns:eu-west-1:123456789012:acme-ses-events"`),
-})
-
 func sesInput(region, accessKey, secret string) siteapi.SiteIntegrationConfigInput {
 	return siteapi.SiteIntegrationConfigInput{
 		OneOf: siteapi.NewSiteSesConfigInputSiteIntegrationConfigInputSum(siteapi.SiteSesConfigInput{
@@ -53,11 +45,10 @@ func TestSiteIntegrationsSesEndpointRoundTrips(t *testing.T) {
 	ctx := t.Context()
 	params := siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID}
 
-	// SES integration targeting an SES-compatible endpoint (e.g. Yandex Postbox), which
+	// SES integration targeting an SES-compatible endpoint (e.g. a self-hosted gateway), which
 	// takes its Provider limit.
 	created, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-		Params:       sesTopicParams,
-		Name:         siteapi.NewOptName("Postbox"),
+		Name:         siteapi.NewOptName("Custom SES"),
 		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(1),
 		MaxPerDay:    siteapi.NewOptNilMaxPerDay(200),
 		Config: siteapi.SiteIntegrationConfigInput{
@@ -67,7 +58,7 @@ func TestSiteIntegrationsSesEndpointRoundTrips(t *testing.T) {
 				AccessKeyId:     "AKIA1234",
 				SecretAccessKey: "secret",
 				From:            "noreply@acme.test",
-				Endpoint:        "https://postbox.cloud.yandex.net",
+				Endpoint:        "https://email.example.com",
 			}),
 		},
 	}, params)
@@ -77,11 +68,10 @@ func TestSiteIntegrationsSesEndpointRoundTrips(t *testing.T) {
 	// The endpoint is not a secret, so it round-trips on read.
 	sesOut, ok := res.Config.OneOf.GetSiteSesConfig()
 	require.Truef(t, ok, "config is ses")
-	assert.Equal(t, "https://postbox.cloud.yandex.net", sesOut.Endpoint)
+	assert.Equal(t, "https://email.example.com", sesOut.Endpoint)
 
 	// An SES integration without an endpoint reads back with the endpoint unset.
 	plain, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-		Params: sesTopicParams,
 		Name:   siteapi.NewOptName("AWS"),
 		Config: sesInput("eu-west-1", "AKIA5678", "secret"),
 	}, params)
@@ -163,7 +153,6 @@ func TestSiteIntegrationsSingleDefaultPerChannel(t *testing.T) {
 	params := siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID}
 
 	created, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-		Params:    sesTopicParams,
 		Name:      siteapi.NewOptName("New default"),
 		IsDefault: siteapi.NewOptBool(true),
 		Config:    sesInput("eu-west-1", "AKIA1234", "secret"),
@@ -268,8 +257,7 @@ func TestSiteIntegrationsSesBlankSecretFollowsRegionAndKey(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	created, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-		Params: sesTopicParams,
-		Name:   siteapi.NewOptName("AWS"), Config: sesInput("eu-west-1", "AKIA1234", "secret"),
+		Name: siteapi.NewOptName("AWS"), Config: sesInput("eu-west-1", "AKIA1234", "secret"),
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	id := created.ID
@@ -292,8 +280,7 @@ func TestSiteIntegrationsRefuseAnInsecureSesEndpoint(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	_, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
-		Params: sesTopicParams,
-		Name:   siteapi.NewOptName("Bad"),
+		Name: siteapi.NewOptName("Bad"),
 		Config: siteapi.SiteIntegrationConfigInput{
 			OneOf: siteapi.NewSiteSesConfigInputSiteIntegrationConfigInputSum(siteapi.SiteSesConfigInput{
 				Kind: siteapi.SiteSesConfigInputKindSes, Region: "r", AccessKeyId: "AKIA1", SecretAccessKey: "s",

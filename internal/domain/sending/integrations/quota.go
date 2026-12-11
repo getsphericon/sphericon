@@ -59,7 +59,7 @@ func (m *Module) DueForQuotaRefresh(ctx context.Context, client *ent.Client, lim
 // notice.
 //
 // A failed lookup (no ses:GetAccount permission, an SES-compatible service such as
-// Postbox, a timeout) never blocks sending and is not returned: it is recorded as
+// SES-compatible service, a timeout) never blocks sending and is not returned: it is recorded as
 // the moment it first failed (provider_quota_failed_at), which the UI shows as a warning, and the last known
 // provider values and standing stay, so a transient blip neither lifts a ceiling nor
 // sends into a stopped account. A later success clears the warning. Providers that

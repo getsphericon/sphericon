@@ -4,6 +4,7 @@ import {
   handleSiteAuditList,
   handleSiteIntegrationsGet,
   handleSiteIntegrationsList,
+  handleSitePresetsList,
   handleSiteSendingDomainsList,
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
@@ -11,10 +12,16 @@ import type { SiteIntegrationResource } from '../../../generated/site/types.gen.
 import { Route as emailRoute } from '../../../routes/workspaces/$workspaceId/settings/email.tsx'
 import { Route as credentialsRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations/$integrationId/credentials.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
-import { page, testId, TIMESTAMPS, workspace as workspacePayload } from '../../../test/payloads.ts'
+import {
+  emailIntegration,
+  page,
+  testId,
+  TIMESTAMPS,
+  workspace as workspacePayload,
+} from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
-import { routeMount } from '../../../test/routeMount.ts'
+import { routeMount, withSearch } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { IntegrationCredentialsPage } from './credentials.tsx'
 import { EmailSettingsPage } from './email.tsx'
@@ -41,13 +48,11 @@ test('shows the providers and links to the sending domains on Domains', async ()
   await expectAccessible()
   // The providers open the page under its own title: no second title above them.
   await expect.element(screen.getByRole('heading', { name: 'Providers' })).not.toBeInTheDocument()
-  // The Sending domains are on Domains (ADR 0220), not here.
+  // The Sending domains are on Domains (ADR 0220), an entry of the sidebar of its own: nothing of them here.
   await expect
     .element(screen.getByRole('heading', { name: 'Sending domains' }))
     .not.toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('link', { name: 'Open domains' }))
-    .toHaveAttribute('href', '/workspaces/101/settings/domains')
+  await expect.element(screen.getByRole('link', { name: 'Domains' })).not.toBeInTheDocument()
 })
 
 const telegramBot: SiteIntegrationResource = {
@@ -121,4 +126,31 @@ test('a direct link to a deleted integration shows the missing page', async () =
     routeMount(credentialsRoute, { workspaceId: workspace.id, integrationId: testId(8) }),
   )
   await expect.element(screen.getByText('404', { exact: true })).toBeVisible()
+})
+
+test('a link to an Integration opens its inbound settings, where its Preset is set', async () => {
+  const customSes = emailIntegration(testId(1), 'Custom SES', {
+    hookUrl: 'https://app.test/hooks/omik_one',
+  })
+  const other = emailIntegration(testId(2), 'Other relay')
+  worker.use(
+    handleSiteWorkspacesList({ body: [{ ...workspace, permissions: ['integrations:manage'] }] }),
+    handleSiteIntegrationsList({ body: [other, customSes] }),
+    handleSiteIntegrationsGet({ body: customSes }),
+    handleSitePresetsList({ body: [] }),
+    handleSiteSendingDomainsList({ body: page([]) }),
+    handleSiteAuditList(() => problem(402)),
+  )
+  const mount = withSearch(routeMount(emailRoute, { workspaceId: '101' }), {
+    inbound: customSes.id,
+  })
+
+  const { screen, router } = await renderWithRouter(<EmailSettingsPage />, mount)
+
+  const dialog = screen.getByRole('dialog', { name: 'Inbound callbacks: Custom SES' })
+  await expect.element(dialog.getByText('https://app.test/hooks/omik_one')).toBeInTheDocument()
+  await dialog.getByRole('button', { name: 'Close' }).click()
+
+  await expect.element(dialog).not.toBeInTheDocument()
+  await expect.poll(() => router.state.location.search).toEqual({})
 })

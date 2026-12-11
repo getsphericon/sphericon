@@ -46,8 +46,6 @@ type providerKind struct {
 
 // presetRule is how an Integration of the provider picks the Preset its callbacks are read with.
 type presetRule struct {
-	// fallback is the Preset a new Integration reads with when the caller names none; "": none.
-	fallback string
 	// fixed is the one Preset every Integration of the provider reads with, which no Integration
 	// of another provider takes; "": the caller chooses. fixedRefusal refuses another Preset on such
 	// an Integration, otherRefusal the fixed one on an Integration of another provider.
@@ -105,9 +103,8 @@ func kindOf(p providers.Provider) (providerKind, error) {
 		return providerKind{merge: mergeSMTP, redact: redactSMTP}, nil
 	case providers.SES:
 		return providerKind{
-			// An SES Integration reads its callbacks with the `ses` Preset unless told otherwise.
-			preset: presetRule{fallback: preset.BuiltinSES},
-			merge:  mergeSES, redact: redactSES,
+			// An SES Integration takes no Preset until the member chooses one (ADR 0232).
+			merge: mergeSES, redact: redactSES,
 			limitRequired: sesLimitRequired, checkConfig: (*Module).checkConfigurationSet,
 		}, nil
 	case providers.Inbox:
@@ -181,11 +178,8 @@ func (r presetRule) fits(name patch.Field[string], stored *string, params map[st
 // named (fits has passed them).
 func (r presetRule) of(named *string, given map[string]any) (name *string, params map[string]any) {
 	name, params = named, given
-	switch {
-	case r.fixed != "":
+	if r.fixed != "" {
 		name = new(r.fixed)
-	case name == nil && r.fallback != "":
-		name = new(r.fallback)
 	}
 	if r.params != nil {
 		params = r.params()

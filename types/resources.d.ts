@@ -247,6 +247,7 @@ export default interface Resources {
         "channel": "Open channel settings",
         "credentials": "Save its credentials",
         "domains": "Open domains",
+        "inbound": "Set its preset",
         "postalAddress": "Set the postal address",
         "suppressions": "Review suppressions",
         "webhooks": "Open webhook endpoints"
@@ -273,6 +274,10 @@ export default interface Resources {
         "enrollmentsFailed": {
           "detail": "The automation lists each failed enrollment with its reason",
           "title": "{{count, number}} run of {{name}} failed this week" | "{{count, number}} runs of {{name}} failed this week"
+        },
+        "integrationNoPreset": {
+          "detail": "No bounces or complaints come back from this integration, so they are not suppressed. Set its preset to receive them." | "No bounces or complaints come back from these integrations, so they are not suppressed. Set their presets to receive them.",
+          "title": "{{name}} has no preset" | "{{count, number}} integrations have no preset"
         },
         "integrationProviderProbation": {
           "detail": "It still sends, but if its bounce or complaint rate stays high, the provider may stop it. Keep bounces and complaints low." | "They still send, but if the bounce or complaint rate of one stays high, the provider may stop it. Keep bounces and complaints low.",
@@ -2909,7 +2914,7 @@ export default interface Resources {
         "description": "Email reaches an address only once it confirms, by the link of a confirmation email. Turning it off keeps every confirmation.",
         "editEmail": "Edit confirmation email",
         "emailDescription": "The email a confirmation request sends. Its Confirm button, the line that nothing happens if the person did not ask, and your postal address when you have one are added for you.",
-        "emailRequired": "Set up the confirmation email below before turning this on",
+        "emailRequired": "Set up the confirmation email above to turn this on",
         "emailTitle": "Confirmation email",
         "errorTitle": "Could not change confirmed opt-in",
         "fromEmailDescription": "An address on one of your verified sending domains",
@@ -2982,11 +2987,6 @@ export default interface Resources {
         "modalTitle": "Delete this workspace?",
         "title": "Danger zone",
         "warning": "The workspace is frozen at once: nothing is sent, and its API tokens, collect key and tracking hosts stop working. Only an owner can restore it, within 30 days."
-      },
-      "domainsNote": {
-        "open": "Open domains",
-        "sending": "Sending domains are set up on Domains",
-        "tracking": "The tracking domain is set up on Domains"
       },
       "editName": "Edit workspace name",
       "editPostalAddress": "Edit postal address",
@@ -3153,7 +3153,7 @@ export default interface Resources {
           "inbox": "Test inbox",
           "inboxHint": "Keeps messages instead of sending them. No credentials.",
           "sesCompatible": "SES-compatible service",
-          "sesCompatibleHint": "Any provider with the SES API, such as Yandex Cloud Postbox. Needs its endpoint URL.",
+          "sesCompatibleHint": "Any provider with the SES API, such as a self-hosted gateway. Needs its endpoint URL.",
           "sesHint": "AWS SES. Needs a region and an access key.",
           "smtpHint": "Any SMTP server",
           "telegram": "Telegram bot",
@@ -3501,6 +3501,7 @@ export default interface Resources {
         "verifyDone": "Checked the host",
         "verifyError": "Could not check the host"
       },
+      "trackingDomainNote": "The tracking domain is set up on <domains>Domains</domains>.",
       "trackingTitle": "Embed snippet",
       "viewActivity": "Open Live Events",
       "webhooks": {

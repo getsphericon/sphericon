@@ -19936,6 +19936,7 @@
           "broadcastFailed",
           "webhookDisabled",
           "sendingDomainNotBulkReady",
+          "integrationNoPreset",
           "postalAddressMissing"
         ],
         "description": "What a Needs attention item is about"
@@ -30344,7 +30345,7 @@
                 "type": "null"
               }
             ],
-            "description": "Custom SES-compatible API endpoint (e.g. Yandex Cloud Postbox); empty for AWS"
+            "description": "Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS"
           },
           "accessKeyIdLast4": {
             "anyOf": [
@@ -30414,7 +30415,7 @@
                 "type": "null"
               }
             ],
-            "description": "Custom SES-compatible API endpoint (e.g. Yandex Cloud Postbox); empty for AWS"
+            "description": "Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS"
           },
           "configurationSet": {
             "anyOf": [
@@ -38039,7 +38040,7 @@
           },
           "endpoint": {
             "type": "string",
-            "description": "An SES-compatible service's API endpoint (e.g. Yandex Cloud Postbox); `''` for AWS"
+            "description": "An SES-compatible service's API endpoint (e.g. a self-hosted gateway); `''` for AWS"
           },
           "configurationSet": {
             "$ref": "#/components/schemas/SiteSesConfigurationSet",

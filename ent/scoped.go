@@ -42535,6 +42535,24 @@ func (x *EventScopedCreate) SetNillableEmailRunAt(v *time.Time) *EventScopedCrea
 
 const RoleOf_EventScopedCreate_SetNillableEmailRunAt = RoleStep
 
+// SetEmailInComplaintRate sets the "email_in_complaint_rate" field.
+func (x *EventScopedCreate) SetEmailInComplaintRate(v bool) *EventScopedCreate {
+	x.set = append(x.set, func(b *EventCreate) { b.SetEmailInComplaintRate(v) })
+	return x
+}
+
+const RoleOf_EventScopedCreate_SetEmailInComplaintRate = RoleStep
+
+// SetNillableEmailInComplaintRate sets the "email_in_complaint_rate" field if the given value is not nil.
+func (x *EventScopedCreate) SetNillableEmailInComplaintRate(v *bool) *EventScopedCreate {
+	if v != nil {
+		x.SetEmailInComplaintRate(*v)
+	}
+	return x
+}
+
+const RoleOf_EventScopedCreate_SetNillableEmailInComplaintRate = RoleStep
+
 // SetMachine sets the "machine" field.
 func (x *EventScopedCreate) SetMachine(v bool) *EventScopedCreate {
 	x.set = append(x.set, func(b *EventCreate) { b.SetMachine(v) })

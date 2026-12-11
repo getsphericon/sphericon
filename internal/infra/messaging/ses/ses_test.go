@@ -310,7 +310,7 @@ func TestDescriptorValidate(t *testing.T) {
 		"missing region": {`{"accessKeyId":"k","from":"a@b.com"}`, "region is required"},
 		"missing key":    {`{"region":"r","from":"a@b.com"}`, "accessKeyId is required"},
 		"missing from":   {`{"region":"r","accessKeyId":"k"}`, "from is required"},
-		"https endpoint": {`{"region":"r","accessKeyId":"k","from":"a@b.com","endpoint":"https://postbox.cloud.yandex.net"}`, ""},
+		"https endpoint": {`{"region":"r","accessKeyId":"k","from":"a@b.com","endpoint":"https://email.example.com"}`, ""},
 		"http endpoint":  {`{"region":"r","accessKeyId":"k","from":"a@b.com","endpoint":"http://attacker.example"}`, "endpoint must be an https URL"},
 		"no host":        {`{"region":"r","accessKeyId":"k","from":"a@b.com","endpoint":"https://"}`, "endpoint must be an https URL"},
 		"bare host":      {`{"region":"r","accessKeyId":"k","from":"a@b.com","endpoint":"attacker.example"}`, "endpoint must be an https URL"},

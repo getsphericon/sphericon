@@ -28,7 +28,7 @@ class SesConfig(AdditionalDataHolder, BackedModel, Parsable):
     configuration_set: Optional[SesConfigurationSetName] = None
     # True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer
     configuration_set_missing: Optional[bool] = None
-    # Custom SES-compatible API endpoint (e.g. Yandex Cloud Postbox); empty for AWS
+    # Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS
     endpoint: Optional[SesConfig_endpoint] = None
     # The from property
     from_: Optional[str] = None

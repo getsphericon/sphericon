@@ -6,6 +6,9 @@ terms: [Broadcast series, series issue]
 
 # A Broadcast series makes an ordinary Broadcast at each occurrence
 
+> **Amended by [[0233-a-send-starts-only-from-a-verified-sending-domain]]:** Publish is refused
+> while the series' From (its own, else the Integration's) is on no verified Sending domain.
+
 > **Amended by [[0121-a-preference-page-per-destination-and-only-the-person-lifts-a-refusal]]:**
 > the page lists a series by its Public name, which a series cannot be created without.
 

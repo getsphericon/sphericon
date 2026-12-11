@@ -846,6 +846,12 @@ not the platform. Applies to Broadcast and Automation sends; Transactional sends
 delayed or deferred by it but still count against the 24-hour total.
 _Avoid_: Send rate limit, send limit, throttle (as a noun for the limit), quota
 
+**SES-compatible service**:
+An email provider other than Amazon SES that takes the SES API at an endpoint of its own. An
+Integration connects to it or to Amazon SES, chosen when the Integration is created and never
+changed. It reports no limit of its own, so the customer gives its Provider limit.
+_Avoid_: Custom SES, SES endpoint (as the name of the service)
+
 **Send cap**:
 The most messages a Workspace may send per rolling 24 hours across all its Integrations and
 Channels, each message counting once whatever its Channel, set by
@@ -891,7 +897,10 @@ The reversible, per-source Outcome that stops sending without consuming recipien
 pauses with its remaining recipients pending, Automation Enrollments wait, a Transactional request
 is refused. Distinct from _Skipped_, which is final for one destination. The reasons are
 `workspace_suspended`, `workspace_pending_deletion`, `staff_hold`, `no_integration`,
-`unverified_domain`, `provider_stopped` and `provider_refused`. The last is found at send time: the
+`unverified_domain`, `provider_stopped` and `provider_refused`. `unverified_domain` holds a send that
+had started from a verified Sending domain and no longer sends from one, since a send does not
+start without one.
+The last is found at send time: the
 provider refused the Integration's credentials or account (Telegram's 401, a revoked bot token, a
 suspended Twilio account or a sender it cannot use), the Integration
 keeps that standing until it is saved again with credentials the provider accepts, and only the work
@@ -1308,6 +1317,9 @@ number's inbound webhook, a Messaging Service's inbound and status webhooks), ag
 key is regenerated; otherwise the hook URL is shown to paste into Twilio. Deleting it leaves the
 sender's webhooks as they are. Its Provider limit is the user's alone. Registering the sender with
 carriers (10DLC, toll-free verification, short codes) is the Workspace's.
+An **email** Integration has a From, the address its mail is sent from when the message names none.
+It need not be on a verified Sending domain when the Integration is saved, so a Workspace may
+connect its provider first and verify its domain after; no send through it starts until it is.
 _Avoid_: Provider (alone), ESP, sender, connector
 
 **Test inbox**:
@@ -1378,12 +1390,15 @@ authenticated **sending identity**, deliberately **independent of the Integratio
 transport). sphericon owns a per-domain DKIM keypair and **signs every outbound message itself**
 (native signing), so the same identity holds across SMTP, SES, and any future provider with no
 re-verification. A `from_email` is a verified Sending domain plus a local part — never a free
-string; the send path **hard-requires** the From domain to match a verified Sending domain on
-all three surfaces (Broadcast, Automation, Transactional) and rejects otherwise.
+string. A send **starts only from a verified Sending domain**: sending or scheduling a Broadcast,
+publishing a Broadcast series or an Automation, and a Transactional request are refused while the
+From they would send from (their own, else the Integration's) is on none. A send already started
+whose From then leaves the verified domains is held (`unverified_domain`). The Test inbox takes any
+From and marks it.
 `verified` is a **live** property: the gate is the published DKIM TXT matching our key (DMARC is
 generated, shown, and checked but does **not** block; the domain has no SPF record of its own, as
 SPF is checked on each email Integration's **Envelope**, ADR 0184). It is re-checked over time — if
-the DKIM record disappears, the domain reverts to unverified, its sends block, and the owner is
+the DKIM record disappears, the domain reverts to unverified, its sends are held, and the owner is
 notified. Distinct from a **Sending source** (that is the unsubscribe scope, not an identity).
 Beyond `verified` (the DKIM send-gate) the domain carries a separate **bulk-ready** signal: a
 published DMARC record (at least `p=none`), which Gmail/Yahoo hard-require of bulk senders. Its
@@ -1439,9 +1454,9 @@ where connected, Gmail's own spam rate beside it. A **flow rate**: each event co
 send. Derived from the `email.complained` / `email.delivered` Events (source of truth), **not** a
 stored status — a core, user-facing number computed live; the automated-suspension _thresholds_ that
 read it are EE (ADR 0007). Always exposed as the triple `(numerator, denominator, rate)`; the rate is
-**undefined** below a volume floor of counted deliveries, never a scary ratio off a handful of sends,
-and so for a source that reports no delivery; mail through a source that reported no complaints when
-its notice arrived (its Preset, or for `generic` what the source declared) is not counted.
+**undefined** below a volume floor of counted deliveries, never a scary ratio off a handful of sends.
+Both sides are counted over the same mail: only mail through a source that reported both complaints
+and deliveries when its notice arrived (its Preset, or for `generic` what the source declared).
 _Avoid_: Spam score, sender score, reputation score (we expose honest ratios, not a black-box score)
 
 **Bounce rate**:

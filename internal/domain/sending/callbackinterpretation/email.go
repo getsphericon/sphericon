@@ -57,6 +57,10 @@ func (e email) DeliveryNotice(ctx context.Context, tx Tx, n preset.DeliveryNotic
 		ProviderMessageID: n.MessageID,
 		DedupID:           tx.DedupKey(n.ID) + "/" + address,
 	}
+	if n.Kind == preset.Delivery || n.Kind == preset.Complaint {
+		// Kept on the Event, so a later change of the Preset changes no past figure (ADR 0232).
+		ev.InComplaintRate = tx.reporting.InComplaintRate()
+	}
 	if n.Kind == preset.Bounce {
 		ev.StatusCode = n.BounceStatusCode()
 		ev.BounceKind = systemevent.BounceKindSoft
@@ -104,7 +108,7 @@ func (e email) DeliveryNotice(ctx context.Context, tx Tx, n preset.DeliveryNotic
 	// A delivery wins a timestamp tie with a bounce. A notice without a linked sent
 	// timestamp is ordered by the hook's clock.
 	if runEligible && (n.Kind == preset.Delivery ||
-		(n.Kind == preset.Bounce && !n.Hard && tx.reportsEmailDelivery && recipientStatus(ev.StatusCode))) {
+		(n.Kind == preset.Bounce && !n.Hard && tx.reporting.Deliveries && recipientStatus(ev.StatusCode))) {
 		ev.EmailRunAt = tx.Now
 		if msg != nil && msg.SentAt != nil {
 			ev.EmailRunAt = *msg.SentAt

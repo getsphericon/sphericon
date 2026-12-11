@@ -155,6 +155,20 @@ included, nothing changes. `SPHERICON_DEV_PANES=0` turns it off inside Rex.
 Orbit (`/workspaces/22`) and the owner of Sandbox (`/workspaces/23`), a Workspace as its creation
 leaves it. `mise run db:seed` reloads `fixtures/` into the running stack.
 
+A screen the user names is looked at in the browser before its code is searched. An agent signs in
+with `agent-browser` on this checkout's origin (`SPHERICON_APP_URL`, from inside the checkout). The
+console is a single-page app: `open` returns before it renders, so a `wait` follows every `open`, or
+the snapshot is blank and the fields are not found. The session stays signed in across later calls.
+
+```sh
+agent-browser open "$SPHERICON_APP_URL/login" && agent-browser wait --load networkidle
+agent-browser find label Email fill maya@brightpath.example
+agent-browser find label Password fill password
+agent-browser find role button click --name "Sign in" --exact
+agent-browser open "$SPHERICON_APP_URL/workspaces/23/settings/email" && agent-browser wait --load networkidle
+agent-browser screenshot
+```
+
 **A public URL for the running stack.** `mise run dev:tunnel` opens a Cloudflare Quick Tunnel
 (`cloudflared`, no account) to this checkout's Caddy and prints a random
 `https://<name>.trycloudflare.com`, alive until Ctrl+C: enough to open the app on a phone. The

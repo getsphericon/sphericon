@@ -11,7 +11,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
-	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -19,9 +18,9 @@ import (
 
 const day = 24 * time.Hour
 
-// ratesOf is the module over the Instance's Presets with the Complaint rate's floor at floor.
-func ratesOf(env *testhelper.TestEnv, floor int) *reputation.Module {
-	return reputation.New(floor, testhelper.Module[*preset.Registry](env))
+// ratesOf is the module with the Complaint rate's floor at floor.
+func ratesOf(floor int) *reputation.Module {
+	return reputation.New(floor)
 }
 
 func byDomain(t *testing.T, rates []reputation.DomainRates) map[string]reputation.DomainRates {
@@ -38,7 +37,7 @@ func byDomain(t *testing.T, rates []reputation.DomainRates) map[string]reputatio
 // and 1 complaint; older events fall outside.
 func TestRatesOverTheTrailingWindow(t *testing.T) {
 	env := testhelper.Setup(t)
-	rates, err := ratesOf(env, 1).Rates(t.Context(), env.DB.Scoped(fixtures.AcmeID), reputation.Trailing(7*day, time.Now()))
+	rates, err := ratesOf(1).Rates(t.Context(), env.DB.Scoped(fixtures.AcmeID), reputation.Trailing(7*day, time.Now()))
 	require.NoError(t, err)
 
 	mail := byDomain(t, rates)["mail.acme.com"]
@@ -61,7 +60,7 @@ func TestRatesOverTheTrailingWindow(t *testing.T) {
 func TestComplaintRateIsUndefinedWithoutDeliveryNotices(t *testing.T) {
 	env := testhelper.Setup(t)
 	w := reputation.Window{Since: time.Now().Add(-39*day - 12*time.Hour), Until: time.Now().Add(-39*day + 12*time.Hour)}
-	rates, err := ratesOf(env, 1).Rates(t.Context(), env.DB.Scoped(fixtures.VandelayID), w)
+	rates, err := ratesOf(1).Rates(t.Context(), env.DB.Scoped(fixtures.VandelayID), w)
 	require.NoError(t, err)
 
 	mail := byDomain(t, rates)["mail.vandelay.test"]
@@ -81,9 +80,9 @@ func TestUnderItsFloorTheComplaintRateIsUndefinedWhileTheBounceRateIsDefined(t *
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	w := reputation.Trailing(7*day, time.Now())
 
-	under, err := ratesOf(env, 6).Rates(t.Context(), acme, w)
+	under, err := ratesOf(6).Rates(t.Context(), acme, w)
 	require.NoError(t, err)
-	at, err := ratesOf(env, 5).Rates(t.Context(), acme, w)
+	at, err := ratesOf(5).Rates(t.Context(), acme, w)
 	require.NoError(t, err)
 
 	mail := byDomain(t, under)["mail.acme.com"]
@@ -117,7 +116,7 @@ func countsOf(r reputation.DomainRates) counts {
 // Events in the trailing 7 days, never another domain's.
 func TestRatesCountEachDomainsOwnEvents(t *testing.T) {
 	env := testhelper.Setup(t)
-	rates, err := ratesOf(env, 1).Rates(t.Context(), env.DB.Scoped(fixtures.AcmeID), reputation.Trailing(7*day, time.Now()))
+	rates, err := ratesOf(1).Rates(t.Context(), env.DB.Scoped(fixtures.AcmeID), reputation.Trailing(7*day, time.Now()))
 	require.NoError(t, err)
 
 	got := lo.MapValues(byDomain(t, rates), func(r reputation.DomainRates, _ string) counts { return countsOf(r) })
@@ -133,7 +132,7 @@ func TestRatesCountEachDomainsOwnEvents(t *testing.T) {
 
 func TestRatesListsEveryDomainOrderedByIDWithUndefinedRatesForNoTraffic(t *testing.T) {
 	env := testhelper.Setup(t)
-	rates, err := ratesOf(env, 1).Rates(t.Context(), env.DB.Scoped(fixtures.AcmeID), reputation.Trailing(7*day, time.Now()))
+	rates, err := ratesOf(1).Rates(t.Context(), env.DB.Scoped(fixtures.AcmeID), reputation.Trailing(7*day, time.Now()))
 	require.NoError(t, err)
 
 	want, err := env.DB.Scoped(fixtures.AcmeID).SendingDomain().QueryWithDiscarded().Order(ent.Asc(sendingdomain.FieldID)).IDs(t.Context())
@@ -149,7 +148,7 @@ func TestRatesListsEveryDomainOrderedByIDWithUndefinedRatesForNoTraffic(t *testi
 
 func TestRatesWindowSelectsByTheEventsOwnTimestamp(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := ratesOf(env, 1)
+	m := ratesOf(1)
 
 	narrow, err := m.Rates(t.Context(), env.DB.Scoped(fixtures.AcmeID), reputation.Trailing(7*day, time.Now()))
 	require.NoError(t, err)
@@ -162,7 +161,7 @@ func TestRatesWindowSelectsByTheEventsOwnTimestamp(t *testing.T) {
 
 func TestRatesAreWorkspaceScoped(t *testing.T) {
 	env := testhelper.Setup(t)
-	rates, err := ratesOf(env, 1).Rates(t.Context(), env.DB.Scoped(fixtures.GlobexID), reputation.Trailing(7*day, time.Now()))
+	rates, err := ratesOf(1).Rates(t.Context(), env.DB.Scoped(fixtures.GlobexID), reputation.Trailing(7*day, time.Now()))
 	require.NoError(t, err)
 	domains := lo.Map(rates, func(r reputation.DomainRates, _ int) string { return r.Domain.Domain })
 	require.Equal(t, []string{"mail.globex.test"}, domains, "only Globex's own domain is listed")
@@ -174,7 +173,7 @@ func TestRatesReportsQueryErrors(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
-	_, err := ratesOf(env, 1).Rates(ctx, env.DB.Scoped(fixtures.AcmeID), reputation.Trailing(7*day, time.Now()))
+	_, err := ratesOf(1).Rates(ctx, env.DB.Scoped(fixtures.AcmeID), reputation.Trailing(7*day, time.Now()))
 	assert.Error(t, err)
 }
 
@@ -193,7 +192,7 @@ func TestRatesReportsCountErrors(t *testing.T) {
 				return next.Query(ctx, q)
 			})
 		}))
-		_, err := ratesOf(env, 1).Rates(t.Context(), client.Scoped(fixtures.AcmeID), reputation.Trailing(7*day, time.Now()))
+		_, err := ratesOf(1).Rates(t.Context(), client.Scoped(fixtures.AcmeID), reputation.Trailing(7*day, time.Now()))
 		assert.ErrorIs(t, err, assert.AnError, "failing event count #%d", n)
 	}
 }

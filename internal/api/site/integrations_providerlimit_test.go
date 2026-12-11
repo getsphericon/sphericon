@@ -6,6 +6,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/go-faster/jx"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -123,14 +124,14 @@ func TestSiteIntegrationsReportEffectiveLimitAndUsage(t *testing.T) {
 	assert.Equal(t, int32(1), usage[2])
 }
 
-// postboxInput is an SES Integration with its own endpoint: an SES-compatible service
-// (Yandex Cloud Postbox) that has no quota call, so the user gives its Provider limit.
-func postboxInput() siteapi.SiteIntegrationConfigInput {
+// compatibleInput is an SES Integration with its own endpoint: an SES-compatible service
+// (a self-hosted gateway) that has no quota call, so the user gives its Provider limit.
+func compatibleInput() siteapi.SiteIntegrationConfigInput {
 	return siteapi.SiteIntegrationConfigInput{
 		OneOf: siteapi.NewSiteSesConfigInputSiteIntegrationConfigInputSum(siteapi.SiteSesConfigInput{
 			Kind: siteapi.SiteSesConfigInputKindSes, Region: "ru-central1", AccessKeyId: "AKIA1234",
 			SecretAccessKey: "secret", From: "noreply@acme.test",
-			Endpoint: "https://postbox.cloud.yandex.net",
+			Endpoint: "https://email.example.com",
 		}),
 	}
 }
@@ -165,7 +166,7 @@ func TestSiteIntegrationsSesCompatibleRequiresTheProviderLimit(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			in := tc.in
-			in.Name, in.Params, in.Config = siteapi.NewOptName("Postbox"), sesTopicParams, postboxInput()
+			in.Name, in.Config = siteapi.NewOptName("Custom SES"), compatibleInput()
 			_, err := c.SiteIntegrationsCreate(ctx, &in, params)
 			fields := refusedFields(t, err)
 			assert.Equal(t, tc.missing, fields)
@@ -173,7 +174,7 @@ func TestSiteIntegrationsSesCompatibleRequiresTheProviderLimit(t *testing.T) {
 	}
 
 	_, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-		Name: siteapi.NewOptName("Postbox"), Params: sesTopicParams, Config: postboxInput(),
+		Name: siteapi.NewOptName("Custom SES"), Config: compatibleInput(),
 		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(1),
 		MaxPerDay:    siteapi.NewOptNilMaxPerDay(200),
 	}, params)
@@ -189,7 +190,7 @@ func TestSiteIntegrationsSesCompatibleKeepsTheProviderLimit(t *testing.T) {
 	// The fixture's AWS SES Integration has no endpoint and no limit.
 	params := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: fixtures.IntegrationAcmeSesID}
 
-	_, err := saveCredentials(t, c, fixtures.IntegrationAcmeSesID, new(postboxInput()))
+	_, err := saveCredentials(t, c, fixtures.IntegrationAcmeSesID, new(compatibleInput()))
 	bothMissing := refusedFields(t, err)
 	assert.Equal(t, []string{"/maxPerDay", "/maxPerSecond"}, bothMissing)
 
@@ -198,7 +199,7 @@ func TestSiteIntegrationsSesCompatibleKeepsTheProviderLimit(t *testing.T) {
 		MaxPerDay:    siteapi.NewOptNilMaxPerDay(200),
 	}, params)
 	require.NoError(t, err)
-	_, err = saveCredentials(t, c, fixtures.IntegrationAcmeSesID, new(postboxInput()))
+	_, err = saveCredentials(t, c, fixtures.IntegrationAcmeSesID, new(compatibleInput()))
 	require.NoError(t, err, "the stored values let the endpoint in")
 
 	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
@@ -208,7 +209,38 @@ func TestSiteIntegrationsSesCompatibleKeepsTheProviderLimit(t *testing.T) {
 	assert.Equal(t, []string{"/maxPerDay"}, dayMissing)
 
 	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
-		Name: siteapi.NewOptName("Postbox (prod)"),
+		Name: siteapi.NewOptName("Custom SES (prod)"),
 	}, params)
 	require.NoError(t, err, "the stored values still apply")
+}
+
+// The create form sends no Preset and no params for an SES-compatible service: it is saved with
+// no Preset, to be chosen when the Integration is edited (ADR 0232).
+func TestSiteIntegrationsSesCompatibleSavesWithoutAPreset(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+
+	created, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
+		Name: siteapi.NewOptName("Custom SES"), Config: compatibleInput(),
+		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(1),
+		MaxPerDay:    siteapi.NewOptNilMaxPerDay(200),
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
+	require.NoError(t, err)
+	assert.Empty(t, created.Preset.Or(""))
+}
+
+// Params without a Preset are refused for an SES Integration as for any provider.
+func TestSiteIntegrationsSesRefusesParamsWithoutAPreset(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+
+	_, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
+		Name:   siteapi.NewOptName("SES"),
+		Config: sesInput("eu-west-1", "AKIA1234", "secret"),
+		Params: siteapi.NewOptJsonObject(siteapi.JsonObject{
+			"topic_arn": jx.Raw(`"arn:aws:sns:eu-west-1:123456789012:acme-ses-events"`),
+		}),
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
+	fields := refusedFields(t, err)
+	assert.Contains(t, fields, "/params")
 }

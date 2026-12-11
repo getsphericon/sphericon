@@ -26,7 +26,6 @@ func createSESWithSet(t *testing.T, env *testhelper.TestEnv, set string) integra
 		Config: integrations.ConfigInput{SES: &integrations.SESConfig{
 			Region: "eu-west-1", AccessKeyID: "AKIA1234", SecretAccessKey: "s", From: "news@acme.test", ConfigurationSet: set,
 		}},
-		Params: map[string]any{"topic_arn": "arn:aws:sns:eu-west-1:123456789012:acme-marketing"},
 	})
 	require.NoError(t, err)
 	return v
@@ -93,7 +92,6 @@ func createSESNamed(t *testing.T, env *testhelper.TestEnv, set string) error {
 		Config: integrations.ConfigInput{SES: &integrations.SESConfig{
 			Region: "eu-west-1", AccessKeyID: "AKIA1234", SecretAccessKey: "s", From: "news@acme.test", ConfigurationSet: set,
 		}},
-		Params: map[string]any{"topic_arn": "arn:aws:sns:eu-west-1:123456789012:acme-marketing"},
 	})
 	return err
 }

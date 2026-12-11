@@ -143,7 +143,7 @@ export const ConfigFields = withFieldGroup({
                 <field.TextField
                   label={t(($) => $.settings.integrations.fields.endpoint)}
                   description={t(($) => $.settings.integrations.fields.endpointHint)}
-                  placeholder="https://postbox.cloud.yandex.net"
+                  placeholder="https://email.example.com"
                   withAsterisk
                 />
               )}

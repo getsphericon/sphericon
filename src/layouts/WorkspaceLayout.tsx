@@ -147,10 +147,10 @@ function HoldBanner({ workspace }: { workspace: SiteWorkspaceResource }) {
   )
 }
 
-// WorkspaceLayout is the shell for workspace-scoped pages (overview, contacts,
-// activity; workspace settings under its own sidebar): the workspace sidebar, the search in the
-// middle of the header, and the switcher at its right. Under a Two-factor
-// requirement it shows the grace banner, and once the grace is over it replaces
+// WorkspaceLayout is the shell for workspace-scoped pages (overview, contacts, activity; workspace
+// settings under its own sidebar): the workspace sidebar, the search in the middle of the header
+// (outside the settings, whose sidebar is their own way around), and the switcher at its right.
+// Under a Two-factor requirement it shows the grace banner, and once the grace is over it replaces
 // the page with the screen that leads to enrollment.
 export function WorkspaceLayout() {
   const { t } = useTranslation()
@@ -167,7 +167,7 @@ export function WorkspaceLayout() {
   return (
     <DashboardShell
       context={<WorkspaceSwitcher workspaceId={workspaceId} workspaces={workspaces} />}
-      headerCenter={<WorkspaceSearch workspaceId={workspaceId} />}
+      headerCenter={inSettings ? null : <WorkspaceSearch workspaceId={workspaceId} />}
       // Needs attention and the settings stand apart from the workspace's sections, at the bottom;
       // inside the settings their own sidebar leads back.
       sidebarBottom={

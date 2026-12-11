@@ -5,7 +5,10 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/providers"
 )
 
 // ProviderStanding is an enabled Integration as its provider last reported on it, and whether it
@@ -43,4 +46,16 @@ func (m *Module) ProviderStandings(ctx context.Context, s *ent.Scoped) ([]Provid
 		})
 	}
 	return standings, nil
+}
+
+// presetTaking are the email providers whose Integration reads its callbacks with a Preset the
+// member chooses (a presetRule with no fixed Preset in kindOf); the Test inbox has no callbacks.
+var presetTaking = []providers.Provider{providers.SMTP, providers.SES}
+
+// WithoutPreset reads the enabled email Integrations of the Workspace that name no Preset, though
+// their provider takes one: no bounce or complaint of their mail comes back (ADR 0232).
+func (m *Module) WithoutPreset(ctx context.Context, s *ent.Scoped) ([]*ent.Integration, error) {
+	return s.Integration().Query().Where(
+		Live(), integration.ChannelEQ(channels.Email), integration.ProviderIn(presetTaking...), integration.PresetIsNil(),
+	).Order(ent.Asc(integration.FieldID)).All(ctx)
 }

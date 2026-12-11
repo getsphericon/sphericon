@@ -19,7 +19,7 @@ function ses(endpoint: string): SiteIntegrationConfig {
 }
 
 test('an SES Integration with its own endpoint requires the Provider limit', () => {
-  expect(requiresProviderLimit(ses('https://postbox.cloud.yandex.net'))).toBe(true)
+  expect(requiresProviderLimit(ses('https://email.example.com'))).toBe(true)
 })
 
 test('AWS SES, with no endpoint, reports its own limits', () => {

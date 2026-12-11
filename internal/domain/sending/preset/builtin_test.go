@@ -39,3 +39,33 @@ func TestBuiltinDeliveryReporting(t *testing.T) {
 		assert.Equal(t, reports, p.Reports(preset.Delivery), name)
 	}
 }
+
+func TestGenericReportsWhatItsIntegrationDeclares(t *testing.T) {
+	registry, err := preset.Load(nil)
+	require.NoError(t, err)
+	p, ok := registry.Get("generic")
+	require.True(t, ok)
+
+	none := preset.Params{"secret": "whsec_x"}
+	both := preset.Params{"secret": "whsec_x", "reports": []any{"complaint", "delivery"}}
+	bounce := preset.Params{"secret": "whsec_x", "reports": []any{"bounce"}}
+	reportingNone := p.Reporting(none)
+	reportingBoth := p.Reporting(both)
+	errBoth := p.ValidateParams(both)
+	errBounce := p.ValidateParams(bounce)
+	assert.Equal(t, preset.Reporting{}, reportingNone)
+	assert.Equal(t, preset.Reporting{Deliveries: true, Complaints: true}, reportingBoth)
+	require.NoError(t, errBoth)
+	assert.Error(t, errBounce)
+}
+
+func TestBuiltinPresetsOfFixedListsReportBothSidesOfTheComplaintRate(t *testing.T) {
+	registry, err := preset.Load(nil)
+	require.NoError(t, err)
+	for _, name := range []string{preset.BuiltinSES, "postmark", "mailgun"} {
+		p, ok := registry.Get(name)
+		require.True(t, ok, name)
+		reporting := p.Reporting(nil)
+		assert.True(t, reporting.InComplaintRate(), name)
+	}
+}

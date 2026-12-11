@@ -51,7 +51,7 @@ func TestAHealthyWorkspaceNeedsNoAttention(t *testing.T) {
 }
 
 // Fixtures: Acme's Sending domain lost.acme.com lost its DKIM record, and two of its Webhook
-// endpoints disabled themselves.
+// endpoints disabled themselves; two of its enabled email Integrations name no Preset.
 func TestWhatStopsMailComesBeforeWhatFailed(t *testing.T) {
 	env := testhelper.Setup(t)
 
@@ -59,6 +59,8 @@ func TestWhatStopsMailComesBeforeWhatFailed(t *testing.T) {
 
 	assert.Equal(t, []needsattentionreport.Kind{
 		needsattentionreport.KindSendingDomainVerificationLost,
+		needsattentionreport.KindIntegrationNoPreset,
+		needsattentionreport.KindIntegrationNoPreset,
 		needsattentionreport.KindWebhookDisabled,
 		needsattentionreport.KindWebhookDisabled,
 	}, kinds(items))

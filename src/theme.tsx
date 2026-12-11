@@ -6,6 +6,7 @@ import {
   EmptyState,
   InputClearButton,
   InputDescription,
+  InputWrapper,
   Modal,
   NavLink,
   Notification,
@@ -78,6 +79,12 @@ export const theme = createTheme({
     // An input's clear button shows only an icon.
     InputClearButton: InputClearButton.extend({
       defaultProps: { 'aria-label': i18n.t(($) => $.actions.clear) },
+    }),
+    // A field's description sits under its input, not between the label and the input as Mantine
+    // puts it: fields side by side in a row, one with a description and one without, keep their
+    // inputs on one line. The error stays under the description, in Mantine's order.
+    InputWrapper: InputWrapper.extend({
+      defaultProps: { inputWrapperOrder: ['label', 'input', 'description', 'error'] },
     }),
     // Long descriptions wrap at a readable line length on wide screens.
     InputDescription: InputDescription.extend({ defaultProps: { maw: descriptionWidth } }),

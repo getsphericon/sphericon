@@ -96,21 +96,21 @@ func TestAnSMTPRelayWithoutAPasswordMovesFreely(t *testing.T) {
 	assert.Equal(t, "relay2.acme.test", got.Host)
 }
 
-const postbox = "https://postbox.cloud.yandex.net"
+const compatibleEndpoint = "https://email.example.com"
 
-// postboxReady gives the fixture's SES Integration the Provider limit an SES-compatible service
-// requires, so the edits below may point it at Postbox.
-func postboxReady(env *testhelper.TestEnv) int64 {
+// compatibleReady gives the fixture's SES Integration the Provider limit an SES-compatible service
+// requires, so the edits below may point it at a custom endpoint.
+func compatibleReady(env *testhelper.TestEnv) int64 {
 	env.DB.Integration.UpdateOneID(fixtures.IntegrationAcmeSesID).SetMaxPerSecond(1).SetMaxPerDay(200).ExecX(context.Background())
 	return fixtures.IntegrationAcmeSesID
 }
 
 func TestABlankSESSecretKeepsTheStoredOneForTheSameDestination(t *testing.T) {
 	env := testhelper.Setup(t)
-	id := postboxReady(env)
-	require.NoError(t, editSES(env, id, integrations.SESConfig{Region: "eu-west-1", AccessKeyID: "AKIA1234", SecretAccessKey: "stored", Endpoint: postbox, From: "a@acme.test"}))
+	id := compatibleReady(env)
+	require.NoError(t, editSES(env, id, integrations.SESConfig{Region: "eu-west-1", AccessKeyID: "AKIA1234", SecretAccessKey: "stored", Endpoint: compatibleEndpoint, From: "a@acme.test"}))
 
-	require.NoError(t, editSES(env, id, integrations.SESConfig{Region: "eu-west-1", AccessKeyID: "AKIA1234", Endpoint: postbox, From: "new@acme.test"}))
+	require.NoError(t, editSES(env, id, integrations.SESConfig{Region: "eu-west-1", AccessKeyID: "AKIA1234", Endpoint: compatibleEndpoint, From: "new@acme.test"}))
 
 	got := stored[ses.Config](t, env, id)
 	assert.Equal(t, "stored", got.SecretAccessKey)
@@ -119,12 +119,12 @@ func TestABlankSESSecretKeepsTheStoredOneForTheSameDestination(t *testing.T) {
 
 func TestABlankSESSecretIsRefusedForAMovedDestination(t *testing.T) {
 	env := testhelper.Setup(t)
-	id := postboxReady(env)
-	require.NoError(t, editSES(env, id, integrations.SESConfig{Region: "eu-west-1", AccessKeyID: "AKIA1234", SecretAccessKey: "stored", Endpoint: postbox, From: "a@acme.test"}))
+	id := compatibleReady(env)
+	require.NoError(t, editSES(env, id, integrations.SESConfig{Region: "eu-west-1", AccessKeyID: "AKIA1234", SecretAccessKey: "stored", Endpoint: compatibleEndpoint, From: "a@acme.test"}))
 
 	for name, moved := range map[string]integrations.SESConfig{
-		"region":   {Region: "us-east-1", AccessKeyID: "AKIA1234", Endpoint: postbox, From: "a@acme.test"},
-		"key id":   {Region: "eu-west-1", AccessKeyID: "AKIA9999", Endpoint: postbox, From: "a@acme.test"},
+		"region":   {Region: "us-east-1", AccessKeyID: "AKIA1234", Endpoint: compatibleEndpoint, From: "a@acme.test"},
+		"key id":   {Region: "eu-west-1", AccessKeyID: "AKIA9999", Endpoint: compatibleEndpoint, From: "a@acme.test"},
 		"endpoint": {Region: "eu-west-1", AccessKeyID: "AKIA1234", Endpoint: "https://attacker.example", From: "a@acme.test"},
 		"cleared":  {Region: "eu-west-1", AccessKeyID: "AKIA1234", From: "a@acme.test"},
 	} {
@@ -132,5 +132,5 @@ func TestABlankSESSecretIsRefusedForAMovedDestination(t *testing.T) {
 		require.ErrorAs(t, editSES(env, id, moved), &verr, name)
 	}
 	got := stored[ses.Config](t, env, id)
-	assert.Equal(t, postbox, got.Endpoint, "the stored secret never follows a moved destination")
+	assert.Equal(t, compatibleEndpoint, got.Endpoint, "the stored secret never follows a moved destination")
 }

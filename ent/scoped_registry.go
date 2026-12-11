@@ -2200,6 +2200,7 @@ func ScopedEntities() []*ScopedEntity {
 				if src.EmailRunAt != nil {
 					b.SetEmailRunAt(*src.EmailRunAt)
 				}
+				b.SetEmailInComplaintRate(src.EmailInComplaintRate)
 				b.SetMachine(src.Machine)
 				b.SetCaptured(src.Captured)
 				if src.BroadcastID != nil {

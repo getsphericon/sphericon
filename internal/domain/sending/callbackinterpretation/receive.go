@@ -11,7 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/providers"
 )
 
 // ErrNoHook means no Integration of a live Workspace has the ingest key, or the one that has it
@@ -105,14 +104,11 @@ func (m *Module) Receive(ctx context.Context, in Callback) error {
 	return nil
 }
 
-// presetNameOf is the Preset an Integration's callbacks are read with: the one it names, and for
-// an SES Integration that names none, `ses` (it is implied by the provider). "" when it reads none.
+// presetNameOf is the Preset an Integration's callbacks are read with: the one it names, "" when
+// it reads none.
 func presetNameOf(row *ent.Integration) string {
-	switch {
-	case row.Preset != nil:
+	if row.Preset != nil {
 		return *row.Preset
-	case row.Provider == providers.SES:
-		return preset.BuiltinSES
 	}
 	return ""
 }

@@ -23,7 +23,7 @@ class SesConfigInput(BackedModel, Parsable):
     access_key_id: Optional[str] = None
     # The SES configuration set every send through the Integration names, to route it to a dedicated IP pool. Omit or null to send through the account's default pool; an update that omits it clears it. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused
     configuration_set: Optional[SesConfigurationSetName] = None
-    # Custom SES-compatible API endpoint (e.g. Yandex Cloud Postbox); empty for AWS
+    # Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS
     endpoint: Optional[SesConfigInput_endpoint] = None
     # The from property
     from_: Optional[str] = None
