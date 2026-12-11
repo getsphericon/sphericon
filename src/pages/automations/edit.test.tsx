@@ -23,6 +23,7 @@ import type {
   SiteAutomationResource,
 } from '../../generated/site/types.gen.ts'
 import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
+import { answerOf } from '../../test/answers.ts'
 import {
   AUTOMATION_EDIT,
   draftAutomation,
@@ -440,6 +441,53 @@ test('lists the enrollments an HTTP step failed, with the reason and the respons
   await expect.element(screen.getByText('upstream unavailable')).toBeInTheDocument()
 })
 
+// An Enrollment an HTTP step failed on, answered by the 500s.
+function failed(n: number) {
+  return {
+    id: testId(n),
+    automationId: testId(5),
+    contactId: testId(100 + n),
+    status: 'failed' as const,
+    ordinal: 1,
+    awaited: [],
+    http: [],
+    failure: { kind: 'http_status' as const, status: 500 + n, excerpt: `excerpt ${n}` },
+    createdAt: NOW,
+    updatedAt: NOW,
+  }
+}
+
+test('pages and searches the failed enrollments through the route', async () => {
+  const requests: string[] = []
+  const lists = new Map([
+    ['1|', { items: [failed(1)], page: 1, pageSize: 1, totalItems: 2, totalPages: 2 }],
+    ['2|', { items: [failed(2)], page: 2, pageSize: 1, totalItems: 2, totalPages: 2 }],
+    [
+      '1|' + testId(102),
+      { items: [failed(2)], page: 1, pageSize: 1, totalItems: 1, totalPages: 1 },
+    ],
+  ])
+  const { screen, router } = await renderEditor(
+    STORED,
+    handleSiteEnrollmentsList(({ request }) => {
+      const params = new URL(request.url).searchParams
+      const key = `${params.get('page')}|${params.get('search') ?? ''}`
+      requests.push(key)
+      return HttpResponse.json(answerOf(lists, key))
+    }),
+  )
+
+  await screen.getByRole('button', { name: 'Failed enrollments (2)' }).click()
+  await expect.element(screen.getByText('excerpt 1')).toBeVisible()
+  await screen.getByRole('button', { name: 'Next page' }).click()
+  await expect.element(screen.getByText('excerpt 2')).toBeVisible()
+  expect(router.state.location.search).toMatchObject({ page: 2 })
+
+  await screen.getByRole('textbox', { name: 'Contact ID' }).fill(testId(102))
+  await expect.poll(() => requests).toContain('1|' + testId(102))
+  expect(router.state.location.search).toEqual({ search: testId(102) })
+})
+
 // An email step written in Email blocks (ADR 0218), in the default style.
 const AUTHORED: AutomationStep = {
   id: stepId(11),
@@ -503,7 +551,7 @@ test('an email step is written in the editor, with its preview text and style, a
 })
 
 // Closing the dialog takes the editor away, and with it the address an upload puts into the
-// message: while a picture uploads, the dialog stays open and says why.
+// message: while a picture uploads, Done is disabled and the dialog stays open.
 test('the message dialog stays open while a picture uploads', async () => {
   // The upload answers when the test says so.
   const upload = Promise.withResolvers<Response>()
@@ -521,11 +569,8 @@ test('the message dialog stays open while a picture uploads', async () => {
     .dispatchEvent(
       new ClipboardEvent('paste', { clipboardData: files, bubbles: true, cancelable: true }),
     )
-  await dialog.getByRole('button', { name: 'Done' }).click()
 
-  await expect
-    .element(screen.getByText('A picture is still uploading.', { exact: false }))
-    .toBeVisible()
+  await expect.element(dialog.getByRole('button', { name: 'Done' })).toBeDisabled()
   await expect.element(dialog).toBeVisible()
   upload.resolve(
     HttpResponse.json({
@@ -539,6 +584,7 @@ test('the message dialog stays open while a picture uploads', async () => {
   await expect
     .poll(() => document.querySelector('.bn-editor img')?.getAttribute('src'))
     .toMatch(/^https:/)
+  await expect.element(dialog.getByRole('button', { name: 'Done' })).toBeEnabled()
   await dialog.getByRole('button', { name: 'Done' }).click()
   await expect.element(dialog).not.toBeInTheDocument()
 })

@@ -39,7 +39,7 @@ export function HoldForm({
       actionUrl: hold?.actionUrl ?? '',
       expiresAt: '',
     },
-    validators: { onBlur: holdForm },
+    validators: { onDynamic: holdForm },
     onSubmit: ({ value }) => save(value),
   })
   const mutation = useResourceMutation({

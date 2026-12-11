@@ -86,7 +86,7 @@ function PasswordForm({ token }: { token: string }) {
   const form = useAppForm({
     defaultValues: { password: '', confirm: '' },
     validators: {
-      onBlur: ({ value }) =>
+      onDynamic: ({ value }) =>
         value.confirm === value.password
           ? undefined
           : { fields: { confirm: t(($) => $.verifyEmail.mismatch) } },

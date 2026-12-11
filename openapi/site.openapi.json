@@ -25,6 +25,9 @@
       "name": "Site Email Preview"
     },
     {
+      "name": "Site SMS Preview"
+    },
+    {
       "name": "Site Custom Fields"
     },
     {
@@ -17007,6 +17010,80 @@
           }
         },
         "tags": ["Site Setup Checklist"],
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/sms-preview": {
+      "post": {
+        "operationId": "SiteSmsPreview_render",
+        "description": "Render an SMS's text that is not saved, for its editor's Preview: the text a send of it would\ngo out as to a sample Contact, from the same render, and the parts it takes. It writes nothing\nand sends nothing. A text that does not render is a 400 with its reason under `/text`, as a\nsave's. Every Member who may edit a message may preview it.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitePreviewSmsResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site SMS Preview"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SitePreviewSmsInput"
+              }
+            }
+          }
+        },
         "x-required-permissions": []
       }
     },
@@ -36726,6 +36803,39 @@
           }
         },
         "description": "Result of a segment preview: how many deliverable contacts match"
+      },
+      "SitePreviewSmsInput": {
+        "type": "object",
+        "required": ["text", "linkTracking"],
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "The text, plain, with Liquid merge tags, as the editor holds it"
+          },
+          "linkTracking": {
+            "type": "boolean",
+            "description": "Whether each http(s) link of the text goes out as a short tracked link, which the part count takes into account"
+          }
+        },
+        "description": "Request body for a preview: an SMS's content as its editor holds it, unsaved (ADR 0210)",
+        "additionalProperties": false
+      },
+      "SitePreviewSmsResult": {
+        "type": "object",
+        "required": ["text", "parts"],
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "The text with its merge tags, filters and conditions rendered for the sample Contact; its links as written",
+            "x-untrusted": true
+          },
+          "parts": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The parts the text is sent in, its links counted as short links while link tracking is on"
+          }
+        },
+        "description": "An SMS's content rendered for a sample Contact, as it would be sent"
       },
       "SitePublicBrand": {
         "type": "object",

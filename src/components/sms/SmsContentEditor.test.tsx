@@ -1,10 +1,15 @@
 import { useState } from 'react'
 import { beforeEach, expect, test } from 'vitest'
 
-import { handleSiteWorkspacesList } from '../../generated/site/msw.gen.ts'
+import {
+  handleSiteSmsPreviewRender,
+  handleSiteWorkspacesList,
+} from '../../generated/site/msw.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../test/payloads.ts'
+import { problem } from '../../test/problem.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -64,12 +69,43 @@ test('a text longer than the provider sends in its encoding is flagged, as the s
     .toBeVisible()
 })
 
-test('the Preview shows the text for the sample Contact, its merge tags filled in as they are', async () => {
-  const { screen } = await render('Hi {{ first_name }} & co, {{ nope }}bye')
+test('the Preview shows the text as the server renders the unsaved one, with its parts', async () => {
+  const previews: unknown[] = []
+  worker.use(
+    handleSiteSmsPreviewRender(recording(previews, { text: 'Hi ALEX in Berlin & co', parts: 2 })),
+  )
+  const { screen } = await render(
+    'Hi {{ first_name | upcase }}{% if country %} in Berlin{% endif %}',
+  )
+
+  await screen.getByRole('button', { name: 'Preview' }).click()
+
+  const preview = screen.getByRole('dialog', { name: 'Preview for a sample contact' })
+  await expect.element(preview.getByText('Hi ALEX in Berlin & co')).toBeVisible()
+  await expect.element(preview.getByText('2 segments')).toBeVisible()
+  expect(previews).toEqual([
+    {
+      text: 'Hi {{ first_name | upcase }}{% if country %} in Berlin{% endif %}',
+      linkTracking: true,
+    },
+  ])
+})
+
+test('a text the server cannot render is refused with its reason in the Preview', async () => {
+  worker.use(
+    handleSiteSmsPreviewRender(() =>
+      problem(400, {
+        detail: 'The text is not valid',
+        errors: { text: ['The tag "if" has no condition.'] },
+      }),
+    ),
+  )
+  const { screen } = await render('Hi {% if %}')
 
   await screen.getByRole('button', { name: 'Preview' }).click()
 
   await expect
-    .element(screen.getByRole('figure', { name: 'Preview for a sample contact' }))
-    .toHaveTextContent('Hi Alex & co, bye')
+    .element(screen.getByRole('alert').getByText(/The tag "if" has no condition/))
+    .toBeVisible()
+  await expectAccessible()
 })

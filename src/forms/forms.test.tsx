@@ -28,7 +28,7 @@ function Probe({
 }) {
   const form = useAppForm({
     defaultValues: READ,
-    validators: { onBlur: schema },
+    validators: { onDynamic: schema },
     onSubmit: ({ value }) => {
       sent.push(value)
     },
@@ -208,7 +208,7 @@ test('Save shows a schema error in a field never edited and does not send', asyn
   function TooLong() {
     const form = useAppForm({
       defaultValues: { firstName: 'Ada', locale: 'x'.repeat(36) },
-      validators: { onBlur: schema },
+      validators: { onDynamic: schema },
       onSubmit: ({ value }) => {
         sent.push(value)
       },
@@ -272,7 +272,7 @@ function topEdgeOf(element: Element) {
 function Evidence({ submitters }: { submitters: unknown[] }) {
   const form = useAppForm({
     defaultValues: { wording: '', source: '', brand: '' },
-    validators: { onBlur: zConsentEvidence },
+    validators: { onDynamic: zConsentEvidence },
   })
   return (
     <form
@@ -290,33 +290,51 @@ function Evidence({ submitters }: { submitters: unknown[] }) {
   )
 }
 
-test('an invalid value stays quiet during first input, even after another field was checked', async () => {
+// ADR 0228: one validation mode for every form, quiet until the first submit, then on each change.
+test('leaving a field with a mistake before the first submit shows no error', async () => {
   const screen = await renderWithProviders(<Evidence submitters={[]} />)
-  await screen.getByLabelText('Wording').fill('Consent')
-  const source = screen.getByLabelText('Source')
-  await source.click()
-  await userEvent.keyboard('x{Backspace}')
-  await expect.element(source).not.toHaveAttribute('aria-invalid')
-  await userEvent.keyboard('{Tab}')
-  await expect.element(source).toHaveAttribute('aria-invalid', 'true')
-  await source.fill('signup')
-  await userEvent.keyboard('{Tab}')
-  await expect.element(source).not.toHaveAttribute('aria-invalid')
+  const wording = screen.getByLabelText('Wording')
+  await wording.click()
+  await userEvent.keyboard('x{Backspace}{Tab}')
+  await userEvent.keyboard('{Tab}{Tab}')
+
+  await expect.element(wording).not.toHaveAttribute('aria-invalid')
+  await expect.element(screen.getByLabelText('Source')).not.toHaveAttribute('aria-invalid')
+  await expect.element(screen.getByLabelText('Brand')).not.toHaveAttribute('aria-invalid')
 })
 
-test('Enter saves a correction before the field blurs again', async () => {
+test('after a submit a correction clears its error on change, and a new mistake shows on change', async () => {
   const sent: unknown[] = []
   const screen = await renderWithProviders(<Probe sent={sent} refusal={{}} unplaced={[]} />)
   const locale = screen.getByLabelText('Locale')
   await locale.fill('x'.repeat(36))
-  await userEvent.tab()
+  await expect.element(locale).not.toHaveAttribute('aria-invalid')
+  await screen.getByRole('button', { name: SAVE }).click()
+  await expect.element(locale).toHaveAttribute('aria-invalid', 'true')
+
+  await locale.fill('en')
+  await expect.element(locale).not.toHaveAttribute('aria-invalid')
+
+  await locale.fill('x'.repeat(36))
+  await expect.element(locale).toHaveAttribute('aria-invalid', 'true')
+  expect(sent).toEqual([])
+})
+
+test('Enter saves a correction made after a refused submit', async () => {
+  const sent: unknown[] = []
+  const screen = await renderWithProviders(<Probe sent={sent} refusal={{}} unplaced={[]} />)
+  const locale = screen.getByLabelText('Locale')
+  await locale.fill('x'.repeat(36))
+  await userEvent.keyboard('{Enter}')
   await expect.element(locale).toHaveAttribute('aria-invalid', 'true')
   await locale.fill('en')
   await userEvent.keyboard('{Enter}')
   await expect.poll(() => sent).toEqual([{ ...READ, locale: 'en' }])
 })
 
-test('the first press on Save submits from a changed invalid field', async () => {
+// The press on Save takes the focus from a field. No error appears on that blur, so Save does not
+// move under the held button and the press ends on it: click, submit (#2284).
+test('a press on Save submits when it takes the focus from a changed invalid field', async () => {
   const submitters: unknown[] = []
   const screen = await renderWithProviders(<Evidence submitters={submitters} />)
   await screen.getByLabelText('Brand').click()
@@ -324,17 +342,14 @@ test('the first press on Save submits from a changed invalid field', async () =>
   const { x, y } = topEdgeOf(screen.getByRole('button', { name: SAVE }).element())
   await press(x, y)
   await expect.poll(() => submitters).toEqual([SAVE])
+  // The submit checks every field: the ones never focused show their errors too.
   await expect.element(screen.getByLabelText('Source')).toHaveAttribute('aria-invalid', 'true')
   await expect.element(screen.getByLabelText('Brand')).toHaveAttribute('aria-invalid', 'true')
 })
 
-// The press on Save takes the focus from Brand, which was never changed. An error shown on that
-// blur would push Save down under the held button, and the press would end beside it: no click,
-// no submit (#2284).
 test('a press on Save submits when it takes the focus from an empty field that was never changed', async () => {
   const submitters: unknown[] = []
   const screen = await renderWithProviders(<Evidence submitters={submitters} />)
-  // Leaving Wording runs the schema, including the fields not reached yet.
   await screen.getByLabelText('Wording').fill('I agree')
   await screen.getByLabelText('Brand').click()
   const { x, y } = topEdgeOf(screen.getByRole('button', { name: SAVE }).element())
@@ -342,33 +357,8 @@ test('a press on Save submits when it takes the focus from an empty field that w
   await press(x, y)
 
   await expect.poll(() => submitters).toEqual([SAVE])
-  // The submit touches every field: Source, never focused, shows its error too.
   await expect.element(screen.getByLabelText('Source')).toHaveAttribute('aria-invalid', 'true')
   await expect.element(screen.getByLabelText('Brand')).toHaveAttribute('aria-invalid', 'true')
-})
-
-// Tab leaves a field as a click does: the form cannot tell them apart without tracking presses, so
-// a field Tab passes through unchanged shows nothing until the submit (ADR 0205).
-test('Tab through an empty field never changed shows no error until the submit, and a changed one shows it', async () => {
-  const submitters: unknown[] = []
-  const screen = await renderWithProviders(<Evidence submitters={submitters} />)
-  await screen.getByLabelText('Wording').fill('I agree')
-  await userEvent.keyboard('{Tab}')
-  await expect.element(screen.getByLabelText('Source')).toHaveFocus()
-  await userEvent.keyboard('{Tab}')
-  await expect.element(screen.getByLabelText('Brand')).toHaveFocus()
-  await expect.element(screen.getByLabelText('Source')).not.toHaveAttribute('aria-invalid')
-
-  // Brand typed and emptied again changed: Tab out of it shows its error at once.
-  await userEvent.keyboard('x{Backspace}{Tab}')
-  await expect.element(screen.getByRole('button', { name: SAVE })).toHaveFocus()
-  await expect.element(screen.getByLabelText('Brand')).toHaveAttribute('aria-invalid', 'true')
-  await expect.element(screen.getByLabelText('Source')).not.toHaveAttribute('aria-invalid')
-
-  await userEvent.keyboard('{Enter}')
-
-  await expect.poll(() => submitters).toEqual([SAVE])
-  await expect.element(screen.getByLabelText('Source')).toHaveAttribute('aria-invalid', 'true')
 })
 
 test('a NumberField hands the form a number as typed, and null while it is blank', async () => {

@@ -1,5 +1,4 @@
-import { Button, Group, Input, Modal, SegmentedControl, Stack, Text } from '@mantine/core'
-import { useSelector } from '@tanstack/react-form'
+import { Button, Group, Modal, Stack, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { Fragment } from 'react'
@@ -9,7 +8,6 @@ import type * as z from 'zod'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
-import { blurOf, shownError } from '../../forms/fieldState.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -76,10 +74,9 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
   }
   const form = useAppForm({
     defaultValues: blank,
-    validators: { onBlur: createSchema },
+    validators: { onDynamic: createSchema },
     onSubmit: ({ value }) => create(value),
   })
-  const attempts = useSelector(form.store, (state) => state.submissionAttempts)
   // Each opens the new draft's editor, its Channel's (broadcastRoutes); the write stays pending
   // until it opens.
   const created = {
@@ -135,53 +132,46 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
           )}
         </form.AppField>
         {/* The Channel picks the create: a draft's content starts blank on its Channel. */}
-        <form.Field name="channel">
+        <form.AppField name="channel">
           {(field) => (
-            <Input.Wrapper
-              onBlur={blurOf(field)}
-              label={t(($) => $.broadcasts.channelLabel)}
-              description={t(($) => $.broadcasts.createDescription)}
-              withAsterisk
-              error={shownError(field.state.meta, attempts)}
-            >
-              <Stack gap={4} mt={4}>
-                <SegmentedControl
-                  fullWidth
-                  value={field.state.value}
-                  onChange={(next) => field.handleChange(zBroadcastChannel.parse(next))}
-                  data={zBroadcastChannel.options.map((c) => {
-                    const Icon = channelIcons[c]
-                    return {
-                      value: c,
-                      disabled: !sendable(c),
-                      label: (
-                        <Group gap={6} justify="center" wrap="nowrap">
-                          <Icon size={16} aria-hidden />
-                          <span>{channelName(c)}</span>
-                        </Group>
-                      ),
-                    }
-                  })}
-                />
-                <ChannelDescription channel={field.state.value} />
-                {unavailable.length > 0 ? (
-                  // Each Channel without a provider links to its own settings page (ADR 0220).
-                  <Text size="xs" c="dimmed">
-                    {t(($) => $.broadcasts.channelsNeedProvider)}{' '}
-                    {unavailable.map((c, index) => (
-                      <Fragment key={c}>
-                        {index > 0 ? ', ' : null}
-                        <AnchorLink size="xs" to={channelRoutes[c]} params={{ workspaceId }}>
-                          {channelName(c)}
-                        </AnchorLink>
-                      </Fragment>
-                    ))}
-                  </Text>
-                ) : null}
-              </Stack>
-            </Input.Wrapper>
+            <Stack gap={4}>
+              <field.SegmentedControlField
+                label={t(($) => $.broadcasts.channelLabel)}
+                description={t(($) => $.broadcasts.createDescription)}
+                withAsterisk
+                fullWidth
+                data={zBroadcastChannel.options.map((c) => {
+                  const Icon = channelIcons[c]
+                  return {
+                    value: c,
+                    disabled: !sendable(c),
+                    label: (
+                      <Group gap={6} justify="center" wrap="nowrap">
+                        <Icon size={16} aria-hidden />
+                        <span>{channelName(c)}</span>
+                      </Group>
+                    ),
+                  }
+                })}
+              />
+              <ChannelDescription channel={field.state.value} />
+              {unavailable.length > 0 ? (
+                // Each Channel without a provider links to its own settings page (ADR 0220).
+                <Text size="xs" c="dimmed">
+                  {t(($) => $.broadcasts.channelsNeedProvider)}{' '}
+                  {unavailable.map((c, index) => (
+                    <Fragment key={c}>
+                      {index > 0 ? ', ' : null}
+                      <AnchorLink size="xs" to={channelRoutes[c]} params={{ workspaceId }}>
+                        {channelName(c)}
+                      </AnchorLink>
+                    </Fragment>
+                  ))}
+                </Text>
+              ) : null}
+            </Stack>
           )}
-        </form.Field>
+        </form.AppField>
         <Group justify="flex-end">
           <Button variant="default" onClick={onClose}>
             {t(($) => $.actions.cancel)}

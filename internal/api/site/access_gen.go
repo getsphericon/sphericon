@@ -210,6 +210,7 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteSmsBroadcastsTestSendOperation:                  {workspace: true},
 	siteapi.SiteSmsBroadcastsUpdateOperation:                    {workspace: true},
 	siteapi.SiteSmsConsentsConfirmOperation:                     {workspace: true},
+	siteapi.SiteSmsPreviewRenderOperation:                       {workspace: true},
 	siteapi.SiteSuppressionsCreateOperation:                     {workspace: true, permissions: []memberships.Permission{memberships.PermSuppressionsManage}},
 	siteapi.SiteSuppressionsDeleteOperation:                     {workspace: true, permissions: []memberships.Permission{memberships.PermSuppressionsManage}},
 	siteapi.SiteSuppressionsListOperation:                       {workspace: true},

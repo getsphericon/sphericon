@@ -11,7 +11,8 @@ declare module '@tanstack/react-query' {
       // the session: it invalidates nothing, whether it succeeds or is refused.
       invalidates?: false
       // true for the upload of a picture put into a message being written: while one runs, the
-      // message holds no address for it, and every other write waits for it (useUploadGuard).
+      // message holds no address for it, and that message's own Save and Send wait for it
+      // (useUploadRunning).
       messagePicture?: true
     }
   }

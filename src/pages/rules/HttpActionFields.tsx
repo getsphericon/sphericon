@@ -19,7 +19,7 @@ const firstAction: { index: number } = { index: 0 }
 // it leaves blank. A header's value is a secret (an API key, a bearer token), so it is masked.
 export const HttpActionFields = withForm({
   defaultValues: blankRule,
-  validators: { onBlur: zSiteUpdateRuleInput },
+  validators: { onDynamic: zSiteUpdateRuleInput },
   props: firstAction,
   render: function Render({ form, index }) {
     const { t } = useTranslation()
