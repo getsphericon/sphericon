@@ -1576,17 +1576,7 @@ func (c *ConverterImpl) EngagementTrackingConsentToResource(source engagementtra
 	return externalapiEngagementTrackingConsent
 }
 func (c *ConverterImpl) EngagementTrackingDecisionToResource(source workspace.EngagementTrackingDefault) external.EngagementTrackingDecision {
-	var externalapiEngagementTrackingDecision external.EngagementTrackingDecision
-	switch source {
-	case workspace.DefaultEngagementTrackingDefault:
-		externalapiEngagementTrackingDecision = external.EngagementTrackingDecisionTrack
-	case workspace.EngagementTrackingDefaultDontTrack:
-		externalapiEngagementTrackingDecision = external.EngagementTrackingDecisionDontTrack
-	// Skipped EngagementTrackingDefaultTrack(track) -> EngagementTrackingDecisionTrack(track) because it duplicates DefaultEngagementTrackingDefault(track) -> EngagementTrackingDecisionTrack(track)
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return externalapiEngagementTrackingDecision
+	return external.EngagementTrackingDecision(source)
 }
 func (c *ConverterImpl) EngagementTrackingOutcomeToResource(source engagementtracking.Outcome) external.EngagementTrackingOutcome {
 	var externalapiEngagementTrackingOutcome external.EngagementTrackingOutcome

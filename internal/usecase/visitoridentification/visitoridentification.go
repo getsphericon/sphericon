@@ -41,6 +41,13 @@ type Input struct {
 	// beside it must be the same. Empty for a claim.
 	IdentityToken string
 	Traits        map[string]any
+	// Source is the Contact source of a Contact the Identify creates, the rule of the door the call
+	// came through; the zero value is the tracker's (contact.SourceTracker).
+	Source contact.Source
+	// Proven makes the Identify proven without an Identity token, for a door whose callers are
+	// trusted (ADR 0236); the zero value is the collect surface's, proven only by a token that
+	// verifies (ADR 0171).
+	Proven bool
 	// The browser's time zone and language, guesses that only fill the Contact's (ADR 0072).
 	TimeZone, Locale *string
 }
@@ -105,8 +112,8 @@ func (u *UseCase) Identify(ctx context.Context, s *ent.Scoped, input Input) erro
 	if err != nil {
 		return err
 	}
-	proven := input.IdentityToken != ""
-	if proven {
+	proven := input.Proven || input.IdentityToken != ""
+	if input.IdentityToken != "" {
 		p, err := u.tokens.Verify(ctx, s, input.IdentityToken)
 		trackingintake.Verified(ctx, err == nil)
 		if err != nil {
@@ -123,13 +130,17 @@ func (u *UseCase) Identify(ctx context.Context, s *ent.Scoped, input Input) erro
 		return err
 	}
 
+	source := input.Source
+	if source == "" {
+		source = contact.SourceTracker
+	}
 	return u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		core, traits := contacts.FromTraits(input.Traits)
 		fields, err := u.contacts.KnownCustomFields(ctx, ts, traits)
 		if err != nil {
 			return err
 		}
-		res, err := u.contacts.UpsertIn(ctx, ts, contact.SourceTracker, contacts.UpsertInput{
+		res, err := u.contacts.UpsertIn(ctx, ts, source, contacts.UpsertInput{
 			SubjectID:       input.SubjectID,
 			Email:           input.Email,
 			Phone:           input.Phone,

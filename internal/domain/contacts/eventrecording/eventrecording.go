@@ -16,6 +16,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
@@ -65,6 +67,35 @@ type Input struct {
 	// Backfill records the Event as history: no Automation enrolls on it and no webhook
 	// endpoint receives it.
 	Backfill bool
+	// Door is the rules of the door the Event came through; nil is the external API's.
+	Door *Door
+}
+
+// Door is what a caller of Event recording decides for its own door: the namespace of its client
+// event ids and what becomes of a live Event older than the live window (ADR 0236). A nil Door
+// is the external API's: the ids of events.SourceAPI, and a late live Event refused.
+type Door struct {
+	// Namespace is the space of the door's client event ids ("" = events.SourceAPI).
+	Namespace string
+	// LateAsBackfill records a live Event older than the live window as a Backfill instead of
+	// refusing it (ADR 0044, amended by ADR 0236).
+	LateAsBackfill bool
+}
+
+func (d *Door) namespace() string {
+	if d == nil || d.Namespace == "" {
+		return events.SourceAPI
+	}
+	return d.Namespace
+}
+
+// settled is in with its door's rule for a late live Event applied: a Backfill when the door takes
+// it as one.
+func (m *Module) settled(in Input) Input {
+	if in.Door != nil && in.Door.LateAsBackfill && !in.Backfill && !in.OccurredAt.IsZero() && in.OccurredAt.Before(m.live.Now().Add(-m.live.Window)) {
+		in.Backfill = true
+	}
+	return in
 }
 
 // validate refuses an Event the module must not publish: one without an identity or an
@@ -112,6 +143,7 @@ func (m *Module) Record(ctx context.Context, s *ent.Scoped, inputs []Input) erro
 }
 
 func (m *Module) record(ctx context.Context, s *ent.Scoped, inputs []Input, offset int) error {
+	inputs = lo.Map(inputs, func(in Input, _ int) Input { return m.settled(in) })
 	for _, in := range inputs {
 		if err := m.validate(in); err != nil {
 			return err
@@ -127,7 +159,7 @@ func (m *Module) record(ctx context.Context, s *ent.Scoped, inputs []Input, offs
 			}
 		}
 		for i, in := range inputs {
-			collected := m.collected(ts, in, events.SourceAPI)
+			collected := m.collected(ts, in, in.Door.namespace())
 			itemCtx := trackingintake.At(ctx, offset+i)
 			contactID, err := m.contacts.ResolveID(ctx, ts, contacts.AliasKeys{SubjectID: &in.SubjectID, Email: in.Email, Phone: in.Phone})
 			if err != nil {

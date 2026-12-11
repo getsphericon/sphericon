@@ -473,6 +473,7 @@ func (c *InputsImpl) Event(source external.EventInput, context bool) (eventrecor
 	eventrecordingInput.Properties = eventPropertiesIn(source.Properties)
 	eventrecordingInput.ClientEventID = nilClientEventIDIn(source.ClientEventId)
 	eventrecordingInput.Backfill = backfillIn(context)
+	// eventrecordingInput.Door: ignore
 	return eventrecordingInput, nil
 }
 func (c *InputsImpl) Events(source []external.EventInput, context bool) ([]eventrecording.Input, error) {
