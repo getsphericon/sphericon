@@ -1,5 +1,5 @@
 import { Button, Card, Group, Loader, Stack, Text } from '@mantine/core'
-import { useMutation, useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { useMutation, usePrefetchQuery, useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
@@ -60,6 +60,8 @@ export function SigninPendingPage() {
     ...siteAuthSigninPendingOptions({ query: { token } }),
     retry: false,
   })
+  // The Sign-up items do not depend on the pending sign-up: they start with it.
+  usePrefetchQuery(siteLegalDocumentsSignupItemsOptions())
 
   if (isGone(pendingQuery.error)) {
     return <Gone />

@@ -2,6 +2,8 @@ import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
 import { z } from 'zod'
 
 import { pageParam, PAGED_DEFAULTS } from '../../../searchSchemas.ts'
+import { eventsListQuery } from '../../../utils/listQueries.ts'
+import { preload } from '../../../utils/preload.ts'
 
 // The feed's filters and page, so a filtered feed is linkable: the Events report links to an
 // action's raw rows, and a send's report links its unsubscribe count to the action's rows of the
@@ -14,4 +16,10 @@ export const Route = createFileRoute('/workspaces/$workspaceId/activity')({
     page: pageParam,
   }),
   search: { middlewares: [stripSearchParams(PAGED_DEFAULTS)] },
+  loaderDeps: ({ search }) => search,
+  // The page's list, loaded before the page shows it: a new page or filter keeps the page on screen
+  // until its list is in.
+  loader: async ({ context, params, deps }) => {
+    await preload(context.queryClient, eventsListQuery(params.workspaceId, deps))
+  },
 })

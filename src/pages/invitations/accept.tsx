@@ -1,5 +1,5 @@
 import { Alert, Button, Divider, Loader, Stack, Text } from '@mantine/core'
-import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { usePrefetchQuery, useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useLocation, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
@@ -44,8 +44,21 @@ function InvitationLoading() {
   )
 }
 
+// The reads of the page that do not depend on each other. The invitation is looked up with
+// `retry: false`, as is the session probe (a refused probe means signed out).
+const lookupOptions = (token: string) => ({
+  ...sitePublicInvitationsLookupOptions({ path: { token } }),
+  retry: false,
+})
+const sessionOptions = () => ({ ...siteWorkspacesListOptions(), retry: false })
+
 export function AcceptInvitationPage() {
   const { t } = useTranslation()
+  const { token } = acceptInvitationRoute.useParams()
+  // All three start with the page, before the boundary below waits for the first of them.
+  usePrefetchQuery(lookupOptions(token))
+  usePrefetchQuery(sessionOptions())
+  usePrefetchQuery(siteLegalDocumentsSignupItemsOptions())
 
   return (
     <QueryBoundary
@@ -74,16 +87,13 @@ function AcceptInvitation() {
   // Set when the server's provider callback sent the person back here without joining.
   const { error: signinError } = acceptInvitationRoute.useSearch()
 
-  const invite = useSuspenseQuery({
-    ...sitePublicInvitationsLookupOptions({ path: { token } }),
-    retry: false,
-  }).data
+  const invite = useSuspenseQuery(lookupOptions(token)).data
 
   // The lookup says nothing about whether the address has an account (ADR 0031), so the
   // page offers both ways in: set up an account, or join with the session of the account
   // that already holds the address. Probe the session to know which of the two to show. A
   // refused probe means signed out, not a failure, so it stays out of the boundary.
-  const session = useQuery({ ...siteWorkspacesListOptions(), retry: false })
+  const session = useQuery(sessionOptions())
 
   // The Sign-up items in effect (ADR 0062), asked only of an invitee who sets up an account:
   // consent follows an existing User, so joining with a session answers none.

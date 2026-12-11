@@ -379,143 +379,17 @@ func encodeSiteAuthLogoutResponse(response *SiteAuthLogoutNoContent, w http.Resp
 	return nil
 }
 
-func encodeSiteAuthResendVerificationResponse(response SiteAuthResendVerificationRes, w http.ResponseWriter, span trace.Span) error {
-	switch response := response.(type) {
-	case *SiteAuthResendVerificationAccepted:
-		w.Header().Set("Access-Control-Expose-Headers", "Verification-Next-Request-At,Verification-Wait")
-		// Encoding response headers.
-		{
-			h := uri.NewHeaderEncoder(w.Header())
-			// Encode "Verification-Next-Request-At" header.
-			{
-				cfg := uri.HeaderParameterEncodingConfig{
-					Name:    "Verification-Next-Request-At",
-					Explode: false,
-				}
-				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-					if val, ok := response.VerificationNextRequestAt.Get(); ok {
-						return e.EncodeValue(conv.StringToString(val))
-					}
-					return nil
-				}); err != nil {
-					return errors.Wrap(err, "encode Verification-Next-Request-At header")
-				}
-			}
-			// Encode "Verification-Wait" header.
-			{
-				cfg := uri.HeaderParameterEncodingConfig{
-					Name:    "Verification-Wait",
-					Explode: false,
-				}
-				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-					if val, ok := response.VerificationWait.Get(); ok {
-						return e.EncodeValue(conv.StringToString(val))
-					}
-					return nil
-				}); err != nil {
-					return errors.Wrap(err, "encode Verification-Wait header")
-				}
-			}
-		}
-		w.WriteHeader(202)
+func encodeSiteAuthResendVerificationResponse(response *SiteVerificationRequestAccepted, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(202)
 
-		return nil
-
-	case *ProblemDetailsHeaders:
-		w.Header().Set("Content-Type", "application/problem+json")
-		w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy,Retry-After,Verification-Next-Request-At,Verification-Wait")
-		// Encoding response headers.
-		{
-			h := uri.NewHeaderEncoder(w.Header())
-			// Encode "RateLimit" header.
-			{
-				cfg := uri.HeaderParameterEncodingConfig{
-					Name:    "RateLimit",
-					Explode: false,
-				}
-				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-					if val, ok := response.RateLimit.Get(); ok {
-						return e.EncodeValue(conv.StringToString(val))
-					}
-					return nil
-				}); err != nil {
-					return errors.Wrap(err, "encode RateLimit header")
-				}
-			}
-			// Encode "RateLimit-Policy" header.
-			{
-				cfg := uri.HeaderParameterEncodingConfig{
-					Name:    "RateLimit-Policy",
-					Explode: false,
-				}
-				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-					if val, ok := response.RateLimitPolicy.Get(); ok {
-						return e.EncodeValue(conv.StringToString(val))
-					}
-					return nil
-				}); err != nil {
-					return errors.Wrap(err, "encode RateLimit-Policy header")
-				}
-			}
-			// Encode "Retry-After" header.
-			{
-				cfg := uri.HeaderParameterEncodingConfig{
-					Name:    "Retry-After",
-					Explode: false,
-				}
-				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-					if val, ok := response.RetryAfter.Get(); ok {
-						return e.EncodeValue(conv.Int32ToString(val))
-					}
-					return nil
-				}); err != nil {
-					return errors.Wrap(err, "encode Retry-After header")
-				}
-			}
-			// Encode "Verification-Next-Request-At" header.
-			{
-				cfg := uri.HeaderParameterEncodingConfig{
-					Name:    "Verification-Next-Request-At",
-					Explode: false,
-				}
-				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-					if val, ok := response.VerificationNextRequestAt.Get(); ok {
-						return e.EncodeValue(conv.StringToString(val))
-					}
-					return nil
-				}); err != nil {
-					return errors.Wrap(err, "encode Verification-Next-Request-At header")
-				}
-			}
-			// Encode "Verification-Wait" header.
-			{
-				cfg := uri.HeaderParameterEncodingConfig{
-					Name:    "Verification-Wait",
-					Explode: false,
-				}
-				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-					if val, ok := response.VerificationWait.Get(); ok {
-						return e.EncodeValue(conv.StringToString(val))
-					}
-					return nil
-				}); err != nil {
-					return errors.Wrap(err, "encode Verification-Wait header")
-				}
-			}
-		}
-		w.WriteHeader(429)
-
-		e := new(jx.Encoder)
-		response.Response.Encode(e)
-		if _, err := e.WriteTo(w); err != nil {
-			return errors.Wrap(err, "write")
-		}
-
-		return nil
-
-	default:
-		return errors.Errorf("unexpected response type: %T", response)
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
 	}
+
+	return nil
 }
 
 func encodeSiteAuthResetPasswordResponse(response *SiteAuthResetPasswordOK, w http.ResponseWriter, span trace.Span) error {
@@ -557,158 +431,37 @@ func encodeSiteAuthSecondFactorResponse(response *SiteLoginResultHeaders, w http
 	return nil
 }
 
-func encodeSiteAuthSignUpResponse(response SiteAuthSignUpRes, w http.ResponseWriter, span trace.Span) error {
-	switch response := response.(type) {
-	case *SiteAuthSignUpAccepted:
-		w.Header().Set("Access-Control-Expose-Headers", "Set-Cookie,Verification-Next-Request-At,Verification-Wait")
-		// Encoding response headers.
+func encodeSiteAuthSignUpResponse(response *SiteVerificationRequestAcceptedHeaders, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Access-Control-Expose-Headers", "Set-Cookie")
+	// Encoding response headers.
+	{
+		h := uri.NewHeaderEncoder(w.Header())
+		// Encode "Set-Cookie" header.
 		{
-			h := uri.NewHeaderEncoder(w.Header())
-			// Encode "Set-Cookie" header.
-			{
-				cfg := uri.HeaderParameterEncodingConfig{
-					Name:    "Set-Cookie",
-					Explode: false,
-				}
-				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-					if val, ok := response.SetCookie.Get(); ok {
-						return e.EncodeValue(conv.StringToString(val))
-					}
-					return nil
-				}); err != nil {
-					return errors.Wrap(err, "encode Set-Cookie header")
-				}
+			cfg := uri.HeaderParameterEncodingConfig{
+				Name:    "Set-Cookie",
+				Explode: false,
 			}
-			// Encode "Verification-Next-Request-At" header.
-			{
-				cfg := uri.HeaderParameterEncodingConfig{
-					Name:    "Verification-Next-Request-At",
-					Explode: false,
+			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+				if val, ok := response.SetCookie.Get(); ok {
+					return e.EncodeValue(conv.StringToString(val))
 				}
-				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-					if val, ok := response.VerificationNextRequestAt.Get(); ok {
-						return e.EncodeValue(conv.StringToString(val))
-					}
-					return nil
-				}); err != nil {
-					return errors.Wrap(err, "encode Verification-Next-Request-At header")
-				}
-			}
-			// Encode "Verification-Wait" header.
-			{
-				cfg := uri.HeaderParameterEncodingConfig{
-					Name:    "Verification-Wait",
-					Explode: false,
-				}
-				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-					if val, ok := response.VerificationWait.Get(); ok {
-						return e.EncodeValue(conv.StringToString(val))
-					}
-					return nil
-				}); err != nil {
-					return errors.Wrap(err, "encode Verification-Wait header")
-				}
+				return nil
+			}); err != nil {
+				return errors.Wrap(err, "encode Set-Cookie header")
 			}
 		}
-		w.WriteHeader(202)
-
-		return nil
-
-	case *ProblemDetailsHeaders:
-		w.Header().Set("Content-Type", "application/problem+json")
-		w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy,Retry-After,Verification-Next-Request-At,Verification-Wait")
-		// Encoding response headers.
-		{
-			h := uri.NewHeaderEncoder(w.Header())
-			// Encode "RateLimit" header.
-			{
-				cfg := uri.HeaderParameterEncodingConfig{
-					Name:    "RateLimit",
-					Explode: false,
-				}
-				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-					if val, ok := response.RateLimit.Get(); ok {
-						return e.EncodeValue(conv.StringToString(val))
-					}
-					return nil
-				}); err != nil {
-					return errors.Wrap(err, "encode RateLimit header")
-				}
-			}
-			// Encode "RateLimit-Policy" header.
-			{
-				cfg := uri.HeaderParameterEncodingConfig{
-					Name:    "RateLimit-Policy",
-					Explode: false,
-				}
-				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-					if val, ok := response.RateLimitPolicy.Get(); ok {
-						return e.EncodeValue(conv.StringToString(val))
-					}
-					return nil
-				}); err != nil {
-					return errors.Wrap(err, "encode RateLimit-Policy header")
-				}
-			}
-			// Encode "Retry-After" header.
-			{
-				cfg := uri.HeaderParameterEncodingConfig{
-					Name:    "Retry-After",
-					Explode: false,
-				}
-				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-					if val, ok := response.RetryAfter.Get(); ok {
-						return e.EncodeValue(conv.Int32ToString(val))
-					}
-					return nil
-				}); err != nil {
-					return errors.Wrap(err, "encode Retry-After header")
-				}
-			}
-			// Encode "Verification-Next-Request-At" header.
-			{
-				cfg := uri.HeaderParameterEncodingConfig{
-					Name:    "Verification-Next-Request-At",
-					Explode: false,
-				}
-				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-					if val, ok := response.VerificationNextRequestAt.Get(); ok {
-						return e.EncodeValue(conv.StringToString(val))
-					}
-					return nil
-				}); err != nil {
-					return errors.Wrap(err, "encode Verification-Next-Request-At header")
-				}
-			}
-			// Encode "Verification-Wait" header.
-			{
-				cfg := uri.HeaderParameterEncodingConfig{
-					Name:    "Verification-Wait",
-					Explode: false,
-				}
-				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-					if val, ok := response.VerificationWait.Get(); ok {
-						return e.EncodeValue(conv.StringToString(val))
-					}
-					return nil
-				}); err != nil {
-					return errors.Wrap(err, "encode Verification-Wait header")
-				}
-			}
-		}
-		w.WriteHeader(429)
-
-		e := new(jx.Encoder)
-		response.Response.Encode(e)
-		if _, err := e.WriteTo(w); err != nil {
-			return errors.Wrap(err, "write")
-		}
-
-		return nil
-
-	default:
-		return errors.Errorf("unexpected response type: %T", response)
 	}
+	w.WriteHeader(202)
+
+	e := new(jx.Encoder)
+	response.Response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
 }
 
 func encodeSiteAuthSigninCallbackResponse(response *SiteAuthSigninCallbackFound, w http.ResponseWriter, span trace.Span) error {
@@ -3133,6 +2886,19 @@ func encodeSiteSmsBroadcastsUpdateResponse(response *SiteSmsBroadcastResource, w
 }
 
 func encodeSiteSmsConsentsConfirmResponse(response *SmsConsent, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteSmsPreviewRenderResponse(response *SitePreviewSmsResult, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 

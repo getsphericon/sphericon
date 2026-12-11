@@ -1,3 +1,4 @@
+import { HttpResponse } from 'msw'
 import { expect, test, vi } from 'vitest'
 
 import {
@@ -46,6 +47,33 @@ test('a signed-out invitee supplies a name and password to accept', async () => 
   expect(bodies).toEqual([{ name: '  Ada  ', password: 's3cret', signupItems: [] }])
   await expect.poll(() => router.state.location.pathname).toBe(loginRoute.to)
   expect(router.state.location.search).toEqual({})
+})
+
+test('the session and the Sign-up items are read while the invitation is looked up', async () => {
+  const reads: string[] = []
+  const held = Promise.withResolvers<undefined>()
+  worker.use(
+    handleSitePublicInvitationsLookup(async () => {
+      reads.push('lookup')
+      await held.promise
+      return HttpResponse.json(invite)
+    }),
+    handleSiteWorkspacesList(() => {
+      reads.push('session')
+      return problem(401)
+    }),
+    handleSiteLegalDocumentsSignupItems(() => {
+      reads.push('items')
+      return HttpResponse.json({ items: [] })
+    }),
+  )
+  const { screen } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
+
+  await expect.poll(() => reads).toEqual(expect.arrayContaining(['lookup', 'session', 'items']))
+  held.resolve(undefined)
+  await expect
+    .element(screen.getByText("You've been invited to join Acme on Sphericon"))
+    .toBeInTheDocument()
 })
 
 test('a signed-in invitee can join with an empty body', async () => {

@@ -53,7 +53,7 @@ export function OverviewPage() {
           <UnfinishedChecklist workspaceId={workspaceId} />
         </QueryBoundary>
 
-        <SendsBlock workspaceId={workspaceId} />
+        <SendsBlock workspaceId={workspaceId} range={range} />
 
         <FiguresBlock
           workspaceId={workspaceId}

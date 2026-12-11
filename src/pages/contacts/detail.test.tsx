@@ -346,9 +346,12 @@ test('moving to another contact resets the events page to the first', async () =
         contactId: searchParams.get('contactId'),
         page: searchParams.get('page'),
       })
-      return HttpResponse.json(
-        page([{ id: 'e1', subjectId: 's1', action: 'page.viewed', createdAt: NOW }], 25),
-      )
+      // The server answers in the page size asked for.
+      return HttpResponse.json({
+        ...page([{ id: 'e1', subjectId: 's1', action: 'page.viewed', createdAt: NOW }], 25),
+        pageSize: 10,
+        totalPages: 3,
+      })
     }),
   )
 
@@ -701,7 +704,7 @@ test('records SMS consent with its evidence and an SMS opt-out of everything', a
   expect(optOuts).toEqual([{ channel: 'sms', sendingSource: { kind: 'everything' } }])
 })
 
-test('a consent texted with START carries no evidence, so its evidence rows show a dash', async () => {
+test('a consent texted with START carries no evidence, so it shows no evidence rows', async () => {
   worker.use(
     handleSiteContactsGet({ body: TEXTER }),
     NO_EVENTS,
@@ -720,9 +723,9 @@ test('a consent texted with START carries no evidence, so its evidence rows show
   await screen.getByRole('tab', { name: 'Channels' }).click()
 
   await expect.element(screen.getByRole('row', { name: 'How Texted START' })).toBeInTheDocument()
-  await expect.element(screen.getByRole('row', { name: 'Consent wording —' })).toBeInTheDocument()
-  await expect.element(screen.getByRole('row', { name: 'Source —' })).toBeInTheDocument()
-  await expect.element(screen.getByRole('row', { name: 'Brand —' })).toBeInTheDocument()
+  expect(screen.getByRole('row', { name: /^Consent wording/ }).query()).toBeNull()
+  expect(screen.getByRole('row', { name: /^Source/ }).query()).toBeNull()
+  expect(screen.getByRole('row', { name: /^Brand/ }).query()).toBeNull()
   await expect.element(screen.getByRole('button', { name: 'Record opt-out' })).toBeInTheDocument()
 })
 

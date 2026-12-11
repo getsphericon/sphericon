@@ -9,17 +9,12 @@ import {
   IconStack2,
   IconUsers,
 } from '@tabler/icons-react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useNavigate, useRouteContext } from '@tanstack/react-router'
-import { useEffect } from 'react'
+import { useRouteContext } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { MenuItemLink, NavLinkLink } from '../components/RouterLink.tsx'
 import { STAFF_JOBS_URL } from '../generated/serverPages.ts'
-import {
-  staffAuthLogoutMutation,
-  staffMeGetOptions,
-} from '../generated/staff/@tanstack/react-query.gen.ts'
+import { staffAuthLogoutMutation } from '../generated/staff/@tanstack/react-query.gen.ts'
 import { StaffPermission } from '../generated/staff/types.gen.ts'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import { DashboardShell } from '../layouts/DashboardShell.tsx'
@@ -32,8 +27,6 @@ import { Route as consoleJobsRoute } from '../routes/console/_authed/jobs.tsx'
 import { Route as consoleMembersRoute } from '../routes/console/_authed/members.tsx'
 import { Route as consoleAuthedRoute } from '../routes/console/_authed/route.tsx'
 import { Route as consoleSignupItemsRoute } from '../routes/console/_authed/signup-items.index.tsx'
-import { Route as consoleLoginRoute } from '../routes/console/login.tsx'
-import { hasErrorStatus } from '../utils/apiErrors.ts'
 import { resourceIcons } from '../utils/resourceIcons.ts'
 import { InstanceNotice } from './InstanceNotice.tsx'
 import { useStaffAccess } from './useStaffAccess.ts'
@@ -101,18 +94,11 @@ function ConsoleNavbar() {
 
 function StaffMenu() {
   const { t } = useTranslation()
-  const navigate = useNavigate()
-  const queryClient = useQueryClient()
   const { staff } = useRouteContext({ from: consoleAuthedRoute.id })
 
   const logoutMutation = useResourceMutation({
     mutation: staffAuthLogoutMutation(),
-    invalidate: false,
     errorTitle: t(($) => $.console.menu.logoutErrorTitle),
-    onDone: async () => {
-      queryClient.clear()
-      await navigate({ to: consoleLoginRoute.to })
-    },
   })
 
   return (
@@ -164,23 +150,6 @@ function ConsoleJobsLink() {
 }
 
 export function ConsoleLayout() {
-  const navigate = useNavigate()
-  const queryClient = useQueryClient()
-  // A Staff member's grants and session can change while this console stays open.
-  const session = useQuery({ ...staffMeGetOptions(), retry: false, refetchInterval: 30_000 })
-  const expired = hasErrorStatus(session.error, [401, 404])
-
-  useEffect(() => {
-    if (expired) {
-      queryClient.clear()
-      void navigate({ to: consoleLoginRoute.to, replace: true })
-    }
-  }, [expired, navigate, queryClient])
-
-  if (expired) {
-    return null
-  }
-
   return (
     <DashboardShell
       sidebar={<ConsoleNavbar />}

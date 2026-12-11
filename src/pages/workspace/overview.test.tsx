@@ -621,6 +621,30 @@ test('picking a period puts it in the URL', async () => {
   expect(router.state.location.pathname).toBe(base.initialPath)
 })
 
+test('the page reads one overview for its period, and the new people with it, not after it', async () => {
+  const reads: string[] = []
+  const held = Promise.withResolvers<undefined>()
+  worker.use(
+    handleSiteAnalyticsOverview(async ({ request }) => {
+      reads.push(`overview ${new URL(request.url).searchParams.get('range')}`)
+      await held.promise
+      return HttpResponse.json({ ...overview, contacts: { total: 3 } })
+    }),
+    handleSiteAnalyticsNewPeople(() => {
+      reads.push('new people')
+      return HttpResponse.json({ total: 0, timeseries: [] })
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<OverviewPage />, withSearch(base, { range: '7d' }))
+
+  // While the overview is still out, the independent read of the new people has started.
+  await expect.poll(() => reads).toContain('new people')
+  held.resolve(undefined)
+  await expect.element(screen.getByText('New contacts', { exact: true })).toBeVisible()
+  expect(reads.filter((read) => read.startsWith('overview'))).toEqual(['overview 7d'])
+})
+
 test('the default period is the absent param: opened bare, the URL stays bare, and picking it back clears it', async () => {
   const ranges: (string | null)[] = []
   worker.use(

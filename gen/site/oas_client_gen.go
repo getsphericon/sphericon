@@ -195,10 +195,10 @@ type Invoker interface {
 	// is unknown, already verified or unverified, so it adds no enumeration; only an Unverified User gets
 	// a mail. Uses Sign-up's address wait (ADR 0223) when email verification is required and has its own
 	// per-IP limit. When verification is off, the per-address budget is silent and acceptance carries no
-	// schedule.
+	// `nextRequestAt`.
 	//
 	// POST /auth/resend-verification
-	SiteAuthResendVerification(ctx context.Context, request *SiteResendVerificationInput, params SiteAuthResendVerificationParams) (SiteAuthResendVerificationRes, error)
+	SiteAuthResendVerification(ctx context.Context, request *SiteResendVerificationInput, params SiteAuthResendVerificationParams) (*SiteVerificationRequestAccepted, error)
 	// SiteAuthResetPassword invokes SiteAuth_resetPassword operation.
 	//
 	// Set a new password from a reset token. A password outside the length rule answers 400 with the field
@@ -219,18 +219,18 @@ type Invoker interface {
 	//
 	// Create an Unverified User (ADR 0030): no session, no Workspace. A verification mail request is
 	// accepted (202) subject to the same address wait as verification resend (ADR 0223). An address wait
-	// refuses the request with 429, Retry-After, and the same Verification-Next-Request-At and optional
-	// Verification-Wait headers as the accepted response. The answer is the same for taken and untaken
-	// addresses (ADR 0031): the owner of a taken address gets a notice by mail instead. Acceptance sets
-	// the Sign-up browser cookie (httpOnly, SameSite=Strict, scoped to the auth prefix shared by verify
-	// and resend), which binds the link to this browser, so the header does not say whether the address is
-	// taken either. The password is required (400 otherwise). On an Instance that does not require email
-	// verification (the selfhosted Mode) there is no mail to carry that notice and no link: the request
-	// creates a Verified User with its first Workspace at once (202, no session and no cookie: the User
-	// signs in next), and a taken address answers 409. Sign-up is open on every Instance (ADR 0063).
+	// refuses the request with 429, Retry-After, and the problem's `nextRequestAt`, the field the accepted
+	// response carries too. The answer is the same for taken and untaken addresses (ADR 0031): the owner
+	// of a taken address gets a notice by mail instead. Acceptance sets the Sign-up browser cookie
+	// (httpOnly, SameSite=Strict, scoped to the auth prefix shared by verify and resend), which binds the
+	// link to this browser, so the header does not say whether the address is taken either. The password
+	// is required (400 otherwise). On an Instance that does not require email verification (the selfhosted
+	// Mode) there is no mail to carry that notice and no link: the request creates a Verified User with
+	// its first Workspace at once (202, no session and no cookie: the User signs in next), and a taken
+	// address answers 409. Sign-up is open on every Instance (ADR 0063).
 	//
 	// POST /auth/sign-up
-	SiteAuthSignUp(ctx context.Context, request *SiteSignUpInput) (SiteAuthSignUpRes, error)
+	SiteAuthSignUp(ctx context.Context, request *SiteSignUpInput) (*SiteVerificationRequestAcceptedHeaders, error)
 	// SiteAuthSigninCallback invokes SiteAuth_signinCallback operation.
 	//
 	// Where the provider sends the browser back (the redirect URI derived from the app URL). Always
@@ -1509,6 +1509,15 @@ type Invoker interface {
 	//
 	// POST /workspaces/{workspaceId}/contacts/{contactId}/sms-confirmations
 	SiteSmsConsentsConfirm(ctx context.Context, request *ConsentEvidence, params SiteSmsConsentsConfirmParams) (*SmsConsent, error)
+	// SiteSmsPreviewRender invokes SiteSmsPreview_render operation.
+	//
+	// Render an SMS's text that is not saved, for its editor's Preview: the text a send of it would go out
+	// as to a sample Contact, from the same render, and the parts it takes. It writes nothing and sends
+	// nothing. A text that does not render is a 400 with its reason under `/text`, as a save's. Every
+	// Member who may edit a message may preview it.
+	//
+	// POST /workspaces/{workspaceId}/sms-preview
+	SiteSmsPreviewRender(ctx context.Context, request *SitePreviewSmsInput, params SiteSmsPreviewRenderParams) (*SitePreviewSmsResult, error)
 	// SiteSuppressionsCreate invokes SiteSuppressions_create operation.
 	//
 	// Manually suppress an address (reason = manual; idempotent per address). Owners and admins only.
@@ -5721,15 +5730,15 @@ func (c *Client) sendSiteAuthLogout(ctx context.Context) (res *SiteAuthLogoutNoC
 // is unknown, already verified or unverified, so it adds no enumeration; only an Unverified User gets
 // a mail. Uses Sign-up's address wait (ADR 0223) when email verification is required and has its own
 // per-IP limit. When verification is off, the per-address budget is silent and acceptance carries no
-// schedule.
+// `nextRequestAt`.
 //
 // POST /auth/resend-verification
-func (c *Client) SiteAuthResendVerification(ctx context.Context, request *SiteResendVerificationInput, params SiteAuthResendVerificationParams) (SiteAuthResendVerificationRes, error) {
+func (c *Client) SiteAuthResendVerification(ctx context.Context, request *SiteResendVerificationInput, params SiteAuthResendVerificationParams) (*SiteVerificationRequestAccepted, error) {
 	res, err := c.sendSiteAuthResendVerification(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSiteAuthResendVerification(ctx context.Context, request *SiteResendVerificationInput, params SiteAuthResendVerificationParams) (res SiteAuthResendVerificationRes, err error) {
+func (c *Client) sendSiteAuthResendVerification(ctx context.Context, request *SiteResendVerificationInput, params SiteAuthResendVerificationParams) (res *SiteVerificationRequestAccepted, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteAuth_resendVerification"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -5995,23 +6004,23 @@ func (c *Client) sendSiteAuthSecondFactor(ctx context.Context, request *SiteLogi
 //
 // Create an Unverified User (ADR 0030): no session, no Workspace. A verification mail request is
 // accepted (202) subject to the same address wait as verification resend (ADR 0223). An address wait
-// refuses the request with 429, Retry-After, and the same Verification-Next-Request-At and optional
-// Verification-Wait headers as the accepted response. The answer is the same for taken and untaken
-// addresses (ADR 0031): the owner of a taken address gets a notice by mail instead. Acceptance sets
-// the Sign-up browser cookie (httpOnly, SameSite=Strict, scoped to the auth prefix shared by verify
-// and resend), which binds the link to this browser, so the header does not say whether the address is
-// taken either. The password is required (400 otherwise). On an Instance that does not require email
-// verification (the selfhosted Mode) there is no mail to carry that notice and no link: the request
-// creates a Verified User with its first Workspace at once (202, no session and no cookie: the User
-// signs in next), and a taken address answers 409. Sign-up is open on every Instance (ADR 0063).
+// refuses the request with 429, Retry-After, and the problem's `nextRequestAt`, the field the accepted
+// response carries too. The answer is the same for taken and untaken addresses (ADR 0031): the owner
+// of a taken address gets a notice by mail instead. Acceptance sets the Sign-up browser cookie
+// (httpOnly, SameSite=Strict, scoped to the auth prefix shared by verify and resend), which binds the
+// link to this browser, so the header does not say whether the address is taken either. The password
+// is required (400 otherwise). On an Instance that does not require email verification (the selfhosted
+// Mode) there is no mail to carry that notice and no link: the request creates a Verified User with
+// its first Workspace at once (202, no session and no cookie: the User signs in next), and a taken
+// address answers 409. Sign-up is open on every Instance (ADR 0063).
 //
 // POST /auth/sign-up
-func (c *Client) SiteAuthSignUp(ctx context.Context, request *SiteSignUpInput) (SiteAuthSignUpRes, error) {
+func (c *Client) SiteAuthSignUp(ctx context.Context, request *SiteSignUpInput) (*SiteVerificationRequestAcceptedHeaders, error) {
 	res, err := c.sendSiteAuthSignUp(ctx, request)
 	return res, err
 }
 
-func (c *Client) sendSiteAuthSignUp(ctx context.Context, request *SiteSignUpInput) (res SiteAuthSignUpRes, err error) {
+func (c *Client) sendSiteAuthSignUp(ctx context.Context, request *SiteSignUpInput) (res *SiteVerificationRequestAcceptedHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteAuth_signUp"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -31681,6 +31690,147 @@ func (c *Client) sendSiteSmsConsentsConfirm(ctx context.Context, request *Consen
 
 	stage = "DecodeResponse"
 	result, err := decodeSiteSmsConsentsConfirmResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteSmsPreviewRender invokes SiteSmsPreview_render operation.
+//
+// Render an SMS's text that is not saved, for its editor's Preview: the text a send of it would go out
+// as to a sample Contact, from the same render, and the parts it takes. It writes nothing and sends
+// nothing. A text that does not render is a 400 with its reason under `/text`, as a save's. Every
+// Member who may edit a message may preview it.
+//
+// POST /workspaces/{workspaceId}/sms-preview
+func (c *Client) SiteSmsPreviewRender(ctx context.Context, request *SitePreviewSmsInput, params SiteSmsPreviewRenderParams) (*SitePreviewSmsResult, error) {
+	res, err := c.sendSiteSmsPreviewRender(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendSiteSmsPreviewRender(ctx context.Context, request *SitePreviewSmsInput, params SiteSmsPreviewRenderParams) (res *SitePreviewSmsResult, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteSmsPreview_render"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/sms-preview"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteSmsPreviewRenderOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := int64(params.WorkspaceId); true {
+				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/sms-preview"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeSiteSmsPreviewRenderRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, SiteSmsPreviewRenderOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteSmsPreviewRenderResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

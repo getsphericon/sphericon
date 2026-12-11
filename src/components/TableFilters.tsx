@@ -18,7 +18,7 @@ export function ActiveTableFilters({ filters }: { filters: TableFilter[] }) {
     return null
   }
   return (
-    <Scroller flex={1} miw={0} controlSize={20}>
+    <Scroller flex={1} miw="10rem" controlSize={20}>
       <Group gap={4} wrap="nowrap" w="max-content">
         {filters.map(({ key, label, onRemove }) => (
           <Pill

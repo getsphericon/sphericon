@@ -4,6 +4,8 @@ import {
   siteCapturedMessagesListOptions,
   siteContactsListOptions,
   siteEnrollmentsListOptions,
+  siteEventsListOptions,
+  siteLiveEventsListOptions,
   siteRuleFiringsListOptions,
   siteRulesListOptions,
   siteSegmentsListOptions,
@@ -19,11 +21,15 @@ import type {
   SiteAutomationsListData,
   SiteBroadcastsListData,
   SiteContactsListData,
+  SiteEventsListData,
+  SiteLiveEventsListData,
   SiteRuleFiringsListData,
   SiteTransactionalEmailsListData,
 } from '../generated/site/types.gen.ts'
+import { zSiteTagsListQuery } from '../generated/site/zod.gen.ts'
 import { staffWorkspacesListOptions } from '../generated/staffee/@tanstack/react-query.gen.ts'
 import type { StaffWorkspacesListData } from '../generated/staffee/types.gen.ts'
+import { maxPageSize } from './bounds.ts'
 
 // The list queries of the paged lists, each built from its route's search: the route's loader
 // loads it (`loaderDeps` is the search), and the page reads the same query with useSuspenseQuery,
@@ -207,6 +213,15 @@ export const tagsListQuery = (workspaceId: string, search: TextSearch) =>
     query: { ...paging(search), ...(search.search && { search: search.search }) },
   })
 
+// The Workspace's Tags as the Contact form, the tags filter and the Condition builder offer them:
+// the first page of the most the contract holds, one query for all three, so they are read and
+// cached once.
+export const tagSuggestionsQuery = (workspaceId: string) =>
+  siteTagsListOptions({
+    path: { workspaceId },
+    query: { pageSize: maxPageSize(zSiteTagsListQuery) },
+  })
+
 export const templatesListQuery = (workspaceId: string, search: TextSearch) =>
   siteTemplatesListOptions({
     path: { workspaceId },
@@ -240,5 +255,50 @@ export const staffWorkspacesListQuery = (
       ...paging(search, 25),
       ...(search.search && { search: search.search }),
       ...(search.review && { review: search.review }),
+    },
+  })
+
+// The activity feed of the Workspace: the action, Broadcast and Automation it is filtered by, in the
+// route's search. Live mode refetches it (a caller adds `refetchInterval`).
+export const eventsListQuery = (
+  workspaceId: string,
+  search: Paged &
+    Filters<Pick<Query<SiteEventsListData>, 'action' | 'broadcastId' | 'automationId'>>,
+) =>
+  siteEventsListOptions({
+    path: { workspaceId },
+    query: {
+      ...paging(search, 25),
+      ...(search.action && { action: search.action }),
+      ...(search.broadcastId && { broadcastId: search.broadcastId }),
+      ...(search.automationId && { automationId: search.automationId }),
+    },
+  })
+
+// The events of one Contact, the machine ones (ADR 0053) only when the switch asks for them.
+export const contactEventsListQuery = (
+  workspaceId: string,
+  contactId: string,
+  search: Paged & { machine: boolean },
+) =>
+  siteEventsListOptions({
+    path: { workspaceId },
+    query: { ...paging(search), contactId, includeMachine: search.machine },
+  })
+
+// The tracking attempts of the live events view, in the server's page size.
+export const liveEventsListQuery = (
+  workspaceId: string,
+  search: Paged &
+    Filters<Pick<Query<SiteLiveEventsListData>, 'action' | 'identifier' | 'source' | 'outcome'>>,
+) =>
+  siteLiveEventsListOptions({
+    path: { workspaceId },
+    query: {
+      page: search.page,
+      ...(search.action && { action: search.action }),
+      ...(search.identifier && { identifier: search.identifier }),
+      ...(search.source && { source: search.source }),
+      ...(search.outcome && { outcome: search.outcome }),
     },
   })

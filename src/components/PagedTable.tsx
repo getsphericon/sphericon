@@ -181,6 +181,8 @@ function PagedTableBody<TPage extends Page, TError extends ApiErrorLike, TKey ex
       <DataTable<TPage['items'][number]>
         // Striped, so the eye keeps its row across the columns (docs/standards/ui.md).
         striped
+        // The table is named by its collection, whether or not a page header shows the title.
+        attributes={{ table: { 'aria-label': collection } }}
         rowClick={rowClick}
         data={items}
         columns={columns}

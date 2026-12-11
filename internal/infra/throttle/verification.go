@@ -17,8 +17,7 @@ const verificationInterval = time.Minute
 
 // VerificationSchedule describes when the address can ask for another verification email.
 type VerificationSchedule struct {
-	NextRequestAt   time.Time
-	BudgetExhausted bool
+	NextRequestAt time.Time
 }
 
 // TakeVerification grants a Sign-up or resend request and returns when the address can request
@@ -87,9 +86,9 @@ func (a *Attempts) TakeVerification(ctx context.Context, address string) (Verifi
 	next := current.LastAttemptAt.UTC().Add(wait)
 	if refused {
 		return VerificationSchedule{}, &ratelimit.WaitError{
-			Policy: ratelimit.PolicyVerificationAddress, At: now, BudgetExhausted: exhausted,
+			Policy: ratelimit.PolicyVerificationAddress, At: now,
 			Wait: next.Sub(now), Limit: limit,
 		}
 	}
-	return VerificationSchedule{NextRequestAt: next, BudgetExhausted: exhausted}, nil
+	return VerificationSchedule{NextRequestAt: next}, nil
 }

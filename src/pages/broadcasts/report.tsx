@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { BroadcastStatusBadge } from '../../components/BroadcastStatusBadge.tsx'
 import { LinkClickTable } from '../../components/LinkClickTable.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
-import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
+import { ResourceActionsChevron } from '../../components/ResourceActionsChevron.tsx'
 import { EditLink } from '../../components/ResourceLinks.tsx'
 import {
   siteBroadcastLinksListOptions,
@@ -166,7 +166,7 @@ export function BroadcastReportView({
               header"): Archive or Restore, undone by each other, and Cancel, which stops a send
               for good, so it is red and never in view. */}
           {broadcast.status === 'sending' || archivable ? (
-            <ResourceActionsMenu hasPrimaryAction label={t(($) => $.broadcasts.actions)}>
+            <ResourceActionsChevron label={t(($) => $.broadcasts.actions)}>
               {archivable && broadcast.archivedAt ? (
                 <Menu.Item
                   leftSection={<IconArchiveOff size={16} />}
@@ -194,7 +194,7 @@ export function BroadcastReportView({
                   {t(($) => $.broadcasts.cancel.action)}
                 </Menu.Item>
               ) : null}
-            </ResourceActionsMenu>
+            </ResourceActionsChevron>
           ) : null}
         </Button.Group>
       </PageHeader>

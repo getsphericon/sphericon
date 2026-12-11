@@ -6,11 +6,11 @@ import { useTranslation } from 'react-i18next'
 import { CountryFlag } from '../../components/CountryFlag.tsx'
 import { submitRefusals } from '../../forms/refusals.ts'
 import { withForm } from '../../forms/useAppForm.ts'
-import { siteTagsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { zSiteUpdateContactInput } from '../../generated/site/zod.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { countryOptions } from '../../utils/countries.ts'
 import { TIME_ZONES } from '../../utils/datetime.ts'
+import { tagSuggestionsQuery } from '../../utils/listQueries.ts'
 import { blankContact } from './contactSchema.ts'
 
 // The fields of a Contact, which its create modal and its edit page both render in a form of their
@@ -31,7 +31,7 @@ export const ContactFields = withForm({
     // A stored zone the list lacks (an alias) stays selectable.
     const zones =
       timeZone === null || TIME_ZONES.includes(timeZone) ? TIME_ZONES : [...TIME_ZONES, timeZone]
-    const tags = useQuery(siteTagsListOptions({ path: { workspaceId } })).data?.items ?? []
+    const tags = useQuery(tagSuggestionsQuery(workspaceId)).data?.items ?? []
     const knownTags = tags.map((tag) => tag.name)
 
     return (

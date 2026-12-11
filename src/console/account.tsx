@@ -1,6 +1,5 @@
 import { Button, Card, DataList, Group, Stack, Text } from '@mantine/core'
-import { useQueryClient } from '@tanstack/react-query'
-import { useNavigate, useRouteContext } from '@tanstack/react-router'
+import { useRouteContext } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { AuthenticatorSetup } from '../components/AuthenticatorSetup.tsx'
@@ -19,14 +18,8 @@ import type { StaffAuthenticatorReplacement } from '../generated/staff/types.gen
 import { useActionModal } from '../hooks/useActionModal.tsx'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import { Route as consoleAuthedRoute } from '../routes/console/_authed/route.tsx'
-import { Route as consoleLoginRoute } from '../routes/console/login.tsx'
 
-interface ActionProps {
-  onClose: () => void
-  onChanged: () => Promise<void>
-}
-
-function ChangePasswordForm({ onClose, onChanged }: ActionProps) {
+function ChangePasswordForm({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { currentPassword: '', newPassword: '', code: '' },
@@ -37,11 +30,9 @@ function ChangePasswordForm({ onClose, onChanged }: ActionProps) {
   })
   const change = useResourceMutation({
     mutation: { ...staffMeChangePasswordMutation(), gcTime: 0 },
-    invalidate: false,
     form,
     successMessage: t(($) => $.console.account.passwordChanged),
     errorTitle: t(($) => $.profile.passwordErrorTitle),
-    onDone: onChanged,
   })
   async function save(body: typeof form.state.values) {
     await change.mutateAsync({ body })
@@ -87,8 +78,10 @@ function ChangePasswordForm({ onClose, onChanged }: ActionProps) {
 function ConfirmReplacementForm({
   replacement,
   onClose,
-  onChanged,
-}: ActionProps & { replacement: StaffAuthenticatorReplacement }) {
+}: {
+  replacement: StaffAuthenticatorReplacement
+  onClose: () => void
+}) {
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { currentPassword: '', code: '', newCode: '' },
@@ -99,11 +92,9 @@ function ConfirmReplacementForm({
   })
   const replace = useResourceMutation({
     mutation: { ...staffMeReplaceAuthenticatorMutation(), gcTime: 0 },
-    invalidate: false,
     form,
     successMessage: t(($) => $.console.account.authenticatorChanged),
     errorTitle: t(($) => $.console.account.authenticatorError),
-    onDone: onChanged,
   })
   async function save(proof: typeof form.state.values) {
     await replace.mutateAsync({ body: { ...proof, challenge: replacement.challenge } })
@@ -143,7 +134,7 @@ function ConfirmReplacementForm({
   )
 }
 
-function ReplaceAuthenticatorForm({ onClose, onChanged }: ActionProps) {
+function ReplaceAuthenticatorForm({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
   const start = useResourceMutation({
     mutation: { ...staffMeStartAuthenticatorReplacementMutation(), gcTime: 0 },
@@ -151,9 +142,7 @@ function ReplaceAuthenticatorForm({ onClose, onChanged }: ActionProps) {
     errorTitle: t(($) => $.console.account.startReplacementError),
   })
   if (start.data) {
-    return (
-      <ConfirmReplacementForm replacement={start.data} onClose={onClose} onChanged={onChanged} />
-    )
+    return <ConfirmReplacementForm replacement={start.data} onClose={onClose} />
   }
   return (
     <Stack>
@@ -172,20 +161,14 @@ function ReplaceAuthenticatorForm({ onClose, onChanged }: ActionProps) {
 
 export function ConsoleAccountPage() {
   const { t } = useTranslation()
-  const navigate = useNavigate()
-  const queryClient = useQueryClient()
   const { staff } = useRouteContext({ from: consoleAuthedRoute.id })
-  const signInAgain = async () => {
-    queryClient.clear()
-    await navigate({ to: consoleLoginRoute.to, replace: true })
-  }
   const password = useActionModal(
     t(($) => $.profile.passwordSectionTitle),
-    (close) => <ChangePasswordForm onClose={close} onChanged={signInAgain} />,
+    (close) => <ChangePasswordForm onClose={close} />,
   )
   const authenticator = useActionModal(
     t(($) => $.console.account.replaceAuthenticator),
-    (close) => <ReplaceAuthenticatorForm onClose={close} onChanged={signInAgain} />,
+    (close) => <ReplaceAuthenticatorForm onClose={close} />,
   )
 
   return (
