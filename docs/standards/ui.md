@@ -205,7 +205,9 @@ A console form is a TanStack form (ADR 0205): `useAppForm` with the bound Mantin
 - The submit button stays enabled: it is how the person finds what is missing. It is disabled only
   when a prerequisite is missing, in a confirmation modal, or while its Save is pending ("Editors").
 - Put the format in the field's constraint text, not in the error, and not as a placeholder
-  (Mantine `description`); the error says which requirement failed.
+  (Mantine `description`); the error says which requirement failed. The description sits under the
+  input, above the error (the theme's `inputWrapperOrder`), so fields side by side keep their inputs
+  on one line whether they have a description or not.
 - Messages: "Name is required." / "Enter a valid email address." / "Name is too long."
 
 How it is written (the Contact's create modal and edit page, `src/pages/contacts/resource.tsx`):

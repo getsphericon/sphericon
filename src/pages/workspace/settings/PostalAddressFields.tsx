@@ -105,7 +105,6 @@ const CountryFields = withForm({
                 withAsterisk={required}
                 aria-required={required}
                 description={warning}
-                inputWrapperOrder={['label', 'input', 'description', 'error']}
               />
             )
           }}
