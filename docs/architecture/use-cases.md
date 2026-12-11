@@ -146,7 +146,7 @@ finds or creates its Internal Contact by the User reference (`contacts.InternalC
 records the Event through the intake Collect uses (`eventrecording.Module.RecordFor`). Its client event id
 names the occurrence (a User's Sign-up started and Email confirmed once each, any other fact by its
 event), so a delivery repeated adds no copy. A fact the system caused has no User and its Event no
-Contact. The bus, the intake and Erasure know no Instance activity kind: the Events are customers' kind of
+Contact. Which events tell a fact, and what each tells, is the pure mapping of `internal/domain/instance/activityfacts`, which the consumer's filter (`jobs`) and the use case both ask. The bus, the intake and Erasure know no Instance activity kind: the Events are customers' kind of
 Event, deleted with their Contact. Deleting the Activity Workspace clears the selection (above).
 
 No `forbid_symbol` names an unchecked operation: that list holds only what the program's builders use (the raw

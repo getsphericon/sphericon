@@ -142,11 +142,11 @@ func (r ConsentRows) ContactDestinations(contactID int64) []NamedDestination {
 	return out
 }
 
-// NamedByContact matches the rows of the outer table whose destinationColumn (qualified by outer)
+// NamedByContact matches the rows of an outer table whose destinationColumn (qualified by it)
 // holds a Destination one of the Contact's opt-outs, Confirmations or Suppressions names, on the
 // Channel sameChannel says of the named row's alias: the rows of another consent table of the
 // Destination's own Channel, or the Events whose email or phone column is of a fixed one.
-func NamedByContact(outer *sql.Selector, contactID int64, destinationColumn string, sameChannel func(named *sql.SelectTable) *sql.Predicate) *sql.Predicate {
+func NamedByContact(contactID int64, destinationColumn string, sameChannel func(named *sql.SelectTable) *sql.Predicate) *sql.Predicate {
 	named := func(table string) *sql.Predicate {
 		// raw sql: a correlated EXISTS over another consent table, which ent's predicates cannot name.
 		t := sql.Table(table).As("named_" + table)
@@ -162,7 +162,7 @@ func NamedByContact(outer *sql.Selector, contactID int64, destinationColumn stri
 // namedByContact is NamedByContact over the rows of the outer consent table, each on the Channel
 // of the row that names it.
 func namedByContact(outer *sql.Selector, contactID int64) *sql.Predicate {
-	return NamedByContact(outer, contactID, outer.C(unsubscribe.FieldDestination), func(t *sql.SelectTable) *sql.Predicate {
+	return NamedByContact(contactID, outer.C(unsubscribe.FieldDestination), func(t *sql.SelectTable) *sql.Predicate {
 		return sql.ColumnsEQ(t.C(unsubscribe.FieldChannel), outer.C(unsubscribe.FieldChannel))
 	})
 }

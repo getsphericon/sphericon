@@ -213,7 +213,7 @@ func (m *Module) readHistory(ctx context.Context, s *ent.Scoped, c *ent.Contact,
 // namedByRows matches the Events whose column (the email or the phone, of ch) holds a Destination
 // that an opt-out, a Confirmation or a Suppression of the Contact contactID names.
 func namedByRows(sel *sql.Selector, contactID int64, column string, ch channels.Channel) *sql.Predicate {
-	return eligibility.NamedByContact(sel, contactID, sel.C(column), func(t *sql.SelectTable) *sql.Predicate {
+	return eligibility.NamedByContact(contactID, sel.C(column), func(t *sql.SelectTable) *sql.Predicate {
 		return sql.EQ(t.C(unsubscribe.FieldChannel), string(ch))
 	})
 }
