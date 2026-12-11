@@ -47116,6 +47116,12 @@ func (s *ProblemDetails) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.NextRequestAt.Set {
+			e.FieldStart("nextRequestAt")
+			s.NextRequestAt.Encode(e)
+		}
+	}
+	{
 		if s.Debug.Set {
 			e.FieldStart("debug")
 			s.Debug.Encode(e)
@@ -47143,7 +47149,7 @@ func (s *ProblemDetails) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfProblemDetails = [11]string{
+var jsonFieldsNameOfProblemDetails = [12]string{
 	0:  "code",
 	1:  "type",
 	2:  "title",
@@ -47152,9 +47158,10 @@ var jsonFieldsNameOfProblemDetails = [11]string{
 	5:  "instance",
 	6:  "errors",
 	7:  "retryAfter",
-	8:  "debug",
-	9:  "usedBy",
-	10: "workspaces",
+	8:  "nextRequestAt",
+	9:  "debug",
+	10: "usedBy",
+	11: "workspaces",
 }
 
 // Decode decodes ProblemDetails from json.
@@ -47252,6 +47259,16 @@ func (s *ProblemDetails) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"retryAfter\"")
+			}
+		case "nextRequestAt":
+			if err := func() error {
+				s.NextRequestAt.Reset()
+				if err := s.NextRequestAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"nextRequestAt\"")
 			}
 		case "debug":
 			if err := func() error {
@@ -105878,6 +105895,69 @@ func (s *SiteUserResource) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *SiteUserResource) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SiteVerificationRequestAccepted) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteVerificationRequestAccepted) encodeFields(e *jx.Encoder) {
+	{
+		if s.NextRequestAt.Set {
+			e.FieldStart("nextRequestAt")
+			s.NextRequestAt.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfSiteVerificationRequestAccepted = [1]string{
+	0: "nextRequestAt",
+}
+
+// Decode decodes SiteVerificationRequestAccepted from json.
+func (s *SiteVerificationRequestAccepted) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteVerificationRequestAccepted to nil")
+	}
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "nextRequestAt":
+			if err := func() error {
+				s.NextRequestAt.Reset()
+				if err := s.NextRequestAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"nextRequestAt\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteVerificationRequestAccepted")
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteVerificationRequestAccepted) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteVerificationRequestAccepted) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

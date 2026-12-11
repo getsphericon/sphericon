@@ -4935,7 +4935,7 @@ func (s *Server) handleSiteAuthLogoutRequest(args [0]string, argsEscaped bool, w
 // is unknown, already verified or unverified, so it adds no enumeration; only an Unverified User gets
 // a mail. Uses Sign-up's address wait (ADR 0223) when email verification is required and has its own
 // per-IP limit. When verification is off, the per-address budget is silent and acceptance carries no
-// schedule.
+// `nextRequestAt`.
 //
 // POST /auth/resend-verification
 func (s *Server) handleSiteAuthResendVerificationRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -5042,7 +5042,7 @@ func (s *Server) handleSiteAuthResendVerificationRequest(args [0]string, argsEsc
 		}
 	}()
 
-	var response SiteAuthResendVerificationRes
+	var response *SiteVerificationRequestAccepted
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -5064,7 +5064,7 @@ func (s *Server) handleSiteAuthResendVerificationRequest(args [0]string, argsEsc
 		type (
 			Request  = *SiteResendVerificationInput
 			Params   = SiteAuthResendVerificationParams
-			Response = SiteAuthResendVerificationRes
+			Response = *SiteVerificationRequestAccepted
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -5434,15 +5434,15 @@ func (s *Server) handleSiteAuthSecondFactorRequest(args [0]string, argsEscaped b
 //
 // Create an Unverified User (ADR 0030): no session, no Workspace. A verification mail request is
 // accepted (202) subject to the same address wait as verification resend (ADR 0223). An address wait
-// refuses the request with 429, Retry-After, and the same Verification-Next-Request-At and optional
-// Verification-Wait headers as the accepted response. The answer is the same for taken and untaken
-// addresses (ADR 0031): the owner of a taken address gets a notice by mail instead. Acceptance sets
-// the Sign-up browser cookie (httpOnly, SameSite=Strict, scoped to the auth prefix shared by verify
-// and resend), which binds the link to this browser, so the header does not say whether the address is
-// taken either. The password is required (400 otherwise). On an Instance that does not require email
-// verification (the selfhosted Mode) there is no mail to carry that notice and no link: the request
-// creates a Verified User with its first Workspace at once (202, no session and no cookie: the User
-// signs in next), and a taken address answers 409. Sign-up is open on every Instance (ADR 0063).
+// refuses the request with 429, Retry-After, and the problem's `nextRequestAt`, the field the accepted
+// response carries too. The answer is the same for taken and untaken addresses (ADR 0031): the owner
+// of a taken address gets a notice by mail instead. Acceptance sets the Sign-up browser cookie
+// (httpOnly, SameSite=Strict, scoped to the auth prefix shared by verify and resend), which binds the
+// link to this browser, so the header does not say whether the address is taken either. The password
+// is required (400 otherwise). On an Instance that does not require email verification (the selfhosted
+// Mode) there is no mail to carry that notice and no link: the request creates a Verified User with
+// its first Workspace at once (202, no session and no cookie: the User signs in next), and a taken
+// address answers 409. Sign-up is open on every Instance (ADR 0063).
 //
 // POST /auth/sign-up
 func (s *Server) handleSiteAuthSignUpRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -5538,7 +5538,7 @@ func (s *Server) handleSiteAuthSignUpRequest(args [0]string, argsEscaped bool, w
 		}
 	}()
 
-	var response SiteAuthSignUpRes
+	var response *SiteVerificationRequestAcceptedHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -5555,7 +5555,7 @@ func (s *Server) handleSiteAuthSignUpRequest(args [0]string, argsEscaped bool, w
 		type (
 			Request  = *SiteSignUpInput
 			Params   = struct{}
-			Response = SiteAuthSignUpRes
+			Response = *SiteVerificationRequestAcceptedHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,

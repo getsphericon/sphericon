@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "date"
 require "microsoft_kiota_abstractions"
 
 module Sphericon
@@ -66,6 +67,15 @@ module Sphericon
 
         def instance=(value)
           @backing_store.set("instance", value)
+        end
+
+        # When the next request of the kind a 429 refused will be accepted; sent only by the Sign-upaddress wait of a verification mail request (ADR 0223)
+        def next_request_at
+          @backing_store.get("nextRequestAt")
+        end
+
+        def next_request_at=(value)
+          @backing_store.set("nextRequestAt", value)
         end
 
         # Seconds to wait before retrying; set on a 429 so a client that only sees the body can show the wait
@@ -148,6 +158,7 @@ module Sphericon
             "detail" => ->(n) { @backing_store.set("detail", n.get_string_value) },
             "errors" => ->(n) { @backing_store.set("errors", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::FieldProblem.create_from_discriminator_value(pn) })) },
             "instance" => ->(n) { @backing_store.set("instance", n.get_string_value) },
+            "nextRequestAt" => ->(n) { @backing_store.set("nextRequestAt", n.get_date_time_value) },
             "retryAfter" => ->(n) { @backing_store.set("retryAfter", n.get_number_value) },
             "status" => ->(n) { @backing_store.set("status", n.get_number_value) },
             "title" => ->(n) { @backing_store.set("title", n.get_string_value) },
@@ -169,6 +180,7 @@ module Sphericon
           writer.write_string_value("detail", @backing_store.get("detail"))
           writer.write_collection_of_object_values("errors", @backing_store.get("errors"))
           writer.write_string_value("instance", @backing_store.get("instance"))
+          writer.write_date_time_value("nextRequestAt", @backing_store.get("nextRequestAt"))
           writer.write_number_value("retryAfter", @backing_store.get("retryAfter"))
           writer.write_number_value("status", @backing_store.get("status"))
           writer.write_string_value("title", @backing_store.get("title"))

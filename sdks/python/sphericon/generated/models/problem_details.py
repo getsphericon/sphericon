@@ -1,4 +1,5 @@
 from __future__ import annotations
+import datetime
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from kiota_abstractions.api_error import APIError
@@ -33,6 +34,8 @@ class ProblemDetails(APIError, AdditionalDataHolder, BackedModel, Parsable):
     errors: Optional[list[FieldProblem]] = None
     # A URI reference that identifies the specific occurrence
     instance: Optional[str] = None
+    # When the next request of the kind a 429 refused will be accepted; sent only by the Sign-upaddress wait of a verification mail request (ADR 0223)
+    next_request_at: Optional[datetime.datetime] = None
     # Seconds to wait before retrying; set on a 429 so a client that only sees the body can show the wait
     retry_after: Optional[int] = None
     # HTTP status code
@@ -80,6 +83,7 @@ class ProblemDetails(APIError, AdditionalDataHolder, BackedModel, Parsable):
             "detail": lambda n : setattr(self, 'detail', n.get_str_value()),
             "errors": lambda n : setattr(self, 'errors', n.get_collection_of_object_values(FieldProblem)),
             "instance": lambda n : setattr(self, 'instance', n.get_str_value()),
+            "nextRequestAt": lambda n : setattr(self, 'next_request_at', n.get_datetime_value()),
             "retryAfter": lambda n : setattr(self, 'retry_after', n.get_int_value()),
             "status": lambda n : setattr(self, 'status', n.get_int_value()),
             "title": lambda n : setattr(self, 'title', n.get_str_value()),
@@ -102,6 +106,7 @@ class ProblemDetails(APIError, AdditionalDataHolder, BackedModel, Parsable):
         writer.write_str_value("detail", self.detail)
         writer.write_collection_of_object_values("errors", self.errors)
         writer.write_str_value("instance", self.instance)
+        writer.write_datetime_value("nextRequestAt", self.next_request_at)
         writer.write_int_value("retryAfter", self.retry_after)
         writer.write_int_value("status", self.status)
         writer.write_str_value("title", self.title)

@@ -1369,6 +1369,12 @@ func (s *ProblemDetails) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.NextRequestAt.Set {
+			e.FieldStart("nextRequestAt")
+			s.NextRequestAt.Encode(e)
+		}
+	}
+	{
 		if s.Debug.Set {
 			e.FieldStart("debug")
 			s.Debug.Encode(e)
@@ -1396,7 +1402,7 @@ func (s *ProblemDetails) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfProblemDetails = [11]string{
+var jsonFieldsNameOfProblemDetails = [12]string{
 	0:  "code",
 	1:  "type",
 	2:  "title",
@@ -1405,9 +1411,10 @@ var jsonFieldsNameOfProblemDetails = [11]string{
 	5:  "instance",
 	6:  "errors",
 	7:  "retryAfter",
-	8:  "debug",
-	9:  "usedBy",
-	10: "workspaces",
+	8:  "nextRequestAt",
+	9:  "debug",
+	10: "usedBy",
+	11: "workspaces",
 }
 
 // Decode decodes ProblemDetails from json.
@@ -1505,6 +1512,16 @@ func (s *ProblemDetails) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"retryAfter\"")
+			}
+		case "nextRequestAt":
+			if err := func() error {
+				s.NextRequestAt.Reset()
+				if err := s.NextRequestAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"nextRequestAt\"")
 			}
 		case "debug":
 			if err := func() error {

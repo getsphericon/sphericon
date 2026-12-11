@@ -1,82 +1,51 @@
 import { useCountdown, useLocalStorage } from '@mantine/hooks'
 
-import { parseDeadlineMillis } from '../utils/datetime.ts'
+import { minutesUntil, parseDeadlineMillis } from '../utils/datetime.ts'
 import { useFormat } from './useFormat.ts'
 
-interface VerificationMailWait {
-  deadline: string
-  budgetExhausted: boolean
+// The minute wait between two requests is shown as a countdown; a longer wait, as the local time.
+// Which one a wait is, is decided when the server's `nextRequestAt` arrives, so the hour wait stays
+// a local time while its last minute runs out.
+const COUNTDOWN_MAX_MINUTES = 1
+
+interface RememberedWait {
+  nextRequestAt: string
+  local: boolean
 }
 
-const EMPTY: Record<string, VerificationMailWait> = {}
-
-export class VerificationMailWaitRefusal extends Error {
-  constructor(
-    readonly wait: VerificationMailWait,
-    cause: unknown,
-  ) {
-    super('Verification mail request refused', { cause })
-  }
-}
-
-// The two operations share these response headers on acceptance and address refusal.
-// A generic IP limit has neither header and still goes through the usual error handling.
-export function verificationMailWait({
-  response,
-  error,
-}: {
-  response?: Response
-  error?: unknown
-}) {
-  if (!response) {
-    throw error
-  }
-  const deadline = response.headers.get('Verification-Next-Request-At')
-  const wait = deadline
-    ? { deadline, budgetExhausted: response.headers.get('Verification-Wait') === 'budget' }
-    : null
-  if (response.status === 429 && wait) {
-    throw new VerificationMailWaitRefusal(wait, error)
-  }
-  if (!response.ok) {
-    throw error
-  }
-  return wait
-}
+const EMPTY: Record<string, RememberedWait> = {}
 
 function addressKey(email: string) {
   return `email:${email.trim().toLowerCase()}`
 }
 
-// Remember the server's deadlines by normalized address when a notice is opened again or in another tab.
+// Remember the server's `nextRequestAt` by normalized address when a notice is opened again or in another tab.
 export function useVerificationMailWait(email: string) {
   const { formatDateTime } = useFormat()
-  const [deadlines, setDeadlines] = useLocalStorage({
-    key: 'verification-mail-deadlines',
+  const [waits, setWaits] = useLocalStorage({
+    key: 'verification-mail-next-request-at',
     defaultValue: EMPTY,
     getInitialValueInEffect: false,
   })
-  const wait = deadlines[addressKey(email)]
+  const wait = waits[addressKey(email)]
   const { count } = useCountdown(
-    wait
-      ? {
-          targetDate: parseDeadlineMillis(wait.deadline),
-          interval: wait.budgetExhausted ? 60_000 : 1_000,
-        }
-      : {},
+    wait ? { targetDate: parseDeadlineMillis(wait.nextRequestAt), interval: 1_000 } : {},
   )
   const seconds = wait ? Math.ceil(count / 1000) : 0
   return {
     seconds,
-    localDeadline: wait?.budgetExhausted && seconds > 0 ? formatDateTime(wait.deadline) : null,
-    remember(address: string, nextWait: VerificationMailWait) {
-      setDeadlines((current) => ({
+    localDeadline: wait?.local && seconds > 0 ? formatDateTime(wait.nextRequestAt) : null,
+    remember(address: string, nextRequestAt: string) {
+      setWaits((stored) => ({
         ...Object.fromEntries(
-          Object.entries(current).filter(
-            ([, value]) => parseDeadlineMillis(value.deadline) > Date.now(),
+          Object.entries(stored).filter(
+            ([, value]) => parseDeadlineMillis(value.nextRequestAt) > Date.now(),
           ),
         ),
-        [addressKey(address)]: nextWait,
+        [addressKey(address)]: {
+          nextRequestAt,
+          local: minutesUntil(nextRequestAt) > COUNTDOWN_MAX_MINUTES,
+        },
       }))
     },
   }

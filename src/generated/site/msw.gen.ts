@@ -187,7 +187,7 @@ export function handleSiteAuthResendVerification(response?: HandleSiteAuthResend
     }
     const body = response?.body;
     if (body !== undefined) {
-      return new HttpResponse(body, { status: response?.status ?? 202 });
+      return HttpResponse.json(body, { status: response?.status ?? 202 });
     }
     if (options?.responseFallback === 'passthrough') {
       return;
@@ -268,7 +268,7 @@ export function handleSiteAuthSignUp(response?: HandleSiteAuthSignUpResponse | H
     }
     const body = response?.body;
     if (body !== undefined) {
-      return new HttpResponse(body, { status: response?.status ?? 202 });
+      return HttpResponse.json(body, { status: response?.status ?? 202 });
     }
     if (options?.responseFallback === 'passthrough') {
       return;

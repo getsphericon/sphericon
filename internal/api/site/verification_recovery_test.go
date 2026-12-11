@@ -51,25 +51,21 @@ func recoveryOutcomes(t *testing.T, out *bytes.Buffer) []string {
 	return outcomes
 }
 
-func tryResendVerification(t *testing.T, browser *siteapi.Client, address string) (*siteapi.SiteAuthResendVerificationAccepted, error) {
+func tryResendVerification(t *testing.T, browser *siteapi.Client, address string) (*siteapi.SiteVerificationRequestAccepted, error) {
 	t.Helper()
-	response, err := browser.SiteAuthResendVerification(t.Context(), &siteapi.SiteResendVerificationInput{
+	return browser.SiteAuthResendVerification(t.Context(), &siteapi.SiteResendVerificationInput{
 		Email: siteapi.EmailAddress(address),
 	}, siteapi.SiteAuthResendVerificationParams{})
-	if err != nil {
-		return nil, err
-	}
-	return acceptedResend(t, response), nil
 }
 
-func refusedResendHeaders(t *testing.T, env *testhelper.TestEnv, address string) http.Header {
+func refusedResend(t *testing.T, env *testhelper.TestEnv, address string) *httptest.ResponseRecorder {
 	t.Helper()
 	body := fmt.Sprintf(`{"email":%q}`, address)
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/site/auth/resend-verification", strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	rec := env.Serve(req)
 	require.Equal(t, http.StatusTooManyRequests, rec.Code)
-	return rec.Header()
+	return rec
 }
 
 func verificationMailTo(env *testhelper.TestEnv, address string) []messaging.EmailMessage {
@@ -135,9 +131,9 @@ func TestVerificationMailRecoverySendsLatestOriginalOnce(t *testing.T) {
 	beforeRecovery := verificationMailTo(env, email)
 	assert.Empty(t, beforeRecovery)
 
-	before := refusedResendHeaders(t, env, email)
-	assert.Equal(t, accepted.VerificationNextRequestAt.Value, before.Get("Verification-Next-Request-At"))
-	assert.Equal(t, "3600", before.Get("Retry-After"))
+	before := refusedResend(t, env, email)
+	assertRefusedAt(t, time.Time(accepted.NextRequestAt.Value).UTC().Format(time.RFC3339Nano), before)
+	assert.Equal(t, "3600", before.Header().Get("Retry-After"))
 
 	first := recoverVerificationMail(t, env)
 	assert.ElementsMatch(t, []string{
@@ -152,9 +148,9 @@ func TestVerificationMailRecoverySendsLatestOriginalOnce(t *testing.T) {
 	secondMails := verificationMailTo(env, secondEmail)
 	assert.Contains(t, noticeHeaders(secondMails), noticeHeader{to: secondEmail, subject: "Verify your Sphericon email"})
 
-	after := refusedResendHeaders(t, env, email)
-	assert.Equal(t, before.Get("Verification-Next-Request-At"), after.Get("Verification-Next-Request-At"))
-	assert.Equal(t, before.Get("Retry-After"), after.Get("Retry-After"))
+	after := refusedResend(t, env, email)
+	assert.Equal(t, before.Body.String(), after.Body.String())
+	assert.Equal(t, before.Header().Get("Retry-After"), after.Header().Get("Retry-After"))
 
 	repeated = recoverVerificationMail(t, env)
 	assert.ElementsMatch(t, []string{
@@ -348,14 +344,13 @@ func TestResendVerificationWithoutTheGateKeepsSilentAddressBudget(t *testing.T) 
 
 	requested, err := tryResendVerification(t, browser, address)
 	require.NoError(t, err)
-	assert.Equal(t, siteapi.OptString{}, requested.VerificationNextRequestAt)
+	assert.Equal(t, siteapi.OptTimestamp{}, requested.NextRequestAt)
 	body := fmt.Sprintf(`{"email":%q}`, address)
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/site/auth/resend-verification", strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	refusedSilently := env.Serve(req)
 	assert.Equal(t, http.StatusAccepted, refusedSilently.Code)
-	nextRequestAt := refusedSilently.Header().Get("Verification-Next-Request-At")
-	assert.Empty(t, nextRequestAt)
+	assert.JSONEq(t, `{}`, refusedSilently.Body.String())
 	mails := verificationMailTo(env, address)
 	assert.Equal(t, []noticeHeader{{address, "Verify your Sphericon email"}}, noticeHeaders(mails))
 }

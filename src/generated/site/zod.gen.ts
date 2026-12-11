@@ -4806,11 +4806,6 @@ export const zSiteUpdateWorkspaceInput = z.strictObject({
 });
 
 /**
- * The address schedule for a Sign-up verification request when verification is required.
- */
-export const zSiteVerificationRequestSchedule = z.record(z.string(), z.unknown());
-
-/**
  * Prove an email address with the token sent to it
  */
 export const zSiteVerifyEmailInput = z.strictObject({
@@ -7256,6 +7251,13 @@ export const zSiteUserResource = z.object({
 });
 
 /**
+ * The accepted verification mail request (ADR 0223).
+ */
+export const zSiteVerificationRequestAccepted = z.object({
+  nextRequestAt: zTimestamp.exactOptional()
+});
+
+/**
  * A Staff hold on the Workspace's outbound sending (ADR 0009), as the Workspace's
  * members see it. It is not a suspension: it is set from outside, carries its own
  * message, and lifts by itself at its expiry.
@@ -7818,6 +7820,7 @@ export const zProblemDetails = z.object({
   instance: z.string().exactOptional(),
   errors: z.array(zFieldProblem).exactOptional(),
   retryAfter: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
+  nextRequestAt: zTimestamp.exactOptional(),
   debug: zProblemDebug.exactOptional(),
   usedBy: z.array(zUsedBy).exactOptional(),
   workspaces: z.array(zSoleOwnedWorkspace).exactOptional()
@@ -9831,6 +9834,11 @@ export const zSitePasskeyLoginFinishResponse = zSiteLoginResult;
 
 export const zSiteAuthResendVerificationBody = zSiteResendVerificationInput;
 
+/**
+ * The request has been accepted for processing, but processing has not yet completed.
+ */
+export const zSiteAuthResendVerificationResponse = zSiteVerificationRequestAccepted;
+
 export const zSiteAuthResetPasswordBody = zSiteResetPasswordInput;
 
 export const zSiteAuthSecondFactorBody = zSiteLoginSecondFactorInput;
@@ -9841,6 +9849,11 @@ export const zSiteAuthSecondFactorBody = zSiteLoginSecondFactorInput;
 export const zSiteAuthSecondFactorResponse = zSiteLoginResult;
 
 export const zSiteAuthSignUpBody = zSiteSignUpInput;
+
+/**
+ * The request has been accepted for processing, but processing has not yet completed.
+ */
+export const zSiteAuthSignUpResponse = zSiteVerificationRequestAccepted;
 
 export const zSiteAuthSigninNotMeBody = zSiteSigninNotMeInput;
 
