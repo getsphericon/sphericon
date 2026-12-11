@@ -21,7 +21,7 @@ func TestSiteContactSaveAfterATagWasAppliedWinsAndDropsTheTag(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteContactsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.ContactAliceID)}
+	params := siteapi.SiteContactsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.ContactAliceID)}
 	// The form is read before the step, and sends the Tags it shows, which lack the one the step applies.
 	form := testhelper.SiteContactEdit(ctx, t, c, fixtures.AcmeID, fixtures.ContactAliceID, func(in *siteapi.SiteUpdateContactInput) {
 		in.FirstName = "Renamed"

@@ -2,6 +2,7 @@ package site
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
@@ -11,7 +12,7 @@ import (
 // endpoint with the new one.
 func (h *Handlers) SiteWebhooksRegenerateSecret(ctx context.Context, params siteapi.SiteWebhooksRegenerateSecretParams) (*siteapi.SiteWebhookEndpointResource, error) {
 	scoped := workspaceScope(ctx)
-	e, err := h.webhooks.RegenerateSecret(ctx, scoped, int64(params.ID))
+	e, err := h.webhooks.RegenerateSecret(ctx, scoped, resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -23,7 +24,7 @@ func (h *Handlers) SiteWebhooksRegenerateSecret(ctx context.Context, params site
 // answered, at once.
 func (h *Handlers) SiteWebhooksTest(ctx context.Context, req *siteapi.TestWebhookInput, params siteapi.SiteWebhooksTestParams) (*siteapi.WebhookTestResult, error) {
 	scoped := workspaceScope(ctx)
-	res, err := h.webhooks.TestSend(ctx, scoped, int64(params.ID), req.EventType)
+	res, err := h.webhooks.TestSend(ctx, scoped, resources.EntityKey(params.ID), req.EventType)
 	if err != nil {
 		return nil, err
 	}

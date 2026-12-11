@@ -96,7 +96,7 @@ func (c *ConverterImpl) ApiTokenList(source pagination.NewestPage[*ent.ApiToken]
 func (c *ConverterImpl) ApiTokenToInfo(source *ent.ApiToken) external.ApiTokenInfo {
 	var externalapiApiTokenInfo external.ApiTokenInfo
 	if source != nil {
-		externalapiApiTokenInfo.ID = external.EntityId((*source).ID)
+		externalapiApiTokenInfo.ID = EntityID((*source).ID)
 		externalapiApiTokenInfo.Name = (*source).Name
 		if (*source).Scopes != nil {
 			externalapiApiTokenInfo.Scopes = make([]external.ApiTokenScope, len((*source).Scopes))
@@ -131,20 +131,20 @@ func (c *ConverterImpl) ApplyTagStepToResource(source automations.TagView) exter
 func (c *ConverterImpl) AttentionAutomationObjectToResource(source needsattentionreport.Subject) external.AttentionAutomationObject {
 	var externalapiAttentionAutomationObject external.AttentionAutomationObject
 	externalapiAttentionAutomationObject.Type = attentionAutomationType(source.Type)
-	externalapiAttentionAutomationObject.ID = external.EntityId(source.ID)
+	externalapiAttentionAutomationObject.ID = EntityID(source.ID)
 	return externalapiAttentionAutomationObject
 }
 func (c *ConverterImpl) AttentionBroadcastObjectToResource(source needsattentionreport.Subject) external.AttentionBroadcastObject {
 	var externalapiAttentionBroadcastObject external.AttentionBroadcastObject
 	externalapiAttentionBroadcastObject.Type = attentionBroadcastType(source.Type)
-	externalapiAttentionBroadcastObject.ID = external.EntityId(source.ID)
+	externalapiAttentionBroadcastObject.ID = EntityID(source.ID)
 	externalapiAttentionBroadcastObject.Channel = c.BroadcastChannelToResource(source.Channel)
 	return externalapiAttentionBroadcastObject
 }
 func (c *ConverterImpl) AttentionIntegrationObjectToResource(source needsattentionreport.Subject) external.AttentionIntegrationObject {
 	var externalapiAttentionIntegrationObject external.AttentionIntegrationObject
 	externalapiAttentionIntegrationObject.Type = attentionIntegrationType(source.Type)
-	externalapiAttentionIntegrationObject.ID = external.EntityId(source.ID)
+	externalapiAttentionIntegrationObject.ID = EntityID(source.ID)
 	return externalapiAttentionIntegrationObject
 }
 func (c *ConverterImpl) AttentionItemToResource(source needsattentionreport.Item) external.AttentionItem {
@@ -210,13 +210,13 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 func (c *ConverterImpl) AttentionSendingDomainEnvelopeObjectToResource(source needsattentionreport.Subject) external.AttentionSendingDomainEnvelopeObject {
 	var externalapiAttentionSendingDomainEnvelopeObject external.AttentionSendingDomainEnvelopeObject
 	externalapiAttentionSendingDomainEnvelopeObject.Type = attentionSendingDomainEnvelopeType(source.Type)
-	externalapiAttentionSendingDomainEnvelopeObject.ID = external.EntityId(source.ID)
+	externalapiAttentionSendingDomainEnvelopeObject.ID = EntityID(source.ID)
 	return externalapiAttentionSendingDomainEnvelopeObject
 }
 func (c *ConverterImpl) AttentionSendingDomainObjectToResource(source needsattentionreport.Subject) external.AttentionSendingDomainObject {
 	var externalapiAttentionSendingDomainObject external.AttentionSendingDomainObject
 	externalapiAttentionSendingDomainObject.Type = attentionSendingDomainType(source.Type)
-	externalapiAttentionSendingDomainObject.ID = external.EntityId(source.ID)
+	externalapiAttentionSendingDomainObject.ID = EntityID(source.ID)
 	return externalapiAttentionSendingDomainObject
 }
 func (c *ConverterImpl) AttentionSeverityToResource(source needsattentionreport.Severity) external.AttentionSeverity {
@@ -236,7 +236,7 @@ func (c *ConverterImpl) AttentionSeverityToResource(source needsattentionreport.
 func (c *ConverterImpl) AttentionWebhookEndpointObjectToResource(source needsattentionreport.Subject) external.AttentionWebhookEndpointObject {
 	var externalapiAttentionWebhookEndpointObject external.AttentionWebhookEndpointObject
 	externalapiAttentionWebhookEndpointObject.Type = attentionWebhookEndpointType(source.Type)
-	externalapiAttentionWebhookEndpointObject.ID = external.EntityId(source.ID)
+	externalapiAttentionWebhookEndpointObject.ID = EntityID(source.ID)
 	return externalapiAttentionWebhookEndpointObject
 }
 func (c *ConverterImpl) AuditActorToResource(source auditlog.View) external.AuditActor {
@@ -265,7 +265,7 @@ func (c *ConverterImpl) AuditEntriesToResources(source []auditlog.View) []extern
 }
 func (c *ConverterImpl) AuditEntryToResource(source auditlog.View) external.AuditEntryResource {
 	var externalapiAuditEntryResource external.AuditEntryResource
-	externalapiAuditEntryResource.ID = external.EntityId(source.ID)
+	externalapiAuditEntryResource.ID = EntityID(source.ID)
 	externalapiAuditEntryResource.OccurredAt = timestamp(source.OccurredAt)
 	externalapiAuditEntryResource.Actor = c.AuditActorToResource(source)
 	externalapiAuditEntryResource.Credential = nilAuditCredential(c, source.Credential)
@@ -486,7 +486,7 @@ func (c *ConverterImpl) AutomationStatusToResource(source automation.Status) ext
 func (c *ConverterImpl) AutomationToResource(source *ent.Automation) (external.AutomationResource, error) {
 	var externalapiAutomationResource external.AutomationResource
 	if source != nil {
-		externalapiAutomationResource.ID = external.EntityId((*source).ID)
+		externalapiAutomationResource.ID = EntityID((*source).ID)
 		externalapiAutomationResource.Name = (*source).Name
 		externalapiAutomationResource.Status = c.AutomationStatusToResource((*source).Status)
 		externalapiNilAutomationVersion, err := automationVersionOrNull(c, (*source).Edges.LiveVersion)
@@ -715,8 +715,8 @@ func (c *ConverterImpl) BroadcastList(source pagination.NewestPage[external.Broa
 func (c *ConverterImpl) BroadcastRecipientToExport(source *ent.BroadcastRecipient) external.ContactExportBroadcastRecipient {
 	var externalapiContactExportBroadcastRecipient external.ContactExportBroadcastRecipient
 	if source != nil {
-		externalapiContactExportBroadcastRecipient.ID = external.EntityId((*source).ID)
-		externalapiContactExportBroadcastRecipient.BroadcastId = external.EntityId((*source).BroadcastID)
+		externalapiContactExportBroadcastRecipient.ID = EntityID((*source).ID)
+		externalapiContactExportBroadcastRecipient.BroadcastId = EntityID((*source).BroadcastID)
 		externalapiContactExportBroadcastRecipient.UnsubscribedAt = nilTimestamp((*source).UnsubscribedAt)
 		externalapiContactExportBroadcastRecipient.CreatedAt = timestamp((*source).CreatedAt)
 	}
@@ -812,7 +812,7 @@ func (c *ConverterImpl) BroadcastSummarized(source external.BroadcastSummary) ex
 func (c *ConverterImpl) BroadcastToSummary(source *ent.Broadcast) external.BroadcastSummary {
 	var externalapiBroadcastSummary external.BroadcastSummary
 	if source != nil {
-		externalapiBroadcastSummary.ID = external.EntityId((*source).ID)
+		externalapiBroadcastSummary.ID = EntityID((*source).ID)
 		externalapiBroadcastSummary.Name = (*source).Name
 		externalapiBroadcastSummary.Channel = c.BroadcastChannelToResource((*source).Channel)
 		externalapiBroadcastSummary.SegmentId = nilEntityID((*source).SegmentID)
@@ -858,8 +858,8 @@ func (c *ConverterImpl) CapturedMessageSurfaceToResource(source capturedmessage.
 func (c *ConverterImpl) CapturedMessageToResource(source *ent.CapturedMessage) external.CapturedMessageResource {
 	var externalapiCapturedMessageResource external.CapturedMessageResource
 	if source != nil {
-		externalapiCapturedMessageResource.ID = external.EntityId((*source).ID)
-		externalapiCapturedMessageResource.IntegrationId = external.EntityId((*source).IntegrationID)
+		externalapiCapturedMessageResource.ID = EntityID((*source).ID)
+		externalapiCapturedMessageResource.IntegrationId = EntityID((*source).IntegrationID)
 		externalapiCapturedMessageResource.OutboundMessageId = nilEntityID((*source).OutboundMessageID)
 		externalapiCapturedMessageResource.Surface = c.CapturedMessageSurfaceToResource((*source).Surface)
 		externalapiCapturedMessageResource.SendingSource = capturedMessageSendingSource(c, source)
@@ -889,8 +889,8 @@ func (c *ConverterImpl) CapturedMessageToResource(source *ent.CapturedMessage) e
 func (c *ConverterImpl) CapturedMessageToSummary(source *ent.CapturedMessage) external.CapturedMessageSummary {
 	var externalapiCapturedMessageSummary external.CapturedMessageSummary
 	if source != nil {
-		externalapiCapturedMessageSummary.ID = external.EntityId((*source).ID)
-		externalapiCapturedMessageSummary.IntegrationId = external.EntityId((*source).IntegrationID)
+		externalapiCapturedMessageSummary.ID = EntityID((*source).ID)
+		externalapiCapturedMessageSummary.IntegrationId = EntityID((*source).IntegrationID)
 		externalapiCapturedMessageSummary.OutboundMessageId = nilEntityID((*source).OutboundMessageID)
 		externalapiCapturedMessageSummary.Surface = c.CapturedMessageSurfaceToResource((*source).Surface)
 		externalapiCapturedMessageSummary.SendingSource = capturedMessageSendingSource(c, source)
@@ -1021,7 +1021,7 @@ func (c *ConverterImpl) ConfirmationProvenanceToResource(source confirmation.Pro
 func (c *ConverterImpl) ConfirmationToExport(source *ent.Confirmation) external.ContactExportConfirmation {
 	var externalapiContactExportConfirmation external.ContactExportConfirmation
 	if source != nil {
-		externalapiContactExportConfirmation.ID = external.EntityId((*source).ID)
+		externalapiContactExportConfirmation.ID = EntityID((*source).ID)
 		externalapiContactExportConfirmation.Channel = string((*source).Channel)
 		externalapiContactExportConfirmation.Destination = (*source).Destination
 		externalapiContactExportConfirmation.Provenance = string((*source).Provenance)
@@ -1035,7 +1035,7 @@ func (c *ConverterImpl) ConfirmationToExport(source *ent.Confirmation) external.
 func (c *ConverterImpl) ConfirmationToResource(source *ent.Confirmation) external.ConfirmationResource {
 	var externalapiConfirmationResource external.ConfirmationResource
 	if source != nil {
-		externalapiConfirmationResource.ID = external.EntityId((*source).ID)
+		externalapiConfirmationResource.ID = EntityID((*source).ID)
 		externalapiConfirmationResource.Channel = c.ConsentChannelToResource((*source).Channel)
 		externalapiConfirmationResource.Destination = (*source).Destination
 		externalapiConfirmationResource.Provenance = c.ConfirmationProvenanceToResource((*source).Provenance)
@@ -1049,7 +1049,7 @@ func (c *ConverterImpl) ConfirmationToResource(source *ent.Confirmation) externa
 func (c *ConverterImpl) ConsentAutomationToResource(source *ent.Automation) external.ConsentAutomation {
 	var externalapiConsentAutomation external.ConsentAutomation
 	if source != nil {
-		externalapiConsentAutomation.ID = external.EntityId((*source).ID)
+		externalapiConsentAutomation.ID = EntityID((*source).ID)
 		externalapiConsentAutomation.Name = (*source).Name
 	}
 	return externalapiConsentAutomation
@@ -1057,7 +1057,7 @@ func (c *ConverterImpl) ConsentAutomationToResource(source *ent.Automation) exte
 func (c *ConverterImpl) ConsentBroadcastToResource(source *ent.Broadcast) external.ConsentBroadcast {
 	var externalapiConsentBroadcast external.ConsentBroadcast
 	if source != nil {
-		externalapiConsentBroadcast.ID = external.EntityId((*source).ID)
+		externalapiConsentBroadcast.ID = EntityID((*source).ID)
 		externalapiConsentBroadcast.Name = (*source).Name
 		externalapiConsentBroadcast.Channel = c.BroadcastChannelToResource((*source).Channel)
 	}
@@ -1209,7 +1209,7 @@ func (c *ConverterImpl) ContactList(source pagination.NewestPage[*ent.Contact]) 
 func (c *ConverterImpl) ContactToExport(source *ent.Contact) external.ContactExportContact {
 	var externalapiContactExportContact external.ContactExportContact
 	if source != nil {
-		externalapiContactExportContact.ID = external.EntityId((*source).ID)
+		externalapiContactExportContact.ID = EntityID((*source).ID)
 		externalapiContactExportContact.SubjectId = external.NewNilStringFromPtr((*source).SubjectID)
 		externalapiContactExportContact.Email = external.NewNilStringFromPtr((*source).Email)
 		externalapiContactExportContact.Phone = external.NewNilStringFromPtr((*source).Phone)
@@ -1284,7 +1284,7 @@ func (c *ConverterImpl) CustomFieldList(source pagination.NewestPage[*ent.Custom
 func (c *ConverterImpl) CustomFieldToResource(source *ent.CustomField) external.CustomFieldResource {
 	var externalapiCustomFieldResource external.CustomFieldResource
 	if source != nil {
-		externalapiCustomFieldResource.ID = external.EntityId((*source).ID)
+		externalapiCustomFieldResource.ID = EntityID((*source).ID)
 		externalapiCustomFieldResource.Key = (*source).Key
 		externalapiCustomFieldResource.Name = (*source).Name
 		externalapiCustomFieldResource.Type = c.CustomFieldTypeToResource((*source).Type)
@@ -1454,7 +1454,7 @@ func (c *ConverterImpl) EmailBroadcastToResource(source *ent.Broadcast) external
 	var externalapiEmailBroadcastResource external.EmailBroadcastResource
 	if source != nil {
 		externalapiEmailBroadcastResource.Channel = emailResourceChannel((*source).Channel)
-		externalapiEmailBroadcastResource.ID = external.EntityId((*source).ID)
+		externalapiEmailBroadcastResource.ID = EntityID((*source).ID)
 		externalapiEmailBroadcastResource.Name = (*source).Name
 		externalapiEmailBroadcastResource.Content = c.entBroadcastToExternalapiEmailBroadcastContent((*source))
 		externalapiEmailBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
@@ -1495,7 +1495,7 @@ func (c *ConverterImpl) EmailStepToResource(source automations.EmailView) extern
 func (c *ConverterImpl) EmailTemplateToResource(source *ent.EmailTemplate) external.TemplateResource {
 	var externalapiTemplateResource external.TemplateResource
 	if source != nil {
-		externalapiTemplateResource.ID = external.EntityId((*source).ID)
+		externalapiTemplateResource.ID = EntityID((*source).ID)
 		externalapiTemplateResource.Name = (*source).Name
 		externalapiTemplateResource.Subject = (*source).Subject
 		externalapiTemplateResource.PreviewText = (*source).PreviewText
@@ -1555,7 +1555,7 @@ func (c *ConverterImpl) EngagementTrackingConsentList(source pagination.NewestPa
 func (c *ConverterImpl) EngagementTrackingConsentRowToResource(source *ent.EngagementTrackingConsent) external.EngagementTrackingConsentResource {
 	var externalapiEngagementTrackingConsentResource external.EngagementTrackingConsentResource
 	if source != nil {
-		externalapiEngagementTrackingConsentResource.ID = external.EntityId((*source).ID)
+		externalapiEngagementTrackingConsentResource.ID = EntityID((*source).ID)
 		externalapiEngagementTrackingConsentResource.Channel = c.EngagementTrackingChannelToResource((*source).Channel)
 		externalapiEngagementTrackingConsentResource.Destination = (*source).Destination
 		externalapiEngagementTrackingConsentResource.State = c.EngagementTrackingStateToResource((*source).State)
@@ -1632,7 +1632,7 @@ func (c *ConverterImpl) EngagementTrackingReadingToResource(source engagementtra
 }
 func (c *ConverterImpl) EngagementTrackingRecordedToResource(source engagementtracking.Recorded) external.RecordedEngagementTrackingConsent {
 	var externalapiRecordedEngagementTrackingConsent external.RecordedEngagementTrackingConsent
-	externalapiRecordedEngagementTrackingConsent.ID = external.EntityId(source.Consent.ID)
+	externalapiRecordedEngagementTrackingConsent.ID = EntityID(source.Consent.ID)
 	externalapiRecordedEngagementTrackingConsent.Outcome = c.EngagementTrackingOutcomeToResource(source.Outcome)
 	externalapiRecordedEngagementTrackingConsent.Consent = c.EngagementTrackingConsentToResource(source.Consent)
 	return externalapiRecordedEngagementTrackingConsent
@@ -1695,9 +1695,9 @@ func (c *ConverterImpl) EnrollmentStatusToResource(source automationrun.Status) 
 func (c *ConverterImpl) EnrollmentToResource(source *ent.AutomationRun) external.EnrollmentResource {
 	var externalapiEnrollmentResource external.EnrollmentResource
 	if source != nil {
-		externalapiEnrollmentResource.ID = external.EntityId((*source).ID)
-		externalapiEnrollmentResource.AutomationId = external.EntityId((*source).AutomationID)
-		externalapiEnrollmentResource.ContactId = external.EntityId((*source).ContactID)
+		externalapiEnrollmentResource.ID = EntityID((*source).ID)
+		externalapiEnrollmentResource.AutomationId = EntityID((*source).AutomationID)
+		externalapiEnrollmentResource.ContactId = EntityID((*source).ContactID)
 		externalapiEnrollmentResource.Status = c.EnrollmentStatusToResource((*source).Status)
 		externalapiEnrollmentResource.Ordinal = count((*source).Ordinal)
 		externalapiEnrollmentResource.KeyValue = external.NewOptStringFromPtr((*source).KeyValue)
@@ -1747,7 +1747,7 @@ func (c *ConverterImpl) EventActionList(source pagination.NewestPage[string]) *e
 func (c *ConverterImpl) EventToExport(source *ent.Event) external.ContactExportEvent {
 	var externalapiContactExportEvent external.ContactExportEvent
 	if source != nil {
-		externalapiContactExportEvent.ID = external.EntityId((*source).ID)
+		externalapiContactExportEvent.ID = EntityID((*source).ID)
 		externalapiContactExportEvent.SourceId = external.NewNilStringFromPtr((*source).SourceID)
 		externalapiContactExportEvent.VisitorId = external.NewNilStringFromPtr((*source).VisitorID)
 		externalapiContactExportEvent.SubjectId = (*source).SubjectID
@@ -1877,7 +1877,7 @@ func (c *ConverterImpl) IntegrationProviderToResource(source providers.Provider)
 func (c *ConverterImpl) IntegrationToResource(source *ent.Integration) external.IntegrationResource {
 	var externalapiIntegrationResource external.IntegrationResource
 	if source != nil {
-		externalapiIntegrationResource.ID = external.EntityId((*source).ID)
+		externalapiIntegrationResource.ID = EntityID((*source).ID)
 		externalapiIntegrationResource.Name = (*source).Name
 		externalapiIntegrationResource.Channel = c.IntegrationChannelToResource((*source).Channel)
 		externalapiIntegrationResource.Provider = c.IntegrationProviderToResource((*source).Provider)
@@ -2075,7 +2075,7 @@ func (c *ConverterImpl) MessageStyleToResource(source emailblocks.Style) externa
 func (c *ConverterImpl) MessageToResource(source *ent.OutboundMessage) external.MessageResource {
 	var externalapiMessageResource external.MessageResource
 	if source != nil {
-		externalapiMessageResource.ID = external.EntityId((*source).ID)
+		externalapiMessageResource.ID = EntityID((*source).ID)
 		externalapiMessageResource.Channel = string((*source).Channel)
 		externalapiMessageResource.Status = messageStatus(c, source)
 		externalapiMessageResource.Destination = messageDestination(source)
@@ -2162,7 +2162,7 @@ func (c *ConverterImpl) OptOutViaToResource(source unsubscribe.Via) external.Opt
 func (c *ConverterImpl) OutboundMessageToExport(source *ent.OutboundMessage) external.ContactExportOutboundMessage {
 	var externalapiContactExportOutboundMessage external.ContactExportOutboundMessage
 	if source != nil {
-		externalapiContactExportOutboundMessage.ID = external.EntityId((*source).ID)
+		externalapiContactExportOutboundMessage.ID = EntityID((*source).ID)
 		externalapiContactExportOutboundMessage.Kind = string((*source).Kind)
 		externalapiContactExportOutboundMessage.Channel = string((*source).Channel)
 		externalapiContactExportOutboundMessage.Destination = (*source).Destination
@@ -2440,9 +2440,9 @@ func (c *ConverterImpl) RuleFiringList(source pagination.NewestPage[*ent.RuleFir
 func (c *ConverterImpl) RuleFiringToResource(source *ent.RuleFiring) external.RuleFiringResource {
 	var externalapiRuleFiringResource external.RuleFiringResource
 	if source != nil {
-		externalapiRuleFiringResource.ID = external.EntityId((*source).ID)
-		externalapiRuleFiringResource.RuleId = external.EntityId((*source).RuleID)
-		externalapiRuleFiringResource.ContactId = external.EntityId((*source).ContactID)
+		externalapiRuleFiringResource.ID = EntityID((*source).ID)
+		externalapiRuleFiringResource.RuleId = EntityID((*source).RuleID)
+		externalapiRuleFiringResource.ContactId = EntityID((*source).ContactID)
 		externalapiRuleFiringResource.Action = (*source).Action
 		externalapiRuleFiringResource.EventSourceId = (*source).SourceID
 		if (*source).Results != nil {
@@ -2490,7 +2490,7 @@ func (c *ConverterImpl) RuleStatusToResource(source rule.Status) external.RuleSt
 func (c *ConverterImpl) RuleToResource(source *ent.Rule) (external.RuleResource, error) {
 	var externalapiRuleResource external.RuleResource
 	if source != nil {
-		externalapiRuleResource.ID = external.EntityId((*source).ID)
+		externalapiRuleResource.ID = EntityID((*source).ID)
 		externalapiRuleResource.Name = (*source).Name
 		externalapiRuleResource.Status = c.RuleStatusToResource((*source).Status)
 		externalapiNilRuleVersion, err := ruleVersionOrNull(c, (*source).Edges.LiveVersion)
@@ -2550,7 +2550,7 @@ func (c *ConverterImpl) SegmentList(source pagination.NewestPage[*ent.Segment]) 
 func (c *ConverterImpl) SegmentToResource(source *ent.Segment) (external.SegmentResource, error) {
 	var externalapiSegmentResource external.SegmentResource
 	if source != nil {
-		externalapiSegmentResource.ID = external.EntityId((*source).ID)
+		externalapiSegmentResource.ID = EntityID((*source).ID)
 		externalapiSegmentResource.Name = (*source).Name
 		externalapiSegmentCondition, err := segmentCondition((*source).Condition)
 		if err != nil {
@@ -2604,7 +2604,7 @@ func (c *ConverterImpl) SendingDomainEnvelopeStateToResource(source sendingdomai
 }
 func (c *ConverterImpl) SendingDomainEnvelopeToResource(source sendingdomains.Envelope) external.SendingDomainEnvelope {
 	var externalapiSendingDomainEnvelope external.SendingDomainEnvelope
-	externalapiSendingDomainEnvelope.IntegrationId = external.EntityId(source.IntegrationID)
+	externalapiSendingDomainEnvelope.IntegrationId = EntityID(source.IntegrationID)
 	externalapiSendingDomainEnvelope.IntegrationName = source.IntegrationName
 	externalapiSendingDomainEnvelope.Provider = c.IntegrationProviderToResource(source.Provider)
 	externalapiSendingDomainEnvelope.State = c.SendingDomainEnvelopeStateToResource(source.State)
@@ -2650,7 +2650,7 @@ func (c *ConverterImpl) SendingDomainRatesToResource(source reputation.DomainRat
 		pInt64 = &source.Domain.ID
 	}
 	if pInt64 != nil {
-		externalapiSendingDomainRatesResource.SendingDomainId = external.EntityId(*pInt64)
+		externalapiSendingDomainRatesResource.SendingDomainId = EntityID(*pInt64)
 	}
 	var pString *string
 	if source.Domain != nil {
@@ -2668,7 +2668,7 @@ func (c *ConverterImpl) SendingDomainRatesToResource(source reputation.DomainRat
 func (c *ConverterImpl) SendingDomainToResource(source *ent.SendingDomain) external.SendingDomainResource {
 	var externalapiSendingDomainResource external.SendingDomainResource
 	if source != nil {
-		externalapiSendingDomainResource.ID = external.EntityId((*source).ID)
+		externalapiSendingDomainResource.ID = EntityID((*source).ID)
 		externalapiSendingDomainResource.Domain = (*source).Domain
 		externalapiSendingDomainResource.DkimSelector = (*source).DkimSelector
 		externalapiSendingDomainResource.Verified = sendingDomainVerified((*source))
@@ -2802,9 +2802,9 @@ func (c *ConverterImpl) SkippedEntryReasonToResource(source automationskippedent
 func (c *ConverterImpl) SkippedEntryToResource(source *ent.AutomationSkippedEntry) external.SkippedEntryResource {
 	var externalapiSkippedEntryResource external.SkippedEntryResource
 	if source != nil {
-		externalapiSkippedEntryResource.ID = external.EntityId((*source).ID)
-		externalapiSkippedEntryResource.AutomationId = external.EntityId((*source).AutomationID)
-		externalapiSkippedEntryResource.ContactId = external.EntityId((*source).ContactID)
+		externalapiSkippedEntryResource.ID = EntityID((*source).ID)
+		externalapiSkippedEntryResource.AutomationId = EntityID((*source).AutomationID)
+		externalapiSkippedEntryResource.ContactId = EntityID((*source).ContactID)
 		externalapiSkippedEntryResource.Reason = c.SkippedEntryReasonToResource((*source).Reason)
 		externalapiSkippedEntryResource.EventSourceId = external.NewOptStringFromPtr((*source).SourceID)
 		externalapiSkippedEntryResource.FiringId = optEntityID((*source).FiringID)
@@ -2860,7 +2860,7 @@ func (c *ConverterImpl) SmsBroadcastToResource(source *ent.Broadcast) external.S
 	var externalapiSmsBroadcastResource external.SmsBroadcastResource
 	if source != nil {
 		externalapiSmsBroadcastResource.Channel = smsResourceChannel((*source).Channel)
-		externalapiSmsBroadcastResource.ID = external.EntityId((*source).ID)
+		externalapiSmsBroadcastResource.ID = EntityID((*source).ID)
 		externalapiSmsBroadcastResource.Name = (*source).Name
 		externalapiSmsBroadcastResource.Content = c.entBroadcastToExternalapiSmsBroadcastContent((*source))
 		externalapiSmsBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
@@ -3041,7 +3041,7 @@ func (c *ConverterImpl) SuppressionReasonToResource(source suppression.Reason) e
 func (c *ConverterImpl) SuppressionToExport(source *ent.Suppression) external.ContactExportSuppression {
 	var externalapiContactExportSuppression external.ContactExportSuppression
 	if source != nil {
-		externalapiContactExportSuppression.ID = external.EntityId((*source).ID)
+		externalapiContactExportSuppression.ID = EntityID((*source).ID)
 		externalapiContactExportSuppression.Channel = string((*source).Channel)
 		externalapiContactExportSuppression.Destination = (*source).Destination
 		externalapiContactExportSuppression.Reason = string((*source).Reason)
@@ -3053,7 +3053,7 @@ func (c *ConverterImpl) SuppressionToExport(source *ent.Suppression) external.Co
 func (c *ConverterImpl) SuppressionToResource(source *ent.Suppression) external.SuppressionResource {
 	var externalapiSuppressionResource external.SuppressionResource
 	if source != nil {
-		externalapiSuppressionResource.ID = external.EntityId((*source).ID)
+		externalapiSuppressionResource.ID = EntityID((*source).ID)
 		externalapiSuppressionResource.Channel = c.SuppressionChannelToResource((*source).Channel)
 		externalapiSuppressionResource.Destination = (*source).Destination
 		externalapiSuppressionResource.Reason = c.SuppressionReasonToResource((*source).Reason)
@@ -3070,7 +3070,7 @@ func (c *ConverterImpl) TagList(source pagination.NewestPage[*ent.Tag]) *externa
 func (c *ConverterImpl) TagToExport(source *ent.Tag) external.ContactExportTag {
 	var externalapiContactExportTag external.ContactExportTag
 	if source != nil {
-		externalapiContactExportTag.ID = external.EntityId((*source).ID)
+		externalapiContactExportTag.ID = EntityID((*source).ID)
 		externalapiContactExportTag.Name = (*source).Name
 		externalapiContactExportTag.CreatedAt = timestamp((*source).CreatedAt)
 	}
@@ -3079,7 +3079,7 @@ func (c *ConverterImpl) TagToExport(source *ent.Tag) external.ContactExportTag {
 func (c *ConverterImpl) TagToResource(source *ent.Tag) external.TagResource {
 	var externalapiTagResource external.TagResource
 	if source != nil {
-		externalapiTagResource.ID = external.EntityId((*source).ID)
+		externalapiTagResource.ID = EntityID((*source).ID)
 		externalapiTagResource.Name = (*source).Name
 		externalapiTagResource.CreatedAt = timestamp((*source).CreatedAt)
 	}
@@ -3116,7 +3116,7 @@ func (c *ConverterImpl) TelegramBroadcastToResource(source *ent.Broadcast) exter
 	var externalapiTelegramBroadcastResource external.TelegramBroadcastResource
 	if source != nil {
 		externalapiTelegramBroadcastResource.Channel = telegramResourceChannel((*source).Channel)
-		externalapiTelegramBroadcastResource.ID = external.EntityId((*source).ID)
+		externalapiTelegramBroadcastResource.ID = EntityID((*source).ID)
 		externalapiTelegramBroadcastResource.Name = (*source).Name
 		externalapiTelegramBroadcastResource.Content = c.entBroadcastToExternalapiTelegramBroadcastContent((*source))
 		externalapiTelegramBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
@@ -3204,7 +3204,7 @@ func (c *ConverterImpl) TrackingDomainRoleToResource(source trackingdomain.Role)
 func (c *ConverterImpl) TrackingDomainToResource(source *ent.TrackingDomain) external.TrackingDomainResource {
 	var externalapiTrackingDomainResource external.TrackingDomainResource
 	if source != nil {
-		externalapiTrackingDomainResource.ID = external.EntityId((*source).ID)
+		externalapiTrackingDomainResource.ID = EntityID((*source).ID)
 		externalapiTrackingDomainResource.Host = (*source).Host
 		externalapiTrackingDomainResource.Role = c.TrackingDomainRoleToResource((*source).Role)
 		externalapiTrackingDomainResource.State = c.TrackingStateToResource((*source).State)
@@ -3275,7 +3275,7 @@ func (c *ConverterImpl) UnsubscribeList(source pagination.NewestPage[*ent.Unsubs
 func (c *ConverterImpl) UnsubscribeToExport(source *ent.Unsubscribe) external.ContactExportUnsubscribe {
 	var externalapiContactExportUnsubscribe external.ContactExportUnsubscribe
 	if source != nil {
-		externalapiContactExportUnsubscribe.ID = external.EntityId((*source).ID)
+		externalapiContactExportUnsubscribe.ID = EntityID((*source).ID)
 		externalapiContactExportUnsubscribe.Channel = string((*source).Channel)
 		externalapiContactExportUnsubscribe.Destination = (*source).Destination
 		externalapiContactExportUnsubscribe.SendingSource = unsubscribeSendingSource(c, source)
@@ -3287,7 +3287,7 @@ func (c *ConverterImpl) UnsubscribeToExport(source *ent.Unsubscribe) external.Co
 func (c *ConverterImpl) UnsubscribeToResource(source *ent.Unsubscribe) external.UnsubscribeResource {
 	var externalapiUnsubscribeResource external.UnsubscribeResource
 	if source != nil {
-		externalapiUnsubscribeResource.ID = external.EntityId((*source).ID)
+		externalapiUnsubscribeResource.ID = EntityID((*source).ID)
 		externalapiUnsubscribeResource.Channel = c.ConsentChannelToResource((*source).Channel)
 		externalapiUnsubscribeResource.Destination = (*source).Destination
 		externalapiUnsubscribeResource.SendingSource = unsubscribeSendingSource(c, source)
@@ -3298,7 +3298,7 @@ func (c *ConverterImpl) UnsubscribeToResource(source *ent.Unsubscribe) external.
 func (c *ConverterImpl) VisitorToExport(source *ent.Visitor) external.ContactExportVisitor {
 	var externalapiContactExportVisitor external.ContactExportVisitor
 	if source != nil {
-		externalapiContactExportVisitor.ID = external.EntityId((*source).ID)
+		externalapiContactExportVisitor.ID = EntityID((*source).ID)
 		externalapiContactExportVisitor.VisitorId = (*source).VisitorID
 		externalapiContactExportVisitor.LastSeenAt = timestamp((*source).LastSeenAt)
 		externalapiContactExportVisitor.CreatedAt = timestamp((*source).CreatedAt)
@@ -3409,7 +3409,7 @@ func (c *ConverterImpl) WebhookList(source pagination.NewestPage[external.Webhoo
 func (c *ConverterImpl) WebhookToResource(source *ent.WebhookEndpoint) external.WebhookResource {
 	var externalapiWebhookResource external.WebhookResource
 	if source != nil {
-		externalapiWebhookResource.ID = external.EntityId((*source).ID)
+		externalapiWebhookResource.ID = EntityID((*source).ID)
 		externalapiWebhookResource.URL = (*source).URL
 		externalapiWebhookResource.EventTypes = make([]string, len((*source).EventTypes))
 		for i := 0; i < len((*source).EventTypes); i++ {
@@ -3451,7 +3451,7 @@ func (c *ConverterImpl) WeekdayToResource(source localcalendar.Weekday) external
 func (c *ConverterImpl) WorkspaceToResource(source *ent.Workspace) external.WorkspaceResource {
 	var externalapiWorkspaceResource external.WorkspaceResource
 	if source != nil {
-		externalapiWorkspaceResource.ID = external.EntityId((*source).ID)
+		externalapiWorkspaceResource.ID = EntityID((*source).ID)
 		externalapiWorkspaceResource.Name = (*source).Name
 		externalapiWorkspaceResource.PostalAddress = workspaceAddress(c, source)
 		externalapiWorkspaceResource.RequireConfirmedOptIn = (*source).RequireConfirmedOptIn
@@ -3579,7 +3579,7 @@ func (c *ConverterImpl) entBroadcastToExternalapiTelegramBroadcastContent(source
 }
 func (c *ConverterImpl) entContactToExternalapiContactResource(source ent.Contact) external.ContactResource {
 	var externalapiContactResource external.ContactResource
-	externalapiContactResource.ID = external.EntityId(source.ID)
+	externalapiContactResource.ID = EntityID(source.ID)
 	externalapiContactResource.SubjectId = external.NewNilStringFromPtr(source.SubjectID)
 	externalapiContactResource.Email = nilEmailAddress(source.Email)
 	externalapiContactResource.Phone = external.NewNilStringFromPtr(source.Phone)

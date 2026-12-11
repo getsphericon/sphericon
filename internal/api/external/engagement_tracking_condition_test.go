@@ -52,7 +52,7 @@ func segmentMembers(t *testing.T, env *testhelper.TestEnv, c *externalapi.Client
 	}, externalapi.SegmentsCreateParams{})
 	require.NoError(t, err)
 	members, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteSegmentContactsList(t.Context(), siteapi.SiteSegmentContactsListParams{
-		WorkspaceId: fixtures.AcmeID, SegmentId: siteapi.EntityId(segment.Response.ID), Limit: siteapi.NewOptInt32(100),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), SegmentId: siteapi.EntityId(segment.Response.ID), Limit: siteapi.NewOptInt32(100),
 	})
 	require.NoError(t, err)
 	return lo.Map(members.Items, func(item siteapi.SiteContactResource, _ int) string { return item.Email })
@@ -71,7 +71,7 @@ func TestARuleOnARefusalOfTrackingFiresWhenOneIsRecorded(t *testing.T) {
 		Actions:       []externalapi.RuleActionInput{{Type: externalapi.RuleActionTypeApplyTag, Tag: externalapi.NewOptString("refused-tracking")}},
 	}, externalapi.RulesCreateParams{})
 	require.NoError(t, err)
-	_, err = publisher.RulesPublish(t.Context(), externalapi.RulesPublishParams{ID: rule.Response.ID, IfMatch: testhelper.ETag(env.RuleRevision(t.Context(), t, int64(rule.Response.ID)))})
+	_, err = publisher.RulesPublish(t.Context(), externalapi.RulesPublishParams{ID: rule.Response.ID, IfMatch: testhelper.ETag(env.RuleRevision(t.Context(), t, testhelper.Key(rule.Response.ID)))})
 	require.NoError(t, err)
 
 	_, err = recorder.EngagementTrackingCreate(t.Context(), trackingOf(fixtures.ContactAliceEmail, externalapi.EngagementTrackingStateDenied, time.Time{}), externalapi.EngagementTrackingCreateParams{})
@@ -86,7 +86,7 @@ func TestARuleOnARefusalOfTrackingFiresWhenOneIsRecorded(t *testing.T) {
 func siteContact(t *testing.T, env *testhelper.TestEnv, contactID int64) *siteapi.SiteContactResource {
 	t.Helper()
 	c, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteContactsGet(t.Context(), siteapi.SiteContactsGetParams{
-		WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(contactID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](contactID),
 	})
 	require.NoError(t, err)
 	return c

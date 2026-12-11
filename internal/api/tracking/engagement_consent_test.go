@@ -45,7 +45,7 @@ func setGlobexDefault(t *testing.T, env *testhelper.TestEnv, d siteapi.Engagemen
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	_, err := jane.SiteWorkspacesSetEngagementTrackingDefault(t.Context(), &siteapi.SiteSetEngagementTrackingDefaultInput{
 		EngagementTrackingDefault: d,
-	}, siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceId: fixtures.GlobexID})
+	}, siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID)})
 	require.NoError(t, err)
 }
 
@@ -56,11 +56,11 @@ func sendToReader(t *testing.T, env *testhelper.TestEnv) string {
 	ctx := t.Context()
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	_, err := jane.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{IsDefault: siteapi.NewOptBool(true)},
-		siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.GlobexID, ID: siteapi.EntityId(fixtures.IntegrationGlobexInboxID)})
+		siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: testhelper.EID[siteapi.EntityId](fixtures.IntegrationGlobexInboxID)})
 	require.NoError(t, err)
 	writeGlobexLink(t, jane, readerLink)
-	_, err = jane.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(siteapi.EntityId(fixtures.BroadcastGlobexID))))}, siteapi.SiteBroadcastsSendParams{
-		WorkspaceId: fixtures.GlobexID, ID: siteapi.EntityId(fixtures.BroadcastGlobexID),
+	_, err = jane.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(testhelper.EID[siteapi.EntityId](fixtures.BroadcastGlobexID))))}, siteapi.SiteBroadcastsSendParams{
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastGlobexID),
 	})
 	require.NoError(t, err)
 	env.DeliverQueuedBroadcasts(t)
@@ -77,7 +77,7 @@ func writeGlobexLink(t *testing.T, jane *siteapi.Client, href string) {
 		`{"type":"link","href":"` + href + `","content":[{"type":"text","text":"this","styles":{}}]}]}]`
 	_, err := jane.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, jane, fixtures.GlobexID, fixtures.BroadcastGlobexID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Content.Doc = testhelper.SiteBlocks(t, doc)
-	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: fixtures.GlobexID, ID: fixtures.BroadcastGlobexID})
+	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastGlobexID)})
 	require.NoError(t, err)
 }
 
@@ -187,7 +187,7 @@ func TestAnOpenNamesTheAddressTheMessageWentToAfterItsContactChangedEmail(t *tes
 	body := testhelper.SiteContactEdit(ctx, t, jane, fixtures.GlobexID, fixtures.ContactGlobexReaderID, func(in *siteapi.SiteUpdateContactInput) {
 		in.Email = "moved@globex.test"
 	})
-	_, err := jane.SiteContactsUpdate(ctx, body, siteapi.SiteContactsUpdateParams{WorkspaceId: fixtures.GlobexID, ID: siteapi.EntityId(fixtures.ContactGlobexReaderID)})
+	_, err := jane.SiteContactsUpdate(ctx, body, siteapi.SiteContactsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: testhelper.EID[siteapi.EntityId](fixtures.ContactGlobexReaderID)})
 	require.NoError(t, err)
 
 	trackingGet(t, env, pixel)

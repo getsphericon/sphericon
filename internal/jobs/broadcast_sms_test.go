@@ -105,7 +105,7 @@ func TestAnSMSBroadcastSkipsARecipientOverItsFrequencyCap(t *testing.T) {
 	ctx := t.Context()
 	account := env.LacunaTwilio(t)
 	bea := env.DB.Contact.GetX(ctx, fixtures.ContactLacunaBeaID)
-	integrationID := int64(account.Integration.ID)
+	integrationID := testhelper.Key(account.Integration.ID)
 	for i := range 3 {
 		res, err := testhelper.Module[*outboundmessages.Module](env).Send(ctx, env.DB.Scoped(fixtures.LacunaID), outboundmessages.Request{
 			Ref:     outboundmessages.BroadcastRef{BroadcastID: fixtures.BroadcastLacunaSmsHelloID},
@@ -136,7 +136,7 @@ func TestAnSMSBroadcastPacesAtTheProviderLimit(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	account := env.LacunaTwilio(t)
-	env.DB.Integration.UpdateOneID(int64(account.Integration.ID)).SetMaxPerSecond(4).ExecX(ctx)
+	env.DB.Integration.UpdateOneID(testhelper.Key(account.Integration.ID)).SetMaxPerSecond(4).ExecX(ctx)
 	id := int64(fixtures.BroadcastLacunaSmsHelloID)
 	del := testhelper.Module[*broadcasts.Delivery](env)
 	s := env.DB.Scoped(fixtures.LacunaID)

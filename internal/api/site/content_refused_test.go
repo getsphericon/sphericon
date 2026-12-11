@@ -18,7 +18,7 @@ func TestSiteRefusesContentThatCannotRender(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.EntityId(fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 
 	_, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
 		Name: "Broken", Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("{% if %}")),
@@ -29,14 +29,14 @@ func TestSiteRefusesContentThatCannotRender(t *testing.T) {
 	_, err = c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 		Name:      "Broken",
 		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Doc: testhelper.Blocks[[]siteapi.EmailBlock](t, testhelper.ParagraphBlocks("{% if %}"))}),
-		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
+		SegmentId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.SegmentAllContactsAcmeID)),
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: workspaceID})
 	refusedBroadcast := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refusedBroadcast.Detail.Or(""), "render body")
 
 	_, err = c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Content.Subject = "{% if %}"
-	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: workspaceID, ID: fixtures.BroadcastDraftID})
+	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: workspaceID, ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftID)})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
 	_, err = c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{

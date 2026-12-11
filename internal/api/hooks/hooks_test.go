@@ -297,9 +297,9 @@ func TestHookRedeliveryHasTheEffectOfOnce(t *testing.T) {
 func updateParams(t *testing.T, c *externalapi.Client, id int64, update *externalapi.UpdateIntegrationInput) *externalapi.IntegrationResource {
 	t.Helper()
 	// An edit names the ETag of the read it was made on (ADR 0222), so the client reads the Integration first.
-	read, err := c.IntegrationsGet(t.Context(), externalapi.IntegrationsGetParams{ID: externalapi.EntityId(id)})
+	read, err := c.IntegrationsGet(t.Context(), externalapi.IntegrationsGetParams{ID: testhelper.EID[externalapi.EntityId](id)})
 	require.NoError(t, err)
-	out, err := c.IntegrationsUpdate(t.Context(), update, externalapi.IntegrationsUpdateParams{ID: externalapi.EntityId(id), IfMatch: read.ETag})
+	out, err := c.IntegrationsUpdate(t.Context(), update, externalapi.IntegrationsUpdateParams{ID: testhelper.EID[externalapi.EntityId](id), IfMatch: read.ETag})
 	require.NoError(t, err)
 	return &out.Response
 }
@@ -346,7 +346,7 @@ func TestRegeneratingTheKeyInvalidatesTheOldURL(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
 	old := fixtures.IntegrationAcmeGenericAIngestKey
 
-	got, err := c.IntegrationsRegenerateKey(t.Context(), externalapi.IntegrationsRegenerateKeyParams{ID: externalapi.EntityId(fixtures.IntegrationAcmeGenericAID)})
+	got, err := c.IntegrationsRegenerateKey(t.Context(), externalapi.IntegrationsRegenerateKeyParams{ID: testhelper.EID[externalapi.EntityId](fixtures.IntegrationAcmeGenericAID)})
 	require.NoError(t, err)
 	hookURL := got.Response.HookUrl
 	require.Contains(t, hookURL, "/hooks/omik_", hookURL)
@@ -364,7 +364,7 @@ func TestRegeneratingTheKeyInvalidatesTheOldURL(t *testing.T) {
 func TestIntegrationParamsAreValidatedAgainstThePresetSchema(t *testing.T) {
 	env := setupHooks(t)
 	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
-	id := externalapi.EntityId(fixtures.IntegrationAcmeGenericAID)
+	id := testhelper.EID[externalapi.EntityId](fixtures.IntegrationAcmeGenericAID)
 
 	for name, in := range map[string]externalapi.UpdateIntegrationInput{
 		"a secret of the wrong type": {Params: externalapi.NewOptJsonObject(externalapi.JsonObject{"secret": jx.Raw(`42`)})},
@@ -373,7 +373,7 @@ func TestIntegrationParamsAreValidatedAgainstThePresetSchema(t *testing.T) {
 		})},
 		"a Preset that does not exist": {Preset: externalapi.NewOptNilString("nope")},
 	} {
-		_, err := c.IntegrationsUpdate(t.Context(), &in, externalapi.IntegrationsUpdateParams{ID: id, IfMatch: testhelper.ETag(env.IntegrationRevision(t.Context(), t, int64(id)))})
+		_, err := c.IntegrationsUpdate(t.Context(), &in, externalapi.IntegrationsUpdateParams{ID: id, IfMatch: testhelper.ETag(env.IntegrationRevision(t.Context(), t, testhelper.Key(id)))})
 		testhelper.ExternalRefusal(t, err, http.StatusBadRequest, name)
 	}
 }
@@ -393,7 +393,7 @@ func TestChoosingAPresetAgainNeedsItsParamsInFull(t *testing.T) {
 		"an SMTP Integration with no Preset receives nothing")
 
 	_, err := c.IntegrationsUpdate(t.Context(), &externalapi.UpdateIntegrationInput{Preset: externalapi.NewOptNilString("generic")},
-		externalapi.IntegrationsUpdateParams{ID: externalapi.EntityId(id), IfMatch: testhelper.ETag(env.IntegrationRevision(t.Context(), t, id))})
+		externalapi.IntegrationsUpdateParams{ID: testhelper.EID[externalapi.EntityId](id), IfMatch: testhelper.ETag(env.IntegrationRevision(t.Context(), t, id))})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
 	updateParams(t, c, id, &externalapi.UpdateIntegrationInput{Preset: externalapi.NewOptNilString("generic"), Params: secretParam(secretA)})
@@ -451,7 +451,7 @@ func TestEveryReadOfAnIntegrationCarriesItsHookURL(t *testing.T) {
 	env := setupHooks(t)
 	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead)
 
-	got, err := c.IntegrationsGet(t.Context(), externalapi.IntegrationsGetParams{ID: externalapi.EntityId(fixtures.IntegrationAcmeGenericAID)})
+	got, err := c.IntegrationsGet(t.Context(), externalapi.IntegrationsGetParams{ID: testhelper.EID[externalapi.EntityId](fixtures.IntegrationAcmeGenericAID)})
 	require.NoError(t, err)
 	assert.True(t, strings.HasSuffix(got.Response.HookUrl, "/hooks/"+fixtures.IntegrationAcmeGenericAIngestKey), got.Response.HookUrl)
 	preset, _ := got.Response.Preset.Get()

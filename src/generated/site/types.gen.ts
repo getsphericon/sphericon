@@ -4868,12 +4868,11 @@ export const EnrollmentStatus = {
 export type EnrollmentStatus = typeof EnrollmentStatus[keyof typeof EnrollmentStatus];
 
 /**
- * A primary key, written as a decimal string so JavaScript never rounds it. The format
- * makes the Go servers parse it into an int64: a malformed id is refused as a 400 before
- * a handler runs. The pattern says the same in the contract, so a client (or a fuzzer) can
- * tell a malformed id from a valid one without trying it: a key is positive and written
- * without leading zeros, and eighteen digits is the most it reaches, so every id the schema
- * admits fits an int64.
+ * A primary key, written as a decimal string so JavaScript never rounds it. The pattern
+ * says what a key is: positive and written without leading zeros, and eighteen digits is the
+ * most it reaches, so every id the schema admits fits a 64-bit integer. A malformed id is
+ * refused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a valid
+ * id without trying it.
  */
 export type EntityId = string;
 
@@ -15092,9 +15091,9 @@ export type SiteTransactionalEmailResource = {
    */
   destination: string;
   /**
-   * The id of the Template rendered at send time (bound by reference)
+   * The id of the Template rendered at send time (bound by reference), null once that Template is deleted
    */
-  templateId: EntityId;
+  templateId: EntityId | null;
   /**
    * The contact this destination resolved to, when one existed
    */

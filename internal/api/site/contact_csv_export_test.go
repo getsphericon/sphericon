@@ -29,7 +29,7 @@ import (
 // carry different ones.
 func csvExportLink(t *testing.T, c *siteapi.Client, in siteapi.SiteContactCsvExportInput) string {
 	t.Helper()
-	link, err := c.SiteContactCsvExportsCreate(t.Context(), &in, siteapi.SiteContactCsvExportsCreateParams{WorkspaceId: fixtures.AcmeID})
+	link, err := c.SiteContactCsvExportsCreate(t.Context(), &in, siteapi.SiteContactCsvExportsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	assert.Equal(t, "/site/workspaces/"+testhelper.ID(fixtures.AcmeID)+"/contact-exports", path.Dir(link.URL), "the link is a path of /site")
 	return path.Base(link.URL)
@@ -38,7 +38,7 @@ func csvExportLink(t *testing.T, c *siteapi.Client, in siteapi.SiteContactCsvExp
 // followCSVExport follows the link of a CSV export.
 func followCSVExport(t *testing.T, c *siteapi.Client, token string) (*siteapi.SiteContactCsvExportsDownloadOKHeaders, error) {
 	t.Helper()
-	return c.SiteContactCsvExportsDownload(t.Context(), siteapi.SiteContactCsvExportsDownloadParams{WorkspaceId: fixtures.AcmeID, Token: token})
+	return c.SiteContactCsvExportsDownload(t.Context(), siteapi.SiteContactCsvExportsDownloadParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), Token: token})
 }
 
 // csvExportRows reads the streamed file: one BOM, then the records.
@@ -73,7 +73,7 @@ func TestContactCsvExportOfASegmentHasTheChosenColumns(t *testing.T) {
 	owner := env.SiteWithToken(t, env.SiteToken(t, fixtures.OwnerJohnEmail, nil))
 
 	token := csvExportLink(t, owner, siteapi.SiteContactCsvExportInput{
-		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentProPlanID),
+		SegmentId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.SegmentProPlanID)),
 		Columns: []siteapi.ContactCsvColumn{
 			siteapi.ContactCsvColumnEmail, siteapi.ContactCsvColumnFirstName, siteapi.ContactCsvColumnBirthday,
 			siteapi.ContactCsvColumnCustomFields, siteapi.ContactCsvColumnTags, siteapi.ContactCsvColumnEmail,
@@ -174,7 +174,7 @@ func TestContactCsvExportIsForOwnersAndAdmins(t *testing.T) {
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
 
 	_, err := member.SiteContactCsvExportsCreate(t.Context(), &siteapi.SiteContactCsvExportInput{Columns: []siteapi.ContactCsvColumn{siteapi.ContactCsvColumnEmail}},
-		siteapi.SiteContactCsvExportsCreateParams{WorkspaceId: fixtures.AcmeID})
+		siteapi.SiteContactCsvExportsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	refused := testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	assert.Equal(t, siteapi.ProblemCodePermissionRequired, refused.Code)
 
@@ -187,10 +187,10 @@ func TestContactCsvExportIsForOwnersAndAdmins(t *testing.T) {
 func TestContactCsvExportRefusesAnUnknownSegmentAndNoColumn(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteContactCsvExportsCreateParams{WorkspaceId: fixtures.AcmeID}
+	params := siteapi.SiteContactCsvExportsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
 
 	_, err := owner.SiteContactCsvExportsCreate(t.Context(), &siteapi.SiteContactCsvExportInput{
-		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentTyrellTextableID),
+		SegmentId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.SegmentTyrellTextableID)),
 		Columns:   []siteapi.ContactCsvColumn{siteapi.ContactCsvColumnEmail},
 	}, params)
 	testhelper.SiteRefusal(t, err, http.StatusNotFound, "another Workspace's Segment")
@@ -205,7 +205,7 @@ func TestContactCsvExportIsAuditedAsItStarts(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteWithToken(t, env.SiteToken(t, fixtures.OwnerJohnEmail, nil))
 	token := csvExportLink(t, owner, siteapi.SiteContactCsvExportInput{
-		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentProPlanID),
+		SegmentId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.SegmentProPlanID)),
 		Columns:   []siteapi.ContactCsvColumn{siteapi.ContactCsvColumnEmail, siteapi.ContactCsvColumnEmailChannel},
 	})
 	asked := exportEntries(t, env)
@@ -252,8 +252,8 @@ func TestSiteContactsExportIsAudited(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteContactsExport(t.Context(), siteapi.SiteContactsExportParams{
-		WorkspaceId: fixtures.AcmeID,
-		ID:          siteapi.NewOptEntityId(siteapi.EntityId(fixtures.ContactExportSubjectID)),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+		ID:          siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.ContactExportSubjectID)),
 	})
 	require.NoError(t, err)
 	entries := exportEntries(t, env)

@@ -21,7 +21,7 @@ func TestSiteScheduleReadsTheTimeOnTheWorkspaceClock(t *testing.T) {
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	_, err := john.SiteWorkspacesSetTimezone(ctx, &siteapi.SiteWorkspaceTimezoneInput{Timezone: "America/New_York"},
-		siteapi.SiteWorkspacesSetTimezoneParams{WorkspaceId: fixtures.AcmeID})
+		siteapi.SiteWorkspacesSetTimezoneParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 
 	scheduled, err := scheduleAcmeDraftAt(t, env, john, "2027-01-15T09:30")
@@ -48,7 +48,7 @@ func scheduleAcmeDraftAt(t *testing.T, env *testhelper.TestEnv, c *siteapi.Clien
 	return c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{
 		Revision:    siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastDraftID)),
 		ScheduledAt: at,
-	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)})
+	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastDraftID)})
 }
 
 // A date its month does not have names no moment: the Schedule is refused at its field, and the
@@ -76,7 +76,7 @@ func TestSiteOutsideWindowWithoutATimeIsAskedAboutNow(t *testing.T) {
 	got, err := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail).SiteBroadcastsOutsideWindow(t.Context(), &siteapi.SiteBroadcastOutsideWindowInput{
 		Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, everyone),
 		Channel:   siteapi.BroadcastChannelSMS,
-	}, siteapi.SiteBroadcastsOutsideWindowParams{WorkspaceId: fixtures.LacunaID})
+	}, siteapi.SiteBroadcastsOutsideWindowParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LacunaID)})
 
 	require.NoError(t, err)
 	assert.Equal(t, int32(4), got.Held)

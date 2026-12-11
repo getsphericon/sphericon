@@ -28,7 +28,7 @@ func TestACsvExportLinkDownloadsTheFile(t *testing.T) {
 	owner := env.SiteWithToken(t, token)
 	link, err := owner.SiteContactCsvExportsCreate(t.Context(), &siteapi.SiteContactCsvExportInput{
 		Columns: []siteapi.ContactCsvColumn{siteapi.ContactCsvColumnEmail},
-	}, siteapi.SiteContactCsvExportsCreateParams{WorkspaceId: fixtures.AcmeID})
+	}, siteapi.SiteContactCsvExportsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 
 	res := follow(t, env, token, link.URL)
@@ -45,7 +45,7 @@ func TestAContactImportReportLinkDownloadsTheReport(t *testing.T) {
 	session := env.SiteWithToken(t, token)
 	imp := uploaded(t, session, "email\nann@example.com\nnot an address\n")
 	runImport(t, env, session, imp, mappingInput(t, imp))
-	link, err := session.SiteContactImportsReportLink(t.Context(), siteapi.SiteContactImportsReportLinkParams{WorkspaceId: fixtures.AcmeID, ImportId: imp.ID})
+	link, err := session.SiteContactImportsReportLink(t.Context(), siteapi.SiteContactImportsReportLinkParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ImportId: imp.ID})
 	require.NoError(t, err)
 
 	res := follow(t, env, token, link.URL)

@@ -2,6 +2,7 @@ package site
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	"github.com/ogen-go/ogen/middleware"
 
@@ -61,11 +62,11 @@ func (h *Handlers) Access(req middleware.Request, next middleware.Next) (middlew
 	if a.workspace {
 		id, _ := req.Params.Path("workspaceId")
 		workspaceID, _ := id.(siteapi.EntityId)
-		if workspaceID == 0 {
-			// No Workspace is named by id 0: never the operation of no Workspace.
+		if workspaceID == "" {
+			// No Workspace is named: never the operation of no Workspace.
 			return middleware.Response{}, workspaces.ErrNotFound
 		}
-		r.WorkspaceID = int64(workspaceID)
+		r.WorkspaceID = resources.EntityKey(workspaceID)
 	}
 	admitted, err := h.admission.Admit(req.Context, r)
 	if err != nil {

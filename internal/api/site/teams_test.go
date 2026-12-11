@@ -21,12 +21,12 @@ func TestSiteInvitationsCreateAndList(t *testing.T) {
 
 	created, err := c.SiteInvitationsCreate(ctx,
 		&siteapi.SiteCreateInvitationInput{Email: "newbie@acme.test", Role: siteapi.SiteInvitableRoleMember},
-		siteapi.SiteInvitationsCreateParams{WorkspaceId: fixtures.AcmeID})
+		siteapi.SiteInvitationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	assert.Contains(t, created.InviteUrl, "/invitations/", "copy-link is returned")
 	assert.Equal(t, siteapi.EmailAddress("newbie@acme.test"), created.Resource.Email)
 
-	items, err := c.SiteInvitationsList(ctx, siteapi.SiteInvitationsListParams{WorkspaceId: fixtures.AcmeID})
+	items, err := c.SiteInvitationsList(ctx, siteapi.SiteInvitationsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	emails := make([]string, 0, len(items))
 	for _, inv := range items {
@@ -41,7 +41,7 @@ func TestSiteInvitationsForbiddenForMember(t *testing.T) {
 
 	_, err := c.SiteInvitationsCreate(t.Context(),
 		&siteapi.SiteCreateInvitationInput{Email: "x@acme.test", Role: siteapi.SiteInvitableRoleMember},
-		siteapi.SiteInvitationsCreateParams{WorkspaceId: fixtures.AcmeID})
+		siteapi.SiteInvitationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 }
 
@@ -69,7 +69,7 @@ func TestSiteInvitationAcceptNewUser(t *testing.T) {
 	assert.Equal(t, membership.RoleMember, m.Role)
 
 	// The invite is consumed — no longer pending.
-	items, err := c.SiteInvitationsList(ctx, siteapi.SiteInvitationsListParams{WorkspaceId: fixtures.AcmeID})
+	items, err := c.SiteInvitationsList(ctx, siteapi.SiteInvitationsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	for _, inv := range items {
 		assert.NotEqual(t, siteapi.EmailAddress("invited@acme.test"), inv.Email)
@@ -110,7 +110,7 @@ func TestSiteMembershipsList(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	items, err := c.SiteMembershipsList(t.Context(), siteapi.SiteMembershipsListParams{WorkspaceId: fixtures.AcmeID})
+	items, err := c.SiteMembershipsList(t.Context(), siteapi.SiteMembershipsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	roles := map[siteapi.EmailAddress]siteapi.SiteMembershipRole{}
 	for _, m := range items {
@@ -129,12 +129,12 @@ func TestSiteMembershipsLastOwnerGuard(t *testing.T) {
 	ctx := t.Context()
 
 	// the Acme owner membership is the sole owner (fixture).
-	err := c.SiteMembershipsDelete(ctx, siteapi.SiteMembershipsDeleteParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.AcmeOwnerMembershipID)})
+	err := c.SiteMembershipsDelete(ctx, siteapi.SiteMembershipsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.AcmeOwnerMembershipID)})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 
 	_, err = c.SiteMembershipsUpdate(ctx,
 		&siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleMember},
-		siteapi.SiteMembershipsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.AcmeOwnerMembershipID)})
+		siteapi.SiteMembershipsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.AcmeOwnerMembershipID)})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 }
 
@@ -147,14 +147,14 @@ func TestSiteMembershipsRoleManagement(t *testing.T) {
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
 	_, err := member.SiteMembershipsUpdate(ctx,
 		&siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleAdmin},
-		siteapi.SiteMembershipsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(memberID)})
+		siteapi.SiteMembershipsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(memberID)})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 
 	// Owner promotes a member to admin.
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	got, err := owner.SiteMembershipsUpdate(ctx,
 		&siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleAdmin},
-		siteapi.SiteMembershipsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(memberID)})
+		siteapi.SiteMembershipsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(memberID)})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.SiteMembershipRoleAdmin, got.Role)
 }
@@ -171,22 +171,22 @@ func TestSiteMembershipsAdminCannotTouchOwner(t *testing.T) {
 	// Admin can promote an ordinary member.
 	_, err := admin.SiteMembershipsUpdate(ctx,
 		&siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleAdmin},
-		siteapi.SiteMembershipsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(targetID)})
+		siteapi.SiteMembershipsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(targetID)})
 	require.NoError(t, err)
 
 	// Admin cannot demote the owner (the owner membership)...
 	_, err = admin.SiteMembershipsUpdate(ctx,
 		&siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleMember},
-		siteapi.SiteMembershipsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.AcmeOwnerMembershipID)})
+		siteapi.SiteMembershipsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.AcmeOwnerMembershipID)})
 	demote := testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	assert.Equal(t, siteapi.ProblemCodePermissionRequired, demote.Code)
 
 	// ...nor remove them.
-	err = admin.SiteMembershipsDelete(ctx, siteapi.SiteMembershipsDeleteParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.AcmeOwnerMembershipID)})
+	err = admin.SiteMembershipsDelete(ctx, siteapi.SiteMembershipsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.AcmeOwnerMembershipID)})
 	del := testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	assert.Equal(t, siteapi.ProblemCodePermissionRequired, del.Code)
 }
 
 func idStr(id int64) siteapi.EntityId {
-	return siteapi.EntityId(id)
+	return testhelper.EID[siteapi.EntityId](id)
 }

@@ -103,7 +103,7 @@ func TestErasingABoundContactRemovesItsTelegramDataAndKeepsItsOptOut(t *testing.
 	// The same Telegram user is bound to another Contact later (not through /start, which lifts
 	// the opt-out in the Channel): nothing is sent to it.
 	// test writes: a Binding made without /start, which would lift the opt-out in the Channel.
-	_, err = s.Binding().Create().SetIntegrationID(int64(bot.Integration.ID)).SetChannel(binding.ChannelTelegram).
+	_, err = s.Binding().Create().SetIntegrationID(testhelper.Key(bot.Integration.ID)).SetChannel(binding.ChannelTelegram).
 		SetDestination("801001").SetChatID("801001").SetContactID(fixtures.ContactAliceID).SetBoundAt(time.Now()).Save(ctx)
 	require.NoError(t, err)
 	enrollVia(t, env, automationID, fixtures.ContactAliceID)

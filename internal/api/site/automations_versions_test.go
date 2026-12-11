@@ -19,7 +19,7 @@ func TestSiteAutomationsReadLiveAndDraftAndUpdateWritesTheDraft(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.EntityId(fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	id := idStr(fixtures.AutomationHoldDemoID)
 	get := func() *siteapi.SiteAutomationResource {
 		t.Helper()
@@ -49,7 +49,7 @@ func TestSiteAutomationsReadLiveAndDraftAndUpdateWritesTheDraft(t *testing.T) {
 	require.Equal(t, []siteapi.AutomationStepSumType{siteapi.WaitStepAutomationStepSum}, draftTypes)
 	assert.EqualValues(t, 60, draftSteps[0].OneOf.WaitStep.Seconds)
 
-	_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, int64(id)))}, siteapi.SiteAutomationsPublishParams{WorkspaceId: workspaceID, ID: id})
+	_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, testhelper.Key(id)))}, siteapi.SiteAutomationsPublishParams{WorkspaceId: workspaceID, ID: id})
 	require.NoError(t, err)
 	published := get()
 	assert.Equal(t, edited.Draft.Value, published.Live.Value, "the draft became live")
@@ -57,7 +57,7 @@ func TestSiteAutomationsReadLiveAndDraftAndUpdateWritesTheDraft(t *testing.T) {
 
 	_, err = c.SiteAutomationsDeactivate(ctx, siteapi.SiteAutomationsDeactivateParams{WorkspaceId: workspaceID, ID: id})
 	require.NoError(t, err)
-	_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, int64(id)))}, siteapi.SiteAutomationsPublishParams{WorkspaceId: workspaceID, ID: id})
+	_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, testhelper.Key(id)))}, siteapi.SiteAutomationsPublishParams{WorkspaceId: workspaceID, ID: id})
 	require.NoError(t, err)
 	resumed := get()
 	assert.Equal(t, siteapi.AutomationStatusActive, resumed.Status)

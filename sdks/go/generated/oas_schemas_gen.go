@@ -21680,7 +21680,7 @@ func (s *EnrollmentStatus) UnmarshalText(data []byte) error {
 	}
 }
 
-type EntityId int64
+type EntityId string
 
 type EntryCooldownHours int32
 

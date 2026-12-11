@@ -58,11 +58,11 @@ func TestAuditExportIsTheWholeLogAsCSV(t *testing.T) {
 	promoteMary(t, env)
 
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	listed := auditPage(t, owner, fixtures.AcmeID)
+	listed := auditPage(t, owner, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
 	listedIDs := auditEntryIDs(listed.Items)
 	require.Equal(t, []string{string(siteapi.AuditActionMembershipUpdate), fixtures.AcmeAuditEntryAction}, actions(listed.Items),
 		"the new entry and the fixture entry")
-	rows := auditCSV(t, auditExport(t, owner, fixtures.AcmeID))
+	rows := auditCSV(t, auditExport(t, owner, testhelper.EID[siteapi.EntityId](fixtures.AcmeID)))
 	ids := exportedIDs(t, rows)
 	require.Equal(t, listedIDs, ids, "header, the new entry, the fixture entry")
 	header := rows[0]
@@ -97,7 +97,7 @@ func TestAuditExportSpansPagesAndNeverLeaksAnotherTenant(t *testing.T) {
 	secondPage, err := lo.Nth(logged, 500)
 	require.NoError(t, err, "the fixture log is longer than one export page")
 
-	rows := auditCSV(t, auditExport(t, env.SiteActor(t, fixtures.OwnerSallyEmail), fixtures.HooliID))
+	rows := auditCSV(t, auditExport(t, env.SiteActor(t, fixtures.OwnerSallyEmail), testhelper.EID[siteapi.EntityId](fixtures.HooliID)))
 	ids := exportedIDs(t, rows)
 	assert.Contains(t, ids, secondPage, "the first entry of the second page is exported")
 	assert.Equal(t, logged, ids, "the header and every entry of the Workspace, none of another tenant's")
@@ -108,7 +108,7 @@ func TestAuditExportNeutralisesSpreadsheetFormulas(t *testing.T) {
 	ctx := t.Context()
 
 	rows := auditCSV(t, mustExport(ctx, t, env.SiteActor(t, fixtures.OwnerJaneEmail), siteapi.SiteAuditExportParams{
-		WorkspaceId: fixtures.GlobexID, Action: siteapi.NewOptAuditAction(siteapi.AuditActionTagCreate)}))
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), Action: siteapi.NewOptAuditAction(siteapi.AuditActionTagCreate)}))
 	ids := exportedIDs(t, rows)
 	require.Equal(t, []int64{fixtures.GlobexAuditFormulaEntryID}, ids)
 	for _, cell := range rows[1] {
@@ -121,22 +121,22 @@ func TestAuditExportNeutralisesSpreadsheetFormulas(t *testing.T) {
 func TestAuditExportIsOwnerAndAdminOnlyAndLicensed(t *testing.T) {
 	env := testhelper.Setup(t)
 	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
-	_, err := mary.SiteAuditExport(t.Context(), siteapi.SiteAuditExportParams{WorkspaceId: fixtures.AcmeID})
+	_, err := mary.SiteAuditExport(t.Context(), siteapi.SiteAuditExportParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden, "a member is refused")
 
 	oscar := env.SiteActor(t, fixtures.OutsiderOscarEmail)
-	_, err = oscar.SiteAuditExport(t.Context(), siteapi.SiteAuditExportParams{WorkspaceId: fixtures.AcmeID})
+	_, err = oscar.SiteAuditExport(t.Context(), siteapi.SiteAuditExportParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound, "a stranger finds no workspace")
 
 	promoteMary(t, env)
-	_, err = mary.SiteAuditExport(t.Context(), siteapi.SiteAuditExportParams{WorkspaceId: fixtures.AcmeID})
+	_, err = mary.SiteAuditExport(t.Context(), siteapi.SiteAuditExportParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	assert.NoError(t, err, "an admin exports")
 }
 
 func TestAuditExportWithoutLicenseIsPaymentRequired(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithoutLicense())
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	_, err := owner.SiteAuditExport(t.Context(), siteapi.SiteAuditExportParams{WorkspaceId: fixtures.AcmeID})
+	_, err := owner.SiteAuditExport(t.Context(), siteapi.SiteAuditExportParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	testhelper.SiteRefusal(t, err, http.StatusPaymentRequired)
 }
 
@@ -147,9 +147,9 @@ func TestAuditExportIsItselfAudited(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 
-	auditCSV(t, mustExport(ctx, t, owner, siteapi.SiteAuditExportParams{WorkspaceId: fixtures.AcmeID, Action: siteapi.NewOptAuditAction(siteapi.AuditActionMembershipUpdate)}))
+	auditCSV(t, mustExport(ctx, t, owner, siteapi.SiteAuditExportParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), Action: siteapi.NewOptAuditAction(siteapi.AuditActionMembershipUpdate)}))
 
-	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmeID, events.ActionAuditLogExport)
+	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), events.ActionAuditLogExport)
 	actors := lo.Map(got, func(e siteapi.AuditEntryResource, _ int) string { return e.Actor.ID.Value })
 	require.Equal(t, []string{testhelper.ID(fixtures.OwnerJohnID)}, actors, "one entry, recorded for the caller")
 	assert.Equal(t, siteapi.AuditActorKindUser, got[0].Actor.Kind)

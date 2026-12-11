@@ -63,7 +63,7 @@ func TestABroadcastTextsTheRecipientsInsideTheirWindowAndTheOthersWhenItOpens(t 
 	lacuna := env.DB.Scoped(fixtures.LacunaID)
 	id := int64(fixtures.BroadcastLacunaSmsHelloID)
 	bea := env.DB.Contact.GetX(ctx, fixtures.ContactLacunaBeaID)
-	integrationID := int64(account.Integration.ID)
+	integrationID := testhelper.Key(account.Integration.ID)
 	for i := range 3 {
 		res, err := mod.Send(ctx, lacuna, outboundmessages.Request{
 			Ref: outboundmessages.BroadcastRef{BroadcastID: fixtures.BroadcastLacunaSmsGreetingID}, Key: fmt.Sprintf("earlier:%d", i),

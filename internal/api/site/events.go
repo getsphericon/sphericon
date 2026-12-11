@@ -2,6 +2,8 @@ package site
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
+	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"slices"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -13,8 +15,8 @@ import (
 // SiteEventsList returns the workspace's events, most recent first, each with what its row names.
 func (h *Handlers) SiteEventsList(ctx context.Context, params siteapi.SiteEventsListParams) (*siteapi.SiteEventsListOK, error) {
 	f := events.LogFilter{Action: params.Action.Or(""), Email: params.Email.Or(""), IncludeMachine: params.IncludeMachine.Or(false)}
-	f.ContactID = (*int64)(params.ContactId.Ptr())
-	f.BroadcastID, f.AutomationID = (*int64)(params.BroadcastId.Ptr()), (*int64)(params.AutomationId.Ptr())
+	f.ContactID = convert.KeyPtr[siteapi.EntityId](params.ContactId)
+	f.BroadcastID, f.AutomationID = convert.KeyPtr[siteapi.EntityId](params.BroadcastId), convert.KeyPtr[siteapi.EntityId](params.AutomationId)
 	page, err := h.eventLog.List(ctx, workspaceScope(ctx), f, pagination.ParamsOf(params.Page, params.PageSize))
 	if err != nil {
 		return nil, err
@@ -46,7 +48,7 @@ func (h *Handlers) SiteEventsPropertyKeys(ctx context.Context, params siteapi.Si
 }
 
 func (h *Handlers) SiteEventsContactTimeline(ctx context.Context, params siteapi.SiteEventsContactTimelineParams) (*siteapi.SiteContactTimeline, error) {
-	report, err := h.analytics.ContactTimeline(ctx, workspaceScope(ctx), int64(params.ContactId), params.IncludeMachine.Or(false))
+	report, err := h.analytics.ContactTimeline(ctx, workspaceScope(ctx), resources.EntityKey(params.ContactId), params.IncludeMachine.Or(false))
 	if err != nil {
 		return nil, err
 	}

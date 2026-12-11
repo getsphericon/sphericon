@@ -61,5 +61,5 @@ func TestExternalEnrollmentsShowTheirOrdinal(t *testing.T) {
 		entityIDString(fixtures.AutomationRunRepeatPurchaseSecondID): 2,
 	}, ordinals)
 	assert.EqualValues(t, 2, second.Response.Ordinal)
-	assert.Equal(t, externalapi.EntityId(fixtures.ContactAliceID), second.Response.ContactId)
+	assert.Equal(t, testhelper.EID[externalapi.EntityId](fixtures.ContactAliceID), second.Response.ContactId)
 }

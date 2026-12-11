@@ -20,7 +20,7 @@ func TestSiteAutomationPublishIsAConflictWhileAStepsIntegrationCannotSend(t *tes
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.EntityId(fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	id := idStr(fixtures.AutomationHoldDemoID)
 	_, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 		Steps: testhelper.SitePathEdit(
@@ -30,7 +30,7 @@ func TestSiteAutomationPublishIsAConflictWhileAStepsIntegrationCannotSend(t *tes
 	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, ID: id})
 	require.NoError(t, err)
 
-	_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, int64(id)))}, siteapi.SiteAutomationsPublishParams{WorkspaceId: workspaceID, ID: id})
+	_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, testhelper.Key(id)))}, siteapi.SiteAutomationsPublishParams{WorkspaceId: workspaceID, ID: id})
 
 	conflict := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Contains(t, conflict.Detail.Or(""), "cannot send")
@@ -42,14 +42,14 @@ func TestSiteBroadcastScheduleIsAConflictWhileItsIntegrationCannotSend(t *testin
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.EntityId(fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	id := idStr(fixtures.BroadcastDraftID)
-	_, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, int64(id), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
+	_, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(id), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.IntegrationId = siteapi.NewNilEntityId(idStr(fixtures.IntegrationAcmeSesID))
 	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: workspaceID, ID: id})
 	require.NoError(t, err)
 
-	_, err = c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(id))),
+	_, err = c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(id))),
 		ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour)),
 	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: workspaceID, ID: id})
 

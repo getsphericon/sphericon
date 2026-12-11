@@ -17,7 +17,7 @@ import (
 // vantageListed is the addresses of the Vantage Contacts the list keeps under the filter, sorted.
 func vantageListed(t *testing.T, c *siteapi.Client, params siteapi.SiteContactsListParams) []string {
 	t.Helper()
-	params.WorkspaceId = fixtures.VantageID
+	params.WorkspaceId = testhelper.EID[siteapi.EntityId](fixtures.VantageID)
 	res, err := c.SiteContactsList(t.Context(), params)
 	require.NoError(t, err)
 	return slices.Sorted(slices.Values(lo.Map(res.Items, func(item siteapi.SiteContactListItem, _ int) string { return item.Email })))
@@ -50,7 +50,7 @@ func TestTheContactsListShowsEachContactsChannelStates(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.VantageOwnerVeraEmail)
 
-	res, err := c.SiteContactsList(t.Context(), siteapi.SiteContactsListParams{WorkspaceId: fixtures.VantageID})
+	res, err := c.SiteContactsList(t.Context(), siteapi.SiteContactsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VantageID)})
 	require.NoError(t, err)
 	got := map[string][3]siteapi.ChannelState{}
 	for _, item := range res.Items {
@@ -129,7 +129,7 @@ func exportRowsIn(t *testing.T, c *siteapi.Client, ws int64, filter siteapi.Site
 	t.Helper()
 	link, err := c.SiteContactCsvExportsCreate(t.Context(), &in, exportFilter(ws, filter))
 	require.NoError(t, err)
-	res, err := c.SiteContactCsvExportsDownload(t.Context(), siteapi.SiteContactCsvExportsDownloadParams{WorkspaceId: siteapi.EntityId(ws), Token: path.Base(link.URL)})
+	res, err := c.SiteContactCsvExportsDownload(t.Context(), siteapi.SiteContactCsvExportsDownloadParams{WorkspaceId: testhelper.EID[siteapi.EntityId](ws), Token: path.Base(link.URL)})
 	require.NoError(t, err)
 	return csvExportRows(t, res)
 }
@@ -137,7 +137,7 @@ func exportRowsIn(t *testing.T, c *siteapi.Client, ws int64, filter siteapi.Site
 // exportFilter is the export's query of the Workspace's Contacts list filter: the same parameters.
 func exportFilter(ws int64, list siteapi.SiteContactsListParams) siteapi.SiteContactCsvExportsCreateParams {
 	return siteapi.SiteContactCsvExportsCreateParams{
-		WorkspaceId: siteapi.EntityId(ws), Search: list.Search, Tags: list.Tags, Country: list.Country,
+		WorkspaceId: testhelper.EID[siteapi.EntityId](ws), Search: list.Search, Tags: list.Tags, Country: list.Country,
 		EmailState: list.EmailState, SmsState: list.SmsState, TelegramState: list.TelegramState,
 	}
 }

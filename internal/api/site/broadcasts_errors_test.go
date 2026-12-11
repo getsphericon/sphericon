@@ -21,7 +21,7 @@ func TestSiteBroadcastsErrorBranches(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	acme, foreign := siteapi.EntityId(fixtures.AcmeID), siteapi.EntityId(fixtures.GlobexID)
+	acme, foreign := testhelper.EID[siteapi.EntityId](fixtures.AcmeID), testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
 	draft := idStr(fixtures.BroadcastDraftID)
 	missing := idStr(99999)
 	// Every Schedule below is refused before its revision is read: foreign, missing or sending.
@@ -31,7 +31,7 @@ func TestSiteBroadcastsErrorBranches(t *testing.T) {
 	edit := testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, nil)
 
 	t.Run("foreign workspace", func(t *testing.T) {
-		_, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{Name: "x", Content: testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{}), SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID)}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: foreign})
+		_, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{Name: "x", Content: testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{}), SegmentId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.SegmentAllContactsAcmeID))}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: foreign})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
 		_, err = c.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: foreign, ID: draft})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
@@ -39,7 +39,7 @@ func TestSiteBroadcastsErrorBranches(t *testing.T) {
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
 		_, err = c.SiteBroadcastsArchive(ctx, siteapi.SiteBroadcastsArchiveParams{WorkspaceId: foreign, ID: draft})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
-		_, err = c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(draft)))}, siteapi.SiteBroadcastsSendParams{WorkspaceId: foreign, ID: draft})
+		_, err = c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(draft)))}, siteapi.SiteBroadcastsSendParams{WorkspaceId: foreign, ID: draft})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
 		_, err = c.SiteBroadcastsSchedule(ctx, &when, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: foreign, ID: draft})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
@@ -54,7 +54,7 @@ func TestSiteBroadcastsErrorBranches(t *testing.T) {
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
 		_, err = c.SiteBroadcastsArchive(ctx, siteapi.SiteBroadcastsArchiveParams{WorkspaceId: acme, ID: missing})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
-		_, err = c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(missing)))}, siteapi.SiteBroadcastsSendParams{WorkspaceId: acme, ID: missing})
+		_, err = c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(missing)))}, siteapi.SiteBroadcastsSendParams{WorkspaceId: acme, ID: missing})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
 		_, err = c.SiteBroadcastsSchedule(ctx, &when, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: acme, ID: missing})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
@@ -72,20 +72,20 @@ func TestSiteBroadcastsErrorBranches(t *testing.T) {
 	})
 
 	t.Run("invalid segment and integration references are 400", func(t *testing.T) {
-		bad := siteapi.NewOptNilEntityId(99999999) // no such row in any workspace
+		bad := siteapi.NewOptNilEntityId(testhelper.EID[siteapi.EntityId](99999999)) // no such row in any workspace
 		_, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{Name: "x", Content: testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{}), SegmentId: siteapi.NewOptEntityId(bad.Value)}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: acme})
 		testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-		_, err = c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{Name: "x", Content: testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{}), IntegrationId: bad, SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID)}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: acme})
+		_, err = c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{Name: "x", Content: testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{}), IntegrationId: bad, SegmentId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.SegmentAllContactsAcmeID))}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: acme})
 		testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-		_, err = c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, int64(draft), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
+		_, err = c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(draft), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 			in.SegmentId = siteapi.NewNilEntityId(bad.Value)
 		}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: acme, ID: draft})
 		testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-		_, err = c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, int64(draft), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
+		_, err = c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(draft), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 			in.IntegrationId = siteapi.NewNilEntityId(bad.Value)
 		}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: acme, ID: draft})
 		testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-		_, err = c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{Name: "ok", Content: testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{}), SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID)}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: acme})
+		_, err = c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{Name: "ok", Content: testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{}), SegmentId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.SegmentAllContactsAcmeID))}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: acme})
 		require.NoError(t, err)
 
 		stored, err := env.DB.Broadcast.Query().Where(broadcast.WorkspaceID(fixtures.AcmeID), broadcast.NameIn("x", "ok")).
@@ -98,7 +98,7 @@ func TestSiteBroadcastsErrorBranches(t *testing.T) {
 		sending := idStr(fixtures.BroadcastSendingID)
 		_, err := c.SiteBroadcastsSchedule(ctx, &when, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: acme, ID: sending})
 		testhelper.SiteRefusal(t, err, http.StatusConflict)
-		_, err = c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(idStr(fixtures.BroadcastSentID))))}, siteapi.SiteBroadcastsSendParams{WorkspaceId: acme, ID: idStr(fixtures.BroadcastSentID)})
+		_, err = c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(idStr(fixtures.BroadcastSentID))))}, siteapi.SiteBroadcastsSendParams{WorkspaceId: acme, ID: idStr(fixtures.BroadcastSentID)})
 		testhelper.SiteRefusal(t, err, http.StatusConflict)
 		stored, err := env.DB.Broadcast.Get(ctx, fixtures.BroadcastSendingID)
 		require.NoError(t, err)
@@ -112,11 +112,11 @@ func TestSiteBroadcastsListPaginatesAndRequiresAuth(t *testing.T) {
 	ctx := t.Context()
 
 	res, err := c.SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{
-		WorkspaceId: fixtures.AcmeID, Page: siteapi.NewOptInt32(2), PageSize: siteapi.NewOptInt32(2),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), Page: siteapi.NewOptInt32(2), PageSize: siteapi.NewOptInt32(2),
 	})
 	require.NoError(t, err)
 	page := res
-	all, err := c.SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{WorkspaceId: fixtures.AcmeID, PageSize: siteapi.NewOptInt32(100)})
+	all, err := c.SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), PageSize: siteapi.NewOptInt32(100)})
 	require.NoError(t, err)
 	pageIDs := broadcastIDs(page.Items)
 	assert.Equal(t, lo.Slice(broadcastIDs(all.Items), 2, 4), pageIDs, "the third and fourth Broadcasts")
@@ -124,10 +124,10 @@ func TestSiteBroadcastsListPaginatesAndRequiresAuth(t *testing.T) {
 	assert.Greater(t, page.TotalItems, int32(4))
 	assert.Greater(t, page.TotalPages, int32(2))
 
-	_, err = c.SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{WorkspaceId: fixtures.GlobexID})
+	_, err = c.SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
-	_, err = env.SiteAnonymous(t).SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{WorkspaceId: fixtures.AcmeID})
+	_, err = env.SiteAnonymous(t).SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.Error(t, err)
 }
 
@@ -137,7 +137,7 @@ func TestSiteBroadcastsTestSendDeliversPreview(t *testing.T) {
 	ctx := t.Context()
 
 	_, err := c.SiteEmailBroadcastsTestSend(ctx, &siteapi.SiteTestSendEmailBroadcastInput{Email: "preview@example.com"},
-		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)})
+		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastDraftID)})
 	require.NoError(t, err)
 
 	msgs := env.CustomerMail.Messages()

@@ -131,7 +131,7 @@ func (c *ConverterImpl) AddressToResource(source postaladdress.Address) site.Sit
 func (c *ConverterImpl) AgentConnectionToResource(source *ent.ApiToken) site.SiteAgentConnectionResource {
 	var siteapiSiteAgentConnectionResource site.SiteAgentConnectionResource
 	if source != nil {
-		siteapiSiteAgentConnectionResource.ID = site.EntityId((*source).ID)
+		siteapiSiteAgentConnectionResource.ID = EntityID((*source).ID)
 		siteapiSiteAgentConnectionResource.Name = (*source).Name
 		if (*source).Scopes != nil {
 			siteapiSiteAgentConnectionResource.Scopes = make([]site.ApiTokenScope, len((*source).Scopes))
@@ -144,7 +144,7 @@ func (c *ConverterImpl) AgentConnectionToResource(source *ent.ApiToken) site.Sit
 			pInt64 = &(*source).Edges.Membership.UserID
 		}
 		if pInt64 != nil {
-			siteapiSiteAgentConnectionResource.UserId = site.EntityId(*pInt64)
+			siteapiSiteAgentConnectionResource.UserId = EntityID(*pInt64)
 		}
 		var pString *string
 		if (*source).Edges.Membership != nil && (*source).Edges.Membership.Edges.User != nil {
@@ -175,7 +175,7 @@ func (c *ConverterImpl) AgentConnectionsToResources(source []*ent.ApiToken) []si
 func (c *ConverterImpl) AnalyticsAutomationLinkOwnerToResource(source analyticsreport.OwnerClicks) site.SiteAnalyticsAutomationLinkOwner {
 	var siteapiSiteAnalyticsAutomationLinkOwner site.SiteAnalyticsAutomationLinkOwner
 	siteapiSiteAnalyticsAutomationLinkOwner.Kind = automationOwnerKind(source.Kind)
-	siteapiSiteAnalyticsAutomationLinkOwner.ID = site.EntityId(source.ID)
+	siteapiSiteAnalyticsAutomationLinkOwner.ID = EntityID(source.ID)
 	siteapiSiteAnalyticsAutomationLinkOwner.Name = source.Name
 	siteapiSiteAnalyticsAutomationLinkOwner.Clicks = count(source.Clicks)
 	return siteapiSiteAnalyticsAutomationLinkOwner
@@ -183,7 +183,7 @@ func (c *ConverterImpl) AnalyticsAutomationLinkOwnerToResource(source analyticsr
 func (c *ConverterImpl) AnalyticsBroadcastLinkOwnerToResource(source analyticsreport.OwnerClicks) site.SiteAnalyticsBroadcastLinkOwner {
 	var siteapiSiteAnalyticsBroadcastLinkOwner site.SiteAnalyticsBroadcastLinkOwner
 	siteapiSiteAnalyticsBroadcastLinkOwner.Kind = broadcastOwnerKind(source.Kind)
-	siteapiSiteAnalyticsBroadcastLinkOwner.ID = site.EntityId(source.ID)
+	siteapiSiteAnalyticsBroadcastLinkOwner.ID = EntityID(source.ID)
 	siteapiSiteAnalyticsBroadcastLinkOwner.Name = source.Name
 	siteapiSiteAnalyticsBroadcastLinkOwner.Channel = c.BroadcastChannelToResource(source.Channel)
 	siteapiSiteAnalyticsBroadcastLinkOwner.Clicks = count(source.Clicks)
@@ -223,7 +223,7 @@ func (c *ConverterImpl) AnalyticsDeliverabilityReportToResource(source analytics
 }
 func (c *ConverterImpl) AnalyticsDomainRatesToResource(source analyticsreport.DomainRates) site.SiteSendingDomainRates {
 	var siteapiSiteSendingDomainRates site.SiteSendingDomainRates
-	siteapiSiteSendingDomainRates.SendingDomainId = site.EntityId(source.SendingDomainID)
+	siteapiSiteSendingDomainRates.SendingDomainId = EntityID(source.SendingDomainID)
 	siteapiSiteSendingDomainRates.Domain = source.Domain
 	siteapiSiteSendingDomainRates.ComplaintRate = c.AnalyticsRateToResource(source.Complaint)
 	siteapiSiteSendingDomainRates.ComplaintCoverage = c.AnalyticsRateToResource(source.ComplaintCoverage)
@@ -422,14 +422,14 @@ func (c *ConverterImpl) ApplyTagStepToResource(source automations.TagView) site.
 func (c *ConverterImpl) AttentionAutomationSubjectToResource(source needsattentionreport.Subject) site.SiteAttentionAutomationSubject {
 	var siteapiSiteAttentionAutomationSubject site.SiteAttentionAutomationSubject
 	siteapiSiteAttentionAutomationSubject.Type = attentionAutomationType(source.Type)
-	siteapiSiteAttentionAutomationSubject.ID = site.EntityId(source.ID)
+	siteapiSiteAttentionAutomationSubject.ID = EntityID(source.ID)
 	siteapiSiteAttentionAutomationSubject.Name = source.Name
 	return siteapiSiteAttentionAutomationSubject
 }
 func (c *ConverterImpl) AttentionBroadcastSubjectToResource(source needsattentionreport.Subject) site.SiteAttentionBroadcastSubject {
 	var siteapiSiteAttentionBroadcastSubject site.SiteAttentionBroadcastSubject
 	siteapiSiteAttentionBroadcastSubject.Type = attentionBroadcastType(source.Type)
-	siteapiSiteAttentionBroadcastSubject.ID = site.EntityId(source.ID)
+	siteapiSiteAttentionBroadcastSubject.ID = EntityID(source.ID)
 	siteapiSiteAttentionBroadcastSubject.Name = source.Name
 	siteapiSiteAttentionBroadcastSubject.Channel = c.BroadcastChannelToResource(source.Channel)
 	return siteapiSiteAttentionBroadcastSubject
@@ -437,7 +437,7 @@ func (c *ConverterImpl) AttentionBroadcastSubjectToResource(source needsattentio
 func (c *ConverterImpl) AttentionIntegrationSubjectToResource(source needsattentionreport.Subject) site.SiteAttentionIntegrationSubject {
 	var siteapiSiteAttentionIntegrationSubject site.SiteAttentionIntegrationSubject
 	siteapiSiteAttentionIntegrationSubject.Type = attentionIntegrationType(source.Type)
-	siteapiSiteAttentionIntegrationSubject.ID = site.EntityId(source.ID)
+	siteapiSiteAttentionIntegrationSubject.ID = EntityID(source.ID)
 	siteapiSiteAttentionIntegrationSubject.Name = source.Name
 	siteapiSiteAttentionIntegrationSubject.Channel = c.IntegrationChannelToResource(source.Channel)
 	return siteapiSiteAttentionIntegrationSubject
@@ -497,14 +497,14 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 func (c *ConverterImpl) AttentionSendingDomainEnvelopeSubjectToResource(source needsattentionreport.Subject) site.SiteAttentionSendingDomainEnvelopeSubject {
 	var siteapiSiteAttentionSendingDomainEnvelopeSubject site.SiteAttentionSendingDomainEnvelopeSubject
 	siteapiSiteAttentionSendingDomainEnvelopeSubject.Type = attentionSendingDomainEnvelopeType(source.Type)
-	siteapiSiteAttentionSendingDomainEnvelopeSubject.ID = site.EntityId(source.ID)
+	siteapiSiteAttentionSendingDomainEnvelopeSubject.ID = EntityID(source.ID)
 	siteapiSiteAttentionSendingDomainEnvelopeSubject.Name = source.Name
 	return siteapiSiteAttentionSendingDomainEnvelopeSubject
 }
 func (c *ConverterImpl) AttentionSendingDomainSubjectToResource(source needsattentionreport.Subject) site.SiteAttentionSendingDomainSubject {
 	var siteapiSiteAttentionSendingDomainSubject site.SiteAttentionSendingDomainSubject
 	siteapiSiteAttentionSendingDomainSubject.Type = attentionSendingDomainType(source.Type)
-	siteapiSiteAttentionSendingDomainSubject.ID = site.EntityId(source.ID)
+	siteapiSiteAttentionSendingDomainSubject.ID = EntityID(source.ID)
 	siteapiSiteAttentionSendingDomainSubject.Name = source.Name
 	return siteapiSiteAttentionSendingDomainSubject
 }
@@ -525,7 +525,7 @@ func (c *ConverterImpl) AttentionSeverityToResource(source needsattentionreport.
 func (c *ConverterImpl) AttentionWebhookEndpointSubjectToResource(source needsattentionreport.Subject) site.SiteAttentionWebhookEndpointSubject {
 	var siteapiSiteAttentionWebhookEndpointSubject site.SiteAttentionWebhookEndpointSubject
 	siteapiSiteAttentionWebhookEndpointSubject.Type = attentionWebhookEndpointType(source.Type)
-	siteapiSiteAttentionWebhookEndpointSubject.ID = site.EntityId(source.ID)
+	siteapiSiteAttentionWebhookEndpointSubject.ID = EntityID(source.ID)
 	siteapiSiteAttentionWebhookEndpointSubject.Name = source.Name
 	return siteapiSiteAttentionWebhookEndpointSubject
 }
@@ -555,7 +555,7 @@ func (c *ConverterImpl) AuditEntriesToResources(source []auditlog.View) []site.A
 }
 func (c *ConverterImpl) AuditEntryToResource(source auditlog.View) site.AuditEntryResource {
 	var siteapiAuditEntryResource site.AuditEntryResource
-	siteapiAuditEntryResource.ID = site.EntityId(source.ID)
+	siteapiAuditEntryResource.ID = EntityID(source.ID)
 	siteapiAuditEntryResource.OccurredAt = timestamp(source.OccurredAt)
 	siteapiAuditEntryResource.Actor = c.AuditActorToResource(source)
 	siteapiAuditEntryResource.Credential = nilAuditCredential(c, source.Credential)
@@ -798,7 +798,7 @@ func (c *ConverterImpl) AutomationStepsWarningsToResource(source []automations.S
 func (c *ConverterImpl) AutomationToResource(source *ent.Automation) (site.SiteAutomationResource, error) {
 	var siteapiSiteAutomationResource site.SiteAutomationResource
 	if source != nil {
-		siteapiSiteAutomationResource.ID = site.EntityId((*source).ID)
+		siteapiSiteAutomationResource.ID = EntityID((*source).ID)
 		siteapiSiteAutomationResource.Name = (*source).Name
 		siteapiSiteAutomationResource.Status = c.AutomationStatusToResource((*source).Status)
 		siteapiNilAutomationVersion, err := automationVersionOrNull(c, (*source).Edges.LiveVersion)
@@ -895,8 +895,8 @@ func (c *ConverterImpl) AutomationsToResources(source []*ent.Automation) ([]site
 }
 func (c *ConverterImpl) BindingToResource(source integrations.Chat) site.SiteBindingResource {
 	var siteapiSiteBindingResource site.SiteBindingResource
-	siteapiSiteBindingResource.ID = site.EntityId(source.ID)
-	siteapiSiteBindingResource.IntegrationId = site.EntityId(source.IntegrationID)
+	siteapiSiteBindingResource.ID = EntityID(source.ID)
+	siteapiSiteBindingResource.IntegrationId = EntityID(source.IntegrationID)
 	siteapiSiteBindingResource.IntegrationName = source.IntegrationName
 	siteapiSiteBindingResource.BotUsername = omitEmpty(source.BotUsername)
 	siteapiSiteBindingResource.BoundAt = timestamp(source.BoundAt)
@@ -1053,8 +1053,8 @@ func (c *ConverterImpl) BroadcastProgressToResource(source broadcasts.Progress) 
 func (c *ConverterImpl) BroadcastRecipientToExport(source *ent.BroadcastRecipient) site.ContactExportBroadcastRecipient {
 	var siteapiContactExportBroadcastRecipient site.ContactExportBroadcastRecipient
 	if source != nil {
-		siteapiContactExportBroadcastRecipient.ID = site.EntityId((*source).ID)
-		siteapiContactExportBroadcastRecipient.BroadcastId = site.EntityId((*source).BroadcastID)
+		siteapiContactExportBroadcastRecipient.ID = EntityID((*source).ID)
+		siteapiContactExportBroadcastRecipient.BroadcastId = EntityID((*source).BroadcastID)
 		siteapiContactExportBroadcastRecipient.UnsubscribedAt = nilTimestamp((*source).UnsubscribedAt)
 		siteapiContactExportBroadcastRecipient.CreatedAt = timestamp((*source).CreatedAt)
 	}
@@ -1095,7 +1095,7 @@ func (c *ConverterImpl) BroadcastStatusToResource(source broadcast.Status) site.
 func (c *ConverterImpl) BroadcastToSummary(source *ent.Broadcast) site.SiteBroadcastSummary {
 	var siteapiSiteBroadcastSummary site.SiteBroadcastSummary
 	if source != nil {
-		siteapiSiteBroadcastSummary.ID = site.EntityId((*source).ID)
+		siteapiSiteBroadcastSummary.ID = EntityID((*source).ID)
 		siteapiSiteBroadcastSummary.Name = site.Name((*source).Name)
 		siteapiSiteBroadcastSummary.Channel = c.BroadcastChannelToResource((*source).Channel)
 		siteapiSiteBroadcastSummary.SegmentId = nilEntityID((*source).SegmentID)
@@ -1144,8 +1144,8 @@ func (c *ConverterImpl) CapturedMessageSurfaceToResource(source capturedmessage.
 func (c *ConverterImpl) CapturedMessageToResource(source *ent.CapturedMessage) site.SiteCapturedMessageResource {
 	var siteapiSiteCapturedMessageResource site.SiteCapturedMessageResource
 	if source != nil {
-		siteapiSiteCapturedMessageResource.ID = site.EntityId((*source).ID)
-		siteapiSiteCapturedMessageResource.IntegrationId = site.EntityId((*source).IntegrationID)
+		siteapiSiteCapturedMessageResource.ID = EntityID((*source).ID)
+		siteapiSiteCapturedMessageResource.IntegrationId = EntityID((*source).IntegrationID)
 		siteapiSiteCapturedMessageResource.OutboundMessageId = nilEntityID((*source).OutboundMessageID)
 		siteapiSiteCapturedMessageResource.Surface = c.CapturedMessageSurfaceToResource((*source).Surface)
 		siteapiSiteCapturedMessageResource.SendingSource = capturedMessageSendingSource(c, source)
@@ -1175,8 +1175,8 @@ func (c *ConverterImpl) CapturedMessageToResource(source *ent.CapturedMessage) s
 func (c *ConverterImpl) CapturedMessageToSummary(source *ent.CapturedMessage) site.SiteCapturedMessageSummary {
 	var siteapiSiteCapturedMessageSummary site.SiteCapturedMessageSummary
 	if source != nil {
-		siteapiSiteCapturedMessageSummary.ID = site.EntityId((*source).ID)
-		siteapiSiteCapturedMessageSummary.IntegrationId = site.EntityId((*source).IntegrationID)
+		siteapiSiteCapturedMessageSummary.ID = EntityID((*source).ID)
+		siteapiSiteCapturedMessageSummary.IntegrationId = EntityID((*source).IntegrationID)
 		siteapiSiteCapturedMessageSummary.OutboundMessageId = nilEntityID((*source).OutboundMessageID)
 		siteapiSiteCapturedMessageSummary.Surface = c.CapturedMessageSurfaceToResource((*source).Surface)
 		siteapiSiteCapturedMessageSummary.SendingSource = capturedMessageSendingSource(c, source)
@@ -1324,7 +1324,7 @@ func (c *ConverterImpl) ConfirmationProvenanceToResource(source confirmation.Pro
 func (c *ConverterImpl) ConfirmationToExport(source *ent.Confirmation) site.ContactExportConfirmation {
 	var siteapiContactExportConfirmation site.ContactExportConfirmation
 	if source != nil {
-		siteapiContactExportConfirmation.ID = site.EntityId((*source).ID)
+		siteapiContactExportConfirmation.ID = EntityID((*source).ID)
 		siteapiContactExportConfirmation.Channel = string((*source).Channel)
 		siteapiContactExportConfirmation.Destination = (*source).Destination
 		siteapiContactExportConfirmation.Provenance = string((*source).Provenance)
@@ -1338,7 +1338,7 @@ func (c *ConverterImpl) ConfirmationToExport(source *ent.Confirmation) site.Cont
 func (c *ConverterImpl) ConsentAutomationToResource(source *ent.Automation) site.ConsentAutomation {
 	var siteapiConsentAutomation site.ConsentAutomation
 	if source != nil {
-		siteapiConsentAutomation.ID = site.EntityId((*source).ID)
+		siteapiConsentAutomation.ID = EntityID((*source).ID)
 		siteapiConsentAutomation.Name = (*source).Name
 	}
 	return siteapiConsentAutomation
@@ -1346,7 +1346,7 @@ func (c *ConverterImpl) ConsentAutomationToResource(source *ent.Automation) site
 func (c *ConverterImpl) ConsentBroadcastToResource(source *ent.Broadcast) site.ConsentBroadcast {
 	var siteapiConsentBroadcast site.ConsentBroadcast
 	if source != nil {
-		siteapiConsentBroadcast.ID = site.EntityId((*source).ID)
+		siteapiConsentBroadcast.ID = EntityID((*source).ID)
 		siteapiConsentBroadcast.Name = (*source).Name
 		siteapiConsentBroadcast.Channel = c.BroadcastChannelToResource((*source).Channel)
 	}
@@ -1645,7 +1645,7 @@ func (c *ConverterImpl) ContactImportToResource(source contactimports.View) site
 		pInt64 = &source.Import.ID
 	}
 	if pInt64 != nil {
-		siteapiSiteContactImport.ID = site.EntityId(*pInt64)
+		siteapiSiteContactImport.ID = EntityID(*pInt64)
 	}
 	var pContactimportState *contactimport.State
 	if source.Import != nil {
@@ -1733,7 +1733,7 @@ func (c *ConverterImpl) ContactListItem(source contacts.Listed) site.SiteContact
 		pInt64 = &source.Contact.ID
 	}
 	if pInt64 != nil {
-		siteapiSiteContactListItem.ID = site.EntityId(*pInt64)
+		siteapiSiteContactListItem.ID = EntityID(*pInt64)
 	}
 	var pString *string
 	if source.Contact != nil {
@@ -1857,7 +1857,7 @@ func (c *ConverterImpl) ContactTimelineToResource(source *analyticsreport.Contac
 func (c *ConverterImpl) ContactToExport(source *ent.Contact) site.ContactExportContact {
 	var siteapiContactExportContact site.ContactExportContact
 	if source != nil {
-		siteapiContactExportContact.ID = site.EntityId((*source).ID)
+		siteapiContactExportContact.ID = EntityID((*source).ID)
 		siteapiContactExportContact.SubjectId = site.NewNilStringFromPtr((*source).SubjectID)
 		siteapiContactExportContact.Email = site.NewNilStringFromPtr((*source).Email)
 		siteapiContactExportContact.Phone = site.NewNilStringFromPtr((*source).Phone)
@@ -1879,7 +1879,7 @@ func (c *ConverterImpl) ContactToExport(source *ent.Contact) site.ContactExportC
 func (c *ConverterImpl) ContactToResource(source *ent.Contact) site.SiteContactResource {
 	var siteapiSiteContactResource site.SiteContactResource
 	if source != nil {
-		siteapiSiteContactResource.ID = site.EntityId((*source).ID)
+		siteapiSiteContactResource.ID = EntityID((*source).ID)
 		siteapiSiteContactResource.SubjectId = site.NewNilStringFromPtr((*source).SubjectID)
 		if (*source).Email != nil {
 			siteapiSiteContactResource.Email = *(*source).Email
@@ -1976,7 +1976,7 @@ func (c *ConverterImpl) ControlGroupToResource(source workspaces.ControlGroup) s
 func (c *ConverterImpl) CustomFieldToResource(source *ent.CustomField) site.SiteCustomFieldResource {
 	var siteapiSiteCustomFieldResource site.SiteCustomFieldResource
 	if source != nil {
-		siteapiSiteCustomFieldResource.ID = site.EntityId((*source).ID)
+		siteapiSiteCustomFieldResource.ID = EntityID((*source).ID)
 		siteapiSiteCustomFieldResource.Key = (*source).Key
 		siteapiSiteCustomFieldResource.Name = (*source).Name
 		siteapiSiteCustomFieldResource.Type = c.CustomFieldTypeToResource((*source).Type)
@@ -2069,7 +2069,7 @@ func (c *ConverterImpl) DeferralCauseToResource(source deferralcause.Cause) site
 func (c *ConverterImpl) DeletedWorkspaceToResource(source *ent.Workspace) site.SiteDeletedWorkspaceResource {
 	var siteapiSiteDeletedWorkspaceResource site.SiteDeletedWorkspaceResource
 	if source != nil {
-		siteapiSiteDeletedWorkspaceResource.ID = site.EntityId((*source).ID)
+		siteapiSiteDeletedWorkspaceResource.ID = EntityID((*source).ID)
 		siteapiSiteDeletedWorkspaceResource.Name = (*source).Name
 		siteapiSiteDeletedWorkspaceResource.DiscardedAt = timestampOf((*source).DiscardedAt)
 		siteapiSiteDeletedWorkspaceResource.EraseAt = eraseAt((*source).DiscardedAt)
@@ -2201,7 +2201,7 @@ func (c *ConverterImpl) EmailBroadcastFiguresToResource(source broadcasts.Detail
 func (c *ConverterImpl) EmailBroadcastToResource(source *ent.Broadcast) site.SiteEmailBroadcastResource {
 	var siteapiSiteEmailBroadcastResource site.SiteEmailBroadcastResource
 	if source != nil {
-		siteapiSiteEmailBroadcastResource.ID = site.EntityId((*source).ID)
+		siteapiSiteEmailBroadcastResource.ID = EntityID((*source).ID)
 		siteapiSiteEmailBroadcastResource.Status = c.BroadcastStatusToResource((*source).Status)
 		siteapiSiteEmailBroadcastResource.HoldReason = nilHoldReason(c, (*source).HoldReason)
 		siteapiSiteEmailBroadcastResource.ScheduledAt = nilTimestamp((*source).ScheduledAt)
@@ -2236,7 +2236,7 @@ func (c *ConverterImpl) EmailStepToResource(source automations.EmailView) site.E
 func (c *ConverterImpl) EmailTemplateToResource(source *ent.EmailTemplate) site.SiteEmailTemplateResource {
 	var siteapiSiteEmailTemplateResource site.SiteEmailTemplateResource
 	if source != nil {
-		siteapiSiteEmailTemplateResource.ID = site.EntityId((*source).ID)
+		siteapiSiteEmailTemplateResource.ID = EntityID((*source).ID)
 		siteapiSiteEmailTemplateResource.Name = (*source).Name
 		siteapiSiteEmailTemplateResource.Subject = (*source).Subject
 		siteapiSiteEmailTemplateResource.PreviewText = (*source).PreviewText
@@ -2396,9 +2396,9 @@ func (c *ConverterImpl) EnrollmentStatusToResource(source automationrun.Status) 
 func (c *ConverterImpl) EnrollmentToResource(source *ent.AutomationRun) site.EnrollmentResource {
 	var siteapiEnrollmentResource site.EnrollmentResource
 	if source != nil {
-		siteapiEnrollmentResource.ID = site.EntityId((*source).ID)
-		siteapiEnrollmentResource.AutomationId = site.EntityId((*source).AutomationID)
-		siteapiEnrollmentResource.ContactId = site.EntityId((*source).ContactID)
+		siteapiEnrollmentResource.ID = EntityID((*source).ID)
+		siteapiEnrollmentResource.AutomationId = EntityID((*source).AutomationID)
+		siteapiEnrollmentResource.ContactId = EntityID((*source).ContactID)
 		siteapiEnrollmentResource.Status = c.EnrollmentStatusToResource((*source).Status)
 		siteapiEnrollmentResource.Ordinal = count((*source).Ordinal)
 		siteapiEnrollmentResource.KeyValue = site.NewOptStringFromPtr((*source).KeyValue)
@@ -2447,7 +2447,7 @@ func (c *ConverterImpl) EntryPolicyToResource(source automationversion.EntryPoli
 }
 func (c *ConverterImpl) EventBroadcastReferenceToResource(source eventlog.BroadcastReference) site.SiteEventBroadcastReference {
 	var siteapiSiteEventBroadcastReference site.SiteEventBroadcastReference
-	siteapiSiteEventBroadcastReference.ID = site.EntityId(source.ID)
+	siteapiSiteEventBroadcastReference.ID = EntityID(source.ID)
 	siteapiSiteEventBroadcastReference.Name = source.Name
 	siteapiSiteEventBroadcastReference.Channel = c.BroadcastChannelToResource(source.Channel)
 	return siteapiSiteEventBroadcastReference
@@ -2459,7 +2459,7 @@ func (c *ConverterImpl) EventLogEntryToResource(source eventlog.Entry) site.Site
 		pInt64 = &source.Event.ID
 	}
 	if pInt64 != nil {
-		siteapiSiteEventResource.ID = site.EntityId(*pInt64)
+		siteapiSiteEventResource.ID = EntityID(*pInt64)
 	}
 	var pInt642 *int64
 	if source.Event != nil {
@@ -2512,7 +2512,7 @@ func (c *ConverterImpl) EventReferenceToResource(source eventlog.Reference) site
 func (c *ConverterImpl) EventToExport(source *ent.Event) site.ContactExportEvent {
 	var siteapiContactExportEvent site.ContactExportEvent
 	if source != nil {
-		siteapiContactExportEvent.ID = site.EntityId((*source).ID)
+		siteapiContactExportEvent.ID = EntityID((*source).ID)
 		siteapiContactExportEvent.SourceId = site.NewNilStringFromPtr((*source).SourceID)
 		siteapiContactExportEvent.VisitorId = site.NewNilStringFromPtr((*source).VisitorID)
 		siteapiContactExportEvent.SubjectId = (*source).SubjectID
@@ -2613,7 +2613,7 @@ func (c *ConverterImpl) HoldReasonToResource(source holdreason.Reason) site.Hold
 func (c *ConverterImpl) HoldToResource(source *ent.Hold) site.SiteWorkspaceHold {
 	var siteapiSiteWorkspaceHold site.SiteWorkspaceHold
 	if source != nil {
-		siteapiSiteWorkspaceHold.ID = site.EntityId((*source).ID)
+		siteapiSiteWorkspaceHold.ID = EntityID((*source).ID)
 		siteapiSiteWorkspaceHold.Key = (*source).Key
 		siteapiSiteWorkspaceHold.ReasonCode = (*source).ReasonCode
 		siteapiSiteWorkspaceHold.Message = (*source).Message
@@ -2707,7 +2707,7 @@ func (c *ConverterImpl) IdentitiesToResources(source []*ent.UserIdentity) []site
 func (c *ConverterImpl) IdentityToResource(source *ent.UserIdentity) site.SiteLinkedIdentity {
 	var siteapiSiteLinkedIdentity site.SiteLinkedIdentity
 	if source != nil {
-		siteapiSiteLinkedIdentity.ID = site.EntityId((*source).ID)
+		siteapiSiteLinkedIdentity.ID = EntityID((*source).ID)
 		siteapiSiteLinkedIdentity.Provider = (*source).Provider
 		siteapiSiteLinkedIdentity.DisplayName = providerDisplayName((*source).Provider)
 		siteapiSiteLinkedIdentity.CreatedAt = timestamp((*source).CreatedAt)
@@ -2717,7 +2717,7 @@ func (c *ConverterImpl) IdentityToResource(source *ent.UserIdentity) site.SiteLi
 func (c *ConverterImpl) ImageToResource(source *ent.Image) site.SiteImage {
 	var siteapiSiteImage site.SiteImage
 	if source != nil {
-		siteapiSiteImage.ID = site.EntityId((*source).ID)
+		siteapiSiteImage.ID = EntityID((*source).ID)
 		siteapiSiteImage.URL = (*source).URL
 		siteapiSiteImage.Type = c.ImageType((*source).Type)
 		siteapiSiteImage.Size = (*source).Size
@@ -2791,7 +2791,7 @@ func (c *ConverterImpl) IntegrationProviderToResource(source providers.Provider)
 func (c *ConverterImpl) IntegrationToResource(source *ent.Integration) site.SiteIntegrationResource {
 	var siteapiSiteIntegrationResource site.SiteIntegrationResource
 	if source != nil {
-		siteapiSiteIntegrationResource.ID = site.EntityId((*source).ID)
+		siteapiSiteIntegrationResource.ID = EntityID((*source).ID)
 		siteapiSiteIntegrationResource.Name = (*source).Name
 		siteapiSiteIntegrationResource.Channel = c.IntegrationChannelToResource((*source).Channel)
 		siteapiSiteIntegrationResource.Provider = c.IntegrationProviderToResource((*source).Provider)
@@ -2844,7 +2844,7 @@ func (c *ConverterImpl) InvitationToLookupResult(source *ent.Invitation) *site.S
 func (c *ConverterImpl) InvitationToResource(source *ent.Invitation) site.SiteInvitationResource {
 	var siteapiSiteInvitationResource site.SiteInvitationResource
 	if source != nil {
-		siteapiSiteInvitationResource.ID = site.EntityId((*source).ID)
+		siteapiSiteInvitationResource.ID = EntityID((*source).ID)
 		siteapiSiteInvitationResource.Email = pendingEmail((*source).Email)
 		siteapiSiteInvitationResource.Role = c.InvitableRoleToResource((*source).Role)
 		siteapiSiteInvitationResource.ExpiresAt = timestamp((*source).ExpiresAt)
@@ -2864,7 +2864,7 @@ func (c *ConverterImpl) InvitationsToResources(source []*ent.Invitation) []site.
 func (c *ConverterImpl) JoinDomainToResource(source *ent.JoinDomain) site.SiteJoinDomainResource {
 	var siteapiSiteJoinDomainResource site.SiteJoinDomainResource
 	if source != nil {
-		siteapiSiteJoinDomainResource.ID = site.EntityId((*source).ID)
+		siteapiSiteJoinDomainResource.ID = EntityID((*source).ID)
 		siteapiSiteJoinDomainResource.Domain = (*source).Domain
 		siteapiSiteJoinDomainResource.Verified = joinDomainVerified((*source))
 		siteapiSiteJoinDomainResource.Record = joinDomainRecord((*source))
@@ -3089,8 +3089,8 @@ func (c *ConverterImpl) MembershipSourceToResource(source membership.Source) sit
 func (c *ConverterImpl) MembershipToResource(source *ent.Membership) site.SiteMembershipResource {
 	var siteapiSiteMembershipResource site.SiteMembershipResource
 	if source != nil {
-		siteapiSiteMembershipResource.ID = site.EntityId((*source).ID)
-		siteapiSiteMembershipResource.UserId = site.EntityId((*source).UserID)
+		siteapiSiteMembershipResource.ID = EntityID((*source).ID)
+		siteapiSiteMembershipResource.UserId = EntityID((*source).UserID)
 		var pString *string
 		if (*source).Edges.User != nil {
 			pString = &(*source).Edges.User.Email
@@ -3257,7 +3257,7 @@ func (c *ConverterImpl) OptionalConsentsToSite(source []consentrecords.OptionalC
 func (c *ConverterImpl) OutboundMessageToExport(source *ent.OutboundMessage) site.ContactExportOutboundMessage {
 	var siteapiContactExportOutboundMessage site.ContactExportOutboundMessage
 	if source != nil {
-		siteapiContactExportOutboundMessage.ID = site.EntityId((*source).ID)
+		siteapiContactExportOutboundMessage.ID = EntityID((*source).ID)
 		siteapiContactExportOutboundMessage.Kind = string((*source).Kind)
 		siteapiContactExportOutboundMessage.Channel = string((*source).Channel)
 		siteapiContactExportOutboundMessage.Destination = (*source).Destination
@@ -3310,7 +3310,7 @@ func (c *ConverterImpl) OwnershipRecordToResource(source trackingdomains.Ownersh
 func (c *ConverterImpl) PasskeyToResource(source *ent.Passkey) site.SitePasskey {
 	var siteapiSitePasskey site.SitePasskey
 	if source != nil {
-		siteapiSitePasskey.ID = site.EntityId((*source).ID)
+		siteapiSitePasskey.ID = EntityID((*source).ID)
 		siteapiSitePasskey.Name = site.Name((*source).Name)
 		siteapiSitePasskey.CreatedAt = timestamp((*source).CreatedAt)
 		siteapiSitePasskey.LastUsedAt = optTimestamp((*source).LastUsedAt)
@@ -3536,7 +3536,7 @@ func (c *ConverterImpl) PersonalScopesToResources(source []tokenscope.PersonalSc
 func (c *ConverterImpl) PersonalTokenToResource(source *ent.ApiToken) site.SitePersonalTokenResource {
 	var siteapiSitePersonalTokenResource site.SitePersonalTokenResource
 	if source != nil {
-		siteapiSitePersonalTokenResource.ID = site.EntityId((*source).ID)
+		siteapiSitePersonalTokenResource.ID = EntityID((*source).ID)
 		siteapiSitePersonalTokenResource.Name = (*source).Name
 		siteapiSitePersonalTokenResource.Prefix = (*source).Prefix
 		if (*source).Scopes != nil {
@@ -3551,7 +3551,7 @@ func (c *ConverterImpl) PersonalTokenToResource(source *ent.ApiToken) site.SiteP
 			pInt64 = &(*source).Edges.Membership.UserID
 		}
 		if pInt64 != nil {
-			siteapiSitePersonalTokenResource.UserId = site.EntityId(*pInt64)
+			siteapiSitePersonalTokenResource.UserId = EntityID(*pInt64)
 		}
 		var pString *string
 		if (*source).Edges.Membership != nil && (*source).Edges.Membership.Edges.User != nil {
@@ -3847,9 +3847,9 @@ func (c *ConverterImpl) RuleDryRunToResource(source rules.DryRun) site.RuleDryRu
 func (c *ConverterImpl) RuleFiringToResource(source *ent.RuleFiring) site.RuleFiringResource {
 	var siteapiRuleFiringResource site.RuleFiringResource
 	if source != nil {
-		siteapiRuleFiringResource.ID = site.EntityId((*source).ID)
-		siteapiRuleFiringResource.RuleId = site.EntityId((*source).RuleID)
-		siteapiRuleFiringResource.ContactId = site.EntityId((*source).ContactID)
+		siteapiRuleFiringResource.ID = EntityID((*source).ID)
+		siteapiRuleFiringResource.RuleId = EntityID((*source).RuleID)
+		siteapiRuleFiringResource.ContactId = EntityID((*source).ContactID)
 		siteapiRuleFiringResource.Action = (*source).Action
 		siteapiRuleFiringResource.EventSourceId = (*source).SourceID
 		if (*source).Results != nil {
@@ -3896,7 +3896,7 @@ func (c *ConverterImpl) RuleStatusToResource(source rule.Status) site.RuleStatus
 func (c *ConverterImpl) RuleToResource(source *ent.Rule) (site.SiteRuleResource, error) {
 	var siteapiSiteRuleResource site.SiteRuleResource
 	if source != nil {
-		siteapiSiteRuleResource.ID = site.EntityId((*source).ID)
+		siteapiSiteRuleResource.ID = EntityID((*source).ID)
 		siteapiSiteRuleResource.Name = site.Name((*source).Name)
 		siteapiSiteRuleResource.TriggerEvents = ruleEditedTriggerEvents(source)
 		siteapiRuleCondition, err := ruleEditedCondition(source)
@@ -3966,7 +3966,7 @@ func (c *ConverterImpl) RulesToResources(source []*ent.Rule) ([]site.SiteRuleRes
 func (c *ConverterImpl) SegmentToResource(source *ent.Segment) (site.SiteSegmentResource, error) {
 	var siteapiSiteSegmentResource site.SiteSegmentResource
 	if source != nil {
-		siteapiSiteSegmentResource.ID = site.EntityId((*source).ID)
+		siteapiSiteSegmentResource.ID = EntityID((*source).ID)
 		siteapiSiteSegmentResource.Name = (*source).Name
 		siteapiSegmentCondition, err := segmentCondition((*source).Condition)
 		if err != nil {
@@ -4033,7 +4033,7 @@ func (c *ConverterImpl) SendingDomainEnvelopeStateToResource(source sendingdomai
 }
 func (c *ConverterImpl) SendingDomainEnvelopeToResource(source sendingdomains.Envelope) site.SendingDomainEnvelope {
 	var siteapiSendingDomainEnvelope site.SendingDomainEnvelope
-	siteapiSendingDomainEnvelope.IntegrationId = site.EntityId(source.IntegrationID)
+	siteapiSendingDomainEnvelope.IntegrationId = EntityID(source.IntegrationID)
 	siteapiSendingDomainEnvelope.IntegrationName = source.IntegrationName
 	siteapiSendingDomainEnvelope.Provider = c.IntegrationProviderToResource(source.Provider)
 	siteapiSendingDomainEnvelope.State = c.SendingDomainEnvelopeStateToResource(source.State)
@@ -4061,7 +4061,7 @@ func (c *ConverterImpl) SendingDomainMailFromToResource(source messaging.MailFro
 func (c *ConverterImpl) SendingDomainToResource(source *ent.SendingDomain) site.SendingDomainResource {
 	var siteapiSendingDomainResource site.SendingDomainResource
 	if source != nil {
-		siteapiSendingDomainResource.ID = site.EntityId((*source).ID)
+		siteapiSendingDomainResource.ID = EntityID((*source).ID)
 		siteapiSendingDomainResource.Domain = (*source).Domain
 		siteapiSendingDomainResource.DkimSelector = (*source).DkimSelector
 		siteapiSendingDomainResource.Verified = sendingDomainVerified((*source))
@@ -4252,9 +4252,9 @@ func (c *ConverterImpl) SkippedEntryReasonToResource(source automationskippedent
 func (c *ConverterImpl) SkippedEntryToResource(source *ent.AutomationSkippedEntry) site.SkippedEntryResource {
 	var siteapiSkippedEntryResource site.SkippedEntryResource
 	if source != nil {
-		siteapiSkippedEntryResource.ID = site.EntityId((*source).ID)
-		siteapiSkippedEntryResource.AutomationId = site.EntityId((*source).AutomationID)
-		siteapiSkippedEntryResource.ContactId = site.EntityId((*source).ContactID)
+		siteapiSkippedEntryResource.ID = EntityID((*source).ID)
+		siteapiSkippedEntryResource.AutomationId = EntityID((*source).AutomationID)
+		siteapiSkippedEntryResource.ContactId = EntityID((*source).ContactID)
 		siteapiSkippedEntryResource.Reason = c.SkippedEntryReasonToResource((*source).Reason)
 		siteapiSkippedEntryResource.EventSourceId = site.NewOptStringFromPtr((*source).SourceID)
 		siteapiSkippedEntryResource.FiringId = optEntityID((*source).FiringID)
@@ -4351,7 +4351,7 @@ func (c *ConverterImpl) SmsBroadcastFiguresToResource(source broadcasts.DetailFi
 func (c *ConverterImpl) SmsBroadcastToResource(source *ent.Broadcast) site.SiteSmsBroadcastResource {
 	var siteapiSiteSmsBroadcastResource site.SiteSmsBroadcastResource
 	if source != nil {
-		siteapiSiteSmsBroadcastResource.ID = site.EntityId((*source).ID)
+		siteapiSiteSmsBroadcastResource.ID = EntityID((*source).ID)
 		siteapiSiteSmsBroadcastResource.Status = c.BroadcastStatusToResource((*source).Status)
 		siteapiSiteSmsBroadcastResource.HoldReason = nilHoldReason(c, (*source).HoldReason)
 		siteapiSiteSmsBroadcastResource.ScheduledAt = nilTimestamp((*source).ScheduledAt)
@@ -4560,7 +4560,7 @@ func (c *ConverterImpl) SuppressionReasonToResource(source suppression.Reason) s
 func (c *ConverterImpl) SuppressionToExport(source *ent.Suppression) site.ContactExportSuppression {
 	var siteapiContactExportSuppression site.ContactExportSuppression
 	if source != nil {
-		siteapiContactExportSuppression.ID = site.EntityId((*source).ID)
+		siteapiContactExportSuppression.ID = EntityID((*source).ID)
 		siteapiContactExportSuppression.Channel = string((*source).Channel)
 		siteapiContactExportSuppression.Destination = (*source).Destination
 		siteapiContactExportSuppression.Reason = string((*source).Reason)
@@ -4572,7 +4572,7 @@ func (c *ConverterImpl) SuppressionToExport(source *ent.Suppression) site.Contac
 func (c *ConverterImpl) SuppressionToResource(source *ent.Suppression) site.SiteSuppressionResource {
 	var siteapiSiteSuppressionResource site.SiteSuppressionResource
 	if source != nil {
-		siteapiSiteSuppressionResource.ID = site.EntityId((*source).ID)
+		siteapiSiteSuppressionResource.ID = EntityID((*source).ID)
 		siteapiSiteSuppressionResource.Channel = c.SuppressionChannelToResource((*source).Channel)
 		siteapiSiteSuppressionResource.Destination = (*source).Destination
 		siteapiSiteSuppressionResource.ContactId = nilEntityID((*source).ContactID)
@@ -4603,7 +4603,7 @@ func (c *ConverterImpl) SuppressionsToResources(source []*ent.Suppression) []sit
 func (c *ConverterImpl) TagToExport(source *ent.Tag) site.ContactExportTag {
 	var siteapiContactExportTag site.ContactExportTag
 	if source != nil {
-		siteapiContactExportTag.ID = site.EntityId((*source).ID)
+		siteapiContactExportTag.ID = EntityID((*source).ID)
 		siteapiContactExportTag.Name = (*source).Name
 		siteapiContactExportTag.CreatedAt = timestamp((*source).CreatedAt)
 	}
@@ -4612,7 +4612,7 @@ func (c *ConverterImpl) TagToExport(source *ent.Tag) site.ContactExportTag {
 func (c *ConverterImpl) TagToResource(source *ent.Tag) site.SiteTagResource {
 	var siteapiSiteTagResource site.SiteTagResource
 	if source != nil {
-		siteapiSiteTagResource.ID = site.EntityId((*source).ID)
+		siteapiSiteTagResource.ID = EntityID((*source).ID)
 		siteapiSiteTagResource.Name = (*source).Name
 		siteapiSiteTagResource.CreatedAt = timestamp((*source).CreatedAt)
 	}
@@ -4700,7 +4700,7 @@ func (c *ConverterImpl) TelegramBroadcastFiguresToResource(source broadcasts.Det
 func (c *ConverterImpl) TelegramBroadcastToResource(source *ent.Broadcast) site.SiteTelegramBroadcastResource {
 	var siteapiSiteTelegramBroadcastResource site.SiteTelegramBroadcastResource
 	if source != nil {
-		siteapiSiteTelegramBroadcastResource.ID = site.EntityId((*source).ID)
+		siteapiSiteTelegramBroadcastResource.ID = EntityID((*source).ID)
 		siteapiSiteTelegramBroadcastResource.Status = c.BroadcastStatusToResource((*source).Status)
 		siteapiSiteTelegramBroadcastResource.HoldReason = nilHoldReason(c, (*source).HoldReason)
 		siteapiSiteTelegramBroadcastResource.ScheduledAt = nilTimestamp((*source).ScheduledAt)
@@ -4782,7 +4782,7 @@ func (c *ConverterImpl) TextOperatorToResource(source conditiontree.TextOperator
 func (c *ConverterImpl) TokenToResource(source *ent.ApiToken) site.SiteApiTokenResource {
 	var siteapiSiteApiTokenResource site.SiteApiTokenResource
 	if source != nil {
-		siteapiSiteApiTokenResource.ID = site.EntityId((*source).ID)
+		siteapiSiteApiTokenResource.ID = EntityID((*source).ID)
 		siteapiSiteApiTokenResource.Name = (*source).Name
 		siteapiSiteApiTokenResource.Prefix = (*source).Prefix
 		if (*source).Scopes != nil {
@@ -4809,7 +4809,7 @@ func (c *ConverterImpl) TokensToResources(source []*ent.ApiToken) []site.SiteApi
 func (c *ConverterImpl) TrackingAttempt(source *ent.TrackingAttempt) site.SiteTrackingAttempt {
 	var siteapiSiteTrackingAttempt site.SiteTrackingAttempt
 	if source != nil {
-		siteapiSiteTrackingAttempt.ID = site.EntityId((*source).ID)
+		siteapiSiteTrackingAttempt.ID = EntityID((*source).ID)
 		siteapiSiteTrackingAttempt.RequestId = (*source).RequestID
 		siteapiSiteTrackingAttempt.ReceivedAt = timestamp((*source).CreatedAt)
 		siteapiSiteTrackingAttempt.Source = site.SiteTrackingSource((*source).Source)
@@ -4839,7 +4839,7 @@ func (c *ConverterImpl) TrackingDomainRoleToResource(source trackingdomain.Role)
 func (c *ConverterImpl) TrackingDomainToResource(source *ent.TrackingDomain) site.TrackingDomainResource {
 	var siteapiTrackingDomainResource site.TrackingDomainResource
 	if source != nil {
-		siteapiTrackingDomainResource.ID = site.EntityId((*source).ID)
+		siteapiTrackingDomainResource.ID = EntityID((*source).ID)
 		siteapiTrackingDomainResource.Host = (*source).Host
 		siteapiTrackingDomainResource.Role = c.TrackingDomainRoleToResource((*source).Role)
 		siteapiTrackingDomainResource.State = c.TrackingStateToResource((*source).State)
@@ -4891,12 +4891,10 @@ func (c *ConverterImpl) TransactionalEmailsListPage(source pagination.Page[*ent.
 func (c *ConverterImpl) TransactionalMessageToResource(source *ent.OutboundMessage) site.SiteTransactionalEmailResource {
 	var siteapiSiteTransactionalEmailResource site.SiteTransactionalEmailResource
 	if source != nil {
-		siteapiSiteTransactionalEmailResource.ID = site.EntityId((*source).ID)
+		siteapiSiteTransactionalEmailResource.ID = EntityID((*source).ID)
 		siteapiSiteTransactionalEmailResource.Channel = transactionalChannel((*source).Channel)
 		siteapiSiteTransactionalEmailResource.Destination = (*source).Destination
-		if (*source).TemplateID != nil {
-			siteapiSiteTransactionalEmailResource.TemplateId = site.EntityId(*(*source).TemplateID)
-		}
+		siteapiSiteTransactionalEmailResource.TemplateId = nilEntityID((*source).TemplateID)
 		siteapiSiteTransactionalEmailResource.ContactId = nilEntityID((*source).ContactID)
 		siteapiSiteTransactionalEmailResource.Status = transactionalStatus(source)
 		siteapiSiteTransactionalEmailResource.Error = transactionalError(source)
@@ -4937,7 +4935,7 @@ func (c *ConverterImpl) TwilioAuthTokenConfigToResource(source integrations.Reda
 func (c *ConverterImpl) UnsubscribeToExport(source *ent.Unsubscribe) site.ContactExportUnsubscribe {
 	var siteapiContactExportUnsubscribe site.ContactExportUnsubscribe
 	if source != nil {
-		siteapiContactExportUnsubscribe.ID = site.EntityId((*source).ID)
+		siteapiContactExportUnsubscribe.ID = EntityID((*source).ID)
 		siteapiContactExportUnsubscribe.Channel = string((*source).Channel)
 		siteapiContactExportUnsubscribe.Destination = (*source).Destination
 		siteapiContactExportUnsubscribe.SendingSource = unsubscribeSendingSource(c, source)
@@ -4950,7 +4948,7 @@ func (c *ConverterImpl) UserToResource(source *ent.User) *site.SiteUserResource 
 	var pSiteapiSiteUserResource *site.SiteUserResource
 	if source != nil {
 		var siteapiSiteUserResource site.SiteUserResource
-		siteapiSiteUserResource.ID = site.EntityId((*source).ID)
+		siteapiSiteUserResource.ID = EntityID((*source).ID)
 		siteapiSiteUserResource.Name = (*source).Name
 		siteapiSiteUserResource.Email = site.EmailAddress((*source).Email)
 		siteapiSiteUserResource.EmailVerified = emailVerified((*source).EmailVerifiedAt)
@@ -4965,14 +4963,14 @@ func (c *ConverterImpl) UserToResource(source *ent.User) *site.SiteUserResource 
 func (c *ConverterImpl) VerifyEmailResultToResource(source *ent.Workspace) site.SiteVerifyEmailResult {
 	var siteapiSiteVerifyEmailResult site.SiteVerifyEmailResult
 	if source != nil {
-		siteapiSiteVerifyEmailResult.LandingWorkspaceId = site.EntityId((*source).ID)
+		siteapiSiteVerifyEmailResult.LandingWorkspaceId = EntityID((*source).ID)
 	}
 	return siteapiSiteVerifyEmailResult
 }
 func (c *ConverterImpl) VisitorToExport(source *ent.Visitor) site.ContactExportVisitor {
 	var siteapiContactExportVisitor site.ContactExportVisitor
 	if source != nil {
-		siteapiContactExportVisitor.ID = site.EntityId((*source).ID)
+		siteapiContactExportVisitor.ID = EntityID((*source).ID)
 		siteapiContactExportVisitor.VisitorId = (*source).VisitorID
 		siteapiContactExportVisitor.LastSeenAt = timestamp((*source).LastSeenAt)
 		siteapiContactExportVisitor.CreatedAt = timestamp((*source).CreatedAt)
@@ -5047,7 +5045,7 @@ func (c *ConverterImpl) WaitUntilTimeOfDayToResource(source automationstep.TimeO
 func (c *ConverterImpl) WebhookAttemptToResource(source *ent.WebhookAttempt) site.SiteWebhookAttempt {
 	var siteapiSiteWebhookAttempt site.SiteWebhookAttempt
 	if source != nil {
-		siteapiSiteWebhookAttempt.ID = site.EntityId((*source).ID)
+		siteapiSiteWebhookAttempt.ID = EntityID((*source).ID)
 		siteapiSiteWebhookAttempt.DeliveryId = (*source).DeliveryID
 		siteapiSiteWebhookAttempt.EventType = (*source).EventType
 		siteapiSiteWebhookAttempt.CreatedAt = timestamp((*source).CreatedAt)
@@ -5081,7 +5079,7 @@ func (c *ConverterImpl) WebhookDisabledReasonToResource(source webhookendpoint.D
 func (c *ConverterImpl) WebhookEndpointToResource(source *ent.WebhookEndpoint) site.SiteWebhookEndpointResource {
 	var siteapiSiteWebhookEndpointResource site.SiteWebhookEndpointResource
 	if source != nil {
-		siteapiSiteWebhookEndpointResource.ID = site.EntityId((*source).ID)
+		siteapiSiteWebhookEndpointResource.ID = EntityID((*source).ID)
 		siteapiSiteWebhookEndpointResource.URL = (*source).URL
 		// siteapiSiteWebhookEndpointResource.Secret: ignore
 		siteapiSiteWebhookEndpointResource.EventTypes = make([]string, len((*source).EventTypes))
@@ -5149,7 +5147,7 @@ func (c *ConverterImpl) WeekdayToResource(source localcalendar.Weekday) site.Wee
 func (c *ConverterImpl) WorkspaceToResource(source *ent.Workspace) site.SiteWorkspaceResource {
 	var siteapiSiteWorkspaceResource site.SiteWorkspaceResource
 	if source != nil {
-		siteapiSiteWorkspaceResource.ID = site.EntityId((*source).ID)
+		siteapiSiteWorkspaceResource.ID = EntityID((*source).ID)
 		siteapiSiteWorkspaceResource.Name = (*source).Name
 		siteapiSiteWorkspaceResource.CollectKey = (*source).CollectKey
 		siteapiSiteWorkspaceResource.PostalAddress = workspaceAddress(c, source)
@@ -5283,7 +5281,7 @@ func (c *ConverterImpl) analyticsreportNewPeoplePointToSiteapiSiteNewPeoplePoint
 }
 func (c *ConverterImpl) analyticsreportRecentActivityItemToSiteapiSiteRecentActivityItem(source analyticsreport.RecentActivityItem) site.SiteRecentActivityItem {
 	var siteapiSiteRecentActivityItem site.SiteRecentActivityItem
-	siteapiSiteRecentActivityItem.ContactId = site.EntityId(source.ContactID)
+	siteapiSiteRecentActivityItem.ContactId = EntityID(source.ContactID)
 	siteapiSiteRecentActivityItem.ContactLabel = source.ContactLabel
 	siteapiSiteRecentActivityItem.Action = source.Action
 	siteapiSiteRecentActivityItem.OccurredAt = timestamp(source.OccurredAt)

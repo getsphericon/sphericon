@@ -46,15 +46,15 @@ func importIntoGlobex(t *testing.T, env *testhelper.TestEnv, file string) *sitea
 	ctx := t.Context()
 	owner := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	imp, err := owner.SiteContactImportsUpload(ctx, siteapi.SiteContactImportsUploadReq{Data: strings.NewReader(file)},
-		siteapi.SiteContactImportsUploadParams{WorkspaceId: fixtures.GlobexID})
+		siteapi.SiteContactImportsUploadParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID)})
 	require.NoError(t, err)
 	in := withConsentEvidence(mappingInput(t, imp), "Sign me up for the newsletter", "Globex")
-	_, err = owner.SiteContactImportsSaveMapping(ctx, in, siteapi.SiteContactImportsSaveMappingParams{WorkspaceId: fixtures.GlobexID, ImportId: imp.ID})
+	_, err = owner.SiteContactImportsSaveMapping(ctx, in, siteapi.SiteContactImportsSaveMappingParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ImportId: imp.ID})
 	require.NoError(t, err, "the proposal saves with the consent's evidence given")
-	_, err = owner.SiteContactImportsRun(ctx, siteapi.SiteContactImportsRunParams{WorkspaceId: fixtures.GlobexID, ImportId: imp.ID})
+	_, err = owner.SiteContactImportsRun(ctx, siteapi.SiteContactImportsRunParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ImportId: imp.ID})
 	require.NoError(t, err, "the proposal runs with the consent's evidence given")
 	env.PerformEnqueuedJobs(t)
-	done, err := owner.SiteContactImportsGet(ctx, siteapi.SiteContactImportsGetParams{WorkspaceId: fixtures.GlobexID, ImportId: imp.ID})
+	done, err := owner.SiteContactImportsGet(ctx, siteapi.SiteContactImportsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ImportId: imp.ID})
 	require.NoError(t, err)
 	return done
 }
@@ -81,14 +81,14 @@ func TestAnExportsConsentIsProposedWithoutTheEvidenceItLacks(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	imp, err := owner.SiteContactImportsUpload(t.Context(), siteapi.SiteContactImportsUploadReq{Data: strings.NewReader(acmeExport(t, env))},
-		siteapi.SiteContactImportsUploadParams{WorkspaceId: fixtures.GlobexID})
+		siteapi.SiteContactImportsUploadParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID)})
 	require.NoError(t, err)
 	at := lo.IndexOf(imp.Header, "email.confirmation")
 	require.GreaterOrEqual(t, at, 0)
 	consent, ok := imp.Mapping.Columns[at].OneOf.GetContactImportConsentColumn()
 	require.True(t, ok)
 
-	_, unsaved := owner.SiteContactImportsSaveMapping(t.Context(), mappingInput(t, imp), siteapi.SiteContactImportsSaveMappingParams{WorkspaceId: fixtures.GlobexID, ImportId: imp.ID})
+	_, unsaved := owner.SiteContactImportsSaveMapping(t.Context(), mappingInput(t, imp), siteapi.SiteContactImportsSaveMappingParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ImportId: imp.ID})
 
 	assert.Empty(t, consent.Evidence.Wording, "no wording is made up")
 	assert.Empty(t, consent.Evidence.Brand, "no brand is made up")
@@ -181,7 +181,7 @@ func TestEveryHeaderOfAnExportIsProposed(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJaneEmail)
 
 	imp, err := owner.SiteContactImportsUpload(t.Context(), siteapi.SiteContactImportsUploadReq{Data: strings.NewReader(file)},
-		siteapi.SiteContactImportsUploadParams{WorkspaceId: fixtures.GlobexID})
+		siteapi.SiteContactImportsUploadParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID)})
 	require.NoError(t, err)
 	kinds := proposedKinds(t, imp)
 

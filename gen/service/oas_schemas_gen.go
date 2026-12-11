@@ -40,7 +40,7 @@ func (s *BearerAuth) SetRoles(val []string) {
 
 type EmailAddress string
 
-type EntityId int64
+type EntityId string
 
 // One field of the request a problem is about (ADR 0222).
 // Ref: #/components/schemas/FieldProblem

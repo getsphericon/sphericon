@@ -2,6 +2,7 @@ package site
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 )
@@ -41,7 +42,7 @@ func (h *Handlers) SiteTokensCreate(ctx context.Context, req *siteapi.SiteCreate
 func (h *Handlers) SiteTokensUpdate(ctx context.Context, req *siteapi.SiteUpdateTokenInput, params siteapi.SiteTokensUpdateParams) (*siteapi.SiteApiTokenResource, error) {
 	scoped := workspaceScope(ctx)
 
-	row, err := h.apiTokens.Rename(ctx, scoped, int64(params.ID), string(req.Name))
+	row, err := h.apiTokens.Rename(ctx, scoped, resources.EntityKey(params.ID), string(req.Name))
 	if err != nil {
 		return nil, err
 	}
@@ -53,7 +54,7 @@ func (h *Handlers) SiteTokensUpdate(ctx context.Context, req *siteapi.SiteUpdate
 func (h *Handlers) SiteTokensDelete(ctx context.Context, params siteapi.SiteTokensDeleteParams) error {
 	scoped := workspaceScope(ctx)
 
-	id := int64(params.ID)
+	id := resources.EntityKey(params.ID)
 
 	// An unknown, foreign or already-revoked id is a 404.
 	err := h.apiTokens.Revoke(ctx, scoped, id)

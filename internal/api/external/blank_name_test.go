@@ -19,7 +19,7 @@ func TestExternalBlankNamesAreRefusedWith400(t *testing.T) {
 
 	_, segment := c.SegmentsCreate(ctx, &externalapi.CreateSegmentInput{Name: "", Condition: testhelper.ConditionInput[externalapi.SegmentConditionInput](t, def)}, externalapi.SegmentsCreateParams{})
 	_, broadcast := testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Name: externalapi.NewOptName("")},
-		externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, int64(draftBroadcast))))), ID: draftBroadcast})
+		externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(draftBroadcast))))), ID: draftBroadcast})
 
 	testhelper.ExternalRefusal(t, segment, http.StatusBadRequest)
 	testhelper.ExternalRefusal(t, broadcast, http.StatusBadRequest)

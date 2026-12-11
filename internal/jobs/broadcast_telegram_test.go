@@ -117,7 +117,7 @@ func TestATelegramBroadcastPacesAtALoweredProviderLimit(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	bot := env.LacunaTelegram(t)
-	env.DB.Integration.UpdateOneID(int64(bot.Integration.ID)).SetMaxPerSecond(2).ExecX(ctx)
+	env.DB.Integration.UpdateOneID(testhelper.Key(bot.Integration.ID)).SetMaxPerSecond(2).ExecX(ctx)
 	id := int64(fixtures.BroadcastLacunaTelegramChathamID)
 	del := testhelper.Module[*broadcasts.Delivery](env)
 	s := env.DB.Scoped(fixtures.LacunaID)
@@ -143,7 +143,7 @@ func TestATelegramBroadcastPaceReservesOneStepPerChatOfARecipient(t *testing.T) 
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return start }))
 	ctx := t.Context()
 	bot := env.LacunaTelegram(t)
-	env.DB.Integration.UpdateOneID(int64(bot.Integration.ID)).SetMaxPerSecond(2).ExecX(ctx)
+	env.DB.Integration.UpdateOneID(testhelper.Key(bot.Integration.ID)).SetMaxPerSecond(2).ExecX(ctx)
 	id := int64(fixtures.BroadcastLacunaTelegramHelloID)
 	del := testhelper.Module[*broadcasts.Delivery](env)
 	s := env.DB.Scoped(fixtures.LacunaID)
@@ -304,7 +304,7 @@ func TestATelegramBroadcastIsHeldWhileItsBotIsRefusedAndResumesWhenTheTokenIsSav
 	assert.True(t, env.DB.BroadcastRecipient.Query().Where(broadcastrecipient.ID(ids[0]), broadcasts.Pending()).ExistX(ctx))
 	assert.Equal(t, holdreason.ProviderRefused, *env.DB.Broadcast.GetX(ctx, id).HoldReason)
 	c := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
-	got, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.LacunaID, ID: siteapi.EntityId(id)})
+	got, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LacunaID), ID: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 	shown := got
 	assert.Equal(t, siteapi.NewNilHoldReason(siteapi.HoldReasonProviderRefused), shown.HoldReason, "the Broadcast shows why it waits")
@@ -313,7 +313,7 @@ func TestATelegramBroadcastIsHeldWhileItsBotIsRefusedAndResumesWhenTheTokenIsSav
 		OneOf: siteapi.NewSiteTelegramConfigInputSiteIntegrationConfigInputSum(siteapi.SiteTelegramConfigInput{
 			Kind: siteapi.SiteTelegramConfigInputKindTelegram, Token: siteapi.KeptSecret(rotated),
 		}),
-	}}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: fixtures.LacunaID, ID: bot.Integration.ID})
+	}}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LacunaID), ID: bot.Integration.ID})
 	require.NoError(t, err)
 
 	require.NoError(t, deliverRecipient(ctx, env, mod, ids[0]))
@@ -334,7 +334,7 @@ func TestATelegramContactWithSeveralChatsSpendsTheProviderLimitPerChat(t *testin
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return still }))
 	ctx := t.Context()
 	bot := env.LacunaTelegram(t)
-	env.DB.Integration.UpdateOneID(int64(bot.Integration.ID)).SetMaxPerSecond(2).ExecX(ctx)
+	env.DB.Integration.UpdateOneID(testhelper.Key(bot.Integration.ID)).SetMaxPerSecond(2).ExecX(ctx)
 	id := int64(fixtures.BroadcastLacunaTelegramHelloID)
 	mod := testhelper.Module[*outboundmessages.Module](env)
 	ids, err := planAudience(ctx, env, mod, id)

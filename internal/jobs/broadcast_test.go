@@ -311,7 +311,7 @@ func TestABroadcastWithTheStartTagIssuesTokensOnlyForContactsWithoutTelegram(t *
 	require.NotEmpty(t, sent)
 	issuedTo := env.DB.StartToken.Query().Where(starttoken.IDNotIn(before...)).AllX(ctx)
 	for _, tok := range issuedTo {
-		assert.Equal(t, int64(bot.Integration.ID), tok.IntegrationID, "issued for the default bot")
+		assert.Equal(t, testhelper.Key(bot.Integration.ID), tok.IntegrationID, "issued for the default bot")
 		require.NotNil(t, tok.ContactID)
 		assert.NotEqual(t, int64(fixtures.ContactLiamID), *tok.ContactID, "no start link for a Contact that has Telegram")
 	}
@@ -377,7 +377,7 @@ func TestAnEmailProviderRefusalHoldsTheBroadcastInsteadOfEndingItsRecipients(t *
 			Kind: siteapi.SiteSmtpConfigInputKindSMTP, Host: "mailpit", Port: 587, From: "hello@codebasics.dev",
 			FromName: "CodeBasics",
 		}),
-	}}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: fixtures.AcmeID, ID: fixtures.IntegrationAcmeDefaultID})
+	}}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.IntegrationAcmeDefaultID)})
 	require.NoError(t, err)
 
 	resumed := env.DeliverQueuedBroadcastsThrough(t, mod)

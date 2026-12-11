@@ -15,7 +15,7 @@ import (
 
 func listedBroadcastIDs(t *testing.T, c *siteapi.Client, params siteapi.SiteBroadcastsListParams) []siteapi.EntityId {
 	t.Helper()
-	params.WorkspaceId = fixtures.AcmeID
+	params.WorkspaceId = testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	res, err := c.SiteBroadcastsList(t.Context(), params)
 	require.NoError(t, err)
 	list := res
@@ -32,8 +32,8 @@ func TestTheListNarrowsToStatusesAndPutsTheSoonestScheduleFirst(t *testing.T) {
 	})
 
 	assert.Equal(t, []siteapi.EntityId{
-		fixtures.BroadcastScheduledID, fixtures.BroadcastScheduledRenewalID,
-		fixtures.BroadcastScheduledFromLaunchDomainID, fixtures.BroadcastSendingID,
+		testhelper.EID[siteapi.EntityId](fixtures.BroadcastScheduledID), testhelper.EID[siteapi.EntityId](fixtures.BroadcastScheduledRenewalID),
+		testhelper.EID[siteapi.EntityId](fixtures.BroadcastScheduledFromLaunchDomainID), testhelper.EID[siteapi.EntityId](fixtures.BroadcastSendingID),
 	}, ids)
 }
 
@@ -47,7 +47,7 @@ func TestTheListPutsTheLastSentFirst(t *testing.T) {
 		PageSize: siteapi.NewOptInt32(3),
 	})
 
-	assert.Equal(t, []siteapi.EntityId{fixtures.BroadcastSentUntrackedID, fixtures.BroadcastSentID, fixtures.BroadcastSentNineDaysAgoID}, ids)
+	assert.Equal(t, []siteapi.EntityId{testhelper.EID[siteapi.EntityId](fixtures.BroadcastSentUntrackedID), testhelper.EID[siteapi.EntityId](fixtures.BroadcastSentID), testhelper.EID[siteapi.EntityId](fixtures.BroadcastSentNineDaysAgoID)}, ids)
 }
 
 // The name search keeps the Broadcasts whose name contains the text, ignoring case: "SPRING" finds
@@ -56,7 +56,7 @@ func TestTheListNarrowsToANameIgnoringCase(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	res, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteBroadcastsList(t.Context(), siteapi.SiteBroadcastsListParams{
-		WorkspaceId: fixtures.AcmeID,
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
 		Search:      siteapi.NewOptString("SPRING"),
 	})
 	require.NoError(t, err)

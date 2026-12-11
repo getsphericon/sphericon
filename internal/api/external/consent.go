@@ -2,6 +2,7 @@ package external
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/api/external/resources"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
@@ -36,7 +37,7 @@ func (h *Handlers) SuppressionsList(ctx context.Context, params externalapi.Supp
 
 // SuppressionsGet reads a Suppression that stands by its id.
 func (h *Handlers) SuppressionsGet(ctx context.Context, params externalapi.SuppressionsGetParams) (*externalapi.SuppressionsGetOKHeaders, error) {
-	row, err := h.suppressions.Get(ctx, auth.TokenScoped(ctx), int64(params.ID))
+	row, err := h.suppressions.Get(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -69,7 +70,7 @@ func (h *Handlers) UnsubscribesList(ctx context.Context, params externalapi.Unsu
 
 // UnsubscribesGet reads an Unsubscribe by its id.
 func (h *Handlers) UnsubscribesGet(ctx context.Context, params externalapi.UnsubscribesGetParams) (*externalapi.UnsubscribesGetOKHeaders, error) {
-	row, err := h.unsubscribes.Read(ctx, auth.TokenScoped(ctx), int64(params.ID))
+	row, err := h.unsubscribes.Read(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -97,7 +98,7 @@ func (h *Handlers) ConfirmationsList(ctx context.Context, params externalapi.Con
 
 // ConfirmationsGet reads a Confirmation by its id.
 func (h *Handlers) ConfirmationsGet(ctx context.Context, params externalapi.ConfirmationsGetParams) (*externalapi.ConfirmationsGetOKHeaders, error) {
-	row, err := h.confirmations.Read(ctx, auth.TokenScoped(ctx), int64(params.ID))
+	row, err := h.confirmations.Read(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}

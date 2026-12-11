@@ -3,6 +3,7 @@ package staff
 import (
 	"context"
 	"encoding/json"
+	"github.com/getsphericon/sphericon/internal/api/staff/resources"
 
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/api/auth"
@@ -105,7 +106,7 @@ func (h *Handlers) StaffInstanceGetActivityDestination(ctx context.Context) (*st
 
 // StaffInstanceSetActivityDestination selects the Workspace receiving new Instance activity.
 func (h *Handlers) StaffInstanceSetActivityDestination(ctx context.Context, req *staffapi.StaffActivityDestinationInput) error {
-	id := int64(req.WorkspaceId)
+	id := resources.EntityKey(req.WorkspaceId)
 	return h.instance.SetActivityDestination(ctx, auth.StaffSession(ctx), &id)
 }
 

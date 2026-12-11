@@ -9,6 +9,7 @@ package staff
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/ee/api/staff/resources"
 	"net/http"
 
 	"github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
@@ -83,7 +84,7 @@ func (h *Handlers) StaffWorkspacesList(ctx context.Context, params staffeeapi.St
 
 // StaffWorkspacesGet is one Workspace's metadata and suspension state.
 func (h *Handlers) StaffWorkspacesGet(ctx context.Context, params staffeeapi.StaffWorkspacesGetParams) (*staffeeapi.StaffWorkspaceDetailResource, error) {
-	d, err := h.module.GetWorkspace(ctx, int64(params.WorkspaceId))
+	d, err := h.module.GetWorkspace(ctx, resources.StaffeeEntityKey(params.WorkspaceId))
 	if err != nil {
 		return nil, err
 	}
@@ -121,7 +122,7 @@ func (h *Handlers) StaffWorkspacesClearSendCap(ctx context.Context, params staff
 // setSendCap is the change both Send cap operations make.
 func (h *Handlers) setSendCap(ctx context.Context, wsID staffeeapi.EntityId, in workspaceoversight.SetSendCapInput) (*staffeeapi.StaffWorkspaceChange, error) {
 	in.By = auth.StaffMember(ctx)
-	changed, err := h.module.SetSendCap(ctx, int64(wsID), in)
+	changed, err := h.module.SetSendCap(ctx, resources.StaffeeEntityKey(wsID), in)
 	if err != nil {
 		return nil, err
 	}
@@ -140,7 +141,7 @@ func sendCap(w *ent.Workspace, sent int) staffeeapi.StaffSendCap {
 func (h *Handlers) StaffWorkspacesSuspend(ctx context.Context, req *staffeeapi.StaffSuspendInput, params staffeeapi.StaffWorkspacesSuspendParams) (*staffeeapi.StaffWorkspaceChange, error) {
 	in := staffInputs.WorkspaceSuspend(req)
 	in.By = auth.StaffMember(ctx)
-	changed, err := h.module.SuspendWorkspace(ctx, int64(params.WorkspaceId), in)
+	changed, err := h.module.SuspendWorkspace(ctx, resources.StaffeeEntityKey(params.WorkspaceId), in)
 	if err != nil {
 		return nil, err
 	}
@@ -149,7 +150,7 @@ func (h *Handlers) StaffWorkspacesSuspend(ctx context.Context, req *staffeeapi.S
 
 // StaffWorkspacesUnsuspend lifts a Workspace's suspension as the signed-in Staff member.
 func (h *Handlers) StaffWorkspacesUnsuspend(ctx context.Context, params staffeeapi.StaffWorkspacesUnsuspendParams) (*staffeeapi.StaffWorkspaceChange, error) {
-	changed, err := h.module.UnsuspendWorkspace(ctx, int64(params.WorkspaceId), auth.StaffMember(ctx))
+	changed, err := h.module.UnsuspendWorkspace(ctx, resources.StaffeeEntityKey(params.WorkspaceId), auth.StaffMember(ctx))
 	if err != nil {
 		return nil, err
 	}
@@ -174,7 +175,7 @@ func (h *Handlers) StaffWorkspacesUnexempt(ctx context.Context, params staffeeap
 // setExempt is the change both exemption operations make.
 func (h *Handlers) setExempt(ctx context.Context, wsID staffeeapi.EntityId, in workspaceoversight.SetAbuseExemptInput) (*staffeeapi.StaffWorkspaceChange, error) {
 	in.By = auth.StaffMember(ctx)
-	changed, err := h.module.SetAbuseExempt(ctx, int64(wsID), in)
+	changed, err := h.module.SetAbuseExempt(ctx, resources.StaffeeEntityKey(wsID), in)
 	if err != nil {
 		return nil, err
 	}

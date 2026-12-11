@@ -27,13 +27,13 @@ func TestSiteEnrollmentKeyRoundTrip(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{Name: "Post-purchase", Trigger: keyedTrigger("order.completed", " order_id ")},
-		siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
+		siteapi.SiteAutomationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
-	read, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
+	read, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID})
 	require.NoError(t, err)
 	unkeyed, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 		Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger("order.completed"))},
-		siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
+		siteapi.SiteAutomationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID})
 	require.NoError(t, err)
 
 	keyed := testhelper.JSONOf(t, &read.Draft.Value.Trigger)
@@ -49,7 +49,7 @@ func TestSiteTakesABlankEnrollmentKeyAsNone(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	created, err := c.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{Name: "Keyless", Trigger: keyedTrigger("order.completed", "  ")},
-		siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
+		siteapi.SiteAutomationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 
 	trigger := testhelper.JSONOf(t, &created.Draft.Value.Trigger)
@@ -63,13 +63,13 @@ func TestSiteEnrollmentsShowTheirKeyValue(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	listed, err := c.SiteEnrollmentsList(t.Context(), siteapi.SiteEnrollmentsListParams{
-		WorkspaceId: fixtures.AcmeID, AutomationId: siteapi.EntityId(fixtures.AutomationOrderSeriesID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: testhelper.EID[siteapi.EntityId](fixtures.AutomationOrderSeriesID),
 	})
 	require.NoError(t, err)
 
 	keys := lo.SliceToMap(listed.Items, func(e siteapi.EnrollmentResource) (siteapi.EntityId, string) { return e.ID, e.KeyValue.Or("") })
 	assert.Equal(t, map[siteapi.EntityId]string{
-		siteapi.EntityId(fixtures.AutomationRunOrderSeriesAID): "A",
-		siteapi.EntityId(fixtures.AutomationRunOrderSeriesBID): "B",
+		testhelper.EID[siteapi.EntityId](fixtures.AutomationRunOrderSeriesAID): "A",
+		testhelper.EID[siteapi.EntityId](fixtures.AutomationRunOrderSeriesBID): "B",
 	}, keys)
 }

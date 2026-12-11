@@ -38,11 +38,11 @@ func TestExternalAutomationStepsNameTheirIntegration(t *testing.T) {
 		Name: "x", Trigger: testhelper.ExternalTrigger("signup"), Steps: testhelper.ExternalPathEdit(emailStepVia(bad)),
 	}, externalapi.AutomationsCreateParams{})
 	_, refusedUpdate := c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Steps: testhelper.ExternalPathEdit(emailStepVia(bad))},
-		externalapi.AutomationsUpdateParams{ID: res.Response.ID, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, int64(res.Response.ID)))})
+		externalapi.AutomationsUpdateParams{ID: res.Response.ID, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, testhelper.Key(res.Response.ID)))})
 
 	types := stepTypes(steps)
 	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.EmailStepAutomationStepSum, externalapi.EmailStepAutomationStepSum}, types)
-	assert.EqualValues(t, fixtures.IntegrationAcmeMailgunID, steps[0].OneOf.EmailStep.IntegrationId.Or(0), "the first step through the relay")
+	assert.Equal(t, testhelper.EID[externalapi.EntityId](fixtures.IntegrationAcmeMailgunID), steps[0].OneOf.EmailStep.IntegrationId.Or(testhelper.EID[externalapi.EntityId](0)), "the first step through the relay")
 	assert.True(t, steps[1].OneOf.EmailStep.IntegrationId.Null, "the second step names none: the default")
 	testhelper.ExternalRefusal(t, refusedCreate, http.StatusBadRequest)
 	testhelper.ExternalRefusal(t, refusedUpdate, http.StatusBadRequest)

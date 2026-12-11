@@ -39,7 +39,7 @@ func TestExternalTrackingDomainLifecycle(t *testing.T) {
 	read, err := c.TrackingDomainsGet(ctx, externalapi.TrackingDomainsGetParams{ID: set.ID})
 	require.NoError(t, err)
 	assert.Equal(t, "links.acme.com", read.Response.Host)
-	_, err = c.TrackingDomainsGet(ctx, externalapi.TrackingDomainsGetParams{ID: 999999})
+	_, err = c.TrackingDomainsGet(ctx, externalapi.TrackingDomainsGetParams{ID: testhelper.EID[externalapi.EntityId](999999)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
 	_, err = c.TrackingDomainsVerify(ctx, externalapi.TrackingDomainsVerifyParams{ID: set.ID})

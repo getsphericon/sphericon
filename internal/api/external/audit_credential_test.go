@@ -22,7 +22,7 @@ func renameContact(t *testing.T, env *testhelper.TestEnv, bearer string, contact
 	revision := env.ContactRevision(t.Context(), t, contactID)
 	_, err := env.ExternalWithToken(t, bearer).ContactsUpdate(t.Context(),
 		&externalapi.UpdateContactInput{FirstName: externalapi.NewOptNilString("Renamed")},
-		externalapi.ContactsUpdateParams{ID: externalapi.EntityId(contactID), IfMatch: testhelper.ETag(revision)})
+		externalapi.ContactsUpdateParams{ID: testhelper.EID[externalapi.EntityId](contactID), IfMatch: testhelper.ETag(revision)})
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 }
@@ -56,7 +56,7 @@ func TestTheAuditLogReadsAnAgentConnectionWithItsClient(t *testing.T) {
 		ClientHost: externalapi.NewNilString("agent.example"),
 	}), viaAPI)
 
-	page, err := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail).SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceId: fixtures.LacunaID})
+	page, err := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail).SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LacunaID)})
 	require.NoError(t, err)
 	entry, found := lo.Find(page.Items, func(e siteapi.AuditEntryResource) bool { return e.Action == siteapi.AuditActionContactUpdate })
 	require.True(t, found)

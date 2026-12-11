@@ -40,14 +40,14 @@ func createDunderSegment(t *testing.T, c *siteapi.Client, name, leaf string) (*s
 	return c.SiteSegmentsCreate(t.Context(), &siteapi.CreateSegmentInput{
 		Name:      siteapi.Name(name),
 		Condition: oneLeaf(t, leaf),
-	}, siteapi.SiteSegmentsCreateParams{WorkspaceId: fixtures.DunderID})
+	}, siteapi.SiteSegmentsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.DunderID)})
 }
 
 // dunderMembers is the emails of the Contacts a stored Dunder Segment matches.
 func dunderMembers(t *testing.T, c *siteapi.Client, seg *siteapi.SiteSegmentResource) []string {
 	t.Helper()
 	page, err := c.SiteSegmentContactsList(t.Context(), siteapi.SiteSegmentContactsListParams{
-		WorkspaceId: fixtures.DunderID, SegmentId: seg.ID,
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.DunderID), SegmentId: seg.ID,
 	})
 	require.NoError(t, err)
 	return lo.Map(page.Items, func(ct siteapi.SiteContactResource, _ int) string { return ct.Email })
@@ -91,7 +91,7 @@ func TestSiteSegmentNamesAnArchivedBroadcast(t *testing.T) {
 
 	named, err := createDunderSegment(t, c, "Clicked the promo", clickedIn(fixtures.BroadcastDunderPromoID, pricingLink))
 	require.NoError(t, err)
-	_, archiveErr := c.SiteBroadcastsArchive(ctx, siteapi.SiteBroadcastsArchiveParams{WorkspaceId: fixtures.DunderID, ID: idStr(fixtures.BroadcastDunderPromoID)})
+	_, archiveErr := c.SiteBroadcastsArchive(ctx, siteapi.SiteBroadcastsArchiveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.DunderID), ID: idStr(fixtures.BroadcastDunderPromoID)})
 	stillMatched := dunderMembers(t, c, named)
 	archived, err := createDunderSegment(t, c, "Clicked last month", clickedIn(fixtures.BroadcastDunderArchivedID, pricingLink))
 	require.NoError(t, err)
@@ -112,7 +112,7 @@ func TestSiteSegmentUpdateRefusesASenderItCannotName(t *testing.T) {
 
 	_, updateErr := c.SiteSegmentsUpdate(t.Context(), &siteapi.SiteUpdateSegmentInput{
 		Condition: siteapi.NewOptSegmentConditionInput(oneLeaf(t, clickedIn(fixtures.BroadcastArchivedID, ""))),
-	}, siteapi.SiteSegmentsUpdateParams{WorkspaceId: fixtures.DunderID, ID: seg.ID})
+	}, siteapi.SiteSegmentsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.DunderID), ID: seg.ID})
 	members := dunderMembers(t, c, seg)
 
 	refused := testhelper.SiteRefusal(t, updateErr, http.StatusBadRequest)
@@ -147,7 +147,7 @@ func TestSiteTagDeleteRefusedWhileAnEventFilterNamesIt(t *testing.T) {
 		`{"kind":"group","combinator":"or","entries":[{"kind":"event","action":"contact.tagged","operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"tag","test":{"kind":"text","operator":"eq","value":"trial"}}]}}]}`)
 	require.NoError(t, err)
 
-	deleteErr := c.SiteTagsDelete(t.Context(), siteapi.SiteTagsDeleteParams{WorkspaceId: fixtures.DunderID, ID: idStr(fixtures.TagDunderTrialID)})
+	deleteErr := c.SiteTagsDelete(t.Context(), siteapi.SiteTagsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.DunderID), ID: idStr(fixtures.TagDunderTrialID)})
 
 	refused := testhelper.SiteRefusal(t, deleteErr, http.StatusConflict)
 	assert.Equal(t, map[siteapi.UsedByKind][]string{siteapi.UsedByKindSegment: {"Became a trial"}}, usedBy(refused))
@@ -161,9 +161,9 @@ func TestSiteCustomFieldRetypeRefusedWhileAnEventFilterNamesIt(t *testing.T) {
 	_, err := createDunderSegment(t, c, "Changed plan",
 		`{"kind":"event","action":"contact.field_changed","operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"key","test":{"kind":"text","operator":"eq","value":"plan"}}]}}`)
 	require.NoError(t, err)
-	plan := fieldByKey(t, c, fixtures.DunderID, "plan")
+	plan := fieldByKey(t, c, testhelper.EID[siteapi.EntityId](fixtures.DunderID), "plan")
 
-	_, retypeErr := updateField(c, fixtures.DunderID, plan.ID, &siteapi.SiteUpdateCustomFieldInput{Type: siteapi.NewOptCustomFieldType(siteapi.CustomFieldTypeNumber)})
+	_, retypeErr := updateField(c, testhelper.EID[siteapi.EntityId](fixtures.DunderID), plan.ID, &siteapi.SiteUpdateCustomFieldInput{Type: siteapi.NewOptCustomFieldType(siteapi.CustomFieldTypeNumber)})
 
 	refused := testhelper.SiteRefusal(t, retypeErr, http.StatusConflict)
 	assert.Equal(t, map[siteapi.UsedByKind][]string{siteapi.UsedByKindSegment: {"Changed plan"}}, usedBy(refused))
@@ -180,17 +180,17 @@ func TestSiteSegmentMatchesAnOpen500DaysOld(t *testing.T) {
 	cond := oneLeaf(t, `{"kind":"event","action":"email.opened","operator":"atLeast","times":1}`)
 
 	seg, err := c.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{Name: "Opened ever", Condition: cond},
-		siteapi.SiteSegmentsCreateParams{WorkspaceId: fixtures.InitechID})
+		siteapi.SiteSegmentsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.InitechID)})
 	require.NoError(t, err)
-	page, err := c.SiteSegmentContactsList(ctx, siteapi.SiteSegmentContactsListParams{WorkspaceId: fixtures.InitechID, SegmentId: seg.ID})
+	page, err := c.SiteSegmentContactsList(ctx, siteapi.SiteSegmentContactsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.InitechID), SegmentId: seg.ID})
 	require.NoError(t, err)
 	preview, err := c.SiteSegmentsPreview(ctx, &siteapi.SitePreviewSegmentInput{Condition: siteapi.NewOptSegmentConditionInput(cond)},
-		siteapi.SiteSegmentsPreviewParams{WorkspaceId: fixtures.InitechID})
+		siteapi.SiteSegmentsPreviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.InitechID)})
 	require.NoError(t, err)
 	within := func(days int) int32 {
 		leaf := oneLeaf(t, `{"kind":"event","action":"email.opened","operator":"atLeast","times":1,"withinDays":`+strconv.Itoa(days)+`}`)
 		res, err := c.SiteSegmentsPreview(ctx, &siteapi.SitePreviewSegmentInput{Condition: siteapi.NewOptSegmentConditionInput(leaf)},
-			siteapi.SiteSegmentsPreviewParams{WorkspaceId: fixtures.InitechID})
+			siteapi.SiteSegmentsPreviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.InitechID)})
 		require.NoError(t, err)
 		return res.Count
 	}
@@ -216,14 +216,14 @@ func TestSiteRulesAndAutomationsNameWhatSentAMessage(t *testing.T) {
 			Name: siteapi.NewOptName("Clickers"), TriggerEvents: []string{"signed_up"},
 			Condition: siteapi.NewOptRuleConditionInput(testhelper.ConditionInput[siteapi.RuleConditionInput](t, `{"kind":"group","combinator":"and","entries":[`+leaf+`]}`)),
 			Actions:   []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "clicker")},
-		}, siteapi.SiteRulesCreateParams{WorkspaceId: fixtures.DunderID})
+		}, siteapi.SiteRulesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.DunderID)})
 		return err
 	}
 	automation := func(action string, id int64) error {
 		filter := testhelper.ConditionInput[siteapi.EventFilterInput](t,
 			`{"kind":"group","combinator":"and","entries":[{"kind":"sentBy","sender":"broadcast","id":"`+strconv.FormatInt(id, 10)+`"}]}`)
 		_, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{Name: "Clicked the newsletter", Trigger: testhelper.SiteTrigger(action, filter)},
-			siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.DunderID})
+			siteapi.SiteAutomationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.DunderID)})
 		return err
 	}
 
@@ -253,14 +253,14 @@ func TestSiteSegmentLeavesOutAFilteredClickOfAnUntrackedAddress(t *testing.T) {
 	refuse := func(contactID int64, address string) {
 		t.Helper()
 		_, err := c.SiteEngagementTrackingCreate(ctx, trackingOfEmail(address, siteapi.EngagementTrackingStateDenied),
-			siteapi.SiteEngagementTrackingCreateParams{WorkspaceId: fixtures.DunderID, ContactId: siteapi.EntityId(contactID)})
+			siteapi.SiteEngagementTrackingCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.DunderID), ContactId: testhelper.EID[siteapi.EntityId](contactID)})
 		require.NoError(t, err)
 	}
 	clicked, err := createDunderSegment(t, c, "Pricing in the newsletter", leaf)
 	require.NoError(t, err)
 	notClicked, err := createDunderSegment(t, c, "Not pricing in the newsletter", negated)
 	require.NoError(t, err)
-	everyone, err := c.SiteSegmentsPreview(ctx, &siteapi.SitePreviewSegmentInput{}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: fixtures.DunderID})
+	everyone, err := c.SiteSegmentsPreview(ctx, &siteapi.SitePreviewSegmentInput{}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.DunderID)})
 	require.NoError(t, err)
 	clickedBefore, notClickedBefore := dunderMembers(t, c, clicked), dunderMembers(t, c, notClicked)
 	previewBefore := previewOne(t, c, leaf)

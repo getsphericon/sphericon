@@ -2,6 +2,7 @@ package site
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
@@ -34,6 +35,6 @@ func (h *Handlers) SiteSuppressionsCreate(ctx context.Context, req *siteapi.Site
 func (h *Handlers) SiteSuppressionsDelete(ctx context.Context, params siteapi.SiteSuppressionsDeleteParams) error {
 	s := workspaceScope(ctx)
 
-	id := int64(params.ID)
+	id := resources.EntityKey(params.ID)
 	return h.suppressions.Remove(ctx, s, id)
 }

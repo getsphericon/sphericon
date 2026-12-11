@@ -40,7 +40,7 @@ func lacunaFigures(t *testing.T, env *testhelper.TestEnv, id int64) siteapi.Site
 	t.Helper()
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	lena := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
-	report, err := lena.SiteSmsBroadcastsGet(t.Context(), siteapi.SiteSmsBroadcastsGetParams{WorkspaceId: fixtures.LacunaID, ID: siteapi.EntityId(id)})
+	report, err := lena.SiteSmsBroadcastsGet(t.Context(), siteapi.SiteSmsBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LacunaID), ID: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 	return report.Stats
 }

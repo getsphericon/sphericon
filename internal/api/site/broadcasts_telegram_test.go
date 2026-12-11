@@ -28,26 +28,26 @@ func createTelegramBroadcast(t *testing.T, c *siteapi.Client, content siteapi.Te
 	content.Channel = siteapi.TelegramBroadcastContentInputChannelTelegram
 	in := &siteapi.SiteCreateTelegramBroadcastInput{
 		Name: "News", Content: siteapi.NewOptTelegramBroadcastContentInput(content),
-		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
+		SegmentId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.SegmentAllContactsAcmeID)),
 	}
 	if integration != nil {
 		in.IntegrationId = siteapi.NewOptNilEntityId(*integration)
 	}
-	return c.SiteTelegramBroadcastsCreate(t.Context(), in, siteapi.SiteTelegramBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID})
+	return c.SiteTelegramBroadcastsCreate(t.Context(), in, siteapi.SiteTelegramBroadcastsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 }
 
 // telegramRead reads the Telegram Broadcast id of Acme through Telegram's endpoint.
 func telegramRead(t *testing.T, c *siteapi.Client, id siteapi.EntityId) (*siteapi.SiteTelegramBroadcastResource, error) {
 	t.Helper()
-	return c.SiteTelegramBroadcastsGet(t.Context(), siteapi.SiteTelegramBroadcastsGetParams{WorkspaceId: fixtures.AcmeID, ID: id})
+	return c.SiteTelegramBroadcastsGet(t.Context(), siteapi.SiteTelegramBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: id})
 }
 
 // telegramSave saves the Telegram Broadcast id of Acme through Telegram's endpoint, as its editor
 // writes it, changed by edit.
 func telegramSave(t *testing.T, c *siteapi.Client, id siteapi.EntityId, edit func(*siteapi.SiteUpdateTelegramBroadcastInput)) error {
 	t.Helper()
-	_, err := c.SiteTelegramBroadcastsUpdate(t.Context(), testhelper.SiteTelegramEdit(t.Context(), t, c, fixtures.AcmeID, int64(id), edit),
-		siteapi.SiteTelegramBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: id})
+	_, err := c.SiteTelegramBroadcastsUpdate(t.Context(), testhelper.SiteTelegramEdit(t.Context(), t, c, fixtures.AcmeID, testhelper.Key(id), edit),
+		siteapi.SiteTelegramBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: id})
 	return err
 }
 
@@ -55,7 +55,7 @@ func TestSiteTelegramBroadcastIsCreatedWithItsTextAndReadsOnlyTelegramFields(t *
 	env := testhelper.Setup(t)
 	bot := env.AcmeTelegram(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	botID := idStr(int64(bot.Integration.ID))
+	botID := idStr(testhelper.Key(bot.Integration.ID))
 
 	made, err := createTelegramBroadcast(t, c, siteapi.TelegramBroadcastContentInput{Text: siteapi.NewOptString("Hello <b>{{ first_name }}</b>")}, &botID)
 	require.NoError(t, err)
@@ -81,7 +81,7 @@ func TestSiteTelegramBroadcastCreatedWithANameOnlyTakesTelegramsDefaults(t *test
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	made, err := c.SiteTelegramBroadcastsCreate(t.Context(), &siteapi.SiteCreateTelegramBroadcastInput{Name: "News"},
-		siteapi.SiteTelegramBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID})
+		siteapi.SiteTelegramBroadcastsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.SiteTelegramBroadcastContent{
@@ -98,7 +98,7 @@ func TestSiteTelegramEndpointsDoNotFindABroadcastOfAnotherChannel(t *testing.T) 
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	body := testhelper.SiteTelegramEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastTelegramDraftID, nil)
 	save := func(id int64) error {
-		_, err := c.SiteTelegramBroadcastsUpdate(ctx, body, siteapi.SiteTelegramBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(id)})
+		_, err := c.SiteTelegramBroadcastsUpdate(ctx, body, siteapi.SiteTelegramBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(id)})
 		return err
 	}
 
@@ -111,7 +111,7 @@ func TestSiteTelegramEndpointsDoNotFindABroadcastOfAnotherChannel(t *testing.T) 
 	testhelper.SiteRefusal(t, readSMS, http.StatusNotFound)
 	testhelper.SiteRefusal(t, savedEmail, http.StatusNotFound)
 	testhelper.SiteRefusal(t, savedSMS, http.StatusNotFound)
-	email, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)})
+	email, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastDraftID)})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.Name(fixtures.BroadcastDraftName), email.Name, "the email draft is left as it was")
 }
@@ -120,7 +120,7 @@ func TestSiteTelegramEndpointsDoNotFindABroadcastOfAnotherChannel(t *testing.T) 
 func TestSiteTelegramReadFindsAnArchivedBroadcast(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	_, err := c.SiteBroadcastsArchive(t.Context(), siteapi.SiteBroadcastsArchiveParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastTelegramDraftID)})
+	_, err := c.SiteBroadcastsArchive(t.Context(), siteapi.SiteBroadcastsArchiveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastTelegramDraftID)})
 	require.NoError(t, err)
 
 	read, err := telegramRead(t, c, idStr(fixtures.BroadcastTelegramDraftID))
@@ -150,15 +150,15 @@ func TestSiteTelegramBroadcastScheduleChecksTheRouteAndTheWrittenLengthAndHasNoT
 	ctx := t.Context()
 	bot := env.AcmeTelegram(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	botID := idStr(int64(bot.Integration.ID))
+	botID := idStr(testhelper.Key(bot.Integration.ID))
 	create := func(text string, integration *siteapi.EntityId) siteapi.EntityId {
 		b, err := createTelegramBroadcast(t, c, siteapi.TelegramBroadcastContentInput{Text: siteapi.NewOptString(text)}, integration)
 		require.NoError(t, err)
 		return b.ID
 	}
 	schedule := func(id siteapi.EntityId) error {
-		_, err := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(id))), ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour))},
-			siteapi.SiteBroadcastsScheduleParams{WorkspaceId: fixtures.AcmeID, ID: id})
+		_, err := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(id))), ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour))},
+			siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: id})
 		return err
 	}
 
@@ -169,7 +169,7 @@ func TestSiteTelegramBroadcastScheduleChecksTheRouteAndTheWrittenLengthAndHasNoT
 	scheduled := schedule(okID)
 	// Telegram has no Test send of its own; email's does not find a Telegram Broadcast.
 	_, err := c.SiteEmailBroadcastsTestSend(ctx, &siteapi.SiteTestSendEmailBroadcastInput{Email: "john@acme.test"},
-		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: fixtures.AcmeID, ID: okID})
+		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: okID})
 
 	testhelper.SiteRefusal(t, noDefault, http.StatusConflict)
 	testhelper.SiteRefusal(t, tooLong, http.StatusBadRequest)
@@ -186,7 +186,7 @@ func TestSiteTelegramBroadcastCarriesTheMessageContentOfAStep(t *testing.T) {
 	env := testhelper.Setup(t)
 	bot := env.AcmeTelegram(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	botID := idStr(int64(bot.Integration.ID))
+	botID := idStr(testhelper.Key(bot.Integration.ID))
 	made, err := createTelegramBroadcast(t, c, siteapi.TelegramBroadcastContentInput{
 		Text:              siteapi.NewOptString("Hi"),
 		ImageUrl:          siteapi.NewOptString("https://cdn.example.com/a.png"),
@@ -240,7 +240,7 @@ func TestSiteTelegramBroadcastScheduleKnowsTheCaptionLimit(t *testing.T) {
 	env := testhelper.Setup(t)
 	bot := env.AcmeTelegram(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	botID := idStr(int64(bot.Integration.ID))
+	botID := idStr(testhelper.Key(bot.Integration.ID))
 	scheduled := func(text, image string) error {
 		in := siteapi.TelegramBroadcastContentInput{Text: siteapi.NewOptString(text)}
 		if image != "" {
@@ -248,8 +248,8 @@ func TestSiteTelegramBroadcastScheduleKnowsTheCaptionLimit(t *testing.T) {
 		}
 		b, err := createTelegramBroadcast(t, c, in, &botID)
 		require.NoError(t, err)
-		_, err = c.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(b.ID))), ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour))},
-			siteapi.SiteBroadcastsScheduleParams{WorkspaceId: fixtures.AcmeID, ID: b.ID})
+		_, err = c.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, testhelper.Key(b.ID))), ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour))},
+			siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: b.ID})
 		return err
 	}
 	const image = "https://cdn.example.com/a.png"

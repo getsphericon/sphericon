@@ -2,6 +2,7 @@ package site
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -23,7 +24,7 @@ func (h *Handlers) SiteCapturedMessagesList(ctx context.Context, params siteapi.
 // SiteCapturedMessagesGet returns one Captured message in full. Every member may read.
 func (h *Handlers) SiteCapturedMessagesGet(ctx context.Context, params siteapi.SiteCapturedMessagesGetParams) (*siteapi.SiteCapturedMessageResource, error) {
 	s := workspaceScope(ctx)
-	row, err := h.captured.Get(ctx, s, int64(params.ID))
+	row, err := h.captured.Get(ctx, s, resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -34,7 +35,7 @@ func (h *Handlers) SiteCapturedMessagesGet(ctx context.Context, params siteapi.S
 // SiteCapturedMessagesDelete deletes one Captured message. Every member may delete.
 func (h *Handlers) SiteCapturedMessagesDelete(ctx context.Context, params siteapi.SiteCapturedMessagesDeleteParams) error {
 	s := workspaceScope(ctx)
-	err := h.captured.Delete(ctx, s, int64(params.ID))
+	err := h.captured.Delete(ctx, s, resources.EntityKey(params.ID))
 	if err != nil {
 		return err
 	}

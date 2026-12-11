@@ -94,7 +94,7 @@ func TestOwnerAndAdminSwitchTheRequirementAndAMemberCannot(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	w := requireSecondFactor(t, john, fixtures.AcmeID)
+	w := requireSecondFactor(t, john, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
 	assert.True(t, time.Time(w.SecondFactorRequiredAt.Value).Equal(at))
 	assert.True(t, time.Time(w.SecondFactorGraceEndsAt.Value).Equal(at.Add(7*24*time.Hour)),
 		"an existing Membership gets 7 days from the requirement's start")
@@ -110,21 +110,21 @@ func TestOwnerAndAdminSwitchTheRequirementAndAMemberCannot(t *testing.T) {
 
 	// Switching it on again keeps the start, so no one's grace restarts.
 	c.Set(at.Add(48 * time.Hour))
-	again := requireSecondFactor(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmeID)
+	again := requireSecondFactor(t, env.SiteActor(t, fixtures.OwnerJohnEmail), testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
 	assert.True(t, time.Time(again.SecondFactorRequiredAt.Value).Equal(at))
 	assert.True(t, time.Time(again.SecondFactorRequirementGraceEndsAt.Value).Equal(at.Add(7*24*time.Hour)))
 	afterRepeat := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 	assert.Equal(t, entries, afterRepeat, "switching it on again records nothing")
 
 	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
-	_, err := tryLiftRequirement(t, mary, fixtures.AcmeID)
+	_, err := tryLiftRequirement(t, mary, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	oscar := env.SiteActor(t, fixtures.OutsiderOscarEmail)
-	_, err = tryLiftRequirement(t, oscar, fixtures.AcmeID)
+	_, err = tryLiftRequirement(t, oscar, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
 	sam := env.SiteActor(t, fixtures.SecondFactorSamEmail)
-	cleared, err := tryLiftRequirement(t, sam, fixtures.UmbrellaID)
+	cleared, err := tryLiftRequirement(t, sam, testhelper.EID[siteapi.EntityId](fixtures.UmbrellaID))
 	require.NoError(t, err, "an admin may clear it")
 	assert.True(t, cleared.SecondFactorRequiredAt.Null)
 	assert.True(t, cleared.SecondFactorRequirementGraceEndsAt.Null)
@@ -136,14 +136,14 @@ func TestOwnerAndAdminSwitchTheRequirementAndAMemberCannot(t *testing.T) {
 func TestGraceEndsSevenDaysAfterTheLaterOfTheRequirementAndTheMembership(t *testing.T) {
 	env := requirementEnv(t, time.Date(2026, 3, 4, 0, 0, 0, 0, time.UTC))
 
-	rita := workspaceOf(t, env.SiteActor(t, fixtures.UmbrellaOwnerRitaEmail), fixtures.UmbrellaID)
+	rita := workspaceOf(t, env.SiteActor(t, fixtures.UmbrellaOwnerRitaEmail), testhelper.EID[siteapi.EntityId](fixtures.UmbrellaID))
 	assert.True(t, time.Time(rita.SecondFactorGraceEndsAt.Value).Equal(ritaGraceEnds), "existing Membership")
 	assert.False(t, rita.SecondFactorWithheld, "in grace the Workspace is not withheld")
 
-	nina := workspaceOf(t, env.SiteActor(t, fixtures.UmbrellaMemberNinaEmail), fixtures.UmbrellaID)
+	nina := workspaceOf(t, env.SiteActor(t, fixtures.UmbrellaMemberNinaEmail), testhelper.EID[siteapi.EntityId](fixtures.UmbrellaID))
 	assert.True(t, time.Time(nina.SecondFactorGraceEndsAt.Value).Equal(ninaGraceEnds), "new Membership")
 
-	sam := workspaceOf(t, env.SiteActor(t, fixtures.SecondFactorSamEmail), fixtures.UmbrellaID)
+	sam := workspaceOf(t, env.SiteActor(t, fixtures.SecondFactorSamEmail), testhelper.EID[siteapi.EntityId](fixtures.UmbrellaID))
 	assert.False(t, sam.SecondFactorRequiredAt.Null)
 	assert.True(t, sam.SecondFactorGraceEndsAt.Null, "a User with a Second factor has no deadline")
 
@@ -151,7 +151,7 @@ func TestGraceEndsSevenDaysAfterTheLaterOfTheRequirementAndTheMembership(t *test
 	assert.Equal(t, siteapi.SiteMembershipRoleMember, nina.Role)
 	assert.Equal(t, siteapi.SiteMembershipRoleAdmin, sam.Role)
 
-	initech := workspaceOf(t, env.SiteActor(t, fixtures.UmbrellaOwnerRitaEmail), fixtures.InitechID)
+	initech := workspaceOf(t, env.SiteActor(t, fixtures.UmbrellaOwnerRitaEmail), testhelper.EID[siteapi.EntityId](fixtures.InitechID))
 	assert.True(t, initech.SecondFactorGraceEndsAt.Null, "a Workspace without the requirement")
 
 	code, _ := siteGet(t, env, fixtures.UmbrellaOwnerRitaEmail, "/site/workspaces/"+testhelper.ID(fixtures.UmbrellaID)+"/tags")
@@ -166,8 +166,8 @@ func TestAfterGraceTheRequiringWorkspaceAloneIsWithheld(t *testing.T) {
 	problem := problemCode(t, body)
 	assert.Equal(t, "second_factor_required", problem)
 	rita := env.SiteActor(t, fixtures.UmbrellaOwnerRitaEmail)
-	umbrella := workspaceOf(t, rita, fixtures.UmbrellaID)
-	initech := workspaceOf(t, rita, fixtures.InitechID)
+	umbrella := workspaceOf(t, rita, testhelper.EID[siteapi.EntityId](fixtures.UmbrellaID))
+	initech := workspaceOf(t, rita, testhelper.EID[siteapi.EntityId](fixtures.InitechID))
 	assert.True(t, umbrella.SecondFactorWithheld, "the list says the Workspace is withheld")
 	assert.False(t, initech.SecondFactorWithheld, "a Workspace without the requirement")
 
@@ -186,10 +186,10 @@ func TestTurningTheRequirementOnEmailsEveryUserWithoutASecondFactor(t *testing.T
 	env := requirementEnv(t, time.Date(2026, 4, 1, 12, 0, 0, 0, time.UTC))
 	sam := env.SiteActor(t, fixtures.SecondFactorSamEmail)
 
-	liftRequirement(t, sam, fixtures.UmbrellaID)
+	liftRequirement(t, sam, testhelper.EID[siteapi.EntityId](fixtures.UmbrellaID))
 	assert.Empty(t, env.SystemMail.Messages(), "switching it off mails no one")
 
-	requireSecondFactor(t, sam, fixtures.UmbrellaID)
+	requireSecondFactor(t, sam, testhelper.EID[siteapi.EntityId](fixtures.UmbrellaID))
 	msgs := env.SystemMail.Messages()
 	to := make([]string, 0, len(msgs))
 	for _, m := range msgs {
@@ -201,7 +201,7 @@ func TestTurningTheRequirementOnEmailsEveryUserWithoutASecondFactor(t *testing.T
 	assert.ElementsMatch(t, []string{fixtures.UmbrellaOwnerRitaEmail, fixtures.UmbrellaMemberNinaEmail}, to,
 		"Users without a Second factor; Sam has one")
 
-	requireSecondFactor(t, sam, fixtures.UmbrellaID)
+	requireSecondFactor(t, sam, testhelper.EID[siteapi.EntityId](fixtures.UmbrellaID))
 	after := env.SystemMail.Messages()
 	assert.Equal(t, msgs, after, "switching it on while it is on mails no one")
 }
@@ -211,13 +211,13 @@ func TestTurningTheRequirementOnEmailsEveryUserWithoutASecondFactor(t *testing.T
 func TestAWithheldOwnerCanStillTurnTheRequirementOff(t *testing.T) {
 	env := requirementEnv(t, ninaGraceEnds.Add(time.Hour))
 
-	_, err := tryLiftRequirement(t, env.SiteActor(t, fixtures.UmbrellaMemberNinaEmail), fixtures.UmbrellaID)
+	_, err := tryLiftRequirement(t, env.SiteActor(t, fixtures.UmbrellaMemberNinaEmail), testhelper.EID[siteapi.EntityId](fixtures.UmbrellaID))
 	testhelper.SiteRefusal(t, err, http.StatusForbidden, "a withheld member still may not")
 
 	code, _ := siteGet(t, env, fixtures.UmbrellaOwnerRitaEmail, "/site/workspaces/"+testhelper.ID(fixtures.UmbrellaID)+"/tags")
 	require.Equal(t, http.StatusForbidden, code, "Rita is withheld")
 
-	res := liftRequirement(t, env.SiteActor(t, fixtures.UmbrellaOwnerRitaEmail), fixtures.UmbrellaID)
+	res := liftRequirement(t, env.SiteActor(t, fixtures.UmbrellaOwnerRitaEmail), testhelper.EID[siteapi.EntityId](fixtures.UmbrellaID))
 	assert.True(t, res.SecondFactorRequiredAt.Null)
 
 	code, _ = siteGet(t, env, fixtures.UmbrellaOwnerRitaEmail, "/site/workspaces/"+testhelper.ID(fixtures.UmbrellaID)+"/tags")
@@ -227,7 +227,7 @@ func TestAWithheldOwnerCanStillTurnTheRequirementOff(t *testing.T) {
 // The exemption is for turning the requirement off only.
 func TestAWithheldOwnerCannotSwitchTheRequirementOn(t *testing.T) {
 	env := requirementEnv(t, ritaGraceEnds.Add(time.Hour))
-	_, err := env.SiteActor(t, fixtures.UmbrellaOwnerRitaEmail).SiteWorkspacesRequireSecondFactor(t.Context(), &siteapi.SiteRequireSecondFactorInput{}, siteapi.SiteWorkspacesRequireSecondFactorParams{WorkspaceId: fixtures.UmbrellaID})
+	_, err := env.SiteActor(t, fixtures.UmbrellaOwnerRitaEmail).SiteWorkspacesRequireSecondFactor(t.Context(), &siteapi.SiteRequireSecondFactorInput{}, siteapi.SiteWorkspacesRequireSecondFactorParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.UmbrellaID)})
 	problem := testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	assert.Equal(t, siteapi.ProblemCodeSecondFactorRequired, problem.Code)
 }
@@ -256,7 +256,7 @@ func TestAStrongSessionMeetsTheRequirementWithoutASecondFactor(t *testing.T) {
 func TestTheGraceEndFollowsTheStrengthOfTheSession(t *testing.T) {
 	c := testhelper.NewClock(time.Date(2026, 4, 1, 12, 0, 0, 0, time.UTC))
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
-	requireSecondFactor(t, env.SiteActor(t, fixtures.OwnerJaneEmail), fixtures.GlobexID)
+	requireSecondFactor(t, env.SiteActor(t, fixtures.OwnerJaneEmail), testhelper.EID[siteapi.EntityId](fixtures.GlobexID))
 	graceEnds := func(method apiauth.Method) any {
 		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/site/workspaces", nil)
 		token := env.SiteToken(t, fixtures.PasskeyPatEmail, func(c *apiauth.SessionClaims) {

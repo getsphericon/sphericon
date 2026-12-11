@@ -18,7 +18,7 @@ func TestSiteContactsLookupCountsTheCapturedMessagesOfAnAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	got := lookup(t, c, fixtures.AcmeID, fixtures.ContactExportSubjectEmail)
+	got := lookup(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), fixtures.ContactExportSubjectEmail)
 	assert.Equal(t, int32(1), got.CapturedMessages)
 }
 
@@ -28,7 +28,7 @@ func TestSiteContactsLookupAddressHeldOnlyByACapturedMessage(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJaneEmail)
 
-	got := lookup(t, c, fixtures.GlobexID, fixtures.CapturedMessageGlobexWelcomeRecipient)
+	got := lookup(t, c, testhelper.EID[siteapi.EntityId](fixtures.GlobexID), fixtures.CapturedMessageGlobexWelcomeRecipient)
 	assert.Equal(t, heldOnEmail(siteapi.SiteContactHoldings{CapturedMessages: 1}), *got)
 }
 
@@ -39,7 +39,7 @@ func TestDeletingATestInboxKeepsItsCapturedMessages(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJaneEmail)
 
 	err := c.SiteIntegrationsDelete(t.Context(), siteapi.SiteIntegrationsDeleteParams{
-		WorkspaceId: fixtures.GlobexID, ID: idStr(fixtures.IntegrationGlobexInboxID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: idStr(fixtures.IntegrationGlobexInboxID),
 	})
 
 	require.NoError(t, err)

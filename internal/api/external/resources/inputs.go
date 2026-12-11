@@ -53,6 +53,8 @@ import (
 // goverter:matchIgnoreCase
 // goverter:enum:unknown @panic
 // goverter:useZeroValueOnPointerInconsistency
+// goverter:extend EntityID
+// goverter:extend EntityKey
 // goverter:extend broadcastChannelPtrIn
 // goverter:extend stringPatch
 // goverter:extend namePatch
@@ -431,8 +433,8 @@ func nilImageURLPatch(o externalapi.OptNilImageUrl) patch.Field[string] {
 	return convert.StringPatch(o)
 }
 func nilDatePatch(o externalapi.OptNilDate) patch.Field[time.Time]        { return convert.Patch(o) }
-func nilEntityIDPatch(o externalapi.OptNilEntityId) patch.Field[int64]    { return convert.Int64Patch(o) }
-func entityIDPatch(o externalapi.OptEntityId) patch.Field[int64]          { return convert.Int64Patch(o) }
+func nilEntityIDPatch(o externalapi.OptNilEntityId) patch.Field[int64]    { return convert.KeyPatch(o) }
+func entityIDPatch(o externalapi.OptEntityId) patch.Field[int64]          { return convert.KeyPatch(o) }
 func boolPatch(o externalapi.OptBool) patch.Field[bool]                   { return convert.Patch(o) }
 func maxPerSecondPatch(o externalapi.OptNilMaxPerSecond) patch.Field[int] { return convert.IntPatch(o) }
 func maxPerDayPatch(o externalapi.OptNilMaxPerDay) patch.Field[int]       { return convert.IntPatch(o) }
@@ -446,7 +448,7 @@ func emailIn(o externalapi.OptEmailAddress) string                { return strin
 func signingSecretIn(o externalapi.OptSigningSecret) string       { return string(o.Or("")) }
 func stringPtrIn(o externalapi.OptString) *string                 { return o.Ptr() }
 func emailPtrIn(o externalapi.OptEmailAddress) *string            { return (*string)(o.Ptr()) }
-func entityIDPtrIn(o externalapi.OptEntityId) *int64              { return (*int64)(o.Ptr()) }
+func entityIDPtrIn(o externalapi.OptEntityId) *int64              { return convert.KeyPtr[externalapi.EntityId](o) }
 func nilStringPtrIn(o externalapi.OptNilString) *string           { return o.Ptr() }
 func nilEmailPtrIn(o externalapi.OptNilEmailAddress) *string      { return (*string)(o.Ptr()) }
 func nilTimeZonePtrIn(o externalapi.OptNilTimeZoneName) *string   { return (*string)(o.Ptr()) }
@@ -456,7 +458,9 @@ func nilImageURLPtrIn(o externalapi.OptNilImageUrl) *string       { return (*str
 func nilContactCityPtrIn(o externalapi.OptNilContactCity) *string { return (*string)(o.Ptr()) }
 func nilClientEventIDIn(o externalapi.OptNilClientEventId) string { return string(o.Or("")) }
 func nilDatePtrIn(o externalapi.OptNilDate) *time.Time            { return o.Ptr() }
-func nilEntityIDPtrIn(o externalapi.OptNilEntityId) *int64        { return (*int64)(o.Ptr()) }
+func nilEntityIDPtrIn(o externalapi.OptNilEntityId) *int64 {
+	return convert.KeyPtr[externalapi.EntityId](o)
+}
 
 // enrollmentStatusIn is the status the Enrollment list is narrowed to: empty for every status.
 func enrollmentStatusIn(o externalapi.OptEnrollmentStatus) string { return string(o.Or("")) }
@@ -464,7 +468,7 @@ func enrollmentStatusIn(o externalapi.OptEnrollmentStatus) string { return strin
 func boolIn(o externalapi.OptBool) bool                       { return o.Or(false) }
 func boolPtrIn(o externalapi.OptBool) *bool                   { return o.Ptr() }
 func int32ToInt(v int32) int                                  { return int(v) }
-func entityIDIn(o externalapi.OptEntityId) int64              { return int64(o.Or(0)) }
+func entityIDIn(o externalapi.OptEntityId) int64              { return convert.OptKey[externalapi.EntityId](o) }
 func maxPerSecondPtrIn(o externalapi.OptNilMaxPerSecond) *int { return intPtr(o) }
 func maxPerDayPtrIn(o externalapi.OptNilMaxPerDay) *int       { return intPtr(o) }
 

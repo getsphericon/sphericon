@@ -24,6 +24,10 @@ import (
 // goverter:matchIgnoreCase
 // goverter:enum:unknown @panic
 // goverter:useZeroValueOnPointerInconsistency
+// goverter:extend StaffeeEntityID
+// goverter:extend StaffeeEntityKey
+// goverter:extend ServiceEntityID
+// goverter:extend ServiceEntityKey
 // goverter:extend staffStringIn
 // goverter:extend staffIntIn
 // goverter:extend staffMaxPerDayIn
@@ -90,6 +94,10 @@ func staffHoldActionURLIn(o staffeeapi.OptNilHoldActionUrl) *string {
 // goverter:matchIgnoreCase
 // goverter:enum:unknown @panic
 // goverter:useZeroValueOnPointerInconsistency
+// goverter:extend StaffeeEntityID
+// goverter:extend StaffeeEntityKey
+// goverter:extend ServiceEntityID
+// goverter:extend ServiceEntityKey
 // goverter:extend serviceTimestampIn
 // goverter:extend serviceHoldActionURLIn
 type ServiceInputs interface {

@@ -2,6 +2,7 @@ package site
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -24,7 +25,7 @@ func (h *Handlers) SiteCustomFieldsList(ctx context.Context, _ siteapi.SiteCusto
 
 // SiteCustomFieldsGet returns one Custom field of the Workspace; an unknown id is a 404.
 func (h *Handlers) SiteCustomFieldsGet(ctx context.Context, params siteapi.SiteCustomFieldsGetParams) (*siteapi.SiteCustomFieldResource, error) {
-	field, err := h.contacts.CustomField(ctx, workspaceScope(ctx), int64(params.ID))
+	field, err := h.contacts.CustomField(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -35,7 +36,7 @@ func (h *Handlers) SiteCustomFieldsGet(ctx context.Context, params siteapi.SiteC
 // SiteCustomFieldsUpdate renames a Custom field or changes its type through the Custom field
 // retyping use case (owners and admins: the operation's Permission).
 func (h *Handlers) SiteCustomFieldsUpdate(ctx context.Context, req *siteapi.SiteUpdateCustomFieldInput, params siteapi.SiteCustomFieldsUpdateParams) (*siteapi.SiteCustomFieldResource, error) {
-	field, err := h.customFieldRetyping.Update(ctx, workspaceScope(ctx), int64(params.ID), inputs.CustomFieldUpdate(req))
+	field, err := h.customFieldRetyping.Update(ctx, workspaceScope(ctx), resources.EntityKey(params.ID), inputs.CustomFieldUpdate(req))
 	if err != nil {
 		return nil, err
 	}

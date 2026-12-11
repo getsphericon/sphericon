@@ -10,8 +10,12 @@ import (
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
+	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
+
+// SiteEntityID is the EntityId a row's key is written as in the site's problem details.
+func SiteEntityID(key int64) siteapi.EntityId { return convert.ID[siteapi.EntityId](key) }
 
 // Converter maps what a refusal names to the problem model's members, and the site's problem,
 // which Of builds, to the same model of every other surface: each contract emits its own Go types
@@ -21,6 +25,7 @@ import (
 // goverter:converter
 // goverter:output:file ./converter_gen.go
 // goverter:enum:unknown @panic
+// goverter:extend SiteEntityID
 // goverter:extend externalTimestamp
 // goverter:extend collectTimestamp
 // goverter:extend staffTimestamp

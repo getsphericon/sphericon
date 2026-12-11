@@ -3,6 +3,7 @@ package site
 import (
 	"context"
 	"encoding/json"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	"github.com/go-faster/jx"
 
@@ -127,7 +128,7 @@ func (h *Handlers) ceremonyCookie(path, ceremony string) string {
 func (h *Handlers) SitePasskeysRename(ctx context.Context, req *siteapi.SitePasskeyRenameInput, params siteapi.SitePasskeysRenameParams) (*siteapi.SitePasskey, error) {
 	userID := sessionUser(ctx).ID
 	in := inputs.PasskeyRename(req)
-	in.ID = int64(params.ID)
+	in.ID = resources.EntityKey(params.ID)
 	row, err := h.passkeys.Rename(ctx, userID, in)
 	if err != nil {
 		return nil, err

@@ -20,7 +20,7 @@ func TestExternalTagsRemoveForAnUnknownOrForeignContactIsNotFound(t *testing.T) 
 	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite)
 
 	for name, id := range map[string]externalapi.EntityId{
-		"unknown": 999999,
+		"unknown": testhelper.EID[externalapi.EntityId](999999),
 		"foreign": entityIDString(fixtures.ContactGlobexID),
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -43,7 +43,7 @@ func TestExternalContactsCreatePersistsCustomFields(t *testing.T) {
 	}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
 
-	stored, err := env.DB.Contact.Get(ctx, int64(created.Response.ID))
+	stored, err := env.DB.Contact.Get(ctx, testhelper.Key(created.Response.ID))
 	require.NoError(t, err)
 	assert.Equal(t, "pro", stored.CustomFields["plan"])
 }

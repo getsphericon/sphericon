@@ -2,6 +2,7 @@ package site
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
@@ -33,7 +34,7 @@ func (h *Handlers) SiteTemplatesCreate(ctx context.Context, req *siteapi.SiteCre
 func (h *Handlers) SiteTemplatesGet(ctx context.Context, params siteapi.SiteTemplatesGetParams) (*siteapi.SiteEmailTemplateResource, error) {
 	scoped := workspaceScope(ctx)
 
-	id := int64(params.ID)
+	id := resources.EntityKey(params.ID)
 	saved, err := h.templateViews.Get(ctx, scoped, id)
 	if err != nil {
 		return nil, err
@@ -45,7 +46,7 @@ func (h *Handlers) SiteTemplatesGet(ctx context.Context, params siteapi.SiteTemp
 func (h *Handlers) SiteTemplatesUpdate(ctx context.Context, req *siteapi.SiteUpdateTemplateInput, params siteapi.SiteTemplatesUpdateParams) (*siteapi.SiteEmailTemplateResource, error) {
 	scoped := workspaceScope(ctx)
 
-	id := int64(params.ID)
+	id := resources.EntityKey(params.ID)
 
 	saved, err := h.templateViews.Update(ctx, scoped, id, inputs.TemplateUpdate(req))
 	if err != nil {
@@ -58,7 +59,7 @@ func (h *Handlers) SiteTemplatesUpdate(ctx context.Context, req *siteapi.SiteUpd
 func (h *Handlers) SiteTemplatesDelete(ctx context.Context, params siteapi.SiteTemplatesDeleteParams) error {
 	scoped := workspaceScope(ctx)
 
-	id := int64(params.ID)
+	id := resources.EntityKey(params.ID)
 	err := h.templates.Delete(ctx, scoped, id)
 	if err != nil {
 		return err

@@ -2,6 +2,7 @@ package site
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 )
@@ -19,5 +20,5 @@ func (h *Handlers) SiteAgentConnectionsList(ctx context.Context, _ siteapi.SiteA
 
 // SiteAgentConnectionsDelete revokes an Agent connection: the caller's own, or anyone's with members:manage.
 func (h *Handlers) SiteAgentConnectionsDelete(ctx context.Context, params siteapi.SiteAgentConnectionsDeleteParams) error {
-	return h.apiTokens.RevokeAgentConnection(ctx, workspaceScope(ctx), callerMembership(ctx), int64(params.ID))
+	return h.apiTokens.RevokeAgentConnection(ctx, workspaceScope(ctx), callerMembership(ctx), resources.EntityKey(params.ID))
 }

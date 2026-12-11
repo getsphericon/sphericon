@@ -20,10 +20,10 @@ func TestSiteBroadcastCancelEndsASendingBroadcast(t *testing.T) {
 	env.PlaceRecipient(ctx, fixtures.BroadcastSendingID, fixtures.ContactAliceID)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	b, err := c.SiteBroadcastsCancel(ctx, siteapi.SiteBroadcastsCancelParams{WorkspaceId: fixtures.AcmeID, ID: fixtures.BroadcastSendingID})
+	b, err := c.SiteBroadcastsCancel(ctx, siteapi.SiteBroadcastsCancelParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastSendingID)})
 	require.NoError(t, err)
 	listed, err := c.SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{
-		WorkspaceId: fixtures.AcmeID,
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
 		Status:      []siteapi.BroadcastStatus{siteapi.BroadcastStatusCancelled},
 	})
 	require.NoError(t, err)
@@ -32,6 +32,6 @@ func TestSiteBroadcastCancelEndsASendingBroadcast(t *testing.T) {
 	assert.Equal(t, siteapi.NewOptInt32(1), b.Unsent)
 	assert.EqualValues(t, 1, b.Stats.CancelledCount)
 	assert.Zero(t, b.Stats.PendingCount)
-	ids := lo.Map(listed.Items, func(b siteapi.SiteBroadcastSummary, _ int) int64 { return int64(b.ID) })
+	ids := lo.Map(listed.Items, func(b siteapi.SiteBroadcastSummary, _ int) int64 { return testhelper.Key(b.ID) })
 	assert.Equal(t, []int64{fixtures.BroadcastCancelledID, fixtures.BroadcastSendingID}, ids, "the fixture's cancelled Broadcast and this one")
 }

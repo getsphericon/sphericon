@@ -52,7 +52,7 @@ func previewDuff(t *testing.T, c *siteapi.Client, leaf string) int32 {
 	def := `{"kind":"group","combinator":"and","entries":[` + leaf + `]}`
 	res, err := c.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{
 		Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, def)),
-	}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: fixtures.DuffID})
+	}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.DuffID)})
 	require.NoError(t, err)
 	return res.Count
 }
@@ -76,7 +76,7 @@ func TestAContactWriteMakesADatetimeFieldFromAnISODate(t *testing.T) {
 		"d_number": siteapi.CustomFieldTypeNumber,
 	}
 	made := lo.MapValues(want, func(_ siteapi.CustomFieldType, key string) siteapi.CustomFieldType {
-		return fieldByKey(t, c, fixtures.AcmeID, key).Type
+		return fieldByKey(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), key).Type
 	})
 	assert.Equal(t, want, made)
 }
@@ -109,10 +109,10 @@ func TestADateLeafReadsEachISOFormInTheWorkspaceTimeZone(t *testing.T) {
 func TestChangingATypeToDatetimeMakesEarlierISOStringsMatch(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.DuffOwnerDanEmail)
-	field := fieldByKey(t, c, fixtures.DuffID, "renewal")
+	field := fieldByKey(t, c, testhelper.EID[siteapi.EntityId](fixtures.DuffID), "renewal")
 	require.Equal(t, siteapi.CustomFieldTypeString, field.Type)
 
-	updated, err := updateField(c, fixtures.DuffID, field.ID, &siteapi.SiteUpdateCustomFieldInput{Type: siteapi.NewOptCustomFieldType(siteapi.CustomFieldTypeDatetime)})
+	updated, err := updateField(c, testhelper.EID[siteapi.EntityId](fixtures.DuffID), field.ID, &siteapi.SiteUpdateCustomFieldInput{Type: siteapi.NewOptCustomFieldType(siteapi.CustomFieldTypeDatetime)})
 
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.CustomFieldTypeDatetime, updated.Type)
@@ -128,20 +128,20 @@ func TestChangingATypeIsRefusedWhileASegmentUsesTheField(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.DuffOwnerDanEmail)
 	toString := func(key string) (siteapi.EntityId, *siteapi.SiteUpdateCustomFieldInput) {
-		field := fieldByKey(t, c, fixtures.DuffID, key)
+		field := fieldByKey(t, c, testhelper.EID[siteapi.EntityId](fixtures.DuffID), key)
 		return field.ID, &siteapi.SiteUpdateCustomFieldInput{Type: siteapi.NewOptCustomFieldType(siteapi.CustomFieldTypeString)}
 	}
 
 	endsOn, in := toString("ends_on")
-	_, err := updateField(c, fixtures.DuffID, endsOn, in)
+	_, err := updateField(c, testhelper.EID[siteapi.EntityId](fixtures.DuffID), endsOn, in)
 	problem := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	hasIt, in := toString("has_it")
-	_, err = updateField(c, fixtures.DuffID, hasIt, in)
+	_, err = updateField(c, testhelper.EID[siteapi.EntityId](fixtures.DuffID), hasIt, in)
 	require.NoError(t, err)
 
 	assert.Equal(t, []string{"Ends soon"}, lo.Map(problem.UsedBy, func(u siteapi.UsedBy, _ int) string { return u.Name }))
 	assert.Equal(t, siteapi.UsedByKindSegment, problem.UsedBy[0].Kind)
-	endsOnField := fieldByKey(t, c, fixtures.DuffID, "ends_on")
+	endsOnField := fieldByKey(t, c, testhelper.EID[siteapi.EntityId](fixtures.DuffID), "ends_on")
 	assert.Equal(t, siteapi.CustomFieldTypeDatetime, endsOnField.Type, "the refused field keeps its type")
 }
 
@@ -152,13 +152,13 @@ func TestOnlyOwnersAndAdminsUpdateACustomField(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	admin := env.SiteActor(t, fixtures.AdminAliceEmail)
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
-	field := fieldByKey(t, owner, fixtures.AcmeID, "plan")
+	field := fieldByKey(t, owner, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), "plan")
 
-	_, err := updateField(member, fixtures.AcmeID, field.ID, &siteapi.SiteUpdateCustomFieldInput{Name: siteapi.NewOptName("Alias")})
+	_, err := updateField(member, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), field.ID, &siteapi.SiteUpdateCustomFieldInput{Name: siteapi.NewOptName("Alias")})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	renamed, err := updateField(admin, fixtures.AcmeID, field.ID, &siteapi.SiteUpdateCustomFieldInput{Name: siteapi.NewOptName("Alias")})
+	renamed, err := updateField(admin, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), field.ID, &siteapi.SiteUpdateCustomFieldInput{Name: siteapi.NewOptName("Alias")})
 	require.NoError(t, err)
-	final, err := updateField(owner, fixtures.AcmeID, field.ID, &siteapi.SiteUpdateCustomFieldInput{Name: siteapi.NewOptName("Nick")})
+	final, err := updateField(owner, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), field.ID, &siteapi.SiteUpdateCustomFieldInput{Name: siteapi.NewOptName("Nick")})
 	require.NoError(t, err)
 
 	assert.Equal(t, "Alias", renamed.Name)
@@ -176,12 +176,12 @@ func TestOnlyOwnersAndAdminsUpdateACustomField(t *testing.T) {
 func TestSiteCustomFieldGetReadsOneField(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	field := fieldByKey(t, c, fixtures.AcmeID, "plan")
+	field := fieldByKey(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), "plan")
 
-	got, err := c.SiteCustomFieldsGet(t.Context(), siteapi.SiteCustomFieldsGetParams{WorkspaceId: fixtures.AcmeID, ID: field.ID})
+	got, err := c.SiteCustomFieldsGet(t.Context(), siteapi.SiteCustomFieldsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: field.ID})
 	require.NoError(t, err)
 	assert.Equal(t, field, *got)
 
-	_, err = c.SiteCustomFieldsGet(t.Context(), siteapi.SiteCustomFieldsGetParams{WorkspaceId: fixtures.GlobexID, ID: field.ID})
+	_, err = c.SiteCustomFieldsGet(t.Context(), siteapi.SiteCustomFieldsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: field.ID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }

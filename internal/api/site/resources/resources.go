@@ -119,6 +119,8 @@ import (
 // goverter:matchIgnoreCase
 // goverter:enum:unknown @panic
 // goverter:useZeroValueOnPointerInconsistency
+// goverter:extend EntityID
+// goverter:extend EntityKey
 // goverter:extend timestamp
 // goverter:extend revision
 // goverter:extend controlGroupShare
@@ -872,7 +874,7 @@ type Converter interface {
 	// text only for a failed send.
 	// goverter:map . Status | transactionalStatus
 	// goverter:map . Error | transactionalError
-	// goverter:map TemplateID TemplateId
+	// goverter:map TemplateID TemplateId | nilEntityID
 	TransactionalMessageToResource(source *ent.OutboundMessage) siteapi.SiteTransactionalEmailResource
 	// goverter:useEmptyOnNil:slice
 	TransactionalMessagesToResources(source []*ent.OutboundMessage) []siteapi.SiteTransactionalEmailResource
@@ -1330,7 +1332,7 @@ func textOf(v *string) string { return lo.FromPtr(v) }
 
 // nilEntityID renders an optional reference: null when there is none.
 func nilEntityID(v *int64) siteapi.NilEntityId {
-	return siteapi.NewNilEntityIdFromPtr((*siteapi.EntityId)(v))
+	return siteapi.NewNilEntityIdFromPtr(convert.IDPtr[siteapi.EntityId](v))
 }
 
 const openFigureConfidence = siteapi.FigureConfidenceLow
@@ -1513,7 +1515,7 @@ func nilStepID(v *automationstep.ID) siteapi.NilStepId {
 
 // optEntityID is an id absent when there is none.
 func optEntityID(v *int64) siteapi.OptEntityId {
-	return siteapi.NewOptEntityIdFromPtr((*siteapi.EntityId)(v))
+	return siteapi.NewOptEntityIdFromPtr(convert.IDPtr[siteapi.EntityId](v))
 }
 
 // durationSeconds is a duration in whole seconds, null when there was nothing to measure.
@@ -2178,7 +2180,7 @@ func ruleActions(c Converter, actions []ruleaction.Action) []siteapi.SiteRuleAct
 			Headers:      []siteapi.SiteRuleHttpHeader{},
 		}
 		if a.Type == ruleaction.Enroll {
-			out.AutomationId = siteapi.NewNilEntityId(siteapi.EntityId(a.AutomationID))
+			out.AutomationId = siteapi.NewNilEntityId(convert.ID[siteapi.EntityId](a.AutomationID))
 		}
 		if a.Type == ruleaction.HTTP {
 			out.ID, out.Body, out.HasSecret = a.ID, a.Body, a.Secret != ""
@@ -2427,3 +2429,9 @@ func nilSourceToResource(c Converter, v *sendingsource.Source) siteapi.NilSendin
 	}
 	return siteapi.NewNilSendingSource(sourceToResource(c, *v))
 }
+
+// EntityID and EntityKey are the one place a primary key crosses the contract boundary: the
+// domain holds it as an int64 and the contract writes it as the EntityId string.
+func EntityID(key int64) siteapi.EntityId { return convert.ID[siteapi.EntityId](key) }
+
+func EntityKey(id siteapi.EntityId) int64 { return convert.Key(id) }

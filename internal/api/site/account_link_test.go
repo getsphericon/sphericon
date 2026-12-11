@@ -85,7 +85,7 @@ func publishedKeys(t *testing.T, env *testhelper.TestEnv) receiver {
 
 func mintAccountLink(t *testing.T, env *testhelper.TestEnv, email string) (*siteapi.SiteAccountLinkResource, error) {
 	t.Helper()
-	return env.SiteActor(t, email).SiteWorkspacesAccountLink(t.Context(), siteapi.SiteWorkspacesAccountLinkParams{WorkspaceId: fixtures.AcmeID})
+	return env.SiteActor(t, email).SiteWorkspacesAccountLink(t.Context(), siteapi.SiteWorkspacesAccountLinkParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 }
 
 func TestOwnerOpensAccountLinkWithVerifiableToken(t *testing.T) {
@@ -125,10 +125,10 @@ func TestAccountLinkIsForTheOwnerOnly(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ownerView := workspaceOf(t, owner, fixtures.AcmeID)
+	ownerView := workspaceOf(t, owner, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
 	assert.True(t, ownerView.AccountLinkAvailable)
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
-	memberView := workspaceOf(t, member, fixtures.AcmeID)
+	memberView := workspaceOf(t, member, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
 	assert.False(t, memberView.AccountLinkAvailable)
 }
 
@@ -138,7 +138,7 @@ func TestAccountLinkIsAbsentWhenNotConfigured(t *testing.T) {
 	_, err := mintAccountLink(t, env, fixtures.OwnerJohnEmail)
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ownerView := workspaceOf(t, owner, fixtures.AcmeID)
+	ownerView := workspaceOf(t, owner, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
 	assert.False(t, ownerView.AccountLinkAvailable)
 
 	rec := httptest.NewRecorder()

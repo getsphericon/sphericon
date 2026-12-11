@@ -84,7 +84,7 @@ func (w *Workspace) publishRule(r *siteapi.SiteRuleResource) {
 // Automation.
 func ruleActions(r Rule) []siteapi.SiteRuleActionInput {
 	actions := []siteapi.SiteRuleActionInput{{Type: siteapi.RuleActionTypeApplyTag, Tag: siteapi.NewOptString(r.Tag)}}
-	if r.EnrollIn != 0 {
+	if r.EnrollIn != "" {
 		actions = append(actions, siteapi.SiteRuleActionInput{
 			Type:         siteapi.RuleActionTypeEnrollAutomation,
 			AutomationId: siteapi.NewOptNilEntityId(siteapi.EntityId(r.EnrollIn)),

@@ -300,7 +300,7 @@ func TestAOneClickUnsubscribeIsRecordedAsOneClick(t *testing.T) {
 	require.Equal(t, http.StatusNoContent, w.Code)
 
 	read, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteContactConsentsGet(ctx, siteapi.SiteContactConsentsGetParams{
-		WorkspaceId: fixtures.AcmeID, ContactId: siteapi.EntityId(c.ID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: testhelper.EID[siteapi.EntityId](c.ID),
 	})
 	require.NoError(t, err)
 	email, ok := lo.Find(read.Channels, func(e siteapi.ChannelConsent) bool { return e.Channel == siteapi.ChannelStateChannelEmail })

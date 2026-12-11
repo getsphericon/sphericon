@@ -24,13 +24,13 @@ import (
 func (h *harness) trySuspend(t *testing.T, c *staffeeapi.Client, id int64, reason string) (*staffeeapi.StaffWorkspaceChange, error) {
 	t.Helper()
 	return c.StaffWorkspacesSuspend(t.Context(), &staffeeapi.StaffSuspendInput{Reason: reason},
-		staffeeapi.StaffWorkspacesSuspendParams{WorkspaceId: staffeeapi.EntityId(id)})
+		staffeeapi.StaffWorkspacesSuspendParams{WorkspaceId: testhelper.EID[staffeeapi.EntityId](id)})
 }
 
 func (h *harness) tryUnsuspend(t *testing.T, c *staffeeapi.Client, id int64) (*staffeeapi.StaffWorkspaceChange, error) {
 	t.Helper()
 	return c.StaffWorkspacesUnsuspend(t.Context(),
-		staffeeapi.StaffWorkspacesUnsuspendParams{WorkspaceId: staffeeapi.EntityId(id)})
+		staffeeapi.StaffWorkspacesUnsuspendParams{WorkspaceId: testhelper.EID[staffeeapi.EntityId](id)})
 }
 
 // suspend is trySuspend for a call that is expected to succeed.
@@ -53,7 +53,7 @@ func (h *harness) unsuspend(t *testing.T, c *staffeeapi.Client, id int64) *staff
 func (h *harness) trySendOnAPI(t *testing.T, to string) (*externalapi.MessageResource, error) {
 	t.Helper()
 	res, err := h.env.ExternalScoped(t, apitokens.ScopeEmailsSend).EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
-		TemplateId: externalapi.EntityId(int64(fixtures.TemplateWelcomeID)), Destination: externalapi.EmailAddress(to),
+		TemplateId: testhelper.EID[externalapi.EntityId](int64(fixtures.TemplateWelcomeID)), Destination: externalapi.EmailAddress(to),
 	}, externalapi.EmailsSendParams{})
 	if err != nil {
 		return nil, err
@@ -136,7 +136,7 @@ func TestSuspensionActionsNeedAnStaffSession(t *testing.T) {
 	h := newHarness(t)
 
 	_, err := h.env.StaffEnterpriseWithToken(t, "").StaffWorkspacesSuspend(t.Context(), &staffeeapi.StaffSuspendInput{Reason: "x"},
-		staffeeapi.StaffWorkspacesSuspendParams{WorkspaceId: fixtures.AcmeID})
+		staffeeapi.StaffWorkspacesSuspendParams{WorkspaceId: testhelper.EID[staffeeapi.EntityId](fixtures.AcmeID)})
 	testhelper.StaffeeRefusal(t, err, http.StatusUnauthorized)
 	assert.Nil(t, h.env.DB.Workspace.GetX(t.Context(), fixtures.AcmeID).SuspendedAt)
 }
@@ -180,13 +180,13 @@ func TestTheAuditEntryShowsSphericonStaffAndNeverTheStaffMember(t *testing.T) {
 	h.suspend(t, c, fixtures.AcmeID, "abuse report")
 	h.env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 
-	page, err := h.env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceId: fixtures.AcmeID})
+	page, err := h.env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	stored := h.env.DB.Scoped(fixtures.AcmeID).AuditEntry().Query().
 		Where(auditentry.Action(events.ActionWorkspaceSuspend)).OnlyX(t.Context())
 	got := lo.Filter(page.Items, func(e siteapi.AuditEntryResource, _ int) bool { return e.Action == events.ActionWorkspaceSuspend })
 	ids := lo.Map(got, func(e siteapi.AuditEntryResource, _ int) siteapi.EntityId { return e.ID })
-	require.Equal(t, []siteapi.EntityId{siteapi.EntityId(stored.ID)}, ids)
+	require.Equal(t, []siteapi.EntityId{testhelper.EID[siteapi.EntityId](stored.ID)}, ids)
 	assert.Equal(t, "Sphericon staff", got[0].Actor.Name.Value)
 	assert.True(t, got[0].Actor.ID.IsNull())
 }

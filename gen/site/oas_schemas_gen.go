@@ -17547,7 +17547,7 @@ func (s *EnrollmentStatus) UnmarshalText(data []byte) error {
 	}
 }
 
-type EntityId int64
+type EntityId string
 
 type EntryCooldownHours int32
 
@@ -58235,8 +58235,9 @@ type SiteTransactionalEmailResource struct {
 	Channel SiteTransactionalEmailChannel `json:"channel"`
 	// Normalized (lower-cased) destination address.
 	Destination string `json:"destination"`
-	// The id of the Template rendered at send time (bound by reference).
-	TemplateId EntityId `json:"templateId"`
+	// The id of the Template rendered at send time (bound by reference), null once that Template is
+	// deleted.
+	TemplateId NilEntityId `json:"templateId"`
 	// The contact this destination resolved to, when one existed.
 	ContactId NilEntityId `json:"contactId"`
 	// Outcome of the send.
@@ -58265,7 +58266,7 @@ func (s *SiteTransactionalEmailResource) GetDestination() string {
 }
 
 // GetTemplateId returns the value of TemplateId.
-func (s *SiteTransactionalEmailResource) GetTemplateId() EntityId {
+func (s *SiteTransactionalEmailResource) GetTemplateId() NilEntityId {
 	return s.TemplateId
 }
 
@@ -58310,7 +58311,7 @@ func (s *SiteTransactionalEmailResource) SetDestination(val string) {
 }
 
 // SetTemplateId sets the value of TemplateId.
-func (s *SiteTransactionalEmailResource) SetTemplateId(val EntityId) {
+func (s *SiteTransactionalEmailResource) SetTemplateId(val NilEntityId) {
 	s.TemplateId = val
 }
 

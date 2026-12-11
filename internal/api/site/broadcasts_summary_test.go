@@ -34,13 +34,13 @@ func TestSiteBroadcastSummaryNamesTheChannelWithoutContent(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	listed, err := c.SiteBroadcastsList(t.Context(), siteapi.SiteBroadcastsListParams{WorkspaceId: fixtures.AcmeID, PageSize: siteapi.NewOptInt32(100)})
+	listed, err := c.SiteBroadcastsList(t.Context(), siteapi.SiteBroadcastsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), PageSize: siteapi.NewOptInt32(100)})
 	require.NoError(t, err)
-	inList := lo.KeyBy(listed.Items, func(b siteapi.SiteBroadcastSummary) int64 { return int64(b.ID) })
+	inList := lo.KeyBy(listed.Items, func(b siteapi.SiteBroadcastSummary) int64 { return testhelper.Key(b.ID) })
 
 	seen := make([]siteapi.BroadcastChannel, 0, len(channelDrafts))
 	for _, id := range channelDrafts {
-		read, err := c.SiteBroadcastsGet(t.Context(), siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.AcmeID, ID: idStr(id)})
+		read, err := c.SiteBroadcastsGet(t.Context(), siteapi.SiteBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(id)})
 		require.NoError(t, err)
 		listedOne, ok := inList[id]
 		require.True(t, ok, "broadcast %d is listed", id)
@@ -70,30 +70,30 @@ func TestSiteSharedOperationsWorkOnEveryChannel(t *testing.T) {
 	for _, id := range channelDrafts {
 		path := idStr(id)
 
-		review, err := c.SiteBroadcastsReview(ctx, siteapi.SiteBroadcastsReviewParams{WorkspaceId: fixtures.AcmeID, ID: path})
+		review, err := c.SiteBroadcastsReview(ctx, siteapi.SiteBroadcastsReviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: path})
 		require.NoError(t, err, "review %d", id)
 
 		scheduled, err := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{
 			Revision: review.Revision, ScheduledAt: testhelper.SiteLocal(time.Now().Add(24 * time.Hour)),
-		}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: fixtures.AcmeID, ID: path})
+		}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: path})
 		require.NoError(t, err, "schedule %d", id)
 		assert.Equal(t, siteapi.BroadcastStatusScheduled, scheduled.Status, "broadcast %d", id)
 		assert.True(t, scheduled.Recipients.Set, "schedule of %d counts its recipients", id)
 
-		sent, err := c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: scheduled.Revision}, siteapi.SiteBroadcastsSendParams{WorkspaceId: fixtures.AcmeID, ID: path})
+		sent, err := c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: scheduled.Revision}, siteapi.SiteBroadcastsSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: path})
 		require.NoError(t, err, "send %d", id)
 		assert.Equal(t, siteapi.BroadcastStatusSending, sent.Status, "broadcast %d", id)
 
-		cancelled, err := c.SiteBroadcastsCancel(ctx, siteapi.SiteBroadcastsCancelParams{WorkspaceId: fixtures.AcmeID, ID: path})
+		cancelled, err := c.SiteBroadcastsCancel(ctx, siteapi.SiteBroadcastsCancelParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: path})
 		require.NoError(t, err, "cancel %d", id)
 		assert.Equal(t, siteapi.BroadcastStatusCancelled, cancelled.Status, "broadcast %d", id)
 		assert.True(t, cancelled.Unsent.Set, "cancel of %d counts the unsent", id)
 
-		archived, err := c.SiteBroadcastsArchive(ctx, siteapi.SiteBroadcastsArchiveParams{WorkspaceId: fixtures.AcmeID, ID: path})
+		archived, err := c.SiteBroadcastsArchive(ctx, siteapi.SiteBroadcastsArchiveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: path})
 		require.NoError(t, err, "archive %d", id)
 		assert.False(t, archived.ArchivedAt.Null, "broadcast %d is archived", id)
 
-		restored, err := c.SiteBroadcastsUnarchive(ctx, siteapi.SiteBroadcastsUnarchiveParams{WorkspaceId: fixtures.AcmeID, ID: path})
+		restored, err := c.SiteBroadcastsUnarchive(ctx, siteapi.SiteBroadcastsUnarchiveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: path})
 		require.NoError(t, err, "unarchive %d", id)
 		assert.True(t, restored.ArchivedAt.Null, "broadcast %d is kept again", id)
 		assert.Equal(t, siteapi.BroadcastStatusCancelled, restored.Status, "broadcast %d keeps its status", id)

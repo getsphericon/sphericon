@@ -24,7 +24,7 @@ func TestSiteIntegrationsRefuseParamsOnTheirOwnField(t *testing.T) {
 			Preset: siteapi.NewOptNilString("ses"),
 			Config: sesInput("eu-west-1", "AKIA1234", "secret"),
 			Params: siteapi.NewOptJsonObject(params),
-		}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
+		}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 		refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 		return testhelper.FieldDetails(refused.Errors)
 	}

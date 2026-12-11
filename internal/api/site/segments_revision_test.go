@@ -17,7 +17,7 @@ func TestSiteSegmentSavesOnOneRevisionAreBothWritten(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteSegmentsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.SegmentProPlanID)}
+	params := siteapi.SiteSegmentsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.SegmentProPlanID)}
 	read, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams(params))
 	require.NoError(t, err)
 	firstCondition := `{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"first","operator":"has"}]}`
@@ -45,7 +45,7 @@ func TestSiteSegmentUpdateWithoutARevisionWritesOverANewerOne(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteSegmentsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.SegmentProPlanID)}
+	params := siteapi.SiteSegmentsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.SegmentProPlanID)}
 	first, err := c.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{Name: siteapi.NewOptName("First")}, params)
 	require.NoError(t, err)
 

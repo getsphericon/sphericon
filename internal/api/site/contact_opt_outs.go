@@ -2,6 +2,7 @@ package site
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 )
@@ -13,6 +14,6 @@ func (h *Handlers) SiteContactOptOutsCreate(ctx context.Context, req *siteapi.Co
 	if err != nil {
 		return err
 	}
-	in.ContactID = int64(params.ContactId)
+	in.ContactID = resources.EntityKey(params.ContactId)
 	return h.unsubscribe.OptOutContact(ctx, workspaceScope(ctx), in)
 }

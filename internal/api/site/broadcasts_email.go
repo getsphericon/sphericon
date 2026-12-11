@@ -2,6 +2,7 @@ package site
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -25,7 +26,7 @@ func emailBroadcastResource(v broadcasts.View) *siteapi.SiteEmailBroadcastResour
 
 // emailBroadcast names the Broadcast id as email's endpoints read it: on email.
 func emailBroadcast(id siteapi.EntityId) broadcasts.OnChannel {
-	return broadcasts.OnChannel{Channel: channels.Email, ID: int64(id)}
+	return broadcasts.OnChannel{Channel: channels.Email, ID: resources.EntityKey(id)}
 }
 
 // SiteEmailBroadcastsCreate makes a draft email Broadcast.
@@ -58,7 +59,7 @@ func (h *Handlers) SiteEmailBroadcastsUpdate(ctx context.Context, req *siteapi.S
 // SiteEmailBroadcastsTestSend sends an email Broadcast's rendered preview to the address the author
 // types: no recipient rows, no tracking, never the audience.
 func (h *Handlers) SiteEmailBroadcastsTestSend(ctx context.Context, req *siteapi.SiteTestSendEmailBroadcastInput, params siteapi.SiteEmailBroadcastsTestSendParams) (*siteapi.TestSendEmailBroadcastResult, error) {
-	res, err := h.broadcasts.SendEmailTest(ctx, workspaceScope(ctx), int64(params.ID), inputs.EmailTestAddress(req))
+	res, err := h.broadcasts.SendEmailTest(ctx, workspaceScope(ctx), resources.EntityKey(params.ID), inputs.EmailTestAddress(req))
 	if err != nil {
 		return nil, err
 	}

@@ -20,7 +20,7 @@ func TestSiteAnalyticsSmsRequiresAuth(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteAnonymous(t)
 
-	_, err := c.SiteAnalyticsSmsReport(t.Context(), siteapi.SiteAnalyticsSmsReportParams{WorkspaceId: fixtures.AcmeID})
+	_, err := c.SiteAnalyticsSmsReport(t.Context(), siteapi.SiteAnalyticsSmsReportParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.Error(t, err)
 }
 
@@ -28,7 +28,7 @@ func TestSiteAnalyticsSmsRequiresOwnedWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	_, err := c.SiteAnalyticsSmsReport(t.Context(), siteapi.SiteAnalyticsSmsReportParams{WorkspaceId: 999999})
+	_, err := c.SiteAnalyticsSmsReport(t.Context(), siteapi.SiteAnalyticsSmsReportParams{WorkspaceId: testhelper.EID[siteapi.EntityId](999999)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
@@ -41,7 +41,7 @@ func TestSiteAnalyticsSmsIsOpenToEveryRole(t *testing.T) {
 	for _, email := range []string{fixtures.OwnerJohnEmail, fixtures.AdminAliceEmail, fixtures.MemberMaryEmail} {
 		c := env.SiteActor(t, email)
 
-		report, err := c.SiteAnalyticsSmsReport(t.Context(), siteapi.SiteAnalyticsSmsReportParams{WorkspaceId: fixtures.AcmeID})
+		report, err := c.SiteAnalyticsSmsReport(t.Context(), siteapi.SiteAnalyticsSmsReportParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 		require.NoError(t, err, email)
 
 		dates := lo.Map(report.Timeseries, func(p siteapi.SiteAnalyticsSmsPoint, _ int) string { return p.Date })
@@ -57,7 +57,7 @@ func TestSiteAnalyticsSmsMapsTheModule(t *testing.T) {
 	c := env.SiteActor(t, fixtures.GothamOwnerGusEmail)
 
 	report, err := c.SiteAnalyticsSmsReport(t.Context(), siteapi.SiteAnalyticsSmsReportParams{
-		WorkspaceId: fixtures.GothamID,
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GothamID),
 		Range:       siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
 	})
 	require.NoError(t, err)
@@ -98,7 +98,7 @@ func TestSiteAnalyticsSmsCountsATextReceived500DaysAgo(t *testing.T) {
 	c := env.SiteActor(t, fixtures.MemberMaryEmail)
 
 	report, err := c.SiteAnalyticsSmsReport(t.Context(), siteapi.SiteAnalyticsSmsReportParams{
-		WorkspaceId: fixtures.AcmeID,
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
 		Range:       siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
 	})
 	require.NoError(t, err)

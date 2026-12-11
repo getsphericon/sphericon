@@ -103,7 +103,7 @@ func (env *TestEnv) fixtureTelegram(t *testing.T, owner string, workspace, integ
 func (env *TestEnv) fixtureIntegration(t *testing.T, owner string, workspace, id int64) *siteapi.SiteIntegrationResource {
 	t.Helper()
 	row, err := env.SiteActor(t, owner).SiteIntegrationsGet(t.Context(),
-		siteapi.SiteIntegrationsGetParams{WorkspaceId: siteapi.EntityId(workspace), ID: siteapi.EntityId(id)})
+		siteapi.SiteIntegrationsGetParams{WorkspaceId: EID[siteapi.EntityId](workspace), ID: EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 	return row
 }
@@ -126,7 +126,7 @@ func (env *TestEnv) BindTelegram(t *testing.T, bot TelegramBot, contactID, userI
 	botID := externalapi.EntityId(bot.Integration.ID)
 	link, err := env.ExternalScoped(t, apitokens.ScopeContactsWrite).TelegramStartLinksIssue(t.Context(),
 		&externalapi.IssueTelegramStartLinkInput{IntegrationId: externalapi.NewOptNilEntityId(botID)},
-		externalapi.TelegramStartLinksIssueParams{ContactId: externalapi.EntityId(contactID)})
+		externalapi.TelegramStartLinksIssueParams{ContactId: EID[externalapi.EntityId](contactID)})
 	require.NoError(t, err)
 	env.StartTelegram(t, bot, updateID, userID, link.Response.URL)
 }
@@ -135,7 +135,7 @@ func (env *TestEnv) BindTelegram(t *testing.T, bot TelegramBot, contactID, userI
 // or the tracker issues start links for.
 func (env *TestEnv) MakeDefaultTelegram(t *testing.T, bot TelegramBot) {
 	t.Helper()
-	require.NoError(t, env.DB.Scoped(fixtures.AcmeID).Integration().UpdateOneID(int64(bot.Integration.ID)).SetIsDefault(true).Exec(t.Context()))
+	require.NoError(t, env.DB.Scoped(fixtures.AcmeID).Integration().UpdateOneID(Key(bot.Integration.ID)).SetIsDefault(true).Exec(t.Context()))
 }
 
 // StartTelegram posts the update of person `from` pressing Start with the link's token to the bot.

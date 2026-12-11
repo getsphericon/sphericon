@@ -16,7 +16,7 @@ import (
 )
 
 func trackingParams(contactID int64) siteapi.SiteContactConsentsGetParams {
-	return siteapi.SiteContactConsentsGetParams{WorkspaceId: fixtures.AcmeID, ContactId: siteapi.EntityId(contactID)}
+	return siteapi.SiteContactConsentsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: testhelper.EID[siteapi.EntityId](contactID)}
 }
 
 // pageTracking is the Engagement tracking consent of each Destination of a Contact, in the order the
@@ -38,7 +38,7 @@ func readTracking(ctx context.Context, c *siteapi.Client, params siteapi.SiteCon
 }
 
 func trackingRecordParams(contactID int64) siteapi.SiteEngagementTrackingCreateParams {
-	return siteapi.SiteEngagementTrackingCreateParams{WorkspaceId: fixtures.AcmeID, ContactId: siteapi.EntityId(contactID)}
+	return siteapi.SiteEngagementTrackingCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: testhelper.EID[siteapi.EntityId](contactID)}
 }
 
 // trackingOfEmail is a member's observation of an email address's Engagement tracking consent.

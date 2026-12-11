@@ -27,7 +27,7 @@ func TestInstanceActivityRecordsAutomationCreatedWithAnUnpublishedDraft(t *testi
 	const action = "instance_activity.automation_created"
 
 	input := &siteapi.CreateAutomationInput{Name: "First draft", Trigger: testhelper.SiteTrigger("order.placed")}
-	params := siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID}
+	params := siteapi.SiteAutomationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
 	failDraft := true
 	env.Bus.Use(hook.If(hook.FixedError(errors.New("failed to write the initial draft")), func(_ context.Context, m ent.Mutation) bool {
 		return failDraft && m.Type() == ent.TypeAutomationVersion && m.Op().Is(ent.OpCreate)
@@ -46,13 +46,13 @@ func TestInstanceActivityRecordsAutomationCreatedWithAnUnpublishedDraft(t *testi
 	assert.Empty(t, record.SubjectId, "the Internal Contact has no subject id")
 	assert.True(t, record.Email.IsNull())
 	assert.Equal(t, draft.CreatedAt, record.OccurredAt)
-	assert.Equal(t, strconv.Quote(strconv.FormatInt(int64(draft.ID), 10)), string(record.Properties.Value["automationId"]))
+	assert.Equal(t, strconv.Quote(strconv.FormatInt(testhelper.Key(draft.ID), 10)), string(record.Properties.Value["automationId"]))
 	source := activitySourceWorkspace(t, &record)
 	assert.Equal(t, strconv.FormatInt(fixtures.AcmeID, 10), source)
 
 	id, linked := record.ContactId.Get()
 	require.True(t, linked)
-	projected, err := reader.SiteContactsGet(t.Context(), siteapi.SiteContactsGetParams{WorkspaceId: fixtures.GlobexID, ID: id})
+	projected, err := reader.SiteContactsGet(t.Context(), siteapi.SiteContactsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: id})
 	require.NoError(t, err)
 	assert.Empty(t, projected.SubjectId.Or(""))
 	assert.Empty(t, projected.Email)
@@ -70,12 +70,12 @@ func TestInstanceActivityRecordsEachSuccessfulAutomationPublish(t *testing.T) {
 
 	draft, err := author.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{
 		Name: "Order workflow", Trigger: testhelper.SiteTrigger("order.placed"),
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	publish := func(revision siteapi.Revision) *siteapi.SiteAutomationResource {
 		t.Helper()
 		res, err := author.SiteAutomationsPublish(t.Context(), &siteapi.RevisionInput{Revision: revision},
-			siteapi.SiteAutomationsPublishParams{WorkspaceId: fixtures.AcmeID, ID: draft.ID})
+			siteapi.SiteAutomationsPublishParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: draft.ID})
 		require.NoError(t, err)
 		return res
 	}
@@ -84,7 +84,7 @@ func TestInstanceActivityRecordsEachSuccessfulAutomationPublish(t *testing.T) {
 	first := publish(draft.Revision)
 	require.Equal(t, draft.Draft.Value, first.Live.Value)
 	off, err := author.SiteAutomationsDeactivate(t.Context(), siteapi.SiteAutomationsDeactivateParams{
-		WorkspaceId: fixtures.AcmeID, ID: draft.ID,
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: draft.ID,
 	})
 	require.NoError(t, err)
 	clock.Advance(time.Minute)
@@ -99,7 +99,7 @@ func TestInstanceActivityRecordsEachSuccessfulAutomationPublish(t *testing.T) {
 
 	edited, err := author.SiteAutomationsUpdate(t.Context(), &siteapi.SiteUpdateAutomationInput{
 		Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger("order.completed")),
-	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: draft.ID})
+	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: draft.ID})
 	require.NoError(t, err)
 	clock.Advance(time.Minute)
 	newestAt := clock.Now()
@@ -112,7 +112,7 @@ func TestInstanceActivityRecordsEachSuccessfulAutomationPublish(t *testing.T) {
 	}
 	records := activityEvents(t, env, reader, fixtures.GlobexID, action)
 	occurrences := make([]occurrence, 0, len(records))
-	automationID := strconv.Quote(strconv.FormatInt(int64(draft.ID), 10))
+	automationID := strconv.Quote(strconv.FormatInt(testhelper.Key(draft.ID), 10))
 	workspaceID := strconv.FormatInt(fixtures.AcmeID, 10)
 	for _, record := range records {
 		var wasActive *bool

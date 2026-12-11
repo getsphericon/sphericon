@@ -26,7 +26,7 @@ func TestSiteContactsReadTheCustomFieldsTheAPIWrites(t *testing.T) {
 		CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{"plan": []byte(`"gold"`)}),
 	}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
-	params := siteapi.SiteContactsGetParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(created.Response.ID)}
+	params := siteapi.SiteContactsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: siteapi.EntityId(created.Response.ID)}
 	res, err := c.SiteContactsGet(ctx, params)
 	require.NoError(t, err)
 	assert.JSONEq(t, `"gold"`, string(res.CustomFields.Value["plan"]))
@@ -45,12 +45,12 @@ func TestSiteEventsListFiltersByContact(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 
-	all, err := c.SiteEventsList(ctx, siteapi.SiteEventsListParams{WorkspaceId: fixtures.AcmeID, PageSize: siteapi.NewOptInt32(100)})
+	all, err := c.SiteEventsList(ctx, siteapi.SiteEventsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), PageSize: siteapi.NewOptInt32(100)})
 	require.NoError(t, err)
 	allPage := all
 
 	res, err := c.SiteEventsList(ctx, siteapi.SiteEventsListParams{
-		WorkspaceId: fixtures.AcmeID, ContactId: siteapi.NewOptEntityId(idStr(fixtures.ContactAliceID)),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: siteapi.NewOptEntityId(idStr(fixtures.ContactAliceID)),
 		PageSize: siteapi.NewOptInt32(100),
 	})
 	require.NoError(t, err)
@@ -58,6 +58,6 @@ func TestSiteEventsListFiltersByContact(t *testing.T) {
 	assert.Less(t, page.TotalItems, allPage.TotalItems, "the contact filter narrows the list")
 	want, err := env.DB.Event.Query().Where(event.WorkspaceID(fixtures.AcmeID), event.ContactID(fixtures.ContactAliceID)).IDs(ctx)
 	require.NoError(t, err)
-	listed := lo.Map(page.Items, func(item siteapi.SiteEventResource, _ int) int64 { return int64(item.ID) })
+	listed := lo.Map(page.Items, func(item siteapi.SiteEventResource, _ int) int64 { return testhelper.Key(item.ID) })
 	assert.ElementsMatch(t, want, listed, "exactly alice's events")
 }

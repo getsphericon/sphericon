@@ -19,7 +19,7 @@ func TestSiteAutomationsListFiltersByNameAndStateAndSorts(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.DuffOwnerDanEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.EntityId(fixtures.DuffID)
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.DuffID)
 	draft := idStr(fixtures.AutomationDuffDraftID)
 	active := idStr(fixtures.AutomationDuffActiveID)
 	inactive := idStr(fixtures.AutomationDuffInactiveID)
@@ -72,7 +72,7 @@ func TestSiteAutomationsListKeepsThoseThatSendEmail(t *testing.T) {
 	sendersOf := func(actor string, workspaceID int64) []siteapi.EntityId {
 		t.Helper()
 		res, err := env.SiteActor(t, actor).SiteAutomationsList(ctx, siteapi.SiteAutomationsListParams{
-			WorkspaceId: siteapi.EntityId(workspaceID), SendsEmail: siteapi.NewOptBool(true), PageSize: siteapi.NewOptInt32(100),
+			WorkspaceId: testhelper.EID[siteapi.EntityId](workspaceID), SendsEmail: siteapi.NewOptBool(true), PageSize: siteapi.NewOptInt32(100),
 		})
 		require.NoError(t, err)
 		return lo.Map(res.Items, func(a siteapi.SiteAutomationResource, _ int) siteapi.EntityId { return a.ID })

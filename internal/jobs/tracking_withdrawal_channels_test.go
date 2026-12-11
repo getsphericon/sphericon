@@ -34,7 +34,7 @@ func lacunaOwner(t *testing.T, env *testhelper.TestEnv) *siteapi.Client {
 // lacunaSMSStats is a Lacuna SMS Broadcast's figures as its Owner reads them on SMS's own read.
 func lacunaSMSStats(t *testing.T, env *testhelper.TestEnv, id int64) siteapi.SiteSmsBroadcastFigures {
 	t.Helper()
-	b, err := lacunaOwner(t, env).SiteSmsBroadcastsGet(t.Context(), siteapi.SiteSmsBroadcastsGetParams{WorkspaceId: fixtures.LacunaID, ID: siteapi.EntityId(id)})
+	b, err := lacunaOwner(t, env).SiteSmsBroadcastsGet(t.Context(), siteapi.SiteSmsBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LacunaID), ID: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 	return b.Stats
 }
@@ -43,7 +43,7 @@ func lacunaSMSStats(t *testing.T, env *testhelper.TestEnv, id int64) siteapi.Sit
 // Telegram's own read.
 func lacunaTelegramStats(t *testing.T, env *testhelper.TestEnv, id int64) siteapi.SiteTelegramBroadcastFigures {
 	t.Helper()
-	b, err := lacunaOwner(t, env).SiteTelegramBroadcastsGet(t.Context(), siteapi.SiteTelegramBroadcastsGetParams{WorkspaceId: fixtures.LacunaID, ID: siteapi.EntityId(id)})
+	b, err := lacunaOwner(t, env).SiteTelegramBroadcastsGet(t.Context(), siteapi.SiteTelegramBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LacunaID), ID: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 	return b.Stats
 }
@@ -124,7 +124,7 @@ func TestARefusalDeletesTheClicksAndCreditOfTheChatsEarlierTelegramMessage(t *te
 	body := testhelper.SiteContactEdit(ctx, t, lena, fixtures.LacunaID, fixtures.ContactLacunaBenID, func(in *siteapi.SiteUpdateContactInput) {
 		in.Phone = benPhone
 	})
-	_, err := lena.SiteContactsUpdate(ctx, body, siteapi.SiteContactsUpdateParams{WorkspaceId: fixtures.LacunaID, ID: siteapi.EntityId(fixtures.ContactLacunaBenID)})
+	_, err := lena.SiteContactsUpdate(ctx, body, siteapi.SiteContactsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LacunaID), ID: testhelper.EID[siteapi.EntityId](fixtures.ContactLacunaBenID)})
 	require.NoError(t, err)
 	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaTelegramClicksID)
 	require.NoError(t, sendErr)
@@ -197,7 +197,7 @@ func TestAnErasureBeforeTheReachBackLeavesNothingTheRefusalDeletes(t *testing.T)
 
 	lacunaTracking(t, env, externalapi.EngagementTrackingChannelSMS, fixtures.ContactLacunaBeaPhone, externalapi.EngagementTrackingStateDenied)
 	eraser := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeContactsErase))
-	require.NoError(t, testhelper.ErrOf(eraser.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: externalapi.EntityId(fixtures.ContactLacunaBeaID)})))
+	require.NoError(t, testhelper.ErrOf(eraser.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: testhelper.EID[externalapi.EntityId](fixtures.ContactLacunaBeaID)})))
 	env.PerformEnqueuedJobs(t, jobs.TrackingWithdrawalArgs{})
 
 	after := lacunaSMSStats(t, env, fixtures.BroadcastLacunaSmsLinksID)

@@ -40,7 +40,7 @@ func TestAMemberMakesAnAgentConnectionOfHerOwn(t *testing.T) {
 	env := testhelper.Setup(t)
 	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
 
-	tok := connectAs(t, env, fixtures.MemberMaryEmail, fixtures.AcmeID, "contacts:read contacts:write")
+	tok := connectAs(t, env, fixtures.MemberMaryEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), "contacts:read contacts:write")
 
 	assert.Equal(t, "contacts:read contacts:write", tok.Scope)
 	row := agentConnectionOf(t, env, tok.AccessToken)
@@ -48,21 +48,21 @@ func TestAMemberMakesAnAgentConnectionOfHerOwn(t *testing.T) {
 	_, err := env.MCPClient(t, tok.AccessToken).ListTools(t.Context(), nil)
 	require.NoError(t, err)
 
-	listed, err := mary.SiteAgentConnectionsList(t.Context(), siteapi.SiteAgentConnectionsListParams{WorkspaceId: fixtures.AcmeID})
+	listed, err := mary.SiteAgentConnectionsList(t.Context(), siteapi.SiteAgentConnectionsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	agentConnections := listed
 	agentConnectionIDs := lo.Map(agentConnections, func(r siteapi.SiteAgentConnectionResource, _ int) siteapi.EntityId { return r.ID })
-	require.Equal(t, []siteapi.EntityId{siteapi.EntityId(row.ID)}, agentConnectionIDs)
+	require.Equal(t, []siteapi.EntityId{testhelper.EID[siteapi.EntityId](row.ID)}, agentConnectionIDs)
 	assert.Equal(t, "Fixture Connector", agentConnections[0].Name)
 	assert.Equal(t, fixtures.MemberMaryName, agentConnections[0].UserName)
-	assert.Equal(t, siteapi.EntityId(fixtures.MemberMaryID), agentConnections[0].UserId)
+	assert.Equal(t, testhelper.EID[siteapi.EntityId](fixtures.MemberMaryID), agentConnections[0].UserId)
 
-	tokens, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteTokensList(t.Context(), siteapi.SiteTokensListParams{WorkspaceId: fixtures.AcmeID})
+	tokens, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteTokensList(t.Context(), siteapi.SiteTokensListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	for _, token := range tokens {
-		assert.NotEqual(t, siteapi.EntityId(row.ID), token.ID, "an Agent connection is not shown with the API tokens")
+		assert.NotEqual(t, testhelper.EID[siteapi.EntityId](row.ID), token.ID, "an Agent connection is not shown with the API tokens")
 	}
-	personalTokens, err := mary.SitePersonalTokensList(t.Context(), siteapi.SitePersonalTokensListParams{WorkspaceId: fixtures.AcmeID})
+	personalTokens, err := mary.SitePersonalTokensList(t.Context(), siteapi.SitePersonalTokensListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	assert.Empty(t, personalTokens, "an Agent connection is not a Personal token")
 }
@@ -71,7 +71,7 @@ func TestAMemberMakesAnAgentConnectionOfHerOwn(t *testing.T) {
 func TestAnAgentConnectionPinsTheCurrentAPIVersion(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	tok := connectAs(t, env, fixtures.MemberMaryEmail, fixtures.AcmeID, "contacts:read")
+	tok := connectAs(t, env, fixtures.MemberMaryEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), "contacts:read")
 
 	pinned := agentConnectionOf(t, env, tok.AccessToken).APIVersion
 	assert.Equal(t, apiversion.Current, pinned)
@@ -138,7 +138,7 @@ func TestAnOwnerOrAdminGrantsExportAndSuppressions(t *testing.T) {
 	for name, email := range map[string]string{"owner": fixtures.OwnerJohnEmail, "admin": fixtures.AdminAliceEmail} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			tok := connectAs(t, env, email, fixtures.AcmeID, "contacts:export suppressions:write")
+			tok := connectAs(t, env, email, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), "contacts:export suppressions:write")
 			assert.Equal(t, "contacts:export suppressions:write", tok.Scope)
 			api := env.ExternalWithToken(t, tok.AccessToken)
 
@@ -161,7 +161,7 @@ func TestADemotionTakesExportAndSuppressionsAway(t *testing.T) {
 
 	env.DemoteVehementAdmin(t)
 
-	_, err := api.ContactExportsCreate(t.Context(), &externalapi.ContactExportInput{ID: externalapi.NewOptEntityId(externalapi.EntityId(fixtures.ContactVehementVicID))}, externalapi.ContactExportsCreateParams{})
+	_, err := api.ContactExportsCreate(t.Context(), &externalapi.ContactExportInput{ID: externalapi.NewOptEntityId(testhelper.EID[externalapi.EntityId](fixtures.ContactVehementVicID))}, externalapi.ContactExportsCreateParams{})
 	refusedExport := testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 	assert.Equal(t, externalapi.ProblemCodePermissionRequired, refusedExport.Code)
 
@@ -196,7 +196,7 @@ func TestLeavingEndsTheUsersAgentConnections(t *testing.T) {
 	status := mcpStatus(t, env, melsAgentConnection)
 	require.NotEqual(t, http.StatusUnauthorized, status)
 
-	err := env.SiteActor(t, fixtures.VehementMemberMelEmail).SiteWorkspacesLeave(t.Context(), siteapi.SiteWorkspacesLeaveParams{WorkspaceId: fixtures.VehementID})
+	err := env.SiteActor(t, fixtures.VehementMemberMelEmail).SiteWorkspacesLeave(t.Context(), siteapi.SiteWorkspacesLeaveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VehementID)})
 	require.NoError(t, err)
 
 	assertMelsAgentConnectionEnded(t, env)
@@ -209,7 +209,7 @@ func TestRemovalEndsTheUsersAgentConnections(t *testing.T) {
 	require.NotEqual(t, http.StatusUnauthorized, status)
 
 	err := env.SiteActor(t, fixtures.VehementAdminAdaEmail).SiteMembershipsDelete(t.Context(),
-		siteapi.SiteMembershipsDeleteParams{WorkspaceId: fixtures.VehementID, ID: siteapi.EntityId(fixtures.VehementMemberMembershipID)})
+		siteapi.SiteMembershipsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VehementID), ID: testhelper.EID[siteapi.EntityId](fixtures.VehementMemberMembershipID)})
 	require.NoError(t, err)
 
 	assertMelsAgentConnectionEnded(t, env)
@@ -238,7 +238,7 @@ func TestAnAgentConnectionActsAsItsUser(t *testing.T) {
 
 	_, err := env.ExternalWithToken(t, melsAgentConnection).ContactsUpdate(t.Context(),
 		&externalapi.UpdateContactInput{FirstName: externalapi.NewOptNilString("Renamed")},
-		externalapi.ContactsUpdateParams{ID: externalapi.EntityId(fixtures.ContactVehementVicID), IfMatch: testhelper.ETag(env.ContactRevision(t.Context(), t, int64(externalapi.EntityId(fixtures.ContactVehementVicID))))})
+		externalapi.ContactsUpdateParams{ID: testhelper.EID[externalapi.EntityId](fixtures.ContactVehementVicID), IfMatch: testhelper.ETag(env.ContactRevision(t.Context(), t, testhelper.Key(testhelper.EID[externalapi.EntityId](fixtures.ContactVehementVicID))))})
 	require.NoError(t, err)
 
 	got := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
@@ -263,7 +263,7 @@ func TestAnAgentConnectionOfAMetadataDocumentClientCarriesItsHost(t *testing.T) 
 
 	_, err := env.ExternalWithToken(t, lenas).ContactsUpdate(t.Context(),
 		&externalapi.UpdateContactInput{FirstName: externalapi.NewOptNilString("Renamed")},
-		externalapi.ContactsUpdateParams{ID: externalapi.EntityId(fixtures.ContactLacunaAdaID), IfMatch: testhelper.ETag(env.ContactRevision(t.Context(), t, int64(externalapi.EntityId(fixtures.ContactLacunaAdaID))))})
+		externalapi.ContactsUpdateParams{ID: testhelper.EID[externalapi.EntityId](fixtures.ContactLacunaAdaID), IfMatch: testhelper.ETag(env.ContactRevision(t.Context(), t, testhelper.Key(testhelper.EID[externalapi.EntityId](fixtures.ContactLacunaAdaID))))})
 	require.NoError(t, err)
 
 	got := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
@@ -282,24 +282,24 @@ func TestAnAgentConnectionOfAMetadataDocumentClientCarriesItsHost(t *testing.T) 
 // Each User sees and revokes their own Agent connections; members:manage sees and revokes anyone's.
 func TestAgentConnectionsAreTheirUsersOrAManagersToRevoke(t *testing.T) {
 	env := testhelper.Setup(t)
-	owners := siteapi.EntityId(fixtures.VehementOwnerAgentConnectionID)
+	owners := testhelper.EID[siteapi.EntityId](fixtures.VehementOwnerAgentConnectionID)
 	mel := env.SiteActor(t, fixtures.VehementMemberMelEmail)
-	params := siteapi.SiteAgentConnectionsListParams{WorkspaceId: fixtures.VehementID}
+	params := siteapi.SiteAgentConnectionsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VehementID)}
 	agentConnectionIDs := func(r siteapi.SiteAgentConnectionResource, _ int) siteapi.EntityId { return r.ID }
 
 	melList, err := mel.SiteAgentConnectionsList(t.Context(), params)
 	require.NoError(t, err)
 	melSees := lo.Map(melList, agentConnectionIDs)
-	assert.Equal(t, []siteapi.EntityId{fixtures.VehementMemberAgentConnectionID}, melSees, "a member sees only her own Agent connection")
-	err = mel.SiteAgentConnectionsDelete(t.Context(), siteapi.SiteAgentConnectionsDeleteParams{WorkspaceId: fixtures.VehementID, ID: owners})
+	assert.Equal(t, []siteapi.EntityId{testhelper.EID[siteapi.EntityId](fixtures.VehementMemberAgentConnectionID)}, melSees, "a member sees only her own Agent connection")
+	err = mel.SiteAgentConnectionsDelete(t.Context(), siteapi.SiteAgentConnectionsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VehementID), ID: owners})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
 	admin := env.SiteActor(t, fixtures.VehementAdminAdaEmail)
 	adminList, err := admin.SiteAgentConnectionsList(t.Context(), params)
 	require.NoError(t, err)
 	adminSees := lo.Map(adminList, agentConnectionIDs)
-	assert.ElementsMatch(t, []siteapi.EntityId{owners, fixtures.VehementAdminAgentConnectionID, fixtures.VehementMemberAgentConnectionID}, adminSees, "members:manage sees anyone's")
-	err = admin.SiteAgentConnectionsDelete(t.Context(), siteapi.SiteAgentConnectionsDeleteParams{WorkspaceId: fixtures.VehementID, ID: owners})
+	assert.ElementsMatch(t, []siteapi.EntityId{owners, testhelper.EID[siteapi.EntityId](fixtures.VehementAdminAgentConnectionID), testhelper.EID[siteapi.EntityId](fixtures.VehementMemberAgentConnectionID)}, adminSees, "members:manage sees anyone's")
+	err = admin.SiteAgentConnectionsDelete(t.Context(), siteapi.SiteAgentConnectionsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VehementID), ID: owners})
 	require.NoError(t, err)
 	revoked := agentConnection(t, env, fixtures.VehementOwnerAgentConnectionID)
 	assert.NotNil(t, revoked.RevokedAt)

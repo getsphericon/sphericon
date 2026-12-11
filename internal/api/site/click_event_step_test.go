@@ -28,8 +28,8 @@ func textClickOf(t *testing.T, env *testhelper.TestEnv, contactID int64) siteapi
 	t.Helper()
 	lena := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
 	page, err := lena.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceId: fixtures.LacunaID, Action: siteapi.NewOptString(systemevent.SmsClicked),
-		ContactId: siteapi.NewOptEntityId(siteapi.EntityId(contactID)),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LacunaID), Action: siteapi.NewOptString(systemevent.SmsClicked),
+		ContactId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](contactID)),
 	})
 	require.NoError(t, err)
 	actions := lo.Map(page.Items, func(e siteapi.SiteEventResource, _ int) string { return e.Action })
@@ -47,7 +47,7 @@ func exportedTextClickOf(t *testing.T, env *testhelper.TestEnv, contactID int64)
 	t.Helper()
 	lena := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
 	res, err := lena.SiteContactsExport(t.Context(), siteapi.SiteContactsExportParams{
-		WorkspaceId: fixtures.LacunaID, ID: siteapi.NewOptEntityId(siteapi.EntityId(contactID)),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LacunaID), ID: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](contactID)),
 	})
 	require.NoError(t, err)
 	doc := readSiteExport(t, res)

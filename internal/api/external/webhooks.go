@@ -2,6 +2,7 @@ package external
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/api/external/resources"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
@@ -38,7 +39,7 @@ func (h *Handlers) WebhooksCreate(ctx context.Context, req *externalapi.CreateWe
 }
 
 func (h *Handlers) WebhooksGet(ctx context.Context, params externalapi.WebhooksGetParams) (*externalapi.WebhooksGetOKHeaders, error) {
-	id := int64(params.ID)
+	id := resources.EntityKey(params.ID)
 
 	e, err := h.webhooks.Get(ctx, auth.TokenScoped(ctx), id)
 	if err != nil {
@@ -53,7 +54,7 @@ func (h *Handlers) WebhooksUpdate(ctx context.Context, req *externalapi.UpdateWe
 	if err != nil {
 		return nil, err
 	}
-	id := int64(params.ID)
+	id := resources.EntityKey(params.ID)
 
 	in := inputs.WebhookUpdate(req)
 	in.Revision = &revision
@@ -66,7 +67,7 @@ func (h *Handlers) WebhooksUpdate(ctx context.Context, req *externalapi.UpdateWe
 }
 
 func (h *Handlers) WebhooksDelete(ctx context.Context, params externalapi.WebhooksDeleteParams) (*externalapi.WebhooksDeleteNoContent, error) {
-	id := int64(params.ID)
+	id := resources.EntityKey(params.ID)
 
 	err := h.webhooks.Delete(ctx, auth.TokenScoped(ctx), id)
 	if err != nil {

@@ -167,7 +167,7 @@ func (c *InputsImpl) BroadcastSetSegment(source *external.SetBroadcastSegmentInp
 	var broadcastsSetSegmentInput broadcasts.SetSegmentInput
 	if source != nil {
 		// broadcastsSetSegmentInput.Revision: ignore
-		broadcastsSetSegmentInput.SegmentID = int64((*source).SegmentId)
+		broadcastsSetSegmentInput.SegmentID = EntityKey((*source).SegmentId)
 	}
 	return broadcastsSetSegmentInput
 }
@@ -446,7 +446,7 @@ func (c *InputsImpl) EngagementTrackingState(source external.EngagementTrackingS
 func (c *InputsImpl) EnrollmentsFilter(source external.EnrollmentsListParams) automations.EnrollmentsFilter {
 	var automationsEnrollmentsFilter automations.EnrollmentsFilter
 	// automationsEnrollmentsFilter.WithFailure: ignore
-	automationsEnrollmentsFilter.AutomationID = int64(source.AutomationId)
+	automationsEnrollmentsFilter.AutomationID = EntityKey(source.AutomationId)
 	automationsEnrollmentsFilter.Status = enrollmentStatusIn(source.Status)
 	// automationsEnrollmentsFilter.Search: ignore
 	return automationsEnrollmentsFilter
@@ -491,7 +491,7 @@ func (c *InputsImpl) Events(source []external.EventInput, context bool) ([]event
 }
 func (c *InputsImpl) FiringsFilter(source external.RuleFiringsListParams) rules.FiringsFilter {
 	var rulesFiringsFilter rules.FiringsFilter
-	rulesFiringsFilter.RuleID = int64(source.RuleId)
+	rulesFiringsFilter.RuleID = EntityKey(source.RuleId)
 	// rulesFiringsFilter.Event: ignore
 	// rulesFiringsFilter.Search: ignore
 	return rulesFiringsFilter
@@ -776,7 +776,7 @@ func (c *InputsImpl) SendingSourceKindIn(source external.SendingSourceKind) send
 }
 func (c *InputsImpl) SkippedEntriesFilter(source external.SkippedEntriesListParams) automations.SkippedEntriesFilter {
 	var automationsSkippedEntriesFilter automations.SkippedEntriesFilter
-	automationsSkippedEntriesFilter.AutomationID = int64(source.AutomationId)
+	automationsSkippedEntriesFilter.AutomationID = EntityKey(source.AutomationId)
 	automationsSkippedEntriesFilter.ContactID = entityIDIn(source.ContactId)
 	return automationsSkippedEntriesFilter
 }

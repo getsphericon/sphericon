@@ -14,7 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-const missingAutomation = externalapi.EntityId(999999)
+var missingAutomation = testhelper.EID[externalapi.EntityId](999999)
 
 // Every id-addressed automation operation answers 404 for an id that does not
 // exist, and the same for another workspace's automation, which stays untouched.
@@ -33,10 +33,10 @@ func TestExternalAutomationsAreWorkspaceScoped(t *testing.T) {
 			_, err := c.AutomationsGet(ctx, externalapi.AutomationsGetParams{ID: id})
 			testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
-			_, err = c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Name: externalapi.NewOptName("hijack")}, externalapi.AutomationsUpdateParams{ID: id, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, int64(id)))})
+			_, err = c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Name: externalapi.NewOptName("hijack")}, externalapi.AutomationsUpdateParams{ID: id, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, testhelper.Key(id)))})
 			testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
-			_, err = c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: id, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, int64(id)))})
+			_, err = c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: id, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, testhelper.Key(id)))})
 			testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
 			_, err = c.AutomationsDeactivate(ctx, externalapi.AutomationsDeactivateParams{ID: id})

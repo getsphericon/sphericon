@@ -31,6 +31,8 @@ import (
 // goverter:matchIgnoreCase
 // goverter:enum:unknown @panic
 // goverter:useZeroValueOnPointerInconsistency
+// goverter:extend EntityID
+// goverter:extend EntityKey
 // goverter:extend timestamp
 // goverter:extend optTimestamp
 // goverter:extend position
@@ -179,3 +181,9 @@ func invitationDelivery(in staffmembers.IssuedInvitation) staffapi.StaffInvitati
 	}
 	return staffapi.StaffInvitationDeliveryCopy
 }
+
+// EntityID and EntityKey are the one place a primary key crosses the contract boundary: the
+// domain holds it as an int64 and the contract writes it as the EntityId string.
+func EntityID(key int64) staffapi.EntityId { return convert.ID[staffapi.EntityId](key) }
+
+func EntityKey(id staffapi.EntityId) int64 { return convert.Key(id) }

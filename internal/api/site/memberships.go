@@ -2,6 +2,7 @@ package site
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
@@ -28,7 +29,7 @@ func (h *Handlers) SiteMembershipsUpdate(ctx context.Context, req *siteapi.SiteU
 	s := workspaceScope(ctx)
 
 	in := inputs.MembershipRoleChange(req)
-	in.ID = int64(params.ID)
+	in.ID = resources.EntityKey(params.ID)
 
 	caller := memberships.Caller{Actor: h.actor(ctx), Role: callerMembership(ctx).Role}
 	updated, err := h.memberships.ChangeRole(ctx, s, caller, in)
@@ -44,7 +45,7 @@ func (h *Handlers) SiteMembershipsUpdate(ctx context.Context, req *siteapi.SiteU
 func (h *Handlers) SiteMembershipsDelete(ctx context.Context, params siteapi.SiteMembershipsDeleteParams) error {
 	s := workspaceScope(ctx)
 
-	id := int64(params.ID)
+	id := resources.EntityKey(params.ID)
 
 	caller := memberships.Caller{Actor: h.actor(ctx), Role: callerMembership(ctx).Role}
 	err := h.memberships.Remove(ctx, s, caller, id)
@@ -61,7 +62,7 @@ func (h *Handlers) SiteMembershipsDelete(ctx context.Context, params siteapi.Sit
 // A member resets nobody, and nobody resets their own here (disabling takes a password and a code).
 func (h *Handlers) SiteMembershipsResetSecondFactor(ctx context.Context, params siteapi.SiteMembershipsResetSecondFactorParams) error {
 	callerID := sessionUser(ctx).ID
-	return h.secondFactor.Reset(ctx, workspaceScope(ctx), int64(params.ID), secondfactors.Caller{
+	return h.secondFactor.Reset(ctx, workspaceScope(ctx), resources.EntityKey(params.ID), secondfactors.Caller{
 		UserID: callerID, Role: callerMembership(ctx).Role, Actor: h.actor(ctx),
 	})
 }

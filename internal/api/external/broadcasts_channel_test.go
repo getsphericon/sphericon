@@ -24,7 +24,7 @@ func TestExternalBroadcastIsCreatedOnTheChannelOfItsEndpoint(t *testing.T) {
 	b, err := testhelper.CreateEmailBroadcast(ctx, c, &externalapi.CreateEmailBroadcastInput{
 		Name:      "Launch",
 		Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Hello")}),
-		SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
+		SegmentId: externalapi.NewOptEntityId(testhelper.EID[externalapi.EntityId](fixtures.SegmentAllContactsAcmeID)),
 	})
 	require.NoError(t, err)
 	read, err := testhelper.GetEmailBroadcast(ctx, c, externalapi.BroadcastsGetParams{ID: b.Response.ID})
@@ -43,7 +43,7 @@ func TestExternalBroadcastRefusesAnIntegrationOfAnotherChannel(t *testing.T) {
 	_, err := testhelper.CreateEmailBroadcast(t.Context(), c, &externalapi.CreateEmailBroadcastInput{
 		Name:          "Through SMS",
 		IntegrationId: externalapi.NewOptNilEntityId(entityIDString(fixtures.IntegrationAcmeSmsID)),
-		SegmentId:     externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
+		SegmentId:     externalapi.NewOptEntityId(testhelper.EID[externalapi.EntityId](fixtures.SegmentAllContactsAcmeID)),
 	})
 
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)

@@ -2,6 +2,7 @@ package site
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	"github.com/samber/lo"
 
@@ -50,7 +51,7 @@ func (h *Handlers) SiteOAuthDecide(ctx context.Context, req *siteapi.SiteOAuthDe
 		Scope:         req.Scope.Or(""),
 		Admission: admission.Request{
 			User:          session.User,
-			WorkspaceID:   int64(req.WorkspaceId),
+			WorkspaceID:   resources.EntityKey(req.WorkspaceId),
 			StrongSession: currentSession(ctx).Method.Strong(),
 			At:            h.now(),
 		},

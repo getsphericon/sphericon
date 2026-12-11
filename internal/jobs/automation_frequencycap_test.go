@@ -60,7 +60,7 @@ func (ct *cappedTexter) queueText(t *testing.T) int64 {
 func (ct *cappedTexter) broadcastTexts(t *testing.T, n int) {
 	t.Helper()
 	c := ct.env.DB.Contact.GetX(t.Context(), fixtures.ContactTexterID)
-	id := int64(ct.account.Integration.ID)
+	id := testhelper.Key(ct.account.Integration.ID)
 	for range n {
 		ct.texted++
 		res, err := testhelper.Module[*outboundmessages.Module](ct.env).Send(t.Context(), ct.env.DB.Scoped(fixtures.AcmeID), outboundmessages.Request{

@@ -91,7 +91,7 @@ func TestAHostEnteringTheVerifiedStatesIsListedWithItsWorkspace(t *testing.T) {
 	require.Equal(t, []hostChange{
 		{host: fixtures.TrackingDomainAcmeHost, state: serviceapi.ServiceTrackingHostStateDNSVerified},
 	}, hostChangeFacts(entries), "a pending claim of another Workspace is not listed")
-	assert.EqualValues(t, fixtures.AcmeID, entries[0].WorkspaceId)
+	assert.Equal(t, testhelper.EID[serviceapi.EntityId](fixtures.AcmeID), entries[0].WorkspaceId)
 }
 
 func TestReplayingAHostFeedCursorReturnsTheSameEntries(t *testing.T) {

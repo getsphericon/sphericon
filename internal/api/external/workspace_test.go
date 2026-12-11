@@ -33,7 +33,7 @@ func TestExternalWorkspaceCarriesItsSendCapAndTheLast24HourSends(t *testing.T) {
 
 	ws := workspaceOf(t, env)
 
-	assert.EqualValues(t, fixtures.AcmeID, ws.ID)
+	assert.Equal(t, testhelper.EID[externalapi.EntityId](fixtures.AcmeID), ws.ID)
 	assert.Equal(t, fixtures.AcmeName, ws.Name)
 	want := externalapi.NewNilSendCap(externalapi.SendCap{
 		PerDay: 5000,
@@ -70,11 +70,11 @@ func TestExternalWorkspaceCarriesConfirmedOptIn(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	_, err := owner.SiteWorkspacesUpdateConfirmationEmail(t.Context(), &siteapi.SiteUpdateConfirmationEmailInput{
 		FromEmail: "hello@mail.acme.com",
-	}, siteapi.SiteWorkspacesUpdateConfirmationEmailParams{WorkspaceId: fixtures.AcmeID})
+	}, siteapi.SiteWorkspacesUpdateConfirmationEmailParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	_, err = owner.SiteWorkspacesSetConfirmedOptIn(t.Context(), &siteapi.SiteSetConfirmedOptInInput{
 		Enabled: true,
-	}, siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceId: fixtures.AcmeID})
+	}, siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	after := workspaceOf(t, env)
 

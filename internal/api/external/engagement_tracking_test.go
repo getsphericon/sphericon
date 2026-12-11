@@ -55,7 +55,7 @@ func trackingOn(t *testing.T, c *externalapi.Client, contactID int64, channel ex
 func activity(t *testing.T, env *testhelper.TestEnv, contactID int64, action string) []siteapi.SiteEventResource {
 	t.Helper()
 	list, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceId: fixtures.AcmeID, ContactId: siteapi.NewOptEntityId(siteapi.EntityId(contactID)), Action: siteapi.NewOptString(action),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](contactID)), Action: siteapi.NewOptString(action),
 	})
 	require.NoError(t, err)
 	return list.Items
@@ -200,7 +200,7 @@ func TestABatchUpsertRecordsTheTrackingConsentOfItsItems(t *testing.T) {
 	statuses := lo.Map(out.Response.Results, func(r externalapi.ContactBatchItemResult, _ int) externalapi.ContactBatchStatus { return r.Status })
 	assert.Equal(t, []externalapi.ContactBatchStatus{externalapi.ContactBatchStatusCreated, externalapi.ContactBatchStatusFailed}, statuses)
 	assert.Equal(t, "the contact has no email", out.Response.Results[1].Error.Value.Detail.Or(""))
-	read := emailTracking(t, c, int64(out.Response.Results[0].ContactId.Value))
+	read := emailTracking(t, c, testhelper.Key(out.Response.Results[0].ContactId.Value))
 	assert.Equal(t, externalapi.EngagementTrackingReadingDenied, read.State)
 	assert.Equal(t, externalapi.EngagementTrackingProvenanceImported, read.Provenance.Value)
 }
@@ -216,7 +216,7 @@ func recordedThenRecreated(t *testing.T, c *externalapi.Client, address string, 
 	require.NoError(t, testhelper.ErrOf(c.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: first.Response.ID})))
 	again, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(address))}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
-	return emailTracking(t, c, int64(again.Response.ID)).State
+	return emailTracking(t, c, testhelper.Key(again.Response.ID)).State
 }
 
 // Erasure keeps a refusal, so an address imported again is still not tracked, and drops a grant,
@@ -304,7 +304,7 @@ func TestAnOlderObservationOfTheStandingStateOnlyJoinsTheHistory(t *testing.T) {
 func eventsOfAddress(t *testing.T, env *testhelper.TestEnv, address string) []siteapi.SiteEventResource {
 	t.Helper()
 	list, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceId: fixtures.AcmeID, Email: siteapi.NewOptString(address),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), Email: siteapi.NewOptString(address),
 	})
 	require.NoError(t, err)
 	return list.Items

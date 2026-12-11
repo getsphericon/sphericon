@@ -78,7 +78,7 @@ func (c *InputsImpl) SignupItemOrder(source []staff.EntityId) []int64 {
 	if source != nil {
 		int64List = make([]int64, len(source))
 		for i := 0; i < len(source); i++ {
-			int64List[i] = int64(source[i])
+			int64List[i] = EntityKey(source[i])
 		}
 	}
 	return int64List

@@ -64,7 +64,9 @@ func TestTheActionURLReachesTheConsoleAndTheOwnerAndRenewingWithoutItRemovesIt(t
 
 	list, err := h.env.SiteActor(t, fixtures.OwnerJohnEmail).SiteWorkspacesList(t.Context())
 	require.NoError(t, err)
-	acme, found := lo.Find(list, func(w siteapi.SiteWorkspaceResource) bool { return w.ID == fixtures.AcmeID })
+	acme, found := lo.Find(list, func(w siteapi.SiteWorkspaceResource) bool {
+		return w.ID == testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	})
 	require.True(t, found)
 	ownerKeys := lo.Map(acme.Holds, func(hold siteapi.SiteWorkspaceHold, _ int) string { return hold.Key })
 	require.Equal(t, []string{"a-with-link", "b-without-link"}, ownerKeys)

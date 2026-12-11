@@ -78,7 +78,7 @@ func idGuardCases() []guardCase {
 			return err
 		}},
 		{"BroadcastsSetSegment", func(c *externalapi.Client, id externalapi.EntityId) error {
-			_, err := c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: fixtures.SegmentAllContactsAcmeID}, externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(1)), ID: id})
+			_, err := c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: testhelper.EID[externalapi.EntityId](fixtures.SegmentAllContactsAcmeID)}, externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(1)), ID: id})
 			return err
 		}},
 		{"BroadcastsSchedule", func(c *externalapi.Client, id externalapi.EntityId) error {
@@ -133,7 +133,7 @@ func idGuardCases() []guardCase {
 			return err
 		}},
 		{"TagsRemove", func(c *externalapi.Client, id externalapi.EntityId) error {
-			return testhelper.ErrOf(c.TagsRemove(ctx, externalapi.TagsRemoveParams{ContactId: id, TagId: 1}))
+			return testhelper.ErrOf(c.TagsRemove(ctx, externalapi.TagsRemoveParams{ContactId: id, TagId: testhelper.EID[externalapi.EntityId](1)}))
 		}},
 		{"TemplatesGet", func(c *externalapi.Client, id externalapi.EntityId) error {
 			_, err := c.TemplatesGet(ctx, externalapi.TemplatesGetParams{ID: id})
@@ -171,7 +171,7 @@ func TestExternalMalformedIDIsABadRequest(t *testing.T) {
 		c := env.ExternalVia(t, bearer, testhelper.RewriteURL(testhelper.ID(123456789), bad))
 		for _, tc := range idGuardCases() {
 			t.Run(tc.name+"/"+bad, func(t *testing.T) {
-				err := tc.call(c, 123456789)
+				err := tc.call(c, testhelper.EID[externalapi.EntityId](123456789))
 				testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 			})
 		}
@@ -185,7 +185,7 @@ func TestExternalIDOperationsRequireTheirScope(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeTokensRead)
 	for _, tc := range idGuardCases() {
 		t.Run(tc.name, func(t *testing.T) {
-			err := tc.call(c, 1)
+			err := tc.call(c, testhelper.EID[externalapi.EntityId](1))
 			testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 		})
 	}
@@ -197,7 +197,7 @@ func TestExternalIDOperationsRequireACredential(t *testing.T) {
 	c := env.ExternalAnonymous(t)
 	for _, tc := range idGuardCases() {
 		t.Run(tc.name, func(t *testing.T) {
-			err := tc.call(c, 1)
+			err := tc.call(c, testhelper.EID[externalapi.EntityId](1))
 			testhelper.ExternalRefusal(t, err, http.StatusUnauthorized)
 		})
 	}

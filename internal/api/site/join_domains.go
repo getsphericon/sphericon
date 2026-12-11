@@ -2,6 +2,7 @@ package site
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 )
@@ -34,7 +35,7 @@ func (h *Handlers) SiteJoinDomainsAdd(ctx context.Context, req *siteapi.SiteAddJ
 func (h *Handlers) SiteJoinDomainsVerify(ctx context.Context, params siteapi.SiteJoinDomainsVerifyParams) (*siteapi.SiteJoinDomainResource, error) {
 	s := workspaceScope(ctx)
 
-	d, err := h.joinDomains.Verify(ctx, s, int64(params.ID))
+	d, err := h.joinDomains.Verify(ctx, s, resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -46,7 +47,7 @@ func (h *Handlers) SiteJoinDomainsVerify(ctx context.Context, params siteapi.Sit
 func (h *Handlers) SiteJoinDomainsRemove(ctx context.Context, params siteapi.SiteJoinDomainsRemoveParams) error {
 	s := workspaceScope(ctx)
 
-	err := h.joinDomains.Remove(ctx, s, int64(params.ID))
+	err := h.joinDomains.Remove(ctx, s, resources.EntityKey(params.ID))
 	if err != nil {
 		return err
 	}

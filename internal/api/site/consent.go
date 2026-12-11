@@ -3,6 +3,7 @@ package site
 import (
 	"context"
 	"fmt"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 	"net/http"
 
 	"github.com/getsphericon/sphericon/internal/api/problem"
@@ -75,7 +76,7 @@ func (h *Handlers) SitePublicConfirmationsRenew(ctx context.Context, params site
 // SiteConfirmationRequestsCreate sends a Contact a confirmation email from the console (ADR 0013):
 // 202 while it is on its way, 200 when the address is confirmed already.
 func (h *Handlers) SiteConfirmationRequestsCreate(ctx context.Context, params siteapi.SiteConfirmationRequestsCreateParams) (siteapi.SiteConfirmationRequestsCreateRes, error) {
-	status, err := h.confirmationRequests.AskByWorkspace(ctx, workspaceScope(ctx), int64(params.ContactId))
+	status, err := h.confirmationRequests.AskByWorkspace(ctx, workspaceScope(ctx), resources.EntityKey(params.ContactId))
 	if err != nil {
 		return nil, err
 	}

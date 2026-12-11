@@ -1,6 +1,7 @@
 package callbackinterpretation_test
 
 import (
+	"github.com/getsphericon/sphericon/internal/testhelper"
 	"strconv"
 	"testing"
 	"time"
@@ -20,7 +21,7 @@ func (r *bounceRun) declare(t *testing.T, kinds string) {
 	t.Helper()
 	_, err := r.env.SiteActor(t, fixtures.OwnerJohnEmail).SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{
 		Params: siteapi.NewOptJsonObject(siteapi.JsonObject{"reports": jx.Raw(kinds)}),
-	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(r.integration.ID)})
+	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](r.integration.ID)})
 	require.NoError(t, err)
 	row, err := r.scope.Integration().Get(t.Context(), r.integration.ID)
 	require.NoError(t, err)

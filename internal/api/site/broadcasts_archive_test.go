@@ -16,13 +16,13 @@ import (
 )
 
 func archiveParams(id int64) siteapi.SiteBroadcastsArchiveParams {
-	return siteapi.SiteBroadcastsArchiveParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)}
+	return siteapi.SiteBroadcastsArchiveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)}
 }
 
 func listBroadcasts(t *testing.T, c *siteapi.Client, archived bool) []siteapi.SiteBroadcastSummary {
 	t.Helper()
 	res, err := c.SiteBroadcastsList(t.Context(), siteapi.SiteBroadcastsListParams{
-		WorkspaceId: fixtures.AcmeID,
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
 		PageSize:    siteapi.NewOptInt32(100),
 		Archived:    siteapi.NewOptBool(archived),
 	})
@@ -32,7 +32,7 @@ func listBroadcasts(t *testing.T, c *siteapi.Client, archived bool) []siteapi.Si
 }
 
 func broadcastIDs(items []siteapi.SiteBroadcastSummary) []int64 {
-	return lo.Map(items, func(b siteapi.SiteBroadcastSummary, _ int) int64 { return int64(b.ID) })
+	return lo.Map(items, func(b siteapi.SiteBroadcastSummary, _ int) int64 { return testhelper.Key(b.ID) })
 }
 
 // A sent broadcast is archived: it leaves the default list, is listed by archived=true,
@@ -42,9 +42,9 @@ func TestSiteBroadcastsArchiveAndRestore(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	id := int64(fixtures.BroadcastSentID)
-	before := lo.FindOrElse(listBroadcasts(t, c, false), siteapi.SiteBroadcastSummary{}, func(b siteapi.SiteBroadcastSummary) bool { return int64(b.ID) == id })
+	before := lo.FindOrElse(listBroadcasts(t, c, false), siteapi.SiteBroadcastSummary{}, func(b siteapi.SiteBroadcastSummary) bool { return testhelper.Key(b.ID) == id })
 
-	getParams := siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)}
+	getParams := siteapi.SiteBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)}
 	detailBefore, err := c.SiteBroadcastsGet(ctx, getParams)
 	require.NoError(t, err)
 
@@ -65,7 +65,7 @@ func TestSiteBroadcastsArchiveAndRestore(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, detailBefore.Stats, detailAfter.Stats)
 
-	back, err := c.SiteBroadcastsUnarchive(ctx, siteapi.SiteBroadcastsUnarchiveParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
+	back, err := c.SiteBroadcastsUnarchive(ctx, siteapi.SiteBroadcastsUnarchiveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 	restored := back
 	assert.True(t, restored.ArchivedAt.IsNull())
@@ -111,7 +111,7 @@ func TestSiteADraftBroadcastIsArchivedAndUnarchived(t *testing.T) {
 	shown := broadcastIDs(listBroadcasts(t, c, true))
 	assert.Contains(t, shown, id)
 
-	back, err := c.SiteBroadcastsUnarchive(ctx, siteapi.SiteBroadcastsUnarchiveParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
+	back, err := c.SiteBroadcastsUnarchive(ctx, siteapi.SiteBroadcastsUnarchiveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 	restored := back
 	assert.True(t, restored.ArchivedAt.IsNull())
@@ -126,23 +126,23 @@ func TestSiteAnArchivedDraftBroadcastIsReadOnly(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	id := siteapi.EntityId(fixtures.BroadcastDraftID)
+	id := testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftID)
 	_, err := c.SiteBroadcastsArchive(ctx, archiveParams(fixtures.BroadcastDraftID))
 	require.NoError(t, err)
 
-	_, err = c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, int64(id), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
+	_, err = c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(id), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Name = "Renamed"
-	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: id})
+	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: id})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 
-	_, err = c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(id))), ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour))},
-		siteapi.SiteBroadcastsScheduleParams{WorkspaceId: fixtures.AcmeID, ID: id})
+	_, err = c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(id))), ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour))},
+		siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: id})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 
-	_, err = c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(id)))}, siteapi.SiteBroadcastsSendParams{WorkspaceId: fixtures.AcmeID, ID: id})
+	_, err = c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(id)))}, siteapi.SiteBroadcastsSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: id})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 
-	got, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.AcmeID, ID: id})
+	got, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: id})
 	require.NoError(t, err)
 	kept := got
 	assert.EqualValues(t, fixtures.BroadcastDraftName, kept.Name)
@@ -155,7 +155,7 @@ func TestSiteAnalyticsIgnoresArchiving(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	params := siteapi.SiteAnalyticsOverviewParams{
-		WorkspaceId: fixtures.AcmeID,
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
 		Range:       siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange90d),
 	}
 	read := func() *siteapi.SiteAnalyticsOverview {
@@ -181,7 +181,7 @@ func TestSiteBroadcastsArchiveIsAudited(t *testing.T) {
 
 	_, err := c.SiteBroadcastsArchive(ctx, archiveParams(fixtures.BroadcastSentID))
 	require.NoError(t, err)
-	_, err = c.SiteBroadcastsUnarchive(ctx, siteapi.SiteBroadcastsUnarchiveParams{WorkspaceId: fixtures.AcmeID, ID: fixtures.BroadcastSentID})
+	_, err = c.SiteBroadcastsUnarchive(ctx, siteapi.SiteBroadcastsUnarchiveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastSentID)})
 	require.NoError(t, err)
 
 	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)

@@ -35,7 +35,7 @@ func requester(t *testing.T, env *testhelper.TestEnv) *externalapi.Client {
 
 func askConfirmation(t *testing.T, c *externalapi.Client, contactID int64) (externalapi.ConfirmationRequestsCreateRes, error) {
 	t.Helper()
-	return c.ConfirmationRequestsCreate(t.Context(), externalapi.ConfirmationRequestsCreateParams{ContactId: externalapi.EntityId(contactID)})
+	return c.ConfirmationRequestsCreate(t.Context(), externalapi.ConfirmationRequestsCreateParams{ContactId: testhelper.EID[externalapi.EntityId](contactID)})
 }
 
 // An unconfirmed Contact of a Workspace that requires confirmed opt-in gets one confirmation email
@@ -47,13 +47,13 @@ func TestAConfirmationRequestMakesAnUnconfirmedContactMailable(t *testing.T) {
 	env.SetUpAcmeConfirmationEmail(t)
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteWorkspacesSetConfirmedOptIn(ctx,
 		&siteapi.SiteSetConfirmedOptInInput{Enabled: true},
-		siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceId: fixtures.AcmeID})
+		siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	c := requester(t, env)
 	const address = "late.reader@example.com"
 	created, err := c.ContactsCreate(ctx, &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress(address)}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
-	contactID := int64(created.Response.ID)
+	contactID := testhelper.Key(created.Response.ID)
 	audience := func() []int64 {
 		s := env.DB.Scoped(fixtures.AcmeID)
 		p, err := eligibility.BroadcastAudience(channels.Email, 0)

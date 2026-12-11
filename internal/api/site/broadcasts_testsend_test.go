@@ -29,7 +29,7 @@ import (
 // System sender (ADR 0041).
 func testSendAsJane(_ *testhelper.TestEnv, c *siteapi.Client, to string) (*siteapi.TestSendEmailBroadcastResult, error) {
 	return c.SiteEmailBroadcastsTestSend(context.Background(), &siteapi.SiteTestSendEmailBroadcastInput{Email: siteapi.EmailAddress(to)},
-		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: fixtures.GlobexID, ID: idStr(fixtures.BroadcastGlobexID)})
+		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: idStr(fixtures.BroadcastGlobexID)})
 }
 
 // testSendOverHTTP is testSendAsJane's request sent by the User of email, answered whole: the
@@ -182,7 +182,7 @@ func TestSiteTestSendWithAVerifiedDomainKeepsTheOrdinaryPath(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	res, err := c.SiteEmailBroadcastsTestSend(t.Context(), &siteapi.SiteTestSendEmailBroadcastInput{Email: "anyone@example.com"},
-		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)})
+		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastDraftID)})
 	require.NoError(t, err)
 
 	got := res

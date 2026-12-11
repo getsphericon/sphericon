@@ -154,7 +154,7 @@ func TestExternalContactsEraseKeepsHowTheOptOutWasMade(t *testing.T) {
 	}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
 
-	read := channelOf(t, consentOf(t, initechClient(t, env, "contacts:read"), int64(created.Response.ID)), externalapi.ChannelStateChannelEmail)
+	read := channelOf(t, consentOf(t, initechClient(t, env, "contacts:read"), testhelper.Key(created.Response.ID)), externalapi.ChannelStateChannelEmail)
 	vias := lo.SliceToMap(read.OptOuts, func(o externalapi.StandingOptOut) (externalapi.SendingSourceKind, externalapi.NilOptOutVia) {
 		return o.SendingSource.Kind, o.Via
 	})

@@ -20,7 +20,7 @@ func TestSiteEventsListMostRecentFirst(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	ok, err := c.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{WorkspaceId: fixtures.AcmeID})
+	ok, err := c.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 
 	// The page is ordered most-recent-first: each item's createdAt is >= the next.
@@ -36,7 +36,7 @@ func TestSiteEventsListFilterByAction(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	ok, err := c.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceId: fixtures.AcmeID,
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
 		Action:      siteapi.NewOptString("purchase"),
 	})
 	require.NoError(t, err)
@@ -55,7 +55,7 @@ func TestSiteEventsListFilterByEmail(t *testing.T) {
 	// Upper-cased on purpose: the match must be case-insensitive because contact
 	// emails are stored as entered while collect events are lowercased.
 	ok, err := c.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceId: fixtures.AcmeID,
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
 		Email:       siteapi.NewOptString("ALICE@example.com"),
 	})
 	require.NoError(t, err)
@@ -74,7 +74,7 @@ func TestSiteEventsListUnknownWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	_, err := c.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{WorkspaceId: 999999})
+	_, err := c.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](999999)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
@@ -87,7 +87,7 @@ func TestSiteEventsActions(t *testing.T) {
 	ctx := t.Context()
 
 	// Many fixture events are page_views: de-duplication shows it once.
-	res, err := c.SiteEventsActions(ctx, siteapi.SiteEventsActionsParams{WorkspaceId: fixtures.AcmeID})
+	res, err := c.SiteEventsActions(ctx, siteapi.SiteEventsActionsParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 
 	assert.True(t, sort.StringsAreSorted(res.Actions), "actions are sorted")
@@ -105,7 +105,7 @@ func TestSiteEventsActionsNameNoRetention(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	res, err := c.SiteEventsActions(t.Context(), siteapi.SiteEventsActionsParams{WorkspaceId: fixtures.AcmeID})
+	res, err := c.SiteEventsActions(t.Context(), siteapi.SiteEventsActionsParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 
 	keys := jsonKeys(t, res)
@@ -116,7 +116,7 @@ func TestSiteEventsActionsUnknownWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	_, err := c.SiteEventsActions(t.Context(), siteapi.SiteEventsActionsParams{WorkspaceId: 999999})
+	_, err := c.SiteEventsActions(t.Context(), siteapi.SiteEventsActionsParams{WorkspaceId: testhelper.EID[siteapi.EntityId](999999)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
@@ -128,11 +128,11 @@ func TestSiteEventsPropertyKeysOfAnAction(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	res, err := c.SiteEventsPropertyKeys(t.Context(), siteapi.SiteEventsPropertyKeysParams{
-		WorkspaceId: fixtures.AcmeID, Action: "lesson_completed",
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), Action: "lesson_completed",
 	})
 	require.NoError(t, err)
 	none, err := c.SiteEventsPropertyKeys(t.Context(), siteapi.SiteEventsPropertyKeysParams{
-		WorkspaceId: fixtures.AcmeID, Action: "never_recorded",
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), Action: "never_recorded",
 	})
 	require.NoError(t, err)
 
@@ -158,7 +158,7 @@ func TestSiteContactTimelineCountsLinkedEventsByOccurrence(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	days := testhelper.TrailingDays(acmeToday(t, env, env.FixturesNow()), 30)
-	params := siteapi.SiteEventsContactTimelineParams{WorkspaceId: fixtures.AcmeID, ContactId: fixtures.ContactLiamID}
+	params := siteapi.SiteEventsContactTimelineParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: testhelper.EID[siteapi.EntityId](fixtures.ContactLiamID)}
 	for _, tc := range []struct {
 		machine bool
 		count   int32
@@ -174,9 +174,9 @@ func TestSiteContactTimelineCountsLinkedEventsByOccurrence(t *testing.T) {
 		}
 		assert.Equal(t, tc.count, counts["rule_click"])
 	}
-	page, err := c.SiteEventsList(ctx, siteapi.SiteEventsListParams{WorkspaceId: fixtures.AcmeID, Action: siteapi.NewOptString("rule_click")})
+	page, err := c.SiteEventsList(ctx, siteapi.SiteEventsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), Action: siteapi.NewOptString("rule_click")})
 	require.NoError(t, err)
 	byID := lo.KeyBy(page.Items, func(e siteapi.SiteEventResource) siteapi.EntityId { return e.ID })
-	assert.True(t, byID[fixtures.EventRuleClickAnonymousID].ContactId.Null)
-	assert.Equal(t, siteapi.NewNilEntityId(fixtures.ContactLiamID), byID[fixtures.EventRuleClickLiamID].ContactId)
+	assert.True(t, byID[testhelper.EID[siteapi.EntityId](fixtures.EventRuleClickAnonymousID)].ContactId.Null)
+	assert.Equal(t, siteapi.NewNilEntityId(testhelper.EID[siteapi.EntityId](fixtures.ContactLiamID)), byID[testhelper.EID[siteapi.EntityId](fixtures.EventRuleClickLiamID)].ContactId)
 }

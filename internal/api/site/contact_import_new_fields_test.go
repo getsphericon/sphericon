@@ -76,7 +76,7 @@ func TestAContactImportPreviewCountsTheNewCustomFields(t *testing.T) {
 	_, err := saveMapping(t, owner, imp, in)
 	require.NoError(t, err)
 
-	preview, err := owner.SiteContactImportsPreview(t.Context(), siteapi.SiteContactImportsPreviewParams{WorkspaceId: fixtures.AcmeID, ImportId: imp.ID})
+	preview, err := owner.SiteContactImportsPreview(t.Context(), siteapi.SiteContactImportsPreviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ImportId: imp.ID})
 	require.NoError(t, err)
 	created, err := env.DB.Scoped(fixtures.AcmeID).CustomField().Query().Where(customfield.KeyIn("score", "vip")).IDs(t.Context())
 	require.NoError(t, err)

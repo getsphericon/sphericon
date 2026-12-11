@@ -37,7 +37,7 @@ func TestStaffGrantAndRevocationApplyToAnExistingSession(t *testing.T) {
 	manager := h.staffManager(t)
 	reader := h.staffReader(t)
 	grants := staffapi.StaffMembersGrantParams{
-		ID: fixtures.StaffAlsoCustomerID, Permission: staffapi.StaffPermissionInstanceAuditLogRead,
+		ID: testhelper.EID[staffapi.EntityId](fixtures.StaffAlsoCustomerID), Permission: staffapi.StaffPermissionInstanceAuditLogRead,
 	}
 	revokes := staffapi.StaffMembersRevokeParams(grants)
 	audit := func(client *staffapi.Client) error {
@@ -54,10 +54,10 @@ func TestStaffGrantAndRevocationApplyToAnExistingSession(t *testing.T) {
 		fmt.Sprintf(`{"id":{"to":%d},"email":{"to":%q},"permission":{"to":"instance_audit_log.read"}}`, fixtures.StaffAlsoCustomerID, fixtures.StaffAlsoCustomerEmail))
 
 	require.NoError(t, manager.StaffMembersGrant(t.Context(), staffapi.StaffMembersGrantParams{
-		ID: fixtures.StaffAlsoCustomerID, Permission: staffapi.StaffPermissionStaffGrantsRevoke,
+		ID: testhelper.EID[staffapi.EntityId](fixtures.StaffAlsoCustomerID), Permission: staffapi.StaffPermissionStaffGrantsRevoke,
 	}))
 	require.NoError(t, reader.StaffMembersRevoke(t.Context(), staffapi.StaffMembersRevokeParams{
-		ID: fixtures.StaffEnrolledID, Permission: grants.Permission,
+		ID: testhelper.EID[staffapi.EntityId](fixtures.StaffEnrolledID), Permission: grants.Permission,
 	}))
 	requireProblem(t, audit(manager), http.StatusForbidden)
 	require.NoError(t, audit(reader))
@@ -66,10 +66,10 @@ func TestStaffGrantAndRevocationApplyToAnExistingSession(t *testing.T) {
 	requireProblem(t, audit(reader), http.StatusForbidden)
 
 	require.NoError(t, manager.StaffMembersGrant(t.Context(), staffapi.StaffMembersGrantParams{
-		ID: fixtures.StaffAlsoCustomerID, Permission: staffapi.StaffPermissionStaffGrantsGrant,
+		ID: testhelper.EID[staffapi.EntityId](fixtures.StaffAlsoCustomerID), Permission: staffapi.StaffPermissionStaffGrantsGrant,
 	}))
 	requireProblem(t, reader.StaffMembersGrant(t.Context(), staffapi.StaffMembersGrantParams{
-		ID: fixtures.StaffJobsReaderID, Permission: staffapi.StaffPermissionInstanceAuditLogRead,
+		ID: testhelper.EID[staffapi.EntityId](fixtures.StaffJobsReaderID), Permission: staffapi.StaffPermissionInstanceAuditLogRead,
 	}), http.StatusForbidden)
 }
 
@@ -77,8 +77,8 @@ func TestStaffGrantAndDisableRequireRecentTOTP(t *testing.T) {
 	h := newHarness(t)
 	token := h.session(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword, fixtures.StaffEnrolledTotpSecret)
 	manager := h.env.StaffWithToken(t, token.Value)
-	grant := staffapi.StaffMembersGrantParams{ID: fixtures.StaffAlsoCustomerID, Permission: staffapi.StaffPermissionJobsRead}
-	disable := staffapi.StaffMembersDisableParams{ID: fixtures.StaffAlsoCustomerID}
+	grant := staffapi.StaffMembersGrantParams{ID: testhelper.EID[staffapi.EntityId](fixtures.StaffAlsoCustomerID), Permission: staffapi.StaffPermissionJobsRead}
+	disable := staffapi.StaffMembersDisableParams{ID: testhelper.EID[staffapi.EntityId](fixtures.StaffAlsoCustomerID)}
 
 	h.clock.Advance(5 * time.Minute)
 	refusedGrant := requireProblem(t, manager.StaffMembersGrant(t.Context(), grant), http.StatusForbidden)
@@ -100,11 +100,11 @@ func TestDisablingAStaffMemberEndsAllSessionsAndOutstandingLoginChallenges(t *te
 	manager := h.staffManager(t)
 	first := h.session(t, fixtures.StaffAlsoCustomerEmail, fixtures.StaffAlsoCustomerPassword, fixtures.StaffAlsoCustomerTotpSecret)
 	reader := h.env.StaffWithToken(t, first.Value)
-	disable := staffapi.StaffMembersDisableParams{ID: fixtures.StaffAlsoCustomerID}
+	disable := staffapi.StaffMembersDisableParams{ID: testhelper.EID[staffapi.EntityId](fixtures.StaffAlsoCustomerID)}
 	requireProblem(t, reader.StaffMembersDisable(t.Context(), disable), http.StatusForbidden)
 
 	require.NoError(t, manager.StaffMembersGrant(t.Context(), staffapi.StaffMembersGrantParams{
-		ID: fixtures.StaffAlsoCustomerID, Permission: staffapi.StaffPermissionStaffInvitationsCreate,
+		ID: testhelper.EID[staffapi.EntityId](fixtures.StaffAlsoCustomerID), Permission: staffapi.StaffPermissionStaffInvitationsCreate,
 	}))
 	_, err := reader.StaffInvitationsCreate(t.Context(), &staffapi.StaffInvitationInput{
 		Email: "staff-disabled-actor@example.com", Permissions: []staffapi.StaffPermission{},
@@ -141,7 +141,7 @@ func TestDisablingAStaffMemberEndsAllSessionsAndOutstandingLoginChallenges(t *te
 		Action: staffapi.NewOptString(string(staffapi.InstanceAuditActionInstanceStaffInvitationCreate)),
 	})
 	require.NotEmpty(t, entries.Items)
-	assert.EqualValues(t, fixtures.StaffAlsoCustomerID, entries.Items[0].Actor.Value.ID)
+	assert.Equal(t, testhelper.EID[staffapi.EntityId](fixtures.StaffAlsoCustomerID), entries.Items[0].Actor.Value.ID)
 	assert.EqualValues(t, fixtures.StaffAlsoCustomerEmail, entries.Items[0].Actor.Value.Email)
 }
 
@@ -156,7 +156,7 @@ func TestPendingInvitationsAndUnconfirmedAccountsDoNotReplaceLastAccessManager(t
 	}
 	for _, permission := range permissions {
 		require.NoError(t, manager.StaffMembersGrant(t.Context(), staffapi.StaffMembersGrantParams{
-			ID: fixtures.StaffFreshID, Permission: permission,
+			ID: testhelper.EID[staffapi.EntityId](fixtures.StaffFreshID), Permission: permission,
 		}))
 	}
 	_, err := manager.StaffInvitationsCreate(t.Context(), &staffapi.StaffInvitationInput{
@@ -164,10 +164,10 @@ func TestPendingInvitationsAndUnconfirmedAccountsDoNotReplaceLastAccessManager(t
 	})
 	require.NoError(t, err)
 
-	requireProblem(t, manager.StaffMembersDisable(t.Context(), staffapi.StaffMembersDisableParams{ID: fixtures.StaffEnrolledID}), http.StatusConflict)
+	requireProblem(t, manager.StaffMembersDisable(t.Context(), staffapi.StaffMembersDisableParams{ID: testhelper.EID[staffapi.EntityId](fixtures.StaffEnrolledID)}), http.StatusConflict)
 	for _, permission := range permissions {
 		requireProblem(t, manager.StaffMembersRevoke(t.Context(), staffapi.StaffMembersRevokeParams{
-			ID: fixtures.StaffEnrolledID, Permission: permission,
+			ID: testhelper.EID[staffapi.EntityId](fixtures.StaffEnrolledID), Permission: permission,
 		}), http.StatusConflict)
 	}
 	entries := auditPage(t, manager, staffapi.StaffInstanceListAuditEntriesParams{
@@ -188,18 +188,18 @@ func TestConcurrentStaffRevokeAndDisableKeepAnAccessManager(t *testing.T) {
 		staffapi.StaffPermissionStaffMembersDisable,
 	} {
 		require.NoError(t, manager.StaffMembersGrant(t.Context(), staffapi.StaffMembersGrantParams{
-			ID: fixtures.StaffAlsoCustomerID, Permission: permission,
+			ID: testhelper.EID[staffapi.EntityId](fixtures.StaffAlsoCustomerID), Permission: permission,
 		}))
 	}
 
 	errs := h.env.QueueBehindKey(t, staffmembers.AccessLockKey,
 		testhelper.Writer{Name: "revoke", Run: func() error {
 			return manager.StaffMembersRevoke(t.Context(), staffapi.StaffMembersRevokeParams{
-				ID: fixtures.StaffEnrolledID, Permission: staffapi.StaffPermissionStaffMembersRead,
+				ID: testhelper.EID[staffapi.EntityId](fixtures.StaffEnrolledID), Permission: staffapi.StaffPermissionStaffMembersRead,
 			})
 		}},
 		testhelper.Writer{Name: "disable", Run: func() error {
-			return other.StaffMembersDisable(t.Context(), staffapi.StaffMembersDisableParams{ID: fixtures.StaffAlsoCustomerID})
+			return other.StaffMembersDisable(t.Context(), staffapi.StaffMembersDisableParams{ID: testhelper.EID[staffapi.EntityId](fixtures.StaffAlsoCustomerID)})
 		}},
 	)
 	require.NoError(t, errs["revoke"])
@@ -225,7 +225,7 @@ func (h *harness) staffReader(t *testing.T) *staffapi.Client {
 func listedStaffMember(t *testing.T, list *staffapi.StaffMemberList, id int64) staffapi.StaffMemberResource {
 	t.Helper()
 	index := slices.IndexFunc(list.Items, func(member staffapi.StaffMemberResource) bool {
-		return int64(member.ID) == id
+		return testhelper.Key(member.ID) == id
 	})
 	require.NotEqual(t, -1, index)
 	return list.Items[index]
@@ -238,7 +238,7 @@ func requireStaffAccessAudit(t *testing.T, reader *staffapi.Client, action staff
 	})
 	require.NotEmpty(t, entries.Items)
 	entry := entries.Items[0]
-	assert.EqualValues(t, actorID, entry.Actor.Value.ID)
+	assert.Equal(t, actorID, testhelper.Key(entry.Actor.Value.ID))
 	assert.Equal(t, action, entry.Action)
 	diff, err := json.Marshal(entry.Diff)
 	require.NoError(t, err)

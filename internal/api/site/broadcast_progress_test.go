@@ -24,7 +24,7 @@ func TestSiteBroadcastProgressAndETA(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 	id := int64(fixtures.BroadcastSendingID)
 	getOf := func(id int64) siteapi.SiteEmailBroadcastResource {
-		got, err := c.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
+		got, err := c.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
 		require.NoError(t, err)
 		res := got
 		return *res

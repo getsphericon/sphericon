@@ -2,6 +2,7 @@ package external
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/api/external/resources"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
@@ -45,7 +46,7 @@ func (h *Handlers) SegmentsCreate(ctx context.Context, req *externalapi.CreateSe
 
 func (h *Handlers) SegmentsGet(ctx context.Context, params externalapi.SegmentsGetParams) (*externalapi.SegmentsGetOKHeaders, error) {
 	ws := auth.TokenScoped(ctx)
-	id := int64(params.ID)
+	id := resources.EntityKey(params.ID)
 	s, err := h.segments.Get(ctx, ws, id)
 	if err != nil {
 		return nil, err
@@ -63,7 +64,7 @@ func (h *Handlers) SegmentsUpdate(ctx context.Context, req *externalapi.UpdateSe
 		return nil, err
 	}
 	ws := auth.TokenScoped(ctx)
-	id := int64(params.ID)
+	id := resources.EntityKey(params.ID)
 	in, err := inputs.SegmentUpdate(req)
 	if err != nil {
 		return nil, err
@@ -83,7 +84,7 @@ func (h *Handlers) SegmentsUpdate(ctx context.Context, req *externalapi.UpdateSe
 // SegmentsArchive archives a segment (ADR 0049); a draft Broadcast refuses it with 409.
 func (h *Handlers) SegmentsArchive(ctx context.Context, params externalapi.SegmentsArchiveParams) (*externalapi.SegmentsGetOKHeaders, error) {
 	ws := auth.TokenScoped(ctx)
-	id := int64(params.ID)
+	id := resources.EntityKey(params.ID)
 	s, err := h.segments.Archive(ctx, ws, id)
 	if err != nil {
 		return nil, err
@@ -98,7 +99,7 @@ func (h *Handlers) SegmentsArchive(ctx context.Context, params externalapi.Segme
 // SegmentsUnarchive restores an archived segment to the list.
 func (h *Handlers) SegmentsUnarchive(ctx context.Context, params externalapi.SegmentsUnarchiveParams) (*externalapi.SegmentsGetOKHeaders, error) {
 	ws := auth.TokenScoped(ctx)
-	id := int64(params.ID)
+	id := resources.EntityKey(params.ID)
 	s, err := h.segments.Unarchive(ctx, ws, id)
 	if err != nil {
 		return nil, err

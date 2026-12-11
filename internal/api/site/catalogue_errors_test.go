@@ -20,7 +20,7 @@ func TestSiteAutomationsErrorBranches(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	acme, foreign := siteapi.EntityId(fixtures.AcmeID), siteapi.EntityId(fixtures.GlobexID)
+	acme, foreign := testhelper.EID[siteapi.EntityId](fixtures.AcmeID), testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
 	known := idStr(fixtures.AutomationWelcomeSeriesID)
 	missing := idStr(99999)
 
@@ -77,9 +77,9 @@ func TestSiteAutomationsErrorBranches(t *testing.T) {
 	})
 
 	t.Run("activate and deactivate", func(t *testing.T) {
-		_, err := c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, int64(known)))}, siteapi.SiteAutomationsPublishParams{WorkspaceId: foreign, ID: known})
+		_, err := c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, testhelper.Key(known)))}, siteapi.SiteAutomationsPublishParams{WorkspaceId: foreign, ID: known})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
-		_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, int64(missing)))}, siteapi.SiteAutomationsPublishParams{WorkspaceId: acme, ID: missing})
+		_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, testhelper.Key(missing)))}, siteapi.SiteAutomationsPublishParams{WorkspaceId: acme, ID: missing})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
 		_, err = c.SiteAutomationsDeactivate(ctx, siteapi.SiteAutomationsDeactivateParams{WorkspaceId: foreign, ID: known})
@@ -100,7 +100,7 @@ func TestSiteSegmentsErrorBranches(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	acme, foreign := siteapi.EntityId(fixtures.AcmeID), siteapi.EntityId(fixtures.GlobexID)
+	acme, foreign := testhelper.EID[siteapi.EntityId](fixtures.AcmeID), testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
 	known := idStr(fixtures.SegmentProPlanID)
 	missing := idStr(99999)
 
@@ -148,7 +148,7 @@ func TestSiteTemplatesErrorBranches(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	acme, foreign := siteapi.EntityId(fixtures.AcmeID), siteapi.EntityId(fixtures.GlobexID)
+	acme, foreign := testhelper.EID[siteapi.EntityId](fixtures.AcmeID), testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
 	known := idStr(fixtures.TemplateWelcomeID)
 	missing := idStr(99999)
 
@@ -159,7 +159,7 @@ func TestSiteTemplatesErrorBranches(t *testing.T) {
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: acme})
 	require.NoError(t, err)
 	created := r2
-	stored, err := env.DB.EmailTemplate.Get(ctx, int64(created.ID))
+	stored, err := env.DB.EmailTemplate.Get(ctx, testhelper.Key(created.ID))
 	require.NoError(t, err)
 	assert.Equal(t, "S", stored.Subject)
 
@@ -204,7 +204,7 @@ func TestSiteWebhooksErrorBranches(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	acme, foreign := siteapi.EntityId(fixtures.AcmeID), siteapi.EntityId(fixtures.GlobexID)
+	acme, foreign := testhelper.EID[siteapi.EntityId](fixtures.AcmeID), testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
 	known := idStr(fixtures.WebhookCodebasicsID)
 	missing := idStr(99999)
 	events := []string{systemevent.ContactCreated}
@@ -216,7 +216,7 @@ func TestSiteWebhooksErrorBranches(t *testing.T) {
 	r3, err := c.SiteWebhooksCreate(ctx, &siteapi.CreateWebhookInput{URL: "https://x.test/h", EventTypes: events, Enabled: siteapi.NewOptBool(false)}, siteapi.SiteWebhooksCreateParams{WorkspaceId: acme})
 	require.NoError(t, err)
 	created := r3
-	stored, err := env.DB.WebhookEndpoint.Get(ctx, int64(created.ID))
+	stored, err := env.DB.WebhookEndpoint.Get(ctx, testhelper.Key(created.ID))
 	require.NoError(t, err)
 	assert.NotNil(t, stored.DisabledAt)
 	assert.NotEmpty(t, stored.SecretEncrypted)

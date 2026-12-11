@@ -211,7 +211,7 @@ func publishBranch(t *testing.T, env *testhelper.TestEnv, doc string) error {
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite, apitokens.ScopeAutomationsPublish)
 	a, err := saveBranch(t, c, doc)
 	require.NoError(t, err)
-	_, err = c.AutomationsPublish(t.Context(), externalapi.AutomationsPublishParams{ID: a.ID, IfMatch: testhelper.ETag(env.AutomationRevision(t.Context(), t, int64(a.ID)))})
+	_, err = c.AutomationsPublish(t.Context(), externalapi.AutomationsPublishParams{ID: a.ID, IfMatch: testhelper.ETag(env.AutomationRevision(t.Context(), t, testhelper.Key(a.ID)))})
 	return err
 }
 

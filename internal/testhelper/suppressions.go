@@ -56,7 +56,7 @@ func (env *TestEnv) UnsubscribeFromEverything(ctx context.Context, destination s
 func SendingSourceIn(src sendingsource.Source) externalapi.OptSendingSourceInput {
 	in := externalapi.SendingSourceInput{Kind: externalapi.SendingSourceKind(src.Kind())}
 	if id, ok := src.AutomationID(); ok {
-		in.AutomationId = externalapi.NewOptEntityId(externalapi.EntityId(id))
+		in.AutomationId = externalapi.NewOptEntityId(EID[externalapi.EntityId](id))
 	}
 	return externalapi.NewOptSendingSourceInput(in)
 }

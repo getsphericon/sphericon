@@ -179,7 +179,7 @@ func moveAddress(t *testing.T, env *testhelper.TestEnv, contactID int64, address
 	body := testhelper.SiteContactEdit(ctx, t, john, fixtures.AcmeID, contactID, func(in *siteapi.SiteUpdateContactInput) {
 		in.Email = address
 	})
-	_, err := john.SiteContactsUpdate(ctx, body, siteapi.SiteContactsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(contactID)})
+	_, err := john.SiteContactsUpdate(ctx, body, siteapi.SiteContactsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](contactID)})
 	require.NoError(t, err)
 }
 
@@ -207,7 +207,7 @@ func TestAnErasureBeforeTheReachBackDeletesTheKeptCopyOfTheAddressesClick(t *tes
 	})
 	require.NoError(t, err)
 
-	_, err = env.ExternalScoped(t, apitokens.ScopeContactsErase).ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: externalapi.EntityId(fixtures.ContactBobID)})
+	_, err = env.ExternalScoped(t, apitokens.ScopeContactsErase).ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: testhelper.EID[externalapi.EntityId](fixtures.ContactBobID)})
 	require.NoError(t, err)
 
 	aliceClick, alicePath := keptBy(t, env, alice, clicks.wait)

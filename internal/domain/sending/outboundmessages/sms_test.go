@@ -33,7 +33,7 @@ import (
 func textTo(t *testing.T, env *testhelper.TestEnv, account testhelper.TwilioAccount, key string) outboundmessages.Request {
 	t.Helper()
 	c := env.DB.Contact.GetX(t.Context(), fixtures.ContactTexterID)
-	id := int64(account.Integration.ID)
+	id := testhelper.Key(account.Integration.ID)
 	return outboundmessages.Request{
 		Ref:           outboundmessages.BroadcastRef{BroadcastID: fixtures.BroadcastSmsSentID},
 		Key:           key,
@@ -67,7 +67,7 @@ func sendText(t *testing.T, env *testhelper.TestEnv, req outboundmessages.Reques
 func TestTheProviderLimitOfATwilioIntegrationPacesItsTexts(t *testing.T) {
 	env := testhelper.Setup(t)
 	account := connectConfirmedTexter(t, env)
-	env.DB.Integration.UpdateOneID(int64(account.Integration.ID)).SetMaxPerDay(1).ExecX(t.Context())
+	env.DB.Integration.UpdateOneID(testhelper.Key(account.Integration.ID)).SetMaxPerDay(1).ExecX(t.Context())
 
 	first := sendText(t, env, textTo(t, env, account, "sms:1"))
 	second := sendText(t, env, textTo(t, env, account, "sms:2"))

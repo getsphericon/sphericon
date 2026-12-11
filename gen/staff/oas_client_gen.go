@@ -2647,8 +2647,8 @@ func (c *Client) sendStaffInvitationsCancel(ctx context.Context, params StaffInv
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := int64(params.ID); true {
-				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			if unwrapped := string(params.ID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {
@@ -3010,8 +3010,8 @@ func (c *Client) sendStaffInvitationsReissue(ctx context.Context, params StaffIn
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := int64(params.ID); true {
-				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			if unwrapped := string(params.ID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {
@@ -3143,8 +3143,8 @@ func (c *Client) sendStaffJobsCancel(ctx context.Context, params StaffJobsCancel
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := int64(params.ID); true {
-				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			if unwrapped := string(params.ID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {
@@ -3276,8 +3276,8 @@ func (c *Client) sendStaffJobsDelete(ctx context.Context, params StaffJobsDelete
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := int64(params.ID); true {
-				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			if unwrapped := string(params.ID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {
@@ -3408,8 +3408,8 @@ func (c *Client) sendStaffJobsGet(ctx context.Context, params StaffJobsGetParams
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := int64(params.ID); true {
-				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			if unwrapped := string(params.ID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {
@@ -4079,8 +4079,8 @@ func (c *Client) sendStaffJobsRetry(ctx context.Context, params StaffJobsRetryPa
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := int64(params.ID); true {
-				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			if unwrapped := string(params.ID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {
@@ -4672,8 +4672,8 @@ func (c *Client) sendStaffMembersDisable(ctx context.Context, params StaffMember
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := int64(params.ID); true {
-				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			if unwrapped := string(params.ID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {
@@ -4807,8 +4807,8 @@ func (c *Client) sendStaffMembersGrant(ctx context.Context, params StaffMembersG
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := int64(params.ID); true {
-				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			if unwrapped := string(params.ID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {
@@ -5073,8 +5073,8 @@ func (c *Client) sendStaffMembersRevoke(ctx context.Context, params StaffMembers
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := int64(params.ID); true {
-				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			if unwrapped := string(params.ID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {
@@ -5346,8 +5346,8 @@ func (c *Client) sendStaffSignupItemsDelete(ctx context.Context, params StaffSig
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := int64(params.ID); true {
-				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			if unwrapped := string(params.ID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {
@@ -5480,8 +5480,8 @@ func (c *Client) sendStaffSignupItemsGet(ctx context.Context, params StaffSignup
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := int64(params.ID); true {
-				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			if unwrapped := string(params.ID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {
@@ -5728,8 +5728,8 @@ func (c *Client) sendStaffSignupItemsListVersions(ctx context.Context, params St
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := int64(params.ID); true {
-				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			if unwrapped := string(params.ID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {
@@ -5865,8 +5865,8 @@ func (c *Client) sendStaffSignupItemsPublish(ctx context.Context, request *Staff
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := int64(params.ID); true {
-				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			if unwrapped := string(params.ID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {
@@ -6121,8 +6121,8 @@ func (c *Client) sendStaffSignupItemsSaveDraft(ctx context.Context, request *Sta
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := int64(params.ID); true {
-				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			if unwrapped := string(params.ID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {
@@ -6260,8 +6260,8 @@ func (c *Client) sendStaffSignupItemsUpdate(ctx context.Context, request *StaffS
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := int64(params.ID); true {
-				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			if unwrapped := string(params.ID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {

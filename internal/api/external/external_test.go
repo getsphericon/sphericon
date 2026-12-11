@@ -66,7 +66,7 @@ func TestExternalContactsCRUD(t *testing.T) {
 	_, err = c.ContactsGet(ctx, externalapi.ContactsGetParams{ID: entityIDString(fixtures.ContactAliceID)})
 	require.NoError(t, err)
 
-	_, err = c.ContactsGet(ctx, externalapi.ContactsGetParams{ID: 999999})
+	_, err = c.ContactsGet(ctx, externalapi.ContactsGetParams{ID: testhelper.EID[externalapi.EntityId](999999)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
 	_, err = c.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: entityIDString(fixtures.ContactAliceID)})
@@ -86,7 +86,7 @@ func TestExternalContactsCreatePublishesContactCreated(t *testing.T) {
 
 	published := env.QueuedMatching(t, systemevent.ContactCreated, map[string]any{"email": "published@example.com"})
 	publishedIDs := lo.Map(published, func(m testhelper.QueuedMessage, _ int) string { return fmt.Sprint(m.Data["contactId"]) })
-	assert.Equal(t, []string{strconv.FormatInt(int64(created.Response.ID), 10)}, publishedIDs, "contact.created published once")
+	assert.Equal(t, []string{strconv.FormatInt(testhelper.Key(created.Response.ID), 10)}, publishedIDs, "contact.created published once")
 }
 
 func TestExternalAuthAndScopes(t *testing.T) {

@@ -68,7 +68,7 @@ func (c *StaffConverterImpl) AuditEntriesToResources(source []auditlog.View) []s
 }
 func (c *StaffConverterImpl) AuditEntryToResource(source auditlog.View) staffee.StaffAuditEntryResource {
 	var staffeeapiStaffAuditEntryResource staffee.StaffAuditEntryResource
-	staffeeapiStaffAuditEntryResource.ID = staffee.EntityId(source.ID)
+	staffeeapiStaffAuditEntryResource.ID = StaffeeEntityID(source.ID)
 	staffeeapiStaffAuditEntryResource.OccurredAt = staffTimestamp(source.OccurredAt)
 	staffeeapiStaffAuditEntryResource.Actor = c.AuditActorToResource(source)
 	staffeeapiStaffAuditEntryResource.Credential = staffAuditCredential(c, source.Credential)
@@ -110,7 +110,7 @@ func (c *StaffConverterImpl) DeliverabilityToResource(source abusedetector.Deliv
 }
 func (c *StaffConverterImpl) DomainRatesToResource(source abusedetector.DomainRates) staffee.StaffDomainRates {
 	var staffeeapiStaffDomainRates staffee.StaffDomainRates
-	staffeeapiStaffDomainRates.SendingDomainId = staffee.EntityId(source.SendingDomainID)
+	staffeeapiStaffDomainRates.SendingDomainId = StaffeeEntityID(source.SendingDomainID)
 	staffeeapiStaffDomainRates.Domain = source.Domain
 	staffeeapiStaffDomainRates.ComplaintRate = c.RateToResource(source.Complaint)
 	staffeeapiStaffDomainRates.ComplaintCoverage = c.RateToResource(source.ComplaintCoverage)
@@ -120,7 +120,7 @@ func (c *StaffConverterImpl) DomainRatesToResource(source abusedetector.DomainRa
 func (c *StaffConverterImpl) HoldToResource(source *ent.Hold) staffee.StaffHold {
 	var staffeeapiStaffHold staffee.StaffHold
 	if source != nil {
-		staffeeapiStaffHold.ID = staffee.EntityId((*source).ID)
+		staffeeapiStaffHold.ID = StaffeeEntityID((*source).ID)
 		staffeeapiStaffHold.Key = (*source).Key
 		staffeeapiStaffHold.ReasonCode = (*source).ReasonCode
 		staffeeapiStaffHold.Message = (*source).Message
@@ -273,7 +273,7 @@ func (c *StaffConverterImpl) SignupSurveyCountsToResource(source signupsurveyres
 func (c *StaffConverterImpl) SignupSurveyResponseToResource(source *ent.SignupSurveyResponse) staffee.StaffSignupSurveyResponseResource {
 	var staffeeapiStaffSignupSurveyResponseResource staffee.StaffSignupSurveyResponseResource
 	if source != nil {
-		staffeeapiStaffSignupSurveyResponseResource.UserId = staffee.EntityId((*source).UserID)
+		staffeeapiStaffSignupSurveyResponseResource.UserId = StaffeeEntityID((*source).UserID)
 		staffeeapiStaffSignupSurveyResponseResource.Role = c.SignupRoleToResource((*source).Role)
 		staffeeapiStaffSignupSurveyResponseResource.RoleOtherText = staffee.NewNilStringFromPtr((*source).RoleOtherText)
 		staffeeapiStaffSignupSurveyResponseResource.CompanySize = c.SignupCompanySizeToResource((*source).CompanySize)
@@ -303,7 +303,7 @@ func (c *StaffConverterImpl) SuspensionActorKindToResource(source workspace.Susp
 func (c *StaffConverterImpl) WorkspaceDetailToResource(source *ent.Workspace) staffee.StaffWorkspaceDetailResource {
 	var staffeeapiStaffWorkspaceDetailResource staffee.StaffWorkspaceDetailResource
 	if source != nil {
-		staffeeapiStaffWorkspaceDetailResource.ID = staffee.EntityId((*source).ID)
+		staffeeapiStaffWorkspaceDetailResource.ID = StaffeeEntityID((*source).ID)
 		staffeeapiStaffWorkspaceDetailResource.Name = (*source).Name
 		staffeeapiStaffWorkspaceDetailResource.CreatedAt = staffTimestamp((*source).CreatedAt)
 		staffeeapiStaffWorkspaceDetailResource.DiscardedAt = nilTimestamp((*source).DiscardedAt)
@@ -321,7 +321,7 @@ func (c *StaffConverterImpl) WorkspaceDetailToResource(source *ent.Workspace) st
 func (c *StaffConverterImpl) WorkspaceToResource(source *ent.Workspace) staffee.StaffWorkspaceResource {
 	var staffeeapiStaffWorkspaceResource staffee.StaffWorkspaceResource
 	if source != nil {
-		staffeeapiStaffWorkspaceResource.ID = staffee.EntityId((*source).ID)
+		staffeeapiStaffWorkspaceResource.ID = StaffeeEntityID((*source).ID)
 		staffeeapiStaffWorkspaceResource.Name = (*source).Name
 		staffeeapiStaffWorkspaceResource.CreatedAt = staffTimestamp((*source).CreatedAt)
 		staffeeapiStaffWorkspaceResource.DiscardedAt = nilTimestamp((*source).DiscardedAt)

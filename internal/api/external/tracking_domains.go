@@ -2,6 +2,7 @@ package external
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/api/external/resources"
 
 	"github.com/getsphericon/sphericon/ent"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
@@ -47,7 +48,7 @@ func (h *Handlers) TrackingDomainsCreate(ctx context.Context, req *externalapi.S
 
 // TrackingDomainsGet reads one Tracking domain of the Workspace with the records to publish.
 func (h *Handlers) TrackingDomainsGet(ctx context.Context, params externalapi.TrackingDomainsGetParams) (*externalapi.TrackingDomainsGetOKHeaders, error) {
-	d, err := h.trackingDomains.Get(ctx, auth.TokenScoped(ctx), int64(params.ID))
+	d, err := h.trackingDomains.Get(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -57,7 +58,7 @@ func (h *Handlers) TrackingDomainsGet(ctx context.Context, params externalapi.Tr
 
 // TrackingDomainsVerify checks a Tracking domain now.
 func (h *Handlers) TrackingDomainsVerify(ctx context.Context, params externalapi.TrackingDomainsVerifyParams) (*externalapi.TrackingDomainsGetOKHeaders, error) {
-	d, err := h.trackingDomains.Verify(ctx, auth.TokenScoped(ctx), int64(params.ID))
+	d, err := h.trackingDomains.Verify(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -67,7 +68,7 @@ func (h *Handlers) TrackingDomainsVerify(ctx context.Context, params externalapi
 
 // TrackingDomainsRemove removes a Tracking domain by its role.
 func (h *Handlers) TrackingDomainsRemove(ctx context.Context, params externalapi.TrackingDomainsRemoveParams) (*externalapi.TrackingDomainsRemoveNoContent, error) {
-	if err := h.trackingDomains.Remove(ctx, auth.TokenScoped(ctx), int64(params.ID)); err != nil {
+	if err := h.trackingDomains.Remove(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID)); err != nil {
 		return nil, err
 	}
 	return &externalapi.TrackingDomainsRemoveNoContent{}, nil

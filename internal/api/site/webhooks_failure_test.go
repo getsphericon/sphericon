@@ -17,7 +17,7 @@ func TestSiteWebhooksShowTheFailureState(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 
-	failing, err := c.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.WebhookCodebasicsFailingID)})
+	failing, err := c.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.WebhookCodebasicsFailingID)})
 	require.NoError(t, err)
 	res := failing
 	f, has := res.Failure.Get()
@@ -27,7 +27,7 @@ func TestSiteWebhooksShowTheFailureState(t *testing.T) {
 	assert.Equal(t, int32(7), f.ConsecutiveFailures)
 	assert.True(t, time.Time(f.Since).Before(time.Time(f.LastFailureAt)))
 
-	healthy, err := c.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.WebhookCodebasicsID)})
+	healthy, err := c.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.WebhookCodebasicsID)})
 	require.NoError(t, err)
 	assert.False(t, healthy.Failure.IsSet())
 }
@@ -37,20 +37,20 @@ func TestSiteWebhooksShowWhyAnEndpointTurnedItselfOff(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 
-	gone, err := c.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.WebhookCodebasicsGoneID)})
+	gone, err := c.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.WebhookCodebasicsGoneID)})
 	require.NoError(t, err)
 	res := gone
 	assert.False(t, res.Enabled)
 	assert.Equal(t, siteapi.WebhookDisabledReasonGone, res.DisabledReason.Value)
 	assert.True(t, res.DisabledAt.IsSet(), "when it turned off is shown")
 
-	byOwner, err := c.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.WebhookCodebasicsDisabledID)})
+	byOwner, err := c.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.WebhookCodebasicsDisabledID)})
 	require.NoError(t, err)
 	ownerRes := byOwner
 	assert.Equal(t, siteapi.WebhookDisabledReasonOwner, ownerRes.DisabledReason.Value)
 	assert.True(t, ownerRes.DisabledAt.IsSet())
 
-	healthy, err := c.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.WebhookCodebasicsID)})
+	healthy, err := c.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.WebhookCodebasicsID)})
 	require.NoError(t, err)
 	assert.False(t, healthy.DisabledReason.IsSet())
 	assert.False(t, healthy.DisabledAt.IsSet())

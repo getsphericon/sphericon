@@ -20,7 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-var acme = serviceapi.EntityId(fixtures.AcmeID)
+var acme = testhelper.EID[serviceapi.EntityId](fixtures.AcmeID)
 
 func (h *harness) holdClient(t *testing.T) *serviceapi.Client {
 	t.Helper()
@@ -195,13 +195,13 @@ func TestHoldsOfAnUnknownWorkspaceAreNotFound(t *testing.T) {
 	h := newHarness(t)
 	c := h.holdClient(t)
 
-	_, err := c.ServiceHoldsList(t.Context(), serviceapi.ServiceHoldsListParams{WorkspaceId: 999999})
+	_, err := c.ServiceHoldsList(t.Context(), serviceapi.ServiceHoldsListParams{WorkspaceId: testhelper.EID[serviceapi.EntityId](999999)})
 	testhelper.ServiceRefusal(t, err, http.StatusNotFound)
 	_, err = c.ServiceHoldsSet(t.Context(), &serviceapi.HoldInput{
 		ReasonCode: "r", Message: "m", ExpiresAt: serviceapi.Timestamp(h.clock.Now().Add(time.Hour)),
-	}, serviceapi.ServiceHoldsSetParams{WorkspaceId: 999999, Key: "k"})
+	}, serviceapi.ServiceHoldsSetParams{WorkspaceId: testhelper.EID[serviceapi.EntityId](999999), Key: "k"})
 	testhelper.ServiceRefusal(t, err, http.StatusNotFound)
-	_, err = c.ServiceHoldsClear(t.Context(), serviceapi.ServiceHoldsClearParams{WorkspaceId: 999999, Key: "k"})
+	_, err = c.ServiceHoldsClear(t.Context(), serviceapi.ServiceHoldsClearParams{WorkspaceId: testhelper.EID[serviceapi.EntityId](999999), Key: "k"})
 	testhelper.ServiceRefusal(t, err, http.StatusNotFound)
 }
 

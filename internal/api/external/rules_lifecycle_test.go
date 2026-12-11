@@ -31,7 +31,7 @@ func TestExternalRulesDeleteKeepsARuleWithOrWithoutFirings(t *testing.T) {
 		_, discardedAt := res.Response.DiscardedAt.Get()
 		assert.True(t, discardedAt, "the Rule is kept, marked discarded")
 		_, err = c.RulesUpdate(ctx, &externalapi.UpdateRuleInput{Name: externalapi.NewOptName("renamed")},
-			externalapi.RulesUpdateParams{ID: id, IfMatch: testhelper.ETag(env.RuleRevision(ctx, t, int64(id)))})
+			externalapi.RulesUpdateParams{ID: id, IfMatch: testhelper.ETag(env.RuleRevision(ctx, t, testhelper.Key(id)))})
 		testhelper.ExternalRefusal(t, err, http.StatusNotFound, "a deleted Rule changes no more")
 	}
 }

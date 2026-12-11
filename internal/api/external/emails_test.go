@@ -27,7 +27,7 @@ func variablesTemplate(db *ent.Client) *ent.EmailTemplate {
 }
 
 func templateID(tmpl *ent.EmailTemplate) externalapi.EntityId {
-	return externalapi.EntityId(tmpl.ID)
+	return testhelper.EID[externalapi.EntityId](tmpl.ID)
 }
 
 // A transactional send renders the referenced template with per-call variables
@@ -173,7 +173,7 @@ func TestExternalEmailsSendMissingTemplate(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeEmailsSend)
 
 	_, err := c.EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
-		TemplateId:  999999,
+		TemplateId:  testhelper.EID[externalapi.EntityId](999999),
 		Destination: "x@example.com",
 	}, externalapi.EmailsSendParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
@@ -209,7 +209,7 @@ func TestExternalEmailsSendRecordsTrace(t *testing.T) {
 	}, externalapi.EmailsSendParams{})
 	require.NoError(t, err)
 
-	rec, err := env.DB.Scoped(fixtures.AcmeID).OutboundMessage().Get(ctx, int64(sentMessage.Response.ID))
+	rec, err := env.DB.Scoped(fixtures.AcmeID).OutboundMessage().Get(ctx, testhelper.Key(sentMessage.Response.ID))
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessage.StatusSent, rec.Status)
 	assert.Equal(t, outboundmessage.KindTransactional, rec.Kind)
@@ -251,7 +251,7 @@ func TestExternalEmailsSendIdempotentReplay(t *testing.T) {
 	recorded, err := env.DB.OutboundMessage.Query().
 		Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.Destination("once@example.com")).IDs(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, []int64{int64(first.ID)}, recorded, "one record for the key")
+	assert.Equal(t, []int64{testhelper.Key(first.ID)}, recorded, "one record for the key")
 }
 
 // A suppressed send still records a row and honors the idempotency key, but emits
@@ -302,13 +302,13 @@ func TestExternalMessagesGetFollowsTheDeliveryOfASend(t *testing.T) {
 	assert.True(t, read.Response.DeliveredAt.Null)
 
 	delivered := time.Now().UTC()
-	require.NoError(t, env.DB.Scoped(fixtures.AcmeID).OutboundMessage().UpdateOneID(int64(sent.Response.ID)).SetDeliveredAt(delivered).Exec(ctx))
+	require.NoError(t, env.DB.Scoped(fixtures.AcmeID).OutboundMessage().UpdateOneID(testhelper.Key(sent.Response.ID)).SetDeliveredAt(delivered).Exec(ctx))
 	read, err = c.MessagesGet(ctx, externalapi.MessagesGetParams{ID: sent.Response.ID})
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.MessageStatusDelivered, read.Response.Status, "its status moved with the delivery")
 	assert.False(t, read.Response.DeliveredAt.Null)
 
-	require.NoError(t, env.DB.Scoped(fixtures.AcmeID).OutboundMessage().UpdateOneID(int64(sent.Response.ID)).SetBouncedAt(delivered).Exec(ctx))
+	require.NoError(t, env.DB.Scoped(fixtures.AcmeID).OutboundMessage().UpdateOneID(testhelper.Key(sent.Response.ID)).SetBouncedAt(delivered).Exec(ctx))
 	read, err = c.MessagesGet(ctx, externalapi.MessagesGetParams{ID: sent.Response.ID})
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.MessageStatusBounced, read.Response.Status, "a bounce is final")

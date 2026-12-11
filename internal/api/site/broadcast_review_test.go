@@ -23,7 +23,7 @@ import (
 func reviewOf(t *testing.T, env *testhelper.TestEnv, id int64) *siteapi.BroadcastReview {
 	t.Helper()
 	r, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsReview(t.Context(),
-		siteapi.SiteBroadcastsReviewParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
+		siteapi.SiteBroadcastsReviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 	return r
 }
@@ -33,7 +33,7 @@ func renameOverAPI(t *testing.T, env *testhelper.TestEnv, bearer string, id int6
 	t.Helper()
 	_, err := testhelper.UpdateEmailBroadcast(t.Context(), env.ExternalWithToken(t, bearer),
 		&externalapi.UpdateEmailBroadcastInput{Name: externalapi.NewOptName(externalapi.Name(name))},
-		externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(env.BroadcastRevision(t.Context(), t, id)), ID: externalapi.EntityId(id)})
+		externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(env.BroadcastRevision(t.Context(), t, id)), ID: testhelper.EID[externalapi.EntityId](id)})
 	require.NoError(t, err)
 }
 
@@ -43,7 +43,7 @@ func renameInApp(t *testing.T, env *testhelper.TestEnv, email string, id int64, 
 	c := env.SiteActor(t, email)
 	_, err := c.SiteEmailBroadcastsUpdate(t.Context(), testhelper.SiteEmailEdit(t.Context(), t, c, fixtures.AcmeID, id, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Name = siteapi.Name(name)
-	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
+	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 }
 
@@ -73,23 +73,23 @@ func TestTheReviewListsTheAgentConnectionThatDraftedAndTheUserWhoEdited(t *testi
 	agent := env.MetadataClientBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeBroadcastsRead, apitokens.ScopeBroadcastsWrite)
 	created, err := testhelper.CreateEmailBroadcast(t.Context(), env.ExternalWithToken(t, agent), &externalapi.CreateEmailBroadcastInput{
 		Name:      "Agent's draft",
-		SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
+		SegmentId: externalapi.NewOptEntityId(testhelper.EID[externalapi.EntityId](fixtures.SegmentAllContactsAcmeID)),
 		Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Big news"), Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, testhelper.ParagraphBlocks("Hi"))}),
 	})
 	require.NoError(t, err)
-	id := int64(created.Response.ID)
+	id := testhelper.Key(created.Response.ID)
 
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	_, err = john.SiteEmailBroadcastsUpdate(t.Context(), testhelper.SiteEmailEdit(t.Context(), t, john, fixtures.AcmeID, id, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Content.Subject = "Bigger news"
-	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
+	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 
 	got := shownAuthors(reviewOf(t, env, id))
 	assert.Equal(t, []shown{
-		{Kind: siteapi.AuthorKindAgentConnection, UserID: siteapi.NewOptEntityId(fixtures.MemberMaryID), UserName: fixtures.MemberMaryName,
+		{Kind: siteapi.AuthorKindAgentConnection, UserID: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.MemberMaryID)), UserName: fixtures.MemberMaryName,
 			TokenName: "Example Agent", ClientName: "Example Agent", ClientHost: siteapi.NewNilString("agent.example")},
-		{Kind: siteapi.AuthorKindUser, UserID: siteapi.NewOptEntityId(fixtures.OwnerJohnID), UserName: fixtures.OwnerJohnName},
+		{Kind: siteapi.AuthorKindUser, UserID: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.OwnerJohnID)), UserName: fixtures.OwnerJohnName},
 	}, got)
 }
 
@@ -108,7 +108,7 @@ func TestEachCredentialShowsAsItsOwnAuthor(t *testing.T) {
 	renameOverAPI(t, env, personal, fixtures.BroadcastDraftID, "by a script again")
 
 	got := shownAuthors(reviewOf(t, env, fixtures.BroadcastDraftID))
-	mary := siteapi.NewOptEntityId(fixtures.MemberMaryID)
+	mary := siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.MemberMaryID))
 	assert.Equal(t, []shown{
 		{Kind: siteapi.AuthorKindAPIToken, UserID: mary, UserName: fixtures.MemberMaryName, TokenName: "personal script"},
 		{Kind: siteapi.AuthorKindAgentConnection, UserID: mary, UserName: fixtures.MemberMaryName, TokenName: "Fixture Connector",
@@ -127,19 +127,19 @@ func TestScheduleApprovesTheAuthorsSoFar(t *testing.T) {
 	renameInApp(t, env, fixtures.AdminAliceEmail, id, "Before the schedule")
 
 	_, err := john.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, id)), ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour))},
-		siteapi.SiteBroadcastsScheduleParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
+		siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 	afterSchedule := reviewOf(t, env, id)
 	assert.Empty(t, afterSchedule.Authors)
 
-	_, err = env.ExternalScoped(t, apitokens.ScopeBroadcastsSend).BroadcastsUnschedule(ctx, externalapi.BroadcastsUnscheduleParams{ID: externalapi.EntityId(id)})
+	_, err = env.ExternalScoped(t, apitokens.ScopeBroadcastsSend).BroadcastsUnschedule(ctx, externalapi.BroadcastsUnscheduleParams{ID: testhelper.EID[externalapi.EntityId](id)})
 	require.NoError(t, err)
 	afterUnschedule := reviewOf(t, env, id)
 	assert.Empty(t, afterUnschedule.Authors)
 
 	renameInApp(t, env, fixtures.MemberMaryEmail, id, "After the schedule")
 	got := shownAuthors(reviewOf(t, env, id))
-	assert.Equal(t, []shown{{Kind: siteapi.AuthorKindUser, UserID: siteapi.NewOptEntityId(fixtures.MemberMaryID), UserName: fixtures.MemberMaryName}}, got)
+	assert.Equal(t, []shown{{Kind: siteapi.AuthorKindUser, UserID: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.MemberMaryID)), UserName: fixtures.MemberMaryName}}, got)
 }
 
 // The review holds the revision it was computed on.
@@ -158,9 +158,9 @@ func TestOnlyAUsersOrATokensContentChangeIsAnAuthor(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	_, err := john.SiteBroadcastsArchive(ctx, siteapi.SiteBroadcastsArchiveParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.BroadcastDraftID)})
+	_, err := john.SiteBroadcastsArchive(ctx, siteapi.SiteBroadcastsArchiveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftID)})
 	require.NoError(t, err)
-	_, err = john.SiteBroadcastsUnarchive(ctx, siteapi.SiteBroadcastsUnarchiveParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.BroadcastDraftID)})
+	_, err = john.SiteBroadcastsUnarchive(ctx, siteapi.SiteBroadcastsUnarchiveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftID)})
 	require.NoError(t, err)
 
 	renameAs(t, env, events.Actor{Kind: events.ActorSystem}, "Renamed by the system")
@@ -197,18 +197,18 @@ func TestAGoneUserAndARevokedTokenStillShow(t *testing.T) {
 	renameInApp(t, env, fixtures.MemberMaryEmail, fixtures.BroadcastDraftID, "by Mary")
 	renameInApp(t, env, fixtures.AdminAliceEmail, fixtures.BroadcastDraftID, "by Alice")
 
-	tokens, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SitePersonalTokensList(ctx, siteapi.SitePersonalTokensListParams{WorkspaceId: fixtures.AcmeID})
+	tokens, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SitePersonalTokensList(ctx, siteapi.SitePersonalTokensListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	script, found := lo.Find(tokens, func(tk siteapi.SitePersonalTokenResource) bool { return tk.Name == "personal script" })
 	require.True(t, found)
-	err = env.SiteActor(t, fixtures.OwnerJohnEmail).SitePersonalTokensDelete(ctx, siteapi.SitePersonalTokensDeleteParams{WorkspaceId: fixtures.AcmeID, ID: script.ID})
+	err = env.SiteActor(t, fixtures.OwnerJohnEmail).SitePersonalTokensDelete(ctx, siteapi.SitePersonalTokensDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: script.ID})
 	require.NoError(t, err)
 	deleteSelf(t, env, fixtures.MemberMaryEmail, fixtures.MemberMaryPassword)
 	deleteSelf(t, env, fixtures.AdminAliceEmail, fixtures.AdminAlicePassword)
 
 	got := shownAuthors(reviewOf(t, env, fixtures.BroadcastDraftID))
 	assert.Equal(t, []shown{
-		{Kind: siteapi.AuthorKindAPIToken, UserID: siteapi.NewOptEntityId(fixtures.OwnerJohnID), UserName: fixtures.OwnerJohnName, TokenName: "personal script"},
+		{Kind: siteapi.AuthorKindAPIToken, UserID: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.OwnerJohnID)), UserName: fixtures.OwnerJohnName, TokenName: "personal script"},
 		{Kind: siteapi.AuthorKindUser, UserName: fixtures.MemberMaryName},
 		{Kind: siteapi.AuthorKindUser, UserName: fixtures.AdminAliceName},
 	}, got)

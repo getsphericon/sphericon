@@ -52,7 +52,7 @@ func TestExportContactsDeliversAContactAgainOnACustomFieldEdit(t *testing.T) {
 
 	_, err := c.ContactsUpdate(t.Context(), &externalapi.UpdateContactInput{
 		CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{"plan": jx.Raw(`"team"`)}),
-	}, externalapi.ContactsUpdateParams{ID: entityIDString(fixtures.ContactLiamID), IfMatch: testhelper.ETag(env.ContactRevision(t.Context(), t, int64(entityIDString(fixtures.ContactLiamID))))})
+	}, externalapi.ContactsUpdateParams{ID: entityIDString(fixtures.ContactLiamID), IfMatch: testhelper.ETag(env.ContactRevision(t.Context(), t, testhelper.Key(entityIDString(fixtures.ContactLiamID))))})
 	require.NoError(t, err)
 
 	after := readExportContacts(t, c, before.cursor, 0)

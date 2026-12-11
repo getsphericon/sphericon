@@ -2,6 +2,7 @@ package external
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/api/external/resources"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
@@ -30,7 +31,7 @@ func (h *Handlers) TemplatesCreate(ctx context.Context, req *externalapi.CreateT
 }
 
 func (h *Handlers) TemplatesGet(ctx context.Context, params externalapi.TemplatesGetParams) (*externalapi.TemplatesGetOKHeaders, error) {
-	id := int64(params.ID)
+	id := resources.EntityKey(params.ID)
 
 	scoped := auth.TokenScoped(ctx)
 	tpl, err := h.templates.Get(ctx, scoped, id)
@@ -46,7 +47,7 @@ func (h *Handlers) TemplatesUpdate(ctx context.Context, req *externalapi.UpdateT
 	if err != nil {
 		return nil, err
 	}
-	id := int64(params.ID)
+	id := resources.EntityKey(params.ID)
 
 	scoped := auth.TokenScoped(ctx)
 	in := inputs.TemplateUpdate(req)
@@ -60,7 +61,7 @@ func (h *Handlers) TemplatesUpdate(ctx context.Context, req *externalapi.UpdateT
 }
 
 func (h *Handlers) TemplatesDelete(ctx context.Context, params externalapi.TemplatesDeleteParams) (*externalapi.TemplatesDeleteNoContent, error) {
-	id := int64(params.ID)
+	id := resources.EntityKey(params.ID)
 
 	scoped := auth.TokenScoped(ctx)
 	err := h.templates.Delete(ctx, scoped, id)

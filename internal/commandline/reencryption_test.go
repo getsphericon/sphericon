@@ -228,9 +228,9 @@ func setUpStaffInvitationSecrets(t *testing.T, env *testhelper.TestEnv, now time
 	assert.Equal(t, staffapi.StaffInvitationDeliveryStatusQueued, queued.Invitation.DeliveryStatus)
 
 	return staffInvitationSecrets{
-		activationID: int64(issued.Invitation.ID),
+		activationID: testhelper.Key(issued.Invitation.ID),
 		totpSecret:   activation.Enrolment.Secret,
-		deliveryID:   int64(queued.Invitation.ID),
+		deliveryID:   testhelper.Key(queued.Invitation.ID),
 	}
 }
 

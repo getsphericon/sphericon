@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
+	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -142,7 +143,7 @@ func inUseBody(e *liveuse.Error) *siteapi.ProblemDetails {
 	p := Body(http.StatusConflict, e.Error())
 	p.Code = mapper.Code(validation.CodeInUse)
 	p.UsedBy = lo.Map(e.Users, func(u liveuse.User, _ int) siteapi.UsedBy {
-		by := siteapi.UsedBy{Kind: mapper.UsedByKind(u.Kind), ID: siteapi.EntityId(u.ID), Name: u.Name}
+		by := siteapi.UsedBy{Kind: mapper.UsedByKind(u.Kind), ID: convert.ID[siteapi.EntityId](u.ID), Name: u.Name}
 		if u.Count > 0 {
 			by.Count = siteapi.NewOptInt32(narrow.Int32(u.Count))
 		}

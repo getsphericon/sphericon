@@ -2,6 +2,7 @@ package external
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/api/external/resources"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
@@ -22,7 +23,7 @@ func (h *Handlers) CapturedMessagesList(ctx context.Context, params externalapi.
 
 // CapturedMessagesGet returns one Captured message in full.
 func (h *Handlers) CapturedMessagesGet(ctx context.Context, params externalapi.CapturedMessagesGetParams) (*externalapi.CapturedMessageResourceHeaders, error) {
-	row, err := h.captured.Get(ctx, auth.TokenScoped(ctx), int64(params.ID))
+	row, err := h.captured.Get(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -32,7 +33,7 @@ func (h *Handlers) CapturedMessagesGet(ctx context.Context, params externalapi.C
 
 // CapturedMessagesDelete deletes one Captured message.
 func (h *Handlers) CapturedMessagesDelete(ctx context.Context, params externalapi.CapturedMessagesDeleteParams) (*externalapi.CapturedMessagesDeleteNoContent, error) {
-	err := h.captured.Delete(ctx, auth.TokenScoped(ctx), int64(params.ID))
+	err := h.captured.Delete(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}

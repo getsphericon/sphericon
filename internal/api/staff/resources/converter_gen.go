@@ -29,7 +29,7 @@ func (c *ConverterImpl) ActivationStartToResource(source staffmembers.Activation
 func (c *ConverterImpl) ActivityWorkspaceToResource(source *ent.Workspace) staff.StaffActivityWorkspace {
 	var staffapiStaffActivityWorkspace staff.StaffActivityWorkspace
 	if source != nil {
-		staffapiStaffActivityWorkspace.ID = staff.EntityId((*source).ID)
+		staffapiStaffActivityWorkspace.ID = EntityID((*source).ID)
 		staffapiStaffActivityWorkspace.Name = (*source).Name
 	}
 	return staffapiStaffActivityWorkspace
@@ -64,7 +64,7 @@ func (c *ConverterImpl) InstanceAuditEntriesToResources(source []*ent.InstanceAu
 func (c *ConverterImpl) InstanceAuditEntryToResource(source *ent.InstanceAuditEntry) staff.StaffInstanceAuditEntryResource {
 	var staffapiStaffInstanceAuditEntryResource staff.StaffInstanceAuditEntryResource
 	if source != nil {
-		staffapiStaffInstanceAuditEntryResource.ID = staff.EntityId((*source).ID)
+		staffapiStaffInstanceAuditEntryResource.ID = EntityID((*source).ID)
 		staffapiStaffInstanceAuditEntryResource.OccurredAt = timestamp((*source).CreatedAt)
 		staffapiStaffInstanceAuditEntryResource.Actor = optStaffMember(c, (*source).Edges.StaffMember)
 		staffapiStaffInstanceAuditEntryResource.Action = staff.InstanceAuditAction((*source).Action)
@@ -145,7 +145,7 @@ func (c *ConverterImpl) JobStateToResource(source rivertype.JobState) staff.Staf
 func (c *ConverterImpl) JobToResource(source *rivertype.JobRow) staff.StaffJob {
 	var staffapiStaffJob staff.StaffJob
 	if source != nil {
-		staffapiStaffJob.ID = staff.EntityId((*source).ID)
+		staffapiStaffJob.ID = EntityID((*source).ID)
 		staffapiStaffJob.Kind = (*source).Kind
 		staffapiStaffJob.Queue = (*source).Queue
 		staffapiStaffJob.State = c.JobStateToResource((*source).State)
@@ -188,7 +188,7 @@ func (c *ConverterImpl) SignupItemKindToResource(source signupitem.Kind) staff.S
 }
 func (c *ConverterImpl) SignupItemToResource(source signupitems.Item) staff.StaffSignupItemResource {
 	var staffapiStaffSignupItemResource staff.StaffSignupItemResource
-	staffapiStaffSignupItemResource.ID = staff.EntityId(source.ID)
+	staffapiStaffSignupItemResource.ID = EntityID(source.ID)
 	staffapiStaffSignupItemResource.Key = staff.SignupItemKey(source.Key)
 	staffapiStaffSignupItemResource.Title = staff.SignupItemTitle(source.Title)
 	staffapiStaffSignupItemResource.Kind = c.SignupItemKindToResource(source.Kind)
@@ -230,7 +230,7 @@ func (c *ConverterImpl) StaffInvitationDeliveryStatusToResource(source staffinvi
 func (c *ConverterImpl) StaffInvitationToResource(source *ent.StaffInvitation) staff.StaffInvitationResource {
 	var staffapiStaffInvitationResource staff.StaffInvitationResource
 	if source != nil {
-		staffapiStaffInvitationResource.ID = staff.EntityId((*source).ID)
+		staffapiStaffInvitationResource.ID = EntityID((*source).ID)
 		staffapiStaffInvitationResource.Email = staff.EmailAddress((*source).Email)
 		staffapiStaffInvitationResource.Permissions = make([]staff.StaffPermission, len((*source).Permissions))
 		for i := 0; i < len((*source).Permissions); i++ {
@@ -252,7 +252,7 @@ func (c *ConverterImpl) StaffInvitationsToResources(source []*ent.StaffInvitatio
 func (c *ConverterImpl) StaffMemberToAccessResource(source *ent.StaffMember) staff.StaffMemberResource {
 	var staffapiStaffMemberResource staff.StaffMemberResource
 	if source != nil {
-		staffapiStaffMemberResource.ID = staff.EntityId((*source).ID)
+		staffapiStaffMemberResource.ID = EntityID((*source).ID)
 		staffapiStaffMemberResource.Email = staff.EmailAddress((*source).Email)
 		staffapiStaffMemberResource.Permissions = make([]staff.StaffPermission, len((*source).Permissions))
 		for i := 0; i < len((*source).Permissions); i++ {
@@ -265,7 +265,7 @@ func (c *ConverterImpl) StaffMemberToAccessResource(source *ent.StaffMember) sta
 func (c *ConverterImpl) StaffMemberToMeResource(source *ent.StaffMember) staff.StaffMeResource {
 	var staffapiStaffMeResource staff.StaffMeResource
 	if source != nil {
-		staffapiStaffMeResource.ID = staff.EntityId((*source).ID)
+		staffapiStaffMeResource.ID = EntityID((*source).ID)
 		staffapiStaffMeResource.Email = staff.EmailAddress((*source).Email)
 		staffapiStaffMeResource.Permissions = make([]staff.StaffPermission, len((*source).Permissions))
 		for i := 0; i < len((*source).Permissions); i++ {
@@ -278,7 +278,7 @@ func (c *ConverterImpl) StaffMemberToMeResource(source *ent.StaffMember) staff.S
 func (c *ConverterImpl) StaffMemberToResource(source *ent.StaffMember) staff.StaffResource {
 	var staffapiStaffResource staff.StaffResource
 	if source != nil {
-		staffapiStaffResource.ID = staff.EntityId((*source).ID)
+		staffapiStaffResource.ID = EntityID((*source).ID)
 		staffapiStaffResource.Email = staff.EmailAddress((*source).Email)
 	}
 	return staffapiStaffResource

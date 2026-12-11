@@ -31,17 +31,17 @@ func TestExternalIntegrationsListReportsProviderLimitAndUsage(t *testing.T) {
 	require.NoError(t, err)
 	acme, err := env.DB.Scoped(fixtures.AcmeID).Integration().Query().Order(ent.Desc(integration.FieldCreatedAt), ent.Desc(integration.FieldID)).IDs(ctx)
 	require.NoError(t, err)
-	listed := lo.Map(list.Response.Items, func(it externalapi.IntegrationResource, _ int) int64 { return int64(it.ID) })
+	listed := lo.Map(list.Response.Items, func(it externalapi.IntegrationResource, _ int) int64 { return testhelper.Key(it.ID) })
 	require.Equal(t, acme, listed, "Acme's Integrations, newest first")
 	for _, it := range list.Response.Items {
 		assert.NotEqual(t, fixtures.IntegrationGlobexName, it.Name, "Globex's Integrations are not visible")
 	}
 
 	def, found := lo.Find(list.Response.Items, func(it externalapi.IntegrationResource) bool {
-		return int64(it.ID) == fixtures.IntegrationAcmeDefaultID
+		return testhelper.Key(it.ID) == fixtures.IntegrationAcmeDefaultID
 	})
 	require.True(t, found, "the default Integration is listed")
-	assert.EqualValues(t, fixtures.IntegrationAcmeDefaultID, def.ID)
+	assert.Equal(t, testhelper.EID[externalapi.EntityId](fixtures.IntegrationAcmeDefaultID), def.ID)
 	assert.Equal(t, fixtures.IntegrationAcmeDefaultName, def.Name)
 	assert.True(t, def.IsDefault)
 	assert.Equal(t, int32(14), def.ProviderLimit.PerSecond.Limit.Or(0))
@@ -51,7 +51,7 @@ func TestExternalIntegrationsListReportsProviderLimitAndUsage(t *testing.T) {
 	assert.Empty(t, def.ProviderLimit.Warnings)
 
 	ses, found := lo.Find(list.Response.Items, func(it externalapi.IntegrationResource) bool {
-		return int64(it.ID) == fixtures.IntegrationAcmeSesID
+		return testhelper.Key(it.ID) == fixtures.IntegrationAcmeSesID
 	})
 	require.True(t, found, "the SES Integration is listed")
 	assert.True(t, ses.ProviderLimit.PerSecond.Limit.Null)
@@ -71,9 +71,9 @@ func TestExternalIntegrationsListIsPaginatedAndWorkspaceScoped(t *testing.T) {
 	pages := cursorPages(t, func(cursor externalapi.OptString) (*externalapi.IntegrationList, error) {
 		return testhelper.ResponseOf(c.IntegrationsList(ctx, externalapi.IntegrationsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(1)}))
 	})
-	paged := lo.Map(lo.Flatten(pages), func(it externalapi.IntegrationResource, _ int) int64 { return int64(it.ID) })
+	paged := lo.Map(lo.Flatten(pages), func(it externalapi.IntegrationResource, _ int) int64 { return testhelper.Key(it.ID) })
 	pagedIDs := lo.Map(pages, func(p []externalapi.IntegrationResource, _ int) []int64 {
-		return lo.Map(p, func(it externalapi.IntegrationResource, _ int) int64 { return int64(it.ID) })
+		return lo.Map(p, func(it externalapi.IntegrationResource, _ int) int64 { return testhelper.Key(it.ID) })
 	})
 	assert.Equal(t, lo.Chunk(acme, 1), pagedIDs, "one Integration a page")
 	assert.Equal(t, acme, paged, "newest first, none skipped or repeated")
@@ -82,7 +82,7 @@ func TestExternalIntegrationsListIsPaginatedAndWorkspaceScoped(t *testing.T) {
 	require.NoError(t, err)
 	kept, err := env.DB.Scoped(fixtures.AcmeID).Integration().Query().Where(integration.ProviderIn(providers.SMTP, providers.SES, providers.Telegram, providers.Twilio)).Order(ent.Desc(integration.FieldCreatedAt), ent.Desc(integration.FieldID)).IDs(ctx)
 	require.NoError(t, err)
-	allIDs := lo.Map(all.Response.Items, func(it externalapi.IntegrationResource, _ int) int64 { return int64(it.ID) })
+	allIDs := lo.Map(all.Response.Items, func(it externalapi.IntegrationResource, _ int) int64 { return testhelper.Key(it.ID) })
 	assert.Equal(t, kept, allIDs)
 	for _, it := range all.Response.Items {
 		assert.NotEqual(t, fixtures.IntegrationGlobexName, it.Name)

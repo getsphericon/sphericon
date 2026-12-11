@@ -35,8 +35,8 @@ func TestSiteEmailPreviewIsTheBodyASaveStores(t *testing.T) {
 		workspaceID siteapi.EntityId
 		style       siteapi.OptMessageStyleInput
 	}{
-		{"with its own style", fixtures.MemberMaryEmail, fixtures.AcmeID, siteapi.NewOptMessageStyleInput(siteapi.MessageStyleInput(springStyle))},
-		{"in the Brand kit's style", fixtures.InitechCoOwnerOwenEmail, fixtures.InitechID, siteapi.OptMessageStyleInput{}},
+		{"with its own style", fixtures.MemberMaryEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), siteapi.NewOptMessageStyleInput(siteapi.MessageStyleInput(springStyle))},
+		{"in the Brand kit's style", fixtures.InitechCoOwnerOwenEmail, testhelper.EID[siteapi.EntityId](fixtures.InitechID), siteapi.OptMessageStyleInput{}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			c := env.SiteActor(t, tc.email)
@@ -70,14 +70,14 @@ func TestSiteEmailPreviewRefusesAnInvalidDocumentWithEveryReason(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	before := listTemplates(ctx, t, c, fixtures.AcmeID)
+	before := listTemplates(ctx, t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
 	teal := springStyle
 	teal.AccentColor = "teal"
 
 	_, err := c.SiteEmailPreviewRender(ctx, &siteapi.SitePreviewEmailInput{
 		Doc: testhelper.Blocks[[]siteapi.EmailBlock](t,
 			`[{"type":"heading","props":{"level":4}},{"type":"button","props":{"text":"Go","url":"javascript:alert(1)"}}]`),
-	}, siteapi.SiteEmailPreviewRenderParams{WorkspaceId: fixtures.AcmeID})
+	}, siteapi.SiteEmailPreviewRenderParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/doc/0/props/level")
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/doc/1/props/url")
@@ -85,10 +85,10 @@ func TestSiteEmailPreviewRefusesAnInvalidDocumentWithEveryReason(t *testing.T) {
 	_, err = c.SiteEmailPreviewRender(ctx, &siteapi.SitePreviewEmailInput{
 		Style: siteapi.NewOptMessageStyleInput(siteapi.MessageStyleInput(teal)),
 		Doc:   testhelper.Blocks[[]siteapi.EmailBlock](t, testhelper.ParagraphBlocks("Hello")),
-	}, siteapi.SiteEmailPreviewRenderParams{WorkspaceId: fixtures.AcmeID})
+	}, siteapi.SiteEmailPreviewRenderParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	styleRefused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(styleRefused.Errors), "/style/accentColor")
-	after := listTemplates(ctx, t, c, fixtures.AcmeID)
+	after := listTemplates(ctx, t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
 	assert.Equal(t, before, after, "nothing is stored")
 }
 
@@ -99,7 +99,7 @@ func TestSiteEmailPreviewIsForMembersOfTheWorkspace(t *testing.T) {
 
 	_, err := outsider.SiteEmailPreviewRender(t.Context(), &siteapi.SitePreviewEmailInput{
 		Doc: testhelper.Blocks[[]siteapi.EmailBlock](t, testhelper.ParagraphBlocks("Hello")),
-	}, siteapi.SiteEmailPreviewRenderParams{WorkspaceId: fixtures.AcmeID})
+	}, siteapi.SiteEmailPreviewRenderParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }

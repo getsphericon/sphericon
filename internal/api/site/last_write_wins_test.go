@@ -30,7 +30,7 @@ func TestSiteWorkspaceSettingOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteWorkspacesSetTimezoneParams{WorkspaceId: fixtures.AcmeID}
+	params := siteapi.SiteWorkspacesSetTimezoneParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
 	read := acmeRevision(t, env)
 	_, err := c.SiteWorkspacesSetTimezone(ctx, &siteapi.SiteWorkspaceTimezoneInput{Timezone: "Europe/Berlin"}, params)
 	require.NoError(t, err)
@@ -52,7 +52,7 @@ func TestSiteConfirmedOptInOnAnOldRevisionSwitchesOverANewerOne(t *testing.T) {
 	require.NoError(t, err)
 
 	_, err = owner.SiteWorkspacesSetConfirmedOptIn(t.Context(), &siteapi.SiteSetConfirmedOptInInput{Revision: asRead(read), Enabled: true},
-		siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceId: fixtures.AcmeID})
+		siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 
 	require.NoError(t, err)
 	stored := env.DB.Workspace.GetX(t.Context(), fixtures.AcmeID)
@@ -64,16 +64,16 @@ func TestSiteConfirmedOptInOnAnOldRevisionSwitchesOverANewerOne(t *testing.T) {
 func TestSiteCustomFieldUpdateOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	field := fieldByKey(t, c, fixtures.AcmeID, "plan")
-	first, err := updateField(c, fixtures.AcmeID, field.ID, &siteapi.SiteUpdateCustomFieldInput{Name: siteapi.NewOptName("First")})
+	field := fieldByKey(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), "plan")
+	first, err := updateField(c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), field.ID, &siteapi.SiteUpdateCustomFieldInput{Name: siteapi.NewOptName("First")})
 	require.NoError(t, err)
 
-	second, err := updateField(c, fixtures.AcmeID, field.ID, &siteapi.SiteUpdateCustomFieldInput{
+	second, err := updateField(c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), field.ID, &siteapi.SiteUpdateCustomFieldInput{
 		Revision: asRead(field.Revision), Name: siteapi.NewOptName("Second"),
 	})
 
 	require.NoError(t, err)
-	stored := env.DB.CustomField.GetX(t.Context(), int64(field.ID))
+	stored := env.DB.CustomField.GetX(t.Context(), testhelper.Key(field.ID))
 	assert.Equal(t, "Second", stored.Name)
 	assert.Equal(t, first.Revision+1, second.Revision)
 	assert.EqualValues(t, second.Revision, stored.Revision)
@@ -84,7 +84,7 @@ func TestSiteWebhookUpdateOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteWebhooksUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.WebhookCodebasicsID)}
+	params := siteapi.SiteWebhooksUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.WebhookCodebasicsID)}
 	read, err := c.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams(params))
 	require.NoError(t, err)
 	_, err = c.SiteWebhooksUpdate(ctx, &siteapi.SiteUpdateWebhookInput{URL: siteapi.NewOptString("https://hooks.example.com/first")}, params)
@@ -105,7 +105,7 @@ func TestSiteIntegrationUpdateOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.IntegrationAcmeSesID)}
+	params := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.IntegrationAcmeSesID)}
 	read, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams(params))
 	require.NoError(t, err)
 	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{Name: siteapi.NewOptName("First")}, params)
@@ -124,7 +124,7 @@ func TestSiteContactUpdateOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteContactsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.ContactAliceID)}
+	params := siteapi.SiteContactsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.ContactAliceID)}
 	stale := testhelper.SiteContactEdit(ctx, t, c, fixtures.AcmeID, fixtures.ContactAliceID, func(in *siteapi.SiteUpdateContactInput) {
 		in.City = "Second City"
 	})
@@ -146,7 +146,7 @@ func TestSiteBroadcastUpdateOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)}
+	params := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastDraftID)}
 	stale := testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Name = "Second"
 	})
@@ -169,9 +169,9 @@ func TestSiteRuleEditOnAnOldRevisionWritesOverANewerOneAndRevertDropsTheDraft(t 
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	id := int64(fixtures.RuleTagClickedID)
-	params := siteapi.SiteRulesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)}
+	params := siteapi.SiteRulesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)}
 	read := env.RuleRevision(ctx, t, id)
-	first := ruleEdit(t, c, siteapi.EntityId(id))
+	first := ruleEdit(t, c, testhelper.EID[siteapi.EntityId](id))
 	second := first
 	first.Name = "First"
 	_, err := c.SiteRulesUpdate(ctx, &first, params)
@@ -196,7 +196,7 @@ func TestSiteAutomationUpdateOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	id := int64(fixtures.AutomationWelcomeSeriesID)
-	params := siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)}
+	params := siteapi.SiteAutomationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)}
 	read := env.AutomationRevision(ctx, t, id)
 	_, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{Name: siteapi.NewOptName("First")}, params)
 	require.NoError(t, err)
@@ -214,8 +214,8 @@ func TestSiteBrandKitSaveOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.VandelayOwnerArtEmail)
 	ctx := t.Context()
-	saveParams := siteapi.SiteBrandKitSaveParams{WorkspaceId: fixtures.VandelayID}
-	read := getBrandKit(t, c, fixtures.VandelayID)
+	saveParams := siteapi.SiteBrandKitSaveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VandelayID)}
+	read := getBrandKit(t, c, testhelper.EID[siteapi.EntityId](fixtures.VandelayID))
 	first, second := brandKitInput(), brandKitInput()
 	first.Revision, first.AccentColor = asRead(read.Revision), "#111111"
 	second.Revision, second.AccentColor = asRead(read.Revision), "#222222"
@@ -225,7 +225,7 @@ func TestSiteBrandKitSaveOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 
 	require.NoError(t, firstErr, "the first save")
 	require.NoError(t, secondErr, "the next one writes over it")
-	kit := getBrandKit(t, c, fixtures.VandelayID)
+	kit := getBrandKit(t, c, testhelper.EID[siteapi.EntityId](fixtures.VandelayID))
 	assert.True(t, kit.Saved)
 	assert.Equal(t, "#222222", kit.AccentColor)
 }
@@ -240,7 +240,7 @@ func TestSiteRulePublishWithoutARevisionIsRefused(t *testing.T) {
 	before := env.DB.Rule.GetX(ctx, id)
 
 	_, err := c.SiteRulesPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(before.Revision)},
-		siteapi.SiteRulesPublishParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
+		siteapi.SiteRulesPublishParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
 
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	after := env.DB.Rule.GetX(ctx, id)

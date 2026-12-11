@@ -49,7 +49,7 @@ func (h *harness) createWorkspace(t *testing.T, name string) int64 {
 	res, err := h.env.SiteActor(t, fixtures.OwnerJohnEmail).SiteWorkspacesCreate(t.Context(), &siteapi.SiteCreateWorkspaceInput{Name: siteapi.Name(name)})
 	require.NoError(t, err)
 	created := res
-	return int64(created.ID)
+	return testhelper.Key(created.ID)
 }
 
 // sendCapOf is the Workspace's Send cap as the console shows it.
@@ -104,9 +104,9 @@ func TestASignedUpUsersFirstWorkspaceStartsWithTheDefaultSendCap(t *testing.T) {
 		Where(workspace.HasMembershipsWith(membership.HasUserWith(user.Email("grace@example.com")))).Only(t.Context())
 	require.NoError(t, err)
 	ids := lo.Map(spaces, func(w siteapi.SiteWorkspaceResource, _ int) siteapi.EntityId { return w.ID })
-	require.Equal(t, []siteapi.EntityId{siteapi.EntityId(owned.ID)}, ids)
+	require.Equal(t, []siteapi.EntityId{testhelper.EID[siteapi.EntityId](owned.ID)}, ids)
 
-	first := h.sendCapOf(t, ee, int64(spaces[0].ID))
+	first := h.sendCapOf(t, ee, testhelper.Key(spaces[0].ID))
 	assert.Equal(t, staffeeapi.NewNilMaxPerDay(750), first)
 }
 

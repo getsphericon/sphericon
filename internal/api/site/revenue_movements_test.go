@@ -55,7 +55,7 @@ func orderProps(id, total string, extra ...string) map[string]string {
 // byDay reads the revenue of the last 7 days as {date: amount} for the days that moved.
 func byDay(t *testing.T, env *testhelper.TestEnv) (total int64, days map[string]int64) {
 	t.Helper()
-	return byDayOf(t, env.SiteActor(t, fixtures.MemberMaryEmail), fixtures.AcmeID)
+	return byDayOf(t, env.SiteActor(t, fixtures.MemberMaryEmail), testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
 }
 
 // byDayOf is byDay of the Workspace with the public id ws, read by c.
@@ -108,7 +108,7 @@ func TestARefundIdThatIsNotTextOrANumberIsRefusedAtIngest(t *testing.T) {
 
 func TestRevenueIsBucketedByTheReportDayOfTheWorkspaceTimeZone(t *testing.T) {
 	env, s := setup(t)
-	setTimezone(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmeID, "Asia/Tokyo")
+	setTimezone(t, env.SiteActor(t, fixtures.OwnerJohnEmail), testhelper.EID[siteapi.EntityId](fixtures.AcmeID), "Asia/Tokyo")
 	// 16:00 UTC is 01:00 of the next day in Tokyo.
 	lateUTC := noonDaysAgo(3).Add(4 * time.Hour)
 	tokyo, err := time.LoadLocation("Asia/Tokyo")

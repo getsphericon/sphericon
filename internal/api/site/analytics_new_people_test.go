@@ -18,7 +18,7 @@ func TestSiteAnalyticsNewPeopleRequireAuth(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteAnonymous(t)
 
-	_, err := c.SiteAnalyticsNewPeople(t.Context(), siteapi.SiteAnalyticsNewPeopleParams{WorkspaceId: fixtures.AcmeID})
+	_, err := c.SiteAnalyticsNewPeople(t.Context(), siteapi.SiteAnalyticsNewPeopleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.Error(t, err)
 }
 
@@ -26,7 +26,7 @@ func TestSiteAnalyticsNewPeopleIsRefusedForAForeignWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	_, err := c.SiteAnalyticsNewPeople(t.Context(), siteapi.SiteAnalyticsNewPeopleParams{WorkspaceId: 999999})
+	_, err := c.SiteAnalyticsNewPeople(t.Context(), siteapi.SiteAnalyticsNewPeopleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](999999)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
@@ -41,7 +41,7 @@ func TestEveryRoleReadsTheNewPeopleReport(t *testing.T) {
 	for _, email := range []string{fixtures.OwnerJohnEmail, fixtures.AdminAliceEmail, fixtures.MemberMaryEmail} {
 		c := env.SiteActor(t, email)
 		res, err := c.SiteAnalyticsNewPeople(ctx, siteapi.SiteAnalyticsNewPeopleParams{
-			WorkspaceId: fixtures.AcmeID,
+			WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
 			Range:       siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
 		})
 		require.NoError(t, err, email)

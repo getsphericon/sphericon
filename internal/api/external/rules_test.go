@@ -28,7 +28,7 @@ func TestExternalRulesReadAnEnrollAction(t *testing.T) {
 	require.True(t, published)
 	actionTypes := lo.Map(live.Actions, func(a externalapi.RuleAction, _ int) externalapi.RuleActionType { return a.Type })
 	require.Equal(t, []externalapi.RuleActionType{externalapi.RuleActionTypeEnrollAutomation}, actionTypes)
-	assert.Equal(t, entityIDString(fixtures.AutomationJobsGreetingID), live.Actions[0].AutomationId.Or(0))
+	assert.Equal(t, entityIDString(fixtures.AutomationJobsGreetingID), live.Actions[0].AutomationId.Or(testhelper.EID[externalapi.EntityId](0)))
 }
 
 func TestExternalRulesReadNeedsTheAutomationsReadScope(t *testing.T) {
@@ -81,10 +81,10 @@ func TestExternalRulesCreatePublishAndDeactivate(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.RuleStatusInactive, res.Response.Status)
 
-	_, err = author.RulesPublish(ctx, externalapi.RulesPublishParams{ID: res.Response.ID, IfMatch: testhelper.ETag(env.RuleRevision(ctx, t, int64(res.Response.ID)))})
+	_, err = author.RulesPublish(ctx, externalapi.RulesPublishParams{ID: res.Response.ID, IfMatch: testhelper.ETag(env.RuleRevision(ctx, t, testhelper.Key(res.Response.ID)))})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
-	active, err := publisher.RulesPublish(ctx, externalapi.RulesPublishParams{ID: res.Response.ID, IfMatch: testhelper.ETag(env.RuleRevision(ctx, t, int64(res.Response.ID)))})
+	active, err := publisher.RulesPublish(ctx, externalapi.RulesPublishParams{ID: res.Response.ID, IfMatch: testhelper.ETag(env.RuleRevision(ctx, t, testhelper.Key(res.Response.ID)))})
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.RuleStatusActive, active.Response.Status)
 

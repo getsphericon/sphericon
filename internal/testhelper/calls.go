@@ -18,7 +18,7 @@ func (env *TestEnv) DemoteVehementAdmin(t *testing.T) {
 	t.Helper()
 	_, err := env.SiteActor(t, fixtures.VehementOwnerValEmail).SiteMembershipsUpdate(t.Context(),
 		&siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleMember},
-		siteapi.SiteMembershipsUpdateParams{WorkspaceId: fixtures.VehementID, ID: siteapi.EntityId(fixtures.VehementAdminMembershipID)})
+		siteapi.SiteMembershipsUpdateParams{WorkspaceId: EID[siteapi.EntityId](fixtures.VehementID), ID: EID[siteapi.EntityId](fixtures.VehementAdminMembershipID)})
 	require.NoError(t, err)
 }
 
@@ -41,7 +41,7 @@ func (env *TestEnv) IdentifyVisitor(t *testing.T, visitorID, email string) {
 // AttentionItemAbout is the item of the Needs attention report of that kind about the subject id.
 func AttentionItemAbout(items []siteapi.SiteAttentionItem, kind siteapi.AttentionKind, id int64) (siteapi.SiteAttentionItem, bool) {
 	return lo.Find(items, func(i siteapi.SiteAttentionItem) bool {
-		return i.Kind == kind && !i.Subject.Null && AttentionSubjectOf(i.Subject.Value).ID == siteapi.EntityId(id)
+		return i.Kind == kind && !i.Subject.Null && AttentionSubjectOf(i.Subject.Value).ID == EID[siteapi.EntityId](id)
 	})
 }
 

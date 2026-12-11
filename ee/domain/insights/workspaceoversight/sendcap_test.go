@@ -22,12 +22,12 @@ import (
 func (h *harness) trySetSendCap(t *testing.T, c *staffeeapi.Client, id int64, perDay int32) (*staffeeapi.StaffWorkspaceChange, error) {
 	t.Helper()
 	return c.StaffWorkspacesSetSendCap(t.Context(), &staffeeapi.StaffSendCapInput{PerDay: staffeeapi.MaxPerDay(perDay)},
-		staffeeapi.StaffWorkspacesSetSendCapParams{WorkspaceId: staffeeapi.EntityId(id)})
+		staffeeapi.StaffWorkspacesSetSendCapParams{WorkspaceId: testhelper.EID[staffeeapi.EntityId](id)})
 }
 
 func (h *harness) tryClearSendCap(t *testing.T, c *staffeeapi.Client, id int64) (*staffeeapi.StaffWorkspaceChange, error) {
 	t.Helper()
-	return c.StaffWorkspacesClearSendCap(t.Context(), staffeeapi.StaffWorkspacesClearSendCapParams{WorkspaceId: staffeeapi.EntityId(id)})
+	return c.StaffWorkspacesClearSendCap(t.Context(), staffeeapi.StaffWorkspacesClearSendCapParams{WorkspaceId: testhelper.EID[staffeeapi.EntityId](id)})
 }
 
 // setSendCap is trySetSendCap for a call that is expected to succeed.
@@ -48,7 +48,7 @@ func (h *harness) clearSendCap(t *testing.T, c *staffeeapi.Client, id int64) *st
 
 func (h *harness) workspaceDetail(t *testing.T, c *staffeeapi.Client, id int64) *staffeeapi.StaffWorkspaceDetailResource {
 	t.Helper()
-	w, err := c.StaffWorkspacesGet(t.Context(), staffeeapi.StaffWorkspacesGetParams{WorkspaceId: staffeeapi.EntityId(id)})
+	w, err := c.StaffWorkspacesGet(t.Context(), staffeeapi.StaffWorkspacesGetParams{WorkspaceId: testhelper.EID[staffeeapi.EntityId](id)})
 	require.NoError(t, err)
 	return w
 }

@@ -16,7 +16,7 @@ import (
 // A settings write of a Workspace may carry the revision a form read, and it is not compared (ADR
 // 0205): a second change made on the revision the first one read is written over the first.
 func TestSiteWorkspaceSettingsOnAnOldRevisionAreWritten(t *testing.T) {
-	ws := siteapi.EntityId(fixtures.AcmeID)
+	ws := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	for name, change := range map[string]func(c *siteapi.Client, revision jx.Raw, first bool) error{
 		"rename": func(c *siteapi.Client, revision jx.Raw, first bool) error {
 			_, err := c.SiteWorkspacesUpdate(t.Context(), &siteapi.SiteUpdateWorkspaceInput{
@@ -63,12 +63,12 @@ func TestSiteWorkspaceSettingsOnAnOldRevisionAreWritten(t *testing.T) {
 func TestSiteWorkspaceSaveThatChangesNothingKeepsTheRevision(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	before, err := c.SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceId: fixtures.AcmeID})
+	before, err := c.SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 
 	saved, err := c.SiteWorkspacesUpdate(t.Context(), &siteapi.SiteUpdateWorkspaceInput{
 		Name: siteapi.Name(before.Name), PostalAddress: testhelper.Resend[siteapi.OptNilPostalAddressInput](t, &before.PostalAddress),
-	}, siteapi.SiteWorkspacesUpdateParams{WorkspaceId: fixtures.AcmeID})
+	}, siteapi.SiteWorkspacesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 
 	require.NoError(t, err)
 	assert.Equal(t, before.Revision, saved.Workspace.Revision)
@@ -86,7 +86,7 @@ func TestSiteWorkspaceStandingLeavesTheWorkspace(t *testing.T) {
 
 	_, err := owner.SiteMembershipsUpdate(ctx,
 		&siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleOwner},
-		siteapi.SiteMembershipsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.AcmeAdminMembershipID)})
+		siteapi.SiteMembershipsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.AcmeAdminMembershipID)})
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 	require.NoError(t, testhelper.Module[*workspaces.Module](env).MarkAbuseWarned(ctx, env.DB, fixtures.AcmeID))
@@ -98,6 +98,6 @@ func TestSiteWorkspaceStandingLeavesTheWorkspace(t *testing.T) {
 	assert.Equal(t, before.UpdatedAt, after.UpdatedAt, "the Workspace's row is left as it was")
 	assert.Equal(t, before.Revision, after.Revision)
 	_, err = owner.SiteWorkspacesSetTimezone(ctx, &siteapi.SiteWorkspaceTimezoneInput{Timezone: "Europe/Berlin"},
-		siteapi.SiteWorkspacesSetTimezoneParams{WorkspaceId: fixtures.AcmeID})
+		siteapi.SiteWorkspacesSetTimezoneParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 }

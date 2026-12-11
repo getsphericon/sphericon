@@ -30,7 +30,7 @@ func SiteEmailContent(c siteapi.EmailBroadcastContentInput) siteapi.OptEmailBroa
 // 0205, ADR 0206); a test changes only the fields it is about.
 func SiteEmailEdit(ctx context.Context, tb testing.TB, c *siteapi.Client, workspaceID, id int64, edit func(*siteapi.SiteUpdateEmailBroadcastInput)) *siteapi.SiteUpdateEmailBroadcastInput {
 	tb.Helper()
-	b, err := c.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: siteapi.EntityId(workspaceID), ID: siteapi.EntityId(id)})
+	b, err := c.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: EID[siteapi.EntityId](workspaceID), ID: EID[siteapi.EntityId](id)})
 	if err != nil {
 		tb.Fatalf("read email broadcast %d: %v", id, err)
 	}
@@ -45,7 +45,7 @@ func SiteEmailEdit(ctx context.Context, tb testing.TB, c *siteapi.Client, worksp
 // its editor writes it: the Broadcast as that endpoint reads it, changed by edit, as SiteEmailEdit.
 func SiteSMSEdit(ctx context.Context, tb testing.TB, c *siteapi.Client, workspaceID, id int64, edit func(*siteapi.SiteUpdateSmsBroadcastInput)) *siteapi.SiteUpdateSmsBroadcastInput {
 	tb.Helper()
-	b, err := c.SiteSmsBroadcastsGet(ctx, siteapi.SiteSmsBroadcastsGetParams{WorkspaceId: siteapi.EntityId(workspaceID), ID: siteapi.EntityId(id)})
+	b, err := c.SiteSmsBroadcastsGet(ctx, siteapi.SiteSmsBroadcastsGetParams{WorkspaceId: EID[siteapi.EntityId](workspaceID), ID: EID[siteapi.EntityId](id)})
 	if err != nil {
 		tb.Fatalf("read SMS broadcast %d: %v", id, err)
 	}
@@ -59,7 +59,7 @@ func SiteSMSEdit(ctx context.Context, tb testing.TB, c *siteapi.Client, workspac
 // SiteTelegramEdit is SiteSMSEdit for Telegram's endpoint.
 func SiteTelegramEdit(ctx context.Context, tb testing.TB, c *siteapi.Client, workspaceID, id int64, edit func(*siteapi.SiteUpdateTelegramBroadcastInput)) *siteapi.SiteUpdateTelegramBroadcastInput {
 	tb.Helper()
-	b, err := c.SiteTelegramBroadcastsGet(ctx, siteapi.SiteTelegramBroadcastsGetParams{WorkspaceId: siteapi.EntityId(workspaceID), ID: siteapi.EntityId(id)})
+	b, err := c.SiteTelegramBroadcastsGet(ctx, siteapi.SiteTelegramBroadcastsGetParams{WorkspaceId: EID[siteapi.EntityId](workspaceID), ID: EID[siteapi.EntityId](id)})
 	if err != nil {
 		tb.Fatalf("read Telegram broadcast %d: %v", id, err)
 	}

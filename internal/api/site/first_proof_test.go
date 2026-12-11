@@ -107,7 +107,7 @@ func TestAProviderProofDropsTheSecondFactorEnrolledBeforeIt(t *testing.T) {
 
 func TestAProviderProofRevokesThePersonalTokensAndAgentConnectionsOfBeforeIt(t *testing.T) {
 	env, fake := signinEnv(t)
-	minted := mintedPersonal(t, env, fixtures.OwnerJohnEmail, fixtures.AcmeID, siteapi.PersonalScopeContactsRead)
+	minted := mintedPersonal(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), siteapi.PersonalScopeContactsRead)
 	script := env.ExternalWithToken(t, minted.Token)
 	app := env.ExternalWithToken(t, env.AgentConnectionBearer(t, fixtures.OwnerJohnEmail, apitokens.ScopeContactsRead))
 	_, scriptBefore := script.ContactsList(t.Context(), externalapi.ContactsListParams{})
@@ -130,7 +130,7 @@ func TestAResetLinkProofDropsWhatWasSetUpBeforeIt(t *testing.T) {
 	squatter := squatterSession(t, env)
 	squatterLinksGoogle(t, env, fake, squatter)
 	enrollFactor(t, env)
-	minted := mintedPersonal(t, env, fixtures.OwnerJohnEmail, fixtures.AcmeID, siteapi.PersonalScopeContactsRead)
+	minted := mintedPersonal(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), siteapi.PersonalScopeContactsRead)
 
 	resetPassword(t, env, fixtures.OwnerJohnEmail)
 

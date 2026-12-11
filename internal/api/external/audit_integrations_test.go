@@ -40,7 +40,7 @@ func assertTokenAudited(t *testing.T, env *testhelper.TestEnv, targetID external
 	actor := tokenActor(t, env)
 	for _, e := range got {
 		assert.Equal(t, actor, e.Actor)
-		assert.Equal(t, testhelper.ID(targetID), e.TargetID)
+		assert.Equal(t, string(targetID), e.TargetID)
 		assert.Equal(t, targetName, e.TargetName)
 		raw, err := json.Marshal(e)
 		require.NoError(t, err)
@@ -64,11 +64,11 @@ func TestExternalIntegrationWritesAreAuditedUnderTheToken(t *testing.T) {
 	scoped := env.DB.Scoped(fixtures.AcmeID)
 
 	created := createSMTP(t, c, "Audited mailer", false)
-	row, err := scoped.Integration().Get(ctx, int64(created.ID))
+	row, err := scoped.Integration().Get(ctx, testhelper.Key(created.ID))
 	require.NoError(t, err)
 
 	_, err = c.IntegrationsUpdate(ctx, &externalapi.UpdateIntegrationInput{Config: externalapi.NewOptIntegrationConfigInput(externalapi.IntegrationConfigInput{OneOf: externalapi.NewSmtpConfigInputIntegrationConfigInputSum(smtpConfig("smtp2.example.com"))})},
-		externalapi.IntegrationsUpdateParams{ID: created.ID, IfMatch: testhelper.ETag(env.IntegrationRevision(ctx, t, int64(created.ID)))})
+		externalapi.IntegrationsUpdateParams{ID: created.ID, IfMatch: testhelper.ETag(env.IntegrationRevision(ctx, t, testhelper.Key(created.ID)))})
 	require.NoError(t, err)
 	updated, err := scoped.Integration().Get(ctx, row.ID)
 	require.NoError(t, err)
@@ -91,7 +91,7 @@ func TestExternalSendingDomainWritesAreAuditedUnderTheToken(t *testing.T) {
 	scoped := env.DB.Scoped(fixtures.AcmeID)
 
 	created := createDomain(t, c, externalapi.CreateSendingDomainInput{Domain: "audited.example.com"})
-	row, err := scoped.SendingDomain().Get(ctx, int64(created.ID))
+	row, err := scoped.SendingDomain().Get(ctx, testhelper.Key(created.ID))
 	require.NoError(t, err)
 
 	_, err = c.SendingDomainsUpdate(ctx, &externalapi.UpdateSendingDomainInput{DkimSelector: externalapi.NewOptString("s2")},
@@ -111,7 +111,7 @@ func TestExternalSendingDomainWritesAreAuditedUnderTheToken(t *testing.T) {
 		[]string{"PRIVATE KEY", row.DkimPrivateKeyEncrypted, updated.DkimPrivateKeyEncrypted})
 
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
-	page, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAuditList(ctx, siteapi.SiteAuditListParams{WorkspaceId: fixtures.AcmeID})
+	page, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAuditList(ctx, siteapi.SiteAuditListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	domainEntries := lo.Filter(page.Items, func(item siteapi.AuditEntryResource, _ int) bool {
 		return strings.HasPrefix(string(item.Action), "sending_domain.")

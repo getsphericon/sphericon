@@ -28,7 +28,7 @@ func TestExternalAuditListNeedsTheAuditReadScope(t *testing.T) {
 
 	page, err := env.ExternalScoped(t, apitokens.ScopeAuditRead).AuditEntriesList(ctx, externalapi.AuditEntriesListParams{})
 	require.NoError(t, err)
-	ids := lo.Map(page.Response.Items, func(e externalapi.AuditEntryResource, _ int) int64 { return int64(e.ID) })
+	ids := lo.Map(page.Response.Items, func(e externalapi.AuditEntryResource, _ int) int64 { return testhelper.Key(e.ID) })
 	require.Equal(t, []int64{fixtures.AcmeAuditEntryID}, ids, "only the Workspace's own fixture entry")
 	e := page.Response.Items[0]
 	assert.Equal(t, fixtures.AcmeAuditEntryAction, string(e.Action))
@@ -43,7 +43,7 @@ func TestExternalAuditListIsTenantIsolated(t *testing.T) {
 	globex := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeAuditRead))
 	page, err := globex.AuditEntriesList(t.Context(), externalapi.AuditEntriesListParams{})
 	require.NoError(t, err)
-	ids := lo.Map(page.Response.Items, func(e externalapi.AuditEntryResource, _ int) int64 { return int64(e.ID) })
+	ids := lo.Map(page.Response.Items, func(e externalapi.AuditEntryResource, _ int) int64 { return testhelper.Key(e.ID) })
 	assert.Equal(t, []int64{
 		fixtures.GlobexAuditFormulaEntryID, fixtures.GlobexAuditIntegrationDeleteID, fixtures.GlobexAuditWebhookCreateID,
 		fixtures.GlobexAuditIntegrationUpdateID, fixtures.GlobexAuditEntryID,
@@ -63,7 +63,7 @@ func TestExternalAuditListPaginatesByCursor(t *testing.T) {
 		require.NoError(t, err)
 		last = &res.Response
 		for _, e := range last.Items {
-			seen = append(seen, int64(e.ID))
+			seen = append(seen, testhelper.Key(e.ID))
 		}
 		params.Cursor = externalapi.NewOptString(last.NextCursor.Value)
 	}

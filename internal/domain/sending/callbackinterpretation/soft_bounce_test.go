@@ -56,7 +56,7 @@ func (r *bounceRun) mailbox(t *testing.T, id string) {
 
 func (r *bounceRun) entry(t *testing.T) *siteapi.SiteSuppressionResource {
 	t.Helper()
-	page, err := r.env.SiteActor(t, fixtures.OwnerJohnEmail).SiteSuppressionsList(t.Context(), siteapi.SiteSuppressionsListParams{WorkspaceId: fixtures.AcmeID})
+	page, err := r.env.SiteActor(t, fixtures.OwnerJohnEmail).SiteSuppressionsList(t.Context(), siteapi.SiteSuppressionsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	for i := range page.Items {
 		if page.Items[i].Destination == r.address {
@@ -155,7 +155,7 @@ func TestALiftStartsTheRunAfterItsOwnTime(t *testing.T) {
 	entry := r.entry(t)
 	require.NotNil(t, entry)
 	owner := r.env.SiteActor(t, fixtures.OwnerJohnEmail)
-	require.NoError(t, owner.SiteSuppressionsDelete(t.Context(), siteapi.SiteSuppressionsDeleteParams{WorkspaceId: fixtures.AcmeID, ID: entry.ID}))
+	require.NoError(t, owner.SiteSuppressionsDelete(t.Context(), siteapi.SiteSuppressionsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: entry.ID}))
 	r.clock.Advance(day)
 	bounced := r.report(t, "late-bounce", preset.Bounce, "4.1.1", *msg.ProviderMessageID)
 	require.NoError(t, bounced)
@@ -198,7 +198,7 @@ func TestALiftSerializesWithConcurrentBouncesForTheDestination(t *testing.T) {
 	require.NotNil(t, entry)
 	registry := testhelper.Module[*suppressions.Module](r.env)
 	results := r.env.QueueBehindKey(t, suppressions.EmailLockKey(r.scope, r.address),
-		testhelper.Writer{Name: "lift", Run: func() error { return registry.Remove(t.Context(), r.scope, int64(entry.ID)) }},
+		testhelper.Writer{Name: "lift", Run: func() error { return registry.Remove(t.Context(), r.scope, testhelper.Key(entry.ID)) }},
 		testhelper.Writer{Name: "bounce", Run: func() error { return r.report(t, "after-lift", preset.Bounce, "4.2.2", "") }},
 	)
 	require.NoError(t, results["lift"])

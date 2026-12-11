@@ -21,7 +21,7 @@ func TestSiteTelegramPreviewRendersTheTextForASampleContact(t *testing.T) {
 
 	preview, err := c.SiteTelegramPreviewRender(t.Context(), &siteapi.SitePreviewTelegramInput{
 		Text: `<b>Hi {{ first_name | upcase }}</b>{% if country == "Germany" %} in Berlin{% else %} abroad{% endif %}{{ nope }}! {{ "a<b" }}`,
-	}, siteapi.SiteTelegramPreviewRenderParams{WorkspaceId: fixtures.AcmeID})
+	}, siteapi.SiteTelegramPreviewRenderParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 
 	require.NoError(t, err)
 	assert.Equal(t, `<b>Hi ALEX</b> in Berlin! a&lt;b`, preview.Text)
@@ -33,7 +33,7 @@ func TestSiteTelegramPreviewRefusesATextThatDoesNotRender(t *testing.T) {
 	c := env.SiteActor(t, fixtures.MemberMaryEmail)
 
 	_, err := c.SiteTelegramPreviewRender(t.Context(), &siteapi.SitePreviewTelegramInput{Text: `Hi {% if %}`},
-		siteapi.SiteTelegramPreviewRenderParams{WorkspaceId: fixtures.AcmeID})
+		siteapi.SiteTelegramPreviewRenderParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/text")
@@ -45,7 +45,7 @@ func TestSiteTelegramPreviewIsForMembersOfTheWorkspace(t *testing.T) {
 	outsider := env.SiteActor(t, fixtures.OutsiderOscarEmail)
 
 	_, err := outsider.SiteTelegramPreviewRender(t.Context(), &siteapi.SitePreviewTelegramInput{Text: "Hello"},
-		siteapi.SiteTelegramPreviewRenderParams{WorkspaceId: fixtures.AcmeID})
+		siteapi.SiteTelegramPreviewRenderParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }

@@ -34,7 +34,7 @@ func TestExternalTagsListAndPerContact(t *testing.T) {
 	require.NoError(t, err)
 	assert.ElementsMatch(t, []string{"newsletter", "vip"}, tagNames(contactTags.Response.Items))
 
-	_, err = c.TagsListForContact(ctx, externalapi.TagsListForContactParams{ContactId: 999999})
+	_, err = c.TagsListForContact(ctx, externalapi.TagsListForContactParams{ContactId: testhelper.EID[externalapi.EntityId](999999)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 }
 
@@ -82,7 +82,7 @@ func TestExternalTagsApplyAndRemove(t *testing.T) {
 	require.NoError(t, err)
 
 	// Unknown contact and blank name.
-	_, err = c.TagsApply(ctx, &externalapi.ApplyTagInput{Name: "x"}, externalapi.TagsApplyParams{ContactId: 999999})
+	_, err = c.TagsApply(ctx, &externalapi.ApplyTagInput{Name: "x"}, externalapi.TagsApplyParams{ContactId: testhelper.EID[externalapi.EntityId](999999)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 	_, err = c.TagsApply(ctx, &externalapi.ApplyTagInput{Name: "  "}, externalapi.TagsApplyParams{ContactId: entityIDString(fixtures.ContactBobID)})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
@@ -136,7 +136,7 @@ func TestExternalTagsRemoveOfATagOutsideTheWorkspaceIsNotFound(t *testing.T) {
 	globexTag, err := foreign.TagsApply(ctx, &externalapi.ApplyTagInput{Name: "globex-only"}, externalapi.TagsApplyParams{ContactId: entityIDString(fixtures.ContactGlobexID)})
 	require.NoError(t, err)
 
-	for name, id := range map[string]externalapi.EntityId{"unknown": 999999, "foreign": globexTag.Response.ID} {
+	for name, id := range map[string]externalapi.EntityId{"unknown": testhelper.EID[externalapi.EntityId](999999), "foreign": globexTag.Response.ID} {
 		t.Run(name, func(t *testing.T) {
 			_, err := c.TagsRemove(ctx, externalapi.TagsRemoveParams{ContactId: entityIDString(fixtures.ContactAliceID), TagId: id})
 			testhelper.ExternalRefusal(t, err, http.StatusNotFound)

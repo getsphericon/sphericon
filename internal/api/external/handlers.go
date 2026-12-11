@@ -163,4 +163,4 @@ func (*Handlers) NewError(ctx context.Context, err error) *externalapi.ProblemDe
 }
 
 // idOf is an id of the contract as the path segment of a link.
-func idOf(id externalapi.EntityId) string { return strconv.FormatInt(int64(id), 10) }
+func idOf(id externalapi.EntityId) string { return strconv.FormatInt(resources.EntityKey(id), 10) }

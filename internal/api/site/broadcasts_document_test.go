@@ -20,7 +20,7 @@ func TestSiteBroadcastsSaveADocumentWithItsStylePreviewTextAndBody(t *testing.T)
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.EntityId(fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	doc := `[{"type":"heading","props":{"level":2},"content":[{"type":"text","text":"Hello ","styles":{}},{"type":"variable","props":{"name":"first_name"}}]},` +
 		`{"type":"button","props":{"text":"Shop the sale","url":"https://shop.example/?ref={{ email }}"}}]`
 
@@ -32,7 +32,7 @@ func TestSiteBroadcastsSaveADocumentWithItsStylePreviewTextAndBody(t *testing.T)
 			Style:       siteapi.NewOptMessageStyleInput(siteapi.MessageStyleInput(springStyle)),
 			Doc:         testhelper.Blocks[[]siteapi.EmailBlock](t, doc),
 		}),
-		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
+		SegmentId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.SegmentAllContactsAcmeID)),
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
 
@@ -50,7 +50,7 @@ func TestSiteBroadcastsSaveADocumentWithItsStylePreviewTextAndBody(t *testing.T)
 	assert.JSONEq(t, doc, string(written))
 
 	// Another document renders the body again, in the style and with the preview text stored.
-	updated, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, int64(created.ID), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
+	updated, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(created.ID), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Content.Doc = testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Second"))
 	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: workspaceID, ID: created.ID})
 	require.NoError(t, err)
@@ -61,7 +61,7 @@ func TestSiteBroadcastsSaveADocumentWithItsStylePreviewTextAndBody(t *testing.T)
 
 	// A null document keeps the stored one and the body rendered from it; the body the content
 	// takes with the read is not read (ADR 0206).
-	kept, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, int64(created.ID), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
+	kept, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(created.ID), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Content.Body = []byte(`"<p>Stale</p>"`)
 		in.Content.Doc = siteapi.OptNilEmailBlockArray{Set: true, Null: true}
 	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: workspaceID, ID: created.ID})
@@ -76,7 +76,7 @@ func TestSiteBroadcastsSavedAgainIsNoChange(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	get := siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastAuthoredID)}
+	get := siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastAuthoredID)}
 	read, err := c.SiteEmailBroadcastsGet(ctx, get)
 	require.NoError(t, err)
 
@@ -96,10 +96,10 @@ func TestSiteBroadcastsWithoutAStyleTakeTheBrandKits(t *testing.T) {
 	c := env.SiteActor(t, fixtures.InitechCoOwnerOwenEmail)
 
 	created, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{Name: "Branded"},
-		siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: fixtures.InitechID})
+		siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.InitechID)})
 	require.NoError(t, err)
 
-	kit := getBrandKit(t, c, fixtures.InitechID)
+	kit := getBrandKit(t, c, testhelper.EID[siteapi.EntityId](fixtures.InitechID))
 	assert.Equal(t, testhelper.SiteKitStyle(kit), created.Content.Style)
 	assert.Empty(t, created.Content.Body, "nothing is written yet")
 	assert.Nil(t, created.Content.Doc)
@@ -111,7 +111,7 @@ func TestSiteBroadcastsRefuseAnInvalidDocumentWithEveryReason(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.EntityId(fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	draft := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 
 	_, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
@@ -119,7 +119,7 @@ func TestSiteBroadcastsRefuseAnInvalidDocumentWithEveryReason(t *testing.T) {
 		Content: testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{
 			Doc: testhelper.Blocks[[]siteapi.EmailBlock](t, `[{"type":"heading","props":{"level":4}},{"type":"button","props":{"text":"Go","url":"javascript:alert(1)"}}]`),
 		}),
-		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
+		SegmentId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.SegmentAllContactsAcmeID)),
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: workspaceID})
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/content/doc/0/props/level")
@@ -154,7 +154,7 @@ func TestSiteBroadcastsTestSendDeliversTheMessageBuiltFromADocument(t *testing.T
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	_, err := c.SiteEmailBroadcastsTestSend(t.Context(), &siteapi.SiteTestSendEmailBroadcastInput{Email: "preview@example.com"},
-		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastAuthoredID)})
+		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastAuthoredID)})
 	require.NoError(t, err)
 
 	msgs := env.CustomerMail.Messages()

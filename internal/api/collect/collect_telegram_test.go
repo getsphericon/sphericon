@@ -32,7 +32,7 @@ func contactChats(t *testing.T, env *testhelper.TestEnv, email string) []siteapi
 	t.Helper()
 	contact := env.DB.Contact.Query().Where(entcontact.WorkspaceID(fixtures.AcmeID), entcontact.Email(email)).OnlyX(t.Context())
 	chats, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteTelegramListBindings(t.Context(), siteapi.SiteTelegramListBindingsParams{
-		WorkspaceId: fixtures.AcmeID, ContactId: siteapi.EntityId(contact.ID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: testhelper.EID[siteapi.EntityId](contact.ID),
 	})
 	require.NoError(t, err)
 	return chats
@@ -125,6 +125,6 @@ func TestAVisitorsChatStartedAgainByAContactsLinkBecomesTheContacts(t *testing.T
 	chat := env.DB.Binding.Query().Where(binding.Destination("6005")).OnlyX(t.Context())
 	assert.Equal(t, contact.ID, lo.FromPtr(chat.ContactID))
 	chats := contactChats(t, env, "same.person@example.com")
-	chatIDs := lo.Map(chats, func(c siteapi.SiteBindingResource, _ int) int64 { return int64(c.ID) })
+	chatIDs := lo.Map(chats, func(c siteapi.SiteBindingResource, _ int) int64 { return testhelper.Key(c.ID) })
 	assert.Equal(t, []int64{chat.ID}, chatIDs)
 }

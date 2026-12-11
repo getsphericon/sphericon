@@ -2,6 +2,7 @@ package site
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -35,7 +36,7 @@ func (h *Handlers) SiteAutomationsCreate(ctx context.Context, req *siteapi.Creat
 func (h *Handlers) SiteAutomationsGet(ctx context.Context, params siteapi.SiteAutomationsGetParams) (*siteapi.SiteAutomationResource, error) {
 	ws := workspaceScope(ctx)
 
-	view, err := h.automationViews.Get(ctx, ws, int64(params.ID))
+	view, err := h.automationViews.Get(ctx, ws, resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -45,7 +46,7 @@ func (h *Handlers) SiteAutomationsGet(ctx context.Context, params siteapi.SiteAu
 func (h *Handlers) SiteAutomationsUpdate(ctx context.Context, req *siteapi.SiteUpdateAutomationInput, params siteapi.SiteAutomationsUpdateParams) (*siteapi.SiteAutomationResource, error) {
 	ws := workspaceScope(ctx)
 
-	id := int64(params.ID)
+	id := resources.EntityKey(params.ID)
 	in, err := inputs.AutomationUpdate(req)
 	if err != nil {
 		return nil, err
@@ -74,7 +75,7 @@ func editedAutomation(view automations.EditorView) (*siteapi.SiteAutomationResou
 func (h *Handlers) SiteAutomationsArchive(ctx context.Context, params siteapi.SiteAutomationsArchiveParams) (*siteapi.SiteAutomationResource, error) {
 	ws := workspaceScope(ctx)
 
-	id := int64(params.ID)
+	id := resources.EntityKey(params.ID)
 	a, err := h.automations.Archive(ctx, ws, id)
 	if err != nil {
 		return nil, err
@@ -90,7 +91,7 @@ func (h *Handlers) SiteAutomationsArchive(ctx context.Context, params siteapi.Si
 func (h *Handlers) SiteAutomationsUnarchive(ctx context.Context, params siteapi.SiteAutomationsUnarchiveParams) (*siteapi.SiteAutomationResource, error) {
 	ws := workspaceScope(ctx)
 
-	id := int64(params.ID)
+	id := resources.EntityKey(params.ID)
 	a, err := h.automations.Unarchive(ctx, ws, id)
 	if err != nil {
 		return nil, err
@@ -105,7 +106,7 @@ func (h *Handlers) SiteAutomationsUnarchive(ctx context.Context, params siteapi.
 // SiteAutomationsPublish makes the Automation active: it starts enrolling Contacts.
 func (h *Handlers) SiteAutomationsPublish(ctx context.Context, req *siteapi.RevisionInput, params siteapi.SiteAutomationsPublishParams) (*siteapi.SiteAutomationResource, error) {
 	ws := workspaceScope(ctx)
-	a, err := h.automations.Publish(ctx, ws, int64(params.ID), int64(req.Revision))
+	a, err := h.automations.Publish(ctx, ws, resources.EntityKey(params.ID), int64(req.Revision))
 	if err != nil {
 		return nil, err
 	}
@@ -119,7 +120,7 @@ func (h *Handlers) SiteAutomationsPublish(ctx context.Context, req *siteapi.Revi
 // SiteAutomationsDeactivate makes the Automation inactive: it stops new Enrollments.
 func (h *Handlers) SiteAutomationsDeactivate(ctx context.Context, params siteapi.SiteAutomationsDeactivateParams) (*siteapi.SiteAutomationResource, error) {
 	ws := workspaceScope(ctx)
-	a, err := h.automations.Deactivate(ctx, ws, int64(params.ID))
+	a, err := h.automations.Deactivate(ctx, ws, resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -133,7 +134,7 @@ func (h *Handlers) SiteAutomationsDeactivate(ctx context.Context, params siteapi
 // SiteAutomationsRevert drops the Automation's draft: the live version is again the latest.
 func (h *Handlers) SiteAutomationsRevert(ctx context.Context, params siteapi.SiteAutomationsRevertParams) (*siteapi.SiteAutomationResource, error) {
 	ws := workspaceScope(ctx)
-	a, err := h.automations.Revert(ctx, ws, int64(params.ID), nil)
+	a, err := h.automations.Revert(ctx, ws, resources.EntityKey(params.ID), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -147,7 +148,7 @@ func (h *Handlers) SiteAutomationsRevert(ctx context.Context, params siteapi.Sit
 // SiteAutomationsReview reads what publishing the Automation would approve (ADR 0132): the authors
 // of its draft since it was last published and the hosts the version would reach.
 func (h *Handlers) SiteAutomationsReview(ctx context.Context, params siteapi.SiteAutomationsReviewParams) (*siteapi.AutomationDraftReview, error) {
-	r, err := h.automations.Review(ctx, workspaceScope(ctx), int64(params.ID))
+	r, err := h.automations.Review(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}

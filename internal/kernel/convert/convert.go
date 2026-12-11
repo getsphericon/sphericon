@@ -8,6 +8,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"strconv"
 	"time"
 
 	"github.com/go-faster/jx"
@@ -87,9 +88,9 @@ func StringPatch[T ~string, O option[T]](o O) patch.Field[string] {
 	return Patch(o).Map(func(v T) string { return string(v) })
 }
 
-// Int64Patch is Patch for a named int64 (an EntityId), as a plain int64.
-func Int64Patch[T ~int64, O option[T]](o O) patch.Field[int64] {
-	return Patch(o).Map(func(v T) int64 { return int64(v) })
+// KeyPatch is Patch for an EntityId, as the primary key (Key).
+func KeyPatch[T ~string, O option[T]](o O) patch.Field[int64] {
+	return Patch(o).Map(Key[T])
 }
 
 // IntPatch is Patch for a named int32 (a limit), as an int.
@@ -320,4 +321,70 @@ func optOf[O any, T any, P setter[O, T]](v *T) O {
 		P(&o).SetTo(*v)
 	}
 	return o
+}
+
+// ID is the wire form of a primary key: the decimal string an EntityId holds. Every key the
+// domain and ent hold is a positive int64 of at most eighteen digits, so the result is always
+// within the EntityId pattern.
+func ID[T ~string](key int64) T {
+	return T(strconv.FormatInt(key, 10))
+}
+
+// IDs is ID of each key of a list.
+func IDs[T ~string](keys []int64) []T {
+	if keys == nil {
+		return nil
+	}
+	out := make([]T, len(keys))
+	for i, k := range keys {
+		out[i] = ID[T](k)
+	}
+	return out
+}
+
+// Key is the primary key an EntityId holds. The server's generated decoders refuse an id outside
+// the EntityId pattern (a positive number of at most eighteen digits, so it fits an int64) with a
+// 400 before a handler runs, so Key is only ever called on a value that parses. If one does not
+// (an id built by hand, or a decoder that skipped the pattern), Key panics instead of returning a
+// zero that would read as an id: the server's recoverer answers 500 and logs it.
+func Key[T ~string](id T) int64 {
+	key, err := strconv.ParseInt(string(id), 10, 64)
+	if err != nil {
+		panic(fmt.Sprintf("convert.Key: %q is not an EntityId: %v", string(id), err))
+	}
+	return key
+}
+
+// Keys is Key of each id of a list.
+func Keys[T ~string](ids []T) []int64 {
+	if ids == nil {
+		return nil
+	}
+	out := make([]int64, len(ids))
+	for i, id := range ids {
+		out[i] = Key(id)
+	}
+	return out
+}
+
+// IDPtr is ID of an optional key: nil when there is none.
+func IDPtr[T ~string](key *int64) *T {
+	if key == nil {
+		return nil
+	}
+	return new(ID[T](*key))
+}
+
+// KeyPtr is the key of an optional EntityId (an Opt or OptNil option), nil when it is unset or null.
+func KeyPtr[T ~string, O getter[T]](o O) *int64 {
+	return PtrVia(o, Key[T])
+}
+
+// OptKey is the key of an optional EntityId, 0 when it is unset or null: no row has the key 0, so
+// the module reads it as "none".
+func OptKey[T ~string, O getter[T]](o O) int64 {
+	if id, ok := o.Get(); ok {
+		return Key(id)
+	}
+	return 0
 }

@@ -58,7 +58,7 @@ func sameDayAt(t time.Time, hour int) time.Time {
 func (wt *windowTest) text(t *testing.T, contactID int64, key string) outboundmessages.Result {
 	t.Helper()
 	c := wt.env.DB.Contact.GetX(t.Context(), contactID)
-	id := int64(wt.account.Integration.ID)
+	id := testhelper.Key(wt.account.Integration.ID)
 	res, err := testhelper.Module[*outboundmessages.Module](wt.env).Send(t.Context(), lacuna(wt.env), outboundmessages.Request{
 		Ref: outboundmessages.BroadcastRef{BroadcastID: fixtures.BroadcastLacunaSmsHelloID}, Key: key,
 		Destination: lo.FromPtr(c.Phone), Contact: c, Content: outboundmessages.SMSContent{Text: "Sale"}, IntegrationID: &id,

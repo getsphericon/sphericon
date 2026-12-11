@@ -14,7 +14,7 @@ import (
 )
 
 func entityIDString(id int64) externalapi.EntityId {
-	return externalapi.EntityId(id)
+	return testhelper.EID[externalapi.EntityId](id)
 }
 
 func TestExternalTemplatesCRUD(t *testing.T) {

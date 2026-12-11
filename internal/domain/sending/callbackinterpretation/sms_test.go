@@ -41,7 +41,7 @@ func TestAReplyFromAKnownNumberIsRecordedAsSmsReceivedOnItsContact(t *testing.T)
 	require.Equal(t, http.StatusOK, redelivered.Code, redelivered.Body.String())
 	got := env.QueuedMessages(t, systemevent.SmsReceived)
 	keys := lo.Map(got, func(m testhelper.QueuedMessage, _ int) string { return m.Envelope.DedupKey })
-	key := fmt.Sprintf("sms:%d:SM0001", sms.Integration.ID)
+	key := fmt.Sprintf("sms:%s:SM0001", sms.Integration.ID)
 	require.Equal(t, []string{key}, keys, "a redelivered message carries the same key, so the Event is stored and published once")
 	env.QueuedOne(t, systemevent.SmsReceived, map[string]any{
 		"contactId": fixtures.ContactTexterID, "integrationId": sms.Integration.ID, "text": "Is the sale still on?",

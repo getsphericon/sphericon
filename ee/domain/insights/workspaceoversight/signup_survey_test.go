@@ -47,10 +47,10 @@ func TestAUsersSignupSurveyAnswersAreShownToAStaffMember(t *testing.T) {
 	h := newHarness(t)
 	c, _ := h.staffSession(t)
 
-	got, err := c.StaffSignupSurveyGet(t.Context(), staffeeapi.StaffSignupSurveyGetParams{UserId: fixtures.SurveyAnsweredAnnID})
+	got, err := c.StaffSignupSurveyGet(t.Context(), staffeeapi.StaffSignupSurveyGetParams{UserId: testhelper.EID[staffeeapi.EntityId](fixtures.SurveyAnsweredAnnID)})
 	require.NoError(t, err)
 
-	assert.EqualValues(t, fixtures.SurveyAnsweredAnnID, got.UserId)
+	assert.Equal(t, testhelper.EID[staffeeapi.EntityId](fixtures.SurveyAnsweredAnnID), got.UserId)
 	assert.Equal(t, staffeeapi.SignupRoleDeveloper, got.Role)
 	assert.Equal(t, staffeeapi.SignupCompanySize1150, got.CompanySize)
 	assert.Equal(t, staffeeapi.SignupGoalContacts, got.MainGoal)
@@ -63,7 +63,7 @@ func TestASkippedOptionalQuestionIsAbsentFromAUsersAnswers(t *testing.T) {
 	h := newHarness(t)
 	c, _ := h.staffSession(t)
 
-	got, err := c.StaffSignupSurveyGet(t.Context(), staffeeapi.StaffSignupSurveyGetParams{UserId: fixtures.SurveyAnsweredBobID})
+	got, err := c.StaffSignupSurveyGet(t.Context(), staffeeapi.StaffSignupSurveyGetParams{UserId: testhelper.EID[staffeeapi.EntityId](fixtures.SurveyAnsweredBobID)})
 	require.NoError(t, err)
 
 	assert.True(t, got.HeardFrom.IsNull())
@@ -74,7 +74,7 @@ func TestAUserWhoHasNotAnsweredTheSignupSurveyHasNoAnswers(t *testing.T) {
 	c, _ := h.staffSession(t)
 
 	for _, id := range []int64{fixtures.OwnerJohnID, fixtures.MemberMaryID} {
-		_, err := c.StaffSignupSurveyGet(t.Context(), staffeeapi.StaffSignupSurveyGetParams{UserId: staffeeapi.EntityId(id)})
+		_, err := c.StaffSignupSurveyGet(t.Context(), staffeeapi.StaffSignupSurveyGetParams{UserId: testhelper.EID[staffeeapi.EntityId](id)})
 		testhelper.StaffeeRefusal(t, err, http.StatusNotFound, "user %d", id)
 	}
 }

@@ -312,7 +312,7 @@ func TestTheFirstWorkspaceCreationIsRecordedInItsAuditLog(t *testing.T) {
 	got := entriesNamed(t, env, "grace@example.com", first, events.ActionWorkspaceCreate)
 
 	targets := auditTargetIDs(got)
-	require.Equal(t, []string{testhelper.ID(first)}, targets)
+	require.Equal(t, []string{string(first)}, targets)
 	assert.Equal(t, siteapi.AuditActorKindUser, got[0].Actor.Kind)
 	assert.Equal(t, "Grace Hopper", got[0].Actor.Name.Value)
 	assert.Equal(t, "workspace", got[0].Target.Type)

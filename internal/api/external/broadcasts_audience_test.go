@@ -66,11 +66,11 @@ func setSegmentCondition(t *testing.T, c *externalapi.Client, id externalapi.Ent
 func moveToPro(t *testing.T, c *externalapi.Client, contactID int64) {
 	t.Helper()
 	// An edit names the revision it was made on (ADR 0119), so the client reads the Contact first.
-	read, err := c.ContactsGet(t.Context(), externalapi.ContactsGetParams{ID: externalapi.EntityId(contactID)})
+	read, err := c.ContactsGet(t.Context(), externalapi.ContactsGetParams{ID: testhelper.EID[externalapi.EntityId](contactID)})
 	require.NoError(t, err)
 	_, err = c.ContactsUpdate(t.Context(), &externalapi.UpdateContactInput{
 		CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{"plan": jx.Raw(`"pro"`)}),
-	}, externalapi.ContactsUpdateParams{ID: externalapi.EntityId(contactID), IfMatch: read.ETag})
+	}, externalapi.ContactsUpdateParams{ID: testhelper.EID[externalapi.EntityId](contactID), IfMatch: read.ETag})
 	require.NoError(t, err)
 }
 
@@ -121,7 +121,7 @@ func TestExternalBroadcastOfAnArchivedSegmentIsNotScheduledAgain(t *testing.T) {
 	require.NoError(t, err)
 
 	_, err = c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{ScheduledAt: externalapi.Timestamp(time.Now().Add(time.Hour))},
-		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(t.Context(), t, int64(id))))), ID: id})
+		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(t.Context(), t, testhelper.Key(id))))), ID: id})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }
 
@@ -167,7 +167,7 @@ func TestExternalBroadcastCreateNamesItsAudience(t *testing.T) {
 		at := externalapi.Timestamp(time.Now().Add(time.Hour))
 
 		_, refusedErr := c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{ScheduledAt: at}, externalapi.BroadcastsScheduleParams{ID: params.ID, IfMatch: testhelper.ETag(int64(created.Response.Revision))})
-		chosen, err := c.BroadcastsSetSegment(t.Context(), &externalapi.SetBroadcastSegmentInput{SegmentId: fixtures.SegmentAllContactsAcmeID},
+		chosen, err := c.BroadcastsSetSegment(t.Context(), &externalapi.SetBroadcastSegmentInput{SegmentId: testhelper.EID[externalapi.EntityId](fixtures.SegmentAllContactsAcmeID)},
 			externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(created.Response.Revision)), ID: created.Response.ID})
 		require.NoError(t, err)
 

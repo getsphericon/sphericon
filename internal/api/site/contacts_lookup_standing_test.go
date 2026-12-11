@@ -21,7 +21,7 @@ func day(d int) siteapi.Timestamp {
 // it keeps: its opt-outs, its active Suppressions and its tracking refusals (ADR 0021).
 func eraseRefuser(t *testing.T, c *siteapi.Client) {
 	t.Helper()
-	err := c.SiteContactsErase(t.Context(), siteapi.SiteContactsEraseParams{WorkspaceId: fixtures.InitechID, Email: fixtures.ContactRefuserEmail})
+	err := c.SiteContactsErase(t.Context(), siteapi.SiteContactsEraseParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.InitechID), Email: fixtures.ContactRefuserEmail})
 	require.NoError(t, err)
 }
 
@@ -33,14 +33,14 @@ func TestSiteContactsLookupListsTheRefusalsThatOutliveAnErasure(t *testing.T) {
 	c := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
 	eraseRefuser(t, c)
 
-	got := lookup(t, c, fixtures.InitechID, fixtures.ContactRefuserEmail)
+	got := lookup(t, c, testhelper.EID[siteapi.EntityId](fixtures.InitechID), fixtures.ContactRefuserEmail)
 
 	assert.Equal(t, siteapi.SiteHoldingsAddressKindEmailAddress, got.AddressKind)
 	assert.False(t, got.ContactHeld)
 	assert.Equal(t, []siteapi.SiteHeldOptOut{
 		{
 			Channel:        siteapi.ChannelStateChannelEmail,
-			SendingSource:  siteapi.SendingSource{Kind: siteapi.SendingSourceKindAutomation, AutomationId: siteapi.NewOptEntityId(fixtures.AutomationInitechArchivedID)},
+			SendingSource:  siteapi.SendingSource{Kind: siteapi.SendingSourceKindAutomation, AutomationId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.AutomationInitechArchivedID))},
 			AutomationName: siteapi.NewNilString(fixtures.AutomationInitechArchivedName),
 			Via:            siteapi.NewNilOptOutVia(siteapi.OptOutViaLink),
 			OptedOutAt:     day(4),
@@ -89,7 +89,7 @@ func TestSiteContactsLookupMatchesAnErasedNumberByItsHash(t *testing.T) {
 	c := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
 	eraseRefuser(t, c)
 
-	got := lookup(t, c, fixtures.InitechID, " +1 (415) 555-0302 ")
+	got := lookup(t, c, testhelper.EID[siteapi.EntityId](fixtures.InitechID), " +1 (415) 555-0302 ")
 	encoded, err := got.MarshalJSON()
 	require.NoError(t, err)
 
@@ -103,7 +103,7 @@ func TestSiteContactsLookupMatchesALiveNumberAsStored(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
 
-	got := lookup(t, c, fixtures.InitechID, fixtures.ContactRefuserPhone)
+	got := lookup(t, c, testhelper.EID[siteapi.EntityId](fixtures.InitechID), fixtures.ContactRefuserPhone)
 
 	assert.Equal(t, refuserNumber, *got)
 }

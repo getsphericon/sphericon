@@ -3,6 +3,7 @@ package external
 import (
 	"context"
 	"encoding/json"
+	"github.com/getsphericon/sphericon/internal/api/external/resources"
 
 	"github.com/go-faster/jx"
 	"github.com/samber/lo"
@@ -18,7 +19,7 @@ import (
 // Idempotency-Key is kept before the handler runs (Idempotency, ADR 0222): a repeat never reaches it.
 func (h *Handlers) EmailsSend(ctx context.Context, req *externalapi.SendTransactionalEmailInput, _ externalapi.EmailsSendParams) (*externalapi.MessageResourceHeaders, error) {
 	res, err := h.outbound.SendTransactional(ctx, auth.TokenScoped(ctx), outboundmessages.TransactionalRequest{
-		TemplateID:  int64(req.TemplateId),
+		TemplateID:  resources.EntityKey(req.TemplateId),
 		Destination: string(req.Destination),
 		Variables:   lo.MapValues(req.Variables.Or(nil), func(v jx.Raw, _ string) json.RawMessage { return json.RawMessage(v) }),
 		Track:       req.Track.Or(false),
@@ -33,7 +34,7 @@ func (h *Handlers) EmailsSend(ctx context.Context, req *externalapi.SendTransact
 // MessagesGet reads a Message with the status its delivery has reached; a Message of another
 // Workspace is not found.
 func (h *Handlers) MessagesGet(ctx context.Context, params externalapi.MessagesGetParams) (*externalapi.MessageResourceHeaders, error) {
-	msg, err := h.outbound.Message(ctx, auth.TokenScoped(ctx), int64(params.ID))
+	msg, err := h.outbound.Message(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}

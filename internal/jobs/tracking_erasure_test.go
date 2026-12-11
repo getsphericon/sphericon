@@ -31,7 +31,7 @@ import (
 func eraseInLacuna(t *testing.T, env *testhelper.TestEnv, contactID int64) {
 	t.Helper()
 	eraser := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeContactsErase))
-	require.NoError(t, testhelper.ErrOf(eraser.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: externalapi.EntityId(contactID)})))
+	require.NoError(t, testhelper.ErrOf(eraser.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: testhelper.EID[externalapi.EntityId](contactID)})))
 }
 
 // queuedNaming is the queued jobs whose args name destination: the event jobs whose event names it
@@ -54,7 +54,7 @@ func loggedDestinations(t *testing.T, env *testhelper.TestEnv, action string) []
 	t.Helper()
 	lena := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
 	res, err := lena.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceId: fixtures.LacunaID, Action: siteapi.NewOptString(action),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LacunaID), Action: siteapi.NewOptString(action),
 		IncludeMachine: siteapi.NewOptBool(true), PageSize: siteapi.NewOptInt32(100),
 	})
 	require.NoError(t, err)
@@ -150,7 +150,7 @@ func TestAnErasureBeforeTheReachBackLeavesNoQueuedJobNamingTheAddress(t *testing
 	naming := queuedNaming(t, env, "rae@lacuna.example")
 	require.Contains(t, naming, "reach-back", "the reach-back waits, naming the address")
 
-	eraseInLacuna(t, env, int64(created.Response.ID))
+	eraseInLacuna(t, env, testhelper.Key(created.Response.ID))
 
 	naming = queuedNaming(t, env, "rae@lacuna.example")
 	assert.Empty(t, naming, "no queued job names the address")
@@ -181,7 +181,7 @@ func TestAnErasureLeavesNoQueuedJobOfTheConsentItsNumberGaveBeforeItWasAContact(
 	created, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Phone: externalapi.NewOptNilString(number)}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
 
-	eraseInLacuna(t, env, int64(created.Response.ID))
+	eraseInLacuna(t, env, testhelper.Key(created.Response.ID))
 
 	naming = queuedNaming(t, env, number)
 	assert.Empty(t, naming, "no queued job names the number")

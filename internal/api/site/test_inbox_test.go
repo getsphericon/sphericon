@@ -52,7 +52,7 @@ func sendGlobexTransactional(t *testing.T, env *testhelper.TestEnv, to string) (
 	t.Helper()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeEmailsSend))
 	res, err := c.EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
-		TemplateId: externalapi.EntityId(fixtures.TemplateGlobexID), Destination: externalapi.EmailAddress(to),
+		TemplateId: testhelper.EID[externalapi.EntityId](fixtures.TemplateGlobexID), Destination: externalapi.EmailAddress(to),
 	}, externalapi.EmailsSendParams{})
 	if err != nil {
 		return nil, err
@@ -77,14 +77,14 @@ func capturedRecipients(captured []*ent.CapturedMessage) []string {
 }
 
 func capturedSummaryIDs(items []siteapi.SiteCapturedMessageSummary) []int64 {
-	return lo.Map(items, func(m siteapi.SiteCapturedMessageSummary, _ int) int64 { return int64(m.ID) })
+	return lo.Map(items, func(m siteapi.SiteCapturedMessageSummary, _ int) int64 { return testhelper.Key(m.ID) })
 }
 
 func TestSiteTestInboxIsCreatedWithoutCredentialsAndIsNotTheDefault(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	created, err := createInbox(t, c, fixtures.AcmeID)
+	created, err := createInbox(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
 
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.IntegrationProviderInbox, created.Provider)
@@ -97,7 +97,7 @@ func TestSiteTestInboxIsCreatedWithoutCredentialsAndIsNotTheDefault(t *testing.T
 		Where(integration.WorkspaceID(fixtures.AcmeID), integration.IsDefault(true)).IDsX(t.Context())
 	assert.Equal(t, []int64{fixtures.IntegrationAcmeDefaultID}, defaults, "the existing default is untouched")
 	env.PerformEnqueuedJobs(t, integrations.RefreshQuotaArgs{})
-	reread, err := c.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
+	reread, err := c.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID})
 	require.NoError(t, err)
 	limit := reread.ProviderLimit.PerDay
 	assert.Equal(t, int32(200), limit.Limit.Value, "it reports its own ceiling")
@@ -108,7 +108,7 @@ func TestSiteTestInboxCanBeChosenAsTheDefaultLikeAnyIntegration(t *testing.T) {
 	env := testhelper.Setup(t)
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
 
-	makeDefault(t, jane, fixtures.GlobexID, fixtures.IntegrationGlobexInboxID)
+	makeDefault(t, jane, testhelper.EID[siteapi.EntityId](fixtures.GlobexID), fixtures.IntegrationGlobexInboxID)
 
 	row := env.DB.Integration.GetX(t.Context(), fixtures.IntegrationGlobexInboxID)
 	assert.True(t, row.IsDefault)
@@ -119,7 +119,7 @@ func TestSiteSecondTestInboxIsRefusedNamingTheRule(t *testing.T) {
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
 
 	// Globex keeps a Test inbox already.
-	_, err := createInbox(t, jane, fixtures.GlobexID)
+	_, err := createInbox(t, jane, testhelper.EID[siteapi.EntityId](fixtures.GlobexID))
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Contains(t, refused.Detail.Value, "at most one Test inbox")
@@ -129,10 +129,10 @@ func TestSiteDeletingATestInboxFreesThePlaceForAnother(t *testing.T) {
 	env := testhelper.Setup(t)
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	err := jane.SiteIntegrationsDelete(t.Context(),
-		siteapi.SiteIntegrationsDeleteParams{WorkspaceId: fixtures.GlobexID, ID: idStr(fixtures.IntegrationGlobexInboxID)})
+		siteapi.SiteIntegrationsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: idStr(fixtures.IntegrationGlobexInboxID)})
 	require.NoError(t, err)
 
-	_, err = createInbox(t, jane, fixtures.GlobexID)
+	_, err = createInbox(t, jane, testhelper.EID[siteapi.EntityId](fixtures.GlobexID))
 	assert.NoError(t, err, "the deleted one frees the place")
 }
 
@@ -141,9 +141,9 @@ func TestSiteCapturedMessagesAreListedNewestFirstAndOnlyForTheOwnWorkspace(t *te
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	page, err := jane.SiteCapturedMessagesList(t.Context(), siteapi.SiteCapturedMessagesListParams{WorkspaceId: fixtures.GlobexID})
+	page, err := jane.SiteCapturedMessagesList(t.Context(), siteapi.SiteCapturedMessagesListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID)})
 	require.NoError(t, err)
-	empty, err := john.SiteCapturedMessagesList(t.Context(), siteapi.SiteCapturedMessagesListParams{WorkspaceId: fixtures.AcmeID})
+	empty, err := john.SiteCapturedMessagesList(t.Context(), siteapi.SiteCapturedMessagesListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 
 	globexIDs := capturedSummaryIDs(page.Items)
@@ -163,7 +163,7 @@ func TestSiteCapturedMessagesArePaginated(t *testing.T) {
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
 
 	page, err := jane.SiteCapturedMessagesList(t.Context(), siteapi.SiteCapturedMessagesListParams{
-		WorkspaceId: fixtures.GlobexID, Page: siteapi.NewOptInt32(2), PageSize: siteapi.NewOptInt32(1),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), Page: siteapi.NewOptInt32(2), PageSize: siteapi.NewOptInt32(1),
 	})
 	require.NoError(t, err)
 
@@ -177,12 +177,12 @@ func TestSiteCapturedMessagesArePaginated(t *testing.T) {
 func TestTransactionalSendWithoutAVerifiedDomainIsHeldThroughSMTPAndCapturedThroughTheTestInbox(t *testing.T) {
 	env := testhelper.Setup(t)
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	makeDefault(t, jane, fixtures.GlobexID, fixtures.IntegrationGlobexID)
+	makeDefault(t, jane, testhelper.EID[siteapi.EntityId](fixtures.GlobexID), fixtures.IntegrationGlobexID)
 
 	_, held := sendGlobexTransactional(t, env, "held@example.com")
 
 	testhelper.ExternalRefusal(t, held, http.StatusBadRequest)
-	makeDefault(t, jane, fixtures.GlobexID, fixtures.IntegrationGlobexInboxID)
+	makeDefault(t, jane, testhelper.EID[siteapi.EntityId](fixtures.GlobexID), fixtures.IntegrationGlobexInboxID)
 
 	ok, err := sendGlobexTransactional(t, env, "Ada@Example.com")
 
@@ -198,19 +198,19 @@ func TestTransactionalSendWithoutAVerifiedDomainIsHeldThroughSMTPAndCapturedThro
 	assert.EqualValues(t, fixtures.GlobexID, kept.WorkspaceID)
 	assert.Contains(t, kept.HTML, "Globex.")
 	require.NotNil(t, kept.OutboundMessageID)
-	assert.Equal(t, int64(ok.ID), *kept.OutboundMessageID)
+	assert.Equal(t, testhelper.Key(ok.ID), *kept.OutboundMessageID)
 }
 
 func TestTheOutboundMessageOfACapturedSendIsStampedDeliveredOnceAndNothingBounces(t *testing.T) {
 	env := testhelper.Setup(t)
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	makeDefault(t, jane, fixtures.GlobexID, fixtures.IntegrationGlobexInboxID)
+	makeDefault(t, jane, testhelper.EID[siteapi.EntityId](fixtures.GlobexID), fixtures.IntegrationGlobexInboxID)
 
 	sent, err := sendGlobexTransactional(t, env, "ada@example.com")
 
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	row := env.DB.OutboundMessage.Query().Where(outboundmessage.ID(int64(sent.ID))).OnlyX(t.Context())
+	row := env.DB.OutboundMessage.Query().Where(outboundmessage.ID(testhelper.Key(sent.ID))).OnlyX(t.Context())
 	assert.NotNil(t, row.DeliveredAt)
 	assert.Nil(t, row.BouncedAt)
 	assert.Nil(t, row.ComplainedAt)
@@ -224,10 +224,10 @@ func TestTheOutboundMessageOfACapturedSendIsStampedDeliveredOnceAndNothingBounce
 func TestABroadcastThroughTheTestInboxWithoutAVerifiedDomainIsCaptured(t *testing.T) {
 	env := testhelper.Setup(t)
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	makeDefault(t, jane, fixtures.GlobexID, fixtures.IntegrationGlobexInboxID)
+	makeDefault(t, jane, testhelper.EID[siteapi.EntityId](fixtures.GlobexID), fixtures.IntegrationGlobexInboxID)
 
-	_, err := jane.SiteBroadcastsSend(t.Context(), &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(idStr(fixtures.BroadcastGlobexID))))}, siteapi.SiteBroadcastsSendParams{
-		WorkspaceId: fixtures.GlobexID, ID: idStr(fixtures.BroadcastGlobexID),
+	_, err := jane.SiteBroadcastsSend(t.Context(), &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, testhelper.Key(idStr(fixtures.BroadcastGlobexID))))}, siteapi.SiteBroadcastsSendParams{
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: idStr(fixtures.BroadcastGlobexID),
 	})
 	require.NoError(t, err)
 	env.DeliverQueuedBroadcasts(t)
@@ -235,11 +235,11 @@ func TestABroadcastThroughTheTestInboxWithoutAVerifiedDomainIsCaptured(t *testin
 	captures := newGlobexCaptures(t, env)
 	recipients := capturedRecipients(captures)
 	assert.Equal(t, []string{fixtures.ContactGlobexReaderEmail}, recipients, "the one Contact of Globex that can be mailed received it in the inbox")
-	page, err := jane.SiteCapturedMessagesList(t.Context(), siteapi.SiteCapturedMessagesListParams{WorkspaceId: fixtures.GlobexID})
+	page, err := jane.SiteCapturedMessagesList(t.Context(), siteapi.SiteCapturedMessagesListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID)})
 	require.NoError(t, err)
 	require.NotEmpty(t, page.Items)
 	captured, err := jane.SiteCapturedMessagesGet(t.Context(), siteapi.SiteCapturedMessagesGetParams{
-		WorkspaceId: fixtures.GlobexID, ID: page.Items[0].ID,
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: page.Items[0].ID,
 	})
 	require.NoError(t, err)
 	assert.Regexp(t, "(?s)unsubscribe</a>.*100 Market Street.*<br>.*Springfield.*IL.*62701.*<br>.*United States", captured.HTML)
@@ -256,14 +256,14 @@ func TestABroadcastThroughTheTestInboxWithoutAVerifiedDomainIsCaptured(t *testin
 func TestABroadcastThroughSMTPWithoutAVerifiedDomainIsRefusedAndNothingIsCaptured(t *testing.T) {
 	env := testhelper.Setup(t)
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	makeDefault(t, jane, fixtures.GlobexID, fixtures.IntegrationGlobexID)
+	makeDefault(t, jane, testhelper.EID[siteapi.EntityId](fixtures.GlobexID), fixtures.IntegrationGlobexID)
 	id := idStr(fixtures.BroadcastGlobexID)
 
-	_, err := jane.SiteBroadcastsSend(t.Context(), &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(id)))}, siteapi.SiteBroadcastsSendParams{
-		WorkspaceId: fixtures.GlobexID, ID: id,
+	_, err := jane.SiteBroadcastsSend(t.Context(), &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, testhelper.Key(id)))}, siteapi.SiteBroadcastsSendParams{
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: id,
 	})
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	_, reviewErr := jane.SiteBroadcastsReview(t.Context(), siteapi.SiteBroadcastsReviewParams{WorkspaceId: fixtures.GlobexID, ID: id})
+	_, reviewErr := jane.SiteBroadcastsReview(t.Context(), siteapi.SiteBroadcastsReviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: id})
 
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/content/fromEmail", "the refusal is placed on the From")
 	testhelper.SiteRefusal(t, reviewErr, http.StatusBadRequest)
@@ -280,12 +280,12 @@ func TestABroadcastThroughSMTPWithoutAVerifiedDomainIsRefusedAndNothingIsCapture
 func TestABroadcastThroughTheTestInboxIsNotRefusedForItsFrom(t *testing.T) {
 	env := testhelper.Setup(t)
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	makeDefault(t, jane, fixtures.GlobexID, fixtures.IntegrationGlobexInboxID)
+	makeDefault(t, jane, testhelper.EID[siteapi.EntityId](fixtures.GlobexID), fixtures.IntegrationGlobexInboxID)
 	id := idStr(fixtures.BroadcastGlobexID)
 
-	_, reviewErr := jane.SiteBroadcastsReview(t.Context(), siteapi.SiteBroadcastsReviewParams{WorkspaceId: fixtures.GlobexID, ID: id})
-	_, err := jane.SiteBroadcastsSend(t.Context(), &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(id)))}, siteapi.SiteBroadcastsSendParams{
-		WorkspaceId: fixtures.GlobexID, ID: id,
+	_, reviewErr := jane.SiteBroadcastsReview(t.Context(), siteapi.SiteBroadcastsReviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: id})
+	_, err := jane.SiteBroadcastsSend(t.Context(), &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, testhelper.Key(id)))}, siteapi.SiteBroadcastsSendParams{
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: id,
 	})
 
 	require.NoError(t, reviewErr)
@@ -298,7 +298,7 @@ func TestSuppressionAndAFreezeApplyToTheTestInboxAsToAnyIntegration(t *testing.T
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	makeDefault(t, jane, fixtures.GlobexID, fixtures.IntegrationGlobexInboxID)
+	makeDefault(t, jane, testhelper.EID[siteapi.EntityId](fixtures.GlobexID), fixtures.IntegrationGlobexInboxID)
 
 	suppressedResult, err := sendGlobexTransactional(t, env, fixtures.SuppressionGlobexDestination)
 	require.NoError(t, err)
@@ -318,14 +318,14 @@ func TestSuppressionAndAFreezeApplyToTheTestInboxAsToAnyIntegration(t *testing.T
 func TestDisablingTheTestInboxStopsCapturingAndKeepsWhatWasCaptured(t *testing.T) {
 	env := testhelper.Setup(t)
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	makeDefault(t, jane, fixtures.GlobexID, fixtures.IntegrationGlobexInboxID)
+	makeDefault(t, jane, testhelper.EID[siteapi.EntityId](fixtures.GlobexID), fixtures.IntegrationGlobexInboxID)
 	sent, err := sendGlobexTransactional(t, env, "ada@example.com")
 	require.NoError(t, err)
-	kept := env.DB.CapturedMessage.Query().Where(capturedmessage.OutboundMessageID(int64(sent.ID))).OnlyX(t.Context())
+	kept := env.DB.CapturedMessage.Query().Where(capturedmessage.OutboundMessageID(testhelper.Key(sent.ID))).OnlyX(t.Context())
 
 	_, err = jane.SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{
 		Enabled: siteapi.NewOptBool(false),
-	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.GlobexID, ID: idStr(fixtures.IntegrationGlobexInboxID)})
+	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: idStr(fixtures.IntegrationGlobexInboxID)})
 	require.NoError(t, err)
 	_, err = sendGlobexTransactional(t, env, "grace@example.com")
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest, "without the Test inbox the send goes to the default, which refuses it")
@@ -333,7 +333,7 @@ func TestDisablingTheTestInboxStopsCapturingAndKeepsWhatWasCaptured(t *testing.T
 	captured := newGlobexCaptures(t, env, kept.ID)
 	assert.Empty(t, captured, "nothing is captured once the Test inbox is disabled")
 	_, err = jane.SiteCapturedMessagesGet(t.Context(), siteapi.SiteCapturedMessagesGetParams{
-		WorkspaceId: fixtures.GlobexID, ID: idStr(kept.ID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: idStr(kept.ID),
 	})
 	require.NoError(t, err, "what was captured stays readable")
 }

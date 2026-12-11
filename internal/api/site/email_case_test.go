@@ -47,7 +47,7 @@ func TestAnInvitationIsStoredLowerCased(t *testing.T) {
 
 	_, err = env.SiteActor(t, fixtures.OwnerJohnEmail).SiteInvitationsCreate(t.Context(),
 		&siteapi.SiteCreateInvitationInput{Email: "newuser@example.com", Role: siteapi.SiteInvitableRoleMember},
-		siteapi.SiteInvitationsCreateParams{WorkspaceId: fixtures.AcmeID})
+		siteapi.SiteInvitationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	emails, err := env.DB.Invitation.Query().Where(entinvitation.EmailEqualFold("newuser@example.com")).
 		Select(entinvitation.FieldEmail).Strings(t.Context())
@@ -61,7 +61,7 @@ func TestAnInvitationIsStoredLowerCased(t *testing.T) {
 func TestAnInvitationTakesTheAddressAsTyped(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteInvitationsCreateParams{WorkspaceId: fixtures.AcmeID}
+	params := siteapi.SiteInvitationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
 
 	created, err := owner.SiteInvitationsCreate(t.Context(),
 		&siteapi.SiteCreateInvitationInput{Email: "  NewUser@Example.com ", Role: siteapi.SiteInvitableRoleMember}, params)

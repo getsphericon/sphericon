@@ -19,7 +19,7 @@ func previewVantage(t *testing.T, c *siteapi.Client, leaf string) (*siteapi.Site
 	def := `{"kind":"group","combinator":"and","entries":[` + leaf + `]}`
 	return c.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{
 		Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, def)),
-	}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: fixtures.VantageID})
+	}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VantageID)})
 }
 
 // countVantage is the count of the Vantage Contacts a channelState leaf selects.

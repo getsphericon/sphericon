@@ -2,6 +2,7 @@ package site
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 )
@@ -11,7 +12,7 @@ import (
 func (h *Handlers) SiteAutomationsDryRunHttpStep(ctx context.Context, req *siteapi.DryRunHttpStepInput, _ siteapi.SiteAutomationsDryRunHttpStepParams) (*siteapi.DryRunHttpStepResult, error) {
 	ws := workspaceScope(ctx)
 
-	res, err := h.automations.DryRun(ctx, ws, int64(req.ContactId), req.Body)
+	res, err := h.automations.DryRun(ctx, ws, resources.EntityKey(req.ContactId), req.Body)
 	if err != nil {
 		return nil, err
 	}

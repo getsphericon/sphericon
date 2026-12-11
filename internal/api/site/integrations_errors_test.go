@@ -20,9 +20,9 @@ func TestSiteIntegrationsErrorBranches(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	acme, foreign := siteapi.EntityId(fixtures.AcmeID), siteapi.EntityId(fixtures.GlobexID)
+	acme, foreign := testhelper.EID[siteapi.EntityId](fixtures.AcmeID), testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
 
-	id := siteapi.EntityId(fixtures.IntegrationAcmeGenericAID)
+	id := testhelper.EID[siteapi.EntityId](fixtures.IntegrationAcmeGenericAID)
 	acmeIDs, err := env.DB.Scoped(fixtures.AcmeID).Integration().Query().Order(ent.Asc(integration.FieldID)).IDs(ctx)
 	require.NoError(t, err)
 
@@ -32,7 +32,7 @@ func TestSiteIntegrationsErrorBranches(t *testing.T) {
 		listedIDs := integrationIDs(list)
 		require.Equal(t, acmeIDs, listedIDs, "the Workspace's integrations")
 		assert.True(t, slices.IsSortedFunc(list, func(a, b siteapi.SiteIntegrationResource) int {
-			return cmp.Compare(a.ID, b.ID)
+			return cmp.Compare(testhelper.Key(a.ID), testhelper.Key(b.ID))
 		}), "ordered by id")
 
 		_, err = c.SiteIntegrationsList(ctx, siteapi.SiteIntegrationsListParams{WorkspaceId: foreign})
@@ -74,7 +74,7 @@ func TestSiteIntegrationsErrorBranches(t *testing.T) {
 			siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: acme, ID: id})
 		testhelper.SiteRefusal(t, err, http.StatusBadRequest, "an invalid config is rejected")
 
-		stored, err := env.DB.Integration.Get(ctx, int64(id))
+		stored, err := env.DB.Integration.Get(ctx, testhelper.Key(id))
 		require.NoError(t, err)
 		assert.Equal(t, fixtures.IntegrationAcmeGenericAName, stored.Name, "rejected updates changed nothing")
 
@@ -94,7 +94,7 @@ func TestSiteIntegrationsErrorBranches(t *testing.T) {
 
 		err = c.SiteIntegrationsDelete(ctx, siteapi.SiteIntegrationsDeleteParams{WorkspaceId: acme, ID: id})
 		require.NoError(t, err)
-		archived, err := env.DB.Integration.Query().Where(integration.ID(int64(id)), integration.DiscardedAtNotNil()).Exist(ctx)
+		archived, err := env.DB.Integration.Query().Where(integration.ID(testhelper.Key(id)), integration.DiscardedAtNotNil()).Exist(ctx)
 		require.NoError(t, err)
 		assert.True(t, archived, "archived, not removed")
 	})

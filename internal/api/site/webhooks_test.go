@@ -17,7 +17,7 @@ func TestSiteWebhooksCRUD(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.EntityId(fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 
 	// Invalid URL is rejected.
 	_, err := c.SiteWebhooksCreate(ctx, &siteapi.CreateWebhookInput{URL: "not-a-url"},
@@ -65,7 +65,7 @@ func TestSiteWebhooksTakeTheURLAsTyped(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.EntityId(fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 
 	created, err := c.SiteWebhooksCreate(ctx, &siteapi.CreateWebhookInput{URL: "  https://example.com/hook  "},
 		siteapi.SiteWebhooksCreateParams{WorkspaceId: workspaceID})

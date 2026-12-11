@@ -199,5 +199,5 @@ func TestAProviderOnlySoleOwnerOfALiveWorkspaceIsRefusedEvenWithTheLink(t *testi
 	exists := userExists(t, env, fixtures.ProviderOnlyOwnerPruEmail)
 	assert.True(t, exists)
 	remaining := workspaceIDs(t, pru)
-	assert.Equal(t, []siteapi.EntityId{fixtures.CyberdyneID}, remaining)
+	assert.Equal(t, []siteapi.EntityId{testhelper.EID[siteapi.EntityId](fixtures.CyberdyneID)}, remaining)
 }
