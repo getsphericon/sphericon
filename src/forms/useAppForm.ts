@@ -72,7 +72,10 @@ const validationLogic = revalidateLogic()
 // and TanStack Form takes such errors off a field only when a sync validator of the same kind runs
 // at the next submit, or when that field itself changes. Without one, a list refused as a whole
 // (`entries`), which changes only through the rows (fields of their own), keeps its error and its
-// submit stops before sending. This validator checks nothing and gives every submit that run.
+// submit stops before sending. This validator checks nothing and gives every submit that run. It is
+// needed together with `submitForm`, which runs the sync submit validation before `handleSubmit`
+// (the form's own run of it comes after the fields', too late): without a sync submit validator
+// that call has nothing to run (checked on @tanstack/form-core 1.33, forms.test.tsx).
 const dropsRefusals = () => undefined
 
 export const useAppForm: typeof useConfiguredForm = (options) =>
