@@ -1,0 +1,14 @@
+{
+  "anonymousId": "0f6c2a9e-3b51-4d08-a7c4-e5b19d8f3c70",
+  "channel": "client",
+  "context": { "library": { "name": "analytics.js", "version": "next-1.60.0" } },
+  "messageId": "ajs-next-page-anon-1",
+  "properties": {
+    "path": "/pricing",
+    "title": "Pricing",
+    "url": "https://stark.example.com/pricing"
+  },
+  "timestamp": "2026-12-11T10:05:00.000Z",
+  "type": "page",
+  "userId": null
+}

@@ -412,9 +412,13 @@ func (u *UseCase) resolve(ctx context.Context, s *ent.Scoped, id subject) (*Targ
 	if c.Email != nil {
 		t.Email = emailcase.Of(*c.Email)
 	}
-	if t.VisitorIDs, err = s.Visitor().Query().Where(visitor.ContactID(c.ID)).Select(visitor.FieldVisitorID).Strings(ctx); err != nil {
+	// The Event key of each Visitor, which the Events it recorded carry (events.VisitorKey): an Event
+	// source's Visitors are included.
+	bound, err := s.Visitor().Query().Where(visitor.ContactID(c.ID)).All(ctx)
+	if err != nil {
 		return nil, err
 	}
+	t.VisitorIDs = lo.Map(bound, func(v *ent.Visitor, _ int) string { return events.VisitorKey(v.EventSourceID, v.VisitorID) })
 	if t.TelegramUsers, err = u.chats.DestinationsOf(ctx, s, c.ID); err != nil {
 		return nil, err
 	}
@@ -434,7 +438,7 @@ func (u *UseCase) findContact(ctx context.Context, s *ent.Scoped, id subject) (*
 		c, err = s.Contact().Query().Where(contact.Email(id.Email)).Only(ctx)
 	case id.VisitorID != "":
 		var v *ent.Visitor
-		v, err = s.Visitor().Query().Where(visitor.VisitorID(id.VisitorID)).Only(ctx)
+		v, err = s.Visitor().Query().Where(visitor.VisitorID(id.VisitorID), visitor.EventSourceIDIsNil()).Only(ctx)
 		if err == nil && v.ContactID != nil {
 			c, err = s.Contact().Get(ctx, *v.ContactID)
 		}
@@ -484,7 +488,7 @@ func resolveContactless(ctx context.Context, s *ent.Scoped, id subject) (*Target
 		}
 	case id.VisitorID != "":
 		t = &Target{VisitorIDs: []string{id.VisitorID}, SubjectID: id.VisitorID}
-		known, err = s.Visitor().Query().Where(visitor.VisitorID(id.VisitorID)).Exist(ctx)
+		known, err = s.Visitor().Query().Where(visitor.VisitorID(id.VisitorID), visitor.EventSourceIDIsNil()).Exist(ctx)
 		if err == nil && !known {
 			known, err = s.Event().Query().Where(event.VisitorID(id.VisitorID)).Exist(ctx)
 		}

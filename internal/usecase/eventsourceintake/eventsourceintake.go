@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/segmentspec"
 )
@@ -47,14 +48,17 @@ type Result struct {
 type UseCase struct {
 	contacts  *contacts.Module
 	recording *eventrecording.Module
+	visitors  *visitors.Module
+	bus       *events.Bus
 	calls     map[string]call
 }
 
 type call func(ctx context.Context, s *ent.Scoped, in Input) (Result, error)
 
-// New builds the use case over the Contacts and the Event recording.
-func New(people *contacts.Module, recording *eventrecording.Module) *UseCase {
-	u := &UseCase{contacts: people, recording: recording}
+// New builds the use case over the Contacts, the Event recording and the Visitors, in the
+// transaction the bus opens.
+func New(bus *events.Bus, people *contacts.Module, recording *eventrecording.Module, visits *visitors.Module) *UseCase {
+	u := &UseCase{bus: bus, contacts: people, recording: recording, visitors: visits}
 	u.calls = map[string]call{
 		segmentspec.TypeTrack:    u.track,
 		segmentspec.TypeIdentify: u.identify,
@@ -78,8 +82,8 @@ func (u *UseCase) Receive(ctx context.Context, s *ent.Scoped, in Input) (Result,
 }
 
 // track records the Event on the Contact the userId names. A message of a userId the Workspace does
-// not know, or with an anonymousId alone, is ignored until the tickets that create the Contact and
-// the Visitor land.
+// not know is ignored until the ticket that creates its Contact lands; one with an anonymousId alone
+// is the Event of the Event source's Visitor.
 func (u *UseCase) track(ctx context.Context, s *ent.Scoped, in Input) (Result, error) {
 	m := in.Message
 	if m.Event == "" {
@@ -89,7 +93,7 @@ func (u *UseCase) track(ctx context.Context, s *ent.Scoped, in Input) (Result, e
 		return Result{}, err
 	}
 	if m.UserID == "" {
-		return Result{Outcome: Ignored, Reason: "the message has an anonymousId only"}, nil
+		return u.recordAnonymous(ctx, s, in, m.Event, m.Properties)
 	}
 	known, err := u.contacts.Resolve(ctx, s, contacts.AliasKeys{SubjectID: &m.UserID})
 	if err != nil {
@@ -108,6 +112,24 @@ func (u *UseCase) track(ctx context.Context, s *ent.Scoped, in Input) (Result, e
 		ClientEventID: m.MessageID,
 		Door:          &eventrecording.Door{Namespace: events.EventSourceNamespace(in.SourceID), LateAsBackfill: true},
 	}})
+	if err != nil {
+		return Result{}, err
+	}
+	return Result{Outcome: Stored}, nil
+}
+
+// recordAnonymous records the Event of a message with an anonymousId alone on the Event source's
+// Visitor of that id (ADR 0236), made on first sight and anonymous until an identify binds it.
+func (u *UseCase) recordAnonymous(ctx context.Context, s *ent.Scoped, in Input, action string, props map[string]any) (Result, error) {
+	m := in.Message
+	err := u.recording.RecordAnonymous(ctx, s, eventrecording.AnonymousInput{
+		EventSourceID: in.SourceID,
+		VisitorID:     m.AnonymousID,
+		Action:        action,
+		OccurredAt:    m.At(),
+		Properties:    props,
+		ClientEventID: m.MessageID,
+	})
 	if err != nil {
 		return Result{}, err
 	}

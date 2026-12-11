@@ -882,7 +882,7 @@ var contactsPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*eventrecording.Module, error) {
 		policy := eventrecording.LivePolicy{Window: do.MustInvoke[*config.Config](i).EventLiveWindow, Now: do.MustInvoke[Clock](i)}
-		return eventrecording.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*orders.Module](i), policy), nil
+		return eventrecording.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*orders.Module](i), do.MustInvoke[*visitors.Module](i), policy), nil
 	}),
 )
 
@@ -1227,7 +1227,7 @@ var usecasePackage = do.Package(
 		return segmentsaving.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*segments.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*eventsourceintake.UseCase, error) {
-		return eventsourceintake.New(do.MustInvoke[*contacts.Module](i), do.MustInvoke[*eventrecording.Module](i)), nil
+		return eventsourceintake.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*eventrecording.Module](i), do.MustInvoke[*visitors.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*tagdeletion.UseCase, error) {
 		return tagdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[*tags.Module](i)), nil

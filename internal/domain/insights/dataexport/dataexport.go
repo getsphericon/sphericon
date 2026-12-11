@@ -147,7 +147,7 @@ func export(ctx context.Context, s *ent.Scoped, m Mapper, sw *streamWriter, c *e
 	if c.Phone != nil {
 		destinations = append(destinations, destkey.Keys(channels.SMS, *c.Phone)...)
 	}
-	visitorIDs := lo.Map(visitors, func(v *ent.Visitor, _ int) string { return v.VisitorID })
+	visitorIDs := lo.Map(visitors, func(v *ent.Visitor, _ int) string { return events.VisitorKey(v.EventSourceID, v.VisitorID) })
 
 	unsubscribes, err := s.Unsubscribe().Query().
 		Where(unsubscribe.Or(unsubscribe.ContactID(c.ID), unsubscribe.DestinationIn(destinations...))).

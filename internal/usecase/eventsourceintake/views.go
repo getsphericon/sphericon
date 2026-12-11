@@ -51,12 +51,12 @@ func ignore(reason string) call {
 }
 
 // view records a view of a Contact the userId names. A message of a userId the Workspace does not
-// know, or with an anonymousId alone, is ignored until the tickets that create the Contact and the
-// Visitor land.
+// know is ignored until the ticket that creates its Contact lands; one with an anonymousId alone is
+// the Event of the Event source's Visitor.
 func (u *UseCase) view(ctx context.Context, s *ent.Scoped, in Input, action string, props map[string]any) (Result, error) {
 	m := in.Message
 	if m.UserID == "" {
-		return Result{Outcome: Ignored, Reason: "the message has an anonymousId only"}, nil
+		return u.recordAnonymous(ctx, s, in, action, props)
 	}
 	known, err := u.contacts.Resolve(ctx, s, contacts.AliasKeys{SubjectID: &m.UserID})
 	if err != nil {

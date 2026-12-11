@@ -1,0 +1,13 @@
+{
+  "anonymousId": "0f6c2a9e-3b51-4d08-a7c4-e5b19d8f3c70",
+  "channel": "client",
+  "context": { "library": { "name": "analytics.js", "version": "next-1.60.0" } },
+  "integrations": {},
+  "messageId": "ajs-next-identify-bind-2",
+  "originalTimestamp": "2026-12-11T11:20:00.000Z",
+  "timestamp": "2026-12-11T11:20:00.000Z",
+  "traits": {},
+  "type": "identify",
+  "userId": "user-ada",
+  "version": 2
+}
