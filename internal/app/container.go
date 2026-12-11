@@ -156,6 +156,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/tagdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/trackingwithdrawal"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
+	"github.com/getsphericon/sphericon/internal/usecase/unverifieduserprune"
 	"github.com/getsphericon/sphericon/internal/usecase/userdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/visitoridentification"
 	"github.com/getsphericon/sphericon/internal/usecase/workspacedeletion"
@@ -493,6 +494,7 @@ var infraPackage = do.Package(
 			Callbacks:            do.MustInvoke[*callbackinterpretation.Module](i),
 			Rules:                do.MustInvoke[*rules.Module](i),
 			Users:                do.MustInvoke[*users.Module](i),
+			UnverifiedPrune:      do.MustInvoke[*unverifieduserprune.UseCase](i),
 			SecondFactor:         do.MustInvoke[*secondfactors.Module](i),
 			Passkeys:             do.MustInvoke[*passkeys.Module](i),
 			Idempotency:          do.MustInvoke[*idempotencykeys.Module](i),
@@ -682,7 +684,6 @@ var identityPackage = do.Package(
 			users.Modules{
 				Memberships: do.MustInvoke[*memberships.Module](i), Invitations: do.MustInvoke[*invitations.Module](i),
 				JoinDomains: do.MustInvoke[*joindomains.Module](i),
-				Erasure:     internalContactErasure{injector: i},
 			},
 			do.MustInvoke[Clock](i)), nil
 	}),
@@ -701,6 +702,7 @@ var identityPackage = do.Package(
 				Budget:              do.MustInvoke[*throttle.Attempts](i),
 				RequireVerification: do.MustInvoke[*config.Config](i).RequireEmailVerification,
 				SurveyDue:           do.MustInvoke[*signupsurveyresponses.Module](i).Enabled,
+				SystemSender:        do.MustInvoke[SystemSender](i).EmailSender != nil,
 			},
 			signup.SignInConfig{
 				Providers:   do.MustInvoke[*signinprovider.Providers](i),
@@ -787,7 +789,7 @@ var identityPackage = do.Package(
 		cfg := do.MustInvoke[*config.Config](i)
 		return signinprovider.New(
 			signinprovider.Config{Credentials: cfg.Signin, AppURL: cfg.AppURL, Endpoints: do.MustInvoke[SigninEndpoints](i)},
-			httptelemetry.NewClient(signinprovider.ProviderTimeout),
+			httptelemetry.New(httptelemetry.WithTimeout(signinprovider.ProviderTimeout)),
 			signinprovider.NewFlowCodec(cfg.JWTSecret, do.MustInvoke[Clock](i)),
 		), nil
 	}),
@@ -972,7 +974,7 @@ var sendingPackage = do.Package(
 	}),
 	// Apple's published Private Relay list, which the refresh job reads.
 	do.Lazy(func(do.Injector) (privaterelayranges.Source, error) {
-		return privaterelayranges.NewHTTPSource(privaterelayranges.RangesURL, httptelemetry.NewClient(privaterelayranges.FetchTimeout)), nil
+		return privaterelayranges.NewHTTPSource(privaterelayranges.RangesURL, httptelemetry.New(httptelemetry.WithTimeout(privaterelayranges.FetchTimeout))), nil
 	}),
 	// Machine engagement (ADR 0053): the detector tracking judges hits by and the refresh job
 	// keeps current.
@@ -1148,7 +1150,7 @@ var instancePackage = do.Package(
 		if err != nil {
 			return nil, err
 		}
-		receiver, err := instancestates.NewTelemetryReceiver(config.TelemetryReceiverURL, httptelemetry.NewClient(0))
+		receiver, err := instancestates.NewTelemetryReceiver(config.TelemetryReceiverURL, httptelemetry.New())
 		if err != nil {
 			return nil, err
 		}
@@ -1184,7 +1186,13 @@ var usecasePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*userdeletion.UseCase, error) {
 		return userdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*users.Module](i), do.MustInvoke[*memberships.Module](i),
 			do.MustInvoke[*users.Links](i), do.MustInvoke[*secondfactors.Module](i),
-			do.MustInvoke[*workspaces.Module](i), do.MustInvoke[*throttle.Attempts](i).For(throttle.KindLogin), do.MustInvoke[*credentials.Hasher](i)), nil
+			do.MustInvoke[*workspaces.Module](i), do.MustInvoke[*throttle.Attempts](i).For(throttle.KindLogin), do.MustInvoke[*credentials.Hasher](i),
+			do.MustInvoke[*contacterasure.UseCase](i)), nil
+	}),
+	// The prune of Unverified Users (a use case, ADR 0030, ADR 0231): the daily job deletes them
+	// after their Internal Contacts' Erasure.
+	do.Lazy(func(i do.Injector) (*unverifieduserprune.UseCase, error) {
+		return unverifieduserprune.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*users.Module](i), do.MustInvoke[*contacterasure.UseCase](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*contacterasure.UseCase, error) {
 		return contacterasure.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*broadcasts.Module](i),
@@ -1491,7 +1499,7 @@ func siteDeps(i do.Injector) (*apisite.Deps, error) {
 		Users:           do.MustInvoke[*users.Module](i),
 		Invitations:     do.MustInvoke[*invitations.Module](i),
 		Memberships:     do.MustInvoke[*memberships.Module](i),
-		Requests:        users.NewRequests(do.MustInvoke[*users.Module](i), do.MustInvoke[*throttle.Attempts](i), cfg.RequireEmailVerification),
+		Requests:        users.NewRequests(do.MustInvoke[*users.Module](i), do.MustInvoke[*throttle.Attempts](i), cfg.RequireEmailVerification, do.MustInvoke[SystemSender](i).EmailSender != nil),
 		OAuth:           do.MustInvoke[*oauthclients.Module](i),
 		APITokens:       do.MustInvoke[*apitokens.Module](i),
 		IdentityTokens:  do.MustInvoke[*identitytokens.Module](i),

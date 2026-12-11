@@ -12,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/noticedelivery"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/infra/throttle"
 	"github.com/getsphericon/sphericon/internal/kernel/jobextension"
 )
 
@@ -54,10 +53,6 @@ func NewNoticeEventWorker(notices *noticedelivery.Module, sender messaging.Email
 func (w *NoticeEventWorker) Work(ctx context.Context, job *river.Job[NoticeEventArgs]) error {
 	env := job.Args.Envelope
 	if w.sender == nil {
-		if env.Name == events.NameUserVerificationRequested {
-			// The operator's alert: links requested after a sender is configured go out.
-			recordVerificationSenderConfigurationFailure(ctx)
-		}
 		slog.InfoContext(ctx, "notice: no system sender, the event's notices are not sent", "event", env.Name, "event_id", env.ID)
 		return nil
 	}
@@ -70,13 +65,7 @@ func (w *NoticeEventWorker) Work(ctx context.Context, job *river.Job[NoticeEvent
 		return err
 	}
 	err = jobextension.QueueEach(ctx, notices, func(n noticedelivery.Notice) river.JobArgs {
-		args := SendNoticeArgs{EventID: env.ID, To: n.To, Subject: n.Subject, Text: n.Text}
-		if n.Verification {
-			// The person asks for another link after the wait (ADR 0229), so the send is not
-			// retried past it.
-			args.RetryUntil = env.RecordedAt.Add(throttle.VerificationInterval)
-		}
-		return args
+		return SendNoticeArgs{EventID: env.ID, To: n.To, Subject: n.Subject, Text: n.Text, RetryUntil: n.RetryUntil(env.RecordedAt)}
 	})
 	if err != nil {
 		return fmt.Errorf("queue the notices of %q: %w", env.Name, err)
@@ -120,6 +109,12 @@ func NewSendNoticeWorker(sender messaging.EmailSender, now func() time.Time) *Se
 }
 
 func (w *SendNoticeWorker) Work(ctx context.Context, job *river.Job[SendNoticeArgs]) error {
+	// A link is not sent once the person may ask for another, whichever attempt finds it late.
+	if noticedelivery.Expired(job.Args.RetryUntil, w.now()) {
+		slog.WarnContext(ctx, "verification mail not sent before the person may ask again, cancelled",
+			slog.Int64("job_id", job.ID), slog.Int("attempt", job.Attempt))
+		return river.JobCancel(errors.New("send notice: the person may ask for another link"))
+	}
 	var err error
 	if w.sender == nil {
 		err = fmt.Errorf("send notice: no system email sender configured: %w", messaging.ErrSenderConfiguration)
@@ -129,25 +124,18 @@ func (w *SendNoticeWorker) Work(ctx context.Context, job *river.Job[SendNoticeAr
 	if err == nil {
 		return nil
 	}
-	verification := !job.Args.RetryUntil.IsZero()
-	configuration := errors.Is(err, messaging.ErrRefused) || errors.Is(err, messaging.ErrSenderConfiguration)
-	if verification && configuration {
+	failure := noticedelivery.Judge(err, !job.Args.RetryUntil.IsZero())
+	if failure.AlertOperator {
 		// The operator's alert: links requested after the sender is repaired go out.
-		recordVerificationSenderConfigurationFailure(ctx)
+		messaging.RecordVerificationSenderConfigurationFailure(ctx)
 	}
-	if errors.Is(err, messaging.ErrRefused) || errors.Is(err, messaging.ErrMessageRefused) ||
-		verification && (configuration || errors.Is(err, messaging.ErrRecipientRejected)) {
+	if failure.Cancel {
 		// River logs a cancel only at debug level.
 		slog.ErrorContext(ctx, "notice refused by the system sender's provider, cancelled",
 			slog.Int64("job_id", job.ID),
 			slog.Int("attempt", job.Attempt),
 			slog.Any("error", err),
 		)
-		return river.JobCancel(err)
-	}
-	if !job.Args.RetryUntil.IsZero() && !w.now().Before(job.Args.RetryUntil) {
-		slog.WarnContext(ctx, "verification mail not sent before the person may ask again, cancelled",
-			slog.Int64("job_id", job.ID), slog.Int("attempt", job.Attempt), slog.Any("error", err))
 		return river.JobCancel(err)
 	}
 	return err

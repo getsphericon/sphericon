@@ -15,18 +15,6 @@ type ActivityIdentity struct{}
 // NewActivityIdentity builds the User hold of Instance activity.
 func NewActivityIdentity() *ActivityIdentity { return &ActivityIdentity{} }
 
-// EraseInternalContactsIn erases the Internal Contacts (ADR 0231) of the Users, in every Workspace
-// that holds one, in the purging transaction tx is bound to. The caller holds the Users'
-// rows, and deletes the Users after it returns.
-func (a *Module) EraseInternalContactsIn(ctx context.Context, tx *ent.Client, userIDs []int64) error {
-	for _, id := range userIDs {
-		if err := a.mods.Erasure.EraseIn(ctx, tx, id); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
 // HoldIn takes the User's row with a key share until the transaction ends and returns it, nil when
 // the User does not exist. User deletion locks the row for update, so a recording that holds it
 // keeps the deletion waiting, which then finds the Internal Contact it records and erases it; a

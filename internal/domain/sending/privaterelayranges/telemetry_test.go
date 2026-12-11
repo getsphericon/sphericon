@@ -36,7 +36,7 @@ func TestHTTPSourceTracesThePrivateRelayFetch(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 
-	source := privaterelayranges.NewHTTPSource(srv.URL, httptelemetry.NewClient(time.Minute))
+	source := privaterelayranges.NewHTTPSource(srv.URL, httptelemetry.New(httptelemetry.WithTimeout(time.Minute)))
 	body, err := source.Fetch(ctx)
 	require.NoError(t, err)
 	require.NoError(t, body.Close())

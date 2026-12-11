@@ -179,8 +179,8 @@ They take a `*ent.Scoped` (modules: an explicit `s *ent.Scoped` parameter) and n
 
 **The raw `*ent.Client` is allowed only in:** `internal/domain/contacts/contacts/activity.go` (User deletion's
 `InternalContacts.OfUserIn` lists the Internal Contacts of the User in every Workspace that holds
-one, in the deletion's transaction, which the wiring's `internalContactErasure` (`internal/app`)
-erases before the User, ADR 0231),
+one, in the deletion's transaction, which `contacterasure.UseCase.EraseInternalIn` erases before the
+User, ADR 0231),
 `internal/domain/contacts/bindings` (only `Chats.PruneStartTokens`, the Instance-wide purge of lapsed and used Start tokens, ADR 0076, called by a river job; every other function takes a `*ent.Scoped`), `internal/domain/sending/capturedmessages` (only `Purge`, the Instance-wide age purge of Captured messages, ADR 0058, called by a river job; every other function takes a `*ent.Scoped`), `internal/domain/contacts/contactimports` (only `Module.Expire`, the Instance-wide expiry of the CSV imports' abandoned uploads and old reports, ADR 0138, which takes the raw client its river job hands it; every other function takes a `*ent.Scoped`), `internal/domain/sending/frequencycap` (only `Module.Prune`, the Instance-wide age prune of the Frequency cap's count rows, ADR 0178, called by a river job; every other function takes a `*ent.Scoped` or the `*ent.DestinationLocked` of its lock transaction), `internal/domain/identity/idempotencykeys` (only `Module.Prune`, the Instance-wide age prune of Idempotency keys, ADR 0222, called by a river job; every other function takes a `*ent.Scoped`), `internal/domain/identity/users` (the User,
 ADR 0102, and the Pending sign-up of a Sign-in provider, ADR 0062: no User
 or Workspace exists yet, and its completion creates them, its Consent records and an Invitation's Membership in one
@@ -221,7 +221,10 @@ exists yet, so it opens the raw transaction `memberships.Module.CreateWorkspaceI
 one restored, which has no scope its Owner can reach yet; and a deletion, which locks the Workspace
 and clears the Instance-level activity setting when it names it), `internal/usecase/userdeletion` (User deletion,
 ADR 0050: the User belongs to no Workspace, and its one transaction is scoped in turn to each
-Workspace the User leaves) and `internal/usecase/workspacedeletion` (the Workspace deletion cycle's erase, ADR 0043: for each
+Workspace the User leaves), `internal/usecase/unverifieduserprune` (the prune of Unverified Users, ADR 0030: they belong to no
+Workspace, and its transaction hands the Users' ids to the Erasure of their Internal Contacts and deletes them),
+`internal/usecase/contacterasure` (only `EraseInternalIn`, which takes the transaction of those two, lists the Internal Contacts
+of the Users in every Workspace that holds one and scopes it in turn to each; every other function takes a `*ent.Scoped`) and `internal/usecase/workspacedeletion` (the Workspace deletion cycle's erase, ADR 0043: for each
 Workspace past its window, which has no scope yet (`workspaces.Module.DueForErase`), it opens a
 transaction per erase step (one per Workspace-owned table, the Send cap's bucket
 `send_cap_limiters` among them), scopes to the one Workspace being erased inside it, and moves the

@@ -108,17 +108,18 @@ func (m *Module) Read(ctx context.Context, s *ent.Scoped, contactID int64) (Cons
 	}
 	// The Destinations the Contact holds now, the Telegram user that fares best first.
 	current := engagementtracking.DestinationsOf(c, slices.Concat(lo.Compact([]string{selected.Destinations(c.ID)[channels.Telegram]}), chats))
-	// The consent rows are read once, for every Destination the history names, and the Channel
-	// states, the history and the tracking consents are derived from them.
+	// The consent rows are read once, for every Destination the history names, with the tracking
+	// consents of the Contact's Destinations; the Channel states and the history are then derived
+	// from them, with nothing more read.
 	r, err := m.readHistory(ctx, s, c, current)
 	if err != nil {
 		return Consent{}, err
 	}
-	states, err := selected.StatesFrom(r.rows, []*ent.Contact{c})
+	tracking, err := m.tracking.ContactConsentsOf(ctx, s, engagementtracking.DestinationsOf(c, slices.Sorted(slices.Values(chats))), r.rows.Tracking)
 	if err != nil {
 		return Consent{}, err
 	}
-	tracking, err := m.tracking.ContactConsentsOf(ctx, s, engagementtracking.DestinationsOf(c, slices.Sorted(slices.Values(chats))), r.rows.Tracking)
+	states, err := selected.StatesFrom(r.rows, []*ent.Contact{c})
 	if err != nil {
 		return Consent{}, err
 	}

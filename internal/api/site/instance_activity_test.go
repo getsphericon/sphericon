@@ -23,6 +23,7 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -30,6 +31,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/unverifieduserprune"
 )
 
 func activityStaff(t *testing.T, env *testhelper.TestEnv, now time.Time) *staffapi.Client {
@@ -121,6 +123,40 @@ func TestInstanceActivityRecordsSignUpStartOnlyOnce(t *testing.T) {
 	assert.Equal(t, []siteapi.SiteEventResource{start}, after, "one start for the User")
 }
 
+// The start of a Sign-up is a fact of the User's creation, not of the mail asked for after it: a
+// request for the link that never reaches the bus loses nothing.
+func TestInstanceActivityRecordsSignUpStartWithoutTheLinkRequest(t *testing.T) {
+	env := testhelper.Setup(t)
+	setActivityDestination(t, activityStaff(t, env, time.Now()), fixtures.AcmeID)
+	reader := env.SiteActor(t, fixtures.OwnerJohnEmail)
+
+	_, err := testhelper.Module[*users.Module](env).CreateUnverified(t.Context(), users.NewUser{Name: "Lost Link", Email: "lost-link@example.com", PasswordHash: "hash"})
+	require.NoError(t, err)
+
+	soleActivityEvent(t, env, reader, fixtures.AcmeID, "instance_activity.signup_started")
+}
+
+// A member of the Activity Workspace names the client event id of a fact before it happens, as the
+// external API lets them: the fact is still recorded, since the Instance's ids are not theirs.
+func TestAClientEventIdOfTheActivityWorkspaceDoesNotPreemptAFact(t *testing.T) {
+	env := testhelper.Setup(t)
+	setActivityDestination(t, activityStaff(t, env, time.Now()), fixtures.AcmeID)
+	reader := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	const address = "preempted@example.com"
+	usr, err := testhelper.Module[*users.Module](env).CreateUnverified(t.Context(), users.NewUser{Name: "Preempted", Email: address, PasswordHash: "hash"})
+	require.NoError(t, err)
+	forged := []string{
+		"instance:instance_activity.signup_started:" + strconv.FormatInt(usr.ID, 10),
+		"instance_activity.signup_started:" + strconv.FormatInt(usr.ID, 10),
+	}
+	for _, id := range forged {
+		require.NoError(t, testhelper.Module[*eventrecording.Module](env).Record(t.Context(), env.DB.Scoped(fixtures.AcmeID),
+			[]eventrecording.Input{{SubjectID: "someone", Action: "custom", ClientEventID: id}}))
+	}
+
+	soleActivityEvent(t, env, reader, fixtures.AcmeID, "instance_activity.signup_started")
+}
+
 func TestInstanceActivityRecordsEmailProofAndWorkspaceCreation(t *testing.T) {
 	clock := testhelper.NewClock(time.Now().Truncate(time.Second))
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
@@ -180,7 +216,7 @@ func TestPruningUnverifiedUsersScrubsInstanceActivity(t *testing.T) {
 	start := soleActivityEvent(t, env, reader, fixtures.AcmeID, action)
 
 	clock.Advance(8 * 24 * time.Hour)
-	_, err := testhelper.Module[*users.Module](env).PruneUnverified(t.Context(), 7*24*time.Hour, 1)
+	_, err := testhelper.Module[*unverifieduserprune.UseCase](env).Prune(t.Context(), 7*24*time.Hour, 1)
 	require.NoError(t, err)
 
 	assertActivityErased(t, env, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmeID, start)

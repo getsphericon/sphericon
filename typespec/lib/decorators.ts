@@ -703,9 +703,9 @@ export const $decorators = {
     mcp: $mcp,
     // The Permissions an operation needs (ADR 0061).
     requiresPermissions: listOf('requiresPermissions'),
-    // The API token scopes an /api operation needs (ADR 0061).
     // The Staff permissions a /staff operation needs (ADR 0230).
     requiresStaffPermissions: listOf('requiresStaffPermissions'),
+    // The API token scopes an /api operation needs (ADR 0061).
     requiresScopes: listOf('requiresScopes'),
     // The scopes a /service operation needs (ADR 0026).
     requiresServiceScopes: listOf('requiresServiceScopes'),

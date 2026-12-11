@@ -12,16 +12,14 @@ package instanceactivity
 import (
 	"context"
 	"fmt"
-	"strconv"
-	"time"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
+	"github.com/getsphericon/sphericon/internal/domain/instance/activityfacts"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 )
 
 // UseCase records the facts of the Instance activity.
@@ -42,21 +40,6 @@ func New(bus *events.Bus, instance *instancestates.Module, intake *eventrecordin
 	}
 }
 
-// sourceWorkspaceProperty names the Workspace a fact came from on its Event.
-const sourceWorkspaceProperty = "sourceWorkspaceId"
-
-// fact is what one event tells the Instance activity: the Event it records, the User who did it
-// (0 for none) and the key that makes a repeated delivery no new Event. userOnly says the fact is
-// about the User alone, so it is dropped when the User is gone.
-type fact struct {
-	kind       systemevent.ActivityKind
-	occurredAt time.Time
-	userID     int64
-	userOnly   bool
-	key        string
-	properties map[string]any
-}
-
 // Record records the fact the event of env tells, in the Activity Workspace as it is selected now,
 // and nothing when none is. A delivery repeated adds no Event.
 func (u *UseCase) Record(ctx context.Context, env events.Envelope) error {
@@ -64,81 +47,37 @@ func (u *UseCase) Record(ctx context.Context, env events.Envelope) error {
 	if err != nil {
 		return err
 	}
+	f := activityfacts.Of(ev, env.ID)
+	if f == nil {
+		return fmt.Errorf("instance activity: %q is no fact of it", env.Name)
+	}
 	return u.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 		// The selection is held to the end of the transaction, so a change of it waits for the Event.
 		destination, err := u.instance.HoldActivityDestinationIn(ctx, tx)
 		if err != nil || destination == nil {
 			return err
 		}
-		f, err := u.factOf(ctx, tx, env, ev)
-		if err != nil || f == nil {
-			return err
-		}
 		s := events.Unaudited(tx.Scoped(*destination))
 		var contactID int64
-		if f.userID != 0 {
-			held, err := u.users.HoldIn(ctx, tx, f.userID)
+		if f.UserID != 0 {
+			held, err := u.users.HoldIn(ctx, tx, f.UserID)
 			if err != nil {
 				return err
 			}
 			switch {
 			case held != nil:
-				if contactID, err = u.contacts.ResolveIn(ctx, s, f.userID); err != nil {
+				if contactID, err = u.contacts.ResolveIn(ctx, s, f.UserID); err != nil {
 					return err
 				}
-			case f.userOnly:
+			case f.UserOnly:
 				return nil
 			}
 		}
 		return u.intake.RecordFor(ctx, s, contactID, eventrecording.Input{
-			Action:        string(f.kind),
-			OccurredAt:    f.occurredAt,
-			Properties:    f.properties,
-			ClientEventID: "instance:" + f.key,
+			Action:        string(f.Kind),
+			OccurredAt:    f.OccurredAt,
+			Properties:    f.Properties,
+			ClientEventID: f.Key,
 		})
 	})
-}
-
-// factOf is the fact ev tells, nil when it tells none now (a User who is gone proves nothing).
-func (u *UseCase) factOf(ctx context.Context, tx *ent.Client, env events.Envelope, ev events.DomainEvent) (*fact, error) {
-	id := func(n int64) string { return strconv.FormatInt(n, 10) }
-	// per occurrence: each delivery of one event is one occurrence, each event another.
-	occurrence := func(kind systemevent.ActivityKind) string { return string(kind) + ":" + env.ID }
-	switch e := ev.(type) {
-	case *events.LinkRequested:
-		usr, err := u.users.HoldIn(ctx, tx, e.UserID)
-		if err != nil || usr == nil {
-			return nil, err
-		}
-		kind := systemevent.InstanceActivitySignupStarted
-		return &fact{kind: kind, occurredAt: usr.CreatedAt, userID: usr.ID, userOnly: true, key: string(kind) + ":" + id(usr.ID)}, nil
-	case *events.UserEmailConfirmed:
-		kind := systemevent.InstanceActivityEmailConfirmed
-		return &fact{kind: kind, occurredAt: e.OccurredAt, userID: e.UserID, userOnly: true, key: string(kind) + ":" + id(e.UserID)}, nil
-	case *events.WorkspaceCreated:
-		kind := systemevent.InstanceActivityWorkspaceCreated
-		return &fact{kind: kind, occurredAt: e.OccurredAt, userID: e.UserID, key: string(kind) + ":" + id(e.WorkspaceID),
-			properties: map[string]any{sourceWorkspaceProperty: id(e.WorkspaceID)}}, nil
-	case *events.SendingDomainVerified:
-		kind := systemevent.InstanceActivitySendingDomainVerified
-		return &fact{kind: kind, occurredAt: e.OccurredAt, userID: e.UserID, key: occurrence(kind),
-			properties: map[string]any{sourceWorkspaceProperty: id(e.WorkspaceID), "sendingDomainId": id(e.SendingDomainID)}}, nil
-	case *events.AutomationCreated:
-		kind := systemevent.InstanceActivityAutomationCreated
-		return &fact{kind: kind, occurredAt: e.OccurredAt, userID: e.UserID, key: occurrence(kind),
-			properties: map[string]any{sourceWorkspaceProperty: id(e.WorkspaceID), "automationId": id(e.AutomationID)}}, nil
-	case *events.AutomationPublished:
-		kind := systemevent.InstanceActivityAutomationPublished
-		return &fact{kind: kind, occurredAt: e.OccurredAt, userID: e.UserID, key: occurrence(kind),
-			properties: map[string]any{sourceWorkspaceProperty: id(e.WorkspaceID), "automationId": id(e.AutomationID), "wasActive": e.WasActive}}, nil
-	case *events.BroadcastCreated:
-		kind := systemevent.InstanceActivityBroadcastCreated
-		return &fact{kind: kind, occurredAt: e.OccurredAt, userID: e.UserID, key: occurrence(kind),
-			properties: map[string]any{sourceWorkspaceProperty: id(e.WorkspaceID), "broadcastId": id(e.BroadcastID)}}, nil
-	case *events.BroadcastSendingStarted:
-		kind := systemevent.InstanceActivityBroadcastSendingStarted
-		return &fact{kind: kind, occurredAt: e.OccurredAt, userID: e.UserID, key: occurrence(kind),
-			properties: map[string]any{sourceWorkspaceProperty: id(e.WorkspaceID), "broadcastId": id(e.BroadcastID)}}, nil
-	}
-	return nil, fmt.Errorf("instance activity: %q is no fact of it", env.Name)
 }

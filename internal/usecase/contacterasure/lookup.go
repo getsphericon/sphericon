@@ -5,6 +5,7 @@ import (
 	"context"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/samber/lo"
 
@@ -134,21 +135,16 @@ func (u *UseCase) lookupNumber(ctx context.Context, s *ent.Scoped, number string
 // active Suppressions and tracking refusals that stand for it on channel as rows, matched by every
 // key the rows keep it by (destkey): the consent rows are read once, through their owner.
 func (u *UseCase) standing(ctx context.Context, s *ent.Scoped, h Holdings, channel channels.Channel, destination string) (Holdings, error) {
-	rows, err := eligibility.New().ConsentRows(ctx, s, eligibility.RowsInput{
-		// Only the Destination's Channel names keys; the others are listed, empty, for every Channel to be named.
-		Keys: map[channels.Channel][]string{
-			channels.Email: nil, channels.SMS: nil, channels.Telegram: nil, channel: destkey.Keys(channel, destination),
-		},
-		Lifted: true, Tracking: true,
-	})
+	// Only the Destination's Channel names keys; the others are listed, empty, for every Channel to be named.
+	keys := lo.SliceToMap(channels.All(), func(ch channels.Channel) (channels.Channel, []string) { return ch, nil })
+	keys[channel] = destkey.Keys(channel, destination)
+	rows, err := eligibility.New().ConsentRows(ctx, s, eligibility.RowsInput{Keys: keys, Lifted: true, Tracking: true})
 	if err != nil {
 		return h, err
 	}
 	// The oldest first, as the rows were first recorded.
 	h.OptOuts = rows.OptOuts
-	slices.SortStableFunc(h.OptOuts, func(a, b *ent.Unsubscribe) int {
-		return cmp.Or(a.CreatedAt.Compare(b.CreatedAt), cmp.Compare(a.ID, b.ID))
-	})
+	oldestFirst(h.OptOuts, func(o *ent.Unsubscribe) (time.Time, int64) { return o.CreatedAt, o.ID })
 	h.Unsubscribes = len(h.OptOuts)
 	named, err := u.automationsRead.ByIDs(ctx, s, lo.FilterMap(h.OptOuts, func(o *ent.Unsubscribe, _ int) (int64, bool) {
 		return lo.FromPtr(o.AutomationID), o.AutomationID != nil
@@ -162,16 +158,22 @@ func (u *UseCase) standing(ctx context.Context, s *ent.Scoped, h Holdings, chann
 		}
 	}
 	suppressions := rows.Suppressions
-	slices.SortStableFunc(suppressions, func(a, b *ent.Suppression) int {
-		return cmp.Or(a.CreatedAt.Compare(b.CreatedAt), cmp.Compare(a.ID, b.ID))
-	})
+	oldestFirst(suppressions, func(r *ent.Suppression) (time.Time, int64) { return r.CreatedAt, r.ID })
 	h.Suppressions = len(suppressions)
 	h.ActiveSuppressions = lo.Filter(suppressions, func(r *ent.Suppression, _ int) bool { return r.LiftedAt == nil })
 	h.TrackingRefusals = lo.Filter(rows.Tracking, func(r *ent.EngagementTrackingConsent, _ int) bool {
 		return r.State == engagementtrackingconsent.StateDenied
 	})
-	slices.SortStableFunc(h.TrackingRefusals, func(a, b *ent.EngagementTrackingConsent) int {
-		return cmp.Or(a.CreatedAt.Compare(b.CreatedAt), cmp.Compare(a.ID, b.ID))
-	})
+	oldestFirst(h.TrackingRefusals, func(r *ent.EngagementTrackingConsent) (time.Time, int64) { return r.CreatedAt, r.ID })
 	return h, nil
+}
+
+// oldestFirst orders rows as they were first recorded: by the creation time and the id that at
+// returns.
+func oldestFirst[T any](rows []T, at func(T) (time.Time, int64)) {
+	slices.SortStableFunc(rows, func(a, b T) int {
+		ta, ia := at(a)
+		tb, ib := at(b)
+		return cmp.Or(ta.Compare(tb), cmp.Compare(ia, ib))
+	})
 }

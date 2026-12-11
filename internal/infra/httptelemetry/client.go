@@ -14,10 +14,15 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/redactspan"
 )
 
-// Option changes what a client reports.
+// Option changes the client New builds.
 type Option func(*config)
 
-type config struct{ withoutDestination bool }
+type config struct {
+	withoutDestination bool
+	transport          http.RoundTripper
+	timeout            time.Duration
+	checkRedirect      func(req *http.Request, via []*http.Request) error
+}
 
 // WithoutDestination also omits the host and port from the client's metrics, for a destination that
 // can be set per Workspace (webhooks), or one that names the party behind a Workspace (Telegram,
@@ -26,22 +31,24 @@ func WithoutDestination() Option {
 	return func(c *config) { c.withoutDestination = true }
 }
 
-// NewClient is the HTTP client for an outbound call: traced, its spans without the full URL, and
-// timeout bounds each call (0 for none).
-func NewClient(timeout time.Duration, opts ...Option) *http.Client {
-	return &http.Client{Transport: NewTransport(nil, opts...), Timeout: timeout}
+// WithTransport sets the transport the traced one wraps (the default transport when not set): a
+// library's own, one that dials through a proxy or a guard, or a recorded one in a test.
+func WithTransport(base http.RoundTripper) Option {
+	return func(c *config) { c.transport = base }
 }
 
-// Instrument traces the calls of client, whose own transport (nil: the default) it wraps, and
-// returns it. Use it on a client a library builds or one that needs a transport of its own.
-func Instrument(client *http.Client, opts ...Option) *http.Client {
-	client.Transport = NewTransport(client.Transport, opts...)
-	return client
+// WithTimeout bounds each call (no bound when not set).
+func WithTimeout(timeout time.Duration) Option {
+	return func(c *config) { c.timeout = timeout }
 }
 
-// NewTransport is the traced transport that NewClient and Instrument put around base (nil: the
-// default transport).
-func NewTransport(base http.RoundTripper, opts ...Option) http.RoundTripper {
+// WithCheckRedirect sets the redirect policy of the client (the default policy when not set).
+func WithCheckRedirect(check func(req *http.Request, via []*http.Request) error) Option {
+	return func(c *config) { c.checkRedirect = check }
+}
+
+// New is the one HTTP client for an outbound call: traced, its spans without the full URL.
+func New(opts ...Option) *http.Client {
 	var cfg config
 	for _, opt := range opts {
 		opt(&cfg)
@@ -50,5 +57,9 @@ func NewTransport(base http.RoundTripper, opts ...Option) http.RoundTripper {
 	if cfg.withoutDestination {
 		otelOpts = append(otelOpts, otelhttp.WithMeterProvider(privateURLMeterProvider{otel.GetMeterProvider()}))
 	}
-	return otelhttp.NewTransport(base, otelOpts...)
+	return &http.Client{
+		Transport:     otelhttp.NewTransport(cfg.transport, otelOpts...),
+		Timeout:       cfg.timeout,
+		CheckRedirect: cfg.checkRedirect,
+	}
 }

@@ -429,7 +429,7 @@ func (m *Module) ReadContact(ctx context.Context, s *ent.Scoped, c *ent.Contact,
 // (destkey).
 func (m *Module) ContactConsentsOf(ctx context.Context, s *ent.Scoped, held map[channels.Channel][]string, rows []*ent.EngagementTrackingConsent) (ContactConsents, error) {
 	var ds []destination
-	for _, ch := range []channels.Channel{channels.Email, channels.SMS, channels.Telegram} {
+	for _, ch := range channels.All() {
 		for _, address := range held[ch] {
 			ds = append(ds, destination{channel: ch, address: address})
 		}
@@ -549,7 +549,7 @@ func DestinationsOf(c *ent.Contact, telegramUsers []string) map[channels.Channel
 func destinationsOf(c *ent.Contact, telegramUsers []string) []destination {
 	held := DestinationsOf(c, slices.Sorted(slices.Values(telegramUsers)))
 	var out []destination
-	for _, ch := range []channels.Channel{channels.Email, channels.SMS, channels.Telegram} {
+	for _, ch := range channels.All() {
 		for _, address := range held[ch] {
 			out = append(out, destination{channel: ch, address: address})
 		}

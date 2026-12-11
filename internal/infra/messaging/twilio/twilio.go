@@ -322,7 +322,7 @@ func rebase(base *url.URL, rawURL string) (string, error) {
 // refusal's body is read whole here and its connection released; any other answer's body releases
 // the call when twilio-go closes it.
 func withContext(ctx context.Context) http.RoundTripper {
-	transport := httptelemetry.NewTransport(nil)
+	transport := httptelemetry.New().Transport
 	return roundTripper(func(req *http.Request) (*http.Response, error) {
 		ctx, cancel := context.WithTimeout(ctx, timeout)
 		res, err := transport.RoundTrip(req.WithContext(ctx))

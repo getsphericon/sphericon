@@ -21,7 +21,7 @@ func healthcheckCommand() *cli.Command {
 			if err != nil {
 				return err
 			}
-			return healthcheck.Probe(ctx, httptelemetry.NewClient(0), port)
+			return healthcheck.Probe(ctx, httptelemetry.New(), port)
 		},
 	}
 }

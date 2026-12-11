@@ -1,0 +1,77 @@
+// Package activityfacts is what the domain events tell the Instance activity (ADR 0225, ADR 0231):
+// which events tell a fact of how the Instance's Users and Workspaces adopt the app, and what each
+// tells. It is a pure mapping of an event to a fact: it reads nothing, so the consumer's filter
+// can ask it, as a consumer's filter must read the event alone (ADR 0101), and the use case that
+// records the fact (internal/usecase/instanceactivity) takes the same answer.
+package activityfacts
+
+import (
+	"strconv"
+	"time"
+
+	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
+)
+
+// SourceWorkspaceProperty names the Workspace a fact came from on its Event.
+const SourceWorkspaceProperty = "sourceWorkspaceId"
+
+// Fact is what one event tells the Instance activity: the Event it records, the User who did it
+// (0 for none) and the key that makes a repeated delivery no new Event. UserOnly says the fact is
+// about the User alone, so it is dropped when the User is gone.
+type Fact struct {
+	Kind       systemevent.ActivityKind
+	OccurredAt time.Time
+	UserID     int64
+	UserOnly   bool
+	Key        string
+	Properties map[string]any
+}
+
+// Tells reports whether ev tells a fact of the Instance activity, reading the event alone, as a
+// consumer's filter must.
+func Tells(ev events.DomainEvent) bool {
+	return Of(ev, "") != nil
+}
+
+// Of is the one place that says which events tell a fact of the Instance activity and what
+// each tells: nil for an event that tells none. envID is the id of the event's envelope, which
+// names an occurrence. A new fact is added here, and Tells and the use case that records it follow.
+func Of(ev events.DomainEvent, envID string) *Fact {
+	id := func(n int64) string { return strconv.FormatInt(n, 10) }
+	// per occurrence: each delivery of one event is one occurrence, each event another.
+	occurrence := func(kind systemevent.ActivityKind) string { return string(kind) + ":" + envID }
+	switch e := ev.(type) {
+	case *events.UserSignUpStarted:
+		kind := systemevent.InstanceActivitySignupStarted
+		return &Fact{Kind: kind, OccurredAt: e.OccurredAt, UserID: e.UserID, UserOnly: true, Key: string(kind) + ":" + id(e.UserID)}
+	case *events.UserEmailConfirmed:
+		kind := systemevent.InstanceActivityEmailConfirmed
+		return &Fact{Kind: kind, OccurredAt: e.OccurredAt, UserID: e.UserID, UserOnly: true, Key: string(kind) + ":" + id(e.UserID)}
+	case *events.WorkspaceCreated:
+		kind := systemevent.InstanceActivityWorkspaceCreated
+		return &Fact{Kind: kind, OccurredAt: e.OccurredAt, UserID: e.UserID, Key: string(kind) + ":" + id(e.WorkspaceID),
+			Properties: map[string]any{SourceWorkspaceProperty: id(e.WorkspaceID)}}
+	case *events.SendingDomainVerified:
+		kind := systemevent.InstanceActivitySendingDomainVerified
+		return &Fact{Kind: kind, OccurredAt: e.OccurredAt, UserID: e.UserID, Key: occurrence(kind),
+			Properties: map[string]any{SourceWorkspaceProperty: id(e.WorkspaceID), "sendingDomainId": id(e.SendingDomainID)}}
+	case *events.AutomationCreated:
+		kind := systemevent.InstanceActivityAutomationCreated
+		return &Fact{Kind: kind, OccurredAt: e.OccurredAt, UserID: e.UserID, Key: occurrence(kind),
+			Properties: map[string]any{SourceWorkspaceProperty: id(e.WorkspaceID), "automationId": id(e.AutomationID)}}
+	case *events.AutomationPublished:
+		kind := systemevent.InstanceActivityAutomationPublished
+		return &Fact{Kind: kind, OccurredAt: e.OccurredAt, UserID: e.UserID, Key: occurrence(kind),
+			Properties: map[string]any{SourceWorkspaceProperty: id(e.WorkspaceID), "automationId": id(e.AutomationID), "wasActive": e.WasActive}}
+	case *events.BroadcastCreated:
+		kind := systemevent.InstanceActivityBroadcastCreated
+		return &Fact{Kind: kind, OccurredAt: e.OccurredAt, UserID: e.UserID, Key: occurrence(kind),
+			Properties: map[string]any{SourceWorkspaceProperty: id(e.WorkspaceID), "broadcastId": id(e.BroadcastID)}}
+	case *events.BroadcastSendingStarted:
+		kind := systemevent.InstanceActivityBroadcastSendingStarted
+		return &Fact{Kind: kind, OccurredAt: e.OccurredAt, UserID: e.UserID, Key: occurrence(kind),
+			Properties: map[string]any{SourceWorkspaceProperty: id(e.WorkspaceID), "broadcastId": id(e.BroadcastID)}}
+	}
+	return nil
+}

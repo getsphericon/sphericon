@@ -122,6 +122,28 @@ func TestVerificationNoticeIsNotRetriedOnceThePersonMayAskAgain(t *testing.T) {
 	assert.Empty(t, env.SystemMail.To(address))
 }
 
+// A link whose request the person may repeat by now is not sent, even when the provider recovers
+// before the attempt that finds it late.
+func TestVerificationNoticeIsNotSentOnceThePersonMayAskAgain(t *testing.T) {
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	address := "verification-expired@example.com"
+	env.SystemMail.SetErr(messaging.ErrBusy)
+	requestVerificationNotice(t, env.SiteBrowser(t), address)
+	env.TryPerformEnqueuedJobs(t, jobs.NoticeEventArgs{}, jobs.SendNoticeArgs{})
+	queued := verificationNoticeJob(t, env, address)
+	require.Equal(t, rivertype.JobStateRetryable, queued.State)
+
+	clock.Advance(throttle.VerificationInterval)
+	env.SystemMail.SetErr(nil)
+	env.RetryJobs(t, jobs.SendNoticeArgs{})
+	env.TryPerformEnqueuedJobs(t, jobs.SendNoticeArgs{})
+
+	assert.Empty(t, env.SystemMail.To(address))
+	ended := verificationNoticeJob(t, env, address)
+	assert.Equal(t, rivertype.JobStateCancelled, ended.State)
+}
+
 func TestVerificationNoticeRetriesTheOriginalLinkWithoutSpendingARequest(t *testing.T) {
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now), testhelper.WithRateLimits(config.RateLimits{ForgotAddress: 3}))

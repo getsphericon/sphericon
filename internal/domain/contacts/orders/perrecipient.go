@@ -40,13 +40,15 @@ func countsPerRecipient() predicate.Order {
 
 // countedColumn selects, of the Movements of sel joined to their Orders o, the amount of those
 // whose credit counts (countsPerRecipient) as `counted`, for the read that sums it with the
-// attributed revenue in one aggregate (creditedIn). It is countsPerRecipient's mark for a message
-// credited by its own id column, where creditedToMessages holds already.
+// attributed revenue in one aggregate (creditedRows). The filter is countsPerRecipient itself,
+// applied to o, never a second statement of it.
 func countedColumn(sel *sql.Selector, o *sql.SelectTable) {
+	counts := sql.Select().From(o)
+	countsPerRecipient()(counts)
 	// raw sql: ent has no sum over a filter of the joined Order.
 	sel.AppendSelectExprAs(sql.ExprFunc(func(b *sql.Builder) {
 		b.WriteString("COALESCE(SUM(").WriteString(sel.C(ordermovement.FieldAmount)).WriteString(") FILTER (WHERE ").
-			WriteString(o.C(order.FieldCreditedTrackingWithdrawnAt)).WriteString(" IS NULL), 0)")
+			Join(counts.P()).WriteString("), 0)")
 	}), "counted")
 }
 
@@ -140,7 +142,12 @@ func history(ctx context.Context, s *ent.Scoped, ids []int64, column string, of 
 	if err != nil {
 		return HistoryFigures{}, err
 	}
-	f, counted, err := creditedIn(ctx, s, ws, ids, column, of, true)
+	return historyIn(ctx, s, ws, ids, column, of)
+}
+
+// historyIn is history for the Workspace ws the caller has read.
+func historyIn(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, ids []int64, column string, of predicate.Order) (HistoryFigures, error) {
+	f, counted, err := creditedRows(ctx, s, ws, ids, column, of, countedColumn)
 	if err != nil {
 		return HistoryFigures{}, err
 	}
@@ -320,14 +327,15 @@ type AutomationRevenue struct {
 }
 
 // CreditedToAutomation reads what the Automation id earned over its whole history, as its report
-// shows it (ADR 0191). Every Automation credit names its Step, so the Automation's own
-// per-recipient amount is the sum of the Steps' and is not read apart; the Workspace is read once.
+// shows it (ADR 0191): its figures in one aggregate with the per-recipient amount they count, and the
+// same credits by Step, which every Automation credit names, so the Steps' amounts add up to the
+// Automation's; the Workspace is read once.
 func (r *Revenues) CreditedToAutomation(ctx context.Context, s *ent.Scoped, id int64) (AutomationRevenue, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return AutomationRevenue{}, err
 	}
-	f, _, err := creditedIn(ctx, s, ws, []int64{id}, order.FieldAutomationID, order.AutomationID(id), false)
+	h, err := historyIn(ctx, s, ws, []int64{id}, order.FieldAutomationID, order.AutomationID(id))
 	if err != nil {
 		return AutomationRevenue{}, err
 	}
@@ -335,12 +343,7 @@ func (r *Revenues) CreditedToAutomation(ctx context.Context, s *ent.Scoped, id i
 	if err != nil {
 		return AutomationRevenue{}, err
 	}
-	var total int64
-	for _, amount := range steps.counted {
-		total += amount
-	}
-	counted := Amounts[int64]{currency: f.Currency, windowDays: f.AttributionWindowDays, counted: map[int64]int64{id: total}}
-	return AutomationRevenue{Figures: HistoryFigures{Figures: f, counted: counted}, Steps: steps}, nil
+	return AutomationRevenue{Figures: h, Steps: steps}, nil
 }
 
 // CohortCreditedToAutomation reads what a Revenue per recipient counts of the Automation id's

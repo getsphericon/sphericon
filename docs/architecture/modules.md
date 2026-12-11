@@ -165,7 +165,8 @@ one component (`domain-insights`): the read packages `setupchecklist`, `auditlog
 `abusewarning` and `exportstream` (the spec's list), with `dataexport`, the Data export of one
 Contact, which reads Outbound messages and Broadcast recipients and so sits above orchestration.
 Instance, the top context (`domain-instance`), is `instancestates` and `instanceauditentries`,
-which hold the raw client, `upgrade` and `upgradenote`. The Release check and the
+which hold the raw client, `upgrade`, `upgradenote` and `activityfacts` (which events tell the
+Instance activity a fact, a pure mapping the consumer's filter and its use case both ask). The Release check and the
 Telemetry report are `instancestates`' own operations (ADR 0112). An
 orchestration module imports no insights or instance package, and an insights package no
 instance module.

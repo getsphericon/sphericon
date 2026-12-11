@@ -265,20 +265,34 @@ func (u *UseCase) Erase(ctx context.Context, s *ent.Scoped, id Identifier, by Re
 	})
 }
 
-// EraseInternal erases the Internal Contact of the User (ADR 0231) in the Workspace s is scoped to,
-// as Erase does, in the transaction s is bound to, which the caller opened with
-// events.Bus.WithinPurgeTx: User deletion erases each of the User's Internal Contacts first, then
-// deletes the User, in one transaction. A Workspace that holds none is ErrNothingFound.
-func (u *UseCase) EraseInternal(ctx context.Context, s *ent.Scoped, userID int64) error {
-	subj, err := Identifier{UserID: userID}.checked()
-	if err != nil {
-		return err
+// EraseInternalIn erases the Internal Contacts of the Users (ADR 0231), in every Workspace that
+// holds one, each as Erase does, in the purging transaction tx is bound to, which the caller opened
+// with events.Bus.WithinPurgeTx and holds the Users' rows in: User deletion and the prune of
+// Unverified Users erase their Users' Internal Contacts first, then delete the Users, in one
+// transaction (the foreign key from an Internal Contact refuses the opposite order). The Instance
+// erases them as no actor: the Audit log keeps no entry of it.
+func (u *UseCase) EraseInternalIn(ctx context.Context, tx *ent.Client, userIDs ...int64) error {
+	for _, id := range userIDs {
+		subj, err := Identifier{UserID: id}.checked()
+		if err != nil {
+			return err
+		}
+		held, err := contacts.NewInternalContacts().OfUserIn(ctx, tx, id)
+		if err != nil {
+			return err
+		}
+		for _, c := range held {
+			s := events.Unaudited(tx.Scoped(c.WorkspaceID))
+			pub, err := u.bus.PurgingIn(s)
+			if err != nil {
+				return err
+			}
+			if err := u.erase(ctx, s, pub, subj, Requester{Kind: RequesterUser, ID: id}); err != nil {
+				return err
+			}
+		}
 	}
-	pub, err := u.bus.PurgingIn(s)
-	if err != nil {
-		return err
-	}
-	return u.erase(ctx, s, pub, subj, Requester{Kind: RequesterUser, ID: userID})
+	return nil
 }
 
 // erase runs every step of the Erasure of subj in the transaction s and pub are bound to.

@@ -46,7 +46,7 @@ func DefaultSeams() Seams {
 	return Seams{
 		Now:       time.Now,
 		DialSMTP:  dialSMTP,
-		HTTP:      httptelemetry.NewClient(httpTimeout),
+		HTTP:      httptelemetry.New(httptelemetry.WithTimeout(httpTimeout)),
 		LookupTXT: net.DefaultResolver.LookupTXT,
 	}
 }

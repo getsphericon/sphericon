@@ -1067,8 +1067,12 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*en
 		if err != nil {
 			return 0, err
 		}
+		userID, err := events.UserOf(ts.Actor())
+		if err != nil {
+			return 0, err
+		}
 		err = m.bus.PublishIn(ctx, ts, &events.AutomationCreated{
-			WorkspaceID: ts.WorkspaceID(), AutomationID: a.ID, UserID: events.UserOf(ts.Actor()), OccurredAt: a.CreatedAt,
+			WorkspaceID: ts.WorkspaceID(), AutomationID: a.ID, UserID: userID, OccurredAt: a.CreatedAt,
 		})
 		return a.ID, err
 	}
@@ -1486,9 +1490,13 @@ func (v versioned) Published(ctx context.Context, l *ent.WorkspaceLocked, versio
 			return err
 		}
 	}
+	userID, err := events.UserOf(s.Actor())
+	if err != nil {
+		return err
+	}
 	return v.m.bus.PublishIn(ctx, s, &events.AutomationPublished{
 		WorkspaceID: s.WorkspaceID(), AutomationID: version.AutomationID, WasActive: wasActive,
-		UserID: events.UserOf(s.Actor()), OccurredAt: now,
+		UserID: userID, OccurredAt: now,
 	})
 }
 

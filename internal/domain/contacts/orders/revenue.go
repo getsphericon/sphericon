@@ -79,22 +79,24 @@ func credited(ctx context.Context, s *ent.Scoped, ids []int64, column string, of
 	if err != nil {
 		return Figures{}, err
 	}
-	out, _, err := creditedIn(ctx, s, ws, ids, column, ofThem, false, within...)
+	out, _, err := creditedRows(ctx, s, ws, ids, column, ofThem, nil, within...)
 	return out, err
 }
 
-// creditedIn is credited for the Workspace ws the caller has read. With counted it also sums, in
-// the same aggregate, what a Revenue per recipient counts of each id: the same Movements of the
-// Orders whose credit is not withdrawn (countsPerRecipient). ofThem must select credited Orders
-// only, which every id column of an Order does.
-func creditedIn(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, ids []int64, column string, ofThem predicate.Order, counted bool, within ...predicate.OrderMovement) (Figures, map[int64]int64, error) {
+// creditedRows is credited for the Workspace ws the caller has read. ofThem must select credited
+// Orders only, which every id column of an Order does. extra adds a column to the one aggregate
+// (the per-recipient amount, countedColumn) and the amounts it sums come back by id, nil without it.
+func creditedRows(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, ids []int64, column string, ofThem predicate.Order, extra func(sel *sql.Selector, o *sql.SelectTable), within ...predicate.OrderMovement) (Figures, map[int64]int64, error) {
 	out := Figures{Currency: ws.ReportingCurrency, AttributionWindowDays: ws.AttributionWindowDays, ByID: make(map[int64]Credited, len(ids))}
 	for _, id := range ids {
 		out.ByID[id] = Credited{}
 	}
-	perRecipient := map[int64]int64{}
+	var summed map[int64]int64
+	if extra != nil {
+		summed = map[int64]int64{}
+	}
 	if out.Currency == nil || len(ids) == 0 {
-		return out, perRecipient, nil
+		return out, summed, nil
 	}
 	var rows []struct {
 		ID      int64 `sql:"credited_id"`
@@ -109,8 +111,8 @@ func creditedIn(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, ids []int
 			o := sql.Table(order.Table)
 			sel.Join(o).On(sel.C(ordermovement.FieldOrderID), o.C(order.FieldID))
 			netAndCompleted(sel)
-			if counted {
-				countedColumn(sel, o)
+			if extra != nil {
+				extra(sel, o)
 			}
 			sel.AppendSelectAs(o.C(column), "credited_id").GroupBy(o.C(column))
 		}).Scan(ctx, &rows)
@@ -120,10 +122,10 @@ func creditedIn(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, ids []int
 	for _, r := range rows {
 		out.ByID[r.ID] = Credited{Orders: r.Orders, Amount: r.Amount}
 		if r.Counted != 0 {
-			perRecipient[r.ID] = r.Counted
+			summed[r.ID] = r.Counted
 		}
 	}
-	return out, perRecipient, nil
+	return out, summed, nil
 }
 
 // WorkspaceRevenue is the revenue of the Orders a Workspace sent to Sphericon over a window of

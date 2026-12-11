@@ -71,17 +71,6 @@ type Modules struct {
 	Memberships *memberships.Module
 	Invitations *invitations.Module
 	JoinDomains *joindomains.Module
-	// Erasure erases a User's Internal Contacts (ADR 0231) before the User is deleted.
-	Erasure InternalContactErasure
-}
-
-// InternalContactErasure erases the Internal Contacts of a User, in every Workspace that holds
-// one, by Contact Erasure, in the purging transaction tx is bound to. A User is deleted
-// only after it: the foreign key from an Internal Contact refuses the opposite order. The wiring
-// supplies it, since the contacts above identity and the Erasure use case are not this module's
-// to import.
-type InternalContactErasure interface {
-	EraseIn(ctx context.Context, tx *ent.Client, userID int64) error
 }
 
 // New builds Module over the ent client; the bus opens the transactions that span several writes
@@ -218,7 +207,7 @@ func (a *Module) CreateUnverified(ctx context.Context, n NewUser) (*ent.User, er
 		return nil, err
 	}
 	var created *ent.User
-	err = a.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err = a.bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
 		err := constraints.Write(ctx, tx, func() error {
 			var err error
 			created, err = tx.User.Create().SetName(n.Name).SetEmail(n.Email).SetPasswordHash(n.PasswordHash).
@@ -226,6 +215,9 @@ func (a *Module) CreateUnverified(ctx context.Context, n NewUser) (*ent.User, er
 			return err
 		})
 		if err != nil {
+			return err
+		}
+		if err := pub.Publish(ctx, &events.UserSignUpStarted{UserID: created.ID, OccurredAt: created.CreatedAt}); err != nil {
 			return err
 		}
 		return a.consents.Write(ctx, tx, created.ID, n.Consents)

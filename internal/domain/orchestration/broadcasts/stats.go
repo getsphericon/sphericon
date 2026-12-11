@@ -219,6 +219,16 @@ func (m *Module) earned(ctx context.Context, s *ent.Scoped, id int64, st Stats) 
 	return Earned{Revenue: revenue.Of(id), RevenuePerRecipient: revenue.PerRecipient(tracked, id)}, nil
 }
 
+// earnedNothing is earned for a Broadcast that has no credited Orders yet, a draft: no Movement
+// is read, only the Reporting currency its empty figures are in.
+func (m *Module) earnedNothing(ctx context.Context, s *ent.Scoped, id int64) (Earned, error) {
+	revenue, err := m.revenues.CreditedToBroadcasts(ctx, s)
+	if err != nil {
+		return Earned{}, err
+	}
+	return Earned{Revenue: revenue.Of(id), RevenuePerRecipient: revenue.PerRecipient(orders.Tracked{}, id)}, nil
+}
+
 // StatsOf reads the figures of the given Broadcasts from their rows, whatever their number and
 // their age (ADR 0215). A Broadcast with no rows yet has zero figures. Its revenue is not a figure
 // of these: only its own reads show it (Earned, ADR 0191).

@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/unverifieduserprune"
 	"github.com/getsphericon/sphericon/internal/usecase/userdeletion"
 )
 
@@ -302,7 +303,7 @@ func TestAPrunedUnverifiedUserIsATombstone(t *testing.T) {
 	c := controlPlane(t, h)
 	_, saved := usersFrom(t, c, "")
 
-	_, err := testhelper.Module[*users.Module](h.env).PruneUnverified(t.Context(), 7*24*time.Hour, 10)
+	_, err := testhelper.Module[*unverifieduserprune.UseCase](h.env).Prune(t.Context(), 7*24*time.Hour, 10)
 	require.NoError(t, err)
 
 	got, _ := usersFrom(t, c, saved)
