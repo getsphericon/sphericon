@@ -774,46 +774,62 @@ func (m *Module) validate(provider providers.Provider, plaintext []byte) error {
 // blankField refuses an SMTP config without its host, or an SES one without its region or its
 // access key ID, on that field.
 func blankField(provider providers.Provider, plaintext []byte) error {
-	var blank string
 	switch provider {
 	case providers.SMTP:
 		var c smtp.Config
 		if err := json.Unmarshal(plaintext, &c); err != nil {
 			return err
 		}
-		if c.Host == "" {
-			blank = fieldname.Host
-		}
+		return requiredField(fieldname.Host, c.Host, bounds.SmtpHostMinLength)
 	case providers.SES:
 		var c ses.Config
 		if err := json.Unmarshal(plaintext, &c); err != nil {
 			return err
 		}
-		blank = cmp.Or(lo.Ternary(c.Region == "", fieldname.Region, ""), lo.Ternary(c.AccessKeyID == "", fieldname.AccessKeyID, ""))
+		return cmp.Or(
+			requiredField(fieldname.Region, c.Region, bounds.SesRegionMinLength),
+			requiredField(fieldname.AccessKeyID, c.AccessKeyID, bounds.NewSecretMinLength),
+			validEndpoint(c.Endpoint))
 	case providers.Inbox, providers.Telegram, providers.Twilio:
 		// A Test inbox has no fields, and a bot's or an account's are checked with its provider.
 	}
-	if blank == "" {
+	return nil
+}
+
+// requiredField refuses a config field that is shorter than the contract's minimum, as a blank
+// one, on that field.
+func requiredField(field, value string, minLength int) error { //nolint:unparam // each generated bound is 1 today, and a contract that raises one changes no caller
+	if validation.MinLength(field, value, minLength) == nil {
 		return nil
 	}
-	return refuse(validation.Nested(fieldname.Config, blank), i18n.ErrorsIntegrationFieldRequired, nil)
+	return refuse(validation.Nested(fieldname.Config, field), i18n.ErrorsIntegrationFieldRequired, nil)
+}
+
+// validEndpoint refuses an SES endpoint the contract does not allow: an https URL of at most the
+// contract's length. A config with none is Amazon SES.
+func validEndpoint(endpoint string) error {
+	if endpoint == "" {
+		return nil
+	}
+	field := validation.Nested(fieldname.Config, fieldname.Endpoint)
+	if err := validation.MaxLength(field, endpoint, bounds.SesEndpointMaxLength); err != nil {
+		return err
+	}
+	return validation.Pattern(field, endpoint, bounds.SesEndpointPattern)
 }
 
 // missingCredential refuses a new Integration's credential left blank, on its field: a blank secret
 // keeps a stored one, and a new Integration has none. An SMTP server may take no password.
 func missingCredential(c ConfigInput) error {
-	var blank string
 	switch {
-	case c.SES != nil && strings.TrimSpace(c.SES.AccessKeyID) == "":
-		blank = fieldname.AccessKeyID
-	case c.SES != nil && c.SES.SecretAccessKey == "":
-		blank = fieldname.SecretAccessKey
-	case c.Twilio != nil && strings.TrimSpace(c.Twilio.Secret) == "":
-		blank = fieldname.Secret
-	default:
-		return nil
+	case c.SES != nil:
+		return cmp.Or(
+			requiredField(fieldname.AccessKeyID, strings.TrimSpace(c.SES.AccessKeyID), bounds.NewSecretMinLength),
+			requiredField(fieldname.SecretAccessKey, c.SES.SecretAccessKey, bounds.NewSecretMinLength))
+	case c.Twilio != nil:
+		return requiredField(fieldname.Secret, strings.TrimSpace(c.Twilio.Secret), bounds.NewSecretMinLength)
 	}
-	return refuse(validation.Nested(fieldname.Config, blank), i18n.ErrorsIntegrationFieldRequired, nil)
+	return nil
 }
 
 // defaultName is what an Integration created without a name is called: after where it sends from.
@@ -855,7 +871,7 @@ const authTokenParam = "auth_token"
 // also the `twilio` Preset's auth_token, unless the params give one. Any other write's params are as
 // given.
 func signedWithAuthToken(c ConfigInput, params map[string]any) map[string]any {
-	if c.Twilio == nil || strings.TrimSpace(c.Twilio.APIKeySID) != "" {
+	if c.Twilio == nil || twilioKind(strings.TrimSpace(c.Twilio.APIKeySID)) != KindTwilioAuthToken {
 		return params
 	}
 	secret := strings.TrimSpace(c.Twilio.Secret)
@@ -910,9 +926,8 @@ func mergeSES(next, prev []byte) ([]byte, error) {
 	if err := json.Unmarshal(prev, &p); err != nil {
 		return nil, err
 	}
-	// Whether the config has an endpoint tells an SES-compatible service from Amazon SES, and which
-	// of the two an Integration is, is fixed when it is created (ADR 0234).
-	if (n.Endpoint == "") != (p.Endpoint == "") {
+	// Which of the two kinds an Integration is, is fixed when it is created (ADR 0234).
+	if sesKind(n.Endpoint) != sesKind(p.Endpoint) {
 		return nil, refuse(fieldname.Config, i18n.ErrorsIntegrationKindMismatch, nil)
 	}
 	if n.AccessKeyID == "" {

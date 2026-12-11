@@ -12,23 +12,29 @@ const (
 
 // The names the lists repeat: a bound's, an owner's, a parameter's and a schema's.
 const (
-	contactCity        = "ContactCity"
-	city               = "city"
-	contactOwner       = "Contact"
-	brandKitOwner      = "BrandKit"
-	styleOwner         = "internal/kernel/emailblocks"
-	limit              = "limit"
-	telemetryReport    = "TelemetryReport"
-	httpcallOwner      = "internal/infra/httpcall"
-	consentDest        = "ConsentDestination"
-	destination        = "destination"
-	automationVersion  = "AutomationVersion"
-	workspaceOwner     = "Workspace"
-	contactImportOwner = "ContactImport"
-	emailAddress       = "EmailAddress"
-	email              = "email"
-	sendingWindowOwner = "SendingWindow"
-	region             = "region"
+	contactCity          = "ContactCity"
+	city                 = "city"
+	contactOwner         = "Contact"
+	brandKitOwner        = "BrandKit"
+	styleOwner           = "internal/kernel/emailblocks"
+	limit                = "limit"
+	telemetryReport      = "TelemetryReport"
+	httpcallOwner        = "internal/infra/httpcall"
+	consentDest          = "ConsentDestination"
+	destination          = "destination"
+	automationVersion    = "AutomationVersion"
+	workspaceOwner       = "Workspace"
+	contactImportOwner   = "ContactImport"
+	emailAddress         = "EmailAddress"
+	email                = "email"
+	sendingWindowOwner   = "SendingWindow"
+	region               = "region"
+	integrationsOwner    = "internal/domain/sending/integrations"
+	twilioAccountSid     = "accountSid"
+	twilioFrom           = "from"
+	sesRegionName        = "SesRegion"
+	twilioAccountSidName = "TwilioAccountSid"
+	twilioFromName       = "TwilioFrom"
 )
 
 // Bounds are the contract's bounds on the input of a domain write, in the order they are written.
@@ -443,6 +449,52 @@ var Bounds = []Bound{
 		Spec: staffee, Schema: "StaffSuspendInput", Property: "reason",
 		Owners: []string{"internal/domain/identity/suspension"},
 	},
+	{
+		Name: "NewSecret", Doc: "is a secret a create requires: never blank, as a create has no stored one to keep (ADR 0234).",
+		Spec: site, Schema: "NewSecret", Owners: []string{integrationsOwner},
+	},
+	{
+		Name: sesRegionName, Doc: "is the region an SES Integration sends from: never blank.",
+		Spec: site, Schema: "SiteSesConfigInput", Property: region, Owners: []string{integrationsOwner},
+	},
+	{Name: sesRegionName, Spec: site, Schema: "SiteCreateSesConfigInput", Property: region},
+	{Name: sesRegionName, Spec: site, Schema: "SiteSesCompatibleConfigInput", Property: region},
+	{Name: sesRegionName, Spec: site, Schema: "SiteCreateSesCompatibleConfigInput", Property: region},
+	{Name: sesRegionName, Spec: external, Schema: "SesConfigInput", Property: region},
+	{Name: sesRegionName, Spec: external, Schema: "CreateSesConfigInput", Property: region},
+	{Name: sesRegionName, Spec: external, Schema: "SesCompatibleConfigInput", Property: region},
+	{Name: sesRegionName, Spec: external, Schema: "CreateSesCompatibleConfigInput", Property: region},
+	{
+		Name: "SmtpHost", Doc: "is the host of an SMTP Integration's server: never blank.",
+		Spec: site, Schema: "SiteSmtpConfigInput", Property: "host", Owners: []string{integrationsOwner},
+	},
+	{Name: "SmtpHost", Spec: external, Schema: "SmtpConfigInput", Property: "host"},
+	{
+		Name: twilioAccountSidName, Doc: "is the Account SID of a Twilio Integration: never blank.",
+		Spec: site, Schema: "SiteTwilioApiKeyConfigInput", Property: twilioAccountSid, Owners: []string{integrationsOwner},
+	},
+	{Name: twilioAccountSidName, Spec: site, Schema: "SiteTwilioAuthTokenConfigInput", Property: twilioAccountSid},
+	{Name: twilioAccountSidName, Spec: site, Schema: "SiteCreateTwilioApiKeyConfigInput", Property: twilioAccountSid},
+	{Name: twilioAccountSidName, Spec: site, Schema: "SiteCreateTwilioAuthTokenConfigInput", Property: twilioAccountSid},
+	{Name: twilioAccountSidName, Spec: external, Schema: "TwilioApiKeyConfigInput", Property: twilioAccountSid},
+	{Name: twilioAccountSidName, Spec: external, Schema: "TwilioAuthTokenConfigInput", Property: twilioAccountSid},
+	{Name: twilioAccountSidName, Spec: external, Schema: "CreateTwilioApiKeyConfigInput", Property: twilioAccountSid},
+	{Name: twilioAccountSidName, Spec: external, Schema: "CreateTwilioAuthTokenConfigInput", Property: twilioAccountSid},
+	{
+		Name: twilioFromName, Doc: "is the sender of a Twilio Integration's messages: never blank.",
+		Spec: site, Schema: "SiteTwilioApiKeyConfigInput", Property: twilioFrom, Owners: []string{integrationsOwner},
+	},
+	{Name: twilioFromName, Spec: site, Schema: "SiteTwilioAuthTokenConfigInput", Property: twilioFrom},
+	{Name: twilioFromName, Spec: site, Schema: "SiteCreateTwilioApiKeyConfigInput", Property: twilioFrom},
+	{Name: twilioFromName, Spec: site, Schema: "SiteCreateTwilioAuthTokenConfigInput", Property: twilioFrom},
+	{Name: twilioFromName, Spec: external, Schema: "TwilioApiKeyConfigInput", Property: twilioFrom},
+	{Name: twilioFromName, Spec: external, Schema: "TwilioAuthTokenConfigInput", Property: twilioFrom},
+	{Name: twilioFromName, Spec: external, Schema: "CreateTwilioApiKeyConfigInput", Property: twilioFrom},
+	{Name: twilioFromName, Spec: external, Schema: "CreateTwilioAuthTokenConfigInput", Property: twilioFrom},
+	{
+		Name: "SesEndpoint", Doc: "is the https URL of an SES-compatible service's API.",
+		Spec: site, Schema: "SesEndpoint", Owners: []string{integrationsOwner},
+	},
 }
 
 // TransportOnly are the bounds of what a client sends that no write meets, each with the reason.
@@ -501,41 +553,10 @@ var TransportOnly = []TransportBound{
 		Spec: collect, Schema: "CollectLinkIdentityInput", Property: "token",
 		Doc: "is a Link identity token, which the use case verifies and never stores: its length caps only what the transport reads.",
 	},
-	{
-		Spec: site, Schema: "NewSecret",
-		Doc: "is a secret a create requires: the contract refuses a blank one at decode (ADR 0234), and the module refuses it again (ADR 0107).",
-	},
-	{Spec: external, Schema: "CreateSesConfigInput", Property: region, Doc: requiredDoc},
-	{Spec: external, Schema: "SesConfigInput", Property: region, Doc: requiredDoc},
-	{Spec: external, Schema: "CreateSesCompatibleConfigInput", Property: region, Doc: requiredDoc},
-	{Spec: external, Schema: "SesCompatibleConfigInput", Property: region, Doc: requiredDoc},
-	{Spec: external, Schema: "SmtpConfigInput", Property: "host", Doc: requiredDoc},
-	{Spec: external, Schema: "CreateTwilioApiKeyConfigInput", Property: twilioAccountSid, Doc: requiredDoc},
-	{Spec: external, Schema: "CreateTwilioAuthTokenConfigInput", Property: twilioAccountSid, Doc: requiredDoc},
-	{Spec: external, Schema: "CreateTwilioApiKeyConfigInput", Property: twilioFrom, Doc: requiredDoc},
-	{Spec: external, Schema: "CreateTwilioAuthTokenConfigInput", Property: twilioFrom, Doc: requiredDoc},
-	{Spec: external, Schema: "CreateTwilioApiKeyConfigInput", Property: "apiKeySid", Doc: requiredDoc},
-	{Spec: external, Schema: "TwilioApiKeyConfigInput", Property: twilioAccountSid, Doc: requiredDoc},
-	{Spec: external, Schema: "TwilioAuthTokenConfigInput", Property: twilioAccountSid, Doc: requiredDoc},
-	{Spec: external, Schema: "TwilioApiKeyConfigInput", Property: twilioFrom, Doc: requiredDoc},
-	{Spec: external, Schema: "TwilioAuthTokenConfigInput", Property: twilioFrom, Doc: requiredDoc},
-	{Spec: external, Schema: "TwilioApiKeyConfigInput", Property: "apiKeySid", Doc: requiredDoc},
-	{Spec: site, Schema: "SiteCreateSesConfigInput", Property: region, Doc: requiredDoc},
-	{Spec: site, Schema: "SiteSesConfigInput", Property: region, Doc: requiredDoc},
-	{Spec: site, Schema: "SiteCreateSesCompatibleConfigInput", Property: region, Doc: requiredDoc},
-	{Spec: site, Schema: "SiteSesCompatibleConfigInput", Property: region, Doc: requiredDoc},
-	{Spec: site, Schema: "SesEndpoint", Doc: sesEndpointDoc},
-	{Spec: site, Schema: "SiteSmtpConfigInput", Property: "host", Doc: requiredDoc},
-	{Spec: site, Schema: "SiteCreateTwilioApiKeyConfigInput", Property: twilioAccountSid, Doc: requiredDoc},
-	{Spec: site, Schema: "SiteCreateTwilioAuthTokenConfigInput", Property: twilioAccountSid, Doc: requiredDoc},
-	{Spec: site, Schema: "SiteCreateTwilioApiKeyConfigInput", Property: twilioFrom, Doc: requiredDoc},
-	{Spec: site, Schema: "SiteCreateTwilioAuthTokenConfigInput", Property: twilioFrom, Doc: requiredDoc},
-	{Spec: site, Schema: "SiteCreateTwilioApiKeyConfigInput", Property: "apiKeySid", Doc: requiredDoc},
-	{Spec: site, Schema: "SiteTwilioApiKeyConfigInput", Property: twilioAccountSid, Doc: requiredDoc},
-	{Spec: site, Schema: "SiteTwilioAuthTokenConfigInput", Property: twilioAccountSid, Doc: requiredDoc},
-	{Spec: site, Schema: "SiteTwilioApiKeyConfigInput", Property: twilioFrom, Doc: requiredDoc},
-	{Spec: site, Schema: "SiteTwilioAuthTokenConfigInput", Property: twilioFrom, Doc: requiredDoc},
-	{Spec: site, Schema: "SiteTwilioApiKeyConfigInput", Property: "apiKeySid", Doc: requiredDoc},
+	{Spec: external, Schema: "CreateTwilioApiKeyConfigInput", Property: "apiKeySid", Doc: apiKeySidDoc},
+	{Spec: external, Schema: "TwilioApiKeyConfigInput", Property: "apiKeySid", Doc: apiKeySidDoc},
+	{Spec: site, Schema: "SiteCreateTwilioApiKeyConfigInput", Property: "apiKeySid", Doc: apiKeySidDoc},
+	{Spec: site, Schema: "SiteTwilioApiKeyConfigInput", Property: "apiKeySid", Doc: apiKeySidDoc},
 	{Spec: telemetry, Schema: telemetryReport, Property: "appVersion", Doc: telemetryDoc},
 	{Spec: telemetry, Schema: telemetryReport, Property: "arch", Doc: telemetryDoc},
 	{Spec: telemetry, Schema: telemetryReport, Property: "instanceAgeDays", Doc: telemetryDoc},
@@ -546,21 +567,10 @@ var TransportOnly = []TransportBound{
 	{Spec: telemetry, Schema: telemetryReport, Property: "schemaVersion", Doc: telemetryDoc},
 }
 
-// requiredDoc is why only the transport checks that a config field is not empty: the contract
-// refuses a blank at decode, every field at once (ADR 0234), and the module refuses it again as it
-// always did (ADR 0107).
-// The Twilio config fields every write requires.
-const (
-	twilioAccountSid = "accountSid"
-	twilioFrom       = "from"
-)
-
-const requiredDoc = "is a config field that is never blank: the contract refuses it at decode and the module again."
-
-// sesEndpointDoc is why only the transport checks the form of an SES-compatible service's endpoint:
-// the contract refuses a value that is no https URL at decode, and the SES client refuses one with
-// no host or one that resolves to a private address.
-const sesEndpointDoc = "is an SES-compatible service's endpoint: the contract refuses a non-https value at decode and the SES client checks the rest."
+// apiKeySidDoc is why only the transport checks that a Twilio API key's SID is not empty: the
+// module's config names its kind by whether it has the SID, so a blank one is the Auth Token kind
+// there and no write breaks the bound; the contract refuses it on the twilioApiKey kind (ADR 0234).
+const apiKeySidDoc = "is the API key SID of a twilioApiKey config, which the module takes as the Auth Token kind when blank."
 
 // telemetryDoc is why only the transport checks a field of the Telemetry report: the Instance sends
 // the report and never receives one, and the report's tests hold what it sends to the published

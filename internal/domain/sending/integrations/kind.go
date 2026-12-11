@@ -222,5 +222,55 @@ func sesLimitRequired(plaintext []byte) (bool, error) {
 	if err := json.Unmarshal(plaintext, &c); err != nil {
 		return false, err
 	}
-	return c.Endpoint != "", nil
+	return sesKind(c.Endpoint) == KindSESCompatible, nil
+}
+
+// ConfigKind names what a stored config is, finer than its provider: an SES config is Amazon SES or
+// an SES-compatible service, a Twilio config sends with an API key or with the Auth Token (ADR 0234).
+type ConfigKind string
+
+// The kinds a config reads as, named as the contract names them.
+const (
+	KindSMTP            ConfigKind = "smtp"
+	KindSES             ConfigKind = "ses"
+	KindSESCompatible   ConfigKind = "sesCompatible"
+	KindInbox           ConfigKind = "inbox"
+	KindTelegram        ConfigKind = "telegram"
+	KindTwilioAPIKey    ConfigKind = "twilioApiKey"
+	KindTwilioAuthToken ConfigKind = "twilioAuthToken"
+)
+
+// Kind is the kind of the config a read returns; empty when it holds none.
+func (c RedactedConfig) Kind() ConfigKind {
+	switch {
+	case c.SMTP != nil:
+		return KindSMTP
+	case c.SES != nil:
+		return sesKind(c.SES.Endpoint)
+	case c.Inbox != nil:
+		return KindInbox
+	case c.Telegram != nil:
+		return KindTelegram
+	case c.Twilio != nil:
+		return twilioKind(c.Twilio.APIKeySID)
+	}
+	return ""
+}
+
+// sesKind is the kind of an SES config with this endpoint: an SES-compatible service names one,
+// Amazon SES none.
+func sesKind(endpoint string) ConfigKind {
+	if endpoint != "" {
+		return KindSESCompatible
+	}
+	return KindSES
+}
+
+// twilioKind is the kind of a Twilio config with this API key SID: one with a key sends with it,
+// one without sends with the Auth Token.
+func twilioKind(apiKeySID string) ConfigKind {
+	if apiKeySID != "" {
+		return KindTwilioAPIKey
+	}
+	return KindTwilioAuthToken
 }

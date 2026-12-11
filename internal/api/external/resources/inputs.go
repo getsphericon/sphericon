@@ -1028,12 +1028,13 @@ func integrationConfigIn(in externalapi.IntegrationConfigInput) (integrations.Co
 		return smtpConfigIn(in.OneOf.SmtpConfigInput), nil
 	case externalapi.SesConfigInputIntegrationConfigInputSum:
 		c := in.OneOf.SesConfigInput
-		return sesConfigIn(c.Region, string(c.AccessKeyId), string(c.SecretAccessKey), string(c.From),
-			c.FromName.Or(""), "", string(c.ConfigurationSet.Or(""))), nil
+		return sesConfigIn(sesFields{Region: c.Region, AccessKeyID: string(c.AccessKeyId), SecretAccessKey: string(c.SecretAccessKey),
+			From: string(c.From), FromName: c.FromName.Or(""), ConfigurationSet: string(c.ConfigurationSet.Or(""))}), nil
 	case externalapi.SesCompatibleConfigInputIntegrationConfigInputSum:
 		c := in.OneOf.SesCompatibleConfigInput
-		return sesConfigIn(c.Region, string(c.AccessKeyId), string(c.SecretAccessKey), string(c.From),
-			c.FromName.Or(""), string(c.Endpoint), string(c.ConfigurationSet.Or(""))), nil
+		return sesCompatibleConfigIn(sesFields{Region: c.Region, AccessKeyID: string(c.AccessKeyId), SecretAccessKey: string(c.SecretAccessKey),
+			From: string(c.From), FromName: c.FromName.Or(""), ConfigurationSet: string(c.ConfigurationSet.Or(""))},
+			string(c.Endpoint)), nil
 	case externalapi.InboxConfigInputIntegrationConfigInputSum:
 		return integrations.ConfigInput{Inbox: &integrations.InboxConfig{}}, nil
 	case externalapi.TelegramConfigInputIntegrationConfigInputSum:
@@ -1056,12 +1057,13 @@ func integrationCreateConfigIn(in externalapi.CreateIntegrationConfigInput) (int
 		return smtpConfigIn(in.OneOf.SmtpConfigInput), nil
 	case externalapi.CreateSesConfigInputCreateIntegrationConfigInputSum:
 		c := in.OneOf.CreateSesConfigInput
-		return sesConfigIn(c.Region, string(c.AccessKeyId), string(c.SecretAccessKey), string(c.From),
-			c.FromName.Or(""), "", string(c.ConfigurationSet.Or(""))), nil
+		return sesConfigIn(sesFields{Region: c.Region, AccessKeyID: string(c.AccessKeyId), SecretAccessKey: string(c.SecretAccessKey),
+			From: string(c.From), FromName: c.FromName.Or(""), ConfigurationSet: string(c.ConfigurationSet.Or(""))}), nil
 	case externalapi.CreateSesCompatibleConfigInputCreateIntegrationConfigInputSum:
 		c := in.OneOf.CreateSesCompatibleConfigInput
-		return sesConfigIn(c.Region, string(c.AccessKeyId), string(c.SecretAccessKey), string(c.From),
-			c.FromName.Or(""), string(c.Endpoint), string(c.ConfigurationSet.Or(""))), nil
+		return sesCompatibleConfigIn(sesFields{Region: c.Region, AccessKeyID: string(c.AccessKeyId), SecretAccessKey: string(c.SecretAccessKey),
+			From: string(c.From), FromName: c.FromName.Or(""), ConfigurationSet: string(c.ConfigurationSet.Or(""))},
+			string(c.Endpoint)), nil
 	case externalapi.InboxConfigInputCreateIntegrationConfigInputSum:
 		return integrations.ConfigInput{Inbox: &integrations.InboxConfig{}}, nil
 	case externalapi.CreateTelegramConfigInputCreateIntegrationConfigInputSum:
@@ -1083,11 +1085,25 @@ func smtpConfigIn(c externalapi.SmtpConfigInput) integrations.ConfigInput {
 	}}
 }
 
-func sesConfigIn(region, accessKeyID, secretAccessKey, from, fromName, endpoint, configurationSet string) integrations.ConfigInput {
+// sesFields is what Amazon SES and an SES-compatible service share, as the contract's members
+// carry it.
+type sesFields struct {
+	Region, AccessKeyID, SecretAccessKey, From, FromName, ConfigurationSet string
+}
+
+// sesConfigIn is an Amazon SES config: it names no endpoint.
+func sesConfigIn(f sesFields) integrations.ConfigInput {
 	return integrations.ConfigInput{SES: &integrations.SESConfig{
-		Region: region, AccessKeyID: accessKeyID, SecretAccessKey: secretAccessKey,
-		From: from, FromName: fromName, Endpoint: endpoint, ConfigurationSet: configurationSet,
+		Region: f.Region, AccessKeyID: f.AccessKeyID, SecretAccessKey: f.SecretAccessKey,
+		From: f.From, FromName: f.FromName, ConfigurationSet: f.ConfigurationSet,
 	}}
+}
+
+// sesCompatibleConfigIn is an SES-compatible service's config: the Amazon SES one and its endpoint.
+func sesCompatibleConfigIn(f sesFields, endpoint string) integrations.ConfigInput {
+	in := sesConfigIn(f)
+	in.SES.Endpoint = endpoint
+	return in
 }
 
 func telegramConfigIn(token string) integrations.ConfigInput {

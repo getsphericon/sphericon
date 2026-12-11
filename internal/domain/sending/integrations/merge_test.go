@@ -98,16 +98,24 @@ func TestAnSMTPRelayWithoutAPasswordMovesFreely(t *testing.T) {
 
 const compatibleEndpoint = "https://email.example.com"
 
-// compatibleReady gives the fixture's SES Integration the Provider limit an SES-compatible service
-// requires, so the edits below may point it at a custom endpoint.
-func compatibleReady(env *testhelper.TestEnv) int64 {
-	env.DB.Integration.UpdateOneID(fixtures.IntegrationAcmeSesID).SetMaxPerSecond(1).SetMaxPerDay(200).ExecX(context.Background())
+// compatibleReady makes the fixture's SES Integration an SES-compatible service with the Provider
+// limit it requires: which kind of SES an Integration is, is fixed when it is created (ADR 0234).
+func compatibleReady(t *testing.T, env *testhelper.TestEnv) int64 {
+	t.Helper()
+	config, err := json.Marshal(ses.Config{
+		Region: "eu-west-1", AccessKeyID: "AKIA1234", SecretAccessKey: "stored", Endpoint: compatibleEndpoint, From: "a@acme.test",
+	})
+	require.NoError(t, err)
+	sealed, err := env.Cipher.Encrypt(config)
+	require.NoError(t, err)
+	env.DB.Integration.UpdateOneID(fixtures.IntegrationAcmeSesID).
+		SetConfigEncrypted(sealed).SetMaxPerSecond(1).SetMaxPerDay(200).ExecX(t.Context())
 	return fixtures.IntegrationAcmeSesID
 }
 
 func TestABlankSESSecretKeepsTheStoredOneForTheSameDestination(t *testing.T) {
 	env := testhelper.Setup(t)
-	id := compatibleReady(env)
+	id := compatibleReady(t, env)
 	require.NoError(t, editSES(env, id, integrations.SESConfig{Region: "eu-west-1", AccessKeyID: "AKIA1234", SecretAccessKey: "stored", Endpoint: compatibleEndpoint, From: "a@acme.test"}))
 
 	require.NoError(t, editSES(env, id, integrations.SESConfig{Region: "eu-west-1", AccessKeyID: "AKIA1234", Endpoint: compatibleEndpoint, From: "new@acme.test"}))
@@ -119,7 +127,7 @@ func TestABlankSESSecretKeepsTheStoredOneForTheSameDestination(t *testing.T) {
 
 func TestABlankSESSecretIsRefusedForAMovedDestination(t *testing.T) {
 	env := testhelper.Setup(t)
-	id := compatibleReady(env)
+	id := compatibleReady(t, env)
 	require.NoError(t, editSES(env, id, integrations.SESConfig{Region: "eu-west-1", AccessKeyID: "AKIA1234", SecretAccessKey: "stored", Endpoint: compatibleEndpoint, From: "a@acme.test"}))
 
 	for name, moved := range map[string]integrations.SESConfig{

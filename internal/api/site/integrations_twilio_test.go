@@ -265,3 +265,15 @@ func TestSiteTwilioASaveSwitchesTheCredentialByTheKindAndKeepsTheStoredSecret(t 
 	keyCfg := twilioConfigOf(t, toKey)
 	assert.Equal(t, sms.Key.SID, keyCfg.ApiKeySid, "read back as the API key kind")
 }
+
+// An API key's secret is not an Auth Token: a save that switches the kind gives the secret again.
+func TestSiteTwilioASaveThatSwitchesTheKindRefusesABlankSecret(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	sms := env.ConnectTwilio(t)
+
+	_, err := saveCredentials(t, c, sms.Integration.ID, new(testhelper.SiteSaveTwilio(sms.Account.SID, "", "", testhelper.TwilioNumber)))
+
+	problem := problemOf(t, err)
+	assert.ElementsMatch(t, []string{"/config/secret"}, lo.Keys(problem))
+}

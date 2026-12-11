@@ -120,3 +120,23 @@ func TestExternalTwilioAPIKeyWithoutItsSIDIsRefusedOnItsField(t *testing.T) {
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/config/apiKeySid")
 }
+
+// An API key's secret is not an Auth Token: an update that switches the kind gives the secret again.
+func TestExternalTwilioAnUpdateThatSwitchesTheKindRefusesABlankSecret(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
+	account := env.Twilio.AddAccount()
+	env.Twilio.AddNumber(account, twilioNumber)
+	row, err := c.IntegrationsCreate(t.Context(), &externalapi.CreateIntegrationInput{Name: "SMS", Config: externalTwilioAuthToken(account)}, externalapi.IntegrationsCreateParams{})
+	require.NoError(t, err)
+	key := env.Twilio.AddAPIKey(account)
+
+	_, err = c.IntegrationsUpdate(t.Context(), &externalapi.UpdateIntegrationInput{
+		Config: externalapi.NewOptIntegrationConfigInput(externalapi.IntegrationConfigInput{OneOf: externalapi.NewTwilioApiKeyConfigInputIntegrationConfigInputSum(externalapi.TwilioApiKeyConfigInput{
+			Kind: externalapi.TwilioApiKeyConfigInputKindTwilioApiKey, AccountSid: account.SID, ApiKeySid: key.SID, From: twilioNumber,
+		})}),
+	}, externalapi.IntegrationsUpdateParams{ID: row.Response.ID, IfMatch: testhelper.ETag(env.IntegrationRevision(t.Context(), t, int64(row.Response.ID)))})
+
+	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/config/secret")
+}

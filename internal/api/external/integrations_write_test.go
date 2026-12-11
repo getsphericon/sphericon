@@ -319,9 +319,7 @@ func TestExternalIntegrationsCreateListsEveryBlankRequiredField(t *testing.T) {
 			_, err := c.IntegrationsCreate(t.Context(), &externalapi.CreateIntegrationInput{Name: "blank", Config: tc.cfg}, externalapi.IntegrationsCreateParams{})
 			refusal := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 			pointers := lo.Map(refusal.Errors, func(e externalapi.FieldProblem, _ int) string { return e.Pointer })
-			for _, field := range tc.fields {
-				assert.Contains(t, pointers, field)
-			}
+			assert.ElementsMatch(t, tc.fields, pointers)
 		})
 	}
 }

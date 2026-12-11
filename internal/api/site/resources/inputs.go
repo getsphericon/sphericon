@@ -1109,10 +1109,13 @@ func integrationConfigIn(in siteapi.SiteIntegrationConfigInput) (integrations.Co
 		return smtpConfigIn(in.OneOf.SiteSmtpConfigInput), nil
 	case siteapi.SiteSesConfigInputSiteIntegrationConfigInputSum:
 		c := in.OneOf.SiteSesConfigInput
-		return sesConfigIn(c.Region, string(c.AccessKeyId), string(c.SecretAccessKey), string(c.From), c.FromName, "", string(c.ConfigurationSet)), nil
+		return sesConfigIn(sesFields{Region: c.Region, AccessKeyID: string(c.AccessKeyId), SecretAccessKey: string(c.SecretAccessKey),
+			From: string(c.From), FromName: c.FromName, ConfigurationSet: string(c.ConfigurationSet)}), nil
 	case siteapi.SiteSesCompatibleConfigInputSiteIntegrationConfigInputSum:
 		c := in.OneOf.SiteSesCompatibleConfigInput
-		return sesConfigIn(c.Region, string(c.AccessKeyId), string(c.SecretAccessKey), string(c.From), c.FromName, string(c.Endpoint), string(c.ConfigurationSet)), nil
+		return sesCompatibleConfigIn(sesFields{Region: c.Region, AccessKeyID: string(c.AccessKeyId), SecretAccessKey: string(c.SecretAccessKey),
+			From: string(c.From), FromName: c.FromName, ConfigurationSet: string(c.ConfigurationSet)},
+			string(c.Endpoint)), nil
 	case siteapi.InboxConfigInputSiteIntegrationConfigInputSum:
 		return integrations.ConfigInput{Inbox: &integrations.InboxConfig{}}, nil
 	case siteapi.SiteTelegramConfigInputSiteIntegrationConfigInputSum:
@@ -1135,10 +1138,13 @@ func integrationCreateConfigIn(in siteapi.SiteCreateIntegrationConfigInput) (int
 		return smtpConfigIn(in.OneOf.SiteSmtpConfigInput), nil
 	case siteapi.SiteCreateSesConfigInputSiteCreateIntegrationConfigInputSum:
 		c := in.OneOf.SiteCreateSesConfigInput
-		return sesConfigIn(c.Region, string(c.AccessKeyId), string(c.SecretAccessKey), string(c.From), c.FromName, "", string(c.ConfigurationSet)), nil
+		return sesConfigIn(sesFields{Region: c.Region, AccessKeyID: string(c.AccessKeyId), SecretAccessKey: string(c.SecretAccessKey),
+			From: string(c.From), FromName: c.FromName, ConfigurationSet: string(c.ConfigurationSet)}), nil
 	case siteapi.SiteCreateSesCompatibleConfigInputSiteCreateIntegrationConfigInputSum:
 		c := in.OneOf.SiteCreateSesCompatibleConfigInput
-		return sesConfigIn(c.Region, string(c.AccessKeyId), string(c.SecretAccessKey), string(c.From), c.FromName, string(c.Endpoint), string(c.ConfigurationSet)), nil
+		return sesCompatibleConfigIn(sesFields{Region: c.Region, AccessKeyID: string(c.AccessKeyId), SecretAccessKey: string(c.SecretAccessKey),
+			From: string(c.From), FromName: c.FromName, ConfigurationSet: string(c.ConfigurationSet)},
+			string(c.Endpoint)), nil
 	case siteapi.InboxConfigInputSiteCreateIntegrationConfigInputSum:
 		return integrations.ConfigInput{Inbox: &integrations.InboxConfig{}}, nil
 	case siteapi.SiteCreateTelegramConfigInputSiteCreateIntegrationConfigInputSum:
@@ -1160,11 +1166,25 @@ func smtpConfigIn(c siteapi.SiteSmtpConfigInput) integrations.ConfigInput {
 	}}
 }
 
-func sesConfigIn(region, accessKeyID, secretAccessKey, from, fromName, endpoint, configurationSet string) integrations.ConfigInput {
+// sesFields is what Amazon SES and an SES-compatible service share, as the contract's members
+// carry it.
+type sesFields struct {
+	Region, AccessKeyID, SecretAccessKey, From, FromName, ConfigurationSet string
+}
+
+// sesConfigIn is an Amazon SES config: it names no endpoint.
+func sesConfigIn(f sesFields) integrations.ConfigInput {
 	return integrations.ConfigInput{SES: &integrations.SESConfig{
-		Region: region, AccessKeyID: accessKeyID, SecretAccessKey: secretAccessKey,
-		From: from, FromName: fromName, Endpoint: endpoint, ConfigurationSet: configurationSet,
+		Region: f.Region, AccessKeyID: f.AccessKeyID, SecretAccessKey: f.SecretAccessKey,
+		From: f.From, FromName: f.FromName, ConfigurationSet: f.ConfigurationSet,
 	}}
+}
+
+// sesCompatibleConfigIn is an SES-compatible service's config: the Amazon SES one and its endpoint.
+func sesCompatibleConfigIn(f sesFields, endpoint string) integrations.ConfigInput {
+	in := sesConfigIn(f)
+	in.SES.Endpoint = endpoint
+	return in
 }
 
 func telegramConfigIn(token string) integrations.ConfigInput {

@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -154,7 +155,7 @@ func TestSiteIntegrationsRefuseABlankFieldAndTrimTheRest(t *testing.T) {
 		t.Run(field, func(t *testing.T) {
 			_, err := create(cfg)
 			problem := problemOf(t, err)
-			assert.Contains(t, problem, field)
+			assert.ElementsMatch(t, []string{field}, lo.Keys(problem))
 		})
 	}
 
@@ -189,9 +190,7 @@ func TestSiteIntegrationsCreateListsEveryBlankRequiredField(t *testing.T) {
 			_, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{Config: tc.cfg},
 				siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
 			problem := problemOf(t, err)
-			for _, field := range tc.fields {
-				assert.Contains(t, problem, field)
-			}
+			assert.ElementsMatch(t, tc.fields, lo.Keys(problem))
 		})
 	}
 }
