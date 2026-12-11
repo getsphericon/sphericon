@@ -110,9 +110,11 @@ CI runs the Go tests with `-shuffle=on` (the seed is printed; reproduce an order
 `mise run test` leaves shuffling off because any `-shuffle` flag disables Go's test result cache: an
 unchanged package is `(cached)` on the next run (`-count=1` forces a run).
 
-**Nightly, not per PR.** `.github/workflows/nightly.yml` runs `mise run test:cover` and
-`mise run check:vulns` (govulncheck) once a night and on demand (`workflow_dispatch`). The coverage
-floor in `.testcoverage.yml` is raised when coverage rises, never lowered. A new advisory can fail
+**Nightly, not per PR.** `.github/workflows/nightly.yml` runs `mise run test:cover`,
+`mise run test:frontend` and `mise run check:vulns` (govulncheck) once a night and on demand
+(`workflow_dispatch`). A pull request runs the tests without coverage. The coverage floors in
+`.testcoverage.yml` (Go) and `vite.config.ts` (frontend) are raised when coverage rises, never
+lowered. A new advisory can fail
 `check:vulns` with no change on our side, so it is deliberately not part of `check`: put a check
 there when its result does not depend on the diff under review.
 
