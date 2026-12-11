@@ -127,7 +127,8 @@ The rules of a directory are in its own `AGENTS.md`, loaded when you work there:
 
 How to run things is in `docs/agents/`: `codegen.md` (the pipeline diagram, goverter, read it
 before you change TypeSpec or `ent/schema`) and `dev-environment.md` (the dev stack, Postgres, ports,
-the heavy-task queue, the toolchain).
+the heavy-task queue, the toolchain, and signing in with `agent-browser` to look at a screen the user
+names before you search its code).
 
 The costliest of these rules, in short:
 
