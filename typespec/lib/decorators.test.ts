@@ -99,6 +99,12 @@ await test('on /site an operation of a Workspace declares its Permissions, and o
   assert.equal(extension(program, 'Fixture.login', 'x-rate-limit'), 'login')
 })
 
+await test('on /staff an operation that takes a sign-in declares its Staff permissions', async () => {
+  const program = await assertDiagnostics('staff.tsp')
+  assert.deepEqual(extension(program, 'Fixture.jobs', 'x-required-permissions'), ['jobs.read'])
+  assert.deepEqual(extension(program, 'Fixture.me', 'x-required-permissions'), [])
+})
+
 await test('on /api every operation declares its scopes, a template its argument', async () => {
   const program = await assertDiagnostics('scopes.tsp')
   assert.deepEqual(extension(program, 'Fixture.contacts', 'x-required-scopes'), ['contacts:read'])
