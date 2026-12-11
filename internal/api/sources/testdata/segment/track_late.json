@@ -1,0 +1,10 @@
+{
+  "channel": "server",
+  "event": "Subscription Renewed",
+  "messageId": "node-late-90aa",
+  "originalTimestamp": "2026-12-01T09:00:00.000Z",
+  "properties": { "plan": "pro" },
+  "timestamp": "2026-12-01T09:00:00.000Z",
+  "type": "track",
+  "userId": "user-1"
+}

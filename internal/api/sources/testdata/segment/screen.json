@@ -1,0 +1,13 @@
+{
+  "channel": "mobile",
+  "context": { "library": { "name": "analytics-ios", "version": "4.1.8" }, "locale": "en-US" },
+  "integrations": {},
+  "messageId": "ios-screen-0b8d4e17",
+  "name": "Course Library",
+  "originalTimestamp": "2026-12-11T11:15:00.000Z",
+  "properties": { "name": "Course Library", "section": "go" },
+  "timestamp": "2026-12-11T11:15:00.000Z",
+  "type": "screen",
+  "userId": "user-1",
+  "version": 2
+}

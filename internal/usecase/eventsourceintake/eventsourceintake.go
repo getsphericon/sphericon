@@ -55,6 +55,10 @@ func New(people *contacts.Module, recording *eventrecording.Module) *UseCase {
 	u.calls = map[string]call{
 		segmentspec.TypeTrack:    u.track,
 		segmentspec.TypeIdentify: u.identify,
+		segmentspec.TypePage:     u.page,
+		segmentspec.TypeScreen:   u.screen,
+		segmentspec.TypeGroup:    ignore("a group call is not recorded"),
+		segmentspec.TypeAlias:    ignore("an alias call is not recorded"),
 	}
 	return u
 }
