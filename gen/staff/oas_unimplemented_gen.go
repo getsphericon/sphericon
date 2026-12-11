@@ -121,6 +121,16 @@ func (UnimplementedHandler) StaffInstanceGetActivityDestination(ctx context.Cont
 	return r, ht.ErrNotImplemented
 }
 
+// StaffInstanceGetLicense implements StaffInstance_getLicense operation.
+//
+// The Instance's License: the features in effect and when the key lapsed. Open to every signed-in
+// Staff member, with no permission (ADR 0226).
+//
+// GET /instance/license
+func (UnimplementedHandler) StaffInstanceGetLicense(ctx context.Context) (r *StaffLicense, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // StaffInstanceGetState implements StaffInstance_getState operation.
 //
 // The Instance's own settings and state.

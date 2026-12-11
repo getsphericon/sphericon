@@ -15,6 +15,8 @@ import (
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/staffpermission"
 	"github.com/getsphericon/sphericon/internal/telemetryschema"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -29,6 +31,13 @@ func instanceState(t *testing.T, c *staffapi.Client) *staffapi.StaffInstanceStat
 	state, err := c.StaffInstanceGetState(t.Context())
 	require.NoError(t, err)
 	return state
+}
+
+func license(t *testing.T, c *staffapi.Client) *staffapi.StaffLicense {
+	t.Helper()
+	license, err := c.StaffInstanceGetLicense(t.Context())
+	require.NoError(t, err)
+	return license
 }
 
 func setTelemetry(t *testing.T, c *staffapi.Client, enabled bool) error {
@@ -206,33 +215,47 @@ func TestTheConsoleShowsWhenTheLicenseKeyExpired(t *testing.T) {
 	expiredOn := time.Now().Add(-24 * time.Hour).Truncate(time.Second)
 	h := licensed(t, expiredOn)
 
-	state := instanceState(t, h.console(t))
+	lic := license(t, h.console(t))
 
-	require.True(t, state.LicenseExpiredAt.Set)
-	assert.True(t, time.Time(state.LicenseExpiredAt.Value).Equal(expiredOn))
+	require.True(t, lic.ExpiredAt.Set)
+	assert.True(t, time.Time(lic.ExpiredAt.Value).Equal(expiredOn))
 }
 
 func TestAValidLicenseKeyShowsNoLapse(t *testing.T) {
 	h := licensed(t, time.Now().Add(24*time.Hour))
 
-	state := instanceState(t, h.console(t))
-	assert.False(t, state.LicenseExpiredAt.Set)
+	lic := license(t, h.console(t))
+
+	assert.False(t, lic.ExpiredAt.Set)
 }
 
-func TestTheInstanceStateListsTheLicenseFeaturesInEffect(t *testing.T) {
+// Which Enterprise sections the console offers depends on the License, so every signed-in Staff
+// member reads it, whatever they may read of the Instance (ADR 0226).
+func TestAStaffMemberWithOnlyTheWorkspacesReadGrantReadsTheLicenseFeaturesInEffect(t *testing.T) {
 	h := licensed(t, time.Now().Add(24*time.Hour))
+	h.env.DB.StaffMember.UpdateOneID(fixtures.StaffAlsoCustomerID).
+		SetPermissions([]staffpermission.Permission{staffpermission.WorkspacesRead}).
+		ExecX(t.Context())
+	session := h.session(t, fixtures.StaffAlsoCustomerEmail, fixtures.StaffAlsoCustomerPassword, fixtures.StaffAlsoCustomerTotpSecret)
+	c := h.env.StaffWithToken(t, session.Value)
 
-	state := instanceState(t, h.console(t))
-
-	assert.Equal(t, []staffapi.StaffLicenseFeature{staffapi.StaffLicenseFeatureStaff}, state.LicenseFeatures)
+	requireProblem(t, errOf(c.StaffInstanceGetState(t.Context())), http.StatusForbidden)
+	lic := license(t, c)
+	assert.Equal(t, []staffapi.StaffLicenseFeature{staffapi.StaffLicenseFeatureStaff}, lic.Features)
 }
 
 func TestALapsedLicenseKeyListsNoLicenseFeatures(t *testing.T) {
 	h := licensed(t, time.Now().Add(-24*time.Hour))
 
-	state := instanceState(t, h.console(t))
+	lic := license(t, h.console(t))
 
-	assert.Empty(t, state.LicenseFeatures)
+	assert.Empty(t, lic.Features)
+}
+
+func TestTheLicenseNeedsASignedInStaffMember(t *testing.T) {
+	h := newHarness(t)
+
+	requireProblem(t, errOf(h.env.StaffAnonymous(t).StaffInstanceGetLicense(t.Context())), http.StatusUnauthorized)
 }
 
 func TestTheInstanceSectionNeedsASignedInStaffMember(t *testing.T) {

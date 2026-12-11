@@ -77,11 +77,6 @@ func (c *ConverterImpl) InstanceStateToResource(source instancestates.State) sta
 	staffapiStaffInstanceState.Telemetry = c.instancestatesSettingToStaffapiStaffInstanceTelemetry(source.Telemetry)
 	staffapiStaffInstanceState.NoticeAcknowledged = source.NoticeAcknowledged
 	staffapiStaffInstanceState.LatestRelease = staff.NewOptStringFromPtr(source.LatestRelease)
-	staffapiStaffInstanceState.LicenseExpiredAt = optLapse(source.LicenseExpiredAt)
-	staffapiStaffInstanceState.LicenseFeatures = make([]staff.StaffLicenseFeature, len(source.LicenseFeatures))
-	for i := 0; i < len(source.LicenseFeatures); i++ {
-		staffapiStaffInstanceState.LicenseFeatures[i] = staff.StaffLicenseFeature(source.LicenseFeatures[i])
-	}
 	staffapiStaffInstanceState.TelemetrySchemaUrl = source.TelemetrySchemaURL
 	staffapiStaffInstanceState.DefaultSendCap = optDefaultSendCap(c, source.DefaultSendCap)
 	return staffapiStaffInstanceState
@@ -159,6 +154,15 @@ func (c *ConverterImpl) JobToResource(source *rivertype.JobRow) staff.StaffJob {
 		staffapiStaffJob.ScheduledAt = timestamp((*source).ScheduledAt)
 	}
 	return staffapiStaffJob
+}
+func (c *ConverterImpl) LicenseToResource(source instancestates.License) staff.StaffLicense {
+	var staffapiStaffLicense staff.StaffLicense
+	staffapiStaffLicense.Features = make([]staff.StaffLicenseFeature, len(source.Features))
+	for i := 0; i < len(source.Features); i++ {
+		staffapiStaffLicense.Features[i] = staff.StaffLicenseFeature(source.Features[i])
+	}
+	staffapiStaffLicense.ExpiredAt = optLapse(source.ExpiredAt)
+	return staffapiStaffLicense
 }
 func (c *ConverterImpl) QueuesToResources(source []*rivertype.Queue) []staff.StaffJobQueue {
 	var staffapiStaffJobQueueList []staff.StaffJobQueue

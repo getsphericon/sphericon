@@ -50,6 +50,11 @@ func (h *Handlers) StaffInstanceGetState(ctx context.Context) (*staffapi.StaffIn
 	return new(mapper.InstanceStateToResource(s)), nil
 }
 
+// StaffInstanceGetLicense is the License in effect, open to every signed-in Staff member.
+func (h *Handlers) StaffInstanceGetLicense(context.Context) (*staffapi.StaffLicense, error) {
+	return new(mapper.LicenseToResource(h.instance.License())), nil
+}
+
 // StaffInstanceGetWriteOptions reports the controls available to Instance settings writers.
 func (h *Handlers) StaffInstanceGetWriteOptions(context.Context) (*staffapi.StaffInstanceWriteOptions, error) {
 	return new(mapper.InstanceWriteOptionsToResource(h.instance.WriteOptions())), nil

@@ -182,7 +182,7 @@ func (h *SecurityHandler) HandleApiKeyAuth(ctx context.Context, operation staffa
 		return ctx, err
 	}
 	switch operation {
-	case staffapi.StaffMeGetOperation, staffapi.StaffMeChangePasswordOperation,
+	case staffapi.StaffMeGetOperation, staffapi.StaffInstanceGetLicenseOperation, staffapi.StaffMeChangePasswordOperation,
 		staffapi.StaffMeStartAuthenticatorReplacementOperation, staffapi.StaffMeReplaceAuthenticatorOperation,
 		staffapi.StaffAuthLogoutOperation, staffapi.StaffAuthReconfirmTOTPOperation:
 		return ctx, nil

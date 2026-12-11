@@ -975,6 +975,60 @@
         "tags": ["StaffMember Instance"]
       }
     },
+    "/instance/license": {
+      "get": {
+        "operationId": "StaffInstance_getLicense",
+        "description": "The Instance's License: the features in effect and when the key lapsed. Open to every\nsigned-in Staff member, with no permission (ADR 0226).",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffLicense"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["StaffMember Instance"]
+      }
+    },
     "/instance/notice/acknowledge": {
       "post": {
         "operationId": "StaffInstance_acknowledgeNotice",
@@ -3582,7 +3636,7 @@
       },
       "StaffInstanceState": {
         "type": "object",
-        "required": ["telemetry", "noticeAcknowledged", "licenseFeatures", "telemetrySchemaUrl"],
+        "required": ["telemetry", "noticeAcknowledged", "telemetrySchemaUrl"],
         "properties": {
           "telemetry": {
             "$ref": "#/components/schemas/StaffInstanceTelemetry",
@@ -3595,17 +3649,6 @@
           "latestRelease": {
             "type": "string",
             "description": "The newest stable release (a bare version such as `0.4.0`) when the Release check found\none newer than the running version; absent otherwise, and always absent for a build whose\nversion is not a release or in the saas Mode, which makes no Release check."
-          },
-          "licenseExpiredAt": {
-            "$ref": "#/components/schemas/Timestamp",
-            "description": "When the Instance's license key expired, set only while it has lapsed: the Instance then\nruns the open-source core, and nothing Enterprise is deleted (ADR 0035)."
-          },
-          "licenseFeatures": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/StaffLicenseFeature"
-            },
-            "description": "The License features in effect: the ones the License key switches on, none without a key or\nonce it has lapsed (ADR 0035). The console shows an Enterprise section only while `staff` is\namong them."
           },
           "telemetrySchemaUrl": {
             "type": "string",
@@ -3922,6 +3965,24 @@
           }
         },
         "description": "Every published version of an item's Legal document, the latest (the current one) first"
+      },
+      "StaffLicense": {
+        "type": "object",
+        "required": ["features"],
+        "properties": {
+          "features": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffLicenseFeature"
+            },
+            "description": "The License features in effect: the ones the License key switches on, none without a key or\nonce it has lapsed (ADR 0035). The console shows an Enterprise section only while `staff` is\namong them."
+          },
+          "expiredAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the Instance's license key expired, set only while it has lapsed: the Instance then\nruns the open-source core, and nothing Enterprise is deleted (ADR 0035)."
+          }
+        },
+        "description": "The Instance's License as the console needs it: which Enterprise features are on. Every signed-in\nStaff member reads it, with no permission (ADR 0226), since which Enterprise sections the console\noffers depends on it."
       },
       "StaffLicenseFeature": {
         "type": "string",

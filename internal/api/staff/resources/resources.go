@@ -80,6 +80,8 @@ type Converter interface {
 	InstanceWriteOptionsToResource(source instancestates.WriteOptions) staffapi.StaffInstanceWriteOptions
 	// goverter:useEmptyOnNil:slice
 	InstanceStateToResource(source instancestates.State) staffapi.StaffInstanceState
+	// goverter:useEmptyOnNil:slice
+	LicenseToResource(source instancestates.License) staffapi.StaffLicense
 	DefaultSendCapToResource(source instancestates.DefaultSendCap) staffapi.StaffDefaultSendCap
 	DefaultSendCapChangeToResource(source instancestates.DefaultSendCapChange) staffapi.StaffDefaultSendCapChange
 

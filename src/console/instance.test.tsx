@@ -8,6 +8,7 @@ import {
   handleStaffInstanceClearActivityDestination,
   handleStaffInstanceClearDefaultSendCap,
   handleStaffInstanceGetActivityDestination,
+  handleStaffInstanceGetLicense,
   handleStaffInstanceGetState,
   handleStaffInstanceGetWriteOptions,
   handleStaffInstanceListActivityWorkspaces,
@@ -30,7 +31,7 @@ import type {
 import { Route as consoleInstanceRoute } from '../routes/console/_authed/instance.tsx'
 import { answerOf, inTurn } from '../test/answers.ts'
 import { expectAccessible } from '../test/expectAccessible.ts'
-import { testId } from '../test/payloads.ts'
+import { staffLicense, testId } from '../test/payloads.ts'
 import { problem } from '../test/problem.ts'
 import { recording, requestTarget } from '../test/recording.ts'
 import { renderApp, renderWithRouter } from '../test/renderWithRouter.tsx'
@@ -45,7 +46,6 @@ const SWITCH = 'Send the anonymous usage report'
 const state = (over: Partial<StaffInstanceState> = {}): StaffInstanceState => ({
   telemetry: { enabled: true, locked: false },
   noticeAcknowledged: true,
-  licenseFeatures: [],
   telemetrySchemaUrl: 'https://docs.example.test/telemetry-schema',
   ...over,
 })
@@ -61,6 +61,7 @@ beforeEach(() => {
     staffWithPermissions(...Object.values(StaffPermission)),
     handleStaffInstanceListAuditEntries({ body: { nextCursor: null, items: [] } }),
     handleStaffInstanceGetActivityDestination({ body: {} }),
+    handleStaffInstanceGetLicense({ body: staffLicense() }),
   )
 })
 
@@ -157,8 +158,9 @@ test('SPHERICON_DO_NOT_TRACK locks the setting off and says why', async () => {
 
 test('the page tells of a newer release and of an expired license key', async () => {
   worker.use(
-    handleStaffInstanceGetState({
-      body: state({ latestRelease: '0.4.0', licenseExpiredAt: '2026-06-01T00:00:00Z' }),
+    handleStaffInstanceGetState({ body: state({ latestRelease: '0.4.0' }) }),
+    handleStaffInstanceGetLicense({
+      body: staffLicense({ expiredAt: '2026-06-01T00:00:00Z' }),
     }),
   )
   const { screen } = await renderWithRouter(<ConsoleInstancePage />, PAGE)
@@ -323,10 +325,7 @@ test('the Instance audit log says who changed which setting from what to what', 
 })
 
 test('a Staff member with just the destination grant opens its editor from the console', async () => {
-  worker.use(
-    staffWithPermissions(StaffPermission.INSTANCE_ACTIVITY_DESTINATION_WRITE),
-    handleStaffInstanceGetState(() => problem(403)),
-  )
+  worker.use(staffWithPermissions(StaffPermission.INSTANCE_ACTIVITY_DESTINATION_WRITE))
   const { screen } = await renderApp('/console')
 
   await screen.getByRole('button', { name: 'Toggle navigation' }).click()
@@ -345,11 +344,14 @@ test('a Staff member with just the destination grant opens its editor from the c
 const acme = { id: testId(21), name: 'Acme' }
 
 test('an Instance settings writer can make changes without reading settings', async () => {
+  const reads: string[] = []
   const writes: boolean[] = []
   worker.use(
     staffWithPermissions(StaffPermission.INSTANCE_SETTINGS_WRITE),
-    // The console guard reads the state for the License features and is refused.
-    handleStaffInstanceGetState(() => problem(403)),
+    handleStaffInstanceGetState(({ request }) => {
+      reads.push(request.url)
+      return problem(403)
+    }),
     handleStaffInstanceGetWriteOptions({
       body: { telemetryEditable: true, noticeAvailable: true, defaultSendCapAvailable: true },
     }),
@@ -370,6 +372,7 @@ test('an Instance settings writer can make changes without reading settings', as
   await expect
     .element(screen.getByRole('button', { name: 'Acknowledge usage report notice' }))
     .toBeVisible()
+  expect(reads).toEqual([])
 })
 
 test('Instance settings permission leaves the destination editor unavailable', async () => {

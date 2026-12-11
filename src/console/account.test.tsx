@@ -2,13 +2,13 @@ import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
-  handleStaffInstanceGetState,
+  handleStaffInstanceGetLicense,
   handleStaffMeGet,
   handleStaffMeReplaceAuthenticator,
   handleStaffMeStartAuthenticatorReplacement,
 } from '../generated/staff/msw.gen.ts'
 import { expectAccessible } from '../test/expectAccessible.ts'
-import { staffInstanceState, testId } from '../test/payloads.ts'
+import { staffLicense, testId } from '../test/payloads.ts'
 import { problem } from '../test/problem.ts'
 import { recording } from '../test/recording.ts'
 import { renderApp } from '../test/renderWithRouter.tsx'
@@ -24,14 +24,7 @@ test('Staff account settings open directly and confirm a replacement authenticat
   let session = signedIn
   worker.use(
     handleStaffMeGet(() => session()),
-    handleStaffInstanceGetState({
-      body: {
-        telemetry: { enabled: true, locked: false },
-        noticeAcknowledged: true,
-        licenseFeatures: [],
-        telemetrySchemaUrl: 'https://docs.example.test/schema',
-      },
-    }),
+    handleStaffInstanceGetLicense({ body: staffLicense() }),
     handleStaffMeStartAuthenticatorReplacement({
       body: {
         challenge: 'staff-replacement',
@@ -71,7 +64,7 @@ test('a Staff session that ended during a write leads to the login', async () =>
   let session = signedIn
   worker.use(
     handleStaffMeGet(() => session()),
-    handleStaffInstanceGetState({ body: staffInstanceState() }),
+    handleStaffInstanceGetLicense({ body: staffLicense() }),
     handleStaffMeStartAuthenticatorReplacement(() => {
       session = () => problem(401, { detail: 'unauthorized' })
       return problem(401, { detail: 'unauthorized' })
