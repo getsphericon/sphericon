@@ -10,7 +10,7 @@ import { isSes, isSesKind, isTwilio, isTwilioKind } from './configKinds.ts'
 import type { TwilioKind } from './configKinds.ts'
 
 // An Integration's config as a form holds it: the write's, which a read is (ADR 0206).
-export type ConfigValues = z.input<typeof zSiteIntegrationConfigInput>
+type ConfigValues = z.input<typeof zSiteIntegrationConfigInput>
 
 // A Twilio account's config: its kind is the credential it sends with (ADR 0234).
 type TwilioValues = Extract<ConfigValues, { kind: TwilioKind }>
