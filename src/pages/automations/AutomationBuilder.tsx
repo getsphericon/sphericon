@@ -55,7 +55,7 @@ import { useStepInfo } from './stepKinds.ts'
 import { StepPanel } from './StepPanel.tsx'
 import type { ForkControls } from './StepPanel.tsx'
 import { PanelNode } from './stepValidator.ts'
-import { automationSnapshot, automationSubmission, editedFlow } from './submission.ts'
+import { automationSubmission, editedFlow, flowSnapshot, sameName } from './submission.ts'
 import { usePublishReview } from './usePublishReview.tsx'
 import { useUnknownPaths } from './useUnknownPaths.ts'
 
@@ -218,7 +218,11 @@ export function AutomationBuilder({ workspaceId, automation, brandStyle }: Autom
 
   const name = useSelector(form.store, (state) => state.values.name)
   const stored = useMemo(() => editedFlow(automation), [automation])
-  const unsaved = automationSnapshot(name, flow) !== automationSnapshot(automation.name, stored)
+  // Each flow is serialized when it changes: the stored one with the read, the canvas's with an
+  // edit, and a keystroke in the name serializes neither.
+  const storedSnapshot = useMemo(() => flowSnapshot(stored), [stored])
+  const flowShown = useMemo(() => flowSnapshot(flow), [flow])
+  const unsaved = !sameName(name, automation.name) || flowShown !== storedSnapshot
   const writing = update.isPending || publish.isPending || revert.isPending
   // A version holding a Step of a kind newer than this editor is shown read-only: no edit and no
   // save could drop it. Publish and Revert act on the stored version, which keeps it. A write in
