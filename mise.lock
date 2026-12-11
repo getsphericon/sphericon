@@ -1452,50 +1452,50 @@ backend = "go:github.com/scip-code/scip-go/cmd/scip-go"
 specifiers = ["latest"]
 
 [[tools.golangci-lint]]
-version = "2.15.0"
+version = "2.16.0"
 backend = "aqua:golangci/golangci-lint"
 specifiers = ["2"]
 
 [tools.golangci-lint."platforms.linux-arm64"]
-checksum = "sha256:b4d8f17068b35ee6060cc2f69a16fb48740d706fbba81661c318649c114a6998"
-url = "https://github.com/golangci/golangci-lint/releases/download/v2.15.0/golangci-lint-2.15.0-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/golangci/golangci-lint/releases/assets/647132775"
+checksum = "sha256:528fd13315d32c624407cbd1f8e0193cbb469c3911ff5c998fbc5a40091e1066"
+url = "https://github.com/golangci/golangci-lint/releases/download/v2.16.0/golangci-lint-2.16.0-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/golangci/golangci-lint/releases/assets/855358713"
 provenance = "github-attestations"
 
 [tools.golangci-lint."platforms.linux-arm64-musl"]
-checksum = "sha256:b4d8f17068b35ee6060cc2f69a16fb48740d706fbba81661c318649c114a6998"
-url = "https://github.com/golangci/golangci-lint/releases/download/v2.15.0/golangci-lint-2.15.0-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/golangci/golangci-lint/releases/assets/647132775"
+checksum = "sha256:528fd13315d32c624407cbd1f8e0193cbb469c3911ff5c998fbc5a40091e1066"
+url = "https://github.com/golangci/golangci-lint/releases/download/v2.16.0/golangci-lint-2.16.0-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/golangci/golangci-lint/releases/assets/855358713"
 provenance = "github-attestations"
 
 [tools.golangci-lint."platforms.linux-x64"]
-checksum = "sha256:9b7fe6a6bf6334b98decf8d86b11415ea7889afdabdd1959fdce23af2a9ebcea"
-url = "https://github.com/golangci/golangci-lint/releases/download/v2.15.0/golangci-lint-2.15.0-linux-amd64.tar.gz"
-url_api = "https://api.github.com/repos/golangci/golangci-lint/releases/assets/647132535"
+checksum = "sha256:9bb2f6f4a1d527a30f4dbf185efcb6435e86578f3bef62eb0a476467ca15e758"
+url = "https://github.com/golangci/golangci-lint/releases/download/v2.16.0/golangci-lint-2.16.0-linux-amd64.tar.gz"
+url_api = "https://api.github.com/repos/golangci/golangci-lint/releases/assets/855358433"
 provenance = "github-attestations"
 
 [tools.golangci-lint."platforms.linux-x64-musl"]
-checksum = "sha256:9b7fe6a6bf6334b98decf8d86b11415ea7889afdabdd1959fdce23af2a9ebcea"
-url = "https://github.com/golangci/golangci-lint/releases/download/v2.15.0/golangci-lint-2.15.0-linux-amd64.tar.gz"
-url_api = "https://api.github.com/repos/golangci/golangci-lint/releases/assets/647132535"
+checksum = "sha256:9bb2f6f4a1d527a30f4dbf185efcb6435e86578f3bef62eb0a476467ca15e758"
+url = "https://github.com/golangci/golangci-lint/releases/download/v2.16.0/golangci-lint-2.16.0-linux-amd64.tar.gz"
+url_api = "https://api.github.com/repos/golangci/golangci-lint/releases/assets/855358433"
 provenance = "github-attestations"
 
 [tools.golangci-lint."platforms.macos-arm64"]
-checksum = "sha256:d1e409481a8ca846c4bc97e781eb5cb1bd5c23353a0b3977a1cbda1b1b6447d5"
-url = "https://github.com/golangci/golangci-lint/releases/download/v2.15.0/golangci-lint-2.15.0-darwin-arm64.tar.gz"
-url_api = "https://api.github.com/repos/golangci/golangci-lint/releases/assets/647132534"
+checksum = "sha256:8f3104e0d219eab74e020263cc3b7a19f5b8868bbf4778ccce2eaaa86bfe5bcf"
+url = "https://github.com/golangci/golangci-lint/releases/download/v2.16.0/golangci-lint-2.16.0-darwin-arm64.tar.gz"
+url_api = "https://api.github.com/repos/golangci/golangci-lint/releases/assets/855358600"
 provenance = "github-attestations"
 
 [tools.golangci-lint."platforms.macos-x64"]
-checksum = "sha256:767b899a28285e88ded2823d5dcc4bc5ef681173eb2d80f029a7b17ee4ece3b8"
-url = "https://github.com/golangci/golangci-lint/releases/download/v2.15.0/golangci-lint-2.15.0-darwin-amd64.tar.gz"
-url_api = "https://api.github.com/repos/golangci/golangci-lint/releases/assets/647132753"
+checksum = "sha256:7710ab59de86192b35ec8426689c2f872a76ee4bd9bb32d1b5250a46bcdbe073"
+url = "https://github.com/golangci/golangci-lint/releases/download/v2.16.0/golangci-lint-2.16.0-darwin-amd64.tar.gz"
+url_api = "https://api.github.com/repos/golangci/golangci-lint/releases/assets/855358190"
 provenance = "github-attestations"
 
 [tools.golangci-lint."platforms.windows-x64"]
-checksum = "sha256:cd7ea6063c95de245e17e5246e42bdc14bb221792c429dbd239ab3a6ade6ca6a"
-url = "https://github.com/golangci/golangci-lint/releases/download/v2.15.0/golangci-lint-2.15.0-windows-amd64.zip"
-url_api = "https://api.github.com/repos/golangci/golangci-lint/releases/assets/647132900"
+checksum = "sha256:56481aba18cd0c47d93598c85e369090375e83c0ee1da0b4e08f381d6cec8219"
+url = "https://github.com/golangci/golangci-lint/releases/download/v2.16.0/golangci-lint-2.16.0-windows-amd64.zip"
+url_api = "https://api.github.com/repos/golangci/golangci-lint/releases/assets/855358401"
 provenance = "github-attestations"
 
 [[tools.helm]]
@@ -1574,37 +1574,37 @@ signer = "sigstore-oidc:https://github.com/jdx/hk/.github/workflows/release.yml"
 repository_ids = { repository = "922514152" }
 
 [[tools."http:jakubkrehel-skills"]]
-version = "185cb53a3035d48212cb9b553770400c89e249f3"
+version = "db4bc36c5ad3689c880b638a9d97aefee2ce25d4"
 backend = "http:jakubkrehel-skills"
 specifiers = ["latest"]
 
 [tools."http:jakubkrehel-skills"."platforms.linux-arm64"]
-checksum = "sha256:42999adc38624d1428f559c4d5d6ad0318bae3c355bbdf5aa90bf2822852d49c"
-url = "https://github.com/jakubkrehel/skills/archive/185cb53a3035d48212cb9b553770400c89e249f3.tar.gz"
+checksum = "sha256:0d016c98fe99433002ec14a6c803a18675a14e159eea141a4ee8f2b171a25292"
+url = "https://github.com/jakubkrehel/skills/archive/db4bc36c5ad3689c880b638a9d97aefee2ce25d4.tar.gz"
 
 [tools."http:jakubkrehel-skills"."platforms.linux-arm64-musl"]
-checksum = "sha256:42999adc38624d1428f559c4d5d6ad0318bae3c355bbdf5aa90bf2822852d49c"
-url = "https://github.com/jakubkrehel/skills/archive/185cb53a3035d48212cb9b553770400c89e249f3.tar.gz"
+checksum = "sha256:0d016c98fe99433002ec14a6c803a18675a14e159eea141a4ee8f2b171a25292"
+url = "https://github.com/jakubkrehel/skills/archive/db4bc36c5ad3689c880b638a9d97aefee2ce25d4.tar.gz"
 
 [tools."http:jakubkrehel-skills"."platforms.linux-x64"]
-checksum = "sha256:42999adc38624d1428f559c4d5d6ad0318bae3c355bbdf5aa90bf2822852d49c"
-url = "https://github.com/jakubkrehel/skills/archive/185cb53a3035d48212cb9b553770400c89e249f3.tar.gz"
+checksum = "sha256:0d016c98fe99433002ec14a6c803a18675a14e159eea141a4ee8f2b171a25292"
+url = "https://github.com/jakubkrehel/skills/archive/db4bc36c5ad3689c880b638a9d97aefee2ce25d4.tar.gz"
 
 [tools."http:jakubkrehel-skills"."platforms.linux-x64-musl"]
-checksum = "sha256:42999adc38624d1428f559c4d5d6ad0318bae3c355bbdf5aa90bf2822852d49c"
-url = "https://github.com/jakubkrehel/skills/archive/185cb53a3035d48212cb9b553770400c89e249f3.tar.gz"
+checksum = "sha256:0d016c98fe99433002ec14a6c803a18675a14e159eea141a4ee8f2b171a25292"
+url = "https://github.com/jakubkrehel/skills/archive/db4bc36c5ad3689c880b638a9d97aefee2ce25d4.tar.gz"
 
 [tools."http:jakubkrehel-skills"."platforms.macos-arm64"]
-checksum = "blake3:cbff1563b2892dc9daa01ab68702db077a7e1b78c0cb995227524479a57560e0"
-url = "https://github.com/jakubkrehel/skills/archive/185cb53a3035d48212cb9b553770400c89e249f3.tar.gz"
+checksum = "blake3:b27e29e81d9d40b3a355fac16bd2bc4b6bdbe77637d61eab16e755045549d359"
+url = "https://github.com/jakubkrehel/skills/archive/db4bc36c5ad3689c880b638a9d97aefee2ce25d4.tar.gz"
 
 [tools."http:jakubkrehel-skills"."platforms.macos-x64"]
-checksum = "sha256:42999adc38624d1428f559c4d5d6ad0318bae3c355bbdf5aa90bf2822852d49c"
-url = "https://github.com/jakubkrehel/skills/archive/185cb53a3035d48212cb9b553770400c89e249f3.tar.gz"
+checksum = "sha256:0d016c98fe99433002ec14a6c803a18675a14e159eea141a4ee8f2b171a25292"
+url = "https://github.com/jakubkrehel/skills/archive/db4bc36c5ad3689c880b638a9d97aefee2ce25d4.tar.gz"
 
 [tools."http:jakubkrehel-skills"."platforms.windows-x64"]
-checksum = "sha256:42999adc38624d1428f559c4d5d6ad0318bae3c355bbdf5aa90bf2822852d49c"
-url = "https://github.com/jakubkrehel/skills/archive/185cb53a3035d48212cb9b553770400c89e249f3.tar.gz"
+checksum = "sha256:0d016c98fe99433002ec14a6c803a18675a14e159eea141a4ee8f2b171a25292"
+url = "https://github.com/jakubkrehel/skills/archive/db4bc36c5ad3689c880b638a9d97aefee2ce25d4.tar.gz"
 
 [[tools."http:jetbrains-go-modern-guidelines"]]
 version = "0.1.1"
@@ -1739,37 +1739,37 @@ checksum = "sha256:42d4d60c6273bf53452af92ba69186d28edcde4978dd1c825ebe225d8b194
 url = "https://github.com/samber/cc-skills-golang/archive/refs/tags/v2.0.0.tar.gz"
 
 [[tools."http:trailofbits-skills"]]
-version = "149d7b21f4067765b82e67029730b42d228ef4b4"
+version = "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5"
 backend = "http:trailofbits-skills"
 specifiers = ["latest"]
 
 [tools."http:trailofbits-skills"."platforms.linux-arm64"]
-checksum = "sha256:0b99e5cc4a17ce30dbebfd5d0badcd45cdefdbdc09ad08ac862bf080a98bb69c"
-url = "https://github.com/trailofbits/skills/archive/149d7b21f4067765b82e67029730b42d228ef4b4.tar.gz"
+checksum = "sha256:56b351ee3ef3a6a545d36b5047afc862975eee3cf9d23f713ff1666570b92928"
+url = "https://github.com/trailofbits/skills/archive/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5.tar.gz"
 
 [tools."http:trailofbits-skills"."platforms.linux-arm64-musl"]
-checksum = "sha256:0b99e5cc4a17ce30dbebfd5d0badcd45cdefdbdc09ad08ac862bf080a98bb69c"
-url = "https://github.com/trailofbits/skills/archive/149d7b21f4067765b82e67029730b42d228ef4b4.tar.gz"
+checksum = "sha256:56b351ee3ef3a6a545d36b5047afc862975eee3cf9d23f713ff1666570b92928"
+url = "https://github.com/trailofbits/skills/archive/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5.tar.gz"
 
 [tools."http:trailofbits-skills"."platforms.linux-x64"]
-checksum = "sha256:0b99e5cc4a17ce30dbebfd5d0badcd45cdefdbdc09ad08ac862bf080a98bb69c"
-url = "https://github.com/trailofbits/skills/archive/149d7b21f4067765b82e67029730b42d228ef4b4.tar.gz"
+checksum = "sha256:56b351ee3ef3a6a545d36b5047afc862975eee3cf9d23f713ff1666570b92928"
+url = "https://github.com/trailofbits/skills/archive/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5.tar.gz"
 
 [tools."http:trailofbits-skills"."platforms.linux-x64-musl"]
-checksum = "sha256:0b99e5cc4a17ce30dbebfd5d0badcd45cdefdbdc09ad08ac862bf080a98bb69c"
-url = "https://github.com/trailofbits/skills/archive/149d7b21f4067765b82e67029730b42d228ef4b4.tar.gz"
+checksum = "sha256:56b351ee3ef3a6a545d36b5047afc862975eee3cf9d23f713ff1666570b92928"
+url = "https://github.com/trailofbits/skills/archive/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5.tar.gz"
 
 [tools."http:trailofbits-skills"."platforms.macos-arm64"]
-checksum = "sha256:0b99e5cc4a17ce30dbebfd5d0badcd45cdefdbdc09ad08ac862bf080a98bb69c"
-url = "https://github.com/trailofbits/skills/archive/149d7b21f4067765b82e67029730b42d228ef4b4.tar.gz"
+checksum = "blake3:b28105a881ba74e68488543c4cdbfbbffb2d02d5c84f425d490623fcad61e39c"
+url = "https://github.com/trailofbits/skills/archive/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5.tar.gz"
 
 [tools."http:trailofbits-skills"."platforms.macos-x64"]
-checksum = "sha256:0b99e5cc4a17ce30dbebfd5d0badcd45cdefdbdc09ad08ac862bf080a98bb69c"
-url = "https://github.com/trailofbits/skills/archive/149d7b21f4067765b82e67029730b42d228ef4b4.tar.gz"
+checksum = "sha256:56b351ee3ef3a6a545d36b5047afc862975eee3cf9d23f713ff1666570b92928"
+url = "https://github.com/trailofbits/skills/archive/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5.tar.gz"
 
 [tools."http:trailofbits-skills"."platforms.windows-x64"]
-checksum = "sha256:0b99e5cc4a17ce30dbebfd5d0badcd45cdefdbdc09ad08ac862bf080a98bb69c"
-url = "https://github.com/trailofbits/skills/archive/149d7b21f4067765b82e67029730b42d228ef4b4.tar.gz"
+checksum = "sha256:56b351ee3ef3a6a545d36b5047afc862975eee3cf9d23f713ff1666570b92928"
+url = "https://github.com/trailofbits/skills/archive/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5.tar.gz"
 
 [[tools.jactionlint]]
 version = "2.7.1"
