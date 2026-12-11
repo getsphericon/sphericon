@@ -111,6 +111,7 @@ const (
 	SiteEventSourcesListOperation                       OperationName = "SiteEventSourcesList"
 	SiteEventSourcesRegenerateOperation                 OperationName = "SiteEventSourcesRegenerate"
 	SiteEventSourcesRemoveOperation                     OperationName = "SiteEventSourcesRemove"
+	SiteEventSourcesUpdateOperation                     OperationName = "SiteEventSourcesUpdate"
 	SiteEventsActionsOperation                          OperationName = "SiteEventsActions"
 	SiteEventsContactTimelineOperation                  OperationName = "SiteEventsContactTimeline"
 	SiteEventsListOperation                             OperationName = "SiteEventsList"

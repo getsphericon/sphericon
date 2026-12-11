@@ -3052,6 +3052,9 @@ export default interface Resources {
         "removeConfirmDescription": "Its Key stops working and the platform's messages are refused. Creating it again brings it back with a new Key.",
         "removeConfirmTitle": "Remove the {{platform}} Event source?",
         "removeError": "Failed to remove the Event source",
+        "serverOnly": "Only server-side sources are connected",
+        "serverOnlyDescription": "Connect only server-side sources in the platform, or browser calls could overwrite Contacts. When this is on, an identify through this Event source is trusted: it overwrites a person's details and fills their email, phone and Subject ID. When it is off, an identify only fills what is empty.",
+        "serverOnlyError": "Failed to change the Event source",
         "title": "Event sources",
         "url": "URL to paste into the platform"
       },

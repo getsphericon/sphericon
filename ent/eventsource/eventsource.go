@@ -29,6 +29,8 @@ const (
 	FieldKeyPrefix = "key_prefix"
 	// FieldKeyHash holds the string denoting the key_hash field in the database.
 	FieldKeyHash = "key_hash"
+	// FieldServerOnly holds the string denoting the server_only field in the database.
+	FieldServerOnly = "server_only"
 	// FieldRegeneratedAt holds the string denoting the regenerated_at field in the database.
 	FieldRegeneratedAt = "regenerated_at"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
@@ -54,6 +56,7 @@ var Columns = []string{
 	FieldPlatform,
 	FieldKeyPrefix,
 	FieldKeyHash,
+	FieldServerOnly,
 	FieldRegeneratedAt,
 }
 
@@ -78,6 +81,8 @@ var (
 	KeyPrefixValidator func(string) error
 	// KeyHashValidator is a validator for the "key_hash" field. It is called by the builders before save.
 	KeyHashValidator func(string) error
+	// DefaultServerOnly holds the default value on creation for the "server_only" field.
+	DefaultServerOnly bool
 )
 
 // Platform defines the type for the "platform" enum field.
@@ -144,6 +149,11 @@ func ByKeyPrefix(opts ...sql.OrderTermOption) OrderOption {
 // ByKeyHash orders the results by the key_hash field.
 func ByKeyHash(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldKeyHash, opts...).ToFunc()
+}
+
+// ByServerOnly orders the results by the server_only field.
+func ByServerOnly(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldServerOnly, opts...).ToFunc()
 }
 
 // ByRegeneratedAt orders the results by the regenerated_at field.

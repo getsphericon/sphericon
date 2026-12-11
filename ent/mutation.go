@@ -46367,6 +46367,7 @@ type EventSourceMutation struct {
 	platform         *eventsource.Platform
 	key_prefix       *string
 	key_hash         *string
+	server_only      *bool
 	regenerated_at   *time.Time
 	clearedFields    map[string]struct{}
 	workspace        *int64
@@ -46745,6 +46746,42 @@ func (m *EventSourceMutation) ResetKeyHash() {
 	m.key_hash = nil
 }
 
+// SetServerOnly sets the "server_only" field.
+func (m *EventSourceMutation) SetServerOnly(b bool) {
+	m.server_only = &b
+}
+
+// ServerOnly returns the value of the "server_only" field in the mutation.
+func (m *EventSourceMutation) ServerOnly() (r bool, exists bool) {
+	v := m.server_only
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldServerOnly returns the old "server_only" field's value of the EventSource entity.
+// If the EventSource object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventSourceMutation) OldServerOnly(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldServerOnly is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldServerOnly requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldServerOnly: %w", err)
+	}
+	return oldValue.ServerOnly, nil
+}
+
+// ResetServerOnly resets all changes to the "server_only" field.
+func (m *EventSourceMutation) ResetServerOnly() {
+	m.server_only = nil
+}
+
 // SetRegeneratedAt sets the "regenerated_at" field.
 func (m *EventSourceMutation) SetRegeneratedAt(t time.Time) {
 	m.regenerated_at = &t
@@ -46855,7 +46892,7 @@ func (m *EventSourceMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *EventSourceMutation) Fields() []string {
-	fields := make([]string, 0, 8)
+	fields := make([]string, 0, 9)
 	if m.created_at != nil {
 		fields = append(fields, eventsource.FieldCreatedAt)
 	}
@@ -46876,6 +46913,9 @@ func (m *EventSourceMutation) Fields() []string {
 	}
 	if m.key_hash != nil {
 		fields = append(fields, eventsource.FieldKeyHash)
+	}
+	if m.server_only != nil {
+		fields = append(fields, eventsource.FieldServerOnly)
 	}
 	if m.regenerated_at != nil {
 		fields = append(fields, eventsource.FieldRegeneratedAt)
@@ -46902,6 +46942,8 @@ func (m *EventSourceMutation) Field(name string) (ent.Value, bool) {
 		return m.KeyPrefix()
 	case eventsource.FieldKeyHash:
 		return m.KeyHash()
+	case eventsource.FieldServerOnly:
+		return m.ServerOnly()
 	case eventsource.FieldRegeneratedAt:
 		return m.RegeneratedAt()
 	}
@@ -46927,6 +46969,8 @@ func (m *EventSourceMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldKeyPrefix(ctx)
 	case eventsource.FieldKeyHash:
 		return m.OldKeyHash(ctx)
+	case eventsource.FieldServerOnly:
+		return m.OldServerOnly(ctx)
 	case eventsource.FieldRegeneratedAt:
 		return m.OldRegeneratedAt(ctx)
 	}
@@ -46986,6 +47030,13 @@ func (m *EventSourceMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetKeyHash(v)
+		return nil
+	case eventsource.FieldServerOnly:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetServerOnly(v)
 		return nil
 	case eventsource.FieldRegeneratedAt:
 		v, ok := value.(time.Time)
@@ -47081,6 +47132,9 @@ func (m *EventSourceMutation) ResetField(name string) error {
 		return nil
 	case eventsource.FieldKeyHash:
 		m.ResetKeyHash()
+		return nil
+	case eventsource.FieldServerOnly:
+		m.ResetServerOnly()
 		return nil
 	case eventsource.FieldRegeneratedAt:
 		m.ResetRegeneratedAt()

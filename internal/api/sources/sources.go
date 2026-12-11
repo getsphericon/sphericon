@@ -95,7 +95,7 @@ func (h *handler) serve(p platform, w http.ResponseWriter, r *http.Request) {
 	attempt.Identify = message.Type == segmentspec.TypeIdentify
 	rows := h.record(r, s, &attempt, item(message, body), outcomePending, "")
 	ctx, observation := trackingintake.Observe(ctx, 1)
-	result, err := h.intake.Receive(trackingintake.At(ctx, 0), s, eventsourceintake.Input{SourceID: authed.Source.ID, Message: message})
+	result, err := h.intake.Receive(trackingintake.At(ctx, 0), s, eventsourceintake.Input{SourceID: authed.Source.ID, ServerOnly: authed.Source.ServerOnly, Message: message})
 	settled := events.AttemptResult{Outcome: outcomeAccepted, Verification: observation.Verification, ContactID: observation.Items[0].ContactID}
 	switch {
 	case err != nil:

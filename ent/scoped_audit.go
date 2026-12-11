@@ -545,6 +545,7 @@ func (e *EventSource) auditFields() map[string]any {
 		"platform":       e.Platform,
 		"key_prefix":     e.KeyPrefix,
 		"key_hash":       e.KeyHash,
+		"server_only":    e.ServerOnly,
 		"regenerated_at": derefAudit(e.RegeneratedAt),
 	}
 }

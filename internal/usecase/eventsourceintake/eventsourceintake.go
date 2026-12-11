@@ -31,7 +31,10 @@ const (
 type Input struct {
 	// SourceID is the id of the Event source, the namespace of the message's client event id.
 	SourceID int64
-	Message  segmentspec.Message
+	// ServerOnly is the Event source's declaration that it receives only from server-side sources:
+	// its Identify is then proven, not a claim (ADR 0236).
+	ServerOnly bool
+	Message    segmentspec.Message
 }
 
 // Result is the outcome of a message and, for an ignored one, its reason.

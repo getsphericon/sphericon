@@ -122,6 +122,22 @@ func (m *Module) Regenerate(ctx context.Context, s *ent.Scoped, id int64) (Issue
 	return out, nil
 }
 
+// Declare sets whether the live Event source with the id receives only from server-side sources:
+// its Identify calls are then proven (ADR 0236). An unknown, foreign or removed Event source is
+// ErrNotFound.
+func (m *Module) Declare(ctx context.Context, s *ent.Scoped, id int64, serverOnly bool) (*ent.EventSource, error) {
+	var out *ent.EventSource
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		if _, err := ts.EventSource().Query().Where(eventsource.ID(id)).Only(ctx); err != nil {
+			return db.NotFoundAs(err, ErrNotFound)
+		}
+		row, err := ts.EventSource().UpdateOneID(id).SetServerOnly(serverOnly).Save(ctx)
+		out = row
+		return err
+	})
+	return out, err
+}
+
 // Remove archives the live Event source with the id: its Key stops working, and creating the
 // platform's Event source again brings it back. An unknown, foreign or removed one is ErrNotFound.
 func (m *Module) Remove(ctx context.Context, s *ent.Scoped, id int64) error {

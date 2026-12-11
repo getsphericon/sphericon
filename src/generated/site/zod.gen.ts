@@ -4983,6 +4983,13 @@ export const zSiteUpdateEmailBroadcastInput = z.strictObject({
 });
 
 /**
+ * Change an Event source: today, whether it is declared to receive only from server-side sources
+ */
+export const zSiteUpdateEventSourceInput = z.strictObject({
+  serverOnly: z.boolean()
+});
+
+/**
  * Request body for updating an integration from the console: the /api body without its `revision`, which a console write never names (ADR 0205), and without its `config`, which the credentials are saved with (`saveCredentials`)
  */
 export const zSiteUpdateIntegrationInput = z.strictObject({
@@ -7282,6 +7289,7 @@ export const zSiteEventSourceResource = z.object({
   id: zEntityId,
   platform: zEventSourcePlatform,
   keyPrefix: z.string(),
+  serverOnly: z.boolean(),
   createdAt: zTimestamp,
   regeneratedAt: zTimestamp.nullable()
 });
@@ -11982,6 +11990,18 @@ export const zSiteEventSourcesRemovePath = z.object({
  * There is no content to send for this request, but the headers may be useful.
  */
 export const zSiteEventSourcesRemoveResponse = z.void();
+
+export const zSiteEventSourcesUpdateBody = zSiteUpdateEventSourceInput;
+
+export const zSiteEventSourcesUpdatePath = z.object({
+  workspaceId: zEntityId,
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteEventSourcesUpdateResponse = zSiteEventSourceResource;
 
 export const zSiteEventSourcesRegeneratePath = z.object({
   workspaceId: zEntityId,

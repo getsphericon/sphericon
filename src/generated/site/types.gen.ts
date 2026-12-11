@@ -11867,6 +11867,10 @@ export type SiteEventSourceResource = {
    */
   keyPrefix: string;
   /**
+   * Whether the Event source is declared to receive only from server-side sources, which makes its Identify calls proven: they overwrite core attributes and fill alias keys. Off by default, when an Identify is a claim
+   */
+  serverOnly: boolean;
+  /**
    * Creation timestamp
    */
   createdAt: Timestamp;
@@ -15960,6 +15964,16 @@ export type SiteUpdateEmailBroadcastInput = {
    * The resource's `warnings` as read: taken and ignored
    */
   warnings?: unknown;
+};
+
+/**
+ * Change an Event source: today, whether it is declared to receive only from server-side sources
+ */
+export type SiteUpdateEventSourceInput = {
+  /**
+   * True when every source connected to the platform's destination runs on a server, so its Identify calls are proven
+   */
+  serverOnly: boolean;
 };
 
 /**
@@ -25863,6 +25877,39 @@ export type SiteEventSourcesRemoveResponses = {
 };
 
 export type SiteEventSourcesRemoveResponse = SiteEventSourcesRemoveResponses[keyof SiteEventSourcesRemoveResponses];
+
+export type SiteEventSourcesUpdateData = {
+  body: SiteUpdateEventSourceInput;
+  path: {
+    workspaceId: EntityId;
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/event-sources/{id}';
+};
+
+export type SiteEventSourcesUpdateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteEventSourcesUpdateError = SiteEventSourcesUpdateErrors[keyof SiteEventSourcesUpdateErrors];
+
+export type SiteEventSourcesUpdateResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteEventSourceResource;
+};
+
+export type SiteEventSourcesUpdateResponse = SiteEventSourcesUpdateResponses[keyof SiteEventSourcesUpdateResponses];
 
 export type SiteEventSourcesRegenerateData = {
   body?: never;

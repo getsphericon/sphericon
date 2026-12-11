@@ -272,6 +272,7 @@ const (
 	SendingWindows                     = "sendingWindows"
 	SendsEmail                         = "sendsEmail"
 	SentAt                             = "sentAt"
+	ServerOnly                         = "serverOnly"
 	Share                              = "share"
 	ShortLinkLength                    = "shortLinkLength"
 	SignupItems                        = "signupItems"

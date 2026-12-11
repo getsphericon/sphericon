@@ -1,4 +1,4 @@
-import { Box, Button, Group, Paper, Stack, Text, Title } from '@mantine/core'
+import { Box, Button, Group, Paper, Stack, Switch, Text, Title } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -11,6 +11,7 @@ import {
   siteEventSourcesListOptions,
   siteEventSourcesRegenerateMutation,
   siteEventSourcesRemoveMutation,
+  siteEventSourcesUpdateMutation,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   EventSourcePlatform,
@@ -64,6 +65,10 @@ function EventSourceRow({
     mutation: siteEventSourcesRegenerateMutation(),
     errorTitle: t(($) => $.settings.eventSources.regenerateError),
     onDone: (data) => onIssued({ platform, key: data.key }),
+  })
+  const declare = useResourceMutation({
+    mutation: siteEventSourcesUpdateMutation(),
+    errorTitle: t(($) => $.settings.eventSources.serverOnlyError),
   })
   const remove = useDeleteResource({
     mutation: siteEventSourcesRemoveMutation(),
@@ -123,6 +128,18 @@ function EventSourceRow({
             <Text size="sm" c="dimmed">
               {t(($) => $.settings.eventSources.keyPrefix, { prefix: source.keyPrefix })}
             </Text>
+            <Switch
+              label={t(($) => $.settings.eventSources.serverOnly)}
+              description={t(($) => $.settings.eventSources.serverOnlyDescription)}
+              checked={source.serverOnly}
+              disabled={declare.isPending}
+              onChange={(event) =>
+                declare.mutate({
+                  path: { workspaceId, id: source.id },
+                  body: { serverOnly: event.currentTarget.checked },
+                })
+              }
+            />
           </>
         ) : null}
         {issued?.platform === platform ? (

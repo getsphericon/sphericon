@@ -23,6 +23,9 @@ model SiteEventSourceResource {
   /** Public prefix of the Key */
   keyPrefix: string;
 
+  /** Whether the Event source is declared to receive only from server-side sources, which makes its Identify calls proven: they overwrite core attributes and fill alias keys. Off by default, when an Identify is a claim */
+  serverOnly: boolean;
+
   /** Creation timestamp */
   createdAt: Timestamp;
 
@@ -33,6 +36,12 @@ model SiteEventSourceResource {
 /** Create the Event source of a platform */
 model SiteCreateEventSourceInput {
   platform: EventSourcePlatform;
+}
+
+/** Change an Event source: today, whether it is declared to receive only from server-side sources */
+model SiteUpdateEventSourceInput {
+  /** True when every source connected to the platform's destination runs on a server, so its Identify calls are proven */
+  serverOnly: boolean;
 }
 
 /** An Event source with its Key, which is shown only once */
@@ -71,6 +80,16 @@ namespace SiteEventSources {
   op regenerate(@path workspaceId: EntityId, @path id: EntityId):
     | SiteEventSourceKeyResponse
     | Problem;
+
+  /** Declare whether an Event source receives only from server-side sources (ADR 0236). An Identify through a declared one is proven (it overwrites core attributes and fills alias keys); through any other it is a claim. The change is in the Audit log. Owners and admins only */
+  @patch
+  @route("/{id}")
+  @requiresPermissions(#[Permission.eventSourcesManage])
+  op update(
+    @path workspaceId: EntityId,
+    @path id: EntityId,
+    @body body: SiteUpdateEventSourceInput,
+  ): SiteEventSourceResource | Problem;
 
   /** Remove an Event source: its Key stops working. Owners and admins only */
   @delete

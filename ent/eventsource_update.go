@@ -98,6 +98,20 @@ func (_u *EventSourceUpdate) SetNillableKeyHash(v *string) *EventSourceUpdate {
 	return _u
 }
 
+// SetServerOnly sets the "server_only" field.
+func (_u *EventSourceUpdate) SetServerOnly(v bool) *EventSourceUpdate {
+	_u.mutation.SetServerOnly(v)
+	return _u
+}
+
+// SetNillableServerOnly sets the "server_only" field if the given value is not nil.
+func (_u *EventSourceUpdate) SetNillableServerOnly(v *bool) *EventSourceUpdate {
+	if v != nil {
+		_u.SetServerOnly(*v)
+	}
+	return _u
+}
+
 // SetRegeneratedAt sets the "regenerated_at" field.
 func (_u *EventSourceUpdate) SetRegeneratedAt(v time.Time) *EventSourceUpdate {
 	_u.mutation.SetRegeneratedAt(v)
@@ -221,6 +235,9 @@ func (_u *EventSourceUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	if value, ok := _u.mutation.KeyHash(); ok {
 		_spec.SetField(eventsource.FieldKeyHash, field.TypeString, value)
 	}
+	if value, ok := _u.mutation.ServerOnly(); ok {
+		_spec.SetField(eventsource.FieldServerOnly, field.TypeBool, value)
+	}
 	if value, ok := _u.mutation.RegeneratedAt(); ok {
 		_spec.SetField(eventsource.FieldRegeneratedAt, field.TypeTime, value)
 	}
@@ -342,6 +359,20 @@ func (_u *EventSourceUpdateOne) SetKeyHash(v string) *EventSourceUpdateOne {
 func (_u *EventSourceUpdateOne) SetNillableKeyHash(v *string) *EventSourceUpdateOne {
 	if v != nil {
 		_u.SetKeyHash(*v)
+	}
+	return _u
+}
+
+// SetServerOnly sets the "server_only" field.
+func (_u *EventSourceUpdateOne) SetServerOnly(v bool) *EventSourceUpdateOne {
+	_u.mutation.SetServerOnly(v)
+	return _u
+}
+
+// SetNillableServerOnly sets the "server_only" field if the given value is not nil.
+func (_u *EventSourceUpdateOne) SetNillableServerOnly(v *bool) *EventSourceUpdateOne {
+	if v != nil {
+		_u.SetServerOnly(*v)
 	}
 	return _u
 }
@@ -498,6 +529,9 @@ func (_u *EventSourceUpdateOne) sqlSave(ctx context.Context) (_node *EventSource
 	}
 	if value, ok := _u.mutation.KeyHash(); ok {
 		_spec.SetField(eventsource.FieldKeyHash, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.ServerOnly(); ok {
+		_spec.SetField(eventsource.FieldServerOnly, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.RegeneratedAt(); ok {
 		_spec.SetField(eventsource.FieldRegeneratedAt, field.TypeTime, value)

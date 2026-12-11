@@ -48786,6 +48786,10 @@ type SiteEventSourceResource struct {
 	Platform EventSourcePlatform `json:"platform"`
 	// Public prefix of the Key.
 	KeyPrefix string `json:"keyPrefix"`
+	// Whether the Event source is declared to receive only from server-side sources, which makes its
+	// Identify calls proven: they overwrite core attributes and fill alias keys. Off by default, when an
+	// Identify is a claim.
+	ServerOnly bool `json:"serverOnly"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
 	// When the Key was last regenerated, if it was.
@@ -48805,6 +48809,11 @@ func (s *SiteEventSourceResource) GetPlatform() EventSourcePlatform {
 // GetKeyPrefix returns the value of KeyPrefix.
 func (s *SiteEventSourceResource) GetKeyPrefix() string {
 	return s.KeyPrefix
+}
+
+// GetServerOnly returns the value of ServerOnly.
+func (s *SiteEventSourceResource) GetServerOnly() bool {
+	return s.ServerOnly
 }
 
 // GetCreatedAt returns the value of CreatedAt.
@@ -48830,6 +48839,11 @@ func (s *SiteEventSourceResource) SetPlatform(val EventSourcePlatform) {
 // SetKeyPrefix sets the value of KeyPrefix.
 func (s *SiteEventSourceResource) SetKeyPrefix(val string) {
 	s.KeyPrefix = val
+}
+
+// SetServerOnly sets the value of ServerOnly.
+func (s *SiteEventSourceResource) SetServerOnly(val bool) {
+	s.ServerOnly = val
 }
 
 // SetCreatedAt sets the value of CreatedAt.
@@ -62002,6 +62016,24 @@ func (s *SiteUpdateEmailBroadcastInput) SetStats(val jx.Raw) {
 // SetWarnings sets the value of Warnings.
 func (s *SiteUpdateEmailBroadcastInput) SetWarnings(val jx.Raw) {
 	s.Warnings = val
+}
+
+// Change an Event source: today, whether it is declared to receive only from server-side sources.
+// Ref: #/components/schemas/SiteUpdateEventSourceInput
+type SiteUpdateEventSourceInput struct {
+	// True when every source connected to the platform's destination runs on a server, so its Identify
+	// calls are proven.
+	ServerOnly bool `json:"serverOnly"`
+}
+
+// GetServerOnly returns the value of ServerOnly.
+func (s *SiteUpdateEventSourceInput) GetServerOnly() bool {
+	return s.ServerOnly
+}
+
+// SetServerOnly sets the value of ServerOnly.
+func (s *SiteUpdateEventSourceInput) SetServerOnly(val bool) {
+	s.ServerOnly = val
 }
 
 // Request body for updating an integration from the console: the /api body without its `revision`,

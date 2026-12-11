@@ -32,6 +32,8 @@ type EventSource struct {
 	KeyPrefix string `json:"key_prefix,omitempty"`
 	// KeyHash holds the value of the "key_hash" field.
 	KeyHash string `json:"-"`
+	// ServerOnly holds the value of the "server_only" field.
+	ServerOnly bool `json:"server_only,omitempty"`
 	// RegeneratedAt holds the value of the "regenerated_at" field.
 	RegeneratedAt *time.Time `json:"regenerated_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -65,6 +67,8 @@ func (*EventSource) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case eventsource.FieldServerOnly:
+			values[i] = new(sql.NullBool)
 		case eventsource.FieldID, eventsource.FieldWorkspaceID:
 			values[i] = new(sql.NullInt64)
 		case eventsource.FieldPlatform, eventsource.FieldKeyPrefix, eventsource.FieldKeyHash:
@@ -135,6 +139,12 @@ func (_m *EventSource) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.KeyHash = value.String
 			}
+		case eventsource.FieldServerOnly:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field server_only", values[i])
+			} else if value.Valid {
+				_m.ServerOnly = value.Bool
+			}
 		case eventsource.FieldRegeneratedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field regenerated_at", values[i])
@@ -204,6 +214,9 @@ func (_m *EventSource) String() string {
 	builder.WriteString(_m.KeyPrefix)
 	builder.WriteString(", ")
 	builder.WriteString("key_hash=<sensitive>")
+	builder.WriteString(", ")
+	builder.WriteString("server_only=")
+	builder.WriteString(fmt.Sprintf("%v", _m.ServerOnly))
 	builder.WriteString(", ")
 	if v := _m.RegeneratedAt; v != nil {
 		builder.WriteString("regenerated_at=")

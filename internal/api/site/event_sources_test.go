@@ -189,3 +189,68 @@ func TestLiveEventsFilterByTheSourceOfEachPlatformAndTheIgnoredOutcome(t *testin
 	assert.Equal(t, []string{"ignored"}, attemptOutcomes(segment.Items))
 	assert.Equal(t, []string{"ignored"}, attemptOutcomes(rudder.Items))
 }
+
+func declareServerOnly(t *testing.T, c *siteapi.Client, id siteapi.EntityId, serverOnly bool) (*siteapi.SiteEventSourceResource, error) {
+	t.Helper()
+	return c.SiteEventSourcesUpdate(t.Context(), &siteapi.SiteUpdateEventSourceInput{ServerOnly: serverOnly},
+		siteapi.SiteEventSourcesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: id})
+}
+
+func TestAnOwnerAndAnAdminDeclareAnEventSourceServerOnlyAndItIsOffByDefault(t *testing.T) {
+	env := testhelper.Setup(t)
+	created := createEventSource(t, env.SiteActor(t, fixtures.OwnerJohnEmail), siteapi.EventSourcePlatformSegment)
+	assert.False(t, created.Resource.ServerOnly, "a new Event source is a claim")
+
+	for _, email := range []string{fixtures.OwnerJohnEmail, fixtures.AdminAliceEmail} {
+		c := env.SiteActor(t, email)
+		on, err := declareServerOnly(t, c, created.Resource.ID, true)
+		require.NoError(t, err)
+		assert.True(t, on.ServerOnly)
+		listed := listEventSources(t, c)
+		serverOnly := lo.Map(listed, func(it siteapi.SiteEventSourceResource, _ int) bool { return it.ServerOnly })
+		assert.Equal(t, []bool{true}, serverOnly)
+		off, err := declareServerOnly(t, c, created.Resource.ID, false)
+		require.NoError(t, err)
+		assert.False(t, off.ServerOnly)
+	}
+}
+
+func TestAMemberCannotDeclareAnEventSourceServerOnly(t *testing.T) {
+	env := testhelper.Setup(t)
+	created := createEventSource(t, env.SiteActor(t, fixtures.OwnerJohnEmail), siteapi.EventSourcePlatformSegment)
+
+	_, err := declareServerOnly(t, env.SiteActor(t, fixtures.MemberMaryEmail), created.Resource.ID, true)
+
+	testhelper.SiteRefusal(t, err, http.StatusForbidden)
+	listed := listEventSources(t, env.SiteActor(t, fixtures.OwnerJohnEmail))
+	serverOnly := lo.Map(listed, func(it siteapi.SiteEventSourceResource, _ int) bool { return it.ServerOnly })
+	assert.Equal(t, []bool{false}, serverOnly)
+}
+
+func TestDeclaringAnUnknownEventSourceIs404(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	_, err := declareServerOnly(t, env.SiteActor(t, fixtures.OwnerJohnEmail), 999999, true)
+
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+}
+
+func TestTheServerOnlyDeclarationIsAuditedWithItsActor(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	created := createEventSource(t, owner, siteapi.EventSourcePlatformSegment)
+	_, err := declareServerOnly(t, owner, created.Resource.ID, true)
+	require.NoError(t, err)
+	_, err = declareServerOnly(t, env.SiteActor(t, fixtures.AdminAliceEmail), created.Resource.ID, false)
+	require.NoError(t, err)
+
+	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmeID, "event_source.update")
+
+	actors := lo.Map(got, func(e siteapi.AuditEntryResource, _ int) string { return e.Actor.Name.Value })
+	require.ElementsMatch(t, []string{"John", "Alice"}, actors)
+	for _, e := range got {
+		diff, err := json.Marshal(e.Diff.Value)
+		require.NoError(t, err)
+		assert.Contains(t, string(diff), "server_only")
+	}
+}

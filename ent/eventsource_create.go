@@ -89,6 +89,20 @@ func (_c *EventSourceCreate) SetKeyHash(v string) *EventSourceCreate {
 	return _c
 }
 
+// SetServerOnly sets the "server_only" field.
+func (_c *EventSourceCreate) SetServerOnly(v bool) *EventSourceCreate {
+	_c.mutation.SetServerOnly(v)
+	return _c
+}
+
+// SetNillableServerOnly sets the "server_only" field if the given value is not nil.
+func (_c *EventSourceCreate) SetNillableServerOnly(v *bool) *EventSourceCreate {
+	if v != nil {
+		_c.SetServerOnly(*v)
+	}
+	return _c
+}
+
 // SetRegeneratedAt sets the "regenerated_at" field.
 func (_c *EventSourceCreate) SetRegeneratedAt(v time.Time) *EventSourceCreate {
 	_c.mutation.SetRegeneratedAt(v)
@@ -157,6 +171,10 @@ func (_c *EventSourceCreate) defaults() {
 		v := eventsource.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
+	if _, ok := _c.mutation.ServerOnly(); !ok {
+		v := eventsource.DefaultServerOnly
+		_c.mutation.SetServerOnly(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -193,6 +211,9 @@ func (_c *EventSourceCreate) check() error {
 		if err := eventsource.KeyHashValidator(v); err != nil {
 			return &ValidationError{Name: "key_hash", err: fmt.Errorf(`ent: validator failed for field "EventSource.key_hash": %w`, err)}
 		}
+	}
+	if _, ok := _c.mutation.ServerOnly(); !ok {
+		return &ValidationError{Name: "server_only", err: errors.New(`ent: missing required field "EventSource.server_only"`)}
 	}
 	if len(_c.mutation.WorkspaceIDs()) == 0 {
 		return &ValidationError{Name: "workspace", err: errors.New(`ent: missing required edge "EventSource.workspace"`)}
@@ -253,6 +274,10 @@ func (_c *EventSourceCreate) createSpec() (*EventSource, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.KeyHash(); ok {
 		_spec.SetField(eventsource.FieldKeyHash, field.TypeString, value)
 		_node.KeyHash = value
+	}
+	if value, ok := _c.mutation.ServerOnly(); ok {
+		_spec.SetField(eventsource.FieldServerOnly, field.TypeBool, value)
+		_node.ServerOnly = value
 	}
 	if value, ok := _c.mutation.RegeneratedAt(); ok {
 		_spec.SetField(eventsource.FieldRegeneratedAt, field.TypeTime, value)
@@ -390,6 +415,18 @@ func (u *EventSourceUpsert) SetKeyHash(v string) *EventSourceUpsert {
 // UpdateKeyHash sets the "key_hash" field to the value that was provided on create.
 func (u *EventSourceUpsert) UpdateKeyHash() *EventSourceUpsert {
 	u.SetExcluded(eventsource.FieldKeyHash)
+	return u
+}
+
+// SetServerOnly sets the "server_only" field.
+func (u *EventSourceUpsert) SetServerOnly(v bool) *EventSourceUpsert {
+	u.Set(eventsource.FieldServerOnly, v)
+	return u
+}
+
+// UpdateServerOnly sets the "server_only" field to the value that was provided on create.
+func (u *EventSourceUpsert) UpdateServerOnly() *EventSourceUpsert {
+	u.SetExcluded(eventsource.FieldServerOnly)
 	return u
 }
 
@@ -539,6 +576,20 @@ func (u *EventSourceUpsertOne) SetKeyHash(v string) *EventSourceUpsertOne {
 func (u *EventSourceUpsertOne) UpdateKeyHash() *EventSourceUpsertOne {
 	return u.Update(func(s *EventSourceUpsert) {
 		s.UpdateKeyHash()
+	})
+}
+
+// SetServerOnly sets the "server_only" field.
+func (u *EventSourceUpsertOne) SetServerOnly(v bool) *EventSourceUpsertOne {
+	return u.Update(func(s *EventSourceUpsert) {
+		s.SetServerOnly(v)
+	})
+}
+
+// UpdateServerOnly sets the "server_only" field to the value that was provided on create.
+func (u *EventSourceUpsertOne) UpdateServerOnly() *EventSourceUpsertOne {
+	return u.Update(func(s *EventSourceUpsert) {
+		s.UpdateServerOnly()
 	})
 }
 
@@ -857,6 +908,20 @@ func (u *EventSourceUpsertBulk) SetKeyHash(v string) *EventSourceUpsertBulk {
 func (u *EventSourceUpsertBulk) UpdateKeyHash() *EventSourceUpsertBulk {
 	return u.Update(func(s *EventSourceUpsert) {
 		s.UpdateKeyHash()
+	})
+}
+
+// SetServerOnly sets the "server_only" field.
+func (u *EventSourceUpsertBulk) SetServerOnly(v bool) *EventSourceUpsertBulk {
+	return u.Update(func(s *EventSourceUpsert) {
+		s.SetServerOnly(v)
+	})
+}
+
+// UpdateServerOnly sets the "server_only" field to the value that was provided on create.
+func (u *EventSourceUpsertBulk) UpdateServerOnly() *EventSourceUpsertBulk {
+	return u.Update(func(s *EventSourceUpsert) {
+		s.UpdateServerOnly()
 	})
 }
 

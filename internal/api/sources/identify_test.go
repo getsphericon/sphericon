@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/internal/dnstest"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -136,4 +137,58 @@ func TestLiveEventsShowsAnIdentifyThroughAnEventSourceAsAnIdentifyAttempt(t *tes
 		return r.Action + " " + r.Outcome + " " + r.SubjectID + " " + strconv.FormatInt(lo.FromPtr(r.ContactID), 10)
 	})
 	assert.Equal(t, []string{"Identify accepted user-ada " + strconv.FormatInt(ada.ID, 10)}, attempts)
+}
+
+// declareServerOnly declares Stark's Segment Event source server-only (or not), as an Owner does.
+func declareServerOnly(t *testing.T, env *testhelper.TestEnv, serverOnly bool) {
+	t.Helper()
+	_, err := testhelper.Module[*eventsources.Module](env).Declare(t.Context(), env.DB.Scoped(fixtures.StarkID), fixtures.EventSourceStarkSegmentID, serverOnly)
+	require.NoError(t, err)
+}
+
+func TestAnIdentifyThroughAServerOnlyEventSourceOverwritesCoreAttributesAndThroughOneNotDeclaredLeavesThem(t *testing.T) {
+	for name, tc := range map[string]struct {
+		serverOnly bool
+		firstName  string
+		city       *string
+	}{
+		"not declared": {false, "Clear", lo.ToPtr("Berlin")},
+		"declared":     {true, "Overwritten", lo.ToPtr("Berlin")},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := setup(t)
+			declareServerOnly(t, env, tc.serverOnly)
+
+			rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "identify_existing_user")})
+
+			require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+			c := starkContact(t, env, "user-1")
+			assert.Equal(t, tc.firstName, *c.FirstName)
+			assert.Equal(t, tc.city, c.City)
+			assert.Equal(t, fixtures.ContactStarkFullEmail, *c.Email, "a set alias key is never replaced")
+		})
+	}
+}
+
+func TestAnIdentifyThroughAServerOnlyEventSourceFillsAnEmptyAliasKeyOfAnExistingContact(t *testing.T) {
+	body := `{"type":"identify","userId":"user-aliased","traits":{"email":"` + fixtures.ContactStarkAliasedEmail + `"}}`
+	for name, tc := range map[string]struct {
+		serverOnly bool
+		subjectID  *string
+	}{
+		"not declared": {false, nil},
+		"declared":     {true, lo.ToPtr("user-aliased")},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := setup(t)
+			declareServerOnly(t, env, tc.serverOnly)
+
+			rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: body})
+
+			require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+			c, err := env.DB.Scoped(fixtures.StarkID).Contact().Get(t.Context(), fixtures.ContactStarkAliasedID)
+			require.NoError(t, err)
+			assert.Equal(t, tc.subjectID, c.SubjectID, "a claim fills no alias key; a proven identify does")
+		})
+	}
 }

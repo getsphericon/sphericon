@@ -12483,6 +12483,86 @@
       }
     },
     "/workspaces/{workspaceId}/event-sources/{id}": {
+      "patch": {
+        "operationId": "SiteEventSources_update",
+        "description": "Declare whether an Event source receives only from server-side sources (ADR 0236). An Identify through a declared one is proven (it overwrites core attributes and fills alias keys); through any other it is a claim. The change is in the Audit log. Owners and admins only",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteEventSourceResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Event Sources"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteUpdateEventSourceInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["event_sources:manage"]
+      },
       "delete": {
         "operationId": "SiteEventSources_remove",
         "description": "Remove an Event source: its Key stops working. Owners and admins only",
@@ -36679,7 +36759,7 @@
       },
       "SiteEventSourceResource": {
         "type": "object",
-        "required": ["id", "platform", "keyPrefix", "createdAt", "regeneratedAt"],
+        "required": ["id", "platform", "keyPrefix", "serverOnly", "createdAt", "regeneratedAt"],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/EntityId",
@@ -36692,6 +36772,10 @@
           "keyPrefix": {
             "type": "string",
             "description": "Public prefix of the Key"
+          },
+          "serverOnly": {
+            "type": "boolean",
+            "description": "Whether the Event source is declared to receive only from server-side sources, which makes its Identify calls proven: they overwrite core attributes and fill alias keys. Off by default, when an Identify is a claim"
           },
           "createdAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -41770,6 +41854,18 @@
           }
         },
         "description": "Request body for updating a draft email broadcast: every field its editor writes, as the editor holds them (ADR 0203)",
+        "additionalProperties": false
+      },
+      "SiteUpdateEventSourceInput": {
+        "type": "object",
+        "required": ["serverOnly"],
+        "properties": {
+          "serverOnly": {
+            "type": "boolean",
+            "description": "True when every source connected to the platform's destination runs on a server, so its Identify calls are proven"
+          }
+        },
+        "description": "Change an Event source: today, whether it is declared to receive only from server-side sources",
         "additionalProperties": false
       },
       "SiteUpdateIntegrationInput": {

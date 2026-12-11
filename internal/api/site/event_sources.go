@@ -45,3 +45,13 @@ func (h *Handlers) SiteEventSourcesRegenerate(ctx context.Context, params siteap
 func (h *Handlers) SiteEventSourcesRemove(ctx context.Context, params siteapi.SiteEventSourcesRemoveParams) error {
 	return h.eventSources.Remove(ctx, workspaceScope(ctx), int64(params.ID))
 }
+
+// SiteEventSourcesUpdate declares whether an Event source receives only from server-side sources.
+func (h *Handlers) SiteEventSourcesUpdate(ctx context.Context, req *siteapi.SiteUpdateEventSourceInput, params siteapi.SiteEventSourcesUpdateParams) (*siteapi.SiteEventSourceResource, error) {
+	row, err := h.eventSources.Declare(ctx, workspaceScope(ctx), int64(params.ID), req.ServerOnly)
+	if err != nil {
+		return nil, err
+	}
+	res := mapper.EventSourceToResource(row)
+	return &res, nil
+}

@@ -44522,6 +44522,24 @@ func (x *EventSourceScopedCreate) SetKeyHash(v string) *EventSourceScopedCreate 
 
 const RoleOf_EventSourceScopedCreate_SetKeyHash = RoleStep
 
+// SetServerOnly sets the "server_only" field.
+func (x *EventSourceScopedCreate) SetServerOnly(v bool) *EventSourceScopedCreate {
+	x.set = append(x.set, func(b *EventSourceCreate) { b.SetServerOnly(v) })
+	return x
+}
+
+const RoleOf_EventSourceScopedCreate_SetServerOnly = RoleStep
+
+// SetNillableServerOnly sets the "server_only" field if the given value is not nil.
+func (x *EventSourceScopedCreate) SetNillableServerOnly(v *bool) *EventSourceScopedCreate {
+	if v != nil {
+		x.SetServerOnly(*v)
+	}
+	return x
+}
+
+const RoleOf_EventSourceScopedCreate_SetNillableServerOnly = RoleStep
+
 // SetRegeneratedAt sets the "regenerated_at" field.
 func (x *EventSourceScopedCreate) SetRegeneratedAt(v time.Time) *EventSourceScopedCreate {
 	x.set = append(x.set, func(b *EventSourceCreate) { b.SetRegeneratedAt(v) })
@@ -44734,6 +44752,22 @@ func (u *EventSourceScopedUpsert) UpdateKeyHash() *EventSourceScopedUpsert {
 }
 
 const RoleOf_EventSourceScopedUpsert_UpdateKeyHash = RoleStep
+
+// SetServerOnly sets the "server_only" field.
+func (u *EventSourceScopedUpsert) SetServerOnly(v bool) *EventSourceScopedUpsert {
+	u.u.Set(eventsource.FieldServerOnly, v)
+	return u
+}
+
+const RoleOf_EventSourceScopedUpsert_SetServerOnly = RoleStep
+
+// UpdateServerOnly sets the "server_only" field to the value that was provided on create.
+func (u *EventSourceScopedUpsert) UpdateServerOnly() *EventSourceScopedUpsert {
+	u.u.SetExcluded(eventsource.FieldServerOnly)
+	return u
+}
+
+const RoleOf_EventSourceScopedUpsert_UpdateServerOnly = RoleStep
 
 // SetRegeneratedAt sets the "regenerated_at" field.
 func (u *EventSourceScopedUpsert) SetRegeneratedAt(v time.Time) *EventSourceScopedUpsert {
@@ -45028,6 +45062,24 @@ func (x *EventSourceScopedUpdateOne) SetNillableKeyHash(v *string) *EventSourceS
 
 const RoleOf_EventSourceScopedUpdateOne_SetNillableKeyHash = RoleStep
 
+// SetServerOnly sets the "server_only" field.
+func (x *EventSourceScopedUpdateOne) SetServerOnly(v bool) *EventSourceScopedUpdateOne {
+	x.set = append(x.set, func(b *EventSourceUpdateOne) { b.SetServerOnly(v) })
+	return x
+}
+
+const RoleOf_EventSourceScopedUpdateOne_SetServerOnly = RoleStep
+
+// SetNillableServerOnly sets the "server_only" field if the given value is not nil.
+func (x *EventSourceScopedUpdateOne) SetNillableServerOnly(v *bool) *EventSourceScopedUpdateOne {
+	if v != nil {
+		x.SetServerOnly(*v)
+	}
+	return x
+}
+
+const RoleOf_EventSourceScopedUpdateOne_SetNillableServerOnly = RoleStep
+
 // SetRegeneratedAt sets the "regenerated_at" field.
 func (x *EventSourceScopedUpdateOne) SetRegeneratedAt(v time.Time) *EventSourceScopedUpdateOne {
 	x.set = append(x.set, func(b *EventSourceUpdateOne) { b.SetRegeneratedAt(v) })
@@ -45212,6 +45264,24 @@ func (x *EventSourceScopedUpdate) SetNillableKeyHash(v *string) *EventSourceScop
 }
 
 const RoleOf_EventSourceScopedUpdate_SetNillableKeyHash = RoleStep
+
+// SetServerOnly sets the "server_only" field.
+func (x *EventSourceScopedUpdate) SetServerOnly(v bool) *EventSourceScopedUpdate {
+	x.set = append(x.set, func(b *EventSourceUpdate) { b.SetServerOnly(v) })
+	return x
+}
+
+const RoleOf_EventSourceScopedUpdate_SetServerOnly = RoleStep
+
+// SetNillableServerOnly sets the "server_only" field if the given value is not nil.
+func (x *EventSourceScopedUpdate) SetNillableServerOnly(v *bool) *EventSourceScopedUpdate {
+	if v != nil {
+		x.SetServerOnly(*v)
+	}
+	return x
+}
+
+const RoleOf_EventSourceScopedUpdate_SetNillableServerOnly = RoleStep
 
 // SetRegeneratedAt sets the "regenerated_at" field.
 func (x *EventSourceScopedUpdate) SetRegeneratedAt(v time.Time) *EventSourceScopedUpdate {

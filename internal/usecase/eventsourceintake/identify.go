@@ -11,9 +11,11 @@ import (
 )
 
 // identify creates or fills the Contact its alias keys name (ADR 0236): the `userId` as the Subject
-// ID, `traits.email` and `traits.phone`. It is a claim (ADR 0171): a Contact that exists gains no
-// alias key and only the attributes and Custom fields it has no value of, while one it creates has
-// everything and the Contact source `event_source`. As on the tracker, a trait of a Custom field the
+// ID, `traits.email` and `traits.phone`. It is a claim (ADR 0171) unless the Event source is declared
+// server-only: a Contact that exists then gains no alias key and only the attributes and Custom
+// fields it has no value of, while one it creates has everything and the Contact source
+// `event_source`. Through a server-only Event source it is proven, as the external API's upsert is:
+// it overwrites core attributes and fills alias keys, and hands over no Binding. As on the tracker, a trait of a Custom field the
 // Workspace has not defined is dropped. The address passes the mail-domain check of the Contact
 // intake (ADR 0117) as the batch upsert does, except that an address at a domain without mail is
 // dropped and the Contact written without it: a platform drops a 4xx for good.
@@ -34,7 +36,7 @@ func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, in Input) (Result
 		Phone:        phone,
 		Core:         core,
 		CustomFields: fields,
-		Claimed:      true,
+		Claimed:      !in.ServerOnly,
 	})
 	if err != nil {
 		return Result{}, err

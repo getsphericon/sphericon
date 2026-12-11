@@ -2189,6 +2189,7 @@ var (
 		{Name: "platform", Type: field.TypeEnum, Enums: []string{"segment", "rudderstack"}},
 		{Name: "key_prefix", Type: field.TypeString, Unique: true},
 		{Name: "key_hash", Type: field.TypeString},
+		{Name: "server_only", Type: field.TypeBool, Default: false},
 		{Name: "regenerated_at", Type: field.TypeTime, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
@@ -2200,7 +2201,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "event_sources_workspaces_event_sources",
-				Columns:    []*schema.Column{EventSourcesColumns[8]},
+				Columns:    []*schema.Column{EventSourcesColumns[9]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -2209,7 +2210,7 @@ var (
 			{
 				Name:    "eventsource_workspace_id_platform",
 				Unique:  true,
-				Columns: []*schema.Column{EventSourcesColumns[8], EventSourcesColumns[4]},
+				Columns: []*schema.Column{EventSourcesColumns[9], EventSourcesColumns[4]},
 			},
 		},
 	}

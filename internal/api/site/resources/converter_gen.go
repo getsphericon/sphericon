@@ -2517,6 +2517,7 @@ func (c *ConverterImpl) EventSourceToResource(source *ent.EventSource) site.Site
 		siteapiSiteEventSourceResource.ID = site.EntityId((*source).ID)
 		siteapiSiteEventSourceResource.Platform = site.EventSourcePlatform((*source).Platform)
 		siteapiSiteEventSourceResource.KeyPrefix = (*source).KeyPrefix
+		siteapiSiteEventSourceResource.ServerOnly = (*source).ServerOnly
 		siteapiSiteEventSourceResource.CreatedAt = timestamp((*source).CreatedAt)
 		siteapiSiteEventSourceResource.RegeneratedAt = nilTimestamp((*source).RegeneratedAt)
 	}

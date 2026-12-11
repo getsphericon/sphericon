@@ -1141,6 +1141,17 @@ func (UnimplementedHandler) SiteEventSourcesRemove(ctx context.Context, params S
 	return ht.ErrNotImplemented
 }
 
+// SiteEventSourcesUpdate implements SiteEventSources_update operation.
+//
+// Declare whether an Event source receives only from server-side sources (ADR 0236). An Identify
+// through a declared one is proven (it overwrites core attributes and fills alias keys); through any
+// other it is a claim. The change is in the Audit log. Owners and admins only.
+//
+// PATCH /workspaces/{workspaceId}/event-sources/{id}
+func (UnimplementedHandler) SiteEventSourcesUpdate(ctx context.Context, req *SiteUpdateEventSourceInput, params SiteEventSourcesUpdateParams) (r *SiteEventSourceResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteEventsActions implements SiteEvents_actions operation.
 //
 // Distinct event actions in the workspace, sorted — powers the segment builder.

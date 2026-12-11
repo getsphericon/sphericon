@@ -1067,6 +1067,10 @@ func init() {
 	eventsourceDescKeyHash := eventsourceFields[3].Descriptor()
 	// eventsource.KeyHashValidator is a validator for the "key_hash" field. It is called by the builders before save.
 	eventsource.KeyHashValidator = eventsourceDescKeyHash.Validators[0].(func(string) error)
+	// eventsourceDescServerOnly is the schema descriptor for server_only field.
+	eventsourceDescServerOnly := eventsourceFields[4].Descriptor()
+	// eventsource.DefaultServerOnly holds the default value on creation for the server_only field.
+	eventsource.DefaultServerOnly = eventsourceDescServerOnly.Default.(bool)
 	frequencycapMixin := schema.FrequencyCap{}.Mixin()
 	frequencycapMixinFields0 := frequencycapMixin[0].Fields()
 	_ = frequencycapMixinFields0

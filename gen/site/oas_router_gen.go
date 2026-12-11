@@ -219,6 +219,9 @@ var (
 	rn140AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
+	rn142AllowedHeaders = map[string]string{
+		"PATCH": "Content-Type",
+	}
 	rn157AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
@@ -5462,12 +5465,17 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 													args[0],
 													args[1],
 												}, elemIsEscaped, w, r)
+											case "PATCH":
+												s.handleSiteEventSourcesUpdateRequest([2]string{
+													args[0],
+													args[1],
+												}, elemIsEscaped, w, r)
 											default:
 												s.notAllowed(w, r, notAllowedParams{
-													allowedMethods: "DELETE",
-													allowedHeaders: nil,
+													allowedMethods: "DELETE,PATCH",
+													allowedHeaders: rn142AllowedHeaders,
 													acceptPost:     "",
-													acceptPatch:    "",
+													acceptPatch:    "application/json",
 												})
 											}
 
@@ -12900,6 +12908,15 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 												r.name = SiteEventSourcesRemoveOperation
 												r.summary = ""
 												r.operationID = "SiteEventSources_remove"
+												r.operationGroup = ""
+												r.pathPattern = "/workspaces/{workspaceId}/event-sources/{id}"
+												r.args = args
+												r.count = 2
+												return r, true
+											case "PATCH":
+												r.name = SiteEventSourcesUpdateOperation
+												r.summary = ""
+												r.operationID = "SiteEventSources_update"
 												r.operationGroup = ""
 												r.pathPattern = "/workspaces/{workspaceId}/event-sources/{id}"
 												r.args = args

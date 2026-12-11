@@ -821,6 +821,14 @@ type Handler interface {
 	//
 	// DELETE /workspaces/{workspaceId}/event-sources/{id}
 	SiteEventSourcesRemove(ctx context.Context, params SiteEventSourcesRemoveParams) error
+	// SiteEventSourcesUpdate implements SiteEventSources_update operation.
+	//
+	// Declare whether an Event source receives only from server-side sources (ADR 0236). An Identify
+	// through a declared one is proven (it overwrites core attributes and fills alias keys); through any
+	// other it is a claim. The change is in the Audit log. Owners and admins only.
+	//
+	// PATCH /workspaces/{workspaceId}/event-sources/{id}
+	SiteEventSourcesUpdate(ctx context.Context, req *SiteUpdateEventSourceInput, params SiteEventSourcesUpdateParams) (*SiteEventSourceResource, error)
 	// SiteEventsActions implements SiteEvents_actions operation.
 	//
 	// Distinct event actions in the workspace, sorted — powers the segment builder.

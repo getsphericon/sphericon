@@ -122,6 +122,7 @@ var operationRolesApiKeyAuth = map[string][]string{
 	SiteEventSourcesListOperation:                       []string{},
 	SiteEventSourcesRegenerateOperation:                 []string{},
 	SiteEventSourcesRemoveOperation:                     []string{},
+	SiteEventSourcesUpdateOperation:                     []string{},
 	SiteEventsActionsOperation:                          []string{},
 	SiteEventsContactTimelineOperation:                  []string{},
 	SiteEventsListOperation:                             []string{},

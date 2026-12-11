@@ -47,6 +47,12 @@ func (EventSource) Fields() []ent.Field {
 			NotEmpty().
 			Sensitive().
 			Annotations(Sensitive{}),
+		// Whether the Event source receives only from server-side sources, which makes its Identify
+		// proven (ADR 0236). Off by default: a platform forwards browser calls too, and an Identify
+		// through it is then a claim (ADR 0171). An Owner or Admin declares it.
+		field.Bool("server_only").
+			Annotations(Attribute("a setting the Identify intake reads on each call; no move of the row depends on it")).
+			Default(false),
 		// When the Key was last replaced; nil while the first one stands.
 		field.Time("regenerated_at").
 			Annotations(Attribute(reasonLatest)).

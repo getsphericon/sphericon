@@ -85,6 +85,11 @@ func KeyHash(v string) predicate.EventSource {
 	return predicate.EventSource(sql.FieldEQ(FieldKeyHash, v))
 }
 
+// ServerOnly applies equality check predicate on the "server_only" field. It's identical to ServerOnlyEQ.
+func ServerOnly(v bool) predicate.EventSource {
+	return predicate.EventSource(sql.FieldEQ(FieldServerOnly, v))
+}
+
 // RegeneratedAt applies equality check predicate on the "regenerated_at" field. It's identical to RegeneratedAtEQ.
 func RegeneratedAt(v time.Time) predicate.EventSource {
 	return predicate.EventSource(sql.FieldEQ(FieldRegeneratedAt, v))
@@ -388,6 +393,16 @@ func KeyHashEqualFold(v string) predicate.EventSource {
 // KeyHashContainsFold applies the ContainsFold predicate on the "key_hash" field.
 func KeyHashContainsFold(v string) predicate.EventSource {
 	return predicate.EventSource(sql.FieldContainsFold(FieldKeyHash, v))
+}
+
+// ServerOnlyEQ applies the EQ predicate on the "server_only" field.
+func ServerOnlyEQ(v bool) predicate.EventSource {
+	return predicate.EventSource(sql.FieldEQ(FieldServerOnly, v))
+}
+
+// ServerOnlyNEQ applies the NEQ predicate on the "server_only" field.
+func ServerOnlyNEQ(v bool) predicate.EventSource {
+	return predicate.EventSource(sql.FieldNEQ(FieldServerOnly, v))
 }
 
 // RegeneratedAtEQ applies the EQ predicate on the "regenerated_at" field.

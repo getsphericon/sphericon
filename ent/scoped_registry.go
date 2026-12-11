@@ -2289,6 +2289,7 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetPlatform(src.Platform)
 				b.SetKeyPrefix(src.KeyPrefix + "-replanted")
 				b.SetKeyHash(src.KeyHash)
+				b.SetServerOnly(src.ServerOnly)
 				if src.RegeneratedAt != nil {
 					b.SetRegeneratedAt(*src.RegeneratedAt)
 				}
