@@ -18,6 +18,15 @@ export function sameName(typed: string, stored: string): boolean {
   return typed.trim() === stored.trim()
 }
 
+// Whether the canvas holds a change: a name other than the stored one, or a flow whose snapshot
+// differs from the stored one's.
+export function isUnsaved(
+  now: { name: string; snapshot: string },
+  stored: { name: string; snapshot: string },
+): boolean {
+  return !sameName(now.name, stored.name) || now.snapshot !== stored.snapshot
+}
+
 interface Submission {
   body: SiteAutomationsUpdateData['body'] & { name: string }
   // The Trigger's filter is still being typed: there is no filter to save yet.
