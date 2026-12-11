@@ -80,7 +80,7 @@ test('a Broadcast in the URL filters the feed with the action and shows as an ac
     .toEqual({ action: 'email.unsubscribed', broadcastId: BROADCAST_ID, automationId: null })
   await expect.element(screen.getByText('Broadcast: Spring sale')).toBeVisible()
   // No row is not "no events yet": the filter found none, and it can be cleared.
-  await expect.element(screen.getByText('No events match')).toBeVisible()
+  await expect.element(screen.getByText('No matching records')).toBeVisible()
   await expectAccessible()
 
   await screen.getByRole('button', { name: 'Remove Broadcast: Spring sale' }).click()

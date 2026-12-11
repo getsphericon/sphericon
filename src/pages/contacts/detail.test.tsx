@@ -346,9 +346,12 @@ test('moving to another contact resets the events page to the first', async () =
         contactId: searchParams.get('contactId'),
         page: searchParams.get('page'),
       })
-      return HttpResponse.json(
-        page([{ id: 'e1', subjectId: 's1', action: 'page.viewed', createdAt: NOW }], 25),
-      )
+      // The server answers in the page size asked for.
+      return HttpResponse.json({
+        ...page([{ id: 'e1', subjectId: 's1', action: 'page.viewed', createdAt: NOW }], 25),
+        pageSize: 10,
+        totalPages: 3,
+      })
     }),
   )
 
