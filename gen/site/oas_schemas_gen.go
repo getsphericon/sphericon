@@ -49927,6 +49927,66 @@ func (s *SitePreviewSegmentResult) SetRecipients(val OptInt32) {
 	s.Recipients = val
 }
 
+// Request body for a preview: an SMS's content as its editor holds it, unsaved (ADR 0210).
+// Ref: #/components/schemas/SitePreviewSmsInput
+type SitePreviewSmsInput struct {
+	// The text, plain, with Liquid merge tags, as the editor holds it.
+	Text string `json:"text"`
+	// Whether each http(s) link of the text goes out as a short tracked link, which the part count takes
+	// into account.
+	LinkTracking bool `json:"linkTracking"`
+}
+
+// GetText returns the value of Text.
+func (s *SitePreviewSmsInput) GetText() string {
+	return s.Text
+}
+
+// GetLinkTracking returns the value of LinkTracking.
+func (s *SitePreviewSmsInput) GetLinkTracking() bool {
+	return s.LinkTracking
+}
+
+// SetText sets the value of Text.
+func (s *SitePreviewSmsInput) SetText(val string) {
+	s.Text = val
+}
+
+// SetLinkTracking sets the value of LinkTracking.
+func (s *SitePreviewSmsInput) SetLinkTracking(val bool) {
+	s.LinkTracking = val
+}
+
+// An SMS's content rendered for a sample Contact, as it would be sent.
+// Ref: #/components/schemas/SitePreviewSmsResult
+type SitePreviewSmsResult struct {
+	// The text with its merge tags, filters and conditions rendered for the sample Contact; its links as
+	// written.
+	Text string `json:"text"`
+	// The parts the text is sent in, its links counted as short links while link tracking is on.
+	Parts int32 `json:"parts"`
+}
+
+// GetText returns the value of Text.
+func (s *SitePreviewSmsResult) GetText() string {
+	return s.Text
+}
+
+// GetParts returns the value of Parts.
+func (s *SitePreviewSmsResult) GetParts() int32 {
+	return s.Parts
+}
+
+// SetText sets the value of Text.
+func (s *SitePreviewSmsResult) SetText(val string) {
+	s.Text = val
+}
+
+// SetParts sets the value of Parts.
+func (s *SitePreviewSmsResult) SetParts(val int32) {
+	s.Parts = val
+}
+
 // The Brand kit of a public page, as it stands.
 // Ref: #/components/schemas/SitePublicBrand
 type SitePublicBrand struct {

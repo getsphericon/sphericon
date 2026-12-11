@@ -11,7 +11,6 @@ import { MESSAGE_WIDTH } from '../../utils/messageWidth.ts'
 import { measureSms, smsLimitOf, tooLongForSms } from '../../utils/smsParts.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { MergeTagMenu } from '../MergeTagMenu.tsx'
-import { MessagePreview } from '../MessagePreview.tsx'
 import { SmsPreview } from './SmsPreview.tsx'
 
 // SmsContent is an SMS's Message content: the text, and whether its links go out as short tracked
@@ -63,9 +62,9 @@ export function SmsContentEditor({ value, onChange, bound = NOTHING_BOUND }: Pro
                 size="compact-sm"
                 onInsert={insert}
               />
-              <MessagePreview>
-                <SmsPreview text={value.text} />
-              </MessagePreview>
+              <SmsPreview
+                content={() => ({ text: value.text, linkTracking: value.linkTracking })}
+              />
             </Group>
             {input}
           </Stack>

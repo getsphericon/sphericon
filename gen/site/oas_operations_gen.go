@@ -204,6 +204,7 @@ const (
 	SiteSmsBroadcastsTestSendOperation                  OperationName = "SiteSmsBroadcastsTestSend"
 	SiteSmsBroadcastsUpdateOperation                    OperationName = "SiteSmsBroadcastsUpdate"
 	SiteSmsConsentsConfirmOperation                     OperationName = "SiteSmsConsentsConfirm"
+	SiteSmsPreviewRenderOperation                       OperationName = "SiteSmsPreviewRender"
 	SiteSuppressionsCreateOperation                     OperationName = "SiteSuppressionsCreate"
 	SiteSuppressionsDeleteOperation                     OperationName = "SiteSuppressionsDelete"
 	SiteSuppressionsListOperation                       OperationName = "SiteSuppressionsList"
