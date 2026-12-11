@@ -75,6 +75,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/usage"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
+	"github.com/getsphericon/sphericon/internal/domain/content/images"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
 )
@@ -92,7 +93,7 @@ const maxErasePasses = 10
 // and returns how many it tombstoned. Each Workspace's rows go in batches, each batch in a
 // transaction of its own through the event bus, so the ent hooks run (the tracking host change log
 // records the released hosts, the workspace feed advances) and a crash resumes on the rows that
-// are left. The Images' stored files go with their rows, before them (imageStep). The last
+// are left. The Images' stored files are deleted by a job queued with their rows (imageStep). The last
 // transaction removes the Workspace's jobs from the queue and the OAuth codes that name it, and
 // writes the tombstone (workspacesunchecked.Module.TombstoneIn). A Workspace that fails does not
 // stop the others; the errors are joined. The scope of each step is built here, after the
@@ -126,9 +127,10 @@ func (m *UseCase) EraseDue(ctx context.Context) (int, error) {
 //
 // The jobs go in the last transaction, after every pass has settled: river's job table keeps a
 // job's args, which carry the Workspace's personal data (an event's envelope, a webhook's body),
-// for days after it ran, and a job that waits still runs. The erase itself queues no job (its
+// for days after it ran, and a job that waits still runs. The erase queues no job of the Workspace (its
 // steps publish nothing and no hook of theirs or of the tombstone queues one),
-// so nothing it does queues one after the purge. A job running meanwhile is left to finish, and
+// so nothing it does queues one after the purge; the image files' deletion is queued by the batches
+// before it, names no Workspace, and so is not purged. A job running meanwhile is left to finish, and
 // the job runner cancels any job of the Workspace that starts after the tombstone
 // (events.WorkspacePurger says what is left). The purge runs before workspacesunchecked.Module.TombstoneIn, whose feed hook
 // holds the feed's Instance-wide lock to the commit, so the deletes never hold up another
@@ -172,14 +174,13 @@ func (m *UseCase) erasePass(ctx context.Context, id int64) (int, error) {
 	for _, step := range m.eraseSteps() {
 		removed, err := drain.Batches(eraseBatch, func() (int, error) {
 			removed := 0
-			err := m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
-				s := tx.Scoped(id)
+			err := m.bus.WithinScopedEnqueueTx(ctx, m.client.Scoped(id), func(s *ent.Scoped, _ events.Publisher, q events.Enqueuer) error {
 				rows, err := step.ids(ctx, s, eraseBatch)
 				if err != nil || len(rows) == 0 {
 					return err
 				}
 				removed = len(rows)
-				return step.remove(ctx, s, rows)
+				return step.remove(ctx, s, q, rows)
 			})
 			return removed, err
 		})
@@ -192,10 +193,11 @@ func (m *UseCase) erasePass(ctx context.Context, id int64) (int, error) {
 }
 
 // eraseStep removes one kind of Workspace-owned row, a batch at a time: ids names up
-// to limit of the Workspace's rows, remove deletes those by id.
+// to limit of the Workspace's rows, remove deletes those by id and queues, through q, the work the
+// commit calls for.
 type eraseStep struct {
 	ids    func(ctx context.Context, s *ent.Scoped, limit int) ([]int64, error)
-	remove func(ctx context.Context, s *ent.Scoped, ids []int64) error
+	remove func(ctx context.Context, s *ent.Scoped, q events.Enqueuer, ids []int64) error
 }
 
 // rowQuery is the scoped Query builder of one entity: the part an erase step needs.
@@ -233,25 +235,31 @@ func eraseStepOf[Q rowQuery[Q], D rowDelete[D, P], P any](query func(*ent.Scoped
 		ids: func(ctx context.Context, s *ent.Scoped, limit int) ([]int64, error) {
 			return query(s).Limit(limit).IDs(ctx)
 		},
-		remove: func(ctx context.Context, s *ent.Scoped, ids []int64) error {
+		remove: func(ctx context.Context, s *ent.Scoped, _ events.Enqueuer, ids []int64) error {
 			_, err := remove(s).Where(idIn(ids...)).Exec(ctx)
 			return err
 		},
 	}
 }
 
-// imageStep is the erase step of the Images: the stored files of a batch go first, then its rows.
-// A file that fails to go fails the step, so its row still names its key, the Workspace is not
-// tombstoned, and the next erase retries it; a file deleted before the failure counts as deleted
-// then.
+// imageStep is the erase step of the Images: the deletion of a batch's stored files is queued
+// (images.DeleteFilesArgs) in the transaction that deletes its rows, so it makes no object store
+// call under the transaction's locks and runs iff the batch commits. The job treats a file already
+// gone as deleted, so it is safe to retry.
 func (m *UseCase) imageStep() eraseStep {
 	step := stepOf((*ent.Scoped).Image, image.IDIn)
 	removeRows := step.remove
-	step.remove = func(ctx context.Context, s *ent.Scoped, ids []int64) error {
-		if err := m.images.DeleteFiles(ctx, s, ids); err != nil {
+	step.remove = func(ctx context.Context, s *ent.Scoped, q events.Enqueuer, ids []int64) error {
+		keys, err := m.images.KeysOf(ctx, s, ids)
+		if err != nil {
 			return err
 		}
-		return removeRows(ctx, s, ids)
+		if len(keys) > 0 {
+			if err := q.Enqueue(ctx, images.DeleteFilesArgs{Keys: keys}, nil); err != nil {
+				return fmt.Errorf("queue image file deletion: %w", err)
+			}
+		}
+		return removeRows(ctx, s, q, ids)
 	}
 	return step
 }
