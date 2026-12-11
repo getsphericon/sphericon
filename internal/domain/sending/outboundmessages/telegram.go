@@ -333,8 +333,7 @@ type TelegramPreview struct{ Text string }
 // placeholders, which issue nothing. It stores and sends nothing. A text that does not render is
 // emailrender.ErrInvalidContent on `text`.
 func (m *Module) PreviewTelegram(text string) (TelegramPreview, error) {
-	vars := testVariables(testSampleEmail)
-	vars[unsubscribeURLTag] = sampleUnsubscribeURL
+	vars := previewVariables()
 	vars[StartLinkTag] = PreviewStartLink
 	rendered, err := telegramrender.Render(text, vars)
 	if err != nil {

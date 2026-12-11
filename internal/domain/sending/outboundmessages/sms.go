@@ -254,14 +254,20 @@ type SMSPreview struct {
 // per recipient and so cannot be shown before one exists.
 const sampleUnsubscribeURL = "https://example.com/e/u/sample"
 
+// previewVariables are the sample merge data of an editor's Preview: a Test send's, and the
+// unsubscribe link of a real send as a placeholder.
+func previewVariables() map[string]any {
+	vars := testVariables(testSampleEmail)
+	vars[unsubscribeURLTag] = sampleUnsubscribeURL
+	return vars
+}
+
 // PreviewSMS renders content for the sample Contact of a Test send, as a send renders it, for the
 // editor's Preview (ADR 0210): the text with its merge tags, filters and conditions evaluated and
 // its links as written, and the parts it takes, the links counted as short links when tracked. It
 // stores and sends nothing. A text that does not render is emailrender.ErrInvalidContent on `text`.
 func (m *Module) PreviewSMS(ctx context.Context, s *ent.Scoped, content SMSContent) (SMSPreview, error) {
-	vars := testVariables(testSampleEmail)
-	vars[unsubscribeURLTag] = sampleUnsubscribeURL
-	text, err := smsrender.Render(content.Text, vars)
+	text, err := smsrender.Render(content.Text, previewVariables())
 	if err != nil {
 		return SMSPreview{}, emailrender.InvalidContent("text", err.Error())
 	}
