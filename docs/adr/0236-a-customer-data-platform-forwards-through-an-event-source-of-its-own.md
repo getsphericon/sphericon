@@ -1,7 +1,6 @@
 ---
 status: accepted
-build: none
-terms: [Event source]
+build: [2468]
 ---
 
 # A customer data platform forwards through an Event source of its own
