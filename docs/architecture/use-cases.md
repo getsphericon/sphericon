@@ -119,13 +119,14 @@ calls another is named in that one's component's `allow_importers` (`infra-unche
 `domain-orchestration-unchecked`): a use case is still the only caller that reaches either, so the
 fence holds, and the first does the check the second leaves to its caller (the reach-back deletes
 only the Events of the messages it withdrew in the same transaction). User deletion (`internal/usecase/userdeletion`) and the prune of Unverified Users
-(`users.Module.PruneUnverified`) erase the User's Internal Contacts (ADR 0231) before they delete
-the User: in their one transaction, opened with `events.Bus.WithinPurgeTx`,
-`users.Module.EraseInternalContactsIn` lists the Contacts that refer to the User, in every Workspace
-that holds one, and runs `contacterasure.UseCase.EraseInternal` on each, an ordinary Contact
-Erasure of a new identifier kind (the User's id). The users module reaches `contacterasure`
-through its `users.InternalContactErasure` seam, which the wiring supplies (`internal/app`), since
-no use case imports another and identity sits below contacts. The Events of the User's activity go
+(`internal/usecase/unverifieduserprune`) erase the User's Internal Contacts (ADR 0231) before they delete
+the User, each in one transaction opened with `events.Bus.WithinPurgeTx`: they call
+`contacterasure.UseCase.EraseInternalIn`, which lists the Contacts that refer to the User, in every
+Workspace that holds one, and runs an ordinary Contact Erasure on each, of a new identifier kind (the
+User's id), and then the User's module deletes the User (`users.Module.StaleUnverifiedIn` and
+`DeleteUnverifiedIn` for the prune). The users module knows nothing of Contacts, and no wiring supplies
+a port: the two use cases import `contacterasure` directly, the one exception to the isolation of the use
+cases, named in `easement.yml` (`usecase-userremoval`). The Events of the User's activity go
 with their Contact, as any Contact's Events do, and the foreign key from the Contact to the User
 refuses the opposite order.
 **Instance activity (ADR 0231, `internal/usecase/instanceactivity`)** is one ordinary consumer of the
@@ -136,8 +137,8 @@ events in the transaction of the change: `events.WorkspaceCreated` (`memberships
 `events.SendingDomainVerified` (`sendingdomains`), `events.AutomationCreated` and
 `events.AutomationPublished` (`automations`), `events.BroadcastCreated` and
 `events.BroadcastSendingStarted` (`broadcasts`, from the entry action of the lifecycle table on `sending`),
-`events.UserEmailConfirmed` (`signup`, the proof of an address by a link or a Sign-in provider) and the
-verification `events.LinkRequested` of a User for the Sign-up. The consumer's job
+`events.UserEmailConfirmed` (`signup`, the proof of an address by a link or a Sign-in provider) and
+`events.UserSignUpStarted` (`users`, in the transaction that creates the Unverified User of a Sign-up). The consumer's job
 (`jobs.InstanceActivityEventArgs`) calls `instanceactivity.UseCase.Record`, which in one transaction holds the
 selection of the Activity Workspace (`instancestates.Module.HoldActivityDestinationIn`) and reads it then, so
 a selection takes effect for the facts handled after it and none selected records nothing, holds the User,

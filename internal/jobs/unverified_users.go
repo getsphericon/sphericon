@@ -14,9 +14,9 @@ type PruneUnverifiedUsersArgs struct{}
 
 func (PruneUnverifiedUsersArgs) Kind() string { return "unverified_users_prune" }
 
-// prune frees the addresses held by Sign-ups whose verify link was never used; the users module
+// prune frees the addresses held by Sign-ups whose verify link was never used; the use case
 // decides which Users are stale. A zero retention disables it.
 func (PruneUnverifiedUsersArgs) prune(ctx context.Context, d Deps) error {
-	deleted, err := d.Users.PruneUnverified(ctx, d.Retention.UnverifiedUsers, unverifiedUsersBatch)
+	deleted, err := d.UnverifiedPrune.Prune(ctx, d.Retention.UnverifiedUsers, unverifiedUsersBatch)
 	return logPruned(ctx, "stale unverified users pruned", deleted, err)
 }

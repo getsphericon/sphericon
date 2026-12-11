@@ -1,4 +1,4 @@
-package users_test
+package unverifieduserprune_test
 
 import (
 	"testing"
@@ -8,9 +8,9 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/user"
-	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/unverifieduserprune"
 )
 
 const unverifiedRetention = 7 * 24 * time.Hour
@@ -21,7 +21,7 @@ func TestPruneUnverifiedDeletesInBoundedBatches(t *testing.T) {
 	stale := []int64{fixtures.StaleUnverifiedUserID, fixtures.StaleUnverifiedBulkOneID, fixtures.StaleUnverifiedBulkTwoID, fixtures.PasskeyUnverifiedUnaID}
 
 	// A batch of one forces several rounds; every stale row still goes.
-	deleted, err := testhelper.Module[*users.Module](env).PruneUnverified(t.Context(), unverifiedRetention, 1)
+	deleted, err := testhelper.Module[*unverifieduserprune.UseCase](env).Prune(t.Context(), unverifiedRetention, 1)
 
 	require.NoError(t, err)
 	assert.Equal(t, int64(4), deleted, "the four stale Users go, one batch at a time")

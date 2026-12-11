@@ -156,6 +156,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/tagdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/trackingwithdrawal"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
+	"github.com/getsphericon/sphericon/internal/usecase/unverifieduserprune"
 	"github.com/getsphericon/sphericon/internal/usecase/userdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/visitoridentification"
 	"github.com/getsphericon/sphericon/internal/usecase/workspacedeletion"
@@ -493,6 +494,7 @@ var infraPackage = do.Package(
 			Callbacks:            do.MustInvoke[*callbackinterpretation.Module](i),
 			Rules:                do.MustInvoke[*rules.Module](i),
 			Users:                do.MustInvoke[*users.Module](i),
+			UnverifiedPrune:      do.MustInvoke[*unverifieduserprune.UseCase](i),
 			SecondFactor:         do.MustInvoke[*secondfactors.Module](i),
 			Passkeys:             do.MustInvoke[*passkeys.Module](i),
 			Idempotency:          do.MustInvoke[*idempotencykeys.Module](i),
@@ -682,7 +684,6 @@ var identityPackage = do.Package(
 			users.Modules{
 				Memberships: do.MustInvoke[*memberships.Module](i), Invitations: do.MustInvoke[*invitations.Module](i),
 				JoinDomains: do.MustInvoke[*joindomains.Module](i),
-				Erasure:     internalContactErasure{injector: i},
 			},
 			do.MustInvoke[Clock](i)), nil
 	}),
@@ -701,8 +702,8 @@ var identityPackage = do.Package(
 				Budget:              do.MustInvoke[*throttle.Attempts](i),
 				RequireVerification: do.MustInvoke[*config.Config](i).RequireEmailVerification,
 				SurveyDue:           do.MustInvoke[*signupsurveyresponses.Module](i).Enabled,
-			},
 				SystemSender:        do.MustInvoke[SystemSender](i).EmailSender != nil,
+			},
 			signup.SignInConfig{
 				Providers:   do.MustInvoke[*signinprovider.Providers](i),
 				Invitations: do.MustInvoke[*invitations.Module](i),
@@ -1185,7 +1186,13 @@ var usecasePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*userdeletion.UseCase, error) {
 		return userdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*users.Module](i), do.MustInvoke[*memberships.Module](i),
 			do.MustInvoke[*users.Links](i), do.MustInvoke[*secondfactors.Module](i),
-			do.MustInvoke[*workspaces.Module](i), do.MustInvoke[*throttle.Attempts](i).For(throttle.KindLogin), do.MustInvoke[*credentials.Hasher](i)), nil
+			do.MustInvoke[*workspaces.Module](i), do.MustInvoke[*throttle.Attempts](i).For(throttle.KindLogin), do.MustInvoke[*credentials.Hasher](i),
+			do.MustInvoke[*contacterasure.UseCase](i)), nil
+	}),
+	// The prune of Unverified Users (a use case, ADR 0030, ADR 0231): the daily job deletes them
+	// after their Internal Contacts' Erasure.
+	do.Lazy(func(i do.Injector) (*unverifieduserprune.UseCase, error) {
+		return unverifieduserprune.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*users.Module](i), do.MustInvoke[*contacterasure.UseCase](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*contacterasure.UseCase, error) {
 		return contacterasure.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*broadcasts.Module](i),

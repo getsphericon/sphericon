@@ -53,6 +53,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
 	"github.com/getsphericon/sphericon/internal/usecase/trackingwithdrawal"
+	"github.com/getsphericon/sphericon/internal/usecase/unverifieduserprune"
 	"github.com/getsphericon/sphericon/internal/usecase/workspacedeletion"
 )
 
@@ -103,6 +104,8 @@ type Deps struct {
 	Callbacks *callbackinterpretation.Module
 	Rules     *rules.Module
 	Users     *users.Module
+	// UnverifiedPrune deletes the Unverified Users past their retention (ADR 0030).
+	UnverifiedPrune *unverifieduserprune.UseCase
 	// SecondFactor reminds the Users whose Two-factor grace ends soon (ADR 0020).
 	SecondFactor *secondfactors.Module
 	// Idempotency prunes the Idempotency-Keys of the external API past their lifetime (ADR 0222).
