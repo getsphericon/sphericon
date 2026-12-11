@@ -90,8 +90,14 @@ const surface = (name: 'site' | 'staff' | 'staffee'): UserConfig => ({
           }
           const z = ctx.$(ctx.plugin.imports.z)
           // An amount, `type: integer`: a JSON number, safe in JavaScript far past any sum of money.
+          // The stock min/max nodes would coerce the bounds to BigInt and add int64's own limits,
+          // which do not fit z.int(): keep the contract's `minimum` and `maximum` as plain numbers.
           if (ctx.schema.type === 'integer') {
-            return z.attr('int').call()
+            const { minimum, maximum } = ctx.schema
+            const { $ } = ctx
+            const int = z.attr('int').call()
+            const atLeast = minimum === undefined ? int : int.attr('gte').call($.fromValue(minimum))
+            return maximum === undefined ? atLeast : atLeast.attr('lte').call($.fromValue(maximum))
           }
           return z.attr('string').call().attr('regex').call(ctx.$.regexp('^[0-9]+$'))
         },
