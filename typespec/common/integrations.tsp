@@ -34,7 +34,7 @@ model SesConfigInput {
   from: EmailAddress;
   fromName?: string | null;
 
-  /** Custom SES-compatible API endpoint (e.g. Yandex Cloud Postbox); empty for AWS */
+  /** Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS */
   endpoint?: string | null;
 
   /** The SES configuration set every send through the Integration names, to route it to a dedicated IP pool. Omit or null to send through the account's default pool; an update that omits it clears it. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused */
@@ -250,7 +250,7 @@ model SesConfig {
   from: EmailAddress;
   fromName: string | null;
 
-  /** Custom SES-compatible API endpoint (e.g. Yandex Cloud Postbox); empty for AWS */
+  /** Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS */
   endpoint: string | null;
 
   /** Last 4 chars of the access key id, for recognition */

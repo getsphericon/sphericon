@@ -93,7 +93,7 @@ model SiteSesConfig {
   /** The From name; `''` while none is set */
   fromName: string;
 
-  /** An SES-compatible service's API endpoint (e.g. Yandex Cloud Postbox); `''` for AWS */
+  /** An SES-compatible service's API endpoint (e.g. a self-hosted gateway); `''` for AWS */
   endpoint: string;
 
   /** The SES configuration set every send names; `''` when sends go through the account's default pool */

@@ -15,7 +15,7 @@ import (
 
 // Gotham's provider mix (fixtures BroadcastGothamProviderMix) went to two Google-hosted addresses, one
 // Yahoo-hosted and one at a domain whose lookup gets no answer, so it stays not looked up.
-func postboxExchangers() *testhelper.MailExchangers {
+func providerMixExchangers() *testhelper.MailExchangers {
 	dns := testhelper.NewMailExchangers(map[string]string{
 		"hosted-by-google.test": "aspmx.l.google.com",
 		"hosted-by-yahoo.test":  "mta6.am0.yahoodns.net",
@@ -46,7 +46,7 @@ func emptyRow(p externalapi.MailboxProvider, complaintRate externalapi.NilRateTr
 	return providerRow(p, undefined, undefined, undefined, 0, complaintRate)
 }
 
-func postboxReport(t *testing.T, c *externalapi.Client) *externalapi.BroadcastReport {
+func providerMixReport(t *testing.T, c *externalapi.Client) *externalapi.BroadcastReport {
 	t.Helper()
 	r, err := c.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{ID: entityIDString(fixtures.BroadcastGothamProviderMixID)})
 	require.NoError(t, err)
@@ -59,12 +59,12 @@ func postboxReport(t *testing.T, c *externalapi.Client) *externalapi.BroadcastRe
 // complaint rate shows only on the rows of the providers that report complaints, and the rows add
 // up to the report's own counts.
 func TestExternalBroadcastReportSplitsByMailboxProvider(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithMailResolver(postboxExchangers()))
+	env := testhelper.Setup(t, testhelper.WithMailResolver(providerMixExchangers()))
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GothamID, apitokens.ScopeBroadcastsRead))
 
-	before := postboxReport(t, c)
+	before := providerMixReport(t, c)
 	env.LookUpMailboxProviders(t)
-	after := postboxReport(t, c)
+	after := providerMixReport(t, c)
 
 	reporting := externalapi.NewNilRateTriple(undefined)
 	assert.Equal(t, []externalapi.MailboxProviderFigures{
@@ -102,13 +102,13 @@ func TestExternalBroadcastReportSplitsByMailboxProvider(t *testing.T) {
 // days on, its rows are the ones it had.
 func TestExternalBroadcastReportSplitsByMailboxProviderAtAnyAge(t *testing.T) {
 	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithMailResolver(postboxExchangers()), testhelper.WithClock(clock.Now))
+	env := testhelper.Setup(t, testhelper.WithMailResolver(providerMixExchangers()), testhelper.WithClock(clock.Now))
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GothamID, apitokens.ScopeBroadcastsRead))
 	env.LookUpMailboxProviders(t)
 
-	fresh := postboxReport(t, c)
+	fresh := providerMixReport(t, c)
 	clock.Advance(1000 * 24 * time.Hour)
-	old := postboxReport(t, c)
+	old := providerMixReport(t, c)
 
 	require.NotEmpty(t, fresh.MailboxProviders)
 	assert.Equal(t, fresh.MailboxProviders, old.MailboxProviders)

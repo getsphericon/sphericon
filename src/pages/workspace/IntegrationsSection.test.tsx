@@ -238,7 +238,7 @@ test('connects an SES-compatible service at its own endpoint, with its Provider 
   const screen = await render()
 
   await connect(screen, 'SES-compatible service', async (dialog) => {
-    await dialog.getByLabelText(/^Custom endpoint/).fill('https://postbox.cloud.yandex.net')
+    await dialog.getByLabelText(/^Custom endpoint/).fill('https://email.example.com')
     await dialog.getByLabelText(/^AWS region/).fill('ru-central1')
     await dialog.getByLabelText(/^Access key ID/).fill('YC')
     await dialog.getByLabelText(/^Secret access key/).fill('shh')
@@ -255,7 +255,7 @@ test('connects an SES-compatible service at its own endpoint, with its Provider 
         maxPerDay: 200,
         config: {
           kind: 'ses',
-          endpoint: 'https://postbox.cloud.yandex.net',
+          endpoint: 'https://email.example.com',
           region: 'ru-central1',
         },
       },
@@ -411,7 +411,7 @@ test('saves the limits over the provider as read, and a blank clears one', async
   await expect.poll(() => bodies).toEqual([{ ...limited, maxPerSecond: 20, maxPerDay: null }])
 })
 
-const postboxConfig = {
+const compatibleConfig = {
   kind: 'ses',
   region: 'ru-central1',
   accessKeyId: '',
@@ -419,7 +419,7 @@ const postboxConfig = {
   accessKeyIdLast4: 'WXYZ',
   from: 'hi@acme.com',
   fromName: '',
-  endpoint: 'https://postbox.cloud.yandex.net',
+  endpoint: 'https://email.example.com',
   configurationSet: '',
   configurationSetMissing: false,
 } as const
@@ -431,7 +431,7 @@ test('a stopped provider leads with the hold and explains its other issues in th
     name: 'Amazon SES',
     provider: 'ses',
     config: {
-      ...postboxConfig,
+      ...compatibleConfig,
       endpoint: '',
       configurationSet: 'marketing',
       configurationSetMissing: true,
@@ -454,9 +454,13 @@ test('a stopped provider leads with the hold and explains its other issues in th
 })
 
 test('an SES-compatible service keeps both values: the refusal of a blank shows on its field', async () => {
-  const postbox: SiteIntegrationResource = { ...limited, provider: 'ses', config: postboxConfig }
+  const compatible: SiteIntegrationResource = {
+    ...limited,
+    provider: 'ses',
+    config: compatibleConfig,
+  }
   worker.use(
-    ...list([postbox]),
+    ...list([compatible]),
     handleSiteIntegrationsUpdate(() =>
       problem(400, { errors: { maxPerDay: ['an SES-compatible service needs this limit'] } }),
     ),
@@ -505,7 +509,7 @@ test('an SES account is saved again with its access key ID left blank, which kee
   const ses: SiteIntegrationResource = {
     ...smtp,
     provider: 'ses',
-    config: { ...postboxConfig, endpoint: '', configurationSet: 'marketing' },
+    config: { ...compatibleConfig, endpoint: '', configurationSet: 'marketing' },
   }
   worker.use(...list([ses]), saveCredentials(bodies))
   const screen = await render()

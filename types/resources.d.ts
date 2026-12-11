@@ -3157,7 +3157,7 @@ export default interface Resources {
           "inbox": "Test inbox",
           "inboxHint": "Keeps messages instead of sending them. No credentials.",
           "sesCompatible": "SES-compatible service",
-          "sesCompatibleHint": "Any provider with the SES API, such as Yandex Cloud Postbox. Needs its endpoint URL.",
+          "sesCompatibleHint": "Any provider with the SES API, such as a self-hosted gateway. Needs its endpoint URL.",
           "sesHint": "AWS SES. Needs a region and an access key.",
           "smtpHint": "Any SMTP server",
           "telegram": "Telegram bot",

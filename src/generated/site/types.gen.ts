@@ -7681,7 +7681,7 @@ export type SesConfig = {
   from: EmailAddress;
   fromName: string | null;
   /**
-   * Custom SES-compatible API endpoint (e.g. Yandex Cloud Postbox); empty for AWS
+   * Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS
    */
   endpoint: string | null;
   /**
@@ -7709,7 +7709,7 @@ export type SesConfigInput = {
   from: EmailAddress;
   fromName?: string | null;
   /**
-   * Custom SES-compatible API endpoint (e.g. Yandex Cloud Postbox); empty for AWS
+   * Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS
    */
   endpoint?: string | null;
   /**
@@ -13294,7 +13294,7 @@ export type SiteSesConfig = {
    */
   fromName: string;
   /**
-   * An SES-compatible service's API endpoint (e.g. Yandex Cloud Postbox); `''` for AWS
+   * An SES-compatible service's API endpoint (e.g. a self-hosted gateway); `''` for AWS
    */
   endpoint: string;
   /**

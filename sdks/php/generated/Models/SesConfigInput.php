@@ -68,7 +68,7 @@ class SesConfigInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the endpoint property value. Custom SES-compatible API endpoint (e.g. Yandex Cloud Postbox); empty for AWS
+     * Gets the endpoint property value. Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS
      * @return SesConfigInput_endpoint|null
     */
     public function getEndpoint(): ?SesConfigInput_endpoint {
@@ -197,7 +197,7 @@ class SesConfigInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the endpoint property value. Custom SES-compatible API endpoint (e.g. Yandex Cloud Postbox); empty for AWS
+     * Sets the endpoint property value. Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS
      * @param SesConfigInput_endpoint|null $value Value to set for the endpoint property.
     */
     public function setEndpoint(?SesConfigInput_endpoint $value): void {
