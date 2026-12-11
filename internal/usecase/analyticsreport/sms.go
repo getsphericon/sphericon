@@ -65,43 +65,30 @@ func (m *UseCase) SMS(ctx context.Context, s *ent.Scoped, w Window) (*SMSReport,
 	if err != nil {
 		return nil, err
 	}
-	byDay, err := smsCounts(ctx, s, days, true)
+	codes, err := undeliveredCodes(ctx, s, days)
 	if err != nil {
 		return nil, err
 	}
-	current, err := smsPeriod(ctx, s, days, byDay)
+	counts, err := actionCounts(ctx, s, days, systemevent.SmsUnsubscribed, systemevent.SmsReceived)
 	if err != nil {
 		return nil, err
 	}
-	prev := days.Previous()
-	before, err := smsCounts(ctx, s, prev, false)
+	own := []ownCount{
+		{alias: "delivered", matching: outboundmessage.DeliveredAtNotNil()},
+		{alias: "undelivered", matching: outboundmessage.UndeliveredAtNotNil()},
+	}
+	current, previous, series, err := channelReport(ctx, s, channels.SMS, days, own,
+		func(w reportday.Window, rows []smsRow, at side) (SMSPeriod, error) {
+			return smsPeriod(w, rows, codes.at(at), counts.at(at)), nil
+		}, smsPoint)
 	if err != nil {
 		return nil, err
 	}
-	previous, err := smsPeriod(ctx, s, prev, before)
-	if err != nil {
-		return nil, err
-	}
-	return &SMSReport{Current: current, Previous: previous, Series: dailySeries(days, byDay, smsPoint)}, nil
-}
-
-func smsCounts(ctx context.Context, s *ent.Scoped, w reportday.Window, byDay bool) ([]smsRow, error) {
-	return channelCounts[smsRow](ctx, s, channels.SMS, w, byDay,
-		ownCount{alias: "delivered", matching: outboundmessage.DeliveredAtNotNil()},
-		ownCount{alias: "undelivered", matching: outboundmessage.UndeliveredAtNotNil()},
-	)
+	return &SMSReport{Current: current, Previous: previous, Series: series}, nil
 }
 
 // smsPeriod is the period w from its rows, with the reasons and the Events read beside them.
-func smsPeriod(ctx context.Context, s *ent.Scoped, w reportday.Window, rows []smsRow) (SMSPeriod, error) {
-	codes, err := undeliveredCodes(ctx, s, w)
-	if err != nil {
-		return SMSPeriod{}, err
-	}
-	counts, err := actionCounts(ctx, s, w, systemevent.SmsUnsubscribed, systemevent.SmsReceived)
-	if err != nil {
-		return SMSPeriod{}, err
-	}
+func smsPeriod(w reportday.Window, rows []smsRow, codes []UndeliveredCode, counts map[string]int) SMSPeriod {
 	shared := sendsOf(rows)
 	var delivered, undelivered int
 	for _, r := range rows {
@@ -113,7 +100,7 @@ func smsPeriod(ctx context.Context, s *ent.Scoped, w reportday.Window, rows []sm
 		Delivered:     delivered, Undelivered: undelivered, UndeliveredRate: ratio.Of(undelivered, shared.sent),
 		UndeliveredCodes: codes,
 		Unsubscribed:     counts[systemevent.SmsUnsubscribed], Received: counts[systemevent.SmsReceived],
-	}, nil
+	}
 }
 
 func smsPoint(day string, rows []smsRow) SMSPoint {
@@ -125,28 +112,48 @@ func smsPoint(day string, rows []smsRow) SMSPoint {
 	return p
 }
 
-// undeliveredCodes splits the undelivered texts sent in w by the code stored with their stamp.
-func undeliveredCodes(ctx context.Context, s *ent.Scoped, w reportday.Window) ([]UndeliveredCode, error) {
-	var rows []struct {
+// undeliveredCodes splits the undelivered texts sent in each period of days by the code stored with
+// their stamp, in one read over both.
+func undeliveredCodes(ctx context.Context, s *ent.Scoped, days reportday.Window) (pair[[]UndeliveredCode], error) {
+	w := both(days)
+	type codeRow struct {
+		Day      string  `sql:"day"`
 		Code     *string `sql:"code"`
 		Messages int     `sql:"messages"`
 	}
+	var rows []codeRow
 	err := s.OutboundMessage().Query().
-		Where(channelSentIn(channels.SMS, w), outboundmessage.UndeliveredAtNotNil()).
+		Where(channelSentIn([]channels.Channel{channels.SMS}, w), outboundmessage.UndeliveredAtNotNil()).
 		Modify(func(sel *sql.Selector) {
 			code := sel.C(outboundmessage.FieldUndeliveredCode)
-			sel.Select(sql.As(code, "code"), sql.As(sql.Count("*"), "messages")).GroupBy(code)
+			sel.Select(sql.As(code, "code"), sql.As(sql.Count("*"), "messages")).
+				AppendSelectExprAs(reportday.Label(sel.C(outboundmessage.FieldSentAt), w.Loc), "day").
+				GroupBy(code, "day")
 		}).
 		Scan(ctx, &rows)
 	if err != nil {
-		return nil, err
+		return pair[[]UndeliveredCode]{}, err
 	}
-	codes := make([]UndeliveredCode, 0, len(rows))
-	for _, r := range rows {
-		codes = append(codes, UndeliveredCode{Code: r.Code, Messages: r.Messages})
+	split := splitByDay(days, rows, func(r codeRow) string { return r.Day })
+	codesOf := func(rows []codeRow) []UndeliveredCode {
+		byCode := map[string]*UndeliveredCode{}
+		codes := make([]UndeliveredCode, 0, len(rows))
+		for _, r := range rows {
+			key := lo.FromPtr(r.Code)
+			if r.Code == nil {
+				key = "\x00none" // a code the provider reported never holds a NUL
+			}
+			if c, ok := byCode[key]; ok {
+				c.Messages += r.Messages
+				continue
+			}
+			codes = append(codes, UndeliveredCode{Code: r.Code, Messages: r.Messages})
+			byCode[key] = &codes[len(codes)-1]
+		}
+		slices.SortFunc(codes, mostTextsFirst)
+		return codes
 	}
-	slices.SortFunc(codes, mostTextsFirst)
-	return codes, nil
+	return pair[[]UndeliveredCode]{Current: codesOf(split.Current), Previous: codesOf(split.Previous)}, nil
 }
 
 // mostTextsFirst orders the codes by their texts, most first, then by code, no code last.

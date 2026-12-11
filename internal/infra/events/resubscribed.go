@@ -37,11 +37,12 @@ func (e *EmailResubscribed) Project() Projection {
 // (telegram.resubscribed): a `/start` that made no new Binding, or an unblock, lifted the
 // Channel-wide opt-out of a Telegram user it is Bound to (ADR 0211). IntegrationID names the bot asked, as
 // telegram.unsubscribed names the bot stopped. It occurred at ObservedAt. DedupID is unique per
-// Contact, so a redelivery records nothing twice.
+// Contact, so a redelivery records nothing twice. Destination is the Telegram user id the return is of.
 type TelegramResubscribed struct {
 	WorkspaceID   int64     `json:"workspaceId"`
 	ContactID     int64     `json:"contactId"`
 	Email         string    `json:"email,omitempty"`
+	Destination   string    `json:"destination"`
 	IntegrationID int64     `json:"integrationId,omitempty"`
 	DedupID       string    `json:"dedupId,omitempty"`
 	ObservedAt    time.Time `json:"observedAt"`
@@ -53,7 +54,7 @@ func (e *TelegramResubscribed) Workspace() int64           { return e.WorkspaceI
 func (e *TelegramResubscribed) EventID() string            { return e.DedupID }
 func (e *TelegramResubscribed) ObservationTime() time.Time { return e.ObservedAt }
 func (e *TelegramResubscribed) Project() Projection {
-	props := map[string]any{}
+	props := map[string]any{DestinationProperty: e.Destination}
 	setNonZero(props, "integrationId", e.IntegrationID)
 	return Projection{
 		Subject: e.Email, Action: systemevent.TelegramResubscribed, Email: e.Email, ContactID: e.ContactID,

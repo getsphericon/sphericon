@@ -16,8 +16,8 @@
 // Each erase step lists a batch of the Workspace's rows of one entity and deletes them itself
 // through *ent.Scoped, whichever module owns the table, the Enterprise Edition's included
 // (ADR 0110): no rule of an owner governs the rows of a Workspace past its window. The Images'
-// step first has the image library delete their stored files (images.Module.DeleteFiles), then
-// deletes the rows: a file that fails to go keeps its row, so the next erase retries it.
+// step queues the deletion of their stored files (images.DeleteFilesArgs) in the transaction that
+// deletes the rows, so the object store is never called under the transaction's locks.
 package workspacedeletion
 
 import (

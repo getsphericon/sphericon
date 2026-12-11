@@ -141,30 +141,23 @@ func channelRows(ctx context.Context, s *ent.Scoped, days reportday.Window) ([]O
 	if err != nil {
 		return nil, err
 	}
-	prev := days.Previous()
-	leftBefore, err := actionCounts(ctx, s, prev, unsubscribes...)
+	counts, err := channelCounts[ChannelRow](ctx, s, all, both(days))
 	if err != nil {
 		return nil, err
 	}
+	byChannel := lo.GroupBy(counts, func(r ChannelRow) channels.Channel { return r.Channel })
 	rows := make([]OverviewChannel, 0, len(all))
 	for i, ch := range all {
-		byDay, err := channelCounts[ChannelRow](ctx, s, ch, days, true)
-		if err != nil {
-			return nil, err
-		}
-		before, err := channelCounts[ChannelRow](ctx, s, ch, prev, false)
-		if err != nil {
-			return nil, err
-		}
-		now, then := sendsOf(byDay), sendsOf(before)
+		split := splitByDay(days, byChannel[ch], func(r ChannelRow) string { return r.Day })
+		now, then := sendsOf(split.Current), sendsOf(split.Previous)
 		if now.sent == 0 && then.sent == 0 && !lo.Contains(live, ch) {
 			continue
 		}
 		rows = append(rows, OverviewChannel{
 			Channel:  ch,
-			Current:  figuresOf(now, left[unsubscribes[i]]),
-			Previous: figuresOf(then, leftBefore[unsubscribes[i]]),
-			Series:   dailySeries(days, byDay, channelPoint),
+			Current:  figuresOf(now, left.Current[unsubscribes[i]]),
+			Previous: figuresOf(then, left.Previous[unsubscribes[i]]),
+			Series:   dailySeries(days, split.Current, channelPoint),
 		})
 	}
 	return rows, nil

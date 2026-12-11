@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"testing"
 	"time"
 
@@ -323,6 +324,19 @@ func (env *TestEnv) runNextStep(t *testing.T, work performFunc) bool {
 func (env *TestEnv) JobRowsOf(t *testing.T, kind string) []*rivertype.JobRow {
 	t.Helper()
 	return listRows(t, env.riverClient, river.NewJobListParams().Kinds(kind))
+}
+
+// RecordJobFailure gives the queued job id an error, metadata, a tag and a worker the way a failed
+// attempt leaves them in river's row, each holding marker, so a test can assert the marker never
+// reaches a reader that must not show them.
+func (env *TestEnv) RecordJobFailure(t *testing.T, id int64, marker string) {
+	t.Helper()
+	failure := fmt.Sprintf(`{"at":"2026-01-01T00:00:00Z","attempt":1,"error":%q,"trace":%q}`, marker, marker)
+	// raw sql: river_job has no ent schema and river exposes no call that sets a row's errors or metadata
+	_, err := env.SQLDB.ExecContext(t.Context(),
+		`UPDATE river_job SET errors = ARRAY[$2]::jsonb[], metadata = jsonb_build_object($3::text, $3::text),
+			tags = ARRAY[$3], attempted_by = ARRAY[$3] WHERE id = $1`, id, failure, marker)
+	require.NoError(t, err)
 }
 
 // JobSchedules returns when the queued jobs of kind are due, oldest first.
