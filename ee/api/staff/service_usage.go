@@ -2,6 +2,7 @@ package staff
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/ee/api/staff/resources"
 	"time"
 
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
@@ -41,7 +42,7 @@ func (h *ServiceHandlers) ServiceWorkspaceUsageGet(ctx context.Context, params s
 	if err != nil {
 		return nil, err
 	}
-	got, err := h.module.WorkspaceUsage(ctx, int64(params.WorkspaceId), period)
+	got, err := h.module.WorkspaceUsage(ctx, resources.ServiceEntityKey(params.WorkspaceId), period)
 	if err != nil {
 		return nil, err
 	}

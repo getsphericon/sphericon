@@ -585,7 +585,7 @@ func (c *InputsImpl) ContactImportRefusalIn(source site.ContactImportRefusal) cs
 }
 func (c *InputsImpl) ContactImportReport(source site.SiteContactImportsReportParams) contactimports.ReportInput {
 	var contactimportsReportInput contactimports.ReportInput
-	contactimportsReportInput.ImportID = int64(source.ImportId)
+	contactimportsReportInput.ImportID = EntityKey(source.ImportId)
 	contactimportsReportInput.Token = source.Token
 	// contactimportsReportInput.Session: ignore
 	return contactimportsReportInput
@@ -822,7 +822,7 @@ func (c *InputsImpl) EngagementTrackingState(source site.EngagementTrackingState
 func (c *InputsImpl) EnrollmentsFilter(source site.SiteEnrollmentsListParams) automations.EnrollmentsFilter {
 	var automationsEnrollmentsFilter automations.EnrollmentsFilter
 	automationsEnrollmentsFilter.WithFailure = boolIn(source.WithFailure)
-	automationsEnrollmentsFilter.AutomationID = int64(source.AutomationId)
+	automationsEnrollmentsFilter.AutomationID = EntityKey(source.AutomationId)
 	automationsEnrollmentsFilter.Status = enrollmentStatusIn(source.Status)
 	automationsEnrollmentsFilter.Search = stringIn(source.Search)
 	return automationsEnrollmentsFilter
@@ -841,7 +841,7 @@ func (c *InputsImpl) EntryPolicy(source site.EntryPolicy) automationversion.Entr
 }
 func (c *InputsImpl) FiringsFilter(source site.SiteRuleFiringsListParams) rules.FiringsFilter {
 	var rulesFiringsFilter rules.FiringsFilter
-	rulesFiringsFilter.RuleID = int64(source.RuleId)
+	rulesFiringsFilter.RuleID = EntityKey(source.RuleId)
 	rulesFiringsFilter.Event = stringIn(source.Action)
 	rulesFiringsFilter.Search = stringIn(source.Search)
 	return rulesFiringsFilter
@@ -1033,7 +1033,7 @@ func (c *InputsImpl) OptionalConsentChange(source *site.SiteOptionalConsentChang
 }
 func (c *InputsImpl) PasskeyRemove(source site.SitePasskeysRemoveParams) passkeys.RemoveInput {
 	var passkeysRemoveInput passkeys.RemoveInput
-	passkeysRemoveInput.ID = int64(source.ID)
+	passkeysRemoveInput.ID = EntityKey(source.ID)
 	// passkeysRemoveInput.Proof: ignore
 	return passkeysRemoveInput
 }
@@ -1310,7 +1310,7 @@ func (c *InputsImpl) SMSTestAddress(source *site.SiteTestSendSmsBroadcastInput) 
 func (c *InputsImpl) SecondFactorConfirm(source *site.SiteSecondFactorConfirmInput) secondfactors.ConfirmInput {
 	var secondfactorsConfirmInput secondfactors.ConfirmInput
 	if source != nil {
-		secondfactorsConfirmInput.EnrollmentID = int64((*source).EnrollmentId)
+		secondfactorsConfirmInput.EnrollmentID = EntityKey((*source).EnrollmentId)
 		secondfactorsConfirmInput.Code = (*source).Code
 		// secondfactorsConfirmInput.Proof: ignore
 	}
@@ -1335,7 +1335,7 @@ func (c *InputsImpl) SecondFactorRequire(source *site.SiteRequireSecondFactorInp
 func (c *InputsImpl) SegmentContactsPage(source site.SiteSegmentContactsListParams) segments.PageInput {
 	var segmentsPageInput segments.PageInput
 	segmentsPageInput.Search = stringIn(source.Search)
-	segmentsPageInput.SegmentID = int64(source.SegmentId)
+	segmentsPageInput.SegmentID = EntityKey(source.SegmentId)
 	segmentsPageInput.Cursor = stringIn(source.Cursor)
 	segmentsPageInput.Limit = limitIn(source.Limit)
 	return segmentsPageInput
@@ -1582,7 +1582,7 @@ func (c *InputsImpl) SiteTelegramBroadcastContentPatch(source site.SiteTelegramB
 }
 func (c *InputsImpl) SkippedEntriesFilter(source site.SiteSkippedEntriesListParams) automations.SkippedEntriesFilter {
 	var automationsSkippedEntriesFilter automations.SkippedEntriesFilter
-	automationsSkippedEntriesFilter.AutomationID = int64(source.AutomationId)
+	automationsSkippedEntriesFilter.AutomationID = EntityKey(source.AutomationId)
 	automationsSkippedEntriesFilter.ContactID = entityIDIn(source.ContactId)
 	return automationsSkippedEntriesFilter
 }
@@ -1920,7 +1920,7 @@ func (c *InputsImpl) WorkspaceCreate(source *site.SiteCreateWorkspaceInput) work
 func (c *InputsImpl) WorkspaceRestore(source site.SiteWorkspacesRestoreParams) workspaceview.RestoreInput {
 	var workspaceviewRestoreInput workspaceview.RestoreInput
 	// workspaceviewRestoreInput.UserID: ignore
-	workspaceviewRestoreInput.WorkspaceID = int64(source.ID)
+	workspaceviewRestoreInput.WorkspaceID = EntityKey(source.ID)
 	// workspaceviewRestoreInput.Actor: ignore
 	// workspaceviewRestoreInput.StrongSession: ignore
 	return workspaceviewRestoreInput

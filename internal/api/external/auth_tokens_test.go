@@ -24,7 +24,7 @@ func TestExternalAuthMeDescribesTheCallingToken(t *testing.T) {
 	info, err := env.ExternalAnchor(t).AuthMeGet(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.AnchorTokenName, info.Response.Name)
-	assert.EqualValues(t, fixtures.AnchorTokenID, int64(info.Response.ID))
+	assert.EqualValues(t, fixtures.AnchorTokenID, testhelper.Key(info.Response.ID))
 }
 
 func TestExternalAuthMeRequiresACredential(t *testing.T) {
@@ -79,7 +79,7 @@ func TestExternalAuthTokensListIsNewestFirst(t *testing.T) {
 
 	list, err := env.ExternalAnchor(t).AuthTokensList(ctx, externalapi.AuthTokensListParams{})
 	require.NoError(t, err)
-	got := lo.Map(list.Response.Items, func(it externalapi.ApiTokenInfo, _ int) int64 { return int64(it.ID) })
+	got := lo.Map(list.Response.Items, func(it externalapi.ApiTokenInfo, _ int) int64 { return testhelper.Key(it.ID) })
 
 	want, err := env.DB.ApiToken.Query().
 		Where(apitoken.WorkspaceID(fixtures.AcmeID)).
@@ -103,7 +103,7 @@ func TestExternalAuthTokensCreate(t *testing.T) {
 	require.NoError(t, err)
 	assert.NotEmpty(t, created.Response.Token)
 
-	row, err := env.DB.ApiToken.Get(ctx, int64(created.Response.TokenInfo.ID))
+	row, err := env.DB.ApiToken.Get(ctx, testhelper.Key(created.Response.TokenInfo.ID))
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.AcmeID, row.WorkspaceID)
 	assert.Equal(t, []string{"contacts:read"}, row.Scopes)
@@ -137,7 +137,7 @@ func TestExternalAuthTokensDelete(t *testing.T) {
 	_, err = env.ExternalWithToken(t, bearer).ContactsList(ctx, externalapi.ContactsListParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusUnauthorized, "a revoked token no longer authenticates")
 
-	_, err = c.AuthTokensDelete(ctx, externalapi.AuthTokensDeleteParams{ID: 999999})
+	_, err = c.AuthTokensDelete(ctx, externalapi.AuthTokensDeleteParams{ID: testhelper.EID[externalapi.EntityId](999999)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
 	_, err = env.ExternalScoped(t, apitokens.ScopeTokensRead).AuthTokensDelete(ctx, externalapi.AuthTokensDeleteParams{ID: victim})
@@ -169,7 +169,7 @@ func TestExternalAuthTokensBootstrap(t *testing.T) {
 
 	created, err := c.AuthTokensBootstrap(ctx, in, externalapi.AuthTokensBootstrapParams{XBootstrapToken: "bootstrap-secret"})
 	require.NoError(t, err)
-	row, err := env.DB.ApiToken.Get(ctx, int64(created.Response.TokenInfo.ID))
+	row, err := env.DB.ApiToken.Get(ctx, testhelper.Key(created.Response.TokenInfo.ID))
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.AcmeID, row.WorkspaceID, "the oldest workspace")
 	assert.Equal(t, []string{"tokens:write"}, row.Scopes)

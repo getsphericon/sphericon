@@ -34,7 +34,7 @@ var (
 func sendLinked(t *testing.T, env *testhelper.TestEnv, dest string, track externalapi.OptBool) *externalapi.MessageResource {
 	t.Helper()
 	res, err := env.ExternalScoped(t, apitokens.ScopeEmailsSend).EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
-		TemplateId:  externalapi.EntityId(fixtures.TemplateWithLinkID),
+		TemplateId:  testhelper.EID[externalapi.EntityId](fixtures.TemplateWithLinkID),
 		Destination: externalapi.EmailAddress(dest),
 		Track:       track,
 	}, externalapi.EmailsSendParams{})

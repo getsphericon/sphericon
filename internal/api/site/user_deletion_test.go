@@ -182,12 +182,12 @@ func TestTheOnlyOwnerOfLiveWorkspacesIsRefusedWithTheirList(t *testing.T) {
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	listed := lo.Map(refused.Workspaces, func(w siteapi.SoleOwnedWorkspace, _ int) string { return w.Name })
 	assert.Equal(t, []string{fixtures.PiedPiperName, fixtures.AviatoName}, listed)
-	assert.EqualValues(t, fixtures.PiedPiperID, refused.Workspaces[0].ID)
+	assert.Equal(t, testhelper.EID[siteapi.EntityId](fixtures.PiedPiperID), refused.Workspaces[0].ID)
 	exists := userExists(t, env, fixtures.SoleOwnerDoraEmail)
 	assert.True(t, exists)
 	assert.Empty(t, env.SystemMail.Messages())
 	remaining := workspaceIDs(t, dora)
-	assert.Equal(t, []siteapi.EntityId{fixtures.PiedPiperID, fixtures.AviatoID}, remaining)
+	assert.Equal(t, []siteapi.EntityId{testhelper.EID[siteapi.EntityId](fixtures.PiedPiperID), testhelper.EID[siteapi.EntityId](fixtures.AviatoID)}, remaining)
 }
 
 func TestTheOnlyOwnerOfAWorkspaceInItsDeletionWindowIsNotBlocked(t *testing.T) {
@@ -229,7 +229,7 @@ func TestAnInvitationSentByTheDeletedUserStaysValidWithoutASenderAndCanBeRevoked
 	require.NoError(t, err)
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	items, err := john.SiteInvitationsList(t.Context(), siteapi.SiteInvitationsListParams{WorkspaceId: fixtures.AcmeID})
+	items, err := john.SiteInvitationsList(t.Context(), siteapi.SiteInvitationsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	sent, found := lo.Find(items, func(inv siteapi.SiteInvitationResource) bool {
 		return string(inv.Email) == fixtures.InvitationSentByAliceEmail
@@ -238,7 +238,7 @@ func TestAnInvitationSentByTheDeletedUserStaysValidWithoutASenderAndCanBeRevoked
 	assert.True(t, sent.InvitedByEmail.Null, "no sender is shown")
 
 	err = john.SiteInvitationsDelete(t.Context(), siteapi.SiteInvitationsDeleteParams{
-		WorkspaceId: fixtures.AcmeID, ID: sent.ID,
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: sent.ID,
 	})
 	require.NoError(t, err)
 }
@@ -277,14 +277,14 @@ func TestAuditEntriesOfTheDeletedUserKeepTheirIdAndName(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmeID, events.ActionMembershipDelete)
+	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), events.ActionMembershipDelete)
 
 	targets := auditTargetIDs(got)
 	require.Equal(t, []string{strconv.FormatInt(fixtures.AcmeMemberMembershipID, 10)}, targets)
 	assert.Equal(t, siteapi.AuditActorKindUser, got[0].Actor.Kind)
 	assert.Equal(t, fixtures.MemberMaryName, got[0].Actor.Name.Value)
 	assert.Equal(t, testhelper.ID(fixtures.MemberMaryID), got[0].Actor.ID.Value)
-	globex := entriesNamed(t, env, fixtures.OwnerJaneEmail, fixtures.GlobexID, events.ActionMembershipDelete)
+	globex := entriesNamed(t, env, fixtures.OwnerJaneEmail, testhelper.EID[siteapi.EntityId](fixtures.GlobexID), events.ActionMembershipDelete)
 	globexTargets := auditTargetIDs(globex)
 	assert.Equal(t, []string{strconv.FormatInt(fixtures.GlobexMaryMembershipID, 10)}, globexTargets, "every Workspace the User belonged to records its own removal")
 }

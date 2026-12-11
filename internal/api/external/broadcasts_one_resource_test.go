@@ -69,9 +69,9 @@ func TestExternalBroadcastOfEveryChannelIsCreatedReadUpdatedAndScheduledAtOneAdd
 	}{
 		{"email", `{"channel":"email","name":"Spring","segmentId":"` + segment + `","content":{"channel":"email","subject":"Hello"}}`,
 			`{"channel":"email","name":"Spring v2","content":{"channel":"email","subject":"Edited"}}`, "subject", "Edited"},
-		{"sms", `{"channel":"sms","name":"Flash","segmentId":"` + segment + `","integrationId":"` + strconv.FormatInt(int64(sms.Integration.ID), 10) + `","content":{"channel":"sms","text":"Hi"}}`,
+		{"sms", `{"channel":"sms","name":"Flash","segmentId":"` + segment + `","integrationId":"` + strconv.FormatInt(testhelper.Key(sms.Integration.ID), 10) + `","content":{"channel":"sms","text":"Hi"}}`,
 			`{"channel":"sms","name":"Flash v2","content":{"channel":"sms","text":"Edited"}}`, "text", "Edited"},
-		{"telegram", `{"channel":"telegram","name":"News","segmentId":"` + segment + `","integrationId":"` + strconv.FormatInt(int64(bot.Integration.ID), 10) + `","content":{"channel":"telegram","text":"Hi"}}`,
+		{"telegram", `{"channel":"telegram","name":"News","segmentId":"` + segment + `","integrationId":"` + strconv.FormatInt(testhelper.Key(bot.Integration.ID), 10) + `","content":{"channel":"telegram","text":"Hi"}}`,
 			`{"channel":"telegram","name":"News v2","content":{"channel":"telegram","text":"Edited"}}`, "text", "Edited"},
 	}
 	for _, tc := range cases {

@@ -23,20 +23,20 @@ import (
 func optOutOf(ch siteapi.ChannelStateChannel, src sendingsource.Source) *siteapi.ContactOptOutInput {
 	in := siteapi.SendingSourceInput{Kind: siteapi.SendingSourceKind(src.Kind())}
 	if id, ok := src.AutomationID(); ok {
-		in.AutomationId = siteapi.NewOptEntityId(siteapi.EntityId(id))
+		in.AutomationId = siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](id))
 	}
 	return &siteapi.ContactOptOutInput{Channel: ch, SendingSource: in}
 }
 
 // optOutParams names a Contact of the Workspace for an opt-out.
 func optOutParams(workspaceID, contactID int64) siteapi.SiteContactOptOutsCreateParams {
-	return siteapi.SiteContactOptOutsCreateParams{WorkspaceId: siteapi.EntityId(workspaceID), ContactId: siteapi.EntityId(contactID)}
+	return siteapi.SiteContactOptOutsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](workspaceID), ContactId: testhelper.EID[siteapi.EntityId](contactID)}
 }
 
 // acmeChannelOf is one Channel's entry in an Acme Contact's consent read.
 func acmeChannelOf(t *testing.T, c *siteapi.Client, contactID int64, ch siteapi.ChannelStateChannel) siteapi.ChannelConsent {
 	t.Helper()
-	return siteChannelOf(t, c, siteapi.SiteContactConsentsGetParams{WorkspaceId: fixtures.AcmeID, ContactId: siteapi.EntityId(contactID)}, ch)
+	return siteChannelOf(t, c, siteapi.SiteContactConsentsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: testhelper.EID[siteapi.EntityId](contactID)}, ch)
 }
 
 // nextSend is the Send eligibility of the next marketing send of src to the Destination on the
@@ -97,8 +97,8 @@ func TestAnOptOutOfAnAutomationFromTheContactsPageEndsTheEnrollment(t *testing.T
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
 	ctx := t.Context()
 	enrollment := siteapi.SiteEnrollmentsGetParams{
-		WorkspaceId: fixtures.AcmeID, AutomationId: siteapi.EntityId(fixtures.AutomationWelcomeSeriesID),
-		EnrollmentId: siteapi.EntityId(fixtures.AutomationRunWelcomeWaitingLaterID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: testhelper.EID[siteapi.EntityId](fixtures.AutomationWelcomeSeriesID),
+		EnrollmentId: testhelper.EID[siteapi.EntityId](fixtures.AutomationRunWelcomeWaitingLaterID),
 	}
 	before, err := member.SiteEnrollmentsGet(ctx, enrollment)
 	require.NoError(t, err)

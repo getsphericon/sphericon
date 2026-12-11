@@ -20,7 +20,7 @@ import (
 
 func controlGroup(t *testing.T, c *siteapi.Client) *siteapi.SiteControlGroupResource {
 	t.Helper()
-	got, err := c.SiteWorkspacesGetControlGroup(t.Context(), siteapi.SiteWorkspacesGetControlGroupParams{WorkspaceId: fixtures.AcmeID})
+	got, err := c.SiteWorkspacesGetControlGroup(t.Context(), siteapi.SiteWorkspacesGetControlGroupParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	return got
 }
@@ -28,12 +28,12 @@ func controlGroup(t *testing.T, c *siteapi.Client) *siteapi.SiteControlGroupReso
 // updateControlGroup changes Acme's Control group.
 func updateControlGroup(t *testing.T, c *siteapi.Client, in siteapi.SiteUpdateControlGroupInput) (*siteapi.SiteControlGroupResource, error) {
 	t.Helper()
-	return c.SiteWorkspacesUpdateControlGroup(t.Context(), &in, siteapi.SiteWorkspacesUpdateControlGroupParams{WorkspaceId: fixtures.AcmeID})
+	return c.SiteWorkspacesUpdateControlGroup(t.Context(), &in, siteapi.SiteWorkspacesUpdateControlGroupParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 }
 
 func controlGroupReport(t *testing.T, c *siteapi.Client) []siteapi.ControlGroupPeriodReport {
 	t.Helper()
-	got, err := c.SiteWorkspacesGetControlGroupReport(t.Context(), siteapi.SiteWorkspacesGetControlGroupReportParams{WorkspaceId: fixtures.AcmeID})
+	got, err := c.SiteWorkspacesGetControlGroupReport(t.Context(), siteapi.SiteWorkspacesGetControlGroupReportParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	return got.Periods
 }

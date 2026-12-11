@@ -28,7 +28,7 @@ func globexEmail(t *testing.T, env *testhelper.TestEnv) *siteapi.SiteAnalyticsEm
 	t.Helper()
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	report, err := jane.SiteAnalyticsEmailReport(t.Context(), siteapi.SiteAnalyticsEmailReportParams{
-		WorkspaceId: fixtures.GlobexID,
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID),
 		Range:       siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
 	})
 	require.NoError(t, err)
@@ -69,10 +69,10 @@ func TestABroadcastsFiguresReportItsUntrackedCount(t *testing.T) {
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	site, err := jane.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: fixtures.GlobexID, ID: siteapi.EntityId(fixtures.BroadcastGlobexID)})
+	site, err := jane.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastGlobexID)})
 	require.NoError(t, err)
 	api := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeBroadcastsRead))
-	report, err := api.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: externalapi.EntityId(fixtures.BroadcastGlobexID)})
+	report, err := api.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: testhelper.EID[externalapi.EntityId](fixtures.BroadcastGlobexID)})
 	require.NoError(t, err)
 
 	assert.Equal(t, siteapi.FigureConfidenceLow, site.Stats.OpenedCount.Confidence)
@@ -94,7 +94,7 @@ func TestABroadcastsOpenedAndClickedAreCountedOverItsTrackedMessages(t *testing.
 	env := testhelper.Setup(t)
 	api := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.UmbrellaID, apitokens.ScopeBroadcastsRead))
 
-	report, err := api.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{ID: externalapi.EntityId(fixtures.BroadcastUmbrellaTrackingMixID)})
+	report, err := api.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{ID: testhelper.EID[externalapi.EntityId](fixtures.BroadcastUmbrellaTrackingMixID)})
 	require.NoError(t, err)
 
 	assert.Equal(t, int32(3), report.Response.SentCount)

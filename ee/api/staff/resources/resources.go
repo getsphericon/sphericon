@@ -40,6 +40,10 @@ const PeriodLayout = "2006-01"
 // goverter:matchIgnoreCase
 // goverter:enum:unknown @panic
 // goverter:useZeroValueOnPointerInconsistency
+// goverter:extend StaffeeEntityID
+// goverter:extend StaffeeEntityKey
+// goverter:extend ServiceEntityID
+// goverter:extend ServiceEntityKey
 // goverter:extend staffTimestamp
 // goverter:extend github.com/getsphericon/sphericon/gen/staffee:NewNilStringFromPtr
 // goverter:extend nilTimestamp
@@ -158,6 +162,10 @@ type StaffConverter interface {
 // goverter:matchIgnoreCase
 // goverter:enum:unknown @panic
 // goverter:useZeroValueOnPointerInconsistency
+// goverter:extend StaffeeEntityID
+// goverter:extend StaffeeEntityKey
+// goverter:extend ServiceEntityID
+// goverter:extend ServiceEntityKey
 // goverter:extend serviceTimestamp
 // goverter:extend github.com/getsphericon/sphericon/gen/service:NewNilStringFromPtr
 // goverter:extend serviceNilTimestamp
@@ -323,3 +331,15 @@ func windowHours(d time.Duration) int32 { return narrow.Int32(d / time.Hour) }
 func staffAuditCredential(c StaffConverter, v *auditlog.Credential) staffeeapi.NilAuditCredential {
 	return convert.NilVia[staffeeapi.NilAuditCredential](v, c.AuditCredentialToResource)
 }
+
+// StaffeeEntityID and StaffeeEntityKey are the one place a primary key crosses the contract boundary: the
+// domain holds it as an int64 and the contract writes it as the EntityId string.
+func StaffeeEntityID(key int64) staffeeapi.EntityId { return convert.ID[staffeeapi.EntityId](key) }
+
+func StaffeeEntityKey(id staffeeapi.EntityId) int64 { return convert.Key(id) }
+
+// ServiceEntityID and ServiceEntityKey are the one place a primary key crosses the contract boundary: the
+// domain holds it as an int64 and the contract writes it as the EntityId string.
+func ServiceEntityID(key int64) serviceapi.EntityId { return convert.ID[serviceapi.EntityId](key) }
+
+func ServiceEntityKey(id serviceapi.EntityId) int64 { return convert.Key(id) }

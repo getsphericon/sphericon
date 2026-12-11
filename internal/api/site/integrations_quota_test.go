@@ -21,7 +21,7 @@ import (
 func reread(t *testing.T, env *testhelper.TestEnv, c *siteapi.Client, id siteapi.EntityId) siteapi.ProviderLimitStatus {
 	t.Helper()
 	env.PerformEnqueuedJobs(t, integrations.RefreshQuotaArgs{})
-	got, err := c.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{WorkspaceId: fixtures.AcmeID, ID: id})
+	got, err := c.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: id})
 	require.NoError(t, err)
 	res := got
 	return res.ProviderLimit
@@ -39,7 +39,7 @@ func TestSiteIntegrationsSaveDiscoversTheSESQuota(t *testing.T) {
 	created, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
 		Name: siteapi.NewOptName("SES"), Config: sesInput("eu-west-1", "AKIA1234", "secret"),
 		MaxPerDay: siteapi.NewOptNilMaxPerDay(1000),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	status := reread(t, env, c, created.ID)
 
@@ -61,7 +61,7 @@ func TestSiteIntegrationsFailedQuotaLookupWarnsAndLaterSuccessClearsIt(t *testin
 
 	created, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
 		Name: siteapi.NewOptName("SES"), Config: sesInput("eu-west-1", "AKIA1234", "secret"),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	res := created
 	status := reread(t, env, c, res.ID)
@@ -71,7 +71,7 @@ func TestSiteIntegrationsFailedQuotaLookupWarnsAndLaterSuccessClearsIt(t *testin
 	assert.True(t, status.PerSecond.Limit.Null)
 
 	// A manual value takes over as the only ceiling, and the warning stays.
-	upd := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: res.ID}
+	upd := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: res.ID}
 	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
 		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(5),
 	}, upd)
@@ -109,7 +109,7 @@ func TestSiteIntegrationsReportTheProviderAccountStanding(t *testing.T) {
 
 	created, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
 		Name: siteapi.NewOptName("SES"), Config: sesInput("eu-west-1", "AKIA1234", "secret"),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 
 	id := created.ID
@@ -136,7 +136,7 @@ func TestSiteIntegrationsSMTPSaveDoesNotLookUpAQuota(t *testing.T) {
 
 	created, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
 		Name: siteapi.NewOptName("SMTP"), Config: smtpInput("smtp.example.com", "pw"),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	assert.Equal(t, []siteapi.ProviderLimitWarning{siteapi.ProviderLimitWarningUnlimited},
 		created.ProviderLimit.Warnings)

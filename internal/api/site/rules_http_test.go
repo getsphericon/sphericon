@@ -33,7 +33,7 @@ var hookAction = siteapi.SiteRuleActionInput{
 func storedHook(t *testing.T, env *testhelper.TestEnv, id siteapi.EntityId, i int) httpcall.Opened {
 	t.Helper()
 	m := testhelper.Module[*rules.Module](env)
-	r, err := m.Get(t.Context(), env.DB.Scoped(fixtures.AcmeID), int64(id))
+	r, err := m.Get(t.Context(), env.DB.Scoped(fixtures.AcmeID), testhelper.Key(id))
 	require.NoError(t, err)
 	_, draft := versioneddefinition.LiveAndDraft(r)
 	require.NotNil(t, draft)
@@ -48,7 +48,7 @@ func TestSiteRuleHTTPActionIsMaskedOnReadAndKeptOnEdit(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.EntityId(fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 
 	created, err := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
 		Name: siteapi.NewOptName("Call Slack"), TriggerEvents: []string{"signup"},
@@ -84,9 +84,9 @@ func TestSiteRuleSentBackAsReadChangesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.EntityId(fixtures.AcmeID)
-	vip := ruleEdit(t, c, fixtures.RuleVipOnlyID)
-	greeting := ruleEdit(t, c, fixtures.RuleEnrollGreetingID)
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	vip := ruleEdit(t, c, testhelper.EID[siteapi.EntityId](fixtures.RuleVipOnlyID))
+	greeting := ruleEdit(t, c, testhelper.EID[siteapi.EntityId](fixtures.RuleEnrollGreetingID))
 	created, err := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
 		Name: siteapi.NewOptName("Every kind"), TriggerEvents: []string{"signup", "purchase"},
 		Condition: siteapi.NewOptRuleConditionInput(vip.Condition),
@@ -121,12 +121,12 @@ func TestSiteRuleActionIgnoresTheFieldsOfOtherKinds(t *testing.T) {
 		Name: siteapi.NewOptName("Tag them"), TriggerEvents: []string{"signup"},
 		Actions: []siteapi.SiteRuleActionInput{{
 			Type: siteapi.RuleActionTypeApplyTag, Tag: siteapi.NewOptString("vip"),
-			AutomationId: siteapi.NewOptNilEntityId(siteapi.EntityId(fixtures.AutomationWelcomeSeriesID)),
+			AutomationId: siteapi.NewOptNilEntityId(testhelper.EID[siteapi.EntityId](fixtures.AutomationWelcomeSeriesID)),
 			URL:          siteapi.NewOptString("not a url"), Body: siteapi.NewOptString("{{"),
 			Headers: []siteapi.SiteRuleHttpHeaderInput{{Name: "Host"}},
 			Secret:  siteapi.NewOptString("not a secret!"),
 		}},
-	}, siteapi.SiteRulesCreateParams{WorkspaceId: fixtures.AcmeID})
+	}, siteapi.SiteRulesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 
 	require.NoError(t, err)
 	got := created.Actions[0]
@@ -146,12 +146,12 @@ func TestSiteRuleUpdateReadsAnActionSwitchedToAnotherKindByItsKind(t *testing.T)
 	created, err := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
 		Name: siteapi.NewOptName("Call Slack"), TriggerEvents: []string{"signup"},
 		Actions: []siteapi.SiteRuleActionInput{hookAction},
-	}, siteapi.SiteRulesCreateParams{WorkspaceId: fixtures.AcmeID})
+	}, siteapi.SiteRulesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	edit := testhelper.Resend[siteapi.SiteUpdateRuleInput](t, created)
 	edit.Actions[0].Type, edit.Actions[0].Tag = siteapi.RuleActionTypeApplyTag, "slack"
 
-	updated, err := c.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
+	updated, err := c.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID})
 
 	require.NoError(t, err)
 	got := updated.Actions[0]
@@ -172,7 +172,7 @@ func TestSiteRuleRefusesAnActionFieldByItsPlace(t *testing.T) {
 	_, err := c.SiteRulesCreate(t.Context(), &siteapi.SiteCreateRuleInput{
 		Name: siteapi.NewOptName("Call"), TriggerEvents: []string{"signup"},
 		Actions: []siteapi.SiteRuleActionInput{{Type: siteapi.RuleActionTypeApplyTag, Tag: siteapi.NewOptString("seen")}, badSecret},
-	}, siteapi.SiteRulesCreateParams{WorkspaceId: fixtures.AcmeID})
+	}, siteapi.SiteRulesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, []string{"/actions/1/secret"}, lo.Keys(testhelper.FieldDetails(problem.Errors)))
@@ -193,7 +193,7 @@ func TestSiteRuleHTTPActionRefusesASixthHeader(t *testing.T) {
 	})
 
 	_, err := raw.SiteRulesCreate(t.Context(), &siteapi.SiteCreateRuleInput{},
-		siteapi.SiteRulesCreateParams{WorkspaceId: fixtures.AcmeID})
+		siteapi.SiteRulesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	bad := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, siteapi.NewOptInt32(http.StatusBadRequest), bad.Status)
 }

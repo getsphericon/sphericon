@@ -43,7 +43,7 @@ func globexBroadcast(t *testing.T, env *testhelper.TestEnv) siteapi.SiteEmailBro
 	t.Helper()
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	b, err := jane.SiteEmailBroadcastsGet(t.Context(), siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: fixtures.GlobexID, ID: siteapi.EntityId(fixtures.BroadcastGlobexID)})
+	b, err := jane.SiteEmailBroadcastsGet(t.Context(), siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastGlobexID)})
 	require.NoError(t, err)
 	return b.Stats
 }

@@ -99,7 +99,7 @@ func TestExternalContactsExportByIDReturnsTheFullBundle(t *testing.T) {
 	})
 	assert.ElementsMatch(t, []string{"transactional <fixture-800@codebasics.dev>", "transactional <fixture-801@codebasics.dev>", "broadcast "}, sends,
 		"the transactional sends, one to an address with no Contact link, and the Broadcast recipient's own")
-	recipientOf := lo.Map(doc.BroadcastRecipients, func(r externalapi.ContactExportBroadcastRecipient, _ int) int64 { return int64(r.BroadcastId) })
+	recipientOf := lo.Map(doc.BroadcastRecipients, func(r externalapi.ContactExportBroadcastRecipient, _ int) int64 { return testhelper.Key(r.BroadcastId) })
 	assert.Equal(t, []int64{fixtures.BroadcastSentID}, recipientOf)
 }
 
@@ -223,7 +223,7 @@ func TestExternalContactsExportStreamsLargeContacts(t *testing.T) {
 	// The document stays one valid JSON value across the keyset pages and holds
 	// every Event of the Contact.
 	doc, _, _ := readExport(t, res)
-	exported := lo.Map(doc.Events, func(e externalapi.ContactExportEvent, _ int) int64 { return int64(e.ID) })
+	exported := lo.Map(doc.Events, func(e externalapi.ContactExportEvent, _ int) int64 { return testhelper.Key(e.ID) })
 	assert.ElementsMatch(t, stored, exported)
 }
 

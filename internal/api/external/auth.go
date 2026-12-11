@@ -3,6 +3,7 @@ package external
 import (
 	"context"
 	"fmt"
+	"github.com/getsphericon/sphericon/internal/api/external/resources"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
@@ -52,7 +53,7 @@ func (h *Handlers) AuthTokensBootstrap(ctx context.Context, req *externalapi.Cre
 
 // AuthTokensGet reads one API token of the Workspace, never its secret.
 func (h *Handlers) AuthTokensGet(ctx context.Context, params externalapi.AuthTokensGetParams) (*externalapi.ApiTokenInfoHeaders, error) {
-	token, err := h.tokens.Read(ctx, auth.TokenScoped(ctx), int64(params.ID))
+	token, err := h.tokens.Read(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -61,7 +62,7 @@ func (h *Handlers) AuthTokensGet(ctx context.Context, params externalapi.AuthTok
 }
 
 func (h *Handlers) AuthTokensDelete(ctx context.Context, params externalapi.AuthTokensDeleteParams) (*externalapi.AuthTokensDeleteNoContent, error) {
-	id := int64(params.ID)
+	id := resources.EntityKey(params.ID)
 
 	err := h.tokens.Revoke(ctx, auth.TokenScoped(ctx), id)
 	if err != nil {

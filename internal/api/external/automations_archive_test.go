@@ -47,7 +47,7 @@ func TestExternalAutomationsArchiveAndUnarchive(t *testing.T) {
 	archivedIDs := listedAutomationIDs(t, c, true)
 	assert.Contains(t, archivedIDs, id)
 
-	_, err = c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Name: externalapi.NewOptName("Renamed")}, externalapi.AutomationsUpdateParams{ID: id, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, int64(id)))})
+	_, err = c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Name: externalapi.NewOptName("Renamed")}, externalapi.AutomationsUpdateParams{ID: id, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, testhelper.Key(id)))})
 	testhelper.ExternalRefusal(t, err, http.StatusConflict, "an archived automation is read-only")
 
 	restored, err := c.AutomationsUnarchive(ctx, externalapi.AutomationsUnarchiveParams{ID: id})

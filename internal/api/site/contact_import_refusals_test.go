@@ -96,7 +96,7 @@ func TestAnImportedUnsubscribeOptsOutTheListedValuesOnly(t *testing.T) {
 	}
 	for _, a := range []string{"ann.moved@example.com", "carl.moved@example.com"} {
 		read := siteChannelOf(t, owner, siteapi.SiteContactConsentsGetParams{
-			WorkspaceId: fixtures.AcmeID, ContactId: siteapi.EntityId(contactByEmail(t, env, a).ID),
+			WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: testhelper.EID[siteapi.EntityId](contactByEmail(t, env, a).ID),
 		}, siteapi.ChannelStateChannelEmail)
 		assert.Equal(t, []siteapi.NilOptOutVia{siteapi.NewNilOptOutVia(siteapi.OptOutViaImported)},
 			lo.Map(read.OptOuts, func(o siteapi.StandingOptOut, _ int) siteapi.NilOptOutVia { return o.Via }), "the consent read says it too, of %s", a)
@@ -191,7 +191,7 @@ func TestAnImportedTelegramRefusalIsRecordedAtTheContactsBindings(t *testing.T) 
 	in.Columns[2] = refusalColumn(siteapi.ContactImportRefusalChannelTelegram, siteapi.ContactImportRefusalSuppression, "yes")
 	_, err := saveMapping(t, owner, imp, in)
 	require.NoError(t, err)
-	preview, err := owner.SiteContactImportsPreview(ctx, siteapi.SiteContactImportsPreviewParams{WorkspaceId: fixtures.AcmeID, ImportId: imp.ID})
+	preview, err := owner.SiteContactImportsPreview(ctx, siteapi.SiteContactImportsPreviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ImportId: imp.ID})
 	require.NoError(t, err)
 
 	done := runImport(t, env, owner, imp, in)
@@ -227,12 +227,12 @@ func TestARefusalColumnRecordingASuppressionNeedsSuppressionsManage(t *testing.T
 		}}
 	}
 
-	_, suppressing := imports.SaveMapping(ctx, acme, int64(imp.ID), contactimports.MappingInput{Mapping: mapping(csvimport.RefusalSuppression, channels.Email), Role: membership.RoleMember})
-	_, smsBroadcasts := imports.SaveMapping(ctx, acme, int64(imp.ID), contactimports.MappingInput{Mapping: mapping(csvimport.RefusalBroadcasts, channels.SMS), Role: membership.RoleOwner})
-	_, optingOut := imports.SaveMapping(ctx, acme, int64(imp.ID), contactimports.MappingInput{Mapping: mapping(csvimport.RefusalEverything, channels.Email), Role: membership.RoleMember})
-	_, err := imports.SaveMapping(ctx, acme, int64(imp.ID), contactimports.MappingInput{Mapping: mapping(csvimport.RefusalSuppression, channels.Email), Role: membership.RoleOwner})
+	_, suppressing := imports.SaveMapping(ctx, acme, testhelper.Key(imp.ID), contactimports.MappingInput{Mapping: mapping(csvimport.RefusalSuppression, channels.Email), Role: membership.RoleMember})
+	_, smsBroadcasts := imports.SaveMapping(ctx, acme, testhelper.Key(imp.ID), contactimports.MappingInput{Mapping: mapping(csvimport.RefusalBroadcasts, channels.SMS), Role: membership.RoleOwner})
+	_, optingOut := imports.SaveMapping(ctx, acme, testhelper.Key(imp.ID), contactimports.MappingInput{Mapping: mapping(csvimport.RefusalEverything, channels.Email), Role: membership.RoleMember})
+	_, err := imports.SaveMapping(ctx, acme, testhelper.Key(imp.ID), contactimports.MappingInput{Mapping: mapping(csvimport.RefusalSuppression, channels.Email), Role: membership.RoleOwner})
 	require.NoError(t, err)
-	_, runByMember := imports.Run(ctx, acme, int64(imp.ID), membership.RoleMember)
+	_, runByMember := imports.Run(ctx, acme, testhelper.Key(imp.ID), membership.RoleMember)
 
 	lacking := memberships.Require(membership.RoleMember, memberships.PermSuppressionsManage)
 	require.ErrorIs(t, suppressing, lacking)
@@ -369,7 +369,7 @@ func TestAContactImportPreviewCountsTheRefusalsOfTheWholeFile(t *testing.T) {
 	_, err := saveMapping(t, owner, imp, in)
 	require.NoError(t, err)
 
-	preview, err := owner.SiteContactImportsPreview(t.Context(), siteapi.SiteContactImportsPreviewParams{WorkspaceId: fixtures.AcmeID, ImportId: imp.ID})
+	preview, err := owner.SiteContactImportsPreview(t.Context(), siteapi.SiteContactImportsPreviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ImportId: imp.ID})
 	require.NoError(t, err)
 
 	assert.Equal(t, int32(1), preview.OptOuts)

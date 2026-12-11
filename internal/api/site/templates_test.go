@@ -17,7 +17,7 @@ func TestSiteTemplatesCRUD(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.EntityId(fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 
 	res, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
 		Name:    "Welcome",
@@ -54,7 +54,7 @@ func TestSiteBroadcastsTestSendHeldIs400(t *testing.T) {
 
 	_, err := c.SiteEmailBroadcastsTestSend(ctx, &siteapi.SiteTestSendEmailBroadcastInput{
 		Email: "qa@test.dev",
-	}, siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)})
+	}, siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastDraftID)})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
@@ -65,7 +65,7 @@ func TestSiteTemplatesMapABlankNameTo400(t *testing.T) {
 	ctx := t.Context()
 
 	_, err := c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{Name: siteapi.NewOptName("")},
-		siteapi.SiteTemplatesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.TemplateWelcomeID)})
+		siteapi.SiteTemplatesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.TemplateWelcomeID)})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, fixtures.TemplateWelcomeName, env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID).Name)
 }
@@ -75,6 +75,6 @@ func TestSiteTemplatesCreateMapsABlankNameTo400(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	_, err := c.SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{Name: ""},
-		siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
+		siteapi.SiteTemplatesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }

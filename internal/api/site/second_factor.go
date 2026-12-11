@@ -2,6 +2,7 @@ package site
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/kernel/convert"
 
 	"github.com/getsphericon/sphericon/ent"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -32,7 +33,7 @@ func (h *Handlers) SiteSecondFactorStartEnrollment(ctx context.Context, req *sit
 	if err != nil {
 		return nil, err
 	}
-	return &siteapi.SiteSecondFactorEnrollment{EnrollmentId: siteapi.EntityId(e.ID), Secret: e.Secret, OtpauthUri: e.URI}, nil
+	return &siteapi.SiteSecondFactorEnrollment{EnrollmentId: convert.ID[siteapi.EntityId](e.ID), Secret: e.Secret, OtpauthUri: e.URI}, nil
 }
 
 // SiteSecondFactorConfirmEnrollment activates the pending secret with the password

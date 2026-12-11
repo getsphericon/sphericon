@@ -20,11 +20,29 @@ func TestSiteMalformedIDIsABadRequest(t *testing.T) {
 		t.Run(bad, func(t *testing.T) {
 			c := env.SiteActorVia(t, fixtures.OwnerJohnEmail, testhelper.RewriteURL(testhelper.ID(123456789), bad))
 
-			_, err := c.SiteContactsGet(ctx, siteapi.SiteContactsGetParams{WorkspaceId: fixtures.AcmeID, ID: 123456789})
+			_, err := c.SiteContactsGet(ctx, siteapi.SiteContactsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](123456789)})
 			testhelper.SiteRefusal(t, err, http.StatusBadRequest, bad)
 
-			_, err = c.SiteEventsList(ctx, siteapi.SiteEventsListParams{WorkspaceId: fixtures.AcmeID, ContactId: siteapi.NewOptEntityId(123456789)})
+			_, err = c.SiteEventsList(ctx, siteapi.SiteEventsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](123456789))})
 			testhelper.SiteRefusal(t, err, http.StatusBadRequest, "a malformed contactId query is refused: %s", bad)
+		})
+	}
+}
+
+// An id the EntityId pattern does not admit, though it parses as an int64, is refused the same way:
+// zero, a negative, a sign, leading zeros and a nineteenth digit.
+func TestSiteEntityIDOutsideItsPatternIsABadRequest(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	for _, bad := range []string{"0", "-1", "+7", "007", "1000000000000000000"} {
+		t.Run(bad, func(t *testing.T) {
+			c := env.SiteActorVia(t, fixtures.OwnerJohnEmail, testhelper.RewriteURL(testhelper.ID(123456789), bad))
+
+			_, err := c.SiteContactsGet(ctx, siteapi.SiteContactsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](123456789)})
+			testhelper.SiteRefusal(t, err, http.StatusBadRequest, bad)
+
+			_, err = c.SiteEventsList(ctx, siteapi.SiteEventsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](123456789))})
+			testhelper.SiteRefusal(t, err, http.StatusBadRequest, "a contactId query outside the pattern is refused: %s", bad)
 		})
 	}
 }

@@ -47,7 +47,7 @@ func actionEdit(in siteapi.SiteRuleActionInput) siteapi.SiteRuleActionEdit {
 // and definition a test changes before it sends it.
 func ruleEdit(t *testing.T, c *siteapi.Client, id siteapi.EntityId) siteapi.SiteUpdateRuleInput {
 	t.Helper()
-	read, err := c.SiteRulesGet(t.Context(), siteapi.SiteRulesGetParams{WorkspaceId: fixtures.AcmeID, ID: id})
+	read, err := c.SiteRulesGet(t.Context(), siteapi.SiteRulesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: id})
 	require.NoError(t, err)
 	return testhelper.Resend[siteapi.SiteUpdateRuleInput](t, read)
 }
@@ -56,7 +56,7 @@ func TestSiteRulesCRUDPublishAndDeactivate(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.EntityId(fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 
 	created, err := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
 		Name:          siteapi.NewOptName("Tag the vips who clicked"),
@@ -80,7 +80,7 @@ func TestSiteRulesCRUDPublishAndDeactivate(t *testing.T) {
 	_, activated := res.ActivatedAt.Get()
 	assert.False(t, activated)
 
-	act, err := c.SiteRulesPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.RuleRevision(ctx, t, int64(res.ID)))}, siteapi.SiteRulesPublishParams{WorkspaceId: workspaceID, ID: res.ID})
+	act, err := c.SiteRulesPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.RuleRevision(ctx, t, testhelper.Key(res.ID)))}, siteapi.SiteRulesPublishParams{WorkspaceId: workspaceID, ID: res.ID})
 	require.NoError(t, err)
 	actRes := act
 	assert.Equal(t, siteapi.RuleStatusActive, actRes.Status)
@@ -123,11 +123,11 @@ func TestSiteRulesListIsTheWorkspacesOwn(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	list, err := c.SiteRulesList(t.Context(), siteapi.SiteRulesListParams{WorkspaceId: fixtures.AcmeID})
+	list, err := c.SiteRulesList(t.Context(), siteapi.SiteRulesListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 
 	listed := list
-	ids := lo.Map(listed.Items, func(r siteapi.SiteRuleResource, _ int) int64 { return int64(r.ID) })
+	ids := lo.Map(listed.Items, func(r siteapi.SiteRuleResource, _ int) int64 { return testhelper.Key(r.ID) })
 	assert.Contains(t, ids, int64(fixtures.RuleTagClickedID))
 	assert.NotContains(t, ids, int64(fixtures.RuleGlobexID))
 }
@@ -136,7 +136,7 @@ func TestSiteRulesAreRefusedWhenInvalid(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.EntityId(fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	unknownField := `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"no_such_field","test":{"kind":"text","operator":"eq","value":"x"}}]}`
 	apply := []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "x")}
 
@@ -157,9 +157,9 @@ func TestSiteRulesAreRefusedWhenInvalid(t *testing.T) {
 	}, siteapi.SiteRulesCreateParams{WorkspaceId: workspaceID})
 	testhelper.SiteRefusal(t, blankTrigger, http.StatusBadRequest)
 
-	typo := ruleEdit(t, c, fixtures.RuleTagClickedID)
+	typo := ruleEdit(t, c, testhelper.EID[siteapi.EntityId](fixtures.RuleTagClickedID))
 	typo.Condition = testhelper.ConditionInput[siteapi.RuleConditionInput](t, unknownField)
-	_, typoUpdate := c.SiteRulesUpdate(ctx, &typo, siteapi.SiteRulesUpdateParams{WorkspaceId: workspaceID, ID: fixtures.RuleTagClickedID})
+	_, typoUpdate := c.SiteRulesUpdate(ctx, &typo, siteapi.SiteRulesUpdateParams{WorkspaceId: workspaceID, ID: testhelper.EID[siteapi.EntityId](fixtures.RuleTagClickedID)})
 	testhelper.SiteRefusal(t, typoUpdate, http.StatusBadRequest)
 }
 
@@ -175,7 +175,7 @@ func TestSiteRuleConditionComparesATriggerNumber(t *testing.T) {
 			Name: siteapi.NewOptName("Promoters"), TriggerEvents: []string{"nps_submitted"},
 			Actions:   []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "promoter")},
 			Condition: siteapi.NewOptRuleConditionInput(testhelper.ConditionInput[siteapi.RuleConditionInput](t, def)),
-		}, siteapi.SiteRulesCreateParams{WorkspaceId: fixtures.AcmeID})
+		}, siteapi.SiteRulesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 		return err
 	}
 
@@ -196,7 +196,7 @@ func TestSiteRuleConditionCountsEvents(t *testing.T) {
 			Name: siteapi.NewOptName("Pricing twice"), TriggerEvents: []string{"pricing_viewed"},
 			Actions:   []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "keen")},
 			Condition: siteapi.NewOptRuleConditionInput(testhelper.ConditionInput[siteapi.RuleConditionInput](t, def)),
-		}, siteapi.SiteRulesCreateParams{WorkspaceId: fixtures.AcmeID})
+		}, siteapi.SiteRulesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 		return err
 	}
 
@@ -211,9 +211,9 @@ func TestSiteRulesPublishRefusesARuleWithNoActions(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.EntityId(fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 
-	_, err := c.SiteRulesPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.RuleRevision(ctx, t, int64(fixtures.RuleNoActionsID)))}, siteapi.SiteRulesPublishParams{WorkspaceId: workspaceID, ID: fixtures.RuleNoActionsID})
+	_, err := c.SiteRulesPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.RuleRevision(ctx, t, int64(fixtures.RuleNoActionsID)))}, siteapi.SiteRulesPublishParams{WorkspaceId: workspaceID, ID: testhelper.EID[siteapi.EntityId](fixtures.RuleNoActionsID)})
 
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
@@ -222,15 +222,15 @@ func TestSiteRulesStayInTheirWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.EntityId(fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 
-	_, get := c.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceId: workspaceID, ID: fixtures.RuleGlobexID})
+	_, get := c.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceId: workspaceID, ID: testhelper.EID[siteapi.EntityId](fixtures.RuleGlobexID)})
 	testhelper.SiteRefusal(t, get, http.StatusNotFound)
 
-	_, published := c.SiteRulesPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.RuleRevision(ctx, t, int64(fixtures.RuleGlobexID)))}, siteapi.SiteRulesPublishParams{WorkspaceId: workspaceID, ID: fixtures.RuleGlobexID})
+	_, published := c.SiteRulesPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.RuleRevision(ctx, t, int64(fixtures.RuleGlobexID)))}, siteapi.SiteRulesPublishParams{WorkspaceId: workspaceID, ID: testhelper.EID[siteapi.EntityId](fixtures.RuleGlobexID)})
 	testhelper.SiteRefusal(t, published, http.StatusNotFound)
 
-	_, firings := c.SiteRuleFiringsList(ctx, siteapi.SiteRuleFiringsListParams{WorkspaceId: workspaceID, RuleId: fixtures.RuleGlobexID})
+	_, firings := c.SiteRuleFiringsList(ctx, siteapi.SiteRuleFiringsListParams{WorkspaceId: workspaceID, RuleId: testhelper.EID[siteapi.EntityId](fixtures.RuleGlobexID)})
 	testhelper.SiteRefusal(t, firings, http.StatusNotFound)
 }
 
@@ -239,18 +239,18 @@ func TestSiteRuleFiringsShowWhatEachActionDid(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	out, err := c.SiteRuleFiringsList(t.Context(), siteapi.SiteRuleFiringsListParams{
-		WorkspaceId: fixtures.AcmeID, RuleId: fixtures.RuleTagClickedID,
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), RuleId: testhelper.EID[siteapi.EntityId](fixtures.RuleTagClickedID),
 	})
 
 	require.NoError(t, err)
 	listed := out
 	firingIDs := lo.Map(listed.Items, func(f siteapi.RuleFiringResource, _ int) siteapi.EntityId { return f.ID })
-	require.Equal(t, []siteapi.EntityId{fixtures.RuleFiringPendingID, fixtures.RuleFiringDoneID}, firingIDs, "newest first")
+	require.Equal(t, []siteapi.EntityId{testhelper.EID[siteapi.EntityId](fixtures.RuleFiringPendingID), testhelper.EID[siteapi.EntityId](fixtures.RuleFiringDoneID)}, firingIDs, "newest first")
 	pending, done := listed.Items[0], listed.Items[1]
 	assert.Empty(t, pending.Results)
 	_, finished := pending.CompletedAt.Get()
 	assert.False(t, finished)
-	assert.EqualValues(t, fixtures.ContactAliceID, done.ContactId)
+	assert.Equal(t, testhelper.EID[siteapi.EntityId](fixtures.ContactAliceID), done.ContactId)
 	assert.Equal(t, "rule_click", done.Action)
 	resultTypes := lo.Map(done.Results, func(r siteapi.RuleActionResult, _ int) siteapi.RuleActionType { return r.Type })
 	require.Equal(t, []siteapi.RuleActionType{siteapi.RuleActionTypeApplyTag}, resultTypes)
@@ -264,14 +264,14 @@ func TestSiteRuleFiringsFilterBeforePaging(t *testing.T) {
 		name, event, search string
 		want                []siteapi.EntityId
 	}{
-		{"event and partial action label", fixtures.RuleFiringDoneAction, "PLY Ta", []siteapi.EntityId{fixtures.RuleFiringDoneID}},
-		{"stored action type", "", "apply_tag", []siteapi.EntityId{fixtures.RuleFiringDoneID}},
+		{"event and partial action label", fixtures.RuleFiringDoneAction, "PLY Ta", []siteapi.EntityId{testhelper.EID[siteapi.EntityId](fixtures.RuleFiringDoneID)}},
+		{"stored action type", "", "apply_tag", []siteapi.EntityId{testhelper.EID[siteapi.EntityId](fixtures.RuleFiringDoneID)}},
 		{"another event", "other_event", "tag", []siteapi.EntityId{}},
 		{"unknown action", "", "missing", []siteapi.EntityId{}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			out, err := c.SiteRuleFiringsList(t.Context(), siteapi.SiteRuleFiringsListParams{
-				WorkspaceId: fixtures.AcmeID, RuleId: fixtures.RuleTagClickedID, PageSize: siteapi.NewOptInt32(1),
+				WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), RuleId: testhelper.EID[siteapi.EntityId](fixtures.RuleTagClickedID), PageSize: siteapi.NewOptInt32(1),
 				Action: siteapi.NewOptString(tc.event), Search: siteapi.NewOptString(tc.search),
 			})
 			require.NoError(t, err)

@@ -66,11 +66,11 @@ func TestStaffCanIssueAnInvitationAndCopyItsLink(t *testing.T) {
 	})
 	require.NotEmpty(t, entries.Items)
 	entry := entries.Items[0]
-	assert.EqualValues(t, fixtures.StaffEnrolledID, entry.Actor.Value.ID)
+	assert.Equal(t, testhelper.EID[staffapi.EntityId](fixtures.StaffEnrolledID), entry.Actor.Value.ID)
 	assert.Equal(t, staffapi.InstanceAuditActionInstanceStaffInvitationCreate, entry.Action)
 	audit, err := json.Marshal(entry.Diff)
 	require.NoError(t, err)
-	assert.JSONEq(t, `{"id":{"to":`+strconv.FormatInt(int64(issued.Invitation.ID), 10)+`},"email":{"to":"invitee@example.com"},"permissions":{"to":[]}}`, string(audit))
+	assert.JSONEq(t, `{"id":{"to":`+strconv.FormatInt(testhelper.Key(issued.Invitation.ID), 10)+`},"email":{"to":"invitee@example.com"},"permissions":{"to":[]}}`, string(audit))
 }
 
 func TestStaffInvitationRestartAndActivationRequireTOTP(t *testing.T) {
@@ -176,7 +176,7 @@ func TestStaffReissuingAnInvitationChecksFreshTOTPAfterWaitingForDelivery(t *tes
 	tx, err := h.env.DB.Tx(t.Context())
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = tx.Rollback() })
-	_, err = tx.StaffInvitation.Query().Where(staffinvitation.ID(int64(issued.Invitation.ID))).ForUpdate().Only(t.Context())
+	_, err = tx.StaffInvitation.Query().Where(staffinvitation.ID(testhelper.Key(issued.Invitation.ID))).ForUpdate().Only(t.Context())
 	require.NoError(t, err)
 	errs := h.env.QueueBehind(t, func() {
 		h.clock.Advance(6 * time.Minute)

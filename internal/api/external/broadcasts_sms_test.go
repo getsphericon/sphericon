@@ -23,13 +23,13 @@ func TestExternalSMSBroadcastIsCreatedTestSentScheduledAndKeepsItsIntegrationInU
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	account := env.AcmeTwilio(t)
-	twilio := int64(account.Integration.ID)
+	twilio := testhelper.Key(account.Integration.ID)
 	c := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead, apitokens.ScopeBroadcastsWrite, apitokens.ScopeBroadcastsSend, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
 
 	made, err := testhelper.CreateSMSBroadcast(ctx, c, &externalapi.CreateSmsBroadcastInput{
 		Name: "Flash sale", Content: testhelper.ExternalSMSContent("Hi {{ first_name }}"),
 		IntegrationId: externalapi.NewOptNilEntityId(entityIDString(twilio)),
-		SegmentId:     externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
+		SegmentId:     externalapi.NewOptEntityId(testhelper.EID[externalapi.EntityId](fixtures.SegmentAllContactsAcmeID)),
 	})
 	require.NoError(t, err)
 	tested := testhelper.TestSendSMSBroadcast(ctx, c, &externalapi.TestSendSmsBroadcastInput{Phone: "+14155550199"},
@@ -37,7 +37,7 @@ func TestExternalSMSBroadcastIsCreatedTestSentScheduledAndKeepsItsIntegrationInU
 	badNumber := testhelper.TestSendSMSBroadcast(ctx, c, &externalapi.TestSendSmsBroadcastInput{Phone: "not a number"},
 		externalapi.BroadcastsTestSendParams{ID: made.Response.ID})
 	_, err = c.BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{ScheduledAt: externalapi.Timestamp(time.Now().Add(time.Hour))},
-		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, int64(made.Response.ID))))), ID: made.Response.ID})
+		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(made.Response.ID))))), ID: made.Response.ID})
 	require.NoError(t, err)
 	report, err := c.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: made.Response.ID})
 	require.NoError(t, err)

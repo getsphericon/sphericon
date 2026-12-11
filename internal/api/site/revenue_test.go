@@ -64,7 +64,7 @@ func (s shop) send(in externalapi.EventInput) {
 
 func revenue(t *testing.T, c *siteapi.Client, rng siteapi.OptSiteAnalyticsRange) *siteapi.SiteAnalyticsRevenue {
 	t.Helper()
-	return revenueOf(t, c, fixtures.AcmeID, rng)
+	return revenueOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), rng)
 }
 
 // revenueOf is the revenue overview of the Workspace with the public id ws.
@@ -79,7 +79,7 @@ func chooseCurrency(t *testing.T, c *siteapi.Client, code string) {
 	t.Helper()
 	_, err := c.SiteWorkspacesUpdateRevenueSettings(t.Context(),
 		&siteapi.SiteUpdateRevenueSettingsInput{ReportingCurrency: siteapi.NewOptNilCurrencyCode(siteapi.CurrencyCode(code))},
-		siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceId: fixtures.AcmeID})
+		siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 }
 
@@ -149,10 +149,10 @@ func TestACurrencyChosenBeforeAnyOrderLeavesFirstOrderAtNull(t *testing.T) {
 	art := env.SiteActor(t, fixtures.VandelayOwnerArtEmail)
 	_, err := art.SiteWorkspacesUpdateRevenueSettings(t.Context(),
 		&siteapi.SiteUpdateRevenueSettingsInput{ReportingCurrency: siteapi.NewOptNilCurrencyCode("EUR")},
-		siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceId: fixtures.VandelayID})
+		siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VandelayID)})
 	require.NoError(t, err)
 
-	got, err := art.SiteAnalyticsRevenue(t.Context(), siteapi.SiteAnalyticsRevenueParams{WorkspaceId: fixtures.VandelayID})
+	got, err := art.SiteAnalyticsRevenue(t.Context(), siteapi.SiteAnalyticsRevenueParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VandelayID)})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.CurrencyCode("EUR"), got.ReportingCurrency.Value)
 	assert.True(t, got.FirstOrderAt.Null, "a chosen currency is not an Order")
@@ -285,7 +285,7 @@ func TestOnlyAMemberOfTheWorkspaceReadsItsRevenue(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	_, err := env.SiteActor(t, fixtures.OutsiderOscarEmail).SiteAnalyticsRevenue(t.Context(),
-		siteapi.SiteAnalyticsRevenueParams{WorkspaceId: fixtures.AcmeID})
+		siteapi.SiteAnalyticsRevenueParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
@@ -323,7 +323,7 @@ func TestErasureKeepsTheRevenueOfOrdersStillWaitingForTheirWorker(t *testing.T) 
 	}
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
-	got := revenueOf(t, env.SiteActor(t, fixtures.RevenueOwnerRitaEmail), fixtures.SoukID, siteapi.OptSiteAnalyticsRange{})
+	got := revenueOf(t, env.SiteActor(t, fixtures.RevenueOwnerRitaEmail), testhelper.EID[siteapi.EntityId](fixtures.SoukID), siteapi.OptSiteAnalyticsRange{})
 	assert.EqualValues(t, 1500, got.Current.Total)
 	assert.EqualValues(t, 1, got.Current.Orders)
 	assert.Zero(t, got.Current.Credited)

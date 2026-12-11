@@ -40,7 +40,7 @@ func TestATokenWithoutEveryScopeOfItsOperationAnswers403NamingThem(t *testing.T)
 	bare := env.ExternalVia(t, env.ScopedBearer(t, apitokens.ScopeTemplatesRead), capture(&got))
 
 	_, err := bare.AutomationsDryRunHttpStep(t.Context(), &externalapi.DryRunHttpStepInput{
-		Body: `{}`, ContactId: externalapi.EntityId(fixtures.ContactAliceID),
+		Body: `{}`, ContactId: testhelper.EID[externalapi.EntityId](fixtures.ContactAliceID),
 	})
 
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)

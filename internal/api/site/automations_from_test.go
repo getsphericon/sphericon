@@ -21,7 +21,7 @@ func TestSitePublishingAnAutomationFromAnUnverifiedFromIsRefused(t *testing.T) {
 	env.LoseAcmeDefaultFromDomain(t)
 
 	_, err := c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, int64(fixtures.AutomationWinBackID)))},
-		siteapi.SiteAutomationsPublishParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.AutomationWinBackID)})
+		siteapi.SiteAutomationsPublishParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.AutomationWinBackID)})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, siteapi.ProblemCodeUnverifiedFrom, refused.Code)

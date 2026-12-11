@@ -107,7 +107,7 @@ var emporiumClicksStep = externalapi.StepId(uuid.MustParse("0245f8a8-d748-5892-a
 func clicksStepRevenue(t *testing.T, env *testhelper.TestEnv) (version, step int64) {
 	t.Helper()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.EmporiumID, apitokens.ScopeAutomationsRead))
-	report, err := c.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{ID: externalapi.EntityId(fixtures.AutomationEmporiumClicksID)})
+	report, err := c.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{ID: testhelper.EID[externalapi.EntityId](fixtures.AutomationEmporiumClicksID)})
 	require.NoError(t, err)
 	inVersion, found := lo.Find(report.Response.VersionSteps, func(f externalapi.AutomationVersionStepFigures) bool {
 		return f.Version == 1 && f.StepId == emporiumClicksStep

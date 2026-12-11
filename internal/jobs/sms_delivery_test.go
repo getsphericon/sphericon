@@ -73,7 +73,7 @@ func TestAnSMSBroadcastsDeliveredAndUndeliveredFiguresMatchTheReports(t *testing
 	assert.Nil(t, figures.DeliveryRate)
 
 	// The SMS report's delivery rate is over the texts sent: one of the four is delivered.
-	read, err := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail).SiteSmsBroadcastsGet(ctx, siteapi.SiteSmsBroadcastsGetParams{WorkspaceId: fixtures.LacunaID, ID: siteapi.EntityId(id)})
+	read, err := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail).SiteSmsBroadcastsGet(ctx, siteapi.SiteSmsBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LacunaID), ID: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 	assert.InDelta(t, 0.25, read.Stats.DeliveryRate, 1e-6)
 }

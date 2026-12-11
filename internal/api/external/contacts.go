@@ -2,6 +2,8 @@ package external
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/api/external/resources"
+	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"strconv"
 
 	"github.com/getsphericon/sphericon/ent/contact"
@@ -31,7 +33,7 @@ func (h *Handlers) ContactsCreate(ctx context.Context, req *externalapi.CreateCo
 }
 
 func (h *Handlers) ContactsGet(ctx context.Context, params externalapi.ContactsGetParams) (*externalapi.ContactsGetOKHeaders, error) {
-	id := int64(params.ID)
+	id := resources.EntityKey(params.ID)
 
 	c, err := h.contacts.Get(ctx, auth.TokenScoped(ctx), id)
 	if err != nil {
@@ -44,7 +46,7 @@ func (h *Handlers) ContactsGet(ctx context.Context, params externalapi.ContactsG
 
 // ContactsUpdate applies a merge patch to the Contact the request's If-Match names (ADR 0222).
 func (h *Handlers) ContactsUpdate(ctx context.Context, req *externalapi.UpdateContactInput, params externalapi.ContactsUpdateParams) (*externalapi.ContactsGetOKHeaders, error) {
-	id := int64(params.ID)
+	id := resources.EntityKey(params.ID)
 	revision, err := problem.RevisionOf(params.IfMatch)
 	if err != nil {
 		return nil, err
@@ -69,7 +71,7 @@ func tokenRequester(ctx context.Context) contacterasure.Requester {
 // ContactsDelete is Erasure (ADR 0021): deleting a Contact removes its personal data.
 // It has its own scope, separate from contacts:write, because it is irreversible.
 func (h *Handlers) ContactsDelete(ctx context.Context, params externalapi.ContactsDeleteParams) (*externalapi.ContactsDeleteNoContent, error) {
-	id := int64(params.ID)
+	id := resources.EntityKey(params.ID)
 
 	err := h.erasure.Erase(ctx, auth.TokenScoped(ctx), contacterasure.Identifier{ContactID: id},
 		tokenRequester(ctx))
@@ -85,7 +87,7 @@ func (h *Handlers) ContactsDelete(ctx context.Context, params externalapi.Contac
 func (h *Handlers) ContactErasuresCreate(ctx context.Context, req *externalapi.ContactErasureInput, _ externalapi.ContactErasuresCreateParams) (*externalapi.ContactErasuresCreateNoContent, error) {
 	id := contacterasure.Identifier{Email: (*string)(req.Email.Ptr()), VisitorID: req.VisitorId.Ptr()}
 	if req.ID.Set {
-		id.ContactID = int64(req.ID.Value)
+		id.ContactID = resources.EntityKey(req.ID.Value)
 	}
 	if err := h.erasure.Erase(ctx, auth.TokenScoped(ctx), id, tokenRequester(ctx)); err != nil {
 		return nil, err
@@ -115,7 +117,7 @@ func (h *Handlers) ContactsBatchUpsert(ctx context.Context, req *externalapi.Ups
 			results[i].Status = externalapi.ContactBatchStatusUpdated
 		}
 		if o.Err == nil {
-			results[i].ContactId = externalapi.NewOptEntityId(externalapi.EntityId(o.Value.Contact.ID))
+			results[i].ContactId = externalapi.NewOptEntityId(convert.ID[externalapi.EntityId](o.Value.Contact.ID))
 			results[i].Warnings = mapper.ContactBatchWarnings(o.Value.Warnings)
 		}
 	}

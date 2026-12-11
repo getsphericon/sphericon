@@ -2,6 +2,7 @@ package external
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/api/external/resources"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
@@ -17,7 +18,7 @@ func (h *Handlers) EnrollmentsList(ctx context.Context, params externalapi.Enrol
 }
 
 func (h *Handlers) EnrollmentsGet(ctx context.Context, params externalapi.EnrollmentsGetParams) (*externalapi.EnrollmentResourceHeaders, error) {
-	r, err := h.automations.Enrollment(ctx, auth.TokenScoped(ctx), int64(params.AutomationId), int64(params.EnrollmentId))
+	r, err := h.automations.Enrollment(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.AutomationId), resources.EntityKey(params.EnrollmentId))
 	if err != nil {
 		return nil, err
 	}

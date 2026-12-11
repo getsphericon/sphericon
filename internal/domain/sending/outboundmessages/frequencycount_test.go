@@ -40,7 +40,7 @@ func counted(t *testing.T, env *testhelper.TestEnv, ws int64, ch channels.Channe
 func telegramToTia(t *testing.T, env *testhelper.TestEnv, bot testhelper.TelegramBot, key string) outboundmessages.Request {
 	t.Helper()
 	tia := env.DB.Contact.GetX(t.Context(), fixtures.ContactLacunaTwoChatsID)
-	integrationID := int64(bot.Integration.ID)
+	integrationID := testhelper.Key(bot.Integration.ID)
 	return outboundmessages.Request{
 		Ref:           outboundmessages.BroadcastRef{BroadcastID: fixtures.BroadcastLacunaTelegramHelloID},
 		Key:           key,

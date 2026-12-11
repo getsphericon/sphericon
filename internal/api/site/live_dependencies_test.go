@@ -33,7 +33,7 @@ func TestSiteTagDeleteRefusedWhileARuleOrAStepNamesIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	ws := siteapi.EntityId(fixtures.AcmeID)
+	ws := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 
 	err := c.SiteTagsDelete(ctx, siteapi.SiteTagsDeleteParams{WorkspaceId: ws, ID: idStr(fixtures.TagNewsletterID)})
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
@@ -57,10 +57,10 @@ func TestSiteTagDeleteUnusedTag(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 
-	err := c.SiteTagsDelete(ctx, siteapi.SiteTagsDeleteParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.TagUnusedID)})
+	err := c.SiteTagsDelete(ctx, siteapi.SiteTagsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.TagUnusedID)})
 	require.NoError(t, err)
 
-	err = c.SiteTagsDelete(ctx, siteapi.SiteTagsDeleteParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.TagUnusedID)})
+	err = c.SiteTagsDelete(ctx, siteapi.SiteTagsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.TagUnusedID)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
@@ -73,7 +73,7 @@ func TestSiteDefaultIntegrationArchiveRefusedWhileLiveWorkUsesIt(t *testing.T) {
 	ctx := t.Context()
 	meridian := env.DB.Scoped(fixtures.MeridianID)
 	del := func() error {
-		return deleteIntegrationOf(t, c, fixtures.MeridianID, fixtures.IntegrationMeridianDefaultID)
+		return deleteIntegrationOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.MeridianID), fixtures.IntegrationMeridianDefaultID)
 	}
 
 	refused := testhelper.SiteRefusal(t, del(), http.StatusConflict)
@@ -106,12 +106,12 @@ func TestSiteIntegrationArchiveNamedByALiveBroadcast(t *testing.T) {
 	ctx := t.Context()
 	meridian := env.DB.Scoped(fixtures.MeridianID)
 
-	refused := testhelper.SiteRefusal(t, deleteIntegrationOf(t, c, fixtures.MeridianID, fixtures.IntegrationMeridianNamedID), http.StatusConflict)
+	refused := testhelper.SiteRefusal(t, deleteIntegrationOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.MeridianID), fixtures.IntegrationMeridianNamedID), http.StatusConflict)
 	assert.Equal(t, map[siteapi.UsedByKind][]string{siteapi.UsedByKindBroadcast: {fixtures.BroadcastMeridianNamedName}}, usedBy(refused))
 
 	_, err := meridian.Broadcast().UpdateOneID(fixtures.BroadcastMeridianNamedID).SetStatus(broadcast.StatusSent).SetSendingStartedAt(time.Now()).SetSentAt(time.Now()).Save(ctx)
 	require.NoError(t, err)
-	deleteErr := deleteIntegrationOf(t, c, fixtures.MeridianID, fixtures.IntegrationMeridianNamedID)
+	deleteErr := deleteIntegrationOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.MeridianID), fixtures.IntegrationMeridianNamedID)
 	require.NoError(t, deleteErr)
 }
 
@@ -122,10 +122,10 @@ func TestSiteSendingDomainDeleteRefusedThroughAFromAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.MeridianOwnerMonaEmail)
 
-	refused := testhelper.SiteRefusal(t, deleteSendingDomainOf(t, c, fixtures.MeridianID, fixtures.SendingDomainMeridianNewsID), http.StatusConflict)
+	refused := testhelper.SiteRefusal(t, deleteSendingDomainOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.MeridianID), fixtures.SendingDomainMeridianNewsID), http.StatusConflict)
 	assert.Equal(t, map[siteapi.UsedByKind][]string{siteapi.UsedByKindBroadcast: {fixtures.BroadcastMeridianFromNewsName}}, usedBy(refused))
 
-	deleteErr := deleteSendingDomainOf(t, c, fixtures.MeridianID, fixtures.SendingDomainMeridianMailID)
+	deleteErr := deleteSendingDomainOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.MeridianID), fixtures.SendingDomainMeridianMailID)
 	require.NoError(t, deleteErr)
 }
 
@@ -137,7 +137,7 @@ func TestSiteSendingDomainDeleteRefusedThroughTheConfiguredFrom(t *testing.T) {
 	ctx := t.Context()
 	meridian := env.DB.Scoped(fixtures.MeridianID)
 	del := func() error {
-		return deleteSendingDomainOf(t, c, fixtures.MeridianID, fixtures.SendingDomainMeridianID)
+		return deleteSendingDomainOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.MeridianID), fixtures.SendingDomainMeridianID)
 	}
 
 	refused := testhelper.SiteRefusal(t, del(), http.StatusConflict)
@@ -185,10 +185,10 @@ func TestSiteTelegramBroadcastUsesTheTelegramDefaultOnly(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.MeridianOwnerMonaEmail)
 
-	refused := testhelper.SiteRefusal(t, deleteIntegrationOf(t, c, fixtures.MeridianID, fixtures.IntegrationMeridianTelegramID), http.StatusConflict)
+	refused := testhelper.SiteRefusal(t, deleteIntegrationOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.MeridianID), fixtures.IntegrationMeridianTelegramID), http.StatusConflict)
 	assert.Equal(t, map[siteapi.UsedByKind][]string{siteapi.UsedByKindBroadcast: {fixtures.BroadcastMeridianTelegramName}}, usedBy(refused))
 
-	refused = testhelper.SiteRefusal(t, deleteIntegrationOf(t, c, fixtures.MeridianID, fixtures.IntegrationMeridianDefaultID), http.StatusConflict,
+	refused = testhelper.SiteRefusal(t, deleteIntegrationOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.MeridianID), fixtures.IntegrationMeridianDefaultID), http.StatusConflict,
 		"the email default is still used by the email Broadcasts")
 	assert.NotContains(t, usedBy(refused)[siteapi.UsedByKindBroadcast], fixtures.BroadcastMeridianTelegramName)
 }
@@ -200,13 +200,13 @@ func TestSiteSendingDomainIsUsedThroughTheFromOfTheIntegrationASendGoesThrough(t
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.MeridianOwnerMonaEmail)
 
-	refused := testhelper.SiteRefusal(t, deleteSendingDomainOf(t, c, fixtures.MeridianID, fixtures.SendingDomainMeridianRelayID), http.StatusConflict)
+	refused := testhelper.SiteRefusal(t, deleteSendingDomainOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.MeridianID), fixtures.SendingDomainMeridianRelayID), http.StatusConflict)
 	assert.Equal(t, map[siteapi.UsedByKind][]string{
 		siteapi.UsedByKindBroadcast:  {fixtures.BroadcastMeridianViaRelayName},
 		siteapi.UsedByKindAutomation: {fixtures.AutomationMeridianViaRelayName},
 	}, usedBy(refused))
 
-	refused = testhelper.SiteRefusal(t, deleteSendingDomainOf(t, c, fixtures.MeridianID, fixtures.SendingDomainMeridianID), http.StatusConflict,
+	refused = testhelper.SiteRefusal(t, deleteSendingDomainOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.MeridianID), fixtures.SendingDomainMeridianID), http.StatusConflict,
 		"the default's domain is still used by the Broadcasts through the default")
 	users := usedBy(refused)
 	assert.NotContains(t, users[siteapi.UsedByKindBroadcast], fixtures.BroadcastMeridianViaRelayName)
@@ -221,11 +221,11 @@ func TestSiteIntegrationIsUsedByTheVersionAnUnfinishedEnrollmentStandsOn(t *test
 	ctx := t.Context()
 	meridian := env.DB.Scoped(fixtures.MeridianID)
 
-	refused := testhelper.SiteRefusal(t, deleteIntegrationOf(t, c, fixtures.MeridianID, fixtures.IntegrationMeridianEnrolledID), http.StatusConflict)
+	refused := testhelper.SiteRefusal(t, deleteIntegrationOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.MeridianID), fixtures.IntegrationMeridianEnrolledID), http.StatusConflict)
 	assert.Equal(t, map[siteapi.UsedByKind][]string{siteapi.UsedByKindAutomation: {fixtures.AutomationMeridianEnrolledName}}, usedBy(refused))
 
 	require.NoError(t, meridian.AutomationRun().UpdateOneID(fixtures.AutomationRunMeridianEnrolledID).
 		SetStatus(automationrun.StatusCompleted).SetEndedAt(time.Now()).Exec(ctx))
-	deleteErr := deleteIntegrationOf(t, c, fixtures.MeridianID, fixtures.IntegrationMeridianEnrolledID)
+	deleteErr := deleteIntegrationOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.MeridianID), fixtures.IntegrationMeridianEnrolledID)
 	require.NoError(t, deleteErr)
 }

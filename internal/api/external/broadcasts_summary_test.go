@@ -21,7 +21,7 @@ import (
 // archiving work on a Broadcast of every Channel alike.
 
 // channelDrafts are one draft of Acme on each Channel, ready to go out.
-var channelDrafts = []externalapi.EntityId{fixtures.BroadcastDraftID, fixtures.BroadcastTelegramDraftID, fixtures.BroadcastSmsDraftID}
+var channelDrafts = []externalapi.EntityId{testhelper.EID[externalapi.EntityId](fixtures.BroadcastDraftID), testhelper.EID[externalapi.EntityId](fixtures.BroadcastTelegramDraftID), testhelper.EID[externalapi.EntityId](fixtures.BroadcastSmsDraftID)}
 
 // summaryKeys are the top-level keys of a summary's JSON.
 func summaryKeys(t *testing.T, b *externalapi.BroadcastSummary) map[string]json.RawMessage {
@@ -75,10 +75,10 @@ func TestExternalSharedOperationsWorkOnEveryChannel(t *testing.T) {
 	for _, id := range channelDrafts {
 		read, err := c.BroadcastsGet(ctx, externalapi.BroadcastsGetParams{ID: id})
 		require.NoError(t, err, "read %d", id)
-		targeted, err := c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: fixtures.SegmentAllContactsAcmeID},
+		targeted, err := c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: testhelper.EID[externalapi.EntityId](fixtures.SegmentAllContactsAcmeID)},
 			externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(revisionOf(t, &read.Response))), ID: id})
 		require.NoError(t, err, "segment %d", id)
-		assert.EqualValues(t, fixtures.SegmentAllContactsAcmeID, targeted.Response.SegmentId.Value, "broadcast %d", id)
+		assert.Equal(t, testhelper.EID[externalapi.EntityId](fixtures.SegmentAllContactsAcmeID), targeted.Response.SegmentId.Value, "broadcast %d", id)
 
 		review, err := c.BroadcastsReview(ctx, externalapi.BroadcastsReviewParams{ID: id})
 		require.NoError(t, err, "review %d", id)

@@ -24,12 +24,12 @@ func TestSiteBroadcastHasTheChannelItIsCreatedOn(t *testing.T) {
 	created, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 		Name:      "Launch",
 		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Hello")}),
-		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
-	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID})
+		SegmentId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.SegmentAllContactsAcmeID)),
+	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
-	summary, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
+	summary, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID})
 	require.NoError(t, err)
-	read, err := c.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
+	read, err := c.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID})
 	require.NoError(t, err)
 
 	assert.Equal(t, siteapi.BroadcastChannelEmail, summary.Channel)
@@ -42,8 +42,8 @@ func TestSiteBroadcastHasTheChannelItIsCreatedOn(t *testing.T) {
 func TestSiteBroadcastContentOfAnotherChannelIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	in := &siteapi.SiteCreateEmailBroadcastInput{Name: "No channel", Content: testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{}), SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID)}
-	params := siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID}
+	in := &siteapi.SiteCreateEmailBroadcastInput{Name: "No channel", Content: testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{}), SegmentId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.SegmentAllContactsAcmeID))}
+	params := siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
 	before := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 
 	noChannel := env.SiteActorVia(t, fixtures.OwnerJohnEmail, testhelper.EditBody(func(body map[string]any) {
@@ -55,7 +55,7 @@ func TestSiteBroadcastContentOfAnotherChannelIsRefused(t *testing.T) {
 	elsewhere := env.SiteActorVia(t, fixtures.OwnerJohnEmail, testhelper.EditBody(func(body map[string]any) {
 		body["content"].(map[string]any)["channel"] = "telegram"
 	}))
-	_, converted := elsewhere.SiteEmailBroadcastsUpdate(ctx, update, siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)})
+	_, converted := elsewhere.SiteEmailBroadcastsUpdate(ctx, update, siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastDraftID)})
 	stored := env.DB.Broadcast.Query().Where(broadcast.Name("No channel")).IDsX(ctx)
 	after := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 
@@ -79,11 +79,11 @@ func TestSiteBroadcastRefusesAnIntegrationOfAnotherChannel(t *testing.T) {
 		Name:          "Through SMS",
 		Content:       testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{}),
 		IntegrationId: sms,
-		SegmentId:     siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
-	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID})
+		SegmentId:     siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.SegmentAllContactsAcmeID)),
+	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	_, updated := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.IntegrationId = siteapi.NewNilEntityId(sms.Value)
-	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)})
+	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastDraftID)})
 	after := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 
 	refusedCreate := testhelper.SiteRefusal(t, created, http.StatusBadRequest)
@@ -100,7 +100,7 @@ func TestSiteBroadcastsListFiltersByChannel(t *testing.T) {
 	ctx := t.Context()
 	list := func(channel ...siteapi.BroadcastChannel) *siteapi.SiteBroadcastsListOK {
 		t.Helper()
-		got, err := c.SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{WorkspaceId: fixtures.AcmeID, Channel: channel})
+		got, err := c.SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), Channel: channel})
 		require.NoError(t, err)
 		page := got
 		return page

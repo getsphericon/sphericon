@@ -32,7 +32,7 @@ import (
 // automationReport is the Automation's report, read through /api.
 func automationReport(t *testing.T, env *testhelper.TestEnv, automationID int64) *externalapi.AutomationReport {
 	t.Helper()
-	report, err := env.ExternalScoped(t, apitokens.ScopeAutomationsRead).AutomationsReport(t.Context(), externalapi.AutomationsReportParams{ID: externalapi.EntityId(automationID)})
+	report, err := env.ExternalScoped(t, apitokens.ScopeAutomationsRead).AutomationsReport(t.Context(), externalapi.AutomationsReportParams{ID: testhelper.EID[externalapi.EntityId](automationID)})
 	require.NoError(t, err)
 	return &report.Response
 }

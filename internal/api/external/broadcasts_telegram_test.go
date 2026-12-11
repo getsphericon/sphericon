@@ -28,8 +28,8 @@ func TestExternalTelegramBroadcastIsCreatedEditedAndReportedWithoutOpenOrDeliver
 	made, err := testhelper.CreateTelegramBroadcast(ctx, c, &externalapi.CreateTelegramBroadcastInput{
 		Name:          "News",
 		Content:       testhelper.ExternalTelegramContent("Hello <b>{{ first_name }}</b>"),
-		IntegrationId: externalapi.NewOptNilEntityId(entityIDString(int64(bot.Integration.ID))),
-		SegmentId:     externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
+		IntegrationId: externalapi.NewOptNilEntityId(entityIDString(testhelper.Key(bot.Integration.ID))),
+		SegmentId:     externalapi.NewOptEntityId(testhelper.EID[externalapi.EntityId](fixtures.SegmentAllContactsAcmeID)),
 	})
 	require.NoError(t, err)
 	updated, err := testhelper.UpdateTelegramBroadcast(ctx, c, &externalapi.UpdateTelegramBroadcastInput{Content: testhelper.ExternalTelegramContent("Edited")},
@@ -61,7 +61,7 @@ func TestExternalTelegramBroadcastScheduleIsRefusedForARouteThatCannotSendAndFor
 	create := func(text string, integrationID int64) externalapi.EntityId {
 		in := &externalapi.CreateTelegramBroadcastInput{
 			Name: "News", Content: testhelper.ExternalTelegramContent(text), IntegrationId: externalapi.NewOptNilEntityId(entityIDString(integrationID)),
-			SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
+			SegmentId: externalapi.NewOptEntityId(testhelper.EID[externalapi.EntityId](fixtures.SegmentAllContactsAcmeID)),
 		}
 		b, err := testhelper.CreateTelegramBroadcast(ctx, c, in)
 		require.NoError(t, err)
@@ -69,10 +69,10 @@ func TestExternalTelegramBroadcastScheduleIsRefusedForARouteThatCannotSendAndFor
 	}
 	schedule := func(id externalapi.EntityId) error {
 		_, err := c.BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{ScheduledAt: externalapi.Timestamp(time.Now().Add(time.Hour))},
-			externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, int64(id))))), ID: id})
+			externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(id))))), ID: id})
 		return err
 	}
-	botID := int64(bot.Integration.ID)
+	botID := testhelper.Key(bot.Integration.ID)
 
 	noDefault := schedule(entityIDString(fixtures.BroadcastTelegramDraftID))
 	tooLong := schedule(create(strings.Repeat("a", 4097), botID))

@@ -34,15 +34,15 @@ func TestSiteBroadcastRefusesAPropertyTheContractDoesNotDeclare(t *testing.T) {
 			ctx := t.Context()
 			c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 			edited := env.SiteActorVia(t, fixtures.OwnerJohnEmail, testhelper.EditBody(tc.edit))
-			list := siteapi.SiteBroadcastsListParams{WorkspaceId: fixtures.AcmeID}
+			list := siteapi.SiteBroadcastsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
 			before, err := c.SiteBroadcastsList(ctx, list)
 			require.NoError(t, err)
 
 			_, err = edited.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 				Name:      "Typo",
 				Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Hello")}),
-				SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
-			}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID})
+				SegmentId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.SegmentAllContactsAcmeID)),
+			}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 			after, listErr := c.SiteBroadcastsList(ctx, list)
 
 			require.NoError(t, listErr)
@@ -64,8 +64,8 @@ func TestSiteBroadcastRefusesAValueOfTheWrongTypeByItsPath(t *testing.T) {
 	_, err := c.SiteEmailBroadcastsCreate(t.Context(), &siteapi.SiteCreateEmailBroadcastInput{
 		Name:      "Wrong type",
 		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Hello")}),
-		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
-	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID})
+		SegmentId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.SegmentAllContactsAcmeID)),
+	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/content/subject")
@@ -81,14 +81,14 @@ func TestSiteSegmentRefusesAnUnknownPropertyOfAnEntryOfItsCondition(t *testing.T
 		entries := body["condition"].(map[string]any)["entries"].([]any)
 		entries[0].(map[string]any)["bogus"] = true
 	}))
-	list := siteapi.SiteSegmentsListParams{WorkspaceId: fixtures.AcmeID}
+	list := siteapi.SiteSegmentsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
 	before, err := c.SiteSegmentsList(ctx, list)
 	require.NoError(t, err)
 
 	_, err = edited.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{
 		Name:      "Pros",
 		Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"pro"}}]}`),
-	}, siteapi.SiteSegmentsCreateParams{WorkspaceId: fixtures.AcmeID})
+	}, siteapi.SiteSegmentsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	after, listErr := c.SiteSegmentsList(ctx, list)
 
 	require.NoError(t, listErr)

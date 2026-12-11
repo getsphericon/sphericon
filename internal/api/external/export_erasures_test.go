@@ -75,7 +75,7 @@ func TestExportErasuresAnnouncesAnErasureByAddressAlone(t *testing.T) {
 	env := testhelper.Setup(t)
 	olga := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
 	err := olga.SiteContactsErase(t.Context(), siteapi.SiteContactsEraseParams{
-		WorkspaceId: fixtures.InitechID,
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.InitechID),
 		Email:       " " + fixtures.OutboundMessageStrangerDestination + " ",
 	})
 	require.NoError(t, err)

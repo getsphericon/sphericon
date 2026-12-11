@@ -2,6 +2,7 @@ package external
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/api/external/resources"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
@@ -10,7 +11,7 @@ import (
 // AutomationsDryRunHttpStep renders an HTTP step's body for a Contact and validates
 // it; nothing is called. It reads a Contact, so it needs both scopes.
 func (h *Handlers) AutomationsDryRunHttpStep(ctx context.Context, req *externalapi.DryRunHttpStepInput) (*externalapi.DryRunHttpStepResultHeaders, error) {
-	res, err := h.automations.DryRun(ctx, auth.TokenScoped(ctx), int64(req.ContactId), req.Body)
+	res, err := h.automations.DryRun(ctx, auth.TokenScoped(ctx), resources.EntityKey(req.ContactId), req.Body)
 	if err != nil {
 		return nil, err
 	}

@@ -2,6 +2,7 @@ package staff
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/ee/api/staff/resources"
 
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
 )
@@ -18,7 +19,7 @@ func (h *Handlers) StaffSignupSurveyCounts(ctx context.Context) (*staffeeapi.Sta
 
 // StaffSignupSurveyGet is one User's Sign-up survey answers.
 func (h *Handlers) StaffSignupSurveyGet(ctx context.Context, params staffeeapi.StaffSignupSurveyGetParams) (*staffeeapi.StaffSignupSurveyResponseResource, error) {
-	row, err := h.module.SignupSurveyResponse(ctx, int64(params.UserId))
+	row, err := h.module.SignupSurveyResponse(ctx, resources.StaffeeEntityKey(params.UserId))
 	if err != nil {
 		return nil, err
 	}

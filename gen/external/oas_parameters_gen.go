@@ -859,14 +859,14 @@ func decodeAuthTokensDeleteParams(args [1]string, argsEscaped bool, r *http.Requ
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -877,6 +877,14 @@ func decodeAuthTokensDeleteParams(args [1]string, argsEscaped bool, r *http.Requ
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -932,14 +940,14 @@ func decodeAuthTokensGetParams(args [1]string, argsEscaped bool, r *http.Request
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -950,6 +958,14 @@ func decodeAuthTokensGetParams(args [1]string, argsEscaped bool, r *http.Request
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -1230,14 +1246,14 @@ func decodeAutomationsArchiveParams(args [1]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -1248,6 +1264,14 @@ func decodeAutomationsArchiveParams(args [1]string, argsEscaped bool, r *http.Re
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -1471,14 +1495,14 @@ func decodeAutomationsDeactivateParams(args [1]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -1489,6 +1513,14 @@ func decodeAutomationsDeactivateParams(args [1]string, argsEscaped bool, r *http
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -1544,14 +1576,14 @@ func decodeAutomationsGetParams(args [1]string, argsEscaped bool, r *http.Reques
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -1562,6 +1594,14 @@ func decodeAutomationsGetParams(args [1]string, argsEscaped bool, r *http.Reques
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -1905,14 +1945,14 @@ func decodeAutomationsPublishParams(args [1]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -1923,6 +1963,14 @@ func decodeAutomationsPublishParams(args [1]string, argsEscaped bool, r *http.Re
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -2024,14 +2072,14 @@ func decodeAutomationsReportParams(args [1]string, argsEscaped bool, r *http.Req
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -2042,6 +2090,14 @@ func decodeAutomationsReportParams(args [1]string, argsEscaped bool, r *http.Req
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -2247,14 +2303,14 @@ func decodeAutomationsRevertParams(args [1]string, argsEscaped bool, r *http.Req
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -2265,6 +2321,14 @@ func decodeAutomationsRevertParams(args [1]string, argsEscaped bool, r *http.Req
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -2354,14 +2418,14 @@ func decodeAutomationsReviewParams(args [1]string, argsEscaped bool, r *http.Req
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -2372,6 +2436,14 @@ func decodeAutomationsReviewParams(args [1]string, argsEscaped bool, r *http.Req
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -2505,14 +2577,14 @@ func decodeAutomationsUnarchiveParams(args [1]string, argsEscaped bool, r *http.
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -2523,6 +2595,14 @@ func decodeAutomationsUnarchiveParams(args [1]string, argsEscaped bool, r *http.
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -2590,14 +2670,14 @@ func decodeAutomationsUpdateParams(args [1]string, argsEscaped bool, r *http.Req
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -2608,6 +2688,14 @@ func decodeAutomationsUpdateParams(args [1]string, argsEscaped bool, r *http.Req
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -2775,14 +2863,14 @@ func decodeBroadcastsArchiveParams(args [1]string, argsEscaped bool, r *http.Req
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -2793,6 +2881,14 @@ func decodeBroadcastsArchiveParams(args [1]string, argsEscaped bool, r *http.Req
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -2926,14 +3022,14 @@ func decodeBroadcastsCancelParams(args [1]string, argsEscaped bool, r *http.Requ
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -2944,6 +3040,14 @@ func decodeBroadcastsCancelParams(args [1]string, argsEscaped bool, r *http.Requ
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -3089,14 +3193,14 @@ func decodeBroadcastsGetParams(args [1]string, argsEscaped bool, r *http.Request
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -3107,6 +3211,14 @@ func decodeBroadcastsGetParams(args [1]string, argsEscaped bool, r *http.Request
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -3428,14 +3540,14 @@ func decodeBroadcastsReportParams(args [1]string, argsEscaped bool, r *http.Requ
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -3446,6 +3558,14 @@ func decodeBroadcastsReportParams(args [1]string, argsEscaped bool, r *http.Requ
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -3501,14 +3621,14 @@ func decodeBroadcastsReviewParams(args [1]string, argsEscaped bool, r *http.Requ
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -3519,6 +3639,14 @@ func decodeBroadcastsReviewParams(args [1]string, argsEscaped bool, r *http.Requ
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -3663,14 +3791,14 @@ func decodeBroadcastsScheduleParams(args [1]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -3681,6 +3809,14 @@ func decodeBroadcastsScheduleParams(args [1]string, argsEscaped bool, r *http.Re
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -3859,14 +3995,14 @@ func decodeBroadcastsSetSegmentParams(args [1]string, argsEscaped bool, r *http.
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -3877,6 +4013,14 @@ func decodeBroadcastsSetSegmentParams(args [1]string, argsEscaped bool, r *http.
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -4044,14 +4188,14 @@ func decodeBroadcastsTestSendParams(args [1]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -4062,6 +4206,14 @@ func decodeBroadcastsTestSendParams(args [1]string, argsEscaped bool, r *http.Re
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -4195,14 +4347,14 @@ func decodeBroadcastsUnarchiveParams(args [1]string, argsEscaped bool, r *http.R
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -4213,6 +4365,14 @@ func decodeBroadcastsUnarchiveParams(args [1]string, argsEscaped bool, r *http.R
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -4346,14 +4506,14 @@ func decodeBroadcastsUnscheduleParams(args [1]string, argsEscaped bool, r *http.
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -4364,6 +4524,14 @@ func decodeBroadcastsUnscheduleParams(args [1]string, argsEscaped bool, r *http.
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -4431,14 +4599,14 @@ func decodeBroadcastsUpdateParams(args [1]string, argsEscaped bool, r *http.Requ
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -4449,6 +4617,14 @@ func decodeBroadcastsUpdateParams(args [1]string, argsEscaped bool, r *http.Requ
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -4538,14 +4714,14 @@ func decodeCapturedMessagesDeleteParams(args [1]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -4556,6 +4732,14 @@ func decodeCapturedMessagesDeleteParams(args [1]string, argsEscaped bool, r *htt
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -4611,14 +4795,14 @@ func decodeCapturedMessagesGetParams(args [1]string, argsEscaped bool, r *http.R
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -4629,6 +4813,14 @@ func decodeCapturedMessagesGetParams(args [1]string, argsEscaped bool, r *http.R
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -4909,14 +5101,14 @@ func decodeConfirmationRequestsCreateParams(args [1]string, argsEscaped bool, r 
 			})
 
 			if err := func() error {
-				var paramsDotContactIdVal int64
+				var paramsDotContactIdVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -4927,6 +5119,14 @@ func decodeConfirmationRequestsCreateParams(args [1]string, argsEscaped bool, r 
 					return err
 				}
 				params.ContactId = EntityId(paramsDotContactIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ContactId.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -5072,14 +5272,14 @@ func decodeConfirmationsGetParams(args [1]string, argsEscaped bool, r *http.Requ
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -5090,6 +5290,14 @@ func decodeConfirmationsGetParams(args [1]string, argsEscaped bool, r *http.Requ
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -5292,14 +5500,14 @@ func decodeContactConsentsGetParams(args [1]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotContactIdVal int64
+				var paramsDotContactIdVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -5310,6 +5518,14 @@ func decodeContactConsentsGetParams(args [1]string, argsEscaped bool, r *http.Re
 					return err
 				}
 				params.ContactId = EntityId(paramsDotContactIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ContactId.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -5680,14 +5896,14 @@ func decodeContactsDeleteParams(args [1]string, argsEscaped bool, r *http.Reques
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -5698,6 +5914,14 @@ func decodeContactsDeleteParams(args [1]string, argsEscaped bool, r *http.Reques
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -5753,14 +5977,14 @@ func decodeContactsGetParams(args [1]string, argsEscaped bool, r *http.Request) 
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -5771,6 +5995,14 @@ func decodeContactsGetParams(args [1]string, argsEscaped bool, r *http.Request) 
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -5985,14 +6217,14 @@ func decodeContactsUpdateParams(args [1]string, argsEscaped bool, r *http.Reques
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -6003,6 +6235,14 @@ func decodeContactsUpdateParams(args [1]string, argsEscaped bool, r *http.Reques
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -6092,14 +6332,14 @@ func decodeCustomFieldsGetParams(args [1]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -6110,6 +6350,14 @@ func decodeCustomFieldsGetParams(args [1]string, argsEscaped bool, r *http.Reque
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -6324,14 +6572,14 @@ func decodeCustomFieldsUpdateParams(args [1]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -6342,6 +6590,14 @@ func decodeCustomFieldsUpdateParams(args [1]string, argsEscaped bool, r *http.Re
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -6611,14 +6867,14 @@ func decodeEngagementTrackingGetParams(args [1]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -6629,6 +6885,14 @@ func decodeEngagementTrackingGetParams(args [1]string, argsEscaped bool, r *http
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -6840,14 +7104,14 @@ func decodeEnrollmentsGetParams(args [2]string, argsEscaped bool, r *http.Reques
 			})
 
 			if err := func() error {
-				var paramsDotAutomationIdVal int64
+				var paramsDotAutomationIdVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -6858,6 +7122,14 @@ func decodeEnrollmentsGetParams(args [2]string, argsEscaped bool, r *http.Reques
 					return err
 				}
 				params.AutomationId = EntityId(paramsDotAutomationIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.AutomationId.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -6892,14 +7164,14 @@ func decodeEnrollmentsGetParams(args [2]string, argsEscaped bool, r *http.Reques
 			})
 
 			if err := func() error {
-				var paramsDotEnrollmentIdVal int64
+				var paramsDotEnrollmentIdVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -6910,6 +7182,14 @@ func decodeEnrollmentsGetParams(args [2]string, argsEscaped bool, r *http.Reques
 					return err
 				}
 				params.EnrollmentId = EntityId(paramsDotEnrollmentIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.EnrollmentId.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -6999,14 +7279,14 @@ func decodeEnrollmentsListParams(args [1]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotAutomationIdVal int64
+				var paramsDotAutomationIdVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -7017,6 +7297,14 @@ func decodeEnrollmentsListParams(args [1]string, argsEscaped bool, r *http.Reque
 					return err
 				}
 				params.AutomationId = EntityId(paramsDotAutomationIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.AutomationId.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -8302,14 +8590,14 @@ func decodeIntegrationsDeleteParams(args [1]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -8320,6 +8608,14 @@ func decodeIntegrationsDeleteParams(args [1]string, argsEscaped bool, r *http.Re
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -8375,14 +8671,14 @@ func decodeIntegrationsGetParams(args [1]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -8393,6 +8689,14 @@ func decodeIntegrationsGetParams(args [1]string, argsEscaped bool, r *http.Reque
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -8673,14 +8977,14 @@ func decodeIntegrationsRegenerateKeyParams(args [1]string, argsEscaped bool, r *
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -8691,6 +8995,14 @@ func decodeIntegrationsRegenerateKeyParams(args [1]string, argsEscaped bool, r *
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -8758,14 +9070,14 @@ func decodeIntegrationsUpdateParams(args [1]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -8776,6 +9088,14 @@ func decodeIntegrationsUpdateParams(args [1]string, argsEscaped bool, r *http.Re
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -8865,14 +9185,14 @@ func decodeMessagesGetParams(args [1]string, argsEscaped bool, r *http.Request) 
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -8883,6 +9203,14 @@ func decodeMessagesGetParams(args [1]string, argsEscaped bool, r *http.Request) 
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -8961,14 +9289,14 @@ func decodeRuleFiringsListParams(args [1]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotRuleIdVal int64
+				var paramsDotRuleIdVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -8979,6 +9307,14 @@ func decodeRuleFiringsListParams(args [1]string, argsEscaped bool, r *http.Reque
 					return err
 				}
 				params.RuleId = EntityId(paramsDotRuleIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.RuleId.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -9314,14 +9650,14 @@ func decodeRulesDeactivateParams(args [1]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -9332,6 +9668,14 @@ func decodeRulesDeactivateParams(args [1]string, argsEscaped bool, r *http.Reque
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -9387,14 +9731,14 @@ func decodeRulesDeleteParams(args [1]string, argsEscaped bool, r *http.Request) 
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -9405,6 +9749,14 @@ func decodeRulesDeleteParams(args [1]string, argsEscaped bool, r *http.Request) 
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -9460,14 +9812,14 @@ func decodeRulesDryRunParams(args [1]string, argsEscaped bool, r *http.Request) 
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -9478,6 +9830,14 @@ func decodeRulesDryRunParams(args [1]string, argsEscaped bool, r *http.Request) 
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -9533,14 +9893,14 @@ func decodeRulesGetParams(args [1]string, argsEscaped bool, r *http.Request) (pa
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -9551,6 +9911,14 @@ func decodeRulesGetParams(args [1]string, argsEscaped bool, r *http.Request) (pa
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -9842,14 +10210,14 @@ func decodeRulesPublishParams(args [1]string, argsEscaped bool, r *http.Request)
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -9860,6 +10228,14 @@ func decodeRulesPublishParams(args [1]string, argsEscaped bool, r *http.Request)
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -10038,14 +10414,14 @@ func decodeRulesRevertParams(args [1]string, argsEscaped bool, r *http.Request) 
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -10056,6 +10432,14 @@ func decodeRulesRevertParams(args [1]string, argsEscaped bool, r *http.Request) 
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -10145,14 +10529,14 @@ func decodeRulesReviewParams(args [1]string, argsEscaped bool, r *http.Request) 
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -10163,6 +10547,14 @@ func decodeRulesReviewParams(args [1]string, argsEscaped bool, r *http.Request) 
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -10230,14 +10622,14 @@ func decodeRulesUpdateParams(args [1]string, argsEscaped bool, r *http.Request) 
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -10248,6 +10640,14 @@ func decodeRulesUpdateParams(args [1]string, argsEscaped bool, r *http.Request) 
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -10415,14 +10815,14 @@ func decodeSegmentsArchiveParams(args [1]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -10433,6 +10833,14 @@ func decodeSegmentsArchiveParams(args [1]string, argsEscaped bool, r *http.Reque
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -10578,14 +10986,14 @@ func decodeSegmentsGetParams(args [1]string, argsEscaped bool, r *http.Request) 
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -10596,6 +11004,14 @@ func decodeSegmentsGetParams(args [1]string, argsEscaped bool, r *http.Request) 
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -10928,14 +11344,14 @@ func decodeSegmentsUnarchiveParams(args [1]string, argsEscaped bool, r *http.Req
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -10946,6 +11362,14 @@ func decodeSegmentsUnarchiveParams(args [1]string, argsEscaped bool, r *http.Req
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -11013,14 +11437,14 @@ func decodeSegmentsUpdateParams(args [1]string, argsEscaped bool, r *http.Reques
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -11031,6 +11455,14 @@ func decodeSegmentsUpdateParams(args [1]string, argsEscaped bool, r *http.Reques
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -11305,14 +11737,14 @@ func decodeSendingDomainsDeleteParams(args [1]string, argsEscaped bool, r *http.
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -11323,6 +11755,14 @@ func decodeSendingDomainsDeleteParams(args [1]string, argsEscaped bool, r *http.
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -11378,14 +11818,14 @@ func decodeSendingDomainsGetParams(args [1]string, argsEscaped bool, r *http.Req
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -11396,6 +11836,14 @@ func decodeSendingDomainsGetParams(args [1]string, argsEscaped bool, r *http.Req
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -11598,14 +12046,14 @@ func decodeSendingDomainsUpdateParams(args [1]string, argsEscaped bool, r *http.
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -11616,6 +12064,14 @@ func decodeSendingDomainsUpdateParams(args [1]string, argsEscaped bool, r *http.
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -11749,14 +12205,14 @@ func decodeSendingDomainsVerifyParams(args [1]string, argsEscaped bool, r *http.
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -11767,6 +12223,14 @@ func decodeSendingDomainsVerifyParams(args [1]string, argsEscaped bool, r *http.
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -11856,14 +12320,14 @@ func decodeSkippedEntriesListParams(args [1]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotAutomationIdVal int64
+				var paramsDotAutomationIdVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -11874,6 +12338,14 @@ func decodeSkippedEntriesListParams(args [1]string, argsEscaped bool, r *http.Re
 					return err
 				}
 				params.AutomationId = EntityId(paramsDotAutomationIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.AutomationId.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -12013,14 +12485,14 @@ func decodeSkippedEntriesListParams(args [1]string, argsEscaped bool, r *http.Re
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
 				var paramsDotContactIdVal EntityId
 				if err := func() error {
-					var paramsDotContactIdValVal int64
+					var paramsDotContactIdValVal string
 					if err := func() error {
 						val, err := d.DecodeValue()
 						if err != nil {
 							return err
 						}
 
-						c, err := conv.ToStringInt64(val)
+						c, err := conv.ToString(val)
 						if err != nil {
 							return err
 						}
@@ -12038,6 +12510,21 @@ func decodeSkippedEntriesListParams(args [1]string, argsEscaped bool, r *http.Re
 				params.ContactId.SetTo(paramsDotContactIdVal)
 				return nil
 			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.ContactId.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
 				return err
 			}
 		}
@@ -12179,14 +12666,14 @@ func decodeSuppressionsGetParams(args [1]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -12197,6 +12684,14 @@ func decodeSuppressionsGetParams(args [1]string, argsEscaped bool, r *http.Reque
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -12477,14 +12972,14 @@ func decodeTagsApplyParams(args [1]string, argsEscaped bool, r *http.Request) (p
 			})
 
 			if err := func() error {
-				var paramsDotContactIdVal int64
+				var paramsDotContactIdVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -12495,6 +12990,14 @@ func decodeTagsApplyParams(args [1]string, argsEscaped bool, r *http.Request) (p
 					return err
 				}
 				params.ContactId = EntityId(paramsDotContactIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ContactId.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -12550,14 +13053,14 @@ func decodeTagsDeleteParams(args [1]string, argsEscaped bool, r *http.Request) (
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -12568,6 +13071,14 @@ func decodeTagsDeleteParams(args [1]string, argsEscaped bool, r *http.Request) (
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -12793,14 +13304,14 @@ func decodeTagsListForContactParams(args [1]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotContactIdVal int64
+				var paramsDotContactIdVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -12811,6 +13322,14 @@ func decodeTagsListForContactParams(args [1]string, argsEscaped bool, r *http.Re
 					return err
 				}
 				params.ContactId = EntityId(paramsDotContactIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ContactId.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -12987,14 +13506,14 @@ func decodeTagsRemoveParams(args [2]string, argsEscaped bool, r *http.Request) (
 			})
 
 			if err := func() error {
-				var paramsDotContactIdVal int64
+				var paramsDotContactIdVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -13005,6 +13524,14 @@ func decodeTagsRemoveParams(args [2]string, argsEscaped bool, r *http.Request) (
 					return err
 				}
 				params.ContactId = EntityId(paramsDotContactIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ContactId.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -13039,14 +13566,14 @@ func decodeTagsRemoveParams(args [2]string, argsEscaped bool, r *http.Request) (
 			})
 
 			if err := func() error {
-				var paramsDotTagIdVal int64
+				var paramsDotTagIdVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -13057,6 +13584,14 @@ func decodeTagsRemoveParams(args [2]string, argsEscaped bool, r *http.Request) (
 					return err
 				}
 				params.TagId = EntityId(paramsDotTagIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.TagId.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -13190,14 +13725,14 @@ func decodeTelegramStartLinksIssueParams(args [1]string, argsEscaped bool, r *ht
 			})
 
 			if err := func() error {
-				var paramsDotContactIdVal int64
+				var paramsDotContactIdVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -13208,6 +13743,14 @@ func decodeTelegramStartLinksIssueParams(args [1]string, argsEscaped bool, r *ht
 					return err
 				}
 				params.ContactId = EntityId(paramsDotContactIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ContactId.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -13353,14 +13896,14 @@ func decodeTemplatesDeleteParams(args [1]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -13371,6 +13914,14 @@ func decodeTemplatesDeleteParams(args [1]string, argsEscaped bool, r *http.Reque
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -13426,14 +13977,14 @@ func decodeTemplatesGetParams(args [1]string, argsEscaped bool, r *http.Request)
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -13444,6 +13995,14 @@ func decodeTemplatesGetParams(args [1]string, argsEscaped bool, r *http.Request)
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -13658,14 +14217,14 @@ func decodeTemplatesUpdateParams(args [1]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -13676,6 +14235,14 @@ func decodeTemplatesUpdateParams(args [1]string, argsEscaped bool, r *http.Reque
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -13855,14 +14422,14 @@ func decodeTrackingDomainsGetParams(args [1]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -13873,6 +14440,14 @@ func decodeTrackingDomainsGetParams(args [1]string, argsEscaped bool, r *http.Re
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -13928,14 +14503,14 @@ func decodeTrackingDomainsRemoveParams(args [1]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -13946,6 +14521,14 @@ func decodeTrackingDomainsRemoveParams(args [1]string, argsEscaped bool, r *http
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -14079,14 +14662,14 @@ func decodeTrackingDomainsVerifyParams(args [1]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -14097,6 +14680,14 @@ func decodeTrackingDomainsVerifyParams(args [1]string, argsEscaped bool, r *http
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -14242,14 +14833,14 @@ func decodeUnsubscribesGetParams(args [1]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -14260,6 +14851,14 @@ func decodeUnsubscribesGetParams(args [1]string, argsEscaped bool, r *http.Reque
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -14552,14 +15151,14 @@ func decodeWebhooksDeleteParams(args [1]string, argsEscaped bool, r *http.Reques
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -14570,6 +15169,14 @@ func decodeWebhooksDeleteParams(args [1]string, argsEscaped bool, r *http.Reques
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -14625,14 +15232,14 @@ func decodeWebhooksGetParams(args [1]string, argsEscaped bool, r *http.Request) 
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -14643,6 +15250,14 @@ func decodeWebhooksGetParams(args [1]string, argsEscaped bool, r *http.Request) 
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -14923,14 +15538,14 @@ func decodeWebhooksRegenerateSecretParams(args [1]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -14941,6 +15556,14 @@ func decodeWebhooksRegenerateSecretParams(args [1]string, argsEscaped bool, r *h
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -15074,14 +15697,14 @@ func decodeWebhooksTestParams(args [1]string, argsEscaped bool, r *http.Request)
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -15092,6 +15715,14 @@ func decodeWebhooksTestParams(args [1]string, argsEscaped bool, r *http.Request)
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err
@@ -15159,14 +15790,14 @@ func decodeWebhooksUpdateParams(args [1]string, argsEscaped bool, r *http.Reques
 			})
 
 			if err := func() error {
-				var paramsDotIDVal int64
+				var paramsDotIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToStringInt64(val)
+					c, err := conv.ToString(val)
 					if err != nil {
 						return err
 					}
@@ -15177,6 +15808,14 @@ func decodeWebhooksUpdateParams(args [1]string, argsEscaped bool, r *http.Reques
 					return err
 				}
 				params.ID = EntityId(paramsDotIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ID.Validate(); err != nil {
+					return err
+				}
 				return nil
 			}(); err != nil {
 				return err

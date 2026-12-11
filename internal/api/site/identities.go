@@ -2,6 +2,7 @@ package site
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
@@ -46,7 +47,7 @@ func (h *Handlers) SiteIdentitiesLink(ctx context.Context, req *siteapi.SiteIden
 // way to sign in, ends the other sessions and reissues the acting one.
 func (h *Handlers) SiteIdentitiesUnlink(ctx context.Context, params siteapi.SiteIdentitiesUnlinkParams) (*siteapi.SiteIdentitiesUnlinkNoContent, error) {
 	userID := sessionUser(ctx).ID
-	u, err := h.users.UnlinkIdentity(ctx, userID, int64(params.ID))
+	u, err := h.users.UnlinkIdentity(ctx, userID, resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}

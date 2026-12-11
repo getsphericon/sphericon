@@ -22,7 +22,7 @@ func TestSiteAutomationKeepsAnEndThatFinishesItsPath(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.EntityId(fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
 		Name: "Ends", Trigger: testhelper.SiteTrigger("signup"),
 		Steps: testhelper.SitePathEdit(
@@ -63,7 +63,7 @@ func TestSiteAutomationRefusesAStepAfterAnEnd(t *testing.T) {
 			siteapi.EndStepInput{},
 			siteapi.ApplyTagStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(uuid.MustParse(after))), Tag: "never"},
 		),
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	detail := refused.Detail.Or("")

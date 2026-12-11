@@ -2,6 +2,7 @@ package external
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/api/external/resources"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
@@ -45,7 +46,7 @@ func (h *Handlers) RulesCreate(ctx context.Context, req *externalapi.CreateRuleI
 }
 
 func (h *Handlers) RulesGet(ctx context.Context, params externalapi.RulesGetParams) (*externalapi.RulesGetOKHeaders, error) {
-	r, err := h.rules.Get(ctx, auth.TokenScoped(ctx), int64(params.ID))
+	r, err := h.rules.Get(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -66,7 +67,7 @@ func (h *Handlers) RulesUpdate(ctx context.Context, req *externalapi.UpdateRuleI
 		return nil, err
 	}
 	in.Revision = &revision
-	r, err := h.rules.Update(ctx, auth.TokenScoped(ctx), int64(params.ID), in)
+	r, err := h.rules.Update(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), in)
 	if err != nil {
 		return nil, err
 	}
@@ -79,7 +80,7 @@ func (h *Handlers) RulesUpdate(ctx context.Context, req *externalapi.UpdateRuleI
 
 // RulesDelete removes a Rule: one with Firings is discarded so they stay as history.
 func (h *Handlers) RulesDelete(ctx context.Context, params externalapi.RulesDeleteParams) (*externalapi.RulesDeleteNoContent, error) {
-	err := h.rules.Delete(ctx, auth.TokenScoped(ctx), int64(params.ID))
+	err := h.rules.Delete(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -93,7 +94,7 @@ func (h *Handlers) RulesPublish(ctx context.Context, params externalapi.RulesPub
 	if err != nil {
 		return nil, err
 	}
-	r, err := h.rules.Publish(ctx, auth.TokenScoped(ctx), int64(params.ID), revision)
+	r, err := h.rules.Publish(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), revision)
 	if err != nil {
 		return nil, err
 	}
@@ -110,7 +111,7 @@ func (h *Handlers) RulesRevert(ctx context.Context, params externalapi.RulesReve
 	if err != nil {
 		return nil, err
 	}
-	r, err := h.rules.Revert(ctx, auth.TokenScoped(ctx), int64(params.ID), &revision)
+	r, err := h.rules.Revert(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), &revision)
 	if err != nil {
 		return nil, err
 	}
@@ -123,7 +124,7 @@ func (h *Handlers) RulesRevert(ctx context.Context, params externalapi.RulesReve
 
 // RulesDeactivate only stops the Rule firing, so it is authoring: automations:write.
 func (h *Handlers) RulesDeactivate(ctx context.Context, params externalapi.RulesDeactivateParams) (*externalapi.RulesGetOKHeaders, error) {
-	r, err := h.rules.Deactivate(ctx, auth.TokenScoped(ctx), int64(params.ID))
+	r, err := h.rules.Deactivate(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -137,7 +138,7 @@ func (h *Handlers) RulesDeactivate(ctx context.Context, params externalapi.Rules
 // RulesDryRun reports what a stored Event would do to the Rule. It writes and runs nothing, so
 // reading scope is enough.
 func (h *Handlers) RulesDryRun(ctx context.Context, req *externalapi.DryRunRuleInput, params externalapi.RulesDryRunParams) (*externalapi.RuleDryRunResourceHeaders, error) {
-	dry, err := h.rules.DryRun(ctx, auth.TokenScoped(ctx), int64(params.ID), int64(req.EventId))
+	dry, err := h.rules.DryRun(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), resources.EntityKey(req.EventId))
 	if err != nil {
 		return nil, err
 	}
@@ -158,7 +159,7 @@ func (h *Handlers) RuleFiringsList(ctx context.Context, params externalapi.RuleF
 // since it was last published and the hosts of the HTTP Actions it adds. An authoring read, never
 // send-class.
 func (h *Handlers) RulesReview(ctx context.Context, params externalapi.RulesReviewParams) (*externalapi.RuleDraftReviewHeaders, error) {
-	r, err := h.rules.Review(ctx, auth.TokenScoped(ctx), int64(params.ID))
+	r, err := h.rules.Review(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}

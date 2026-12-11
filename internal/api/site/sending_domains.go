@@ -2,6 +2,7 @@ package site
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
@@ -43,7 +44,7 @@ func (h *Handlers) SiteSendingDomainsCreate(ctx context.Context, req *siteapi.Cr
 func (h *Handlers) SiteSendingDomainsGet(ctx context.Context, params siteapi.SiteSendingDomainsGetParams) (*siteapi.SendingDomainResource, error) {
 	s := workspaceScope(ctx)
 
-	id := int64(params.ID)
+	id := resources.EntityKey(params.ID)
 	d, err := h.sendingDomains.Get(ctx, s, id)
 	if err != nil {
 		return nil, err
@@ -55,13 +56,13 @@ func (h *Handlers) SiteSendingDomainsGet(ctx context.Context, params siteapi.Sit
 // SiteSendingDomainsDelete deletes a sending domain for good (ADR 0049): it leaves the list. Live
 // sends from it refuse it with 409.
 func (h *Handlers) SiteSendingDomainsDelete(ctx context.Context, params siteapi.SiteSendingDomainsDeleteParams) error {
-	return h.sendingDomainDeletion.Delete(ctx, workspaceScope(ctx), int64(params.ID))
+	return h.sendingDomainDeletion.Delete(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
 }
 
 func (h *Handlers) SiteSendingDomainsVerify(ctx context.Context, params siteapi.SiteSendingDomainsVerifyParams) (*siteapi.SendingDomainResource, error) {
 	s := workspaceScope(ctx)
 
-	id := int64(params.ID)
+	id := resources.EntityKey(params.ID)
 	d, err := h.sendingDomains.Verify(ctx, s, id)
 	if err != nil {
 		return nil, err

@@ -59,12 +59,12 @@ func usersFrom(t *testing.T, c *serviceapi.Client, cursor string) (items []servi
 }
 
 func userIDs(entries []serviceapi.ServiceUserResource) []int64 {
-	return lo.Map(entries, func(e serviceapi.ServiceUserResource, _ int) int64 { return int64(e.ID) })
+	return lo.Map(entries, func(e serviceapi.ServiceUserResource, _ int) int64 { return testhelper.Key(e.ID) })
 }
 
 func userEntry(t *testing.T, entries []serviceapi.ServiceUserResource, id int64) serviceapi.ServiceUserResource {
 	t.Helper()
-	found, ok := lo.Find(entries, func(e serviceapi.ServiceUserResource) bool { return int64(e.ID) == id })
+	found, ok := lo.Find(entries, func(e serviceapi.ServiceUserResource) bool { return testhelper.Key(e.ID) == id })
 	require.Truef(t, ok, "no User %d in %v", id, userIDs(entries))
 	return found
 }

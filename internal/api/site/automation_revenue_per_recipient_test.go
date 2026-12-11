@@ -46,7 +46,7 @@ func lacunaAutomationPerRecipient(t *testing.T, env *testhelper.TestEnv, id int6
 func lacunaAutomationFigures(t *testing.T, env *testhelper.TestEnv, id int64) (siteapi.RevenuePerRecipient, siteapi.MessageRevenue) {
 	t.Helper()
 	lena := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
-	report, err := lena.SiteAutomationReportsGet(t.Context(), siteapi.SiteAutomationReportsGetParams{WorkspaceId: fixtures.LacunaID, AutomationId: idStr(id)})
+	report, err := lena.SiteAutomationReportsGet(t.Context(), siteapi.SiteAutomationReportsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LacunaID), AutomationId: idStr(id)})
 	require.NoError(t, err)
 	return report.RevenuePerRecipient, report.Revenue
 }

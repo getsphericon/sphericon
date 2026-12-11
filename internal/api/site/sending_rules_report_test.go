@@ -54,7 +54,7 @@ func TestTheBroadcastFiguresCountTheSkippedByReasonAndTheWaitingByCause(t *testi
 	require.ErrorAs(t, waits, &deferred)
 
 	got, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{
-		WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.BroadcastSendingID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastSendingID),
 	})
 	require.NoError(t, err)
 
@@ -72,7 +72,7 @@ func TestAnSMSBroadcastsFiguresCountTheSendsJudgedByASingleZone(t *testing.T) {
 	require.NoError(t, sent)
 
 	sms, err := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail).SiteSmsBroadcastsGet(ctx, siteapi.SiteSmsBroadcastsGetParams{
-		WorkspaceId: fixtures.LacunaID, ID: siteapi.EntityId(fixtures.BroadcastLacunaSmsGreetingID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LacunaID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastLacunaSmsGreetingID),
 	})
 	require.NoError(t, err)
 
@@ -92,11 +92,11 @@ func TestAFinishedBroadcastHasNoneWaiting(t *testing.T) {
 	var deferred *broadcasts.DeferredError
 	require.ErrorAs(t, waits, &deferred)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	_, err := c.SiteBroadcastsCancel(ctx, siteapi.SiteBroadcastsCancelParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.BroadcastSendingID)})
+	_, err := c.SiteBroadcastsCancel(ctx, siteapi.SiteBroadcastsCancelParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastSendingID)})
 	require.NoError(t, err)
 
 	got, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{
-		WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.BroadcastSendingID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastSendingID),
 	})
 	require.NoError(t, err)
 
@@ -131,7 +131,7 @@ func TestTheAutomationReportCountsEachStepsSkippedByReasonAndItsWaitingByCause(t
 	step := env.StepIDAt(t, waiting.ID, 0)
 
 	report, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteAutomationReportsGet(ctx, siteapi.SiteAutomationReportsGetParams{
-		WorkspaceId: fixtures.AcmeID, AutomationId: idStr(fixtures.AutomationHoldDemoID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: idStr(fixtures.AutomationHoldDemoID),
 	})
 	require.NoError(t, err)
 

@@ -37,7 +37,7 @@ func TestSiteAutomationEmailStepsSaveADocumentWithItsStylePreviewTextAndBody(t *
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.EntityId(fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	doc := `[{"type":"heading","props":{"level":2},"content":[{"type":"text","text":"Hello ","styles":{}},{"type":"variable","props":{"name":"first_name"}}]},` +
 		`{"type":"paragraph","content":[{"type":"text","text":"You signed up for ","styles":{}},{"type":"variable","props":{"name":"event.properties.plan"}}]}]`
 	authored := docStep(t, "Hi {{ first_name }}", doc)
@@ -96,7 +96,7 @@ func TestSiteAutomationInvalidDocumentRefusesTheWholeSaveNamingTheStep(t *testin
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.EntityId(fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 
 	for _, tc := range []struct {
 		name   string
@@ -138,7 +138,7 @@ func TestSiteAutomationDocumentSavedAgainIsNoChange(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.EntityId(fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	step := docStep(t, "Hi", testhelper.ParagraphBlocks("Hello {{ first_name }}"))
 	step.PreviewText = siteapi.NewOptPreviewText("A gift inside")
 	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
@@ -179,12 +179,12 @@ func TestSiteAutomationStepKeepsItsStyleWhenTheBrandKitChanges(t *testing.T) {
 	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
 		Name: "Branded", Trigger: testhelper.SiteTrigger("branded.signup"),
 		Steps: testhelper.SitePathEdit(docStep(t, "Hi", testhelper.ParagraphBlocks("Hello"))),
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 
 	env.DB.BrandKit.UpdateOneID(fixtures.BrandKitAcmeID).SetAccentColor("#00aa00").ExecX(ctx)
 
-	stored := storedEmail(t, testhelper.LatestSteps(ctx, t, env.DB, int64(created.ID)), 0)
+	stored := storedEmail(t, testhelper.LatestSteps(ctx, t, env.DB, testhelper.Key(created.ID)), 0)
 	assert.Equal(t, &emailblocks.Style{
 		BackgroundColor: "#ffffff", TextColor: "#202124", AccentColor: "#1a73e8", ButtonTextColor: "#ffffff",
 		HeadingFont: "Arial, sans-serif", BodyFont: "Arial, sans-serif", ButtonRadius: 4,
@@ -197,7 +197,7 @@ func TestSiteAutomationStepWrittenAgainWithoutAStyleKeepsItsOwn(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.EntityId(fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	step := docStep(t, "Hi", testhelper.ParagraphBlocks("In spring colors"))
 	step.Style = siteapi.NewOptMessageStyleInput(siteapi.MessageStyleInput(springStyle))
 	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{

@@ -22,7 +22,7 @@ func TestSiteRulesDeleteKeepsARuleWithOrWithoutFirings(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	ws := siteapi.EntityId(fixtures.AcmeID)
+	ws := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	fired, never := idStr(fixtures.RuleTagClickedID), idStr(fixtures.RuleInactiveID)
 
 	for _, id := range []siteapi.EntityId{fired, never} {
@@ -41,7 +41,7 @@ func TestSiteRulesDeleteKeepsARuleWithOrWithoutFirings(t *testing.T) {
 		rename.Name = "renamed"
 		_, renamed := c.SiteRulesUpdate(ctx, &rename, siteapi.SiteRulesUpdateParams{WorkspaceId: ws, ID: id})
 		testhelper.SiteRefusal(t, renamed, http.StatusNotFound, "a deleted Rule changes no more")
-		_, published := c.SiteRulesPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.RuleRevision(ctx, t, int64(id)))}, siteapi.SiteRulesPublishParams{WorkspaceId: ws, ID: id})
+		_, published := c.SiteRulesPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.RuleRevision(ctx, t, testhelper.Key(id)))}, siteapi.SiteRulesPublishParams{WorkspaceId: ws, ID: id})
 		testhelper.SiteRefusal(t, published, http.StatusNotFound, "a deleted Rule is never published again")
 	}
 	firings, err := c.SiteRuleFiringsList(ctx, siteapi.SiteRuleFiringsListParams{WorkspaceId: ws, RuleId: fired})
@@ -59,7 +59,7 @@ func TestSiteRulesRefuseTooManyActionsAndAnOversizedCondition(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	ws := siteapi.EntityId(fixtures.AcmeID)
+	ws := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	actions := make([]siteapi.SiteRuleActionInput, rules.MaxActions+1)
 	for i := range actions {
 		actions[i] = tagAction(siteapi.RuleActionTypeApplyTag, "t"+strconv.Itoa(i))

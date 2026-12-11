@@ -22,14 +22,14 @@ func TestSiteSendNowFromAnEditorLoadedBeforeASegmentChangeIsRefused(t *testing.T
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)}
+	params := siteapi.SiteBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastDraftID)}
 	shown, err := c.SiteBroadcastsGet(ctx, params)
 	require.NoError(t, err)
 
 	api := env.ExternalScoped(t, apitokens.ScopeBroadcastsWrite)
 	_, err = api.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{
-		SegmentId: externalapi.EntityId(fixtures.SegmentProPlanID),
-	}, externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(shown.Revision))), ID: externalapi.EntityId(fixtures.BroadcastDraftID)})
+		SegmentId: testhelper.EID[externalapi.EntityId](fixtures.SegmentProPlanID),
+	}, externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(shown.Revision))), ID: testhelper.EID[externalapi.EntityId](fixtures.BroadcastDraftID)})
 	require.NoError(t, err)
 
 	_, err = c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: shown.Revision},
@@ -49,7 +49,7 @@ func TestSiteBroadcastSavesOnOneReadAreWrittenAndAStaleScheduleIsRefused(t *test
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	update := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)}
+	update := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastDraftID)}
 	read := siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastDraftID))
 	first := testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Name = "First"
@@ -83,12 +83,12 @@ func TestSiteBroadcastPastDraftIsRefusedForItsStatusBeforeItsRevision(t *testing
 
 	_, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastSentID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Revision, in.Name = asRead(stale), "x"
-	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastSentID)})
+	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastSentID)})
 	notDraft := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.NotEqual(t, siteapi.ProblemCodeRevisionChanged, notDraft.Code)
 
 	_, err = c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: stale},
-		siteapi.SiteBroadcastsSendParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastSentID)})
+		siteapi.SiteBroadcastsSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastSentID)})
 	notSendable := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.NotEqual(t, siteapi.ProblemCodeRevisionChanged, notSendable.Code)
 }

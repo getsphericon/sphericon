@@ -17,14 +17,14 @@ func setEngagementTrackingDefault(t *testing.T, c *siteapi.Client, d siteapi.Eng
 	t.Helper()
 	return c.SiteWorkspacesSetEngagementTrackingDefault(t.Context(),
 		&siteapi.SiteSetEngagementTrackingDefaultInput{EngagementTrackingDefault: d},
-		siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceId: fixtures.AcmeID})
+		siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 }
 
 // A Workspace tracks by default until it changes the default (ADR 0120).
 func TestAWorkspaceTracksByDefault(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	got, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceId: fixtures.AcmeID})
+	got, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.EngagementTrackingDecisionTrack, got.EngagementTrackingDefault)

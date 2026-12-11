@@ -8,6 +8,7 @@ import (
 	"crypto/rand"
 	"database/sql"
 	"fmt"
+	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"log/slog"
 	"net"
 	"net/http"
@@ -96,6 +97,13 @@ type testProcess struct {
 
 // ID is a key as the APIs show it, a decimal string, and as a raw request's path names it.
 func ID[N ~int64 | ~int](key N) string { return strconv.FormatInt(int64(key), 10) }
+
+// EID is a key as the contract of one API writes it, the EntityId of that API's package:
+// testhelper.EID[siteapi.EntityId](fixtures.AcmeID).
+func EID[T ~string](key int64) T { return convert.ID[T](key) }
+
+// Key is the primary key an EntityId of a response holds.
+func Key[T ~string](id T) int64 { return convert.Key(id) }
 
 // process leases this process's database, on the first call of the process, and points
 // SPHERICON_DATABASE_URL at it.

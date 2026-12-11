@@ -34,7 +34,7 @@ func TestSiteSegmentsScopedToWorkspace(t *testing.T) {
 	ctx := t.Context()
 
 	// A seeded segment of the owned workspace is fetchable by id (selection by key).
-	seededRes, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.SegmentActiveID)})
+	seededRes, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.SegmentActiveID)})
 	require.NoError(t, err)
 	assert.Equal(t, "Active subscribers", seededRes.Name)
 
@@ -42,24 +42,24 @@ func TestSiteSegmentsScopedToWorkspace(t *testing.T) {
 	res, err := c.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{
 		Name:      "VIP customers",
 		Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"vip"}}]}`),
-	}, siteapi.SiteSegmentsCreateParams{WorkspaceId: fixtures.AcmeID})
+	}, siteapi.SiteSegmentsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	assert.Equal(t, "VIP customers", res.Name)
 
 	// The new segment is readable by id.
-	gotRes, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: fixtures.AcmeID, ID: res.ID})
+	gotRes, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: res.ID})
 	require.NoError(t, err)
 	assert.Equal(t, res.ID, gotRes.ID)
 
 	// Update changes mutable fields.
 	updRes, err := c.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{
 		Name: siteapi.NewOptName("VIP renamed"),
-	}, siteapi.SiteSegmentsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: res.ID})
+	}, siteapi.SiteSegmentsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: res.ID})
 	require.NoError(t, err)
 	assert.Equal(t, "VIP renamed", updRes.Name)
 
 	// An unknown / non-owned workspace workspaceID resolves to 404, not a data leak.
-	_, err = c.SiteSegmentsList(ctx, siteapi.SiteSegmentsListParams{WorkspaceId: 999999})
+	_, err = c.SiteSegmentsList(ctx, siteapi.SiteSegmentsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](999999)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
@@ -99,9 +99,9 @@ func TestSiteSegmentResponsesHaveNoType(t *testing.T) {
 	})
 	ctx := t.Context()
 
-	_, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: fixtures.AcmeID, ID: 1})
+	_, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](1)})
 	require.NoError(t, err)
-	_, err = c.SiteSegmentsList(ctx, siteapi.SiteSegmentsListParams{WorkspaceId: fixtures.AcmeID})
+	_, err = c.SiteSegmentsList(ctx, siteapi.SiteSegmentsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 
 	require.Equal(t, []string{

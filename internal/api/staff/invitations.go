@@ -2,6 +2,7 @@ package staff
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/api/staff/resources"
 
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/api/auth"
@@ -25,7 +26,7 @@ func (h *Handlers) StaffInvitationsCreate(ctx context.Context, req *staffapi.Sta
 }
 
 func (h *Handlers) StaffInvitationsReissue(ctx context.Context, params staffapi.StaffInvitationsReissueParams) (*staffapi.StaffInvitationIssued, error) {
-	result, err := h.module.ReissueInvitation(ctx, auth.StaffSession(ctx), int64(params.ID))
+	result, err := h.module.ReissueInvitation(ctx, auth.StaffSession(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -34,7 +35,7 @@ func (h *Handlers) StaffInvitationsReissue(ctx context.Context, params staffapi.
 }
 
 func (h *Handlers) StaffInvitationsCancel(ctx context.Context, params staffapi.StaffInvitationsCancelParams) error {
-	return h.module.CancelInvitation(ctx, auth.StaffSession(ctx), int64(params.ID))
+	return h.module.CancelInvitation(ctx, auth.StaffSession(ctx), resources.EntityKey(params.ID))
 }
 
 func (h *Handlers) StaffActivationInspect(ctx context.Context, req *staffapi.StaffInvitationLinkInput) (*staffapi.StaffInvitationRecipient, error) {

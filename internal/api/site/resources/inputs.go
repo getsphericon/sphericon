@@ -81,6 +81,8 @@ import (
 // goverter:matchIgnoreCase
 // goverter:enum:unknown @panic
 // goverter:useZeroValueOnPointerInconsistency
+// goverter:extend EntityID
+// goverter:extend EntityKey
 // goverter:extend stringPatch
 // goverter:extend revisionIn
 // goverter:extend noRevision
@@ -610,7 +612,7 @@ func listPatch(list []string) patch.Field[[]string]                   { return c
 func stringIn(o siteapi.OptString) string                             { return o.Or("") }
 func stringPtrIn(o siteapi.OptString) *string                         { return o.Ptr() }
 func emailPtrIn(o siteapi.OptEmailAddress) *string                    { return (*string)(o.Ptr()) }
-func entityIDPtrIn(o siteapi.OptEntityId) *int64                      { return (*int64)(o.Ptr()) }
+func entityIDPtrIn(o siteapi.OptEntityId) *int64                      { return convert.KeyPtr[siteapi.EntityId](o) }
 func nilStringPtrIn(o siteapi.OptNilString) *string                   { return o.Ptr() }
 func nilEmailPtrIn(o siteapi.OptNilEmailAddress) *string              { return (*string)(o.Ptr()) }
 func nilCountryIn(o siteapi.NilCountryCode) *string                   { return (*string)(o.Ptr()) }
@@ -644,11 +646,11 @@ func frequencyCapMaxMessagesIn(o siteapi.NilFrequencyCapMaxMessages) *int {
 func frequencyCapPeriodMinutesIn(o siteapi.NilFrequencyCapPeriodMinutes) *int {
 	return intPtr(o)
 }
-func nilEntityIDPtrIn(o siteapi.OptNilEntityId) *int64 { return (*int64)(o.Ptr()) }
+func nilEntityIDPtrIn(o siteapi.OptNilEntityId) *int64 { return convert.KeyPtr[siteapi.EntityId](o) }
 
 func boolIn(o siteapi.OptBool) bool                       { return o.Or(false) }
 func boolPtrIn(o siteapi.OptBool) *bool                   { return o.Ptr() }
-func entityIDIn(o siteapi.OptEntityId) int64              { return int64(o.Or(0)) }
+func entityIDIn(o siteapi.OptEntityId) int64              { return convert.OptKey[siteapi.EntityId](o) }
 func maxPerSecondPtrIn(o siteapi.OptNilMaxPerSecond) *int { return intPtr(o) }
 func maxPerDayPtrIn(o siteapi.OptNilMaxPerDay) *int       { return intPtr(o) }
 
@@ -918,10 +920,10 @@ func ruleTriggersSetIn(triggers []string) *[]string { return new(triggers) }
 
 // ruleAutomationIn is the Automation an enroll Action names; 0, none, while the request names
 // none, which the rules module refuses for an enroll Action and ignores for another kind.
-func ruleAutomationIn(o siteapi.OptNilEntityId) int64 { return int64(o.Or(0)) }
+func ruleAutomationIn(o siteapi.OptNilEntityId) int64 { return convert.OptKey[siteapi.EntityId](o) }
 
 // ruleAutomationEditIn is the Automation an updated enroll Action names; 0, none, while it is null.
-func ruleAutomationEditIn(o siteapi.NilEntityId) int64 { return int64(o.Or(0)) }
+func ruleAutomationEditIn(o siteapi.NilEntityId) int64 { return convert.OptKey[siteapi.EntityId](o) }
 
 // segmentConditionIn is a Segment's Condition the request may leave out; nil when it is absent.
 // branchConditionIn is a Branch path's Condition as the place's typed tree.
@@ -1325,7 +1327,7 @@ func nameSet(n siteapi.Name) patch.Field[string] { return patch.Set(string(n)) }
 
 // nilEntityIDSet is a reference of a write that takes it whole: null clears it.
 func nilEntityIDSet(n siteapi.NilEntityId) patch.Field[int64] {
-	return patch.Of(int64(n.Value), true, n.Null)
+	return patch.Of(convert.OptKey[siteapi.EntityId](n), true, n.Null)
 }
 
 // localDateTimeIn is the moment a Sending window is asked about: a local date and time as Schedule

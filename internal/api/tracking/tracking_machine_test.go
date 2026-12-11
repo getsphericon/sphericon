@@ -173,7 +173,7 @@ func TestAutomationReportsCountRepeatedMachineAndHumanOpensSeparately(t *testing
 		site := automationReport(t, env, automationID)
 		assert.Equal(t, siteapi.OpenCount{Value: human, Confidence: siteapi.FigureConfidenceLow}, site.Opens)
 		assert.Equal(t, siteapi.OpenCount{Value: machine, Confidence: siteapi.FigureConfidenceLow}, site.MachineOpens)
-		external, err := c.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{ID: externalapi.EntityId(automationID)})
+		external, err := c.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{ID: testhelper.EID[externalapi.EntityId](automationID)})
 		require.NoError(t, err)
 		assert.Equal(t, externalapi.OpenCount{Value: human, Confidence: externalapi.FigureConfidenceLow}, external.Response.Opens)
 		assert.Equal(t, externalapi.OpenCount{Value: machine, Confidence: externalapi.FigureConfidenceLow}, external.Response.MachineOpens)
@@ -203,7 +203,7 @@ func TestAMachineOpenOrClickIsNoMatchOfASegmentCondition(t *testing.T) {
 			`,{"kind":"event","action":"` + action + `","operator":"atLeast","times":1}]}`
 		out, err := c.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{
 			Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, def)),
-		}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: fixtures.AcmeID})
+		}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 		require.NoError(t, err)
 		res := out
 		return res.Count
@@ -226,9 +226,9 @@ func TestTheEventListLeavesOutMachineEventsUnlessAskedFor(t *testing.T) {
 	list := func(includeMachine bool) *siteapi.SiteEventsListOK {
 		t.Helper()
 		out, err := c.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-			WorkspaceId:    fixtures.AcmeID,
+			WorkspaceId:    testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
 			Action:         siteapi.NewOptString(systemevent.EmailOpened),
-			ContactId:      siteapi.NewOptEntityId(siteapi.EntityId(fixtures.ContactAliceID)),
+			ContactId:      siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.ContactAliceID)),
 			IncludeMachine: siteapi.NewOptBool(includeMachine),
 		})
 		require.NoError(t, err)

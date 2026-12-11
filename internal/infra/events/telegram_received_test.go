@@ -32,10 +32,10 @@ func TestAMessageFromABoundContactIsRecordedAsReceived(t *testing.T) {
 	assert.Equal(t, 200, posted.Code)
 	assert.Equal(t, 200, redelivered.Code)
 	keys := lo.Map(env.QueuedEnvelopes(t, systemevent.TelegramReceived), func(e events.Envelope, _ int) string { return e.DedupKey })
-	assert.Equal(t, []string{fmt.Sprintf("telegram:%d:1", bot.Integration.ID)}, keys,
+	assert.Equal(t, []string{fmt.Sprintf("telegram:%s:1", bot.Integration.ID)}, keys,
 		"a redelivered update carries the same key, so the Event is stored and published once")
 	messages := testhelper.Queued[*events.TelegramReceived](t, env, systemevent.TelegramReceived)
-	expected := &events.TelegramReceived{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactLiamID, Email: fixtures.ContactLiamEmail, IntegrationID: int64(bot.Integration.ID), Text: "Where is my order?", DedupID: fmt.Sprintf("telegram:%d:1", bot.Integration.ID)}
+	expected := &events.TelegramReceived{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactLiamID, Email: fixtures.ContactLiamEmail, IntegrationID: testhelper.Key(bot.Integration.ID), Text: "Where is my order?", DedupID: fmt.Sprintf("telegram:%s:1", bot.Integration.ID)}
 	assert.Equal(t, []*events.TelegramReceived{expected}, messages)
 }
 
@@ -108,7 +108,7 @@ func TestAReceivedEventTriggersAutomationsAndReachesWebhooks(t *testing.T) {
 	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(9, liamsChat, "yes please"))
 	envelopes := env.QueuedEnvelopes(t, systemevent.TelegramReceived)
 	keys := lo.Map(envelopes, func(e events.Envelope, _ int) string { return e.DedupKey })
-	require.Equal(t, []string{fmt.Sprintf("telegram:%d:9", bot.Integration.ID)}, keys)
+	require.Equal(t, []string{fmt.Sprintf("telegram:%s:9", bot.Integration.ID)}, keys)
 	env.DB.WebhookEndpoint.UpdateOneID(fixtures.WebhookCodebasicsID).SetEventTypes([]string{systemevent.TelegramReceived}).ExecX(t.Context())
 
 	env.PerformEventJobOf(t, jobs.WebhookEventArgs{}, envelopes[0])

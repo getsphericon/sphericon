@@ -2,6 +2,7 @@ package external
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/api/external/resources"
 	"time"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
@@ -23,7 +24,7 @@ func (h *Handlers) CustomFieldsList(ctx context.Context, params externalapi.Cust
 
 // CustomFieldsGet reads a Custom field: its Revision is the ETag a later update names.
 func (h *Handlers) CustomFieldsGet(ctx context.Context, params externalapi.CustomFieldsGetParams) (*externalapi.CustomFieldResourceHeaders, error) {
-	field, err := h.contacts.CustomField(ctx, auth.TokenScoped(ctx), int64(params.ID))
+	field, err := h.contacts.CustomField(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -40,7 +41,7 @@ func (h *Handlers) CustomFieldsUpdate(ctx context.Context, req *externalapi.Upda
 	}
 	in := inputs.CustomFieldUpdate(req)
 	in.Revision = &revision
-	field, err := h.customFieldRetyping.Update(ctx, auth.TokenScoped(ctx), int64(params.ID), in)
+	field, err := h.customFieldRetyping.Update(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), in)
 	if err != nil {
 		return nil, err
 	}

@@ -40,8 +40,8 @@ model SiteTransactionalEmailResource {
   /** Normalized (lower-cased) destination address */
   destination: string;
 
-  /** The id of the Template rendered at send time (bound by reference) */
-  templateId: EntityId;
+  /** The id of the Template rendered at send time (bound by reference), null once that Template is deleted */
+  templateId: EntityId | null;
 
   /** The contact this destination resolved to, when one existed */
   contactId: EntityId | null;

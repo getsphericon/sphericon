@@ -2,6 +2,7 @@ package site
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -34,7 +35,7 @@ func (h *Handlers) SitePersonalTokensCreate(ctx context.Context, req *siteapi.Si
 // SitePersonalTokensDelete revokes a Personal token: the caller's own, or anyone's with
 // members:manage.
 func (h *Handlers) SitePersonalTokensDelete(ctx context.Context, params siteapi.SitePersonalTokensDeleteParams) error {
-	return h.apiTokens.RevokePersonal(ctx, workspaceScope(ctx), callerMembership(ctx), int64(params.ID))
+	return h.apiTokens.RevokePersonal(ctx, workspaceScope(ctx), callerMembership(ctx), resources.EntityKey(params.ID))
 }
 
 // SitePersonalTokensGrantableScopes returns the scopes the caller's Role may give a Personal token.

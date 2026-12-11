@@ -36,14 +36,14 @@ func acmeRevision(t *testing.T, env *testhelper.TestEnv) siteapi.Revision {
 func setUpConfirmationEmail(t *testing.T, c *siteapi.Client, in siteapi.SiteUpdateConfirmationEmailInput) (*siteapi.SiteConfirmationEmailResource, error) {
 	t.Helper()
 	return c.SiteWorkspacesUpdateConfirmationEmail(t.Context(), &in,
-		siteapi.SiteWorkspacesUpdateConfirmationEmailParams{WorkspaceId: fixtures.AcmeID})
+		siteapi.SiteWorkspacesUpdateConfirmationEmailParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 }
 
 func setConfirmedOptIn(t *testing.T, c *siteapi.Client, enabled bool) (*siteapi.SiteWorkspaceResource, error) {
 	t.Helper()
 	return c.SiteWorkspacesSetConfirmedOptIn(t.Context(),
 		&siteapi.SiteSetConfirmedOptInInput{Enabled: enabled},
-		siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceId: fixtures.AcmeID})
+		siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 }
 
 // acmeEmailAudience is the Contacts an email Broadcast of Acme reaches now.
@@ -61,7 +61,7 @@ func TestTheConfirmationEmailReadsAsTheDefaultsNamingTheWorkspaceUntilSetUp(t *t
 	env := testhelper.Setup(t)
 
 	got, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteWorkspacesGetConfirmationEmail(t.Context(),
-		siteapi.SiteWorkspacesGetConfirmationEmailParams{WorkspaceId: fixtures.AcmeID})
+		siteapi.SiteWorkspacesGetConfirmationEmailParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 
 	assert.Empty(t, got.FromEmail, "not set up")
@@ -101,7 +101,7 @@ func TestAConfirmationFromOutsideAVerifiedSendingDomainIsRefusedOnSave(t *testin
 		assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/fromEmail", from)
 	}
 	got, err := owner.SiteWorkspacesGetConfirmationEmail(t.Context(),
-		siteapi.SiteWorkspacesGetConfirmationEmailParams{WorkspaceId: fixtures.AcmeID})
+		siteapi.SiteWorkspacesGetConfirmationEmailParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	assert.Empty(t, got.FromEmail)
 }
@@ -217,7 +217,7 @@ func TestAContactCreatedAfterConfirmedOptInIsUnconfirmed(t *testing.T) {
 	_, err = setConfirmedOptIn(t, owner, true)
 	require.NoError(t, err)
 
-	created, err := owner.SiteContactsCreate(t.Context(), &siteapi.SiteCreateContactInput{Email: siteapi.NewOptString("late.comer@example.org")}, siteapi.SiteContactsCreateParams{WorkspaceId: fixtures.AcmeID})
+	created, err := owner.SiteContactsCreate(t.Context(), &siteapi.SiteCreateContactInput{Email: siteapi.NewOptString("late.comer@example.org")}, siteapi.SiteContactsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 
 	decision, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.AcmeID),
@@ -225,7 +225,7 @@ func TestAContactCreatedAfterConfirmedOptInIsUnconfirmed(t *testing.T) {
 	require.NoError(t, err)
 	audience := acmeEmailAudience(t, env)
 	assert.Equal(t, skipreason.Unconfirmed, decision.Reason)
-	assert.NotContains(t, audience, int64(created.ID))
+	assert.NotContains(t, audience, testhelper.Key(created.ID))
 }
 
 // Turning it on while it is on grandfathers nobody who came since; turning it off keeps every
@@ -243,7 +243,7 @@ func TestASwitchToTheStateTheWorkspaceIsInChangesNothingAndOffKeepsTheConfirmati
 		return ids
 	}
 	confirmed := confirmationIDs()
-	_, err = owner.SiteContactsCreate(t.Context(), &siteapi.SiteCreateContactInput{Email: siteapi.NewOptString("late.comer@example.org")}, siteapi.SiteContactsCreateParams{WorkspaceId: fixtures.AcmeID})
+	_, err = owner.SiteContactsCreate(t.Context(), &siteapi.SiteCreateContactInput{Email: siteapi.NewOptString("late.comer@example.org")}, siteapi.SiteContactsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 
 	again, err := setConfirmedOptIn(t, owner, true)

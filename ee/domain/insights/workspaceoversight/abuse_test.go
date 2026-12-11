@@ -24,7 +24,7 @@ import (
 
 func (h *harness) setExempt(t *testing.T, c *staffeeapi.Client, id int64, exempt bool) *staffeeapi.StaffWorkspaceChange {
 	t.Helper()
-	wid := staffeeapi.EntityId(id)
+	wid := testhelper.EID[staffeeapi.EntityId](id)
 	var change *staffeeapi.StaffWorkspaceChange
 	var err error
 	if exempt {
@@ -65,7 +65,7 @@ func TestExemptingAnUnknownWorkspaceIsNotFound(t *testing.T) {
 	h := newHarness(t)
 	c, _ := h.staffSession(t)
 
-	_, err := c.StaffWorkspacesExempt(t.Context(), staffeeapi.StaffWorkspacesExemptParams{WorkspaceId: 999999})
+	_, err := c.StaffWorkspacesExempt(t.Context(), staffeeapi.StaffWorkspacesExemptParams{WorkspaceId: testhelper.EID[staffeeapi.EntityId](999999)})
 
 	testhelper.StaffeeRefusal(t, err, http.StatusNotFound)
 }
@@ -78,7 +78,7 @@ func TestAnExemptWorkspaceStaysListedAndCanStillBeSuspendedByHand(t *testing.T) 
 	change := h.suspend(t, c, fixtures.KramericaID, "verified abuse")
 
 	ids := lo.Map(page.Items, func(w staffeeapi.StaffWorkspaceResource, _ int) staffeeapi.EntityId { return w.ID })
-	require.Equal(t, []staffeeapi.EntityId{fixtures.KramericaID}, ids)
+	require.Equal(t, []staffeeapi.EntityId{testhelper.EID[staffeeapi.EntityId](fixtures.KramericaID)}, ids)
 	assert.True(t, page.Items[0].Exempt)
 	assert.True(t, change.Changed)
 }
@@ -149,7 +149,7 @@ func TestAWorkspaceFrozenByTheDetectorRefusesSendsOnTheAPI(t *testing.T) {
 	vandelay := h.env.ExternalWithToken(t, h.env.ScopedBearerFor(t, fixtures.VandelayID, apitokens.ScopeEmailsSend))
 
 	_, err = vandelay.EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
-		TemplateId: externalapi.EntityId(int64(fixtures.TemplateVandelayID)), Destination: "held@example.com",
+		TemplateId: testhelper.EID[externalapi.EntityId](int64(fixtures.TemplateVandelayID)), Destination: "held@example.com",
 	}, externalapi.EmailsSendParams{})
 
 	held := testhelper.ExternalRefusal(t, err, http.StatusBadRequest, "a send is refused with a 4xx")

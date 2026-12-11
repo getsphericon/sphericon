@@ -34,7 +34,7 @@ import (
 // uploadImage uploads file to Acme's image library.
 func uploadImage(t *testing.T, client *siteapi.Client, file []byte) (*siteapi.SiteImage, error) {
 	t.Helper()
-	return uploadImageTo(t, client, fixtures.AcmeID, file)
+	return uploadImageTo(t, client, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), file)
 }
 
 // uploadImageTo uploads file to the image library of the Workspace ws.
@@ -251,7 +251,7 @@ func TestAnUploadWithoutStorageIsRefused(t *testing.T) {
 
 	_, err := uploadImage(t, owner, pngFile(t, 2, 2))
 	stored := acmeImages(t, env)
-	view := workspaceOf(t, owner, fixtures.AcmeID)
+	view := workspaceOf(t, owner, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, siteapi.ProblemCodeImageStorageNotConfigured, refused.Code)
@@ -263,7 +263,7 @@ func TestAnUploadWithoutStorageIsRefused(t *testing.T) {
 func TestUploadIsAvailableWithStorage(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	view := workspaceOf(t, env.SiteActor(t, fixtures.MemberMaryEmail), fixtures.AcmeID)
+	view := workspaceOf(t, env.SiteActor(t, fixtures.MemberMaryEmail), testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
 
 	assert.True(t, view.ImageUploadAvailable)
 }
@@ -274,7 +274,7 @@ func TestAnImageKeepsItsUploader(t *testing.T) {
 
 	img, err := uploadImage(t, uploader(t, env, fixtures.MemberMaryEmail), pngFile(t, 2, 2))
 	require.NoError(t, err)
-	stored, err := env.DB.Image.Get(t.Context(), int64(img.ID))
+	stored, err := env.DB.Image.Get(t.Context(), testhelper.Key(img.ID))
 	require.NoError(t, err)
 
 	assert.Equal(t, new(int64(fixtures.AcmeMemberMembershipID)), stored.MembershipID)
@@ -306,11 +306,11 @@ func TestTheLibraryListsTheWorkspacesUploadsNewestFirst(t *testing.T) {
 	third, err := uploadImage(t, member, animatedGIF(t))
 	require.NoError(t, err)
 
-	newest, err := listImages(t, member, fixtures.AcmeID, 1, 2)
+	newest, err := listImages(t, member, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), 1, 2)
 	require.NoError(t, err)
-	oldest, err := listImages(t, member, fixtures.AcmeID, 2, 2)
+	oldest, err := listImages(t, member, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), 2, 2)
 	require.NoError(t, err)
-	globex, err := listImages(t, env.SiteActor(t, fixtures.OwnerJaneEmail), fixtures.GlobexID, 1, 100)
+	globex, err := listImages(t, env.SiteActor(t, fixtures.OwnerJaneEmail), testhelper.EID[siteapi.EntityId](fixtures.GlobexID), 1, 100)
 	require.NoError(t, err)
 
 	assert.Equal(t, []string{third.URL, second.URL}, urls(newest))
@@ -325,10 +325,10 @@ func TestTheLibraryListsTheWorkspacesUploadsNewestFirst(t *testing.T) {
 func TestOnlyAMemberListsTheLibrary(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, member := listImages(t, env.SiteActor(t, fixtures.MemberMaryEmail), fixtures.AcmeID, 1, 25)
-	_, outsider := listImages(t, env.SiteActor(t, fixtures.OutsiderOscarEmail), fixtures.AcmeID, 1, 25)
-	_, otherWorkspace := listImages(t, env.SiteActor(t, fixtures.OwnerJaneEmail), fixtures.AcmeID, 1, 25)
-	_, anonymous := listImages(t, env.SiteAnonymous(t), fixtures.AcmeID, 1, 25)
+	_, member := listImages(t, env.SiteActor(t, fixtures.MemberMaryEmail), testhelper.EID[siteapi.EntityId](fixtures.AcmeID), 1, 25)
+	_, outsider := listImages(t, env.SiteActor(t, fixtures.OutsiderOscarEmail), testhelper.EID[siteapi.EntityId](fixtures.AcmeID), 1, 25)
+	_, otherWorkspace := listImages(t, env.SiteActor(t, fixtures.OwnerJaneEmail), testhelper.EID[siteapi.EntityId](fixtures.AcmeID), 1, 25)
+	_, anonymous := listImages(t, env.SiteAnonymous(t), testhelper.EID[siteapi.EntityId](fixtures.AcmeID), 1, 25)
 
 	require.NoError(t, member)
 	testhelper.SiteRefusal(t, outsider, http.StatusNotFound)

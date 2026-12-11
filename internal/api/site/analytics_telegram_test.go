@@ -18,7 +18,7 @@ func TestSiteAnalyticsTelegramRequiresAuth(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteAnonymous(t)
 
-	_, err := c.SiteAnalyticsTelegramReport(t.Context(), siteapi.SiteAnalyticsTelegramReportParams{WorkspaceId: fixtures.AcmeID})
+	_, err := c.SiteAnalyticsTelegramReport(t.Context(), siteapi.SiteAnalyticsTelegramReportParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.Error(t, err)
 }
 
@@ -26,7 +26,7 @@ func TestSiteAnalyticsTelegramRequiresOwnedWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	_, err := c.SiteAnalyticsTelegramReport(t.Context(), siteapi.SiteAnalyticsTelegramReportParams{WorkspaceId: 999999})
+	_, err := c.SiteAnalyticsTelegramReport(t.Context(), siteapi.SiteAnalyticsTelegramReportParams{WorkspaceId: testhelper.EID[siteapi.EntityId](999999)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
@@ -39,7 +39,7 @@ func TestSiteAnalyticsTelegramIsOpenToEveryRole(t *testing.T) {
 	for _, email := range []string{fixtures.OwnerJohnEmail, fixtures.AdminAliceEmail, fixtures.MemberMaryEmail} {
 		c := env.SiteActor(t, email)
 
-		report, err := c.SiteAnalyticsTelegramReport(t.Context(), siteapi.SiteAnalyticsTelegramReportParams{WorkspaceId: fixtures.AcmeID})
+		report, err := c.SiteAnalyticsTelegramReport(t.Context(), siteapi.SiteAnalyticsTelegramReportParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 		require.NoError(t, err, email)
 
 		dates := lo.Map(report.Timeseries, func(p siteapi.SiteAnalyticsTelegramPoint, _ int) string { return p.Date })
@@ -56,7 +56,7 @@ func TestSiteAnalyticsTelegramMapsTheModule(t *testing.T) {
 	c := env.SiteActor(t, fixtures.GothamOwnerGusEmail)
 
 	report, err := c.SiteAnalyticsTelegramReport(t.Context(), siteapi.SiteAnalyticsTelegramReportParams{
-		WorkspaceId: fixtures.GothamID,
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GothamID),
 		Range:       siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
 	})
 	require.NoError(t, err)
@@ -84,7 +84,7 @@ func TestSiteAnalyticsTelegramCountsAMessageReceived500DaysAgo(t *testing.T) {
 	c := env.SiteActor(t, fixtures.MemberMaryEmail)
 
 	report, err := c.SiteAnalyticsTelegramReport(t.Context(), siteapi.SiteAnalyticsTelegramReportParams{
-		WorkspaceId: fixtures.AcmeID,
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
 		Range:       siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
 	})
 	require.NoError(t, err)

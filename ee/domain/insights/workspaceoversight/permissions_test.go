@@ -24,7 +24,7 @@ func TestStaffWorkspaceViewingDoesNotAuthorizeChangesOrIndependentReads(t *testi
 	h := newHarness(t)
 	cookie := h.session(t, fixtures.StaffAlsoCustomerEmail, fixtures.StaffAlsoCustomerPassword, fixtures.StaffAlsoCustomerTotpSecret)
 	c := h.env.StaffEnterpriseWithToken(t, cookie.Value)
-	id := staffeeapi.EntityId(fixtures.AcmeID)
+	id := testhelper.EID[staffeeapi.EntityId](fixtures.AcmeID)
 	_, err := c.StaffWorkspacesList(t.Context(), staffeeapi.StaffWorkspacesListParams{})
 	require.NoError(t, err)
 	_, err = c.StaffWorkspacesGet(t.Context(), staffeeapi.StaffWorkspacesGetParams{WorkspaceId: id})
@@ -46,7 +46,7 @@ func TestStaffWorkspaceViewingDoesNotAuthorizeChangesOrIndependentReads(t *testi
 	testhelper.StaffeeRefusal(t, err, http.StatusForbidden)
 	_, err = c.StaffSignupSurveyCounts(t.Context())
 	testhelper.StaffeeRefusal(t, err, http.StatusForbidden)
-	_, err = c.StaffSignupSurveyGet(t.Context(), staffeeapi.StaffSignupSurveyGetParams{UserId: fixtures.OwnerJohnID})
+	_, err = c.StaffSignupSurveyGet(t.Context(), staffeeapi.StaffSignupSurveyGetParams{UserId: testhelper.EID[staffeeapi.EntityId](fixtures.OwnerJohnID)})
 	testhelper.StaffeeRefusal(t, err, http.StatusForbidden)
 
 	path := "/staff/workspaces/" + testhelper.ID(fixtures.AcmeID) + "/holds/review"
@@ -144,7 +144,7 @@ func TestStaffSuspensionGrantAloneCanSuspendWithoutViewingWorkspaceMetadata(t *t
 		ExecX(t.Context())
 	cookie := h.session(t, fixtures.StaffAlsoCustomerEmail, fixtures.StaffAlsoCustomerPassword, fixtures.StaffAlsoCustomerTotpSecret)
 	c := h.env.StaffEnterpriseWithToken(t, cookie.Value)
-	workspace := staffeeapi.EntityId(fixtures.AcmeID)
+	workspace := testhelper.EID[staffeeapi.EntityId](fixtures.AcmeID)
 	_, err := c.StaffWorkspacesGet(t.Context(), staffeeapi.StaffWorkspacesGetParams{WorkspaceId: workspace})
 	testhelper.StaffeeRefusal(t, err, http.StatusForbidden)
 
@@ -170,7 +170,7 @@ func TestStaffWorkspaceOversightDoesNotAuthorizeWorkspaceEvents(t *testing.T) {
 	staffOnly := get(t, h.env.Server, path, cookie)
 	require.Equal(t, http.StatusUnauthorized, staffOnly.Code)
 
-	params := siteapi.SiteEventsListParams{WorkspaceId: fixtures.AcmeID}
+	params := siteapi.SiteEventsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
 	owner := h.env.SiteActor(t, fixtures.OwnerJohnEmail)
 	list, err := owner.SiteEventsList(t.Context(), params)
 	require.NoError(t, err)

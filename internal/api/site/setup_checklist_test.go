@@ -31,7 +31,7 @@ func setupChecklist(t *testing.T, email string, workspaceID siteapi.EntityId) *s
 func TestSiteSetupChecklistRequiresAuth(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, err := env.SiteAnonymous(t).SiteSetupChecklistGet(t.Context(), siteapi.SiteSetupChecklistGetParams{WorkspaceId: fixtures.AcmeID})
+	_, err := env.SiteAnonymous(t).SiteSetupChecklistGet(t.Context(), siteapi.SiteSetupChecklistGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.Error(t, err)
 }
 
@@ -39,7 +39,7 @@ func TestSiteSetupChecklistHidesAForeignWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	_, err := c.SiteSetupChecklistGet(t.Context(), siteapi.SiteSetupChecklistGetParams{WorkspaceId: fixtures.GlobexID})
+	_, err := c.SiteSetupChecklistGet(t.Context(), siteapi.SiteSetupChecklistGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
@@ -51,15 +51,15 @@ func TestSiteSetupChecklistStates(t *testing.T) {
 		want        siteapi.SiteSetupSteps
 		complete    bool
 	}{
-		{"empty Workspace", fixtures.OwnerSallyEmail, fixtures.HooliID,
+		{"empty Workspace", fixtures.OwnerSallyEmail, testhelper.EID[siteapi.EntityId](fixtures.HooliID),
 			siteapi.SiteSetupSteps{Integration: todo, Contact: todo}, false},
-		{"Email with a domain awaiting verification", fixtures.OwnerJaneEmail, fixtures.GlobexID,
+		{"Email with a domain awaiting verification", fixtures.OwnerJaneEmail, testhelper.EID[siteapi.EntityId](fixtures.GlobexID),
 			siteapi.SiteSetupSteps{Integration: done, Contact: done}, true},
-		{"Contacts without an Integration", fixtures.InitechOwnerOlgaEmail, fixtures.InitechID,
+		{"Contacts without an Integration", fixtures.InitechOwnerOlgaEmail, testhelper.EID[siteapi.EntityId](fixtures.InitechID),
 			siteapi.SiteSetupSteps{Integration: todo, Contact: done}, false},
-		{"SMS with Contacts", fixtures.KrustyOwnerKentEmail, fixtures.KrustyID,
+		{"SMS with Contacts", fixtures.KrustyOwnerKentEmail, testhelper.EID[siteapi.EntityId](fixtures.KrustyID),
 			siteapi.SiteSetupSteps{Integration: done, Contact: done}, true},
-		{"a fully set up Workspace", fixtures.OwnerJohnEmail, fixtures.AcmeID,
+		{"a fully set up Workspace", fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
 			siteapi.SiteSetupSteps{Integration: done, Contact: done}, true},
 	}
 	for _, tc := range tests {
@@ -74,7 +74,7 @@ func TestSiteSetupChecklistStates(t *testing.T) {
 func TestSiteSetupChecklistCompletesBeforeTheFirstSendAndStaysComplete(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, "maya@brightpath.example")
-	workspaceID := siteapi.EntityId(fixtures.SandboxID)
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.SandboxID)
 	read := func() *siteapi.SiteSetupProgress {
 		t.Helper()
 		out, err := c.SiteSetupChecklistGet(t.Context(), siteapi.SiteSetupChecklistGetParams{WorkspaceId: workspaceID})
@@ -107,7 +107,7 @@ func TestSiteSetupChecklistCompletesBeforeTheFirstSendAndStaysComplete(t *testin
 }
 
 func TestSiteSetupChecklistCountsATelegramBot(t *testing.T) {
-	got := setupChecklist(t, fixtures.SabreOwnerSueEmail, fixtures.SabreID)
+	got := setupChecklist(t, fixtures.SabreOwnerSueEmail, testhelper.EID[siteapi.EntityId](fixtures.SabreID))
 
 	assert.Equal(t, done, got.Steps.Integration)
 }
@@ -120,7 +120,7 @@ func TestSiteSetupChecklistIgnoresTestInboxesAndArchivedIntegrations(t *testing.
 	require.NoError(t, err)
 
 	c := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	got, err := c.SiteSetupChecklistGet(t.Context(), siteapi.SiteSetupChecklistGetParams{WorkspaceId: fixtures.GlobexID})
+	got, err := c.SiteSetupChecklistGet(t.Context(), siteapi.SiteSetupChecklistGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID)})
 	require.NoError(t, err)
 
 	assert.Equal(t, siteapi.SiteSetupSteps{Integration: todo, Contact: done}, got.Steps)

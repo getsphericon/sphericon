@@ -128,7 +128,7 @@ func (env *TestEnv) TurnTrackingDefaultOff(t *testing.T, ownerEmail string, work
 	owner := env.SiteActor(t, ownerEmail)
 	_, err := owner.SiteWorkspacesSetEngagementTrackingDefault(t.Context(), &siteapi.SiteSetEngagementTrackingDefaultInput{
 		EngagementTrackingDefault: siteapi.EngagementTrackingDecisionDontTrack,
-	}, siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceId: siteapi.EntityId(workspaceID)})
+	}, siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceId: EID[siteapi.EntityId](workspaceID)})
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, outboundmessages.WithdrawUngrantedArgs{})
 }

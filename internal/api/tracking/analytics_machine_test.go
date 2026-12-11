@@ -17,13 +17,13 @@ func TestAnalyticsCountsMachineOpenedMessagesBesideHumanOpens(t *testing.T) {
 	client := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	email := func() *siteapi.SiteAnalyticsEmailReport {
 		t.Helper()
-		report, err := client.SiteAnalyticsEmailReport(t.Context(), siteapi.SiteAnalyticsEmailReportParams{WorkspaceId: fixtures.AcmeID})
+		report, err := client.SiteAnalyticsEmailReport(t.Context(), siteapi.SiteAnalyticsEmailReportParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 		require.NoError(t, err)
 		return report
 	}
 	hours := func() *siteapi.SiteAnalyticsOpensByHour {
 		t.Helper()
-		report, err := client.SiteAnalyticsOpensByHour(t.Context(), siteapi.SiteAnalyticsOpensByHourParams{WorkspaceId: fixtures.AcmeID})
+		report, err := client.SiteAnalyticsOpensByHour(t.Context(), siteapi.SiteAnalyticsOpensByHourParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 		require.NoError(t, err)
 		return report
 	}

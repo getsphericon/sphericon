@@ -30,7 +30,7 @@ func TestAnAuthoringTokenCannotChangeWhatAnActiveRuleDoes(t *testing.T) {
 	res, err := author.RulesUpdate(ctx, &externalapi.UpdateRuleInput{TriggerEvents: []string{"rule_vip", "anything"},
 		Condition: externalapi.NewOptRuleConditionInput(testhelper.ConditionInput[externalapi.RuleConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`)),
 		Actions:   []externalapi.RuleActionInput{{Type: externalapi.RuleActionTypeApplyTag, Tag: externalapi.NewOptString("hijacked")}},
-	}, externalapi.RulesUpdateParams{ID: id, IfMatch: testhelper.ETag(env.RuleRevision(ctx, t, int64(id)))})
+	}, externalapi.RulesUpdateParams{ID: id, IfMatch: testhelper.ETag(env.RuleRevision(ctx, t, testhelper.Key(id)))})
 	require.NoError(t, err)
 	live, _ := res.Response.Live.Get()
 	draft, drafted := res.Response.Draft.Get()
@@ -54,11 +54,11 @@ func TestAnAuthoringTokenCannotChangeWhatAnActiveRuleDoes(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "rule-vip-seen", runs[0].Tag, "the Firing runs the live Actions")
 
-	_, err = author.RulesPublish(ctx, externalapi.RulesPublishParams{ID: id, IfMatch: testhelper.ETag(env.RuleRevision(ctx, t, int64(id)))})
+	_, err = author.RulesPublish(ctx, externalapi.RulesPublishParams{ID: id, IfMatch: testhelper.ETag(env.RuleRevision(ctx, t, testhelper.Key(id)))})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
 	publisher := env.ExternalScoped(t, apitokens.ScopeAutomationsPublish)
-	now, err := publisher.RulesPublish(ctx, externalapi.RulesPublishParams{ID: id, IfMatch: testhelper.ETag(env.RuleRevision(ctx, t, int64(id)))})
+	now, err := publisher.RulesPublish(ctx, externalapi.RulesPublishParams{ID: id, IfMatch: testhelper.ETag(env.RuleRevision(ctx, t, testhelper.Key(id)))})
 	require.NoError(t, err)
 	newLive, _ := now.Response.Live.Get()
 	assert.EqualValues(t, 2, newLive.Number)
@@ -74,16 +74,16 @@ func TestExternalRevertDropsTheDraft(t *testing.T) {
 	id := entityIDString(fixtures.RuleTagClickedID)
 
 	reader := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
-	_, err := reader.RulesRevert(ctx, externalapi.RulesRevertParams{ID: id, IfMatch: testhelper.ETag(env.RuleRevision(ctx, t, int64(id)))})
+	_, err := reader.RulesRevert(ctx, externalapi.RulesRevertParams{ID: id, IfMatch: testhelper.ETag(env.RuleRevision(ctx, t, testhelper.Key(id)))})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
 	author := env.ExternalScoped(t, apitokens.ScopeAutomationsWrite)
-	res, err := author.RulesRevert(ctx, externalapi.RulesRevertParams{ID: id, IfMatch: testhelper.ETag(env.RuleRevision(ctx, t, int64(id)))})
+	res, err := author.RulesRevert(ctx, externalapi.RulesRevertParams{ID: id, IfMatch: testhelper.ETag(env.RuleRevision(ctx, t, testhelper.Key(id)))})
 	require.NoError(t, err)
 	assert.True(t, res.Response.Draft.Null)
 	live, _ := res.Response.Live.Get()
 	assert.Equal(t, "rule-clicked", live.Actions[0].Tag.Or(""))
 
-	_, err = author.RulesRevert(ctx, externalapi.RulesRevertParams{ID: id, IfMatch: testhelper.ETag(env.RuleRevision(ctx, t, int64(id)))})
+	_, err = author.RulesRevert(ctx, externalapi.RulesRevertParams{ID: id, IfMatch: testhelper.ETag(env.RuleRevision(ctx, t, testhelper.Key(id)))})
 	testhelper.ExternalRefusal(t, err, http.StatusConflict)
 }

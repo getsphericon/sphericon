@@ -72,7 +72,7 @@ func TestExternalTwilioIntegrationLifecycle(t *testing.T) {
 	assert.NotContains(t, written, account.AuthToken)
 
 	rotated, err := c.IntegrationsUpdate(t.Context(), &externalapi.UpdateIntegrationInput{Params: authToken("rotatedauthtoken")},
-		externalapi.IntegrationsUpdateParams{ID: row.Response.ID, IfMatch: testhelper.ETag(env.IntegrationRevision(t.Context(), t, int64(row.Response.ID)))})
+		externalapi.IntegrationsUpdateParams{ID: row.Response.ID, IfMatch: testhelper.ETag(env.IntegrationRevision(t.Context(), t, testhelper.Key(row.Response.ID)))})
 	require.NoError(t, err)
 	assert.Equal(t, []string{"auth_token"}, rotated.Response.SecretsRetiring)
 	assert.Equal(t, read.Response.Config, rotated.Response.Config, "the send credential stays")
@@ -100,7 +100,7 @@ func TestExternalTwilioAuthTokenKindIsReadBackAndSwitchesOnAnUpdate(t *testing.T
 			Kind: externalapi.TwilioApiKeyConfigInputKindTwilioApiKey, AccountSid: account.SID, ApiKeySid: key.SID, Secret: externalapi.KeptSecret(key.Secret), From: twilioNumber,
 		})}),
 		Params: authToken(account.AuthToken),
-	}, externalapi.IntegrationsUpdateParams{ID: row.Response.ID, IfMatch: testhelper.ETag(env.IntegrationRevision(t.Context(), t, int64(row.Response.ID)))})
+	}, externalapi.IntegrationsUpdateParams{ID: row.Response.ID, IfMatch: testhelper.ETag(env.IntegrationRevision(t.Context(), t, testhelper.Key(row.Response.ID)))})
 	require.NoError(t, err)
 	_, ok = switched.Response.Config.OneOf.GetTwilioApiKeyConfig()
 	assert.True(t, ok, "an update switches the credential by the kind")
@@ -135,7 +135,7 @@ func TestExternalTwilioAnUpdateThatSwitchesTheKindRefusesABlankSecret(t *testing
 		Config: externalapi.NewOptIntegrationConfigInput(externalapi.IntegrationConfigInput{OneOf: externalapi.NewTwilioApiKeyConfigInputIntegrationConfigInputSum(externalapi.TwilioApiKeyConfigInput{
 			Kind: externalapi.TwilioApiKeyConfigInputKindTwilioApiKey, AccountSid: account.SID, ApiKeySid: key.SID, From: twilioNumber,
 		})}),
-	}, externalapi.IntegrationsUpdateParams{ID: row.Response.ID, IfMatch: testhelper.ETag(env.IntegrationRevision(t.Context(), t, int64(row.Response.ID)))})
+	}, externalapi.IntegrationsUpdateParams{ID: row.Response.ID, IfMatch: testhelper.ETag(env.IntegrationRevision(t.Context(), t, testhelper.Key(row.Response.ID)))})
 
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/config/secret")

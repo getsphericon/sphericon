@@ -60,7 +60,7 @@ func TestTelegramStopReachesTheMessagesContactButNoVisitorsOnlyOnTransitions(t *
 	env.DB.OutboundMessage.UpdateOneID(fixtures.OutboundMessageParkedClaimID).
 		SetStatus(outboundmessage.StatusSent).SetChannel(channels.Telegram).
 		SetContactID(fixtures.ContactLiamID).SetDestination(fixtures.BindingEmmaPhoneDestination).
-		SetIntegrationID(int64(botA.Integration.ID)).SetProviderMessageID("77").ExecX(t.Context())
+		SetIntegrationID(testhelper.Key(botA.Integration.ID)).SetProviderMessageID("77").ExecX(t.Context())
 	user := mustInt(t, fixtures.BindingEmmaPhoneDestination)
 	for _, update := range []string{pressed(1, user, 77, "cb-1", "unsubscribe"), pressed(2, user, 77, "cb-2", "unsubscribe"), testhelper.TelegramMessage(3, user, "/start"), pressed(2, user, 77, "cb-2", "unsubscribe")} {
 		reply := env.PostTelegramUpdate(t, botA, update)

@@ -40,7 +40,7 @@ func TestTheAutomationReportCountsAnEnrollmentThatEndsTodayInThePeriod(t *testin
 	require.NoError(t, err)
 	c := env.SiteActor(t, fixtures.MemberMaryEmail)
 	params := siteapi.SiteAutomationReportsGetParams{
-		WorkspaceId:  fixtures.AcmeID,
+		WorkspaceId:  testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
 		AutomationId: idStr(fixtures.AutomationTagOnEngagementID),
 		Period:       siteapi.NewOptAutomationReportPeriod(siteapi.AutomationReportPeriod7d),
 	}
@@ -69,7 +69,7 @@ func TestTheAutomationReportEndsOnTheInstanceClocksDay(t *testing.T) {
 	today := at.In(loc).Format(time.DateOnly)
 
 	results := automationResults(t, c, siteapi.SiteAutomationReportsGetParams{
-		WorkspaceId:  fixtures.AcmeID,
+		WorkspaceId:  testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
 		AutomationId: idStr(fixtures.AutomationWelcomeSeriesID),
 	})
 
@@ -88,7 +88,7 @@ func TestTheAutomationReportReadsThirtyDaysByDefault(t *testing.T) {
 	c := env.SiteActor(t, fixtures.MemberMaryEmail)
 
 	results := automationResults(t, c, siteapi.SiteAutomationReportsGetParams{
-		WorkspaceId:  fixtures.AcmeID,
+		WorkspaceId:  testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
 		AutomationId: idStr(fixtures.AutomationWelcomeSeriesID),
 	})
 
@@ -123,7 +123,7 @@ func TestTheAutomationReportGivesTheConsoleEachForkPath(t *testing.T) {
 	env.RunQueuedSteps(t, stepper)
 
 	report, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteAutomationReportsGet(ctx, siteapi.SiteAutomationReportsGetParams{
-		WorkspaceId: fixtures.AcmeID, AutomationId: idStr(a.ID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: idStr(a.ID),
 	})
 	require.NoError(t, err)
 

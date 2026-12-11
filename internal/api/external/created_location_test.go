@@ -82,7 +82,7 @@ func TestExternalEveryCreateAnswersALocationAGetResolves(t *testing.T) {
 			t.Helper()
 			res, err := testhelper.CreateSMSBroadcast(ctx, c, &externalapi.CreateSmsBroadcastInput{
 				Name: "Located", Content: testhelper.ExternalSMSContent("Hi"),
-				IntegrationId: externalapi.NewOptNilEntityId(entityIDString(int64(twilio.Integration.ID))),
+				IntegrationId: externalapi.NewOptNilEntityId(entityIDString(testhelper.Key(twilio.Integration.ID))),
 			})
 			require.NoError(t, err)
 			return created{res.Location, res.Response.ID}
@@ -91,7 +91,7 @@ func TestExternalEveryCreateAnswersALocationAGetResolves(t *testing.T) {
 			t.Helper()
 			res, err := testhelper.CreateTelegramBroadcast(ctx, c, &externalapi.CreateTelegramBroadcastInput{
 				Name: "Located", Content: testhelper.ExternalTelegramContent("Hi"),
-				IntegrationId: externalapi.NewOptNilEntityId(entityIDString(int64(bot.Integration.ID))),
+				IntegrationId: externalapi.NewOptNilEntityId(entityIDString(testhelper.Key(bot.Integration.ID))),
 			})
 			require.NoError(t, err)
 			return created{res.Location, res.Response.ID}
@@ -185,7 +185,7 @@ func TestExternalEveryCreateAnswersALocationAGetResolves(t *testing.T) {
 			status, id := readAt(t, env, bearer, made.location)
 
 			require.Equal(t, http.StatusOK, status, "GET %s", made.location)
-			assert.Equal(t, strconv.FormatInt(int64(made.id), 10), id)
+			assert.Equal(t, strconv.FormatInt(testhelper.Key(made.id), 10), id)
 		})
 	}
 }
@@ -201,7 +201,7 @@ func TestExternalBootstrapAnswersALocationTheNewTokenReads(t *testing.T) {
 	status, id := readAt(t, env, res.Response.Token, res.Location)
 
 	require.Equal(t, http.StatusOK, status)
-	assert.Equal(t, strconv.FormatInt(int64(res.Response.TokenInfo.ID), 10), id)
+	assert.Equal(t, strconv.FormatInt(testhelper.Key(res.Response.TokenInfo.ID), 10), id)
 }
 
 // A token reads one API token of its Workspace by id, never another Workspace's.

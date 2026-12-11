@@ -50,9 +50,9 @@ func TestExternalContactsListPagesByCursorUntilTheLastPage(t *testing.T) {
 	pages, last := contactPages(t, c, 4)
 
 	assert.Equal(t, [][]externalapi.EntityId{
-		{fixtures.DunderStatuslessBuyerID, fixtures.DunderPendingBuyerID, fixtures.DunderPaidBuyerID, fixtures.DunderArchivedClickerID},
-		{fixtures.DunderPromoClickerID, fixtures.DunderBlogClickerID, fixtures.DunderPricingClickerID, fixtures.DunderEventPreviewID},
-		{fixtures.DunderPreviewTargetID},
+		{testhelper.EID[externalapi.EntityId](fixtures.DunderStatuslessBuyerID), testhelper.EID[externalapi.EntityId](fixtures.DunderPendingBuyerID), testhelper.EID[externalapi.EntityId](fixtures.DunderPaidBuyerID), testhelper.EID[externalapi.EntityId](fixtures.DunderArchivedClickerID)},
+		{testhelper.EID[externalapi.EntityId](fixtures.DunderPromoClickerID), testhelper.EID[externalapi.EntityId](fixtures.DunderBlogClickerID), testhelper.EID[externalapi.EntityId](fixtures.DunderPricingClickerID), testhelper.EID[externalapi.EntityId](fixtures.DunderEventPreviewID)},
+		{testhelper.EID[externalapi.EntityId](fixtures.DunderPreviewTargetID)},
 	}, pages)
 	assert.True(t, last.NextCursor.Null, "the last page answers nextCursor null")
 }
@@ -68,11 +68,11 @@ func TestExternalContactsListPutsTheNewestFirst(t *testing.T) {
 
 	assert.Empty(t, lo.FindDuplicates(ids), "no Contact is read twice")
 	assert.Equal(t, []externalapi.EntityId{
-		fixtures.ContactLiamID, fixtures.ContactEmmaID, fixtures.ContactNoahID, fixtures.ContactJobsNoEmailID,
+		testhelper.EID[externalapi.EntityId](fixtures.ContactLiamID), testhelper.EID[externalapi.EntityId](fixtures.ContactEmmaID), testhelper.EID[externalapi.EntityId](fixtures.ContactNoahID), testhelper.EID[externalapi.EntityId](fixtures.ContactJobsNoEmailID),
 	}, ids[:4], "the newest first")
 	assert.Equal(t, []externalapi.EntityId{
-		fixtures.ContactTexterOptedOutID, fixtures.ContactTexterConfirmedID, fixtures.ContactTexterID, fixtures.ContactExportSubjectID,
-		fixtures.ContactCarolID, fixtures.ContactBobID, fixtures.ContactAliceID,
+		testhelper.EID[externalapi.EntityId](fixtures.ContactTexterOptedOutID), testhelper.EID[externalapi.EntityId](fixtures.ContactTexterConfirmedID), testhelper.EID[externalapi.EntityId](fixtures.ContactTexterID), testhelper.EID[externalapi.EntityId](fixtures.ContactExportSubjectID),
+		testhelper.EID[externalapi.EntityId](fixtures.ContactCarolID), testhelper.EID[externalapi.EntityId](fixtures.ContactBobID), testhelper.EID[externalapi.EntityId](fixtures.ContactAliceID),
 	}, ids[len(ids)-7:], "the oldest last, by id within one instant")
 }
 

@@ -2,6 +2,7 @@ package site
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -39,7 +40,7 @@ func (h *Handlers) SiteRulesCreate(ctx context.Context, req *siteapi.SiteCreateR
 func (h *Handlers) SiteRulesGet(ctx context.Context, params siteapi.SiteRulesGetParams) (*siteapi.SiteRuleResource, error) {
 	ws := workspaceScope(ctx)
 
-	r, err := h.rules.Get(ctx, ws, int64(params.ID))
+	r, err := h.rules.Get(ctx, ws, resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -57,7 +58,7 @@ func (h *Handlers) SiteRulesUpdate(ctx context.Context, req *siteapi.SiteUpdateR
 	if err != nil {
 		return nil, err
 	}
-	r, err := h.rules.Update(ctx, ws, int64(params.ID), in)
+	r, err := h.rules.Update(ctx, ws, resources.EntityKey(params.ID), in)
 	if err != nil {
 		return nil, err
 	}
@@ -72,7 +73,7 @@ func (h *Handlers) SiteRulesUpdate(ctx context.Context, req *siteapi.SiteUpdateR
 func (h *Handlers) SiteRulesDelete(ctx context.Context, params siteapi.SiteRulesDeleteParams) error {
 	ws := workspaceScope(ctx)
 
-	err := h.rules.Delete(ctx, ws, int64(params.ID))
+	err := h.rules.Delete(ctx, ws, resources.EntityKey(params.ID))
 	if err != nil {
 		return err
 	}
@@ -83,7 +84,7 @@ func (h *Handlers) SiteRulesDelete(ctx context.Context, params siteapi.SiteRules
 func (h *Handlers) SiteRulesPublish(ctx context.Context, req *siteapi.RevisionInput, params siteapi.SiteRulesPublishParams) (*siteapi.SiteRuleResource, error) {
 	ws := workspaceScope(ctx)
 
-	r, err := h.rules.Publish(ctx, ws, int64(params.ID), int64(req.Revision))
+	r, err := h.rules.Publish(ctx, ws, resources.EntityKey(params.ID), int64(req.Revision))
 	if err != nil {
 		return nil, err
 	}
@@ -98,7 +99,7 @@ func (h *Handlers) SiteRulesPublish(ctx context.Context, req *siteapi.RevisionIn
 func (h *Handlers) SiteRulesRevert(ctx context.Context, params siteapi.SiteRulesRevertParams) (*siteapi.SiteRuleResource, error) {
 	ws := workspaceScope(ctx)
 
-	r, err := h.rules.Revert(ctx, ws, int64(params.ID), nil)
+	r, err := h.rules.Revert(ctx, ws, resources.EntityKey(params.ID), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -113,7 +114,7 @@ func (h *Handlers) SiteRulesRevert(ctx context.Context, params siteapi.SiteRules
 func (h *Handlers) SiteRulesDeactivate(ctx context.Context, params siteapi.SiteRulesDeactivateParams) (*siteapi.SiteRuleResource, error) {
 	ws := workspaceScope(ctx)
 
-	r, err := h.rules.Deactivate(ctx, ws, int64(params.ID))
+	r, err := h.rules.Deactivate(ctx, ws, resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -128,7 +129,7 @@ func (h *Handlers) SiteRulesDeactivate(ctx context.Context, params siteapi.SiteR
 func (h *Handlers) SiteRulesDryRun(ctx context.Context, req *siteapi.DryRunRuleInput, params siteapi.SiteRulesDryRunParams) (*siteapi.RuleDryRunResource, error) {
 	ws := workspaceScope(ctx)
 
-	dry, err := h.rules.DryRun(ctx, ws, int64(params.ID), int64(req.EventId))
+	dry, err := h.rules.DryRun(ctx, ws, resources.EntityKey(params.ID), resources.EntityKey(req.EventId))
 	if err != nil {
 		return nil, err
 	}
@@ -150,7 +151,7 @@ func (h *Handlers) SiteRuleFiringsList(ctx context.Context, params siteapi.SiteR
 // SiteRulesReview reads what publishing the Rule would approve (ADR 0132): the authors of its draft
 // since it was last published and the hosts of the HTTP Actions it adds.
 func (h *Handlers) SiteRulesReview(ctx context.Context, params siteapi.SiteRulesReviewParams) (*siteapi.RuleDraftReview, error) {
-	r, err := h.rules.Review(ctx, workspaceScope(ctx), int64(params.ID))
+	r, err := h.rules.Review(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}

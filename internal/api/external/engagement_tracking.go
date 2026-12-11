@@ -2,6 +2,7 @@ package external
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/api/external/resources"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
@@ -34,7 +35,7 @@ func (h *Handlers) EngagementTrackingList(ctx context.Context, params externalap
 
 // EngagementTrackingGet reads a recorded Engagement tracking consent by its id.
 func (h *Handlers) EngagementTrackingGet(ctx context.Context, params externalapi.EngagementTrackingGetParams) (*externalapi.EngagementTrackingConsentResourceHeaders, error) {
-	row, err := h.tracking.Read(ctx, auth.TokenScoped(ctx), int64(params.ID))
+	row, err := h.tracking.Read(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}

@@ -36,14 +36,14 @@ func getIntegration(t *testing.T, c *siteapi.Client, workspace, id siteapi.Entit
 func TestSiteIntegrationsUpdateTakesTheIntegrationAsRead(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	read := getIntegration(t, c, fixtures.AcmeID, fixtures.IntegrationAcmeSmtpLoginID)
+	read := getIntegration(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), testhelper.EID[siteapi.EntityId](fixtures.IntegrationAcmeSmtpLoginID))
 
 	var in siteapi.SiteUpdateIntegrationInput
 	readInto(t, read, &in)
 	in.Name = siteapi.NewOptName("Renamed relay")
 	in.MaxPerSecond = siteapi.NewOptNilMaxPerSecond(5)
 	updated, err := c.SiteIntegrationsUpdate(t.Context(), &in,
-		siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: read.ID})
+		siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: read.ID})
 	require.NoError(t, err)
 
 	assert.Equal(t, "Renamed relay", updated.Name)
@@ -57,7 +57,7 @@ func TestSiteIntegrationsUpdateTakesTheIntegrationAsRead(t *testing.T) {
 		in.Enabled = siteapi.NewOptBool(false)
 
 		updated, err := c.SiteIntegrationsUpdate(t.Context(), &in,
-			siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: sms.Integration.ID})
+			siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: sms.Integration.ID})
 		require.NoError(t, err)
 
 		assert.False(t, updated.Enabled)
@@ -72,19 +72,19 @@ func TestSiteIntegrationsCredentialsSavedAsReadKeepTheStoredSecrets(t *testing.T
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	relay := getIntegration(t, c, fixtures.AcmeID, fixtures.IntegrationAcmeSmtpLoginID)
+	relay := getIntegration(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), testhelper.EID[siteapi.EntityId](fixtures.IntegrationAcmeSmtpLoginID))
 	smtp, ok := relay.Config.OneOf.GetSiteSmtpConfig()
 	require.True(t, ok)
 	assert.Empty(t, smtp.Password, "a secret is never read back")
 	var in siteapi.SiteSaveIntegrationCredentialsInput
 	readInto(t, relay, &in)
 	_, err := c.SiteIntegrationsSaveCredentials(t.Context(), &in,
-		siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: fixtures.AcmeID, ID: relay.ID})
+		siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: relay.ID})
 	require.NoError(t, err)
 
 	created, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
 		Config: sesInput("eu-west-1", "AKIAKEEPME42", "secret"),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	ses, ok := created.Config.OneOf.GetSiteSesConfig()
 	require.True(t, ok)
@@ -95,7 +95,7 @@ func TestSiteIntegrationsCredentialsSavedAsReadKeepTheStoredSecrets(t *testing.T
 	var again siteapi.SiteSaveIntegrationCredentialsInput
 	readInto(t, created, &again)
 	saved, err := c.SiteIntegrationsSaveCredentials(t.Context(), &again,
-		siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
+		siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID})
 	require.NoError(t, err)
 	kept, ok := saved.Config.OneOf.GetSiteSesConfig()
 	require.True(t, ok)
@@ -109,7 +109,7 @@ func TestSiteIntegrationsCreateFillsInTheNameAndTheDefault(t *testing.T) {
 
 	relay, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
 		Config: smtpInput("smtp.example.com", "pw"),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	assert.Equal(t, "smtp.example.com", relay.Name)
 	assert.False(t, relay.IsDefault, "Acme's email already has its default")
@@ -119,7 +119,7 @@ func TestSiteIntegrationsCreateFillsInTheNameAndTheDefault(t *testing.T) {
 	env.Twilio.AddNumber(account, testhelper.TwilioNumber)
 	sms, err := env.SiteActor(t, fixtures.OwnerJaneEmail).SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
 		Config: testhelper.SiteTwilio(account.SID, "", account.AuthToken, testhelper.TwilioNumber),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.GlobexID})
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID)})
 	require.NoError(t, err)
 	assert.Equal(t, "Twilio ("+testhelper.TwilioNumber+")", sms.Name)
 	assert.True(t, sms.IsDefault, "the first SMS Integration is the default")
@@ -141,7 +141,7 @@ func TestSiteIntegrationsRefuseABlankFieldAndTrimTheRest(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	create := func(cfg siteapi.SiteCreateIntegrationConfigInput) (*siteapi.SiteIntegrationResource, error) {
 		in := &siteapi.SiteCreateIntegrationInput{Config: cfg}
-		return c.SiteIntegrationsCreate(t.Context(), in, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
+		return c.SiteIntegrationsCreate(t.Context(), in, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	}
 	account := env.Twilio.AddAccount()
 
@@ -188,7 +188,7 @@ func TestSiteIntegrationsCreateListsEveryBlankRequiredField(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			_, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{Config: tc.cfg},
-				siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
+				siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 			problem := problemOf(t, err)
 			assert.ElementsMatch(t, tc.fields, lo.Keys(problem))
 		})
@@ -202,7 +202,7 @@ func TestSiteIntegrationsSaveTakesABlankSecretButNotABlankRegionOrHost(t *testin
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	created, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
 		Config: sesInput("eu-west-1", "AKIAKEEPME42", "secret"),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 
 	kept, err := saveCredentials(t, c, created.ID, new(saveSesInput("eu-west-1", "", "")))
@@ -215,7 +215,7 @@ func TestSiteIntegrationsSaveTakesABlankSecretButNotABlankRegionOrHost(t *testin
 	regionRefusal := problemOf(t, err)
 	assert.Contains(t, regionRefusal, "/config/region")
 
-	relay := getIntegration(t, c, fixtures.AcmeID, fixtures.IntegrationAcmeSmtpLoginID)
+	relay := getIntegration(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), testhelper.EID[siteapi.EntityId](fixtures.IntegrationAcmeSmtpLoginID))
 	_, err = saveCredentials(t, c, relay.ID, new(saveSMTPInput("", "")))
 	hostRefusal := problemOf(t, err)
 	assert.Contains(t, hostRefusal, "/config/host")

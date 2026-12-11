@@ -2,6 +2,7 @@ package site
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	"github.com/samber/lo"
 
@@ -36,7 +37,7 @@ func (h *Handlers) SiteIntegrationsCreate(ctx context.Context, req *siteapi.Site
 
 // SiteIntegrationsGet returns one integration with secrets redacted.
 func (h *Handlers) SiteIntegrationsGet(ctx context.Context, params siteapi.SiteIntegrationsGetParams) (*siteapi.SiteIntegrationResource, error) {
-	v, err := h.integrations.View(ctx, workspaceScope(ctx), int64(params.ID))
+	v, err := h.integrations.View(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -51,7 +52,7 @@ func (h *Handlers) SiteIntegrationsUpdate(ctx context.Context, req *siteapi.Site
 	if err != nil {
 		return nil, err
 	}
-	v, err := h.integrations.Update(ctx, workspaceScope(ctx), int64(params.ID), in)
+	v, err := h.integrations.Update(ctx, workspaceScope(ctx), resources.EntityKey(params.ID), in)
 	if err != nil {
 		return nil, err
 	}
@@ -67,7 +68,7 @@ func (h *Handlers) SiteIntegrationsSaveCredentials(ctx context.Context, req *sit
 	if err != nil {
 		return nil, err
 	}
-	v, err := h.integrations.Update(ctx, workspaceScope(ctx), int64(params.ID), in)
+	v, err := h.integrations.Update(ctx, workspaceScope(ctx), resources.EntityKey(params.ID), in)
 	if err != nil {
 		return nil, err
 	}
@@ -78,7 +79,7 @@ func (h *Handlers) SiteIntegrationsSaveCredentials(ctx context.Context, req *sit
 // SiteIntegrationsRegenerateKey gives the integration a new hook key; the old hook URL
 // stops working at once. Owners and admins only.
 func (h *Handlers) SiteIntegrationsRegenerateKey(ctx context.Context, params siteapi.SiteIntegrationsRegenerateKeyParams) (*siteapi.SiteIntegrationResource, error) {
-	v, err := h.integrations.RegenerateKey(ctx, workspaceScope(ctx), int64(params.ID))
+	v, err := h.integrations.RegenerateKey(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -102,7 +103,7 @@ func (h *Handlers) SitePresetsList(_ context.Context) ([]siteapi.PresetResource,
 // SiteIntegrationsDelete deletes an integration for good (ADR 0049): it leaves the list and gives
 // up the default, unless live work uses it (409). Owners and admins only.
 func (h *Handlers) SiteIntegrationsDelete(ctx context.Context, params siteapi.SiteIntegrationsDeleteParams) error {
-	return h.integrationDeletion.Delete(ctx, workspaceScope(ctx), int64(params.ID))
+	return h.integrationDeletion.Delete(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
 }
 
 // integrationResource maps the Integration's View: the row with goverter, then what the module

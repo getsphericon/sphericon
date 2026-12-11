@@ -24,18 +24,18 @@ func TestSiteContentChangesAreAudited(t *testing.T) {
 
 	created, err := c.SiteTemplatesCreate(ctx,
 		&siteapi.SiteCreateTemplateInput{Name: "Audited template", Subject: siteapi.NewOptString("Hi")},
-		siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
+		siteapi.SiteTemplatesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	tmplID := created.ID
 
 	_, err = c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{Subject: siteapi.NewOptString("Hello")},
-		siteapi.SiteTemplatesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: tmplID})
+		siteapi.SiteTemplatesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: tmplID})
 	require.NoError(t, err)
-	err = c.SiteTemplatesDelete(ctx, siteapi.SiteTemplatesDeleteParams{WorkspaceId: fixtures.AcmeID, ID: tmplID})
+	err = c.SiteTemplatesDelete(ctx, siteapi.SiteTemplatesDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: tmplID})
 	require.NoError(t, err)
 
 	_, err = c.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{Name: "Audited segment", Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`)},
-		siteapi.SiteSegmentsCreateParams{WorkspaceId: fixtures.AcmeID})
+		siteapi.SiteSegmentsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 
 	byAction := map[string]*events.AuditEntry{}
@@ -59,22 +59,22 @@ func TestSiteContactChangesCarryNamesOnly(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	const email, first, secret = "leak.check@example.org", "Leakyname", "custom-secret-value"
-	created, err := c.SiteContactsCreate(ctx, &siteapi.SiteCreateContactInput{Email: siteapi.NewOptString(email), FirstName: siteapi.NewOptString(first)}, siteapi.SiteContactsCreateParams{WorkspaceId: fixtures.AcmeID})
+	created, err := c.SiteContactsCreate(ctx, &siteapi.SiteCreateContactInput{Email: siteapi.NewOptString(email), FirstName: siteapi.NewOptString(first)}, siteapi.SiteContactsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	id := created.ID
 
-	body := testhelper.SiteContactEdit(ctx, t, c, fixtures.AcmeID, int64(id), func(in *siteapi.SiteUpdateContactInput) {
+	body := testhelper.SiteContactEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(id), func(in *siteapi.SiteUpdateContactInput) {
 		in.LastName = "Lastleak"
 	})
-	_, err = c.SiteContactsUpdate(ctx, body, siteapi.SiteContactsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: id})
+	_, err = c.SiteContactsUpdate(ctx, body, siteapi.SiteContactsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: id})
 	require.NoError(t, err)
 	// The site API writes no custom fields (ADR 0203): the external API does.
 	_, err = env.ExternalAnchor(t).ContactsUpdate(ctx, &externalapi.UpdateContactInput{
 
 		CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{"plan": jx.Raw(`"` + secret + `"`)}),
-	}, externalapi.ContactsUpdateParams{ID: externalapi.EntityId(id), IfMatch: testhelper.ETag(env.ContactRevision(ctx, t, int64(id)))})
+	}, externalapi.ContactsUpdateParams{ID: externalapi.EntityId(id), IfMatch: testhelper.ETag(env.ContactRevision(ctx, t, testhelper.Key(id)))})
 	require.NoError(t, err)
-	err = c.SiteContactsDelete(ctx, siteapi.SiteContactsDeleteParams{WorkspaceId: fixtures.AcmeID, ID: id})
+	err = c.SiteContactsDelete(ctx, siteapi.SiteContactsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: id})
 	require.NoError(t, err)
 
 	contactEntries := lo.Filter(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(e *events.AuditEntry, _ int) bool {
@@ -88,7 +88,7 @@ func TestSiteContactChangesCarryNamesOnly(t *testing.T) {
 	assert.Equal(t, map[string]any{"custom_fields": "changed"}, contactEntries[2].Diff)
 
 	for _, e := range contactEntries {
-		assert.Equal(t, testhelper.ID(id), e.TargetID)
+		assert.Equal(t, string(id), e.TargetID)
 		assert.Empty(t, e.TargetName)
 		raw, err := json.Marshal(e)
 		require.NoError(t, err)

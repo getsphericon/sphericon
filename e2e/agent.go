@@ -4,6 +4,7 @@ package e2e
 
 import (
 	"encoding/json"
+	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"net/http"
 	"reflect"
 	"slices"
@@ -238,13 +239,13 @@ func (a *Agent) SaveBroadcast(d Draft) externalapi.EntityId {
 	require.Equal(a.w.t, "draft", out["status"])
 	id, err := strconv.ParseInt(jsonID(out["id"]), 10, 64)
 	require.NoError(a.w.t, err)
-	return externalapi.EntityId(id)
+	return convert.ID[externalapi.EntityId](id)
 }
 
 // TrySchedule tries to schedule the Broadcast and returns why the tool refused, or "" when it ran.
 func (a *Agent) TrySchedule(id externalapi.EntityId) string {
 	a.w.t.Helper()
-	_, failure := a.call("broadcasts_schedule", map[string]any{"id": jsonID(float64(id)), "scheduledAt": "2099-01-01T00:00:00Z"})
+	_, failure := a.call("broadcasts_schedule", map[string]any{"id": jsonID(string(id)), "scheduledAt": "2099-01-01T00:00:00Z"})
 	return failure
 }
 

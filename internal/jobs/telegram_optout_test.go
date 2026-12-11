@@ -271,8 +271,8 @@ func TestAReturnThatLiftsTheOptOutRecordsTelegramResubscribed(t *testing.T) {
 
 			returned := resubscribed(t, env)
 			assert.ElementsMatch(t, []string{
-				fmt.Sprintf("contact:%d bot:%d user:%d", fixtures.ContactBobID, bot.Integration.ID, optOutUser),
-				fmt.Sprintf("contact:%d bot:%d user:%d", fixtures.ContactCarolID, bot.Integration.ID, optOutUser),
+				fmt.Sprintf("contact:%d bot:%s user:%d", fixtures.ContactBobID, bot.Integration.ID, optOutUser),
+				fmt.Sprintf("contact:%d bot:%s user:%d", fixtures.ContactCarolID, bot.Integration.ID, optOutUser),
 			}, returned)
 		})
 	}
@@ -289,7 +289,7 @@ func TestRestartingABlockedBotRecordsOneReturn(t *testing.T) {
 	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(1003, optOutUser, "/start"))
 
 	returned := resubscribed(t, env)
-	assert.Equal(t, []string{fmt.Sprintf("contact:%d bot:%d user:%d", fixtures.ContactBobID, bot.Integration.ID, optOutUser)}, returned)
+	assert.Equal(t, []string{fmt.Sprintf("contact:%d bot:%s user:%d", fixtures.ContactBobID, bot.Integration.ID, optOutUser)}, returned)
 }
 
 // The telegram.resubscribed an unblock records is read back as a return (ADR 0141): the Consent
@@ -354,7 +354,7 @@ func TestAReturnWithNoOptOutRecordsNoResubscribed(t *testing.T) {
 func TestADeactivatedUserLosesTheBindingAndHasNoOptOut(t *testing.T) {
 	env := testhelper.Setup(t)
 	bot := boundBob(t, env)
-	row := env.DB.Integration.GetX(t.Context(), int64(bot.Integration.ID))
+	row := env.DB.Integration.GetX(t.Context(), testhelper.Key(bot.Integration.ID))
 	// Telegram sends no update for a deleted account (a send learns it), so the fact is handed to the
 	// interpreter as a Preset would hand it.
 	res := preset.Result{ReachabilityChanges: []preset.ReachabilityChange{
@@ -376,7 +376,7 @@ func TestADeactivatedUserLosesTheBindingAndHasNoOptOut(t *testing.T) {
 func TestAPressOnTheUnsubscribeButtonIsAttributedAndAnswered(t *testing.T) {
 	env := testhelper.Setup(t)
 	bot := boundBob(t, env)
-	id := int64(bot.Integration.ID)
+	id := testhelper.Key(bot.Integration.ID)
 	step := automationstep.New(automationstep.Telegram{IntegrationID: &id, Text: "Hello", UnsubscribeButton: "Stop messages"})
 	automationID := telegramAutomation(t, env, step)
 	runID := enrollVia(t, env, automationID, fixtures.ContactBobID)
@@ -628,7 +628,7 @@ func TestATelegramLinkOptOutNamesTheBotOfItsMessage(t *testing.T) {
 	bot := boundBob(t, env)
 	// The parked recipient has received its message through the bot in this scenario.
 	env.DB.OutboundMessage.UpdateOneID(fixtures.OutboundMessageParkedClaimID).
-		SetStatus(outboundmessage.StatusSent).SetChannel(channels.Telegram).SetIntegrationID(int64(bot.Integration.ID)).
+		SetStatus(outboundmessage.StatusSent).SetChannel(channels.Telegram).SetIntegrationID(testhelper.Key(bot.Integration.ID)).
 		SetContactID(fixtures.ContactBobID).SetDestination(strconv.Itoa(optOutUser)).ExecX(t.Context())
 	link := linktarget.Unsubscribe{
 		Channel: channels.Telegram, Source: sendingsource.Everything(), Destination: strconv.Itoa(optOutUser),
@@ -642,5 +642,5 @@ func TestATelegramLinkOptOutNamesTheBotOfItsMessage(t *testing.T) {
 
 	unsubscribed := testhelper.Queued[*events.TelegramUnsubscribed](t, env, systemevent.TelegramUnsubscribed)
 	bots := lo.Map(unsubscribed, func(e *events.TelegramUnsubscribed, _ int) int64 { return e.IntegrationID })
-	assert.Equal(t, []int64{int64(bot.Integration.ID)}, bots)
+	assert.Equal(t, []int64{testhelper.Key(bot.Integration.ID)}, bots)
 }

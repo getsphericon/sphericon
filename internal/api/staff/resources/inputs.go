@@ -21,6 +21,8 @@ import (
 // goverter:matchIgnoreCase
 // goverter:enum:unknown @panic
 // goverter:useZeroValueOnPointerInconsistency
+// goverter:extend EntityID
+// goverter:extend EntityKey
 // goverter:extend stringIn
 // goverter:extend limitIn
 // goverter:extend boolIn

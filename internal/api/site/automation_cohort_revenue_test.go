@@ -39,7 +39,7 @@ func lacunaCartWeeks(t *testing.T, env *testhelper.TestEnv) siteapi.AutomationRe
 	t.Helper()
 	lena := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
 	report, err := lena.SiteAutomationReportsGet(t.Context(), siteapi.SiteAutomationReportsGetParams{
-		WorkspaceId:  fixtures.LacunaID,
+		WorkspaceId:  testhelper.EID[siteapi.EntityId](fixtures.LacunaID),
 		AutomationId: idStr(fixtures.AutomationLacunaSmsCartID),
 		Period:       siteapi.NewOptAutomationReportPeriod(siteapi.AutomationReportPeriod7d),
 	})

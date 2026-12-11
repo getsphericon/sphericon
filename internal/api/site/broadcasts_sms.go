@@ -2,6 +2,7 @@ package site
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -23,7 +24,7 @@ func smsBroadcastResource(v broadcasts.View) *siteapi.SiteSmsBroadcastResource {
 
 // smsBroadcast names the Broadcast id as SMS's endpoints read it: on SMS.
 func smsBroadcast(id siteapi.EntityId) broadcasts.OnChannel {
-	return broadcasts.OnChannel{Channel: channels.SMS, ID: int64(id)}
+	return broadcasts.OnChannel{Channel: channels.SMS, ID: resources.EntityKey(id)}
 }
 
 // SiteSmsBroadcastsCreate makes a draft SMS Broadcast.
@@ -56,5 +57,5 @@ func (h *Handlers) SiteSmsBroadcastsUpdate(ctx context.Context, req *siteapi.Sit
 // SiteSmsBroadcastsTestSend sends an SMS Broadcast's rendered text to the number the author types:
 // no recipient rows, no tracking, never the audience.
 func (h *Handlers) SiteSmsBroadcastsTestSend(ctx context.Context, req *siteapi.SiteTestSendSmsBroadcastInput, params siteapi.SiteSmsBroadcastsTestSendParams) error {
-	return h.broadcasts.SendSMSTest(ctx, workspaceScope(ctx), int64(params.ID), inputs.SMSTestAddress(req))
+	return h.broadcasts.SendSMSTest(ctx, workspaceScope(ctx), resources.EntityKey(params.ID), inputs.SMSTestAddress(req))
 }

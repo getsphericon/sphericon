@@ -19,18 +19,18 @@ func TestSiteEnrollmentsShowWhyAnEnrollmentFailed(t *testing.T) {
 	ctx := t.Context()
 
 	listed, err := c.SiteEnrollmentsList(ctx, siteapi.SiteEnrollmentsListParams{
-		WorkspaceId:  fixtures.AcmeID,
-		AutomationId: siteapi.EntityId(fixtures.AutomationNotifySlackID),
+		WorkspaceId:  testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+		AutomationId: testhelper.EID[siteapi.EntityId](fixtures.AutomationNotifySlackID),
 		Status:       siteapi.NewOptEnrollmentStatus(siteapi.EnrollmentStatusFailed),
 		WithFailure:  siteapi.NewOptBool(true),
 	})
 	require.NoError(t, err)
 	failedRun, found := lo.Find(listed.Items, func(e siteapi.EnrollmentResource) bool {
-		return e.ID == siteapi.EntityId(fixtures.AutomationRunHTTPFailedID)
+		return e.ID == testhelper.EID[siteapi.EntityId](fixtures.AutomationRunHTTPFailedID)
 	})
 	require.True(t, found)
 	other, err := c.SiteEnrollmentsList(ctx, siteapi.SiteEnrollmentsListParams{
-		WorkspaceId: fixtures.AcmeID, AutomationId: siteapi.EntityId(fixtures.AutomationNotifySlackID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: testhelper.EID[siteapi.EntityId](fixtures.AutomationNotifySlackID),
 		WithFailure: siteapi.NewOptBool(true), Search: siteapi.NewOptString(testhelper.ID(fixtures.ContactEmmaID)),
 	})
 	require.NoError(t, err)
@@ -42,14 +42,14 @@ func TestSiteEnrollmentsShowWhyAnEnrollmentFailed(t *testing.T) {
 	assert.Equal(t, "upstream unavailable, try again later", f.Excerpt.Or(""))
 
 	_, err = c.SiteEnrollmentsGet(ctx, siteapi.SiteEnrollmentsGetParams{
-		WorkspaceId:  fixtures.AcmeID,
-		AutomationId: siteapi.EntityId(fixtures.AutomationNotifySlackID),
-		EnrollmentId: siteapi.EntityId(fixtures.AutomationRunHTTPFailedID),
+		WorkspaceId:  testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+		AutomationId: testhelper.EID[siteapi.EntityId](fixtures.AutomationNotifySlackID),
+		EnrollmentId: testhelper.EID[siteapi.EntityId](fixtures.AutomationRunHTTPFailedID),
 	})
 	require.NoError(t, err)
 
 	_, err = c.SiteEnrollmentsList(ctx, siteapi.SiteEnrollmentsListParams{
-		WorkspaceId: fixtures.AcmeID, AutomationId: siteapi.EntityId(fixtures.AutomationGlobexID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: testhelper.EID[siteapi.EntityId](fixtures.AutomationGlobexID),
 	})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
@@ -61,17 +61,17 @@ func TestSiteSkippedEntriesOfAContact(t *testing.T) {
 	ctx := t.Context()
 
 	listed, err := c.SiteSkippedEntriesList(ctx, siteapi.SiteSkippedEntriesListParams{
-		WorkspaceId:  fixtures.AcmeID,
-		AutomationId: siteapi.EntityId(fixtures.AutomationWelcomeSeriesID),
-		ContactId:    siteapi.NewOptEntityId(siteapi.EntityId(fixtures.ContactEmmaID)),
+		WorkspaceId:  testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+		AutomationId: testhelper.EID[siteapi.EntityId](fixtures.AutomationWelcomeSeriesID),
+		ContactId:    siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.ContactEmmaID)),
 	})
 	require.NoError(t, err)
 	skippedIDs := lo.Map(listed.Items, func(e siteapi.SkippedEntryResource, _ int) siteapi.EntityId { return e.ID })
-	require.Equal(t, []siteapi.EntityId{siteapi.EntityId(fixtures.SkippedEntryWelcomeEmmaID)}, skippedIDs)
+	require.Equal(t, []siteapi.EntityId{testhelper.EID[siteapi.EntityId](fixtures.SkippedEntryWelcomeEmmaID)}, skippedIDs)
 	assert.Equal(t, siteapi.SkippedEntryReasonActiveEnrollment, listed.Items[0].Reason)
 
 	_, err = c.SiteSkippedEntriesList(ctx, siteapi.SiteSkippedEntriesListParams{
-		WorkspaceId: fixtures.AcmeID, AutomationId: siteapi.EntityId(fixtures.AutomationGlobexID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: testhelper.EID[siteapi.EntityId](fixtures.AutomationGlobexID),
 	})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
@@ -83,9 +83,9 @@ func TestSiteEnrollmentsShowTheAnniversaryYearOfADateTrigger(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	dated, err := c.SiteEnrollmentsGet(t.Context(), siteapi.SiteEnrollmentsGetParams{
-		WorkspaceId:  fixtures.AcmeID,
-		AutomationId: siteapi.EntityId(fixtures.AutomationBirthdayGreetingID),
-		EnrollmentId: siteapi.EntityId(fixtures.AutomationRunBirthdayGreetingAliceID),
+		WorkspaceId:  testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+		AutomationId: testhelper.EID[siteapi.EntityId](fixtures.AutomationBirthdayGreetingID),
+		EnrollmentId: testhelper.EID[siteapi.EntityId](fixtures.AutomationRunBirthdayGreetingAliceID),
 	})
 	require.NoError(t, err)
 
@@ -102,12 +102,12 @@ func TestSiteEnrollmentsShowTheOnceOccurrence(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	listed, err := c.SiteEnrollmentsList(t.Context(), siteapi.SiteEnrollmentsListParams{
-		WorkspaceId: fixtures.AcmeID, AutomationId: siteapi.EntityId(fixtures.AutomationRenewalNoticeID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: testhelper.EID[siteapi.EntityId](fixtures.AutomationRenewalNoticeID),
 	})
 	require.NoError(t, err)
 
 	enrollmentIDs := lo.Map(listed.Items, func(e siteapi.EnrollmentResource, _ int) siteapi.EntityId { return e.ID })
-	require.Equal(t, []siteapi.EntityId{siteapi.EntityId(fixtures.AutomationRunRenewalNoticeAliceID)}, enrollmentIDs)
+	require.Equal(t, []siteapi.EntityId{testhelper.EID[siteapi.EntityId](fixtures.AutomationRunRenewalNoticeAliceID)}, enrollmentIDs)
 	occurrence, ok := listed.Items[0].Occurrence.Get()
 	require.True(t, ok)
 	occurrenceJSON := testhelper.JSONOf(t, &occurrence)

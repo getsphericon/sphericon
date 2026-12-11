@@ -26,7 +26,7 @@ func issue(t *testing.T, c *externalapi.Client, contactID int64, integrationID *
 	t.Helper()
 	in := &externalapi.IssueTelegramStartLinkInput{}
 	if integrationID != nil {
-		in.IntegrationId = externalapi.NewOptNilEntityId(externalapi.EntityId(*integrationID))
+		in.IntegrationId = externalapi.NewOptNilEntityId(testhelper.EID[externalapi.EntityId](*integrationID))
 	}
 	link, err := c.TelegramStartLinksIssue(t.Context(), in, externalapi.TelegramStartLinksIssueParams{ContactId: entityIDString(contactID)})
 	require.NoError(t, err)
@@ -37,7 +37,7 @@ func issue(t *testing.T, c *externalapi.Client, contactID int64, integrationID *
 
 // onBot names the bot a link is issued for.
 func onBot(bot testhelper.TelegramBot) *int64 {
-	id := int64(bot.Integration.ID)
+	id := testhelper.Key(bot.Integration.ID)
 	return &id
 }
 
@@ -81,7 +81,7 @@ func TestAStartLinkUsesTheDefaultBotWhenNoneIsNamed(t *testing.T) {
 	bot := env.AcmeTelegram(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeIntegrationsWrite)
 	_, err := c.IntegrationsUpdate(t.Context(), &externalapi.UpdateIntegrationInput{IsDefault: externalapi.NewOptBool(true)},
-		externalapi.IntegrationsUpdateParams{ID: externalapi.EntityId(bot.Integration.ID), IfMatch: testhelper.ETag(env.IntegrationRevision(t.Context(), t, int64(externalapi.EntityId(bot.Integration.ID))))})
+		externalapi.IntegrationsUpdateParams{ID: externalapi.EntityId(bot.Integration.ID), IfMatch: testhelper.ETag(env.IntegrationRevision(t.Context(), t, testhelper.Key(externalapi.EntityId(bot.Integration.ID))))})
 	require.NoError(t, err)
 
 	_, link := issue(t, c, fixtures.ContactBobID, nil)
@@ -127,7 +127,7 @@ func TestAnotherBotsStartLinkBindsNothing(t *testing.T) {
 	first := env.AcmeTelegram(t)
 	second := env.AcmeSecondTelegram(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
-	firstID := int64(first.Integration.ID)
+	firstID := testhelper.Key(first.Integration.ID)
 	token, _ := issue(t, c, fixtures.ContactBobID, &firstID)
 
 	env.PostTelegramUpdate(t, second, testhelper.TelegramMessage(904, 559, "/start "+token))
@@ -193,7 +193,7 @@ func TestStartLinkRefusals(t *testing.T) {
 	issueOn := func(contactID int64, integrationID *int64) error {
 		in := &externalapi.IssueTelegramStartLinkInput{}
 		if integrationID != nil {
-			in.IntegrationId = externalapi.NewOptNilEntityId(externalapi.EntityId(*integrationID))
+			in.IntegrationId = externalapi.NewOptNilEntityId(testhelper.EID[externalapi.EntityId](*integrationID))
 		}
 		_, err := c.TelegramStartLinksIssue(t.Context(), in, externalapi.TelegramStartLinksIssueParams{ContactId: entityIDString(contactID)})
 		return err

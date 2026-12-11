@@ -25,7 +25,7 @@ func TestSiteTemplatesSaveADocumentWithItsStylePreviewTextAndBody(t *testing.T) 
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.EntityId(fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	doc := `[{"type":"heading","props":{"level":2},"content":[{"type":"text","text":"Hello ","styles":{}},{"type":"variable","props":{"name":"first_name"}}]},` +
 		`{"type":"button","props":{"text":"Shop the sale","url":"https://shop.example/?ref={{ email }}"}}]`
 
@@ -63,24 +63,24 @@ func TestSiteTemplatesWithoutAStyleTakeTheBrandKits(t *testing.T) {
 	doc := testhelper.ParagraphBlocks("Hello")
 
 	branded, err := initech.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{Name: "Branded", Doc: testhelper.SiteBlocks(t, doc)},
-		siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.InitechID})
+		siteapi.SiteTemplatesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.InitechID)})
 	require.NoError(t, err)
 	unbranded, err := vandelay.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{Name: "Unbranded", Doc: testhelper.SiteBlocks(t, doc)},
-		siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.VandelayID})
+		siteapi.SiteTemplatesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VandelayID)})
 	require.NoError(t, err)
 
-	kit := getBrandKit(t, initech, fixtures.InitechID)
+	kit := getBrandKit(t, initech, testhelper.EID[siteapi.EntityId](fixtures.InitechID))
 	assert.Equal(t, testhelper.SiteKitStyle(kit), branded.Style)
 	assert.Contains(t, branded.Body, "background-color:"+kit.BackgroundColor)
-	defaults := getBrandKit(t, vandelay, fixtures.VandelayID)
+	defaults := getBrandKit(t, vandelay, testhelper.EID[siteapi.EntityId](fixtures.VandelayID))
 	require.False(t, defaults.Saved)
 	assert.Equal(t, siteapi.HexColor(defaults.AccentColor), unbranded.Style.AccentColor)
 
 	in := brandKitInput()
 	in.BackgroundColor = "#000000"
-	saveBrandKit(t, initech, fixtures.InitechID, in)
+	saveBrandKit(t, initech, testhelper.EID[siteapi.EntityId](fixtures.InitechID), in)
 	updated, err := initech.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Hello again"))},
-		siteapi.SiteTemplatesUpdateParams{WorkspaceId: fixtures.InitechID, ID: branded.ID})
+		siteapi.SiteTemplatesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.InitechID), ID: branded.ID})
 	require.NoError(t, err)
 	assert.Equal(t, branded.Style, updated.Style, "the Template keeps the style it was written with")
 	assert.NotContains(t, updated.Body, "#000000")
@@ -92,7 +92,7 @@ func TestSiteTemplatesRenderAgainOnAChangeOfStyleOrPreviewText(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteTemplatesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.TemplateWelcomeID)}
+	params := siteapi.SiteTemplatesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.TemplateWelcomeID)}
 
 	restyled, err := c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{
 		Style: siteapi.NewOptMessageStyleInput(siteapi.MessageStyleInput(springStyle)),
@@ -119,7 +119,7 @@ func TestSiteTemplatesSavedAgainIsNoChange(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	get := siteapi.SiteTemplatesGetParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.TemplateAuthoredID)}
+	get := siteapi.SiteTemplatesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.TemplateAuthoredID)}
 	read, err := c.SiteTemplatesGet(ctx, get)
 	require.NoError(t, err)
 
@@ -138,7 +138,7 @@ func TestSiteTemplatesRefuseAnInvalidDocumentWithEveryReason(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	welcome := env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
-	params := siteapi.SiteTemplatesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.TemplateWelcomeID)}
+	params := siteapi.SiteTemplatesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.TemplateWelcomeID)}
 
 	for _, tc := range []struct {
 		name, doc, path string
@@ -202,13 +202,13 @@ func TestSiteTemplatesCreateFromTheBlankForm(t *testing.T) {
 	created, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
 		Name: "Blank", Subject: siteapi.NewOptString(""),
 		Doc: siteapi.OptNilEmailBlockArray{Set: true, Null: true},
-	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
+	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 
 	assert.Equal(t, "Blank", created.Name)
 	assert.Empty(t, created.Subject)
 	assert.Empty(t, created.Body)
 	assert.Nil(t, created.Doc, "a blank form makes no document")
-	kit := getBrandKit(t, c, fixtures.AcmeID)
+	kit := getBrandKit(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
 	assert.Equal(t, siteapi.HexColor(kit.AccentColor), created.Style.AccentColor)
 }

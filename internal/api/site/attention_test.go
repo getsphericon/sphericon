@@ -50,14 +50,14 @@ func TestEveryMemberReadsWhatNeedsAttention(t *testing.T) {
 		return siteapi.AttentionKind(i.Kind)
 	})
 
-	items := attentionOf(t, env.SiteActor(t, fixtures.MemberMaryEmail), fixtures.AcmeID)
+	items := attentionOf(t, env.SiteActor(t, fixtures.MemberMaryEmail), testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
 
 	assert.Equal(t, report, kinds(items))
 	lost, ok := testhelper.AttentionItemAbout(items, siteapi.AttentionKindSendingDomainVerificationLost, fixtures.SendingDomainLostID)
 	require.True(t, ok)
 	assert.Equal(t, siteapi.AttentionSeverityBlocked, lost.Severity)
 	assert.Equal(t, siteapi.SiteAttentionSubject{OneOf: siteapi.NewSiteAttentionSendingDomainSubjectSiteAttentionSubjectSum(siteapi.SiteAttentionSendingDomainSubject{
-		Type: siteapi.SiteAttentionSendingDomainSubjectTypeSendingDomain, ID: fixtures.SendingDomainLostID, Name: fixtures.SendingDomainLostDomain,
+		Type: siteapi.SiteAttentionSendingDomainSubjectTypeSendingDomain, ID: testhelper.EID[siteapi.EntityId](fixtures.SendingDomainLostID), Name: fixtures.SendingDomainLostDomain,
 	})}, lost.Subject.Value)
 	assert.EqualValues(t, 1, lost.Count)
 	assert.False(t, lost.Since.Null, "the moment the record was found gone")
@@ -71,7 +71,7 @@ func TestAnIntegrationWithoutAPresetNeedsAttentionUntilAMemberSetsOne(t *testing
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	items := attentionOf(t, c, fixtures.AcmeID)
+	items := attentionOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
 
 	item, ok := testhelper.AttentionItemAbout(items, siteapi.AttentionKindIntegrationNoPreset, fixtures.IntegrationAcmeDefaultID)
 	require.True(t, ok)
@@ -80,10 +80,10 @@ func TestAnIntegrationWithoutAPresetNeedsAttentionUntilAMemberSetsOne(t *testing
 	_, err := c.SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{
 		Preset: siteapi.NewOptNilString("generic"),
 		Params: siteapi.NewOptJsonObject(siteapi.JsonObject{"secret": jx.Raw(`"whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LTAxMjM0NTY3ODk="`)}),
-	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: fixtures.IntegrationAcmeDefaultID})
+	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.IntegrationAcmeDefaultID)})
 	require.NoError(t, err)
 
-	items = attentionOf(t, c, fixtures.AcmeID)
+	items = attentionOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
 	_, ok = testhelper.AttentionItemAbout(items, siteapi.AttentionKindIntegrationNoPreset, fixtures.IntegrationAcmeDefaultID)
 	assert.False(t, ok)
 }
@@ -93,7 +93,7 @@ func TestAnOutsiderReadsNoReport(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	_, err := env.SiteActor(t, fixtures.OutsiderOscarEmail).SiteAttentionGet(t.Context(),
-		siteapi.SiteAttentionGetParams{WorkspaceId: fixtures.AcmeID})
+		siteapi.SiteAttentionGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
@@ -103,7 +103,7 @@ func TestAnItemOfTheWorkspaceItselfReadsWithoutASubjectOrAStart(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetSendCap(1).ExecX(t.Context())
 
-	items := attentionOf(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmeID)
+	items := attentionOf(t, env.SiteActor(t, fixtures.OwnerJohnEmail), testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
 
 	capped, ok := lo.Find(items, func(i siteapi.SiteAttentionItem) bool { return i.Kind == siteapi.AttentionKindSendCapSpent })
 	require.True(t, ok)
@@ -116,7 +116,7 @@ func TestAnItemOfTheWorkspaceItselfReadsWithoutASubjectOrAStart(t *testing.T) {
 func TestAHeldBroadcastReadsWithItsHoldReason(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	items := attentionOf(t, env.SiteActor(t, fixtures.MeridianOwnerMonaEmail), fixtures.MeridianID)
+	items := attentionOf(t, env.SiteActor(t, fixtures.MeridianOwnerMonaEmail), testhelper.EID[siteapi.EntityId](fixtures.MeridianID))
 
 	held, ok := testhelper.AttentionItemAbout(items, siteapi.AttentionKindBroadcastHeld, fixtures.BroadcastMeridianFromNewsID)
 	require.True(t, ok)
@@ -127,7 +127,7 @@ func TestAHeldBroadcastReadsWithItsHoldReason(t *testing.T) {
 // broadcastSubject is a Broadcast an item is about, with the Channel whose pages open it.
 func broadcastSubject(id int64, name string, channel siteapi.BroadcastChannel) siteapi.SiteAttentionSubject {
 	return siteapi.SiteAttentionSubject{OneOf: siteapi.NewSiteAttentionBroadcastSubjectSiteAttentionSubjectSum(siteapi.SiteAttentionBroadcastSubject{
-		Type: siteapi.SiteAttentionBroadcastSubjectTypeBroadcast, ID: siteapi.EntityId(id), Name: name, Channel: channel,
+		Type: siteapi.SiteAttentionBroadcastSubjectTypeBroadcast, ID: testhelper.EID[siteapi.EntityId](id), Name: name, Channel: channel,
 	})}
 }
 
@@ -138,7 +138,7 @@ func TestAHeldTelegramBroadcastReadsWithItsChannel(t *testing.T) {
 	require.NoError(t, env.DB.Scoped(fixtures.MeridianID).Broadcast().UpdateOneID(fixtures.BroadcastMeridianTelegramID).
 		SetHoldReason(holdreason.NoIntegration).Exec(t.Context()))
 
-	items := attentionOf(t, env.SiteActor(t, fixtures.MeridianOwnerMonaEmail), fixtures.MeridianID)
+	items := attentionOf(t, env.SiteActor(t, fixtures.MeridianOwnerMonaEmail), testhelper.EID[siteapi.EntityId](fixtures.MeridianID))
 
 	held, ok := testhelper.AttentionItemAbout(items, siteapi.AttentionKindBroadcastHeld, fixtures.BroadcastMeridianTelegramID)
 	require.True(t, ok)
@@ -159,7 +159,7 @@ func TestABroadcastOverTheSendCapReadsWithItsAudienceAndItsFinish(t *testing.T) 
 	})
 	require.True(t, ok)
 
-	items := attentionOf(t, env.SiteActor(t, fixtures.CaptonOwnerCleoEmail), fixtures.CaptonID)
+	items := attentionOf(t, env.SiteActor(t, fixtures.CaptonOwnerCleoEmail), testhelper.EID[siteapi.EntityId](fixtures.CaptonID))
 
 	item, ok := testhelper.AttentionItemAbout(items, siteapi.AttentionKindScheduledBroadcastOverSendCap, fixtures.BroadcastCaptonSoonerID)
 	require.True(t, ok)
@@ -181,7 +181,7 @@ func TestAMissingPostalAddressBlocksAndADomainWithoutDMARCDegrades(t *testing.T)
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	require.NoError(t, acme.SendingDomain().UpdateOneID(fixtures.SendingDomainVerifiedID).ClearDmarcFoundAt().Exec(t.Context()))
 
-	items := attentionOf(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmeID)
+	items := attentionOf(t, env.SiteActor(t, fixtures.OwnerJohnEmail), testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
 
 	type graded struct {
 		Kind     siteapi.AttentionKind

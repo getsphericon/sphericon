@@ -88,7 +88,7 @@ func TestTheConsentReadGivesTheHistoryOfTheCurrentAddressAndAReplacedOne(t *test
 func TestTheConsentReadOfAContactWithoutAnAddressGivesThePastHistoryAlone(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.VantageID, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite))
-	id := externalapi.EntityId(fixtures.VantageReachableID)
+	id := testhelper.EID[externalapi.EntityId](fixtures.VantageReachableID)
 	read, err := c.ContactsGet(t.Context(), externalapi.ContactsGetParams{ID: id})
 	require.NoError(t, err)
 	_, err = c.ContactsUpdate(t.Context(), &externalapi.UpdateContactInput{

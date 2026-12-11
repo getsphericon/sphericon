@@ -195,7 +195,7 @@ func TestExternalEnrollmentsReturnTheKeptResponseWhileTheEnrollmentRuns(t *testi
 	assert.Equal(t, int32(http.StatusOK), kept.Status)
 	assert.JSONEq(t, `"X1"`, string(kept.Body.Value["code"]))
 	assert.False(t, kept.Dropped.Set)
-	listedIDs := lo.Map(listed.Response.Items, func(e externalapi.EnrollmentResource, _ int) int64 { return int64(e.ID) })
+	listedIDs := lo.Map(listed.Response.Items, func(e externalapi.EnrollmentResource, _ int) int64 { return testhelper.Key(e.ID) })
 	require.Equal(t, []int64{runID}, listedIDs)
 	assert.Equal(t, running.Response.HTTP, listed.Response.Items[0].HTTP, "the list returns it too")
 	assert.Equal(t, externalapi.EnrollmentStatusExited, ended.Response.Status)

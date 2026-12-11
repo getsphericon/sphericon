@@ -86,7 +86,7 @@ func TestExternalEnrollmentsReturnTheKeptEventWhileTheEnrollmentRuns(t *testing.
 	kept := running.Response.Awaited[0]
 	assert.Equal(t, "order.created", kept.Action)
 	assert.JSONEq(t, `"Lamp"`, string(kept.Properties["product"]))
-	listedIDs := lo.Map(listed.Response.Items, func(e externalapi.EnrollmentResource, _ int) int64 { return int64(e.ID) })
+	listedIDs := lo.Map(listed.Response.Items, func(e externalapi.EnrollmentResource, _ int) int64 { return testhelper.Key(e.ID) })
 	require.Equal(t, []int64{runID}, listedIDs)
 	assert.Equal(t, running.Response.Awaited, listed.Response.Items[0].Awaited, "the list returns it too")
 	assert.Equal(t, externalapi.EnrollmentStatusExited, ended.Response.Status)

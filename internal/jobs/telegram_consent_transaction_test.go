@@ -85,7 +85,7 @@ func TestTelegramButtonRollbackRetryAndDuplicateAcknowledgement(t *testing.T) {
 	env.DB.OutboundMessage.UpdateOneID(fixtures.OutboundMessageParkedClaimID).
 		SetStatus(outboundmessage.StatusSent).SetChannel(channels.Telegram).
 		SetContactID(fixtures.ContactLiamID).SetDestination(fixtures.BindingLiamDestination).
-		SetIntegrationID(int64(bot.Integration.ID)).SetProviderMessageID("77").ExecX(t.Context())
+		SetIntegrationID(testhelper.Key(bot.Integration.ID)).SetProviderMessageID("77").ExecX(t.Context())
 	fail := true
 	env.Bus.UseSubscribers(events.Subscriber{
 		Wants: func(_ events.Envelope, ev events.DomainEvent) bool {

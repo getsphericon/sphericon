@@ -35,17 +35,17 @@ func TestInstanceActivityRecordsBroadcastDraftCreation(t *testing.T) {
 			Subject: siteapi.NewOptString("Newsletter subject"),
 			Doc:     testhelper.Blocks[[]siteapi.EmailBlock](t, testhelper.ParagraphBlocks("Newsletter text")),
 		}),
-		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
-	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID})
+		SegmentId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.SegmentAllContactsAcmeID)),
+	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	require.Equal(t, siteapi.BroadcastStatusDraft, b.Status)
 
 	created := soleActivityEvent(t, env, reader, fixtures.GlobexID, broadcastCreatedAction)
-	assertBroadcastActivity(t, created, int64(b.ID), time.Time(b.CreatedAt))
+	assertBroadcastActivity(t, created, testhelper.Key(b.ID), time.Time(b.CreatedAt))
 	assert.Empty(t, created.SubjectId, "the Internal Contact has no subject id")
 	contactID, linked := created.ContactId.Get()
 	require.True(t, linked)
-	contact, err := reader.SiteContactsGet(t.Context(), siteapi.SiteContactsGetParams{WorkspaceId: fixtures.GlobexID, ID: contactID})
+	contact, err := reader.SiteContactsGet(t.Context(), siteapi.SiteContactsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: contactID})
 	require.NoError(t, err)
 	assert.Empty(t, contact.SubjectId.Or(""))
 	assert.Empty(t, contact.Email)
@@ -70,16 +70,16 @@ func TestInstanceActivityRecordsBroadcastSendOnceForItsUser(t *testing.T) {
 	setActivityDestination(t, activityStaff(t, env, clock.Now()), fixtures.GlobexID)
 	sender := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	reader := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	id := siteapi.EntityId(fixtures.BroadcastDraftID)
-	revision := siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(id)))
-	params := siteapi.SiteBroadcastsSendParams{WorkspaceId: fixtures.AcmeID, ID: id}
+	id := testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftID)
+	revision := siteapi.Revision(env.BroadcastRevision(t.Context(), t, testhelper.Key(id)))
+	params := siteapi.SiteBroadcastsSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: id}
 
 	sent, err := sender.SiteBroadcastsSend(t.Context(), &siteapi.RevisionInput{Revision: revision}, params)
 	require.NoError(t, err)
 	require.Equal(t, siteapi.BroadcastStatusSending, sent.Status)
 
 	started := soleActivityEvent(t, env, reader, fixtures.GlobexID, broadcastStartedAction)
-	assertBroadcastActivity(t, started, int64(id), clock.Now())
+	assertBroadcastActivity(t, started, testhelper.Key(id), clock.Now())
 	assert.Empty(t, started.SubjectId)
 	assert.False(t, started.ContactId.IsNull())
 

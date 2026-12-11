@@ -17,9 +17,9 @@ func TestTheWorkspaceCarriesThePermissionsOfTheCallersRole(t *testing.T) {
 	env := testhelper.Setup(t)
 	all := siteapi.Permission("").AllValues()
 
-	owner := workspaceOf(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmeID)
-	admin := workspaceOf(t, env.SiteActor(t, fixtures.AdminAliceEmail), fixtures.AcmeID)
-	member := workspaceOf(t, env.SiteActor(t, fixtures.MemberMaryEmail), fixtures.AcmeID)
+	owner := workspaceOf(t, env.SiteActor(t, fixtures.OwnerJohnEmail), testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
+	admin := workspaceOf(t, env.SiteActor(t, fixtures.AdminAliceEmail), testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
+	member := workspaceOf(t, env.SiteActor(t, fixtures.MemberMaryEmail), testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
 
 	assert.Equal(t, all, owner.Permissions)
 	assert.Equal(t, lo.Without(all, siteapi.PermissionAccountLinkOpen, siteapi.PermissionWorkspaceDelete, siteapi.PermissionOwnersManage, siteapi.PermissionReleaseRead), admin.Permissions)

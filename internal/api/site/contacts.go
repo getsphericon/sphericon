@@ -2,6 +2,7 @@ package site
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	"github.com/getsphericon/sphericon/ent/contact"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -35,7 +36,7 @@ func (h *Handlers) SiteContactsCreate(ctx context.Context, req *siteapi.SiteCrea
 func (h *Handlers) SiteContactsGet(ctx context.Context, params siteapi.SiteContactsGetParams) (*siteapi.SiteContactResource, error) {
 	scoped := workspaceScope(ctx)
 
-	c, err := h.contacts.Get(ctx, scoped, int64(params.ID))
+	c, err := h.contacts.Get(ctx, scoped, resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -46,7 +47,7 @@ func (h *Handlers) SiteContactsGet(ctx context.Context, params siteapi.SiteConta
 func (h *Handlers) SiteContactsUpdate(ctx context.Context, req *siteapi.SiteUpdateContactInput, params siteapi.SiteContactsUpdateParams) (*siteapi.SiteContactResource, error) {
 	scoped := workspaceScope(ctx)
 
-	id := int64(params.ID)
+	id := resources.EntityKey(params.ID)
 	c, err := h.contacts.Update(ctx, scoped, id, inputs.ContactUpdate(req))
 	if err != nil {
 		return nil, err
@@ -59,7 +60,7 @@ func (h *Handlers) SiteContactsUpdate(ctx context.Context, req *siteapi.SiteUpda
 func (h *Handlers) SiteContactsDelete(ctx context.Context, params siteapi.SiteContactsDeleteParams) error {
 	scoped := workspaceScope(ctx)
 
-	id := int64(params.ID)
+	id := resources.EntityKey(params.ID)
 	err := h.erasure.Erase(ctx, scoped, contacterasure.Identifier{ContactID: id},
 		contacterasure.Requester{Kind: contacterasure.RequesterUser, ID: auth.GetSiteAuth(ctx).User.ID})
 	if err != nil {

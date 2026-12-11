@@ -16,7 +16,7 @@ import (
 // Automation's Events and an opt-out by hand that names neither are its whole log.
 func ledgerEventIDs(t *testing.T, env *testhelper.TestEnv, params siteapi.SiteEventsListParams) []siteapi.EntityId {
 	t.Helper()
-	params.WorkspaceId = fixtures.LedgerID
+	params.WorkspaceId = testhelper.EID[siteapi.EntityId](fixtures.LedgerID)
 	page, err := env.SiteActor(t, fixtures.LedgerOwnerLenaEmail).SiteEventsList(t.Context(), params)
 	require.NoError(t, err)
 	return lo.Map(page.Items, func(e siteapi.SiteEventResource, _ int) siteapi.EntityId { return e.ID })
@@ -26,21 +26,21 @@ func ledgerEventIDs(t *testing.T, env *testhelper.TestEnv, params siteapi.SiteEv
 // Broadcast's unsubscribe count to the people who unsubscribed (ADR 0213).
 func TestTheEventsListFiltersByBroadcast(t *testing.T) {
 	env := testhelper.Setup(t)
-	byBroadcast := siteapi.SiteEventsListParams{BroadcastId: siteapi.NewOptEntityId(fixtures.BroadcastLedgerID)}
+	byBroadcast := siteapi.SiteEventsListParams{BroadcastId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.BroadcastLedgerID))}
 	unsubscribed := byBroadcast
 	unsubscribed.Action = siteapi.NewOptString("email.unsubscribed")
 
 	all := ledgerEventIDs(t, env, byBroadcast)
 	unsubscribes := ledgerEventIDs(t, env, unsubscribed)
 
-	assert.ElementsMatch(t, []siteapi.EntityId{fixtures.EventLedgerBroadcastOpenedID, fixtures.EventLedgerBroadcastUnsubscribedID}, all)
-	assert.Equal(t, []siteapi.EntityId{fixtures.EventLedgerBroadcastUnsubscribedID}, unsubscribes)
+	assert.ElementsMatch(t, []siteapi.EntityId{testhelper.EID[siteapi.EntityId](fixtures.EventLedgerBroadcastOpenedID), testhelper.EID[siteapi.EntityId](fixtures.EventLedgerBroadcastUnsubscribedID)}, all)
+	assert.Equal(t, []siteapi.EntityId{testhelper.EID[siteapi.EntityId](fixtures.EventLedgerBroadcastUnsubscribedID)}, unsubscribes)
 }
 
 // The Events list filters by the Automation an Event names, alone and with an action.
 func TestTheEventsListFiltersByAutomation(t *testing.T) {
 	env := testhelper.Setup(t)
-	byAutomation := siteapi.SiteEventsListParams{AutomationId: siteapi.NewOptEntityId(fixtures.AutomationLedgerID)}
+	byAutomation := siteapi.SiteEventsListParams{AutomationId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.AutomationLedgerID))}
 	telegram := byAutomation
 	telegram.Action = siteapi.NewOptString("telegram.unsubscribed")
 
@@ -48,12 +48,12 @@ func TestTheEventsListFiltersByAutomation(t *testing.T) {
 	unsubscribes := ledgerEventIDs(t, env, telegram)
 
 	assert.ElementsMatch(t, []siteapi.EntityId{
-		fixtures.EventLedgerAutomationClickedID, fixtures.EventLedgerAutomationEmailUnsubscribedID,
-		fixtures.EventLedgerAutomationSmsUnsubscribedID, fixtures.EventLedgerAutomationTelegramUnsubscribedID,
-		fixtures.EventLedgerAutomationTelegramUnsubscribedAgainID,
+		testhelper.EID[siteapi.EntityId](fixtures.EventLedgerAutomationClickedID), testhelper.EID[siteapi.EntityId](fixtures.EventLedgerAutomationEmailUnsubscribedID),
+		testhelper.EID[siteapi.EntityId](fixtures.EventLedgerAutomationSmsUnsubscribedID), testhelper.EID[siteapi.EntityId](fixtures.EventLedgerAutomationTelegramUnsubscribedID),
+		testhelper.EID[siteapi.EntityId](fixtures.EventLedgerAutomationTelegramUnsubscribedAgainID),
 	}, all)
 	assert.ElementsMatch(t, []siteapi.EntityId{
-		fixtures.EventLedgerAutomationTelegramUnsubscribedID, fixtures.EventLedgerAutomationTelegramUnsubscribedAgainID,
+		testhelper.EID[siteapi.EntityId](fixtures.EventLedgerAutomationTelegramUnsubscribedID), testhelper.EID[siteapi.EntityId](fixtures.EventLedgerAutomationTelegramUnsubscribedAgainID),
 	}, unsubscribes)
 }
 
@@ -63,7 +63,7 @@ func TestTheAutomationReportCountsItsUnsubscribesByChannel(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	report, err := env.SiteActor(t, fixtures.LedgerOwnerLenaEmail).SiteAutomationReportsGet(t.Context(), siteapi.SiteAutomationReportsGetParams{
-		WorkspaceId: fixtures.LedgerID, AutomationId: idStr(fixtures.AutomationLedgerID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LedgerID), AutomationId: idStr(fixtures.AutomationLedgerID),
 	})
 	require.NoError(t, err)
 

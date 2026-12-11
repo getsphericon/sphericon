@@ -28,7 +28,7 @@ func TestSiteAutomationExitAndGoalEventsWriteTheDraft(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.AutomationPaymentRecoveryID)}
+	params := siteapi.SiteAutomationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.AutomationPaymentRecoveryID)}
 	cancelled := testhelper.ConditionInput[siteapi.EventFilterInput](t, statusIs("cancelled"))
 	paid := testhelper.ConditionInput[siteapi.EventFilterInput](t, statusIs("paid"))
 
@@ -78,7 +78,7 @@ func TestSiteEndingFilterRefusesATestOfTheContactByItsPath(t *testing.T) {
 			}))
 
 			_, err := edited.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{Name: "Misplaced", Trigger: testhelper.SiteTrigger("order.placed")},
-				siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
+				siteapi.SiteAutomationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 
 			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			assert.Equal(t, []string{tc.path}, slices.Collect(maps.Keys(testhelper.FieldDetails(refused.Errors))))
@@ -95,7 +95,7 @@ func TestSiteGoalFilterRefusesAnUnknownTag(t *testing.T) {
 
 	_, err := c.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{Name: "Named", Trigger: testhelper.SiteTrigger("order.placed"),
 		GoalEvent: siteapi.NewOptNilEventMatcherInput(testhelper.SiteMatcher(systemevent.ContactTagged, unknown))},
-		siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
+		siteapi.SiteAutomationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Or(""), `"no-such-tag"`)
@@ -110,7 +110,7 @@ func TestSiteEndingRefusesAPropertyTheContractDoesNotDeclare(t *testing.T) {
 	}))
 
 	_, err := edited.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{Name: "Typo", Trigger: testhelper.SiteTrigger("order.placed")},
-		siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
+		siteapi.SiteAutomationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, []string{unknownProperty}, testhelper.FieldDetails(refused.Errors)["/exitEvents/0/kind"])

@@ -52,7 +52,7 @@ func TestExternalContactEditIsAuditedWithNamesOnly(t *testing.T) {
 	ctx := t.Context()
 
 	_, err := c.ContactsUpdate(ctx, &externalapi.UpdateContactInput{FirstName: externalapi.NewOptNilString("Renamed")},
-		externalapi.ContactsUpdateParams{ID: entityIDString(fixtures.ContactBobID), IfMatch: testhelper.ETag(env.ContactRevision(ctx, t, int64(entityIDString(fixtures.ContactBobID))))})
+		externalapi.ContactsUpdateParams{ID: entityIDString(fixtures.ContactBobID), IfMatch: testhelper.ETag(env.ContactRevision(ctx, t, testhelper.Key(entityIDString(fixtures.ContactBobID))))})
 	require.NoError(t, err)
 	_, err = c.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: entityIDString(fixtures.ContactBobID)})
 	require.NoError(t, err)

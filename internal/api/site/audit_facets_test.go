@@ -35,7 +35,7 @@ func facetActors(facets *siteapi.SiteAuditFacets) []facetActor {
 // Globex's fixture log: Jane (user 2) under two names, an unnamed API token and the system.
 func TestAuditFacetsOfferWhatOccursInTheLog(t *testing.T) {
 	env := testhelper.Setup(t)
-	facets := auditFacets(t, env.SiteActor(t, fixtures.OwnerJaneEmail), fixtures.GlobexID)
+	facets := auditFacets(t, env.SiteActor(t, fixtures.OwnerJaneEmail), testhelper.EID[siteapi.EntityId](fixtures.GlobexID))
 
 	assert.Equal(t, []siteapi.AuditAction{
 		siteapi.AuditActionIntegrationDelete, siteapi.AuditActionIntegrationUpdate, siteapi.AuditActionMembershipUpdate,
@@ -52,7 +52,7 @@ func TestAuditFacetsOfferWhatOccursInTheLog(t *testing.T) {
 // Initech's log holds an entry by a platform Staff member: the facets name no staff identity.
 func TestAuditFacetsNeverExposeAStaffIdentity(t *testing.T) {
 	env := testhelper.Setup(t)
-	facets := auditFacets(t, env.SiteActor(t, fixtures.InitechOwnerOlgaEmail), fixtures.InitechID)
+	facets := auditFacets(t, env.SiteActor(t, fixtures.InitechOwnerOlgaEmail), testhelper.EID[siteapi.EntityId](fixtures.InitechID))
 
 	assert.Equal(t, []facetActor{
 		{Kind: siteapi.AuditActorKindStaff, Name: "Sphericon staff"},
@@ -63,9 +63,9 @@ func TestAuditFacetsNeverExposeAStaffIdentity(t *testing.T) {
 func TestAuditFacetsAreOwnerAndAdminOnly(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, member := env.SiteActor(t, fixtures.MemberMaryEmail).SiteAuditFacets(t.Context(), siteapi.SiteAuditFacetsParams{WorkspaceId: fixtures.AcmeID})
+	_, member := env.SiteActor(t, fixtures.MemberMaryEmail).SiteAuditFacets(t.Context(), siteapi.SiteAuditFacetsParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	testhelper.SiteRefusal(t, member, http.StatusForbidden, "a member is refused")
 
-	_, cross := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAuditFacets(t.Context(), siteapi.SiteAuditFacetsParams{WorkspaceId: fixtures.GlobexID})
+	_, cross := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAuditFacets(t.Context(), siteapi.SiteAuditFacetsParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID)})
 	testhelper.SiteRefusal(t, cross, http.StatusNotFound, "John cannot address Globex's log")
 }

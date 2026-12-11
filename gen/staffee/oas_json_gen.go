@@ -727,9 +727,9 @@ func (s *AuditTarget) UnmarshalJSON(data []byte) error {
 
 // Encode encodes EntityId as json.
 func (s EntityId) Encode(e *jx.Encoder) {
-	unwrapped := int64(s)
+	unwrapped := string(s)
 
-	json.EncodeStringInt64(e, unwrapped)
+	e.Str(unwrapped)
 }
 
 // Decode decodes EntityId from json.
@@ -737,10 +737,10 @@ func (s *EntityId) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode EntityId to nil")
 	}
-	var unwrapped int64
+	var unwrapped string
 	if err := func() error {
-		v, err := json.DecodeStringInt64(d)
-		unwrapped = v
+		v, err := d.Str()
+		unwrapped = string(v)
 		if err != nil {
 			return err
 		}

@@ -59,7 +59,7 @@ func versionStepsPerRecipient(report *siteapi.AutomationReport) []stepPerRecipie
 func lacunaReport(t *testing.T, env *testhelper.TestEnv, id int64) *siteapi.AutomationReport {
 	t.Helper()
 	lena := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
-	report, err := lena.SiteAutomationReportsGet(t.Context(), siteapi.SiteAutomationReportsGetParams{WorkspaceId: fixtures.LacunaID, AutomationId: idStr(id)})
+	report, err := lena.SiteAutomationReportsGet(t.Context(), siteapi.SiteAutomationReportsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LacunaID), AutomationId: idStr(id)})
 	require.NoError(t, err)
 	return report
 }
@@ -70,7 +70,7 @@ func publishRevisedCart(t *testing.T, env *testhelper.TestEnv) {
 	lena := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
 	revision := siteapi.Revision(env.AutomationRevision(t.Context(), t, fixtures.AutomationLacunaSmsCartRevisedID))
 	_, err := lena.SiteAutomationsPublish(t.Context(), &siteapi.RevisionInput{Revision: revision},
-		siteapi.SiteAutomationsPublishParams{WorkspaceId: fixtures.LacunaID, ID: idStr(fixtures.AutomationLacunaSmsCartRevisedID)})
+		siteapi.SiteAutomationsPublishParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LacunaID), ID: idStr(fixtures.AutomationLacunaSmsCartRevisedID)})
 	require.NoError(t, err)
 }
 

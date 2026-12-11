@@ -21,12 +21,12 @@ func TestSiteIntegrationsProviderLimitRoundTrips(t *testing.T) {
 	ctx := t.Context()
 
 	// Unlimited by default: both limits read back as null.
-	def, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: fixtures.AcmeID, ID: 1})
+	def, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](1)})
 	require.NoError(t, err)
 	assert.True(t, def.MaxPerSecond.Null)
 	assert.True(t, def.MaxPerDay.Null)
 
-	upd := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: def.ID}
+	upd := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: def.ID}
 	updated, err := c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
 		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(14),
 		MaxPerDay:    siteapi.NewOptNilMaxPerDay(50000),
@@ -49,7 +49,7 @@ func TestSiteIntegrationsProviderLimitRoundTrips(t *testing.T) {
 	created, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
 		Name: siteapi.NewOptName("Limited SMTP"), Config: smtpInput("smtp.example.com", "pw"),
 		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(2),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	assert.Equal(t, int32(2), created.MaxPerSecond.Or(0))
 }
@@ -60,7 +60,7 @@ func TestSiteIntegrationsProviderLimitIsBounded(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	upd := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: 1}
+	upd := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](1)}
 
 	for name, in := range map[string]*siteapi.SiteUpdateIntegrationInput{
 		"zero per second":   {MaxPerSecond: siteapi.NewOptNilMaxPerSecond(0)},
@@ -74,7 +74,7 @@ func TestSiteIntegrationsProviderLimitIsBounded(t *testing.T) {
 		})
 	}
 
-	got, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: fixtures.AcmeID, ID: 1})
+	got, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](1)})
 	require.NoError(t, err)
 	assert.True(t, got.MaxPerSecond.Null, "a rejected update changed nothing")
 
@@ -89,7 +89,7 @@ func TestSiteIntegrationsReportEffectiveLimitAndUsage(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteIntegrationsGetParams{WorkspaceId: fixtures.AcmeID, ID: 1}
+	params := siteapi.SiteIntegrationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](1)}
 
 	// No limit: nothing effective, no source, an "unlimited" warning, and the two
 	// fixture sends of the last 24 hours (a third is older, SES's is another row).
@@ -105,7 +105,7 @@ func TestSiteIntegrationsReportEffectiveLimitAndUsage(t *testing.T) {
 	// A manual limit is the effective one, sourced "manual", and the warning goes.
 	upd, err := c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
 		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(14),
-	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: 1})
+	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](1)})
 	require.NoError(t, err)
 	status = upd.ProviderLimit
 	assert.Equal(t, int32(14), status.PerSecond.Limit.Or(0))
@@ -114,14 +114,14 @@ func TestSiteIntegrationsReportEffectiveLimitAndUsage(t *testing.T) {
 	assert.Empty(t, status.Warnings, "one ceiling is enough: nothing to warn about")
 
 	// The list carries the same status and each row's own usage.
-	list, err := c.SiteIntegrationsList(ctx, siteapi.SiteIntegrationsListParams{WorkspaceId: fixtures.AcmeID})
+	list, err := c.SiteIntegrationsList(ctx, siteapi.SiteIntegrationsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	usage := map[siteapi.EntityId]int32{}
 	for _, row := range list {
 		usage[row.ID] = row.ProviderLimit.SentLast24h
 	}
-	assert.Equal(t, int32(2), usage[1])
-	assert.Equal(t, int32(1), usage[2])
+	assert.Equal(t, int32(2), usage[testhelper.EID[siteapi.EntityId](1)])
+	assert.Equal(t, int32(1), usage[testhelper.EID[siteapi.EntityId](2)])
 }
 
 // compatibleInput is an SES-compatible service (a self-hosted gateway) at its own endpoint, which
@@ -160,7 +160,7 @@ func TestSiteIntegrationsSesCompatibleRequiresTheProviderLimit(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID}
+	params := siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
 
 	for name, tc := range map[string]struct {
 		in      siteapi.SiteCreateIntegrationInput
@@ -202,9 +202,9 @@ func TestSiteIntegrationsSesCompatibleKeepsTheProviderLimit(t *testing.T) {
 		Name: siteapi.NewOptName("Custom SES"), Config: compatibleInput("https://email.example.com"),
 		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(1),
 		MaxPerDay:    siteapi.NewOptNilMaxPerDay(200),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
-	params := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: created.ID}
+	params := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID}
 
 	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
 		MaxPerDay: siteapi.OptNilMaxPerDay{Set: true, Null: true},
@@ -234,7 +234,7 @@ func TestSiteIntegrationsSesKindIsFixedAtCreation(t *testing.T) {
 		Name: siteapi.NewOptName("Custom SES"), Config: compatibleInput("https://email.example.com"),
 		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(1),
 		MaxPerDay:    siteapi.NewOptNilMaxPerDay(200),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	_, ok := created.Config.OneOf.GetSiteSesCompatibleConfig()
 	require.True(t, ok, "an SES-compatible service is read as sesCompatible")
@@ -246,10 +246,10 @@ func TestSiteIntegrationsSesKindIsFixedAtCreation(t *testing.T) {
 	})
 	t.Run("SES-compatible credentials onto Amazon SES", func(t *testing.T) {
 		// The fixture's Integration is Amazon SES, which reads as `ses`.
-		aws := getIntegration(t, c, fixtures.AcmeID, fixtures.IntegrationAcmeSesID)
+		aws := getIntegration(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), testhelper.EID[siteapi.EntityId](fixtures.IntegrationAcmeSesID))
 		_, ok := aws.Config.OneOf.GetSiteSesConfig()
 		require.True(t, ok, "Amazon SES is read as ses")
-		_, err := saveCredentials(t, c, fixtures.IntegrationAcmeSesID, new(saveCompatibleInput("https://email.example.com", "secret")))
+		_, err := saveCredentials(t, c, testhelper.EID[siteapi.EntityId](fixtures.IntegrationAcmeSesID), new(saveCompatibleInput("https://email.example.com", "secret")))
 		fields := refusedFields(t, err)
 		assert.Equal(t, []string{"/config"}, fields)
 	})
@@ -276,7 +276,7 @@ func TestSiteIntegrationsSesCompatibleSavesWithoutAPreset(t *testing.T) {
 		Name: siteapi.NewOptName("Custom SES"), Config: compatibleInput("https://email.example.com"),
 		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(1),
 		MaxPerDay:    siteapi.NewOptNilMaxPerDay(200),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	assert.Empty(t, created.Preset.Or(""))
 }
@@ -292,7 +292,7 @@ func TestSiteIntegrationsSesRefusesParamsWithoutAPreset(t *testing.T) {
 		Params: siteapi.NewOptJsonObject(siteapi.JsonObject{
 			"topic_arn": jx.Raw(`"arn:aws:sns:eu-west-1:123456789012:acme-ses-events"`),
 		}),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	fields := refusedFields(t, err)
 	assert.Contains(t, fields, "/params")
 }

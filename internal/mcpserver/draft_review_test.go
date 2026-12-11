@@ -36,10 +36,10 @@ func TestAnAgentConnectionReadsTheAutomationDraftReviewAsOverSiteAndAPI(t *testi
 	assert.Equal(t, "agent_connection", author["kind"])
 	clientInfo := object(t, author, "client")
 	assert.Equal(t, map[string]any{"name": wrapped("Example Agent"), "host": wrapped("agent.example")}, clientInfo)
-	api, err := env.ExternalWithToken(t, bearer).AutomationsReview(t.Context(), externalapi.AutomationsReviewParams{ID: externalapi.EntityId(fixtures.AutomationWelcomeSeriesID)})
+	api, err := env.ExternalWithToken(t, bearer).AutomationsReview(t.Context(), externalapi.AutomationsReviewParams{ID: testhelper.EID[externalapi.EntityId](fixtures.AutomationWelcomeSeriesID)})
 	require.NoError(t, err)
 	site, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsReview(t.Context(),
-		siteapi.SiteAutomationsReviewParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.AutomationWelcomeSeriesID)})
+		siteapi.SiteAutomationsReviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.AutomationWelcomeSeriesID)})
 	require.NoError(t, err)
 	assert.InDelta(t, float64(api.Response.Revision), review["revision"], 0)
 	assert.Equal(t, int64(api.Response.Revision), int64(site.Revision))
@@ -69,10 +69,10 @@ func TestAnAgentConnectionReadsTheRuleDraftReviewAsOverSiteAndAPI(t *testing.T) 
 	assert.Equal(t, "agent_connection", author["kind"])
 	clientInfo := object(t, author, "client")
 	assert.Equal(t, map[string]any{"name": wrapped("Example Agent"), "host": wrapped("agent.example")}, clientInfo)
-	api, err := env.ExternalWithToken(t, bearer).RulesReview(t.Context(), externalapi.RulesReviewParams{ID: externalapi.EntityId(fixtures.RuleTagClickedID)})
+	api, err := env.ExternalWithToken(t, bearer).RulesReview(t.Context(), externalapi.RulesReviewParams{ID: testhelper.EID[externalapi.EntityId](fixtures.RuleTagClickedID)})
 	require.NoError(t, err)
 	site, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteRulesReview(t.Context(),
-		siteapi.SiteRulesReviewParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.RuleTagClickedID)})
+		siteapi.SiteRulesReviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.RuleTagClickedID)})
 	require.NoError(t, err)
 	assert.InDelta(t, float64(api.Response.Revision), review["revision"], 0)
 	assert.Equal(t, int64(api.Response.Revision), int64(site.Revision))
@@ -88,14 +88,14 @@ func TestTheHostOfAnAddedHTTPActionReachesAnAgentWithoutItsURL(t *testing.T) {
 	ctx := t.Context()
 	id := int64(fixtures.RuleHTTPExecutionID)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	read, err := owner.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
+	read, err := owner.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 	edit := testhelper.Resend[siteapi.SiteUpdateRuleInput](t, read)
 	edit.Actions = []siteapi.SiteRuleActionEdit{{
 		Type: siteapi.RuleActionTypeHTTP, AutomationId: siteapi.NilEntityId{Null: true}, Body: "{}",
 		URL: "https://crm.shopfront.io/hooks/contacts?token=s3cret", Headers: []siteapi.SiteRuleHttpHeaderInput{},
 	}}
-	_, err = owner.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
+	_, err = owner.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 	s := env.MCPClient(t, env.AgentConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeAutomationsRead))
 

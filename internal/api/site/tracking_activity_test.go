@@ -37,14 +37,14 @@ func TestRetriedBackfillAppearsTwiceInLiveEventsAndOnceOnThePurchaseDay(t *testi
 	}
 
 	live, err := member.SiteLiveEventsList(t.Context(), siteapi.SiteLiveEventsListParams{
-		WorkspaceId: fixtures.AcmeID, Identifier: siteapi.NewOptString("receipt-2000"),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), Identifier: siteapi.NewOptString("receipt-2000"),
 	})
 	require.NoError(t, err)
 	liveOutcomes := attemptOutcomes(live.Items)
 	require.Equal(t, []string{"duplicate", "accepted"}, liveOutcomes)
 	assert.NotEqual(t, live.Items[0].RequestId, live.Items[1].RequestId)
 
-	log, err := member.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{WorkspaceId: fixtures.AcmeID, Action: siteapi.NewOptString("Order Completed"), ContactId: siteapi.NewOptEntityId(fixtures.ContactAliceID)})
+	log, err := member.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), Action: siteapi.NewOptString("Order Completed"), ContactId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.ContactAliceID))})
 	require.NoError(t, err)
 	purchases := lo.Filter(log.Items, func(event siteapi.SiteEventResource, _ int) bool {
 		props, _ := event.Properties.Get()
@@ -53,7 +53,7 @@ func TestRetriedBackfillAppearsTwiceInLiveEventsAndOnceOnThePurchaseDay(t *testi
 	purchasedAt := lo.Map(purchases, func(event siteapi.SiteEventResource, _ int) int64 { return time.Time(event.OccurredAt).Unix() })
 	assert.Equal(t, []int64{at.Unix()}, purchasedAt)
 	report, err := member.SiteAnalyticsRecentActivity(t.Context(), siteapi.SiteAnalyticsRecentActivityParams{
-		WorkspaceId: fixtures.AcmeID, Day: siteapi.NewOptString(at.Format(time.DateOnly)),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), Day: siteapi.NewOptString(at.Format(time.DateOnly)),
 	})
 	require.NoError(t, err)
 	alice := activityOfAlice(report.Items)
@@ -72,7 +72,7 @@ func TestLiveEventsKeepRejectedIdentifyWithoutCredentialsUntilErasure(t *testing
 	w := env.Serve(req)
 	require.GreaterOrEqual(t, w.Code, 400)
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
-	params := siteapi.SiteLiveEventsListParams{WorkspaceId: fixtures.AcmeID, Identifier: siteapi.NewOptString("attempt-only")}
+	params := siteapi.SiteLiveEventsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), Identifier: siteapi.NewOptString("attempt-only")}
 	result, err := member.SiteLiveEventsList(ctx, params)
 	require.NoError(t, err)
 	actions := lo.Map(result.Items, func(r siteapi.SiteTrackingAttempt, _ int) string { return r.Action })
@@ -110,7 +110,7 @@ func TestLiveEventsDiscardMalformedBodyAndExpireAfterADay(t *testing.T) {
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("X-Collect-Key", fixtures.AcmeCollectKey)
 	require.Equal(t, http.StatusBadRequest, env.Serve(req).Code)
-	params := siteapi.SiteLiveEventsListParams{WorkspaceId: fixtures.AcmeID}
+	params := siteapi.SiteLiveEventsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
 	read := func() []siteapi.SiteTrackingAttempt {
 		t.Helper()
 		res, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteLiveEventsList(t.Context(), params)
@@ -137,7 +137,7 @@ func TestLiveEventsKeepAPartialBatchFailurePerItem(t *testing.T) {
 	invalid := orderInput("alice", "email.sent", nil)
 	_, err := shop.api.EventsCreate(t.Context(), &externalapi.RecordEventsInput{Events: []externalapi.EventInput{valid, invalid}}, externalapi.EventsCreateParams{})
 	require.NoError(t, err)
-	rows, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteLiveEventsList(t.Context(), siteapi.SiteLiveEventsListParams{WorkspaceId: fixtures.AcmeID})
+	rows, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteLiveEventsList(t.Context(), siteapi.SiteLiveEventsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	attempts := lo.Map(rows.Items, func(r siteapi.SiteTrackingAttempt, _ int) string { return r.Action + " " + string(r.Outcome) })
 	require.Equal(t, []string{"email.sent rejected", "page.view accepted"}, attempts)
@@ -148,7 +148,7 @@ func TestRecentActivityStitchesTheOriginalLocalDayAndKeepsTheLastQualifyingActio
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	setTimezone(t, owner, fixtures.AcmeID, "Asia/Tokyo")
+	setTimezone(t, owner, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), "Asia/Tokyo")
 	at := noonDaysAgo(6).Add(4 * time.Hour)
 	day := at.Add(9 * time.Hour).Format(time.DateOnly)
 	visitor := "after-local-midnight"
@@ -157,7 +157,7 @@ func TestRecentActivityStitchesTheOriginalLocalDayAndKeepsTheLastQualifyingActio
 	require.NoError(t, err)
 	read := func() []siteapi.SiteRecentActivityItem {
 		t.Helper()
-		r, err := owner.SiteAnalyticsRecentActivity(ctx, siteapi.SiteAnalyticsRecentActivityParams{WorkspaceId: fixtures.AcmeID, Day: siteapi.NewOptString(day)})
+		r, err := owner.SiteAnalyticsRecentActivity(ctx, siteapi.SiteAnalyticsRecentActivityParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), Day: siteapi.NewOptString(day)})
 		require.NoError(t, err)
 		return r.Items
 	}
@@ -188,7 +188,7 @@ func TestLiveEventsKeepEveryRejectedItemWhenJSONFailsSchemaValidation(t *testing
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("X-Collect-Key", fixtures.AcmeCollectKey)
 	require.GreaterOrEqual(t, env.Serve(req).Code, 400)
-	res, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteLiveEventsList(t.Context(), siteapi.SiteLiveEventsListParams{WorkspaceId: fixtures.AcmeID})
+	res, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteLiveEventsList(t.Context(), siteapi.SiteLiveEventsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	visitors := lo.Map(res.Items, func(r siteapi.SiteTrackingAttempt, _ int) string { return string(r.Payload.Value["visitorId"]) })
 	require.ElementsMatch(t, []string{`"schema-one"`, `"schema-two"`}, visitors)
@@ -202,7 +202,7 @@ func TestLiveEventsKeepEveryRejectedItemWhenJSONFailsSchemaValidation(t *testing
 
 func activityOfAlice(items []siteapi.SiteRecentActivityItem) []siteapi.SiteRecentActivityItem {
 	return lo.Filter(items, func(r siteapi.SiteRecentActivityItem, _ int) bool {
-		return int64(r.ContactId) == fixtures.ContactAliceID
+		return testhelper.Key(r.ContactId) == fixtures.ContactAliceID
 	})
 }
 

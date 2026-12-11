@@ -120,7 +120,7 @@ func TestExternalBroadcastsSaveADocumentAndRefuseAnInvalidOne(t *testing.T) {
 			PreviewText: externalapi.NewOptPreviewText("A line for the inbox"),
 			Doc:         testhelper.Blocks[[]externalapi.EmailBlock](t, doc),
 		}),
-		SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
+		SegmentId: externalapi.NewOptEntityId(testhelper.EID[externalapi.EntityId](fixtures.SegmentAllContactsAcmeID)),
 	})
 	require.NoError(t, err)
 	assert.Contains(t, res.Response.Content.Body, "Hello {{ first_name }}")
@@ -182,7 +182,7 @@ func TestExternalAutomationEmailStepsCarryTheDocument(t *testing.T) {
 	written := resendEmailStep(step)
 	written.Doc = testhelper.ExternalBlocks(t, testhelper.ParagraphBlocks("Second"))
 	upd, err := c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Steps: testhelper.ExternalPathEdit(written)},
-		externalapi.AutomationsUpdateParams{ID: res.Response.ID, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, int64(res.Response.ID)))})
+		externalapi.AutomationsUpdateParams{ID: res.Response.ID, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, testhelper.Key(res.Response.ID)))})
 	require.NoError(t, err)
 	second := upd.Response.Draft.Value.Steps.Steps[0].OneOf.EmailStep
 	assert.Contains(t, second.Body, "Second")
@@ -191,14 +191,14 @@ func TestExternalAutomationEmailStepsCarryTheDocument(t *testing.T) {
 
 	// Written again as read, under the path's id, the step is no change: the Automation's revision
 	// stays.
-	revision := env.AutomationRevision(ctx, t, int64(res.Response.ID))
+	revision := env.AutomationRevision(ctx, t, testhelper.Key(res.Response.ID))
 	again := testhelper.ExternalPath(resendEmailStep(second))
 	again.ID = externalapi.NewOptStepId(upd.Response.Draft.Value.Steps.ID)
 	_, err = c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{
 		Steps: externalapi.NewOptAutomationPathInput(again),
 	}, externalapi.AutomationsUpdateParams{ID: res.Response.ID, IfMatch: testhelper.ETag(revision)})
 	require.NoError(t, err)
-	after := env.AutomationRevision(ctx, t, int64(res.Response.ID))
+	after := env.AutomationRevision(ctx, t, testhelper.Key(res.Response.ID))
 	assert.Equal(t, revision, after)
 
 	// An invalid document refuses the save, naming the step and the reason; the stored step is
@@ -210,7 +210,7 @@ func TestExternalAutomationEmailStepsCarryTheDocument(t *testing.T) {
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Or(""), fmt.Sprintf("step %s (email)", uuid.UUID(second.ID)))
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/steps/steps/0/doc/0/props/level")
-	stored := testhelper.LatestSteps(ctx, t, env.DB, int64(res.Response.ID))
+	stored := testhelper.LatestSteps(ctx, t, env.DB, testhelper.Key(res.Response.ID))
 	assert.Contains(t, stored.Steps[0].Payload.(automationstep.Email).Body, "Second")
 }
 

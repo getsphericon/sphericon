@@ -36,7 +36,7 @@ func TestExternalContactCityIsBoundedInLength(t *testing.T) {
 	_, err = c.ContactsUpdate(ctx, &externalapi.UpdateContactInput{
 
 		City: externalapi.NewOptNilContactCity(tooLong),
-	}, externalapi.ContactsUpdateParams{ID: entityIDString(fixtures.ContactAliceID), IfMatch: testhelper.ETag(env.ContactRevision(ctx, t, int64(entityIDString(fixtures.ContactAliceID))))})
+	}, externalapi.ContactsUpdateParams{ID: entityIDString(fixtures.ContactAliceID), IfMatch: testhelper.ETag(env.ContactRevision(ctx, t, testhelper.Key(entityIDString(fixtures.ContactAliceID))))})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest, "update")
 
 	_, err = c.ContactsBatchUpsert(ctx, &externalapi.UpsertContactsInput{Contacts: []externalapi.UpsertContactInput{{

@@ -47,12 +47,12 @@ func TestABroadcastShowsItsOrdersAndNetRevenueAndARefundLowersItOnItsDay(t *test
 	c := env.SiteActor(t, fixtures.RevenueOwnerRitaEmail)
 	id := int64(fixtures.BroadcastBazaarID)
 
-	got := broadcastRevenue(t, c, fixtures.BazaarID, id)
+	got := broadcastRevenue(t, c, testhelper.EID[siteapi.EntityId](fixtures.BazaarID), id)
 
 	assert.Equal(t, siteapi.NewNilCurrencyCode("USD"), got.ReportingCurrency)
 	assert.EqualValues(t, 1, got.Orders, "a refund is not another order, and the Order in EUR is counted in no sum")
 	assert.EqualValues(t, 1500, got.Amount)
-	_, days := byDayOf(t, c, fixtures.BazaarID)
+	_, days := byDayOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.BazaarID))
 	assert.EqualValues(t, 2000, days[fixtureDay(env, 3)], "the day of the sale is left alone")
 	assert.EqualValues(t, -500, days[fixtureDay(env, 1)])
 }
@@ -62,7 +62,7 @@ func TestAnAutomationShowsItsOrdersAndNetRevenueOnItsReport(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.RevenueOwnerRitaEmail)
 
-	report := automationRevenue(t, c, fixtures.EmporiumID, fixtures.AutomationEmporiumRevenueID)
+	report := automationRevenue(t, c, testhelper.EID[siteapi.EntityId](fixtures.EmporiumID), fixtures.AutomationEmporiumRevenueID)
 
 	assert.EqualValues(t, 2, report.Orders)
 	assert.EqualValues(t, 1000, report.Amount)
@@ -72,7 +72,7 @@ func TestAnAutomationShowsItsOrdersAndNetRevenueOnItsReport(t *testing.T) {
 func TestBeforeTheFirstOrderThereIsNoFigureAndItsOrderCountsAtOnce(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.RevenueOwnerRitaEmail)
-	unset := broadcastRevenue(t, c, fixtures.SoukID, fixtures.BroadcastSoukID)
+	unset := broadcastRevenue(t, c, testhelper.EID[siteapi.EntityId](fixtures.SoukID), fixtures.BroadcastSoukID)
 
 	in := orderInput(fixtures.ContactSoukBuyerEmail, "Order Completed", orderProps("S-1", "20.00"))
 	in.Email = externalapi.NewOptNilEmailAddress(fixtures.ContactSoukBuyerEmail)
@@ -83,7 +83,7 @@ func TestBeforeTheFirstOrderThereIsNoFigureAndItsOrderCountsAtOnce(t *testing.T)
 
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
-	set := broadcastRevenue(t, c, fixtures.SoukID, fixtures.BroadcastSoukID)
+	set := broadcastRevenue(t, c, testhelper.EID[siteapi.EntityId](fixtures.SoukID), fixtures.BroadcastSoukID)
 	assert.True(t, unset.ReportingCurrency.Null)
 	assert.Zero(t, unset.Orders)
 	assert.Equal(t, siteapi.NewNilCurrencyCode("USD"), set.ReportingCurrency)
@@ -110,7 +110,7 @@ func TestCompletionAliasesGiveTheSameCreditedRevenueAtAnUpdatesTime(t *testing.T
 			send(ids[1], "Order Completed", "100")
 			env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
-			got := broadcastRevenue(t, env.SiteActor(t, fixtures.RevenueOwnerRitaEmail), fixtures.SoukID, fixtures.BroadcastSoukID)
+			got := broadcastRevenue(t, env.SiteActor(t, fixtures.RevenueOwnerRitaEmail), testhelper.EID[siteapi.EntityId](fixtures.SoukID), fixtures.BroadcastSoukID)
 			assert.EqualValues(t, 13000, got.Amount)
 		})
 	}
@@ -123,9 +123,9 @@ func TestAnUnattributedOrderIsCreditedToNoBroadcastAndNoAutomation(t *testing.T)
 	newShop(t, env).at(noonDaysAgo(3), "Order Completed", orderProps("U-1", "20.00"))
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
-	revenue := broadcastRevenue(t, c, fixtures.AcmeID, int64(fixtures.BroadcastSentUntrackedID))
+	revenue := broadcastRevenue(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), int64(fixtures.BroadcastSentUntrackedID))
 	assert.Zero(t, revenue.Amount)
-	report := automationRevenue(t, c, fixtures.AcmeID, int64(fixtures.AutomationWelcomeSeriesID))
+	report := automationRevenue(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), int64(fixtures.AutomationWelcomeSeriesID))
 	assert.Zero(t, report.Amount)
 }
 
@@ -134,7 +134,7 @@ func TestAnUnattributedOrderIsCreditedToNoBroadcastAndNoAutomation(t *testing.T)
 func TestTheOverviewCountsThePartOfRevenueCreditedToMessages(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	got := revenueOf(t, env.SiteActor(t, fixtures.RevenueOwnerRitaEmail), fixtures.MercadoID, siteapi.OptSiteAnalyticsRange{})
+	got := revenueOf(t, env.SiteActor(t, fixtures.RevenueOwnerRitaEmail), testhelper.EID[siteapi.EntityId](fixtures.MercadoID), siteapi.OptSiteAnalyticsRange{})
 
 	assert.EqualValues(t, 2725, got.Current.Total)
 	assert.EqualValues(t, 2, got.Current.Orders)
@@ -149,7 +149,7 @@ func TestTheOverviewCountsThePartOfRevenueCreditedToMessages(t *testing.T) {
 func TestTheRevenueSplitsWhatIsCreditedOfEachPeriodByTheChannelOfTheClick(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return time.Date(2026, 3, 14, 12, 0, 0, 0, time.UTC) }))
 
-	got := revenueOf(t, env.SiteActor(t, fixtures.GothamOwnerGusEmail), fixtures.GothamID,
+	got := revenueOf(t, env.SiteActor(t, fixtures.GothamOwnerGusEmail), testhelper.EID[siteapi.EntityId](fixtures.GothamID),
 		siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
 
 	assert.EqualValues(t, 4000, got.Current.Credited)
@@ -185,16 +185,16 @@ func TestRestatementKeepsTheOrdersOriginalCreditAndHonorsItsWithdrawal(t *testin
 	}
 	send(48*time.Hour, "Order Completed", "100")
 	send(12*time.Hour, "Order Updated", "130")
-	original := broadcastRevenue(t, rita, fixtures.SoukID, fixtures.BroadcastSoukID)
+	original := broadcastRevenue(t, rita, testhelper.EID[siteapi.EntityId](fixtures.SoukID), fixtures.BroadcastSoukID)
 	require.EqualValues(t, 13000, original.Amount)
 
 	// That click would no longer qualify if the correction looked for credit again.
 	_, err := rita.SiteWorkspacesUpdateRevenueSettings(t.Context(),
 		&siteapi.SiteUpdateRevenueSettingsInput{AttributionWindowDays: siteapi.NewOptAttributionWindowDays(1)},
-		siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceId: fixtures.SoukID})
+		siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.SoukID)})
 	require.NoError(t, err)
 	send(36*time.Hour, "Order Refunded", "80")
-	credited := broadcastRevenue(t, rita, fixtures.SoukID, fixtures.BroadcastSoukID)
+	credited := broadcastRevenue(t, rita, testhelper.EID[siteapi.EntityId](fixtures.SoukID), fixtures.BroadcastSoukID)
 	assert.EqualValues(t, 5000, credited.Amount)
 	assert.EqualValues(t, 1, credited.Orders)
 
@@ -204,10 +204,10 @@ func TestRestatementKeepsTheOrdersOriginalCreditAndHonorsItsWithdrawal(t *testin
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, jobs.TrackingWithdrawalArgs{})
 	send(30*time.Hour, "Order Refunded", "10")
-	withdrawn := broadcastRevenue(t, rita, fixtures.SoukID, fixtures.BroadcastSoukID)
+	withdrawn := broadcastRevenue(t, rita, testhelper.EID[siteapi.EntityId](fixtures.SoukID), fixtures.BroadcastSoukID)
 	assert.Zero(t, withdrawn.Amount)
 	assert.Zero(t, withdrawn.Orders)
-	workspace := revenueOf(t, rita, fixtures.SoukID, siteapi.OptSiteAnalyticsRange{})
+	workspace := revenueOf(t, rita, testhelper.EID[siteapi.EntityId](fixtures.SoukID), siteapi.OptSiteAnalyticsRange{})
 	assert.EqualValues(t, 4000, workspace.Current.Total)
 	assert.Zero(t, workspace.Current.Credited)
 }

@@ -318,6 +318,8 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:matchIgnoreCase
 // goverter:enum:unknown @panic
 // goverter:useZeroValueOnPointerInconsistency
+// goverter:extend EntityID
+// goverter:extend EntityKey
 // goverter:extend timestamp
 // goverter:extend revision
 // goverter:extend controlGroupShare
@@ -1233,7 +1235,7 @@ func durationSeconds(d *time.Duration) externalapi.NilInt64 {
 
 // nilEntityID renders an optional reference: null when there is none.
 func nilEntityID(v *int64) externalapi.NilEntityId {
-	return externalapi.NewNilEntityIdFromPtr((*externalapi.EntityId)(v))
+	return externalapi.NewNilEntityIdFromPtr(convert.IDPtr[externalapi.EntityId](v))
 }
 
 const openFigureConfidence = externalapi.FigureConfidenceLow
@@ -1361,7 +1363,7 @@ func nilStepID(v *automationstep.ID) externalapi.NilStepId {
 
 // optEntityID is an id absent when there is none.
 func optEntityID(v *int64) externalapi.OptEntityId {
-	return externalapi.NewOptEntityIdFromPtr((*externalapi.EntityId)(v))
+	return externalapi.NewOptEntityIdFromPtr(convert.IDPtr[externalapi.EntityId](v))
 }
 
 func nilTimeZone(v *string) externalapi.NilTimeZoneName {
@@ -1708,7 +1710,7 @@ func ruleActions(c Converter, actions []ruleaction.Action) []externalapi.RuleAct
 	return lo.Map(actions, func(a ruleaction.Action, _ int) externalapi.RuleAction {
 		out := externalapi.RuleAction{Type: c.RuleActionTypeToResource(a.Type), Tag: optNonEmpty(a.Tag)}
 		if a.Type == ruleaction.Enroll {
-			out.AutomationId = externalapi.NewOptEntityId(externalapi.EntityId(a.AutomationID))
+			out.AutomationId = externalapi.NewOptEntityId(convert.ID[externalapi.EntityId](a.AutomationID))
 		}
 		if a.Type == ruleaction.HTTP {
 			// Masked: the URL, header values and signing secret never leave the server.
@@ -2004,3 +2006,9 @@ func nilSourceToResource(c Converter, v *sendingsource.Source) externalapi.NilSe
 	}
 	return externalapi.NewNilSendingSource(sourceToResource(c, *v))
 }
+
+// EntityID and EntityKey are the one place a primary key crosses the contract boundary: the
+// domain holds it as an int64 and the contract writes it as the EntityId string.
+func EntityID(key int64) externalapi.EntityId { return convert.ID[externalapi.EntityId](key) }
+
+func EntityKey(id externalapi.EntityId) int64 { return convert.Key(id) }

@@ -46,7 +46,7 @@ func TestExternalAutomationEndingsEditOfAPublishedAutomationWritesTheDraft(t *te
 
 	res, err := c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{ExitEvents: []externalapi.EventMatcherInput{testhelper.ExternalMatcher("card_removed")},
 		GoalEvent: externalapi.NewOptNilEventMatcherInput(testhelper.ExternalMatcher("invoice_paid")),
-	}, externalapi.AutomationsUpdateParams{ID: entityIDString(fixtures.AutomationPaymentRecoveryID), IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, int64(entityIDString(fixtures.AutomationPaymentRecoveryID))))})
+	}, externalapi.AutomationsUpdateParams{ID: entityIDString(fixtures.AutomationPaymentRecoveryID), IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, testhelper.Key(entityIDString(fixtures.AutomationPaymentRecoveryID))))})
 	require.NoError(t, err)
 
 	live, draft := res.Response.Live.Value, res.Response.Draft.Value

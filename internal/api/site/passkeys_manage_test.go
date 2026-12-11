@@ -2,6 +2,7 @@ package site_test
 
 import (
 	"encoding/json"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"net/http"
 	"net/http/httptest"
 	"strconv"
@@ -176,7 +177,7 @@ func TestRemovingTheLastPasskeyWeakensTheActingSessionUnderTheRequirement(t *tes
 	c := testhelper.NewClock(time.Date(2026, 4, 1, 12, 0, 0, 0, time.UTC))
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 
-	requireSecondFactor(t, env.SiteActor(t, fixtures.OwnerJaneEmail), fixtures.GlobexID)
+	requireSecondFactor(t, env.SiteActor(t, fixtures.OwnerJaneEmail), testhelper.EID[siteapi.EntityId](fixtures.GlobexID))
 	c.Advance(8 * 24 * time.Hour)
 	tags := "/site/workspaces/" + testhelper.ID(fixtures.GlobexID) + "/tags"
 	session := env.SiteToken(t, fixtures.PasskeyPatEmail, func(claims *apiauth.SessionClaims) {

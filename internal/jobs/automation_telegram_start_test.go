@@ -86,7 +86,7 @@ func TestTheStartTagInATelegramTextIsAPersonalLinkOfTheDefaultBot(t *testing.T) 
 	require.NoError(t, err)
 	assert.Equal(t, "/"+testhelper.AcmeTelegramUsername, u.Path)
 	issued, err := env.DB.StartToken.Query().
-		Where(starttoken.ContactID(fixtures.ContactBobID), starttoken.IntegrationID(int64(bot.Integration.ID)), starttoken.UsedAtIsNil()).
+		Where(starttoken.ContactID(fixtures.ContactBobID), starttoken.IntegrationID(testhelper.Key(bot.Integration.ID)), starttoken.UsedAtIsNil()).
 		Only(t.Context())
 	require.NoError(t, err, "one token is issued to the recipient on the default bot")
 	assert.Equal(t, credentials.HashSecret(u.Query().Get("start")), issued.TokenHash, "the link carries it")

@@ -30,13 +30,13 @@ func TestAuditRetentionIsSetReadAndRecorded(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	first, err := retentionOf(t, owner, fixtures.AcmeID)
+	first, err := retentionOf(t, owner, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
 	require.NoError(t, err)
 	assert.True(t, first.RetentionDays.Null, "no window by default")
 
-	err = setRetention(t, owner, fixtures.AcmeID, siteapi.NewNilRetentionDays(90))
+	err = setRetention(t, owner, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), siteapi.NewNilRetentionDays(90))
 	require.NoError(t, err)
-	got, err := retentionOf(t, owner, fixtures.AcmeID)
+	got, err := retentionOf(t, owner, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.RetentionDays(90), got.RetentionDays.Value)
 
@@ -49,11 +49,11 @@ func TestAuditRetentionIsSetReadAndRecorded(t *testing.T) {
 	assert.JSONEq(t, `{"retention_days":{"from":null,"to":90}}`, string(diff))
 
 	// Setting the same value again records nothing; clearing records the change back.
-	err = setRetention(t, owner, fixtures.AcmeID, siteapi.NewNilRetentionDays(90))
+	err = setRetention(t, owner, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), siteapi.NewNilRetentionDays(90))
 	require.NoError(t, err)
 	repeated := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 	assert.Equal(t, got2, repeated)
-	err = setRetention(t, owner, fixtures.AcmeID, siteapi.NilRetentionDays{Null: true})
+	err = setRetention(t, owner, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), siteapi.NilRetentionDays{Null: true})
 	require.NoError(t, err)
 	afterClear := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 	clearActions := auditActions(afterClear)
@@ -61,7 +61,7 @@ func TestAuditRetentionIsSetReadAndRecorded(t *testing.T) {
 	clearDiff, err := json.Marshal(afterClear[1].Diff)
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"retention_days":{"from":90,"to":null}}`, string(clearDiff))
-	cleared, err := retentionOf(t, owner, fixtures.AcmeID)
+	cleared, err := retentionOf(t, owner, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
 	require.NoError(t, err)
 	assert.True(t, cleared.RetentionDays.Null)
 }
@@ -69,19 +69,19 @@ func TestAuditRetentionIsSetReadAndRecorded(t *testing.T) {
 func TestAuditRetentionIsOwnerAdminOnlyLicensed(t *testing.T) {
 	env := testhelper.Setup(t)
 	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
-	err := setRetention(t, mary, fixtures.AcmeID, siteapi.NewNilRetentionDays(30))
+	err := setRetention(t, mary, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), siteapi.NewNilRetentionDays(30))
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	_, err = retentionOf(t, mary, fixtures.AcmeID)
+	_, err = retentionOf(t, mary, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	oscar := env.SiteActor(t, fixtures.OutsiderOscarEmail)
-	err = setRetention(t, oscar, fixtures.AcmeID, siteapi.NewNilRetentionDays(30))
+	err = setRetention(t, oscar, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), siteapi.NewNilRetentionDays(30))
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = retentionOf(t, oscar, fixtures.AcmeID)
+	_, err = retentionOf(t, oscar, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
 	unlicensed := testhelper.Setup(t, testhelper.WithoutLicense()).SiteActor(t, fixtures.OwnerJohnEmail)
-	err = setRetention(t, unlicensed, fixtures.AcmeID, siteapi.NewNilRetentionDays(30))
+	err = setRetention(t, unlicensed, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), siteapi.NewNilRetentionDays(30))
 	testhelper.SiteRefusal(t, err, http.StatusPaymentRequired)
-	_, err = retentionOf(t, unlicensed, fixtures.AcmeID)
+	_, err = retentionOf(t, unlicensed, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
 	testhelper.SiteRefusal(t, err, http.StatusPaymentRequired)
 }

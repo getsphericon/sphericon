@@ -24,13 +24,13 @@ func TestBroadcastCountsMachineOpenedMessagesBesideHumanOpens(t *testing.T) {
 	site := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	check := func(machine, human int32, rate float64) {
 		t.Helper()
-		report, err := api.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: fixtures.BroadcastSentUntrackedID})
+		report, err := api.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: testhelper.EID[externalapi.EntityId](fixtures.BroadcastSentUntrackedID)})
 		require.NoError(t, err)
 		require.False(t, report.Response.MachineOpenedCount.Null)
 		assert.Equal(t, machine, report.Response.MachineOpenedCount.Value.Value)
 		assert.Equal(t, human, report.Response.OpenedCount.Value.Value)
 		assert.InDelta(t, rate, report.Response.OpenRate.Value.Value, 1e-6)
-		detail, err := site.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: fixtures.AcmeID, ID: fixtures.BroadcastSentUntrackedID})
+		detail, err := site.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastSentUntrackedID)})
 		require.NoError(t, err)
 		assert.Equal(t, machine, detail.Stats.MachineOpenedCount.Value)
 		assert.Equal(t, human, detail.Stats.OpenedCount.Value)
@@ -58,10 +58,10 @@ func TestAnEmailBroadcast500DaysOldKeepsItsMachineOpenCount(t *testing.T) {
 
 	clock.Advance(500 * 24 * time.Hour)
 	report, err := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead).
-		BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: fixtures.BroadcastSentUntrackedID})
+		BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: testhelper.EID[externalapi.EntityId](fixtures.BroadcastSentUntrackedID)})
 	require.NoError(t, err)
 	detail, err := env.SiteActor(t, fixtures.OwnerJohnEmail).
-		SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: fixtures.AcmeID, ID: fixtures.BroadcastSentUntrackedID})
+		SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastSentUntrackedID)})
 	require.NoError(t, err)
 
 	require.False(t, report.Response.MachineOpenedCount.Null)

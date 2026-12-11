@@ -2,6 +2,7 @@ package external
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/api/external/resources"
 	"maps"
 	"strconv"
 
@@ -47,7 +48,7 @@ func (h *Handlers) IntegrationsCreate(ctx context.Context, req *externalapi.Crea
 
 // IntegrationsGet returns one Integration with secrets redacted.
 func (h *Handlers) IntegrationsGet(ctx context.Context, params externalapi.IntegrationsGetParams) (*externalapi.IntegrationsGetOKHeaders, error) {
-	v, err := h.integrations.View(ctx, auth.TokenScoped(ctx), int64(params.ID))
+	v, err := h.integrations.View(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -67,7 +68,7 @@ func (h *Handlers) IntegrationsUpdate(ctx context.Context, req *externalapi.Upda
 		return nil, err
 	}
 	in.Revision = &revision
-	v, err := h.integrations.Update(ctx, auth.TokenScoped(ctx), int64(params.ID), in)
+	v, err := h.integrations.Update(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), in)
 	if err != nil {
 		return nil, err
 	}
@@ -78,7 +79,7 @@ func (h *Handlers) IntegrationsUpdate(ctx context.Context, req *externalapi.Upda
 // IntegrationsRegenerateKey gives the Integration a new hook key: the old hook URL stops
 // working at once. Hidden from MCP, because it breaks a working URL and needs a person.
 func (h *Handlers) IntegrationsRegenerateKey(ctx context.Context, params externalapi.IntegrationsRegenerateKeyParams) (*externalapi.IntegrationsGetOKHeaders, error) {
-	v, err := h.integrations.RegenerateKey(ctx, auth.TokenScoped(ctx), int64(params.ID))
+	v, err := h.integrations.RegenerateKey(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -103,7 +104,7 @@ func (h *Handlers) PresetsList(_ context.Context) (*externalapi.PresetListHeader
 // IntegrationsDelete deletes an Integration for good (ADR 0049): it leaves the list and gives up
 // the default, unless live work uses it (409).
 func (h *Handlers) IntegrationsDelete(ctx context.Context, params externalapi.IntegrationsDeleteParams) (*externalapi.IntegrationsDeleteNoContent, error) {
-	if err := h.integrationDeletion.Delete(ctx, auth.TokenScoped(ctx), int64(params.ID)); err != nil {
+	if err := h.integrationDeletion.Delete(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID)); err != nil {
 		return nil, err
 	}
 	return &externalapi.IntegrationsDeleteNoContent{}, nil

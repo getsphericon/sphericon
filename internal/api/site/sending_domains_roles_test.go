@@ -16,9 +16,9 @@ import (
 func TestSiteSendingDomainsWritesNeedAnOwnerOrAdmin(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	workspaceID := siteapi.EntityId(fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 
-	id := siteapi.EntityId(fixtures.SendingDomainUnverifiedID)
+	id := testhelper.EID[siteapi.EntityId](fixtures.SendingDomainUnverifiedID)
 
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
 

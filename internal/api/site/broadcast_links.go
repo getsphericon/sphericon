@@ -2,13 +2,14 @@ package site
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 )
 
 func (h *Handlers) SiteBroadcastLinksList(ctx context.Context, params siteapi.SiteBroadcastLinksListParams) (*siteapi.SiteBroadcastLinkClicksList, error) {
 	ws := workspaceScope(ctx)
-	links, err := h.broadcasts.LinkClicksOf(ctx, ws, int64(params.BroadcastId))
+	links, err := h.broadcasts.LinkClicksOf(ctx, ws, resources.EntityKey(params.BroadcastId))
 	if err != nil {
 		return nil, err
 	}

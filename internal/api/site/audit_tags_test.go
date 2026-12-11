@@ -18,7 +18,7 @@ func TestSiteTagCreateIsAuditedUnderTheUser(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	_, err := c.SiteTagsApply(t.Context(), &siteapi.ApplyTagInput{Name: "audited-tag"},
-		siteapi.SiteTagsApplyParams{WorkspaceId: fixtures.AcmeID, ContactId: idStr(fixtures.ContactBobID)})
+		siteapi.SiteTagsApplyParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: idStr(fixtures.ContactBobID)})
 	require.NoError(t, err)
 
 	got := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
@@ -31,7 +31,7 @@ func TestSiteTagCreateIsAuditedUnderTheUser(t *testing.T) {
 
 	// Applying it again is idempotent and records nothing more.
 	_, err = c.SiteTagsApply(t.Context(), &siteapi.ApplyTagInput{Name: "audited-tag"},
-		siteapi.SiteTagsApplyParams{WorkspaceId: fixtures.AcmeID, ContactId: idStr(fixtures.ContactBobID)})
+		siteapi.SiteTagsApplyParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: idStr(fixtures.ContactBobID)})
 	require.NoError(t, err)
 	again := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 	assert.Equal(t, got, again)

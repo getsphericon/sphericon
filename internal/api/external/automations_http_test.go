@@ -43,7 +43,7 @@ func TestExternalHTTPStepIsMaskedOnRead(t *testing.T) {
 func TestExternalHTTPStepDryRunNeedsAutomationsWriteAndContactsRead(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	in := &externalapi.DryRunHttpStepInput{Body: `{"name":"{{ first_name }}"}`, ContactId: externalapi.EntityId(fixtures.ContactAliceID)}
+	in := &externalapi.DryRunHttpStepInput{Body: `{"name":"{{ first_name }}"}`, ContactId: testhelper.EID[externalapi.EntityId](fixtures.ContactAliceID)}
 
 	_, err := env.ExternalScoped(t, apitokens.ScopeAutomationsWrite).AutomationsDryRunHttpStep(ctx, in)
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)

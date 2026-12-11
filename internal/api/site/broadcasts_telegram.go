@@ -2,6 +2,7 @@ package site
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -24,7 +25,7 @@ func telegramBroadcastResource(v broadcasts.View) *siteapi.SiteTelegramBroadcast
 
 // telegramBroadcast names the Broadcast id as Telegram's endpoints read it: on Telegram.
 func telegramBroadcast(id siteapi.EntityId) broadcasts.OnChannel {
-	return broadcasts.OnChannel{Channel: channels.Telegram, ID: int64(id)}
+	return broadcasts.OnChannel{Channel: channels.Telegram, ID: resources.EntityKey(id)}
 }
 
 // SiteTelegramBroadcastsCreate makes a draft Telegram Broadcast.

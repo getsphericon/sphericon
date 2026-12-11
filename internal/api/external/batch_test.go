@@ -59,7 +59,7 @@ func TestExternalContactsBatchUpsertMixedItems(t *testing.T) {
 
 	created := env.QueuedOne(t, systemevent.ContactCreated, map[string]any{"email": "batch-new@example.com"})
 	newID, _ := ok.Response.Results[0].ContactId.Get()
-	assert.Equal(t, strconv.FormatInt(int64(newID), 10), fmt.Sprint(created.Data["contactId"]))
+	assert.Equal(t, strconv.FormatInt(testhelper.Key(newID), 10), fmt.Sprint(created.Data["contactId"]))
 	aliceCreated := env.QueuedMatching(t, systemevent.ContactCreated, map[string]any{"email": fixtures.ContactAliceEmail})
 	assert.Empty(t, aliceCreated)
 }

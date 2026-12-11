@@ -31,13 +31,13 @@ func TestSiteEntryPolicyAndCooldownRoundTrip(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{Name: "Post-purchase", Trigger: againTrigger("order.completed", 2)},
-		siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
+		siteapi.SiteAutomationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
-	read, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
+	read, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID})
 	require.NoError(t, err)
 	reset, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 		Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger("order.completed"))},
-		siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
+		siteapi.SiteAutomationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID})
 	require.NoError(t, err)
 
 	want := `{"kind":"event","action":"order.completed","entryPolicy":"again","cooldownHours":2,"enrollmentKey":""}`
@@ -55,7 +55,7 @@ func TestSiteRefusesACooldownUnderAnHour(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	_, err := c.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{Name: "Too often", Trigger: againTrigger("order.completed", 0)},
-		siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
+		siteapi.SiteAutomationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, problem.Detail.Value, "cooldown")
@@ -68,13 +68,13 @@ func TestSiteEnrollmentsShowTheirOrdinal(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	listed, err := c.SiteEnrollmentsList(t.Context(), siteapi.SiteEnrollmentsListParams{
-		WorkspaceId: fixtures.AcmeID, AutomationId: siteapi.EntityId(fixtures.AutomationRepeatPurchaseID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: testhelper.EID[siteapi.EntityId](fixtures.AutomationRepeatPurchaseID),
 	})
 	require.NoError(t, err)
 
 	ordinals := lo.SliceToMap(listed.Items, func(e siteapi.EnrollmentResource) (siteapi.EntityId, int32) { return e.ID, e.Ordinal })
 	assert.Equal(t, map[siteapi.EntityId]int32{
-		siteapi.EntityId(fixtures.AutomationRunRepeatPurchaseFirstID):  1,
-		siteapi.EntityId(fixtures.AutomationRunRepeatPurchaseSecondID): 2,
+		testhelper.EID[siteapi.EntityId](fixtures.AutomationRunRepeatPurchaseFirstID):  1,
+		testhelper.EID[siteapi.EntityId](fixtures.AutomationRunRepeatPurchaseSecondID): 2,
 	}, ordinals)
 }

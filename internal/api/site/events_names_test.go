@@ -15,7 +15,7 @@ import (
 // reference is a record an Event's row names, with its id while the Workspace has it.
 func reference(id int64, name string) siteapi.NilSiteEventReference {
 	return siteapi.NewNilSiteEventReference(siteapi.SiteEventReference{
-		ID: siteapi.NewNilEntityId(siteapi.EntityId(id)), Name: name,
+		ID: siteapi.NewNilEntityId(testhelper.EID[siteapi.EntityId](id)), Name: name,
 	})
 }
 
@@ -32,7 +32,7 @@ var none = siteapi.NilSiteEventReference{Null: true}
 // broadcastReference is the Broadcast an Event's row names, with the Channel whose pages open it.
 func broadcastReference(id int64, name string, channel siteapi.BroadcastChannel) siteapi.NilSiteEventBroadcastReference {
 	return siteapi.NewNilSiteEventBroadcastReference(siteapi.SiteEventBroadcastReference{
-		ID: siteapi.EntityId(id), Name: name, Channel: channel,
+		ID: testhelper.EID[siteapi.EntityId](id), Name: name, Channel: channel,
 	})
 }
 
@@ -47,7 +47,7 @@ func TestSiteEventsListNamesWhatAnEventIsAbout(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	res, err := c.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceId: fixtures.AcmeID,
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
 		Email:       siteapi.NewOptString("feed.names@example.com"),
 		PageSize:    siteapi.NewOptInt32(100),
 	})
@@ -59,7 +59,7 @@ func TestSiteEventsListNamesWhatAnEventIsAbout(t *testing.T) {
 		Broadcast                    siteapi.NilSiteEventBroadcastReference
 	}
 	of := func(id int64) named {
-		e := byID[siteapi.EntityId(id)]
+		e := byID[testhelper.EID[siteapi.EntityId](id)]
 		return named{Tag: e.Tag, CustomField: e.CustomField, Automation: e.Automation, Broadcast: e.Broadcast}
 	}
 

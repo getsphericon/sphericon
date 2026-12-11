@@ -129,7 +129,7 @@ func TestARefusalOfAnErasedNumberHoldsInTheSQLFormAsForOneDestination(t *testing
 	one, err := testhelper.Module[*engagementtracking.Module](env).Of(ctx, s, channels.SMS, number)
 	require.NoError(t, err)
 	untracked, err := s.Contact().Query().
-		Where(contact.ID(int64(again.Response.ID)), predicate.Contact(engagementtracking.UntrackedWhere(channels.SMS, engagementtracking.Track, contact.FieldPhone))).
+		Where(contact.ID(testhelper.Key(again.Response.ID)), predicate.Contact(engagementtracking.UntrackedWhere(channels.SMS, engagementtracking.Track, contact.FieldPhone))).
 		Exist(ctx)
 	require.NoError(t, err)
 

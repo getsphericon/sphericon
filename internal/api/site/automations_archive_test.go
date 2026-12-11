@@ -21,17 +21,17 @@ import (
 func listAutomations(t *testing.T, c *siteapi.Client, archived bool) []int64 {
 	t.Helper()
 	res, err := c.SiteAutomationsList(t.Context(), siteapi.SiteAutomationsListParams{
-		WorkspaceId: fixtures.AcmeID,
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
 		PageSize:    siteapi.NewOptInt32(100),
 		Archived:    siteapi.NewOptBool(archived),
 	})
 	require.NoError(t, err)
 	list := res
-	return lo.Map(list.Items, func(a siteapi.SiteAutomationResource, _ int) int64 { return int64(a.ID) })
+	return lo.Map(list.Items, func(a siteapi.SiteAutomationResource, _ int) int64 { return testhelper.Key(a.ID) })
 }
 
 func archiveAutomation(c *siteapi.Client, id int64) (*siteapi.SiteAutomationResource, error) {
-	return c.SiteAutomationsArchive(context.Background(), siteapi.SiteAutomationsArchiveParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
+	return c.SiteAutomationsArchive(context.Background(), siteapi.SiteAutomationsArchiveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
 }
 
 // An Automation with active Enrollments is refused with 409 and their count; the Automation
@@ -71,10 +71,10 @@ func TestSiteAutomationsArchiveAndUnarchive(t *testing.T) {
 	assert.Contains(t, shown, int64(fixtures.AutomationArchivedID))
 	assert.NotContains(t, shown, int64(fixtures.AutomationWelcomeSeriesID))
 
-	_, err = c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
+	_, err = c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 
-	back, err := c.SiteAutomationsUnarchive(ctx, siteapi.SiteAutomationsUnarchiveParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
+	back, err := c.SiteAutomationsUnarchive(ctx, siteapi.SiteAutomationsUnarchiveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 	restored := back
 	assert.True(t, restored.ArchivedAt.IsNull())
@@ -97,13 +97,13 @@ func TestArchivedAutomationEnrollsNobody(t *testing.T) {
 	queued := env.JobsOf(t, automations.RunStepArgs{}.Kind())
 	assert.Empty(t, queued, "an archived Automation starts no Enrollment")
 
-	_, err = c.SiteAutomationsUnarchive(ctx, siteapi.SiteAutomationsUnarchiveParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
+	_, err = c.SiteAutomationsUnarchive(ctx, siteapi.SiteAutomationsUnarchiveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, acme, automations.OnEventInput{ContactID: fixtures.ContactAliceID, Event: automations.Event{Action: "hold_demo", OccurredAt: time.Now()}}))
 	queued = env.JobsOf(t, automations.RunStepArgs{}.Kind())
 	assert.Empty(t, queued, "the unarchived Automation is inactive")
 
-	_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, int64(siteapi.EntityId(id))))}, siteapi.SiteAutomationsPublishParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
+	_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, testhelper.Key(testhelper.EID[siteapi.EntityId](id))))}, siteapi.SiteAutomationsPublishParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, acme, automations.OnEventInput{ContactID: fixtures.ContactAliceID, Event: automations.Event{Action: "hold_demo", OccurredAt: time.Now()}}))
 	run, err := env.DB.AutomationRun.Query().Where(automationrun.AutomationID(id), automationrun.ContactID(fixtures.ContactAliceID)).Only(ctx)
@@ -126,7 +126,7 @@ func TestSiteAutomationsArchiveKeepsEveryAutomation(t *testing.T) {
 		archived := out
 		assert.False(t, archived.ArchivedAt.IsNull())
 
-		_, err = c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
+		_, err = c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
 		require.NoError(t, err)
 	}
 	shown := listAutomations(t, c, true)
@@ -140,15 +140,15 @@ func TestSiteAnArchivedAutomationIsReadOnly(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteAutomationsGetParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.AutomationArchivedID)}
+	params := siteapi.SiteAutomationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.AutomationArchivedID)}
 	before, err := c.SiteAutomationsGet(ctx, params)
 	require.NoError(t, err)
 
 	_, edited := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{Name: siteapi.NewOptName("Renamed")},
-		siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.AutomationArchivedID)})
-	_, published := c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, int64(siteapi.EntityId(fixtures.AutomationArchivedID))))}, siteapi.SiteAutomationsPublishParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.AutomationArchivedID)})
-	_, reverted := c.SiteAutomationsRevert(ctx, siteapi.SiteAutomationsRevertParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.AutomationArchivedID)})
-	_, deactivated := c.SiteAutomationsDeactivate(ctx, siteapi.SiteAutomationsDeactivateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.AutomationArchivedID)})
+		siteapi.SiteAutomationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.AutomationArchivedID)})
+	_, published := c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, testhelper.Key(testhelper.EID[siteapi.EntityId](fixtures.AutomationArchivedID))))}, siteapi.SiteAutomationsPublishParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.AutomationArchivedID)})
+	_, reverted := c.SiteAutomationsRevert(ctx, siteapi.SiteAutomationsRevertParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.AutomationArchivedID)})
+	_, deactivated := c.SiteAutomationsDeactivate(ctx, siteapi.SiteAutomationsDeactivateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.AutomationArchivedID)})
 	after, err := c.SiteAutomationsGet(ctx, params)
 	require.NoError(t, err)
 
@@ -166,7 +166,7 @@ func TestSiteAutomationsArchiveIsAudited(t *testing.T) {
 
 	_, err := archiveAutomation(c, fixtures.AutomationNotifySlackID)
 	require.NoError(t, err)
-	_, err = c.SiteAutomationsUnarchive(t.Context(), siteapi.SiteAutomationsUnarchiveParams{WorkspaceId: fixtures.AcmeID, ID: fixtures.AutomationNotifySlackID})
+	_, err = c.SiteAutomationsUnarchive(t.Context(), siteapi.SiteAutomationsUnarchiveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.AutomationNotifySlackID)})
 	require.NoError(t, err)
 
 	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
@@ -183,7 +183,7 @@ func TestArchivedAutomationDoesNotUseTheDefaultIntegration(t *testing.T) {
 	c := env.SiteActor(t, fixtures.MeridianOwnerMonaEmail)
 	meridian := env.DB.Scoped(fixtures.MeridianID)
 	del := func() error {
-		return deleteIntegrationOf(t, c, fixtures.MeridianID, fixtures.IntegrationMeridianDefaultID)
+		return deleteIntegrationOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.MeridianID), fixtures.IntegrationMeridianDefaultID)
 	}
 	sendMeridianBroadcasts(t, meridian)
 	refused := testhelper.SiteRefusal(t, del(), http.StatusConflict)

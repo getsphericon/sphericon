@@ -60,7 +60,7 @@ func smsAutomation(t *testing.T, env *testhelper.TestEnv, steps ...automationste
 
 // smsStep is an SMS step through the connected account.
 func smsStep(account testhelper.TwilioAccount, text string) automationstep.Step {
-	id := int64(account.Integration.ID)
+	id := testhelper.Key(account.Integration.ID)
 	return automationstep.New(automationstep.SMS{IntegrationID: &id, Text: text})
 }
 
@@ -111,7 +111,7 @@ func TestAnSMSStepThroughAMessagingServiceSendsFromTheService(t *testing.T) {
 		Name:   siteapi.NewOptName("Acme service"),
 		Config: testhelper.SiteTwilio(account.SID, "", account.AuthToken, service),
 		Params: siteapi.NewOptJsonObject(testhelper.TwilioAuthToken(account.AuthToken)),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	automationID := smsAutomation(t, env, smsStep(testhelper.TwilioAccount{Integration: row}, "Hello"))
 	confirmSMS(t, env, fixtures.ContactTexterPhone)

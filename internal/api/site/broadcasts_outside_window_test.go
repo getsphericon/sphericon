@@ -30,7 +30,7 @@ func TestSiteOutsideWindowHoldsTheRecipientsOutsideTheirWindowUntilItOpens(t *te
 		Condition:   testhelper.ConditionInput[siteapi.SegmentConditionInput](t, everyone),
 		Channel:     siteapi.BroadcastChannelSMS,
 		ScheduledAt: siteapi.NewOptLocalDateTime(testhelper.SiteLocal(time.Date(2027, time.January, 15, 21, 0, 0, 0, newYork))),
-	}, siteapi.SiteBroadcastsOutsideWindowParams{WorkspaceId: fixtures.LacunaID})
+	}, siteapi.SiteBroadcastsOutsideWindowParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LacunaID)})
 	require.NoError(t, err)
 
 	assert.Equal(t, int32(4), got.Held)
@@ -47,7 +47,7 @@ func TestSiteOutsideWindowHoldsNoneOfAnEmailBroadcast(t *testing.T) {
 		Condition:   testhelper.ConditionInput[siteapi.SegmentConditionInput](t, everyone),
 		Channel:     siteapi.BroadcastChannelEmail,
 		ScheduledAt: siteapi.NewOptLocalDateTime(testhelper.SiteLocal(time.Date(2027, time.January, 16, 3, 0, 0, 0, time.UTC))),
-	}, siteapi.SiteBroadcastsOutsideWindowParams{WorkspaceId: fixtures.AcmeID})
+	}, siteapi.SiteBroadcastsOutsideWindowParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 
 	assert.Zero(t, got.Held)
@@ -64,7 +64,7 @@ func TestSiteOutsideWindowRefusesAConditionThatDoesNotCompile(t *testing.T) {
 			`{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"seats","test":{"kind":"text","operator":"contains","value":"1"}}]}`),
 		Channel:     siteapi.BroadcastChannelSMS,
 		ScheduledAt: siteapi.NewOptLocalDateTime(testhelper.SiteLocal(time.Date(2027, time.January, 15, 21, 0, 0, 0, time.UTC))),
-	}, siteapi.SiteBroadcastsOutsideWindowParams{WorkspaceId: fixtures.DunderID})
+	}, siteapi.SiteBroadcastsOutsideWindowParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.DunderID)})
 
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }

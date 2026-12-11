@@ -21,24 +21,24 @@ import (
 func TestATransactionalSendThroughTheTestInboxIsMarkedCapturedAndAnotherIsNot(t *testing.T) {
 	env := testhelper.Setup(t)
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	makeDefault(t, jane, fixtures.GlobexID, fixtures.IntegrationGlobexInboxID)
+	makeDefault(t, jane, testhelper.EID[siteapi.EntityId](fixtures.GlobexID), fixtures.IntegrationGlobexInboxID)
 	kept, err := sendGlobexTransactional(t, env, "ada@example.com")
 	require.NoError(t, err)
-	makeDefault(t, jane, fixtures.GlobexID, fixtures.IntegrationGlobexID)
+	makeDefault(t, jane, testhelper.EID[siteapi.EntityId](fixtures.GlobexID), fixtures.IntegrationGlobexID)
 	_, err = sendGlobexTransactional(t, env, "held@example.com")
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
-	page, err := jane.SiteTransactionalEmailsList(t.Context(), siteapi.SiteTransactionalEmailsListParams{WorkspaceId: fixtures.GlobexID})
+	page, err := jane.SiteTransactionalEmailsList(t.Context(), siteapi.SiteTransactionalEmailsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID)})
 	require.NoError(t, err)
 
 	captured := lo.SliceToMap(page.Items, func(item siteapi.SiteTransactionalEmailResource) (int64, bool) {
-		return int64(item.ID), item.Captured
+		return testhelper.Key(item.ID), item.Captured
 	})
-	assert.True(t, captured[int64(kept.ID)])
+	assert.True(t, captured[testhelper.Key(kept.ID)])
 	capturedIDs := lo.FilterMap(page.Items, func(item siteapi.SiteTransactionalEmailResource, _ int) (int64, bool) {
-		return int64(item.ID), item.Captured
+		return testhelper.Key(item.ID), item.Captured
 	})
-	assert.Equal(t, []int64{int64(kept.ID)}, capturedIDs, "a message sent any other way is not captured")
+	assert.Equal(t, []int64{testhelper.Key(kept.ID)}, capturedIDs, "a message sent any other way is not captured")
 	sent := env.QueuedOne(t, systemevent.EmailSent, map[string]any{"outboundMessageId": kept.ID})
 	assert.Equal(t, true, sent.Data["captured"], "Activity says so too")
 	delivered := env.QueuedOne(t, systemevent.EmailDelivered, map[string]any{"outboundMessageId": kept.ID})
@@ -48,9 +48,9 @@ func TestATransactionalSendThroughTheTestInboxIsMarkedCapturedAndAnotherIsNot(t 
 func TestTheBroadcastReportCountsTheMessagesCapturedInATestInbox(t *testing.T) {
 	env := testhelper.Setup(t)
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	makeDefault(t, jane, fixtures.GlobexID, fixtures.IntegrationGlobexInboxID)
-	_, err := jane.SiteBroadcastsSend(t.Context(), &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(idStr(fixtures.BroadcastGlobexID))))}, siteapi.SiteBroadcastsSendParams{
-		WorkspaceId: fixtures.GlobexID, ID: idStr(fixtures.BroadcastGlobexID),
+	makeDefault(t, jane, testhelper.EID[siteapi.EntityId](fixtures.GlobexID), fixtures.IntegrationGlobexInboxID)
+	_, err := jane.SiteBroadcastsSend(t.Context(), &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, testhelper.Key(idStr(fixtures.BroadcastGlobexID))))}, siteapi.SiteBroadcastsSendParams{
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: idStr(fixtures.BroadcastGlobexID),
 	})
 	require.NoError(t, err)
 
@@ -58,7 +58,7 @@ func TestTheBroadcastReportCountsTheMessagesCapturedInATestInbox(t *testing.T) {
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 
 	got, err := jane.SiteEmailBroadcastsGet(t.Context(), siteapi.SiteEmailBroadcastsGetParams{
-		WorkspaceId: fixtures.GlobexID, ID: idStr(fixtures.BroadcastGlobexID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: idStr(fixtures.BroadcastGlobexID),
 	})
 	require.NoError(t, err)
 
@@ -73,7 +73,7 @@ func TestTheAutomationReportCountsTheMessagesCapturedInATestInbox(t *testing.T) 
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
 
 	out, err := jane.SiteAutomationReportsGet(t.Context(), siteapi.SiteAutomationReportsGetParams{
-		WorkspaceId: fixtures.GlobexID, AutomationId: siteapi.EntityId(fixtures.AutomationGlobexID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), AutomationId: testhelper.EID[siteapi.EntityId](fixtures.AutomationGlobexID),
 	})
 	require.NoError(t, err)
 

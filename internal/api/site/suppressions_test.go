@@ -22,7 +22,7 @@ func TestSiteSuppressionsCRUD(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.EntityId(fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 
 	// Create normalizes the destination and defaults the reason to manual.
 	created, err := c.SiteSuppressionsCreate(ctx, &siteapi.SiteCreateSuppressionInput{Destination: "Blocked@Example.com"},
@@ -51,7 +51,7 @@ func TestSiteSuppressionsCRUD(t *testing.T) {
 	err = c.SiteSuppressionsDelete(ctx, siteapi.SiteSuppressionsDeleteParams{WorkspaceId: workspaceID, ID: res.ID})
 	require.NoError(t, err)
 
-	row, err := env.DB.Suppression.Get(ctx, int64(res.ID))
+	row, err := env.DB.Suppression.Get(ctx, testhelper.Key(res.ID))
 	require.NoError(t, err)
 	assert.NotNil(t, row.LiftedAt, "the lifted row stays with its lift time")
 	verdict, err := eligibility.New().Check(ctx, env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{Channel: channels.Email, Destination: "blocked@example.com", Mode: eligibility.Marketing(sendingsource.Broadcasts())})
@@ -75,22 +75,22 @@ func TestSiteSuppressionsListHidesLiftedRows(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.EntityId(fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 
 	activeList, err := c.SiteSuppressionsList(ctx, siteapi.SiteSuppressionsListParams{WorkspaceId: workspaceID, PageSize: siteapi.NewOptInt32(100)})
 	require.NoError(t, err)
 	for _, item := range activeList.Items {
-		assert.NotEqual(t, siteapi.EntityId(int64(fixtures.SuppressionLiftedID)), item.ID, "a lifted row is hidden by default")
+		assert.NotEqual(t, testhelper.EID[siteapi.EntityId](int64(fixtures.SuppressionLiftedID)), item.ID, "a lifted row is hidden by default")
 	}
 
 	lifted, err := c.SiteSuppressionsList(ctx, siteapi.SiteSuppressionsListParams{WorkspaceId: workspaceID, Lifted: siteapi.NewOptBool(true)})
 	require.NoError(t, err)
 	liftedList := lifted
 	liftedIDs := lo.Map(liftedList.Items, func(item siteapi.SiteSuppressionResource, _ int) siteapi.EntityId { return item.ID })
-	require.Equal(t, []siteapi.EntityId{siteapi.EntityId(int64(fixtures.SuppressionLiftedID))}, liftedIDs)
+	require.Equal(t, []siteapi.EntityId{testhelper.EID[siteapi.EntityId](int64(fixtures.SuppressionLiftedID))}, liftedIDs)
 	assert.False(t, liftedList.Items[0].LiftedAt.Null)
 
-	err = c.SiteSuppressionsDelete(ctx, siteapi.SiteSuppressionsDeleteParams{WorkspaceId: workspaceID, ID: siteapi.EntityId(int64(fixtures.SuppressionLiftedID))})
+	err = c.SiteSuppressionsDelete(ctx, siteapi.SiteSuppressionsDeleteParams{WorkspaceId: workspaceID, ID: testhelper.EID[siteapi.EntityId](int64(fixtures.SuppressionLiftedID))})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound, "an already lifted row is not found")
 }
 
@@ -98,14 +98,14 @@ func TestSiteSuppressionsListLinksTheAssociatedContact(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	page, err := c.SiteSuppressionsList(t.Context(), siteapi.SiteSuppressionsListParams{
-		WorkspaceId: fixtures.AcmeID, PageSize: siteapi.NewOptInt32(100),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), PageSize: siteapi.NewOptInt32(100),
 	})
 	require.NoError(t, err)
 	item, found := lo.Find(page.Items, func(item siteapi.SiteSuppressionResource) bool {
 		return item.Destination == fixtures.ContactExportSubjectEmail
 	})
 	require.True(t, found)
-	assert.Equal(t, siteapi.NewNilEntityId(siteapi.EntityId(fixtures.ContactExportSubjectID)), item.ContactId)
+	assert.Equal(t, siteapi.NewNilEntityId(testhelper.EID[siteapi.EntityId](fixtures.ContactExportSubjectID)), item.ContactId)
 }
 
 // Suppressions are workspace-scoped: an unowned workspaceID is a 404.
@@ -113,7 +113,7 @@ func TestSiteSuppressionsRequireOwnedWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	_, err := c.SiteSuppressionsList(t.Context(), siteapi.SiteSuppressionsListParams{WorkspaceId: 999999})
+	_, err := c.SiteSuppressionsList(t.Context(), siteapi.SiteSuppressionsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](999999)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
@@ -123,7 +123,7 @@ func TestSiteSuppressionsRefuseABlankDestinationOnItsField(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	_, err := c.SiteSuppressionsCreate(t.Context(), &siteapi.SiteCreateSuppressionInput{Destination: "   "},
-		siteapi.SiteSuppressionsCreateParams{WorkspaceId: fixtures.AcmeID})
+		siteapi.SiteSuppressionsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, "invalid destination", refused.Detail.Value)

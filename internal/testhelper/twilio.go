@@ -140,7 +140,7 @@ func (env *TestEnv) ConnectTwilio(t *testing.T) TwilioAccount {
 		Name:   siteapi.NewOptName("Acme SMS"),
 		Config: SiteTwilio(account.SID, key.SID, key.Secret, TwilioNumber),
 		Params: siteapi.NewOptJsonObject(TwilioAuthToken(account.AuthToken)),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	return TwilioAccount{Integration: row, Account: account, Key: key, NumberSID: number}
 }

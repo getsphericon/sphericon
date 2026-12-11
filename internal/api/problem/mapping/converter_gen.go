@@ -478,7 +478,7 @@ func (c *ConverterImpl) ServiceUsedByKind(source site.UsedByKind) service.UsedBy
 func (c *ConverterImpl) SoleOwnedWorkspace(source *ent.Workspace) site.SoleOwnedWorkspace {
 	var siteapiSoleOwnedWorkspace site.SoleOwnedWorkspace
 	if source != nil {
-		siteapiSoleOwnedWorkspace.ID = site.EntityId((*source).ID)
+		siteapiSoleOwnedWorkspace.ID = SiteEntityID((*source).ID)
 		siteapiSoleOwnedWorkspace.Name = (*source).Name
 	}
 	return siteapiSoleOwnedWorkspace

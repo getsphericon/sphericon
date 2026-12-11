@@ -51,7 +51,7 @@ func (c *ServiceConverterImpl) IdentityToResource(source *ent.ServiceCredential)
 func (c *ServiceConverterImpl) OwnerToResource(source *ent.User) service.ServiceWorkspaceOwner {
 	var serviceapiServiceWorkspaceOwner service.ServiceWorkspaceOwner
 	if source != nil {
-		serviceapiServiceWorkspaceOwner.UserId = service.EntityId((*source).ID)
+		serviceapiServiceWorkspaceOwner.UserId = ServiceEntityID((*source).ID)
 		serviceapiServiceWorkspaceOwner.Email = service.EmailAddress((*source).Email)
 		serviceapiServiceWorkspaceOwner.EmailVerifiedAt = serviceNilTimestamp((*source).EmailVerifiedAt)
 	}
@@ -68,7 +68,7 @@ func (c *ServiceConverterImpl) OwnersToResources(source []*ent.User) []service.S
 func (c *ServiceConverterImpl) TombstoneToResource(source *ent.UserTombstone) service.ServiceUserResource {
 	var serviceapiServiceUserResource service.ServiceUserResource
 	if source != nil {
-		serviceapiServiceUserResource.ID = service.EntityId((*source).UserID)
+		serviceapiServiceUserResource.ID = ServiceEntityID((*source).UserID)
 		// serviceapiServiceUserResource.Name: ignore
 		// serviceapiServiceUserResource.Email: ignore
 		// serviceapiServiceUserResource.EmailVerifiedAt: ignore
@@ -83,7 +83,7 @@ func (c *ServiceConverterImpl) TrackingHostChangeToResource(source *ent.Tracking
 	var serviceapiServiceTrackingHostChange service.ServiceTrackingHostChange
 	if source != nil {
 		serviceapiServiceTrackingHostChange.Host = (*source).Host
-		serviceapiServiceTrackingHostChange.WorkspaceId = service.EntityId((*source).WorkspaceID)
+		serviceapiServiceTrackingHostChange.WorkspaceId = ServiceEntityID((*source).WorkspaceID)
 		serviceapiServiceTrackingHostChange.State = c.TrackingHostStateToResource((*source).State)
 		serviceapiServiceTrackingHostChange.ChangedAt = serviceTimestamp((*source).CreatedAt)
 	}
@@ -143,7 +143,7 @@ func (c *ServiceConverterImpl) UsageMetricToResource(source usages.Metric) servi
 }
 func (c *ServiceConverterImpl) UsageToResource(source usages.WorkspaceUsage) service.WorkspaceUsageResource {
 	var serviceapiWorkspaceUsageResource service.WorkspaceUsageResource
-	serviceapiWorkspaceUsageResource.WorkspaceId = service.EntityId(source.WorkspaceID)
+	serviceapiWorkspaceUsageResource.WorkspaceId = ServiceEntityID(source.WorkspaceID)
 	serviceapiWorkspaceUsageResource.Period = periodString(source.Period)
 	if source.Figures != nil {
 		serviceapiWorkspaceUsageResource.Figures = make([]service.UsageFigure, len(source.Figures))
@@ -163,7 +163,7 @@ func (c *ServiceConverterImpl) UserFeedPage(source pagination.CursorPage[service
 func (c *ServiceConverterImpl) UserToResource(source *ent.User) service.ServiceUserResource {
 	var serviceapiServiceUserResource service.ServiceUserResource
 	if source != nil {
-		serviceapiServiceUserResource.ID = service.EntityId((*source).ID)
+		serviceapiServiceUserResource.ID = ServiceEntityID((*source).ID)
 		serviceapiServiceUserResource.Name = serviceOptString((*source).Name)
 		serviceapiServiceUserResource.Email = serviceOptEmail((*source).Email)
 		serviceapiServiceUserResource.EmailVerifiedAt = serviceNilTimestamp((*source).EmailVerifiedAt)
@@ -184,7 +184,7 @@ func (c *ServiceConverterImpl) WorkspaceFeedPage(source pagination.CursorPage[se
 func (c *ServiceConverterImpl) WorkspaceToResource(source *ent.Workspace) service.ServiceWorkspaceResource {
 	var serviceapiServiceWorkspaceResource service.ServiceWorkspaceResource
 	if source != nil {
-		serviceapiServiceWorkspaceResource.ID = service.EntityId((*source).ID)
+		serviceapiServiceWorkspaceResource.ID = ServiceEntityID((*source).ID)
 		serviceapiServiceWorkspaceResource.Name = (*source).Name
 		serviceapiServiceWorkspaceResource.CreatedAt = serviceTimestamp((*source).CreatedAt)
 		serviceapiServiceWorkspaceResource.DiscardedAt = serviceNilTimestamp((*source).DiscardedAt)

@@ -100,14 +100,14 @@ func scheduleIn(t *testing.T, env *testhelper.TestEnv, email string, id int64) {
 	t.Helper()
 	_, err := env.SiteActor(t, email).SiteBroadcastsSchedule(t.Context(),
 		&siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, id)), ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour))},
-		siteapi.SiteBroadcastsScheduleParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
+		siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 }
 
 // unschedule clears the schedule of the Acme Broadcast id, so it can be scheduled again.
 func unschedule(t *testing.T, env *testhelper.TestEnv, id int64) {
 	t.Helper()
-	_, err := env.ExternalScoped(t, apitokens.ScopeBroadcastsSend).BroadcastsUnschedule(t.Context(), externalapi.BroadcastsUnscheduleParams{ID: externalapi.EntityId(id)})
+	_, err := env.ExternalScoped(t, apitokens.ScopeBroadcastsSend).BroadcastsUnschedule(t.Context(), externalapi.BroadcastsUnscheduleParams{ID: testhelper.EID[externalapi.EntityId](id)})
 	require.NoError(t, err)
 }
 
@@ -163,7 +163,7 @@ func TestAScheduleByATokenOrAnAgentConnectionMakesNoHostKnown(t *testing.T) {
 
 			_, err := env.ExternalWithToken(t, tc.bearer(env)).BroadcastsSchedule(ctx,
 				&externalapi.ScheduleBroadcastInput{ScheduledAt: externalapi.Timestamp(time.Now().Add(time.Hour))},
-				externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, id)))), ID: externalapi.EntityId(id)})
+				externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, id)))), ID: testhelper.EID[externalapi.EntityId](id)})
 			require.NoError(t, err)
 
 			review := reviewOf(t, env, id)
@@ -180,7 +180,7 @@ func TestATestSendMakesNoHostKnown(t *testing.T) {
 
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteEmailBroadcastsTestSend(t.Context(),
 		&siteapi.SiteTestSendEmailBroadcastInput{Email: fixtures.OwnerJohnEmail},
-		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
+		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 	sent := env.CustomerMail.Messages()
 	recipients := testhelper.MailRecipients(sent)
@@ -200,7 +200,7 @@ func TestATransactionalSendMakesNoHostKnown(t *testing.T) {
 	err := env.DB.Scoped(fixtures.AcmeID).EmailTemplate().UpdateOneID(fixtures.TemplateWithVariablesID).SetBody(body).Exec(ctx)
 	require.NoError(t, err)
 	_, err = env.ExternalScoped(t, apitokens.ScopeEmailsSend).EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
-		TemplateId:  externalapi.EntityId(fixtures.TemplateWithVariablesID),
+		TemplateId:  testhelper.EID[externalapi.EntityId](fixtures.TemplateWithVariablesID),
 		Destination: "customer@shop.test",
 		Variables:   externalapi.NewOptJsonObject(externalapi.JsonObject{"name": jx.Raw(`"Ada"`), "code": jx.Raw(`1`)}),
 	}, externalapi.EmailsSendParams{})
@@ -225,7 +225,7 @@ func TestAnSMSReviewListsTheHostsOfItsLinks(t *testing.T) {
 	_, err := c.SiteSmsBroadcastsUpdate(t.Context(), testhelper.SiteSMSEdit(t.Context(), t, c, fixtures.AcmeID, id, func(in *siteapi.SiteUpdateSmsBroadcastInput) {
 		in.Content.Text = `Sale today: https://shop.shopfront.io/sale?c={{ contact.id }}. Account: https://ACME.com/me ` +
 			`Yours: https://{{ contact.shop }}/offer`
-	}), siteapi.SiteSmsBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
+	}), siteapi.SiteSmsBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 
 	got := reviewedHosts(reviewOf(t, env, id))
@@ -247,7 +247,7 @@ func TestATelegramReviewListsItsLinksButtonsAndImage(t *testing.T) {
 		in.Content.Text = `The <a href="https://learn.shopfront.io/sql">SQL course</a> is live, see https://acme.com/news`
 		in.Content.ImageUrl = "https://cdn.shopfront.io/cover.png"
 		in.Content.Buttons = []siteapi.TelegramButtonInput{{Label: "Enroll", URL: "https://enroll.shopfront.io/sql"}}
-	}), siteapi.SiteTelegramBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
+	}), siteapi.SiteTelegramBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 
 	got := reviewedHosts(reviewOf(t, env, id))

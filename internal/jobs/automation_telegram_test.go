@@ -53,7 +53,7 @@ func telegramAutomation(t *testing.T, env *testhelper.TestEnv, steps ...automati
 
 // telegramStep is a Telegram step through the bot.
 func telegramStep(bot testhelper.TelegramBot, text string) automationstep.Step {
-	id := int64(bot.Integration.ID)
+	id := testhelper.Key(bot.Integration.ID)
 	return automationstep.New(automationstep.Telegram{IntegrationID: &id, Text: text})
 }
 
@@ -186,7 +186,7 @@ func TestARenderedCaptionOverTheCaptionLimitFails(t *testing.T) {
 	env := testhelper.Setup(t)
 	bot := env.AcmeTelegram(t)
 	env.DB.Contact.UpdateOneID(fixtures.ContactBobID).SetFirstName(strings.Repeat("x", 100)).ExecX(t.Context())
-	id := int64(bot.Integration.ID)
+	id := testhelper.Key(bot.Integration.ID)
 	step := automationstep.New(automationstep.Telegram{
 		IntegrationID: &id, Text: strings.Repeat("a", 950) + "{{ first_name }}", ImageURL: "https://cdn.example.com/a.png",
 	})

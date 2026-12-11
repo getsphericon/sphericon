@@ -56,7 +56,7 @@ func (h *harness) listWorkspaces(t *testing.T, c *staffeeapi.Client, params staf
 
 func (h *harness) getWorkspace(t *testing.T, c *staffeeapi.Client, id int64) (*staffeeapi.StaffWorkspaceDetailResource, error) {
 	t.Helper()
-	return c.StaffWorkspacesGet(t.Context(), staffeeapi.StaffWorkspacesGetParams{WorkspaceId: staffeeapi.EntityId(id)})
+	return c.StaffWorkspacesGet(t.Context(), staffeeapi.StaffWorkspacesGetParams{WorkspaceId: testhelper.EID[staffeeapi.EntityId](id)})
 }
 
 func names(items []staffeeapi.StaffWorkspaceResource) []string {
@@ -78,7 +78,7 @@ func TestTheWorkspaceListShowsEveryWorkspaceNewestFirst(t *testing.T) {
 	assert.Equal(t, anchors, listed, "the anchor Workspaces, newest first")
 	every, err := h.env.DB.Workspace.Query().Where(workspaces.Live()).IDs(t.Context())
 	require.NoError(t, err)
-	listedIDs := lo.Map(page.Items, func(w staffeeapi.StaffWorkspaceResource, _ int) int64 { return int64(w.ID) })
+	listedIDs := lo.Map(page.Items, func(w staffeeapi.StaffWorkspaceResource, _ int) int64 { return testhelper.Key(w.ID) })
 	assert.ElementsMatch(t, every, listedIDs, "one page holds every Workspace")
 	assert.EqualValues(t, 1, page.TotalPages)
 	assert.EqualValues(t, 1, page.Page)
@@ -126,7 +126,7 @@ func TestASuspendedWorkspaceShowsItsActorReasonAndTime(t *testing.T) {
 	page := h.listWorkspaces(t, c, staffeeapi.StaffWorkspacesListParams{Search: staffeeapi.NewOptString("hooli")})
 
 	ids := lo.Map(page.Items, func(w staffeeapi.StaffWorkspaceResource, _ int) staffeeapi.EntityId { return w.ID })
-	require.Equal(t, []staffeeapi.EntityId{fixtures.HooliID}, ids)
+	require.Equal(t, []staffeeapi.EntityId{testhelper.EID[staffeeapi.EntityId](fixtures.HooliID)}, ids)
 	hooli := page.Items[0]
 	assert.Equal(t, fixtures.HooliName, hooli.Name)
 	require.False(t, hooli.Suspension.Null)
@@ -144,7 +144,7 @@ func TestTheDetailShowsMetadataAndTheSuspensionState(t *testing.T) {
 
 	acme, err := h.getWorkspace(t, c, fixtures.AcmeID)
 	require.NoError(t, err)
-	assert.EqualValues(t, fixtures.AcmeID, acme.ID)
+	assert.Equal(t, testhelper.EID[staffeeapi.EntityId](fixtures.AcmeID), acme.ID)
 	assert.Equal(t, fixtures.AcmeName, acme.Name)
 	assert.True(t, acme.Suspension.Null, "an active Workspace has no suspension")
 
@@ -336,7 +336,7 @@ func TestTheStaffConsoleShowsTheComplaintRateAndShareOfAPIAndSite(t *testing.T) 
 		externalapi.SendingDomainRatesListParams{WindowDays: externalapi.NewOptInt32(1)})
 	require.NoError(t, err)
 	site, err := h.env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAnalyticsDeliverability(t.Context(),
-		siteapi.SiteAnalyticsDeliverabilityParams{WorkspaceId: fixtures.AcmeID})
+		siteapi.SiteAnalyticsDeliverabilityParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 
 	staff := domainRates(t, acme.Deliverability, fixtures.SendingDomainLaunchDomain)

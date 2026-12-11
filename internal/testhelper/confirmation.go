@@ -21,6 +21,6 @@ func (env *TestEnv) SetUpAcmeConfirmationEmail(t *testing.T) {
 		&siteapi.SiteUpdateConfirmationEmailInput{
 			FromEmail: AcmeConfirmationFrom,
 		},
-		siteapi.SiteWorkspacesUpdateConfirmationEmailParams{WorkspaceId: fixtures.AcmeID})
+		siteapi.SiteWorkspacesUpdateConfirmationEmailParams{WorkspaceId: EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 }

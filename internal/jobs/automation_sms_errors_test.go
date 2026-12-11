@@ -59,11 +59,11 @@ func TestATwilioAccountRefusalHoldsTheIntegrationUntilItIsSavedAgain(t *testing.
 			heldJob := stepJob(t, env, runID, 0)
 			queued := queuedSteps(t, env)
 			assert.Equal(t, []map[string]any{heldJob}, queued, "the held step is asked again later")
-			route, err := testhelper.Module[*outboundmessages.Module](env).Route(ctx, env.DB.Scoped(fixtures.AcmeID), "sms", new(int64(account.Integration.ID)))
+			route, err := testhelper.Module[*outboundmessages.Module](env).Route(ctx, env.DB.Scoped(fixtures.AcmeID), "sms", new(testhelper.Key(account.Integration.ID)))
 			require.NoError(t, err)
 			assert.Equal(t, holdreason.ProviderRefused, route.Hold)
 			attention := attentionOf(t, env)
-			_, named := testhelper.AttentionItemAbout(attention, siteapi.AttentionKindIntegrationProviderRefused, int64(account.Integration.ID))
+			_, named := testhelper.AttentionItemAbout(attention, siteapi.AttentionKindIntegrationProviderRefused, testhelper.Key(account.Integration.ID))
 			assert.True(t, named, "the attention list names the Integration")
 			sentWhileHeld := env.QueuedMatching(t, systemevent.SmsSent, nil)
 			assert.Empty(t, sentWhileHeld)
@@ -112,7 +112,7 @@ func TestAHeldTwilioIntegrationSendsNothingUntilItIsSavedAgain(t *testing.T) {
 // saveTwilioKey saves the Integration with key, as an Owner fixing its credentials does.
 func saveTwilioKey(t *testing.T, env *testhelper.TestEnv, account testhelper.TwilioAccount, key twiliotest.APIKey) {
 	t.Helper()
-	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteIntegrationsSaveCredentials(t.Context(), &siteapi.SiteSaveIntegrationCredentialsInput{Config: testhelper.SiteSaveTwilio(account.Account.SID, key.SID, key.Secret, testhelper.TwilioNumber)}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: fixtures.AcmeID, ID: account.Integration.ID})
+	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteIntegrationsSaveCredentials(t.Context(), &siteapi.SiteSaveIntegrationCredentialsInput{Config: testhelper.SiteSaveTwilio(account.Account.SID, key.SID, key.Secret, testhelper.TwilioNumber)}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: account.Integration.ID})
 	require.NoError(t, err)
 }
 
@@ -129,7 +129,7 @@ func textBodies(inbox []twiliotest.Message) []string {
 // attentionOf is what needs attention in Acme, as its Owner reads it.
 func attentionOf(t *testing.T, env *testhelper.TestEnv) []siteapi.SiteAttentionItem {
 	t.Helper()
-	res, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAttentionGet(t.Context(), siteapi.SiteAttentionGetParams{WorkspaceId: fixtures.AcmeID})
+	res, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAttentionGet(t.Context(), siteapi.SiteAttentionGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	list := res
 	return list.Items
@@ -220,7 +220,7 @@ func TestATwilioRefusalOfAnAlphanumericSenderFailsThatMessageOnly(t *testing.T) 
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	account := env.AcmeTwilio(t)
-	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteIntegrationsSaveCredentials(ctx, &siteapi.SiteSaveIntegrationCredentialsInput{Config: testhelper.SiteSaveTwilio(account.Account.SID, account.Key.SID, account.Key.Secret, "Acme Shop")}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: fixtures.AcmeID, ID: account.Integration.ID})
+	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteIntegrationsSaveCredentials(ctx, &siteapi.SiteSaveIntegrationCredentialsInput{Config: testhelper.SiteSaveTwilio(account.Account.SID, account.Key.SID, account.Key.Secret, "Acme Shop")}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: account.Integration.ID})
 	require.NoError(t, err)
 
 	runID := int64(fixtures.AutomationRunJobsSMSHelloConfirmedID)
@@ -235,7 +235,7 @@ func TestATwilioRefusalOfAnAlphanumericSenderFailsThatMessageOnly(t *testing.T) 
 	assert.Contains(t, lo.FromPtr(msg.Failure), "(error 21606)")
 	run := env.DB.AutomationRun.GetX(ctx, runID)
 	assert.Equal(t, automationrun.StatusCompleted, run.Status, "the Enrollment goes on")
-	route, err := testhelper.Module[*outboundmessages.Module](env).Route(ctx, env.DB.Scoped(fixtures.AcmeID), "sms", new(int64(account.Integration.ID)))
+	route, err := testhelper.Module[*outboundmessages.Module](env).Route(ctx, env.DB.Scoped(fixtures.AcmeID), "sms", new(testhelper.Key(account.Integration.ID)))
 	require.NoError(t, err)
 	assert.Empty(t, route.Hold, "the Integration is not held")
 }

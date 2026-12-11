@@ -22,7 +22,7 @@ func TestSiteSmsPreviewRendersTheTextForASampleContact(t *testing.T) {
 	preview, err := c.SiteSmsPreviewRender(t.Context(), &siteapi.SitePreviewSmsInput{
 		Text:         `Hi {{ first_name | upcase }}{% if country == "Germany" %} in Berlin{% else %} abroad{% endif %}{{ nope }}!`,
 		LinkTracking: false,
-	}, siteapi.SiteSmsPreviewRenderParams{WorkspaceId: fixtures.AcmeID})
+	}, siteapi.SiteSmsPreviewRenderParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 
 	require.NoError(t, err)
 	assert.Equal(t, "Hi ALEX in Berlin!", preview.Text)
@@ -36,7 +36,7 @@ func TestSiteSmsPreviewCountsThePartsOfTheRenderedText(t *testing.T) {
 
 	preview, err := c.SiteSmsPreviewRender(t.Context(), &siteapi.SitePreviewSmsInput{
 		Text: `{% for i in (1..30) %}word {% endfor %}`,
-	}, siteapi.SiteSmsPreviewRenderParams{WorkspaceId: fixtures.AcmeID})
+	}, siteapi.SiteSmsPreviewRenderParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 
 	require.NoError(t, err)
 	assert.Equal(t, strings.Repeat("word ", 30), preview.Text)
@@ -44,7 +44,7 @@ func TestSiteSmsPreviewCountsThePartsOfTheRenderedText(t *testing.T) {
 
 	preview, err = c.SiteSmsPreviewRender(t.Context(), &siteapi.SitePreviewSmsInput{
 		Text: `{% for i in (1..50) %}word {% endfor %}`,
-	}, siteapi.SiteSmsPreviewRenderParams{WorkspaceId: fixtures.AcmeID})
+	}, siteapi.SiteSmsPreviewRenderParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	assert.EqualValues(t, 2, preview.Parts)
 }
@@ -55,7 +55,7 @@ func TestSiteSmsPreviewRefusesATextThatDoesNotRender(t *testing.T) {
 	c := env.SiteActor(t, fixtures.MemberMaryEmail)
 
 	_, err := c.SiteSmsPreviewRender(t.Context(), &siteapi.SitePreviewSmsInput{Text: `Hi {% if %}`},
-		siteapi.SiteSmsPreviewRenderParams{WorkspaceId: fixtures.AcmeID})
+		siteapi.SiteSmsPreviewRenderParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/text")
@@ -67,7 +67,7 @@ func TestSiteSmsPreviewIsForMembersOfTheWorkspace(t *testing.T) {
 	outsider := env.SiteActor(t, fixtures.OutsiderOscarEmail)
 
 	_, err := outsider.SiteSmsPreviewRender(t.Context(), &siteapi.SitePreviewSmsInput{Text: "Hello"},
-		siteapi.SiteSmsPreviewRenderParams{WorkspaceId: fixtures.AcmeID})
+		siteapi.SiteSmsPreviewRenderParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }

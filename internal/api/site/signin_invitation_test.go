@@ -25,7 +25,7 @@ func inviteAdminToAcme(t *testing.T, env *testhelper.TestEnv, email string) stri
 	t.Helper()
 	res, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteInvitationsCreate(t.Context(),
 		&siteapi.SiteCreateInvitationInput{Email: email, Role: siteapi.SiteInvitableRoleAdmin},
-		siteapi.SiteInvitationsCreateParams{WorkspaceId: fixtures.AcmeID})
+		siteapi.SiteInvitationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	created := res
 	return created.InviteUrl[strings.LastIndex(created.InviteUrl, "/")+1:]

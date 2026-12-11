@@ -20,7 +20,7 @@ func TestSiteAutomationKeepsAWaitForEventThroughASaveOfWhatWasRead(t *testing.T)
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.EntityId(fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	written := `{"id":"7d2a4b3c-9e5f-4a6b-8c7d-2e3f4a5b6c11","type":"wait_for_event","name":"purchase","timeoutSeconds":259200,` +
 		`"awaits":{"kind":"event","matchers":[{"action":"order.created","filter":{"kind":"group","combinator":"and","entries":[` +
 		`{"kind":"property","key":"total","test":{"kind":"number","operator":"gt","value":100}}]}}],` +
@@ -63,7 +63,7 @@ func TestSiteAutomationRefusesAWaitForEventConditionTestingTheEnrollmentsOwnMess
 	_, err := edited.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{
 		Name: "Waits for a purchase", Trigger: testhelper.SiteTrigger("signup"),
 		Steps: testhelper.SitePathEdit(testhelper.SiteWaitForEvent(t, wait)),
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, []string{"/steps/steps/0/awaits/condition/entries/1/entries/1"}, slices.Collect(maps.Keys(testhelper.FieldDetails(refused.Errors))))
@@ -76,7 +76,7 @@ func TestSiteAutomationKeepsATestOfTheAwaitedEvent(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.EntityId(fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	awaitedTotal := `{"kind":"property","of":{"kind":"awaited","name":"purchase"},"key":"order.total","test":{"kind":"number","operator":"gt","value":100}}`
 	purchase := `{"id":"7d2a4b3c-9e5f-4a6b-8c7d-2e3f4a5b6c21","type":"wait_for_event","name":"purchase","timeoutSeconds":259200,` +
 		`"awaits":{"kind":"event","matchers":[{"action":"order.created"}]},` +

@@ -1,6 +1,7 @@
 package workspaceoversight_test
 
 import (
+	"github.com/getsphericon/sphericon/internal/testhelper"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -19,7 +20,7 @@ import (
 func usageOf(t *testing.T, page *serviceapi.ServiceUsageListOK, workspaceID int64, metric serviceapi.UsageMetric) serviceapi.UsageFigure {
 	t.Helper()
 	for _, w := range page.Items {
-		if w.WorkspaceId != serviceapi.EntityId(workspaceID) {
+		if w.WorkspaceId != testhelper.EID[serviceapi.EntityId](workspaceID) {
 			continue
 		}
 		for _, f := range w.Figures {
@@ -84,8 +85,8 @@ func TestTheUsageReadIsPageable(t *testing.T) {
 
 	require.Greater(t, first.TotalPages, int32(1))
 	// The Workspaces are listed by id.
-	assert.Equal(t, []serviceapi.EntityId{fixtures.AcmeID}, usageWorkspaceIDs(first.Items))
-	assert.Equal(t, []serviceapi.EntityId{fixtures.GlobexID}, usageWorkspaceIDs(second.Items))
+	assert.Equal(t, []serviceapi.EntityId{testhelper.EID[serviceapi.EntityId](fixtures.AcmeID)}, usageWorkspaceIDs(first.Items))
+	assert.Equal(t, []serviceapi.EntityId{testhelper.EID[serviceapi.EntityId](fixtures.GlobexID)}, usageWorkspaceIDs(second.Items))
 }
 
 func TestTheUsageReadNeedsTheReadUsageScope(t *testing.T) {

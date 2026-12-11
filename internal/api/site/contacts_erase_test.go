@@ -22,7 +22,7 @@ func TestSiteContactsEraseIsRefusedForMembers(t *testing.T) {
 	ctx := t.Context()
 	c := env.SiteActor(t, fixtures.MemberMaryEmail)
 
-	err := c.SiteContactsDelete(ctx, siteapi.SiteContactsDeleteParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.ContactBobID)})
+	err := c.SiteContactsDelete(ctx, siteapi.SiteContactsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.ContactBobID)})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 
 	still, err := env.DB.Contact.Query().Where(contact.ID(fixtures.ContactBobID)).Exist(ctx)
@@ -37,7 +37,7 @@ func TestSiteContactsDeleteByOwnerErases(t *testing.T) {
 	ctx := t.Context()
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	err := c.SiteContactsDelete(ctx, siteapi.SiteContactsDeleteParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.ContactLiamID)})
+	err := c.SiteContactsDelete(ctx, siteapi.SiteContactsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.ContactLiamID)})
 	require.NoError(t, err)
 
 	msg, err := env.DB.OutboundMessage.Get(ctx, fixtures.OutboundMessageWelcomeID)
@@ -58,7 +58,7 @@ func TestSiteContactsEraseRecordsTheUserRequester(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	err := c.SiteContactsDelete(t.Context(), siteapi.SiteContactsDeleteParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.ContactLiamID)})
+	err := c.SiteContactsDelete(t.Context(), siteapi.SiteContactsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.ContactLiamID)})
 	require.NoError(t, err)
 
 	msgs := env.QueuedMessages(t, systemevent.ContactErased)

@@ -64,7 +64,7 @@ func TestContactUpdateRecordsFieldChanges(t *testing.T) {
 		t.Helper()
 		_, err := c.ContactsUpdate(ctx, &externalapi.UpdateContactInput{
 			CustomFields: externalapi.NewOptNilJsonObject(fields),
-		}, externalapi.ContactsUpdateParams{ID: bob, IfMatch: testhelper.ETag(env.ContactRevision(ctx, t, int64(bob)))})
+		}, externalapi.ContactsUpdateParams{ID: bob, IfMatch: testhelper.ETag(env.ContactRevision(ctx, t, testhelper.Key(bob)))})
 		require.NoError(t, err)
 	}
 

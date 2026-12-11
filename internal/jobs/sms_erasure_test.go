@@ -172,10 +172,10 @@ func TestErasingAContactWhoTextedLeavesOnlyItsPhoneHash(t *testing.T) {
 	dec, err := eligibility.New().Check(ctx, s, eligibility.CheckInput{Channel: channels.SMS, Destination: number, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 	require.NoError(t, err)
 	assert.Equal(t, skipreason.UnsubscribedEverything, dec.Reason)
-	reached := s.Contact().Query().Where(contact.ID(int64(again.Response.ID)),
+	reached := s.Contact().Query().Where(contact.ID(testhelper.Key(again.Response.ID)),
 		eligibility.Audience(eligibility.PhoneDestination(), eligibility.Marketing(sendingsource.Broadcasts()))).ExistX(ctx)
 	assert.False(t, reached, "a Broadcast skips it")
-	enrollVia(t, env, automationID, int64(again.Response.ID))
+	enrollVia(t, env, automationID, testhelper.Key(again.Response.ID))
 	runSteps(t, env)
 	inbox := textRecipients(env)
 	assert.Equal(t, []string{number}, inbox, "the number is still opted out")
@@ -259,7 +259,7 @@ func TestErasingAContactRemovesTheConsentItsNumberGaveBeforeItWasAContact(t *tes
 	// The START records the number's consent again (channelstop's StartSMSIn), as the Confirmation did.
 	require.Equal(t, []string{systemevent.SmsConfirmed, systemevent.SmsConfirmed}, contactless)
 
-	eraseContact(t, env, int64(created.Response.ID))
+	eraseContact(t, env, testhelper.Key(created.Response.ID))
 
 	assertNothingNames(t, env, number)
 }
@@ -273,7 +273,7 @@ func reimport(t *testing.T, env *testhelper.TestEnv, number string) int64 {
 	}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
 	confirmSMS(t, env, number)
-	return int64(created.Response.ID)
+	return testhelper.Key(created.Response.ID)
 }
 
 // A number suppressed again after its Contact's Erasure has two Suppressions: the one by its hash
@@ -317,7 +317,7 @@ func TestTheExportOfAContactWithAnErasedNumberListsTheRefusalsItsHashKeeps(t *te
 	eraseContact(t, env, fixtures.ContactTexterID)
 	id := reimport(t, env, number)
 
-	res, err := env.ExternalScoped(t, apitokens.ScopeContactsExport).ContactExportsCreate(ctx, &externalapi.ContactExportInput{ID: externalapi.NewOptEntityId(externalapi.EntityId(id))}, externalapi.ContactExportsCreateParams{})
+	res, err := env.ExternalScoped(t, apitokens.ScopeContactsExport).ContactExportsCreate(ctx, &externalapi.ContactExportInput{ID: externalapi.NewOptEntityId(testhelper.EID[externalapi.EntityId](id))}, externalapi.ContactExportsCreateParams{})
 	require.NoError(t, err)
 
 	exported, ok := res.(*externalapi.ContactExportsCreateOKApplicationOctetStreamHeaders)
