@@ -44,7 +44,7 @@ const noValues: TemplateValues = {
 // builds the body (ADR 0218).
 export const TemplateFields = withForm({
   defaultValues: noValues,
-  validators: { onBlur: templateUpdate },
+  validators: { onDynamic: templateUpdate },
   render: function Render({ form }) {
     const { t } = useTranslation()
     return (

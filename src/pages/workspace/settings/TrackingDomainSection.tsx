@@ -95,7 +95,7 @@ function HostForm({ workspaceId, onClose }: { workspaceId: string; onClose: () =
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { host: '' },
-    validators: { onBlur: zSetTrackingDomainInput },
+    validators: { onDynamic: zSetTrackingDomainInput },
     onSubmit: ({ value }) => save(value),
   })
   const setMutation = useResourceMutation({

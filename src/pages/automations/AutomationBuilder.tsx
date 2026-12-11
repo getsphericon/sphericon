@@ -129,7 +129,7 @@ export function AutomationBuilder({ workspaceId, automation, brandStyle }: Autom
   // The bar's name is a form of its own, whose submit is the canvas's Save.
   const form = useAppForm({
     defaultValues: { name: automation.name },
-    validators: { onBlur: automationName },
+    validators: { onDynamic: automationName },
     onSubmit: ({ value }) => send(value.name),
   })
 

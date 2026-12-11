@@ -220,7 +220,7 @@ function SuppressionCreate({ workspaceId, onDone }: { workspaceId: string; onDon
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: blankSuppression,
-    validators: { onBlur: suppressionCreate },
+    validators: { onDynamic: suppressionCreate },
     onSubmit: ({ value }) => save(value),
   })
   const mutation = useResourceMutation({
