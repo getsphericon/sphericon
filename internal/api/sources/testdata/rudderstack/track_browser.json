@@ -1,0 +1,36 @@
+{
+  "anonymousId": "c2f7a5d1-90b4-4e63-8a1c-7d3e5f9b2c04",
+  "channel": "web",
+  "context": {
+    "app": {
+      "build": "1.0.0",
+      "name": "RudderLabs JavaScript SDK",
+      "namespace": "com.rudderlabs.javascript",
+      "version": "2.48.0"
+    },
+    "library": { "name": "RudderLabs JavaScript SDK", "version": "2.48.0" },
+    "locale": "en-GB",
+    "ip": "203.0.113.24",
+    "os": { "name": "", "version": "" },
+    "screen": {
+      "density": 2,
+      "height": 1080,
+      "innerHeight": 900,
+      "innerWidth": 1440,
+      "width": 1920
+    },
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+  },
+  "event": "Lesson Completed",
+  "integrations": { "All": true },
+  "messageId": "1733914800000-9d3b6f2e-4a7c-4e1d-b8f5-2c0a7e91d364",
+  "originalTimestamp": "2026-12-11T11:20:00.200Z",
+  "properties": { "lesson": 4, "course": "go-basics" },
+  "receivedAt": "2026-12-11T11:20:00.950Z",
+  "request_ip": "203.0.113.24",
+  "rudderId": "7e2b9c40-5d1f-4a83-9b6e-0c8f3d2a1e57",
+  "sentAt": "2026-12-11T11:20:00.800Z",
+  "timestamp": "2026-12-11T11:20:00.950Z",
+  "type": "track",
+  "userId": "user-1"
+}

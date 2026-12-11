@@ -3,6 +3,8 @@ package site_test
 import (
 	"encoding/json"
 	"net/http"
+	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/samber/lo"
@@ -158,4 +160,32 @@ func TestEventSourceChangesAreAuditedWithTheirActorAndWithoutTheKey(t *testing.T
 			assert.NotContains(t, string(diff), secret, action)
 		}
 	}
+}
+
+// Live Events knows the sources of both platforms (ADR 0236): a message through an Event source is an
+// attempt under its platform, found by the source and the outcome filters.
+func TestLiveEventsFilterByTheSourceOfEachPlatformAndTheIgnoredOutcome(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	message := `{"type":"track","event":"Course Started","userId":"nobody-has-this-id","messageId":"m-1"}`
+	for platform, path := range map[siteapi.EventSourcePlatform]string{
+		siteapi.EventSourcePlatformSegment:     "/sources/segment",
+		siteapi.EventSourcePlatformRudderstack: "/sources/rudderstack",
+	} {
+		key := createEventSource(t, owner, platform).Key
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, path, strings.NewReader(message))
+		req.Header.Set("Authorization", "Bearer "+key)
+		require.Equal(t, http.StatusOK, env.Serve(req).Code)
+	}
+
+	segment, err := owner.SiteLiveEventsList(t.Context(), siteapi.SiteLiveEventsListParams{
+		WorkspaceId: fixtures.AcmeID, Source: siteapi.NewOptSiteTrackingSource(siteapi.SiteTrackingSourceSegment)})
+	require.NoError(t, err)
+	rudder, err := owner.SiteLiveEventsList(t.Context(), siteapi.SiteLiveEventsListParams{
+		WorkspaceId: fixtures.AcmeID, Source: siteapi.NewOptSiteTrackingSource(siteapi.SiteTrackingSourceRudderstack),
+		Outcome: siteapi.NewOptSiteTrackingOutcome(siteapi.SiteTrackingOutcomeIgnored)})
+	require.NoError(t, err)
+
+	assert.Equal(t, []string{"ignored"}, attemptOutcomes(segment.Items))
+	assert.Equal(t, []string{"ignored"}, attemptOutcomes(rudder.Items))
 }

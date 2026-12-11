@@ -279,3 +279,18 @@ func TestAnEmailLinkOfNoMessageStillRedirects(t *testing.T) {
 	queued := env.QueuedEnvelopes(t)
 	assert.Empty(t, queued, "a click on no message records nothing")
 }
+
+// The Event sources' intake is the API host's door (ADR 0236): a Tracking host answers its paths 404,
+// whatever Key is sent.
+func TestTrackingHostDoesNotServeTheEventSources(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	for _, path := range []string{"/sources/segment", "/sources/rudderstack"} {
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, path, strings.NewReader(`{"type":"track"}`))
+		req.Host = fixtures.TrackingDomainServingHost
+		req.Header.Set("Authorization", "Bearer omes_starksegment_stark-segment-secret-0000000000000000000")
+		rec := env.Serve(req)
+
+		assert.Equal(t, http.StatusNotFound, rec.Code, path)
+	}
+}

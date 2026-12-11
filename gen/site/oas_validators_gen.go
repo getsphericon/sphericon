@@ -28440,6 +28440,8 @@ func (s SiteTrackingOutcome) Validate() error {
 		return nil
 	case "rejected":
 		return nil
+	case "ignored":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
@@ -28452,6 +28454,10 @@ func (s SiteTrackingSource) Validate() error {
 	case "server":
 		return nil
 	case "backfill":
+		return nil
+	case "segment":
+		return nil
+	case "rudderstack":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

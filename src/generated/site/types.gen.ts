@@ -15453,7 +15453,8 @@ export const SiteTrackingOutcome = {
   PENDING: 'pending',
   ACCEPTED: 'accepted',
   DUPLICATE: 'duplicate',
-  REJECTED: 'rejected'
+  REJECTED: 'rejected',
+  IGNORED: 'ignored'
 } as const;
 
 export type SiteTrackingOutcome = typeof SiteTrackingOutcome[keyof typeof SiteTrackingOutcome];
@@ -15461,7 +15462,9 @@ export type SiteTrackingOutcome = typeof SiteTrackingOutcome[keyof typeof SiteTr
 export const SiteTrackingSource = {
   BROWSER: 'browser',
   SERVER: 'server',
-  BACKFILL: 'backfill'
+  BACKFILL: 'backfill',
+  SEGMENT: 'segment',
+  RUDDERSTACK: 'rudderstack'
 } as const;
 
 export type SiteTrackingSource = typeof SiteTrackingSource[keyof typeof SiteTrackingSource];

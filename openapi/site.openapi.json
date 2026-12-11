@@ -41191,11 +41191,11 @@
       },
       "SiteTrackingOutcome": {
         "type": "string",
-        "enum": ["pending", "accepted", "duplicate", "rejected"]
+        "enum": ["pending", "accepted", "duplicate", "rejected", "ignored"]
       },
       "SiteTrackingSource": {
         "type": "string",
-        "enum": ["browser", "server", "backfill"]
+        "enum": ["browser", "server", "backfill", "segment", "rudderstack"]
       },
       "SiteTransactionalEmailChannel": {
         "type": "string",

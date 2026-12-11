@@ -58,6 +58,8 @@ const (
 	// client IP.
 	PolicyCollect   = "collect"
 	PolicyCollectIP = "collect-ip"
+	// PolicyEventSource is the budget of the Event sources per Workspace (ADR 0236).
+	PolicyEventSource = "event-source"
 	// PolicyForgotIP is the per-IP cap on forgot-password requests.
 	PolicyForgotIP = "forgot-password-ip"
 	// PolicyService is the budget of the internal listener's service endpoints per
@@ -278,6 +280,7 @@ type Limiter struct {
 	loginIP    *Policy
 	collect    *Policy
 	collectIP  *Policy
+	eventSrc   *Policy
 	service    *Policy
 	forgotIP   *Policy
 }
@@ -293,6 +296,7 @@ func New(limits config.RateLimits) *Limiter {
 		loginIP:    NewPolicy(PolicyLoginIP, limits.LoginIP, window),
 		collect:    NewPolicy(PolicyCollect, limits.Collect, window),
 		collectIP:  NewPolicy(PolicyCollectIP, limits.CollectIP, window),
+		eventSrc:   NewPolicy(PolicyEventSource, limits.EventSource, window),
 		service:    NewPolicy(PolicyService, limits.ServicePerMinute, window),
 		forgotIP:   NewPolicy(PolicyForgotIP, limits.ForgotIP, time.Hour),
 	}
@@ -342,6 +346,16 @@ func (e *Exchange) ChargeCollect(workspaceID int64) error {
 		return nil
 	}
 	return e.limiter.collect.Reject(e.w, e.r, strconv.FormatInt(workspaceID, 10))
+}
+
+// ChargeEventSource counts the request against the Workspace's budget of the Event sources (ADR
+// 0236), a budget of its own apart from /api, /mcp and /collect. Like the other charges it counts at
+// most once per HTTP request.
+func (e *Exchange) ChargeEventSource(workspaceID int64) error {
+	if !e.chargeOnce() {
+		return nil
+	}
+	return e.limiter.eventSrc.Reject(e.w, e.r, strconv.FormatInt(workspaceID, 10))
 }
 
 // ChargeService counts the request against the Service credential's budget. Like the

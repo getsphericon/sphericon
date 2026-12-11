@@ -105916,6 +105916,8 @@ func (s *SiteTrackingOutcome) Decode(d *jx.Decoder) error {
 		*s = SiteTrackingOutcomeDuplicate
 	case SiteTrackingOutcomeRejected:
 		*s = SiteTrackingOutcomeRejected
+	case SiteTrackingOutcomeIgnored:
+		*s = SiteTrackingOutcomeIgnored
 	default:
 		*s = SiteTrackingOutcome(v)
 	}
@@ -105958,6 +105960,10 @@ func (s *SiteTrackingSource) Decode(d *jx.Decoder) error {
 		*s = SiteTrackingSourceServer
 	case SiteTrackingSourceBackfill:
 		*s = SiteTrackingSourceBackfill
+	case SiteTrackingSourceSegment:
+		*s = SiteTrackingSourceSegment
+	case SiteTrackingSourceRudderstack:
+		*s = SiteTrackingSourceRudderstack
 	default:
 		*s = SiteTrackingSource(v)
 	}

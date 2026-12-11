@@ -1,0 +1,12 @@
+{
+  "channel": "server",
+  "context": { "library": { "name": "analytics-python", "version": "2.2.3" } },
+  "event": "Report Exported",
+  "integrations": {},
+  "messageId": "py-0e8d5c3f-2a61-4b7e-8c94-3d1f5a7b9e02",
+  "originalTimestamp": "2026-12-11T09:15:00.000Z",
+  "properties": { "format": "csv" },
+  "type": "track",
+  "userId": "user-1",
+  "version": 2
+}

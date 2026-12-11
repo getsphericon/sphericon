@@ -199,12 +199,15 @@ enum SiteTrackingSource {
   browser,
   server,
   backfill,
+  segment,
+  rudderstack,
 }
 enum SiteTrackingOutcome {
   pending,
   accepted,
   duplicate,
   rejected,
+  ignored,
 }
 
 @tag("Live Events")

@@ -1,0 +1,18 @@
+{
+  "channel": "server",
+  "context": {
+    "library": { "name": "analytics-node", "version": "6.2.0" }
+  },
+  "event": "Subscription Renewed",
+  "integrations": {},
+  "messageId": "node-5a3e9c21-8d17-4c6b-b0a4-91e3f7d2c5aa",
+  "originalTimestamp": "2026-12-11T11:30:00.000Z",
+  "projectId": "w4kT9mQ2xYp",
+  "properties": { "plan": "pro", "seats": 3 },
+  "receivedAt": "2026-12-11T11:30:00.412Z",
+  "sentAt": "2026-12-11T11:30:00.390Z",
+  "timestamp": "2026-12-11T11:30:00.000Z",
+  "type": "track",
+  "userId": "user-1",
+  "version": 2
+}

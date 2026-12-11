@@ -158,6 +158,19 @@ func (m *Module) Resolve(ctx context.Context, presented string) (*ent.EventSourc
 	return row, nil
 }
 
+// ResolveOn is Resolve for the intake of one platform: a Key of an Event source of another platform
+// names no Event source there, and is ErrKeyInvalid.
+func (m *Module) ResolveOn(ctx context.Context, platform Platform, presented string) (*ent.EventSource, error) {
+	row, err := m.Resolve(ctx, presented)
+	if err != nil {
+		return nil, err
+	}
+	if row.Platform != platform {
+		return nil, ErrKeyInvalid
+	}
+	return row, nil
+}
+
 func (m *Module) replaceKey(ctx context.Context, ts *ent.Scoped, id int64, issued credentials.Issued) (*ent.EventSource, error) {
 	return ts.EventSource().UpdateOneID(id).
 		SetKeyPrefix(issued.Prefix).

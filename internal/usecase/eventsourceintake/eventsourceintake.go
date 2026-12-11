@@ -1,0 +1,114 @@
+// Package eventsourceintake is the use case that turns a message a customer data platform forwards
+// through an Event source into what the external API already performs (ADR 0236): a `track` is an
+// Event recorded on the Contact its `userId` names. It composes the Contacts and the Event recording,
+// which belong to no one of them, and it is the one place a call type of the Segment spec is
+// dispatched: a call type that does not have a handler here is answered as ignored, so a later
+// ticket adds its type to `calls` and to nothing else.
+package eventsourceintake
+
+import (
+	"context"
+
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
+	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/segmentspec"
+)
+
+// Outcome is what became of a message that was not refused.
+type Outcome string
+
+const (
+	// Stored means the message changed the Workspace (a repeat of one is stored too: the intake
+	// observation tells a duplicate).
+	Stored Outcome = "stored"
+	// Ignored means the message was taken and deliberately left unrecorded; Result.Reason says why.
+	Ignored Outcome = "ignored"
+)
+
+// Input is one message, and the Event source it came through.
+type Input struct {
+	// SourceID is the id of the Event source, the namespace of the message's client event id.
+	SourceID int64
+	Message  segmentspec.Message
+}
+
+// Result is the outcome of a message and, for an ignored one, its reason.
+type Result struct {
+	Outcome Outcome
+	Reason  string
+}
+
+// UseCase receives the messages of the Event sources.
+type UseCase struct {
+	contacts  *contacts.Module
+	recording *eventrecording.Module
+	calls     map[string]call
+}
+
+type call func(ctx context.Context, s *ent.Scoped, in Input) (Result, error)
+
+// New builds the use case over the Contacts and the Event recording.
+func New(people *contacts.Module, recording *eventrecording.Module) *UseCase {
+	u := &UseCase{contacts: people, recording: recording}
+	u.calls = map[string]call{
+		segmentspec.TypeTrack: u.track,
+	}
+	return u
+}
+
+// Receive handles the message in.Message as its call type says. A refusal is a message that can never
+// be valid (a reserved action, an invalid order Event); a call type without a handler yet is
+// ignored.
+func (u *UseCase) Receive(ctx context.Context, s *ent.Scoped, in Input) (Result, error) {
+	handle, ok := u.calls[in.Message.Type]
+	if !ok {
+		return Result{Outcome: Ignored, Reason: "the call type " + in.Message.Type + " is not recorded"}, nil
+	}
+	return handle(ctx, s, in)
+}
+
+// track records the Event on the Contact the userId names. A message of a userId the Workspace does
+// not know, or with an anonymousId alone, is ignored until the tickets that create the Contact and
+// the Visitor land.
+func (u *UseCase) track(ctx context.Context, s *ent.Scoped, in Input) (Result, error) {
+	m := in.Message
+	if m.Event == "" {
+		return Result{}, events.Reject("a track needs the name of its event")
+	}
+	if err := events.CheckAction(m.Event); err != nil {
+		return Result{}, err
+	}
+	if m.UserID == "" {
+		return Result{Outcome: Ignored, Reason: "the message has an anonymousId only"}, nil
+	}
+	known, err := u.contacts.Resolve(ctx, s, contacts.AliasKeys{SubjectID: &m.UserID})
+	if err != nil {
+		return Result{}, err
+	}
+	if known == nil {
+		return Result{Outcome: Ignored, Reason: "the Workspace has no Contact with this userId"}, nil
+	}
+	err = u.recording.Record(ctx, s, []eventrecording.Input{{
+		SubjectID:     m.UserID,
+		Email:         present(m.Email),
+		Phone:         present(m.Phone),
+		Action:        m.Event,
+		OccurredAt:    m.At(),
+		Properties:    m.Properties,
+		ClientEventID: m.MessageID,
+		Door:          &eventrecording.Door{Namespace: events.EventSourceNamespace(in.SourceID), LateAsBackfill: true},
+	}})
+	if err != nil {
+		return Result{}, err
+	}
+	return Result{Outcome: Stored}, nil
+}
+
+func present(v string) *string {
+	if v == "" {
+		return nil
+	}
+	return &v
+}

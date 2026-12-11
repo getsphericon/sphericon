@@ -4822,13 +4822,16 @@ export const zSiteTrackingOutcome = z.enum([
   'pending',
   'accepted',
   'duplicate',
-  'rejected'
+  'rejected',
+  'ignored'
 ]);
 
 export const zSiteTrackingSource = z.enum([
   'browser',
   'server',
-  'backfill'
+  'backfill',
+  'segment',
+  'rudderstack'
 ]);
 
 /**

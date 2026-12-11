@@ -60269,6 +60269,7 @@ const (
 	SiteTrackingOutcomeAccepted  SiteTrackingOutcome = "accepted"
 	SiteTrackingOutcomeDuplicate SiteTrackingOutcome = "duplicate"
 	SiteTrackingOutcomeRejected  SiteTrackingOutcome = "rejected"
+	SiteTrackingOutcomeIgnored   SiteTrackingOutcome = "ignored"
 )
 
 // AllValues returns all SiteTrackingOutcome values.
@@ -60278,6 +60279,7 @@ func (SiteTrackingOutcome) AllValues() []SiteTrackingOutcome {
 		SiteTrackingOutcomeAccepted,
 		SiteTrackingOutcomeDuplicate,
 		SiteTrackingOutcomeRejected,
+		SiteTrackingOutcomeIgnored,
 	}
 }
 
@@ -60291,6 +60293,8 @@ func (s SiteTrackingOutcome) MarshalText() ([]byte, error) {
 	case SiteTrackingOutcomeDuplicate:
 		return []byte(s), nil
 	case SiteTrackingOutcomeRejected:
+		return []byte(s), nil
+	case SiteTrackingOutcomeIgnored:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -60312,6 +60316,9 @@ func (s *SiteTrackingOutcome) UnmarshalText(data []byte) error {
 	case SiteTrackingOutcomeRejected:
 		*s = SiteTrackingOutcomeRejected
 		return nil
+	case SiteTrackingOutcomeIgnored:
+		*s = SiteTrackingOutcomeIgnored
+		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
@@ -60321,9 +60328,11 @@ func (s *SiteTrackingOutcome) UnmarshalText(data []byte) error {
 type SiteTrackingSource string
 
 const (
-	SiteTrackingSourceBrowser  SiteTrackingSource = "browser"
-	SiteTrackingSourceServer   SiteTrackingSource = "server"
-	SiteTrackingSourceBackfill SiteTrackingSource = "backfill"
+	SiteTrackingSourceBrowser     SiteTrackingSource = "browser"
+	SiteTrackingSourceServer      SiteTrackingSource = "server"
+	SiteTrackingSourceBackfill    SiteTrackingSource = "backfill"
+	SiteTrackingSourceSegment     SiteTrackingSource = "segment"
+	SiteTrackingSourceRudderstack SiteTrackingSource = "rudderstack"
 )
 
 // AllValues returns all SiteTrackingSource values.
@@ -60332,6 +60341,8 @@ func (SiteTrackingSource) AllValues() []SiteTrackingSource {
 		SiteTrackingSourceBrowser,
 		SiteTrackingSourceServer,
 		SiteTrackingSourceBackfill,
+		SiteTrackingSourceSegment,
+		SiteTrackingSourceRudderstack,
 	}
 }
 
@@ -60343,6 +60354,10 @@ func (s SiteTrackingSource) MarshalText() ([]byte, error) {
 	case SiteTrackingSourceServer:
 		return []byte(s), nil
 	case SiteTrackingSourceBackfill:
+		return []byte(s), nil
+	case SiteTrackingSourceSegment:
+		return []byte(s), nil
+	case SiteTrackingSourceRudderstack:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -60360,6 +60375,12 @@ func (s *SiteTrackingSource) UnmarshalText(data []byte) error {
 		return nil
 	case SiteTrackingSourceBackfill:
 		*s = SiteTrackingSourceBackfill
+		return nil
+	case SiteTrackingSourceSegment:
+		*s = SiteTrackingSourceSegment
+		return nil
+	case SiteTrackingSourceRudderstack:
+		*s = SiteTrackingSourceRudderstack
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

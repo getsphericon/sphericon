@@ -21,6 +21,7 @@ import (
 	"fmt"
 	"maps"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -59,6 +60,12 @@ const (
 	// client can name.
 	SourceInstance = "instance"
 )
+
+// EventSourceNamespace is the id space of the client event ids (`messageId`) an Event source
+// receives (ADR 0236): its own, apart from every surface's and every other Event source's.
+func EventSourceNamespace(eventSourceID int64) string {
+	return "event-source-" + strconv.FormatInt(eventSourceID, 10)
+}
 
 // DedupKey namespaces a client event id by its intake source and Workspace for the public
 // Event source id. The bus independently scopes consumption receipts to the Workspace and fact.

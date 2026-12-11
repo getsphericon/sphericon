@@ -85,7 +85,10 @@ They take a `*ent.Scoped` (modules: an explicit `s *ent.Scoped` parameter) and n
    (`admission.Module.AdmitMembership`, as on /site: 403 `second_factor_required`), and the Role bounds its scopes on every request (`memberships.MayGrant`,
    the bound the OAuth consent and the minting of a Personal token apply too); the Workspace's API
    token meets neither;
-3. collect: `CollectSecurityHandler` in `internal/api/auth/auth.go`, from the collect key;
+3. collect: `CollectSecurityHandler` in `internal/api/auth/auth.go`, from the collect key; and the
+   Event sources' intake (ADR 0236): `EventSourceSecurity` in `internal/api/auth/eventsource.go`, from the
+   Key an Event source's platform sends as a bearer (`eventsources.Module.Resolve` names the Event
+   source, and with it the Workspace, before any scope exists);
 4. jobs and event consumers, right after the row that names the Workspace is loaded
    (`client.Scoped(run.WorkspaceID)` in `internal/jobs`; `EvaluateTriggerWorker` loads the
    contact and scopes from its Workspace; `DecideOccurrencesWorker`, the date scheduler's decision
