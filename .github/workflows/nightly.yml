@@ -1,9 +1,9 @@
 name: Nightly
 
-# Checks that do not need to run on every pull request: the Go coverage floor, the race detector,
-# mutation testing, fuzzing, the contract fuzz, the external links of the Markdown files, the
-# compose.yaml smoke test, and the dependency scan, whose answer changes with the advisory
-# database rather than with our code. One scheduled run covers them; `workflow_dispatch` runs them
+# Checks that do not need to run on every pull request: the Go and frontend coverage floors, the
+# race detector, mutation testing, fuzzing, the contract fuzz, the external links of the Markdown
+# files, the compose.yaml smoke test, and the dependency scan, whose answer changes with the
+# advisory database rather than with our code. One scheduled run covers them; `workflow_dispatch` runs them
 # on demand. A scheduled workflow only runs from the default branch.
 on:
   schedule:
@@ -37,6 +37,35 @@ jobs:
       # The task starts the `db` mise daemon (Postgres preset) itself.
       - name: Run tests with coverage
         run: mise run test:cover
+
+  # The whole frontend suite with v8 coverage, failing under the thresholds in vite.config.ts. A pull
+  # request runs the suite without coverage (ci.yml, test-frontend); on one runner it takes about
+  # three times a shard there.
+  frontend-coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # The image and its reason are ci.yml's test-frontend's.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.0-noble@sha256:6e3fb709361521eb27161606e6da6d2674e5e89fa16516cb37d6fdd91372273d
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup mise
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # The image ships the browser for its version; this finds it there and downloads nothing.
+      - name: Check Playwright Chromium
+        run: pnpm exec playwright install chromium
+
+      - name: Run frontend tests with coverage
+        run: mise run test:frontend
 
   # The whole Go suite under the race detector: slow, so it runs here and not on a pull request.
   race:

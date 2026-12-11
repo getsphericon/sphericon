@@ -205,7 +205,7 @@ export default defineConfig({
         'src/utils/dayjsLocaleLoaders.ts',
       ],
       reporter: ['text-summary', 'html'],
-      // The floor is 85% on every metric, so CI catches regressions without flaking on
+      // The floor is 85% on every metric, so the nightly run catches regressions without flaking on
       // small changes, and without asking a test of every branch: the tests are black-box
       // (review rule 12), not one per detail. Branches are 80%: v8 measures the code React
       // Compiler emits, and its memoization checks (a cache slot compared on every render) count

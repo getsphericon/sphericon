@@ -497,9 +497,9 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   in Node (the `logic` project of `vite.config.ts`); `*.test.tsx` files render pages in Chromium
   and are written only for a critical path. A logic test that needs a page (the MSW worker, the DOM,
   `src/i18n.ts`) is listed in `BROWSER_LOGIC` and runs with the UI tests. Both run on every pull
-  request, sharded over three runners, with the coverage floor (`test:frontend:shard`, then
-  `test:frontend:merge`). `mise run test:frontend` runs both locally, and
-  `mise run test:frontend:logic` only the Node ones, in about a second.
+  request, sharded over three runners, without coverage (`test:frontend:shard`); the coverage
+  floor in `vite.config.ts` is checked nightly. `mise run test:frontend` runs both locally with
+  the floor, and `mise run test:frontend:logic` only the Node ones, in about a second.
   For assertions that prescribe the interface, follow the
   [cleanup plan](docs/agents/presentation-assertions.md).
 - **A test has no branching (rule 14, `no-branching-in-ts-tests`).** No `if`, `switch` or `?:`

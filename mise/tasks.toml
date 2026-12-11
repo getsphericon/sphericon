@@ -517,24 +517,19 @@ description = "The contract decorators (typespec/lib) against their fixtures: no
 run = "node --test typespec/lib/*.test.ts"
 
 ["test:frontend"]
-description = "One-shot frontend run, logic and UI tests, with v8 coverage and thresholds (Vitest Browser Mode, headless Chromium); html report in coverage/. A pull request runs the whole suite as test:frontend:shard + test:frontend:merge"
+description = "One-shot frontend run, logic and UI tests, with v8 coverage and thresholds (Vitest Browser Mode, headless Chromium); html report in coverage/. The nightly workflow runs it; a pull request runs the suite without coverage as test:frontend:shard"
 run = "heavy -- pnpm exec vitest run --coverage"
 
 ["test:frontend:logic"]
 description = "The frontend's logic tests that run in Node (the logic project of vite.config.ts), a quick local run: no browser, no coverage floor; the logic tests that need a page run with the UI ones"
 run = "pnpm exec vitest run --project logic"
 
-# The CI workflow splits the frontend suite over runners: each shard writes a blob report that carries its coverage
-# (.vitest/blob), and test:frontend:merge joins them and checks the thresholds. A shard sees a third of
-# the suite, so its own thresholds are zeroed; the merged run enforces the ones in vite.config.ts.
+# The CI workflow splits the frontend suite over runners, without coverage: the coverage floor is the
+# nightly workflow's (test:frontend), as its answer does not decide whether a change works.
 ["test:frontend:shard"]
-description = "One shard of the frontend suite (CI): failures in the log, blob report with coverage in .vitest/blob, no thresholds"
+description = "One shard of the frontend suite (CI): failures in the log, no coverage"
 usage = 'arg "<shard>" help="shard as index/count, e.g. 1/3"'
-run = '''heavy -- pnpm exec vitest run --coverage --reporter=dot --reporter=blob --shard="${usage_shard}" --coverage.thresholds.statements=0 --coverage.thresholds.branches=0 --coverage.thresholds.functions=0 --coverage.thresholds.lines=0'''
-
-["test:frontend:merge"]
-description = "Join the shards' blob reports from .vitest/blob and enforce the coverage thresholds (CI)"
-run = "pnpm exec vitest --merge-reports=.vitest/blob --coverage"
+run = 'heavy -- pnpm exec vitest run --reporter=dot --shard="${usage_shard}"'
 
 # --- dependency updates ----------------------------------------------------------
 
