@@ -13,6 +13,7 @@ import { CursorTable } from '../../components/CursorTable.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
+import { ResourceActionsChevron } from '../../components/ResourceActionsChevron.tsx'
 import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
 import { useResourceKind } from '../../components/resourceKind.tsx'
 import { EditLink } from '../../components/ResourceLinks.tsx'
@@ -101,7 +102,7 @@ function SegmentDetail() {
           ) : (
             <Button.Group>
               <EditLink target={{ to: segmentsEditRoute.to, params: { workspaceId, segmentId } }} />
-              <ResourceActionsMenu hasPrimaryAction label={t(($) => $.segments.actions)}>
+              <ResourceActionsChevron label={t(($) => $.segments.actions)}>
                 <Menu.Item
                   leftSection={<IconArchive size={16} />}
                   disabled={archive.isPending}
@@ -109,7 +110,7 @@ function SegmentDetail() {
                 >
                   {t(($) => $.actions.archive)}
                 </Menu.Item>
-              </ResourceActionsMenu>
+              </ResourceActionsChevron>
             </Button.Group>
           )}
         </PageHeader>

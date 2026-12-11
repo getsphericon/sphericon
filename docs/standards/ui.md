@@ -101,9 +101,9 @@ tables and controls use the width their layout provides.
   it ("Disabled actions").
 - **A page of one resource** has, at the right of its title: Publish, the filled action of its
   state, then one `Button.Group` of Revert (while a draft is pending), Edit
-  (`EditLink`, a pencil) and its menu (`ResourceActionsMenu`). When the menu is the only header action, its
+  (`EditLink`, a pencil) and its menu. When the menu is the only header action, it is a `ResourceActionsMenu`, whose
   button shows the resource-specific label ("Message actions"). Beside Edit or Preview, it is a
-  compact chevron with the resource-specific label in its tooltip and accessible name. When the
+  `ResourceActionsChevron`, a compact chevron with the resource-specific label in its tooltip and accessible name. When the
   title and controls need more than one line, the controls wrap below the title with their labels
   visible. `DraftControls` draws Publish and Revert and takes the rest of the group as its children.
   The menu holds what is rare (an export of the resource's data, Archive and Restore), a stop

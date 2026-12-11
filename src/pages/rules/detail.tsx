@@ -11,7 +11,7 @@ import { EventActionBadge, EventActionCell } from '../../components/EventActionN
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
-import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
+import { ResourceActionsChevron } from '../../components/ResourceActionsChevron.tsx'
 import { useResourceKind } from '../../components/resourceKind.tsx'
 import { EditLink } from '../../components/ResourceLinks.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
@@ -141,7 +141,7 @@ function RuleDetail() {
             {/* Deactivate asks first, as a stop that Publish does not undo (what arrives meanwhile
                 is not acted on later); it is in the menu like a Broadcast's Cancel, and Delete,
                 destructive, is last and red behind a divider (docs/standards/ui.md, "Page header"). */}
-            <ResourceActionsMenu hasPrimaryAction label={t(($) => $.rules.actions)}>
+            <ResourceActionsChevron label={t(($) => $.rules.actions)}>
               {rule.status === 'active' ? (
                 <>
                   <Menu.Item
@@ -168,7 +168,7 @@ function RuleDetail() {
               >
                 {t(($) => $.actions.delete)}
               </Menu.Item>
-            </ResourceActionsMenu>
+            </ResourceActionsChevron>
           </DraftControls>
         )}
       </PageHeader>
