@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [2485]
 ---
 
 # Sign-up follows the Mode, and a bot check guards what anyone can trigger
