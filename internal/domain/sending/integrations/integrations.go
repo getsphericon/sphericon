@@ -119,6 +119,17 @@ type Module struct {
 	now     func() time.Time
 }
 
+// New builds the module. presets is the Instance's Preset registry, appURL the public origin the
+// hook URLs are built from, confirm performs a Preset's confirm action (WebConfirmer; a test's
+// stand-in records it), limits the Provider limit's reads the 24-hour usage comes from, chats
+// stores Start tokens, and now is the Instance clock a quota lookup is read against.
+func New(bus *events.Bus, cipher *secrets.Cipher, catalog *messaging.Catalog, presets *preset.Registry, appURL origin.Origin, confirm Confirmer, limits *providerlimit.Module, chats *bindings.Chats, now func() time.Time) *Module {
+	return &Module{
+		bus: bus, cipher: cipher, catalog: catalog, presets: presets, appURL: appURL, confirm: confirm,
+		limits: limits, chats: chats, now: now,
+	}
+}
+
 // Get returns one Integration of the Workspace, with its provider state (ADR 0168). An unknown id
 // is ErrNotFound.
 func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Integration, error) {
@@ -140,17 +151,6 @@ func (m *Module) editable(ctx context.Context, s *ent.Scoped, id int64) (*ent.In
 		return nil, err
 	}
 	return row, nil
-}
-
-// New builds the module. presets is the Instance's Preset registry, appURL the public origin the
-// hook URLs are built from, confirm performs a Preset's confirm action (WebConfirmer; a test's
-// stand-in records it), limits the Provider limit's reads the 24-hour usage comes from, chats
-// stores Start tokens, and now is the Instance clock a quota lookup is read against.
-func New(bus *events.Bus, cipher *secrets.Cipher, catalog *messaging.Catalog, presets *preset.Registry, appURL origin.Origin, confirm Confirmer, limits *providerlimit.Module, chats *bindings.Chats, now func() time.Time) *Module {
-	return &Module{
-		bus: bus, cipher: cipher, catalog: catalog, presets: presets, appURL: appURL, confirm: confirm,
-		limits: limits, chats: chats, now: now,
-	}
 }
 
 // SMTPConfig and SESConfig are the write-side provider settings, secrets included.

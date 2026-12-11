@@ -112,10 +112,10 @@ func TestAnEmailAfterTheHTTPStepPrintsItsResponse(t *testing.T) {
 		dropped *automationstep.BodyDropped
 	}{
 		"a JSON object": {http.StatusOK, `{"code":"X1"}`, "Coupon [X1] answered [200]", nil},
-		"an HTML page":  {http.StatusOK, `<html><body>Thanks</body></html>`, "Coupon [] answered [200]", lo.ToPtr(automationstep.BodyNotJSON)},
-		"a JSON array":  {http.StatusCreated, `[{"code":"X1"}]`, "Coupon [] answered [201]", lo.ToPtr(automationstep.BodyNotObject)},
-		"over 32 KiB":   {http.StatusOK, `{"code":"X1","pad":"` + strings.Repeat("a", 33<<10) + `"}`, "Coupon [] answered [200]", lo.ToPtr(automationstep.BodyTooLarge)},
-		"a NUL inside":  {http.StatusOK, `{"code":"X\u00001"}`, "Coupon [] answered [200]", lo.ToPtr(automationstep.BodyNotJSON)},
+		"an HTML page":  {http.StatusOK, `<html><body>Thanks</body></html>`, "Coupon [] answered [200]", new(automationstep.BodyNotJSON)},
+		"a JSON array":  {http.StatusCreated, `[{"code":"X1"}]`, "Coupon [] answered [201]", new(automationstep.BodyNotObject)},
+		"over 32 KiB":   {http.StatusOK, `{"code":"X1","pad":"` + strings.Repeat("a", 33<<10) + `"}`, "Coupon [] answered [200]", new(automationstep.BodyTooLarge)},
+		"a NUL inside":  {http.StatusOK, `{"code":"X\u00001"}`, "Coupon [] answered [200]", new(automationstep.BodyNotJSON)},
 	} {
 		t.Run(name, func(t *testing.T) {
 			f := respondThen(t, automationstep.Step{Payload: automationstep.Wait{Seconds: 60}}, couponMail())
@@ -207,7 +207,7 @@ func TestTheKeptResponseIsClearedWhenTheEnrollmentEnds(t *testing.T) {
 		dropped *automationstep.BodyDropped
 	}{
 		"a kept body":    {`{"code":"X1"}`, nil},
-		"a dropped body": {`<html></html>`, lo.ToPtr(automationstep.BodyNotJSON)},
+		"a dropped body": {`<html></html>`, new(automationstep.BodyNotJSON)},
 	} {
 		t.Run(name, func(t *testing.T) {
 			f := respondThen(t, automationstep.Step{Payload: automationstep.Wait{Seconds: 60}})

@@ -519,7 +519,7 @@ func TestAManualTelegramDestinationThatIsNoUserIdIsRefused(t *testing.T) {
 // automationID, through the button on a received message (the Channel stops' StopTelegram).
 func stopFrom(t *testing.T, env *testhelper.TestEnv, broadcastID, automationID int64) {
 	t.Helper()
-	msg := &ent.OutboundMessage{ContactID: lo.ToPtr(int64(fixtures.ContactBobID))}
+	msg := &ent.OutboundMessage{ContactID: new(int64(fixtures.ContactBobID))}
 	if broadcastID != 0 {
 		// The parked recipient has received its message in this scenario.
 		msg = env.DB.OutboundMessage.UpdateOneID(fixtures.OutboundMessageParkedClaimID).

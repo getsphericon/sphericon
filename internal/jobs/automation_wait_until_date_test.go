@@ -108,7 +108,7 @@ func TestAWaitUntilADateItCannotReachGoesOnAtOnceWithItsReason(t *testing.T) {
 			assert.Equal(t, []string{fixtures.ContactLiamEmail}, fs.recipients(), "the email after the Wait until is sent at once")
 			assert.Equal(t, &tc.want, records[0].WentOn)
 			assert.Nil(t, records[0].DueAt, "no moment to wait for")
-			assert.Equal(t, lo.ToPtr(automationsteprecord.OutcomeDone), records[0].Outcome)
+			assert.Equal(t, new(automationsteprecord.OutcomeDone), records[0].Outcome)
 			assert.Equal(t, records[0].ReachedAt, *records[0].LeftAt, "left as it was reached")
 		})
 	}

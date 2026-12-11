@@ -19,7 +19,7 @@ func TestAnUpsertClearsAnAttributeItIsGivenNullFor(t *testing.T) {
 	m := testhelper.Module[*contacts.Module](env)
 
 	res, err := m.Upsert(t.Context(), env.DB.Scoped(fixtures.AcmeID), contact.SourceAPI, contacts.UpsertInput{
-		Email:    lo.ToPtr(fixtures.ContactAliceEmail),
+		Email:    new(fixtures.ContactAliceEmail),
 		LastName: patch.Clear[string](),
 	})
 	require.NoError(t, err)
