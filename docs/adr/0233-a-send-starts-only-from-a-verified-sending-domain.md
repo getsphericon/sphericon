@@ -20,13 +20,17 @@ form even told it that the Integration's From would be used until a domain was v
   are set up in their order, the provider first and the domain after
   ([[0220-the-settings-sidebar-is-flat-and-ordered-by-first-setup]]).
 - **A send does not start without one.** Sending or scheduling a Broadcast, publishing a Broadcast
-  series, activating or publishing an Automation and a test send through a provider are refused,
-  like a Transactional request already is, while the From they would send from (their own, else
-  the Integration's) is on no verified Sending domain. The refusal is on the From field and leads
-  to Domains. The start asks the same check as the send (`messaging.HasVerifiedSendingDomain`), so
-  the two cannot drift.
+  series and publishing an Automation are refused, like a Transactional request already is, while
+  the From they would send from (their own, else the Integration's; an Automation's send step has
+  none of its own) is on no verified Sending domain. A Broadcast's refusal is on its From field,
+  where the verified Sending domains are offered; an Automation's, which has no From field, leads
+  to Domains. The start asks the send's own gate, without sending, so the two cannot drift.
+- **A test send keeps [[0041-test-send-falls-back-to-the-system-sender]].** With no verified Sending
+  domain the System sender sends it to the asker; otherwise it is already refused at once.
 - **The `unverified_domain` hold stays** for a send that started from a verified domain that then
-  lost its verification. Its Needs attention item leads to Domains.
+  lost its verification, or whose Integration's From was changed to another domain afterwards:
+  saving an Integration is not a start, and it is not refused. Its Needs attention item leads to
+  Domains.
 - **No new state.** No Needs attention item and no state on the Integration say that its From is
   not verified; the refusal at the start is where a Workspace learns it. The Test inbox still takes
   any From and marks it.

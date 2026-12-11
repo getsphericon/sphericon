@@ -892,7 +892,8 @@ pauses with its remaining recipients pending, Automation Enrollments wait, a Tra
 is refused. Distinct from _Skipped_, which is final for one destination. The reasons are
 `workspace_suspended`, `workspace_pending_deletion`, `staff_hold`, `no_integration`,
 `unverified_domain`, `provider_stopped` and `provider_refused`. `unverified_domain` holds a send that
-had started from a verified Sending domain and lost it, since a send does not start without one.
+had started from a verified Sending domain and no longer sends from one, since a send does not
+start without one.
 The last is found at send time: the
 provider refused the Integration's credentials or account (Telegram's 401, a revoked bot token, a
 suspended Twilio account or a sender it cannot use), the Integration
@@ -1384,10 +1385,10 @@ transport). sphericon owns a per-domain DKIM keypair and **signs every outbound 
 (native signing), so the same identity holds across SMTP, SES, and any future provider with no
 re-verification. A `from_email` is a verified Sending domain plus a local part — never a free
 string. A send **starts only from a verified Sending domain**: sending or scheduling a Broadcast,
-publishing a Broadcast series, activating or publishing an Automation, a test send through a
-provider and a Transactional request are refused while the From they would send from (their own,
-else the Integration's) is on none. A send already started whose domain then loses its
-verification is held (`unverified_domain`). The Test inbox takes any From and marks it.
+publishing a Broadcast series or an Automation, and a Transactional request are refused while the
+From they would send from (their own, else the Integration's) is on none. A send already started
+whose From then leaves the verified domains is held (`unverified_domain`). The Test inbox takes any
+From and marks it.
 `verified` is a **live** property: the gate is the published DKIM TXT matching our key (DMARC is
 generated, shown, and checked but does **not** block; the domain has no SPF record of its own, as
 SPF is checked on each email Integration's **Envelope**, ADR 0184). It is re-checked over time — if
