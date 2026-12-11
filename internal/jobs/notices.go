@@ -55,6 +55,10 @@ func NewNoticeEventWorker(notices *noticedelivery.Module, sender messaging.Email
 func (w *NoticeEventWorker) Work(ctx context.Context, job *river.Job[NoticeEventArgs]) error {
 	env := job.Args.Envelope
 	if w.sender == nil && env.Name != events.NameStaffInvitationIssued {
+		if env.Name == events.NameUserVerificationRequested {
+			// The operator's alert: links requested after a sender is configured go out.
+			recordVerificationSenderConfigurationFailure(ctx)
+		}
 		slog.InfoContext(ctx, "notice: no system sender, the event's notices are not sent", "event", env.Name, "event_id", env.ID)
 		return nil
 	}

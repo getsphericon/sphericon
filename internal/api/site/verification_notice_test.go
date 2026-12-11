@@ -66,7 +66,8 @@ func TestVerificationNoticeAlertsOperatorWhenSenderConfigurationBlocksDelivery(t
 	assert.InDelta(t, 1, failures, 0)
 }
 
-func TestVerificationNoticeIsNotQueuedWithoutASystemSender(t *testing.T) {
+func TestVerificationNoticeIsNotQueuedWithoutASystemSenderButAlertsTheOperator(t *testing.T) {
+	metricstest.StartMetrics(t)
 	env := testhelper.Setup(t, testhelper.WithConfig(func(cfg *config.Config) {
 		cfg.SystemEmailProvider = ""
 		cfg.SMTPHost = ""
@@ -77,6 +78,9 @@ func TestVerificationNoticeIsNotQueuedWithoutASystemSender(t *testing.T) {
 
 	sends := env.JobRowsOf(t, jobs.SendNoticeArgs{}.Kind())
 	assert.Empty(t, sends)
+	scrape := metricstest.ScrapeMetrics(t)
+	failures := scrape.Value(t, "verification_notice_sender_configuration_failures_total", nil)
+	assert.InDelta(t, 1, failures, 0)
 }
 
 func TestVerificationNoticeStopsForPermanentRecipientRefusal(t *testing.T) {
