@@ -49860,6 +49860,41 @@ func (s *SitePreviewSmsResult) SetParts(val int32) {
 	s.Parts = val
 }
 
+// Request body for a preview: a Telegram message's text as its editor holds it, unsaved (ADR 0210).
+// Ref: #/components/schemas/SitePreviewTelegramInput
+type SitePreviewTelegramInput struct {
+	// The text, in Telegram's HTML subset, with Liquid merge tags, as the editor holds it.
+	Text string `json:"text"`
+}
+
+// GetText returns the value of Text.
+func (s *SitePreviewTelegramInput) GetText() string {
+	return s.Text
+}
+
+// SetText sets the value of Text.
+func (s *SitePreviewTelegramInput) SetText(val string) {
+	s.Text = val
+}
+
+// A Telegram message's text rendered for a sample Contact, as it would be sent.
+// Ref: #/components/schemas/SitePreviewTelegramResult
+type SitePreviewTelegramResult struct {
+	// The text with its merge tags, filters and conditions rendered for the sample Contact, each value
+	// escaped for Telegram's HTML; its links as written.
+	Text string `json:"text"`
+}
+
+// GetText returns the value of Text.
+func (s *SitePreviewTelegramResult) GetText() string {
+	return s.Text
+}
+
+// SetText sets the value of Text.
+func (s *SitePreviewTelegramResult) SetText(val string) {
+	s.Text = val
+}
+
 // The Brand kit of a public page, as it stands.
 // Ref: #/components/schemas/SitePublicBrand
 type SitePublicBrand struct {

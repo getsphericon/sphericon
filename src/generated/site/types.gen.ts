@@ -12292,6 +12292,26 @@ export type SitePreviewSmsResult = {
 };
 
 /**
+ * Request body for a preview: a Telegram message's text as its editor holds it, unsaved (ADR 0210)
+ */
+export type SitePreviewTelegramInput = {
+  /**
+   * The text, in Telegram's HTML subset, with Liquid merge tags, as the editor holds it
+   */
+  text: string;
+};
+
+/**
+ * A Telegram message's text rendered for a sample Contact, as it would be sent
+ */
+export type SitePreviewTelegramResult = {
+  /**
+   * The text with its merge tags, filters and conditions rendered for the sample Contact, each value escaped for Telegram's HTML; its links as written
+   */
+  text: string;
+};
+
+/**
  * The Brand kit of a public page, as it stands
  */
 export type SitePublicBrand = {
@@ -27734,6 +27754,38 @@ export type SiteTagsDeleteResponses = {
 };
 
 export type SiteTagsDeleteResponse = SiteTagsDeleteResponses[keyof SiteTagsDeleteResponses];
+
+export type SiteTelegramPreviewRenderData = {
+  body: SitePreviewTelegramInput;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/telegram-preview';
+};
+
+export type SiteTelegramPreviewRenderErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteTelegramPreviewRenderError = SiteTelegramPreviewRenderErrors[keyof SiteTelegramPreviewRenderErrors];
+
+export type SiteTelegramPreviewRenderResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SitePreviewTelegramResult;
+};
+
+export type SiteTelegramPreviewRenderResponse = SiteTelegramPreviewRenderResponses[keyof SiteTelegramPreviewRenderResponses];
 
 export type SiteTemplatesListData = {
   body?: never;

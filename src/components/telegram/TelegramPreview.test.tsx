@@ -5,7 +5,7 @@ import { TelegramPreview } from './TelegramPreview.tsx'
 
 const BASE = { text: '', imageUrl: '', buttons: [], linkPreview: true, unsubscribeButton: '' }
 
-test('the allowed formatting is applied and a merge tag shows the sample Contact', async () => {
+test('the allowed formatting is applied to the text as it is given', async () => {
   const screen = await renderWithProviders(
     <TelegramPreview
       content={{
@@ -13,7 +13,7 @@ test('the allowed formatting is applied and a merge tag shows the sample Contact
         // The link's preview has its own test.
         linkPreview: false,
         text:
-          '<b>Hi</b> <i>{{ first_name }}</i> <u>u</u> <s>s</s> <a href="https://x.test">link</a>\n' +
+          '<b>Hi</b> <i>Alex</i> <u>u</u> <s>s</s> <a href="https://x.test">link</a>\n' +
           '<code>c</code><pre>p</pre><blockquote>q</blockquote><tg-spoiler>sp</tg-spoiler>' +
           '<em>e</em><br>after<script>alert(1)</script>',
       }}

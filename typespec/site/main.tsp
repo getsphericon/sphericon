@@ -64,6 +64,7 @@ import "./resources/contact-imports.tsp";
 import "./resources/images.tsp";
 import "./resources/email-preview.tsp";
 import "./resources/sms-preview.tsp";
+import "./resources/telegram-preview.tsp";
 import "./resources/custom-fields.tsp";
 import "./resources/segments.tsp";
 import "./resources/contact-csv-export.tsp";

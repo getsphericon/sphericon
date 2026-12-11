@@ -1,7 +1,6 @@
 import type { TelegramBroadcastContentInput, TelegramButton } from '../generated/site/types.gen.ts'
 import { zTelegramBroadcastContentInput } from '../generated/site/zod.gen.ts'
 import { maxItemsOf, maxLengthOf } from './bounds.ts'
-import { fillSampleTags } from './mergeTags.ts'
 
 // The most characters Telegram takes in a text message, and in the caption of a photo.
 // Telegram's own limits, which the editor counts live; the API refuses a longer text
@@ -34,12 +33,6 @@ export const ESCAPES: Record<string, string> = {
   '<': '&lt;',
   '>': '&gt;',
   '"': '&quot;',
-}
-
-// resolveTags writes the sample Contact's values where the text names a merge tag, escaped as the
-// server escapes a value in Telegram's HTML.
-export function resolveTags(text: string): string {
-  return fillSampleTags(text, (value) => value.replace(/[&<>]/g, (c) => ESCAPES[c] ?? c))
 }
 
 // The buttons a draft may send: those with a label and an URL (a half-typed row is dropped).

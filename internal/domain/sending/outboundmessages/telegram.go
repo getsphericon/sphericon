@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
@@ -321,4 +322,23 @@ func (telegramAdapter) publishSent(ctx context.Context, pub events.Publisher, f 
 		DedupID:           fmt.Sprintf("%s:%d", systemevent.TelegramSent, f.messageID),
 	}
 	return pub.Publish(ctx, e)
+}
+
+// TelegramPreview is a Telegram message's text rendered for a sample Contact.
+type TelegramPreview struct{ Text string }
+
+// PreviewTelegram renders text for the sample Contact of a Test send, as a send renders it, for the
+// editor's Preview (ADR 0210): the text with its merge tags, filters and conditions evaluated, each
+// value escaped for Telegram's HTML, and its links as written. The unsubscribe and start links are
+// placeholders, which issue nothing. It stores and sends nothing. A text that does not render is
+// emailrender.ErrInvalidContent on `text`.
+func (m *Module) PreviewTelegram(text string) (TelegramPreview, error) {
+	vars := testVariables(testSampleEmail)
+	vars[unsubscribeURLTag] = sampleUnsubscribeURL
+	vars[StartLinkTag] = PreviewStartLink
+	rendered, err := telegramrender.Render(text, vars)
+	if err != nil {
+		return TelegramPreview{}, emailrender.InvalidContent("text", err.Error())
+	}
+	return TelegramPreview{Text: rendered}, nil
 }

@@ -3,11 +3,16 @@ import type { ReactElement } from 'react'
 import { expect, test, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
-import { handleSiteWorkspacesList } from '../../generated/site/msw.gen.ts'
+import {
+  handleSiteTelegramPreviewRender,
+  handleSiteWorkspacesList,
+} from '../../generated/site/msw.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../test/payloads.ts'
 import { servePictureUploads, UPLOADED_PICTURE } from '../../test/pictureUpload.ts'
+import { problem } from '../../test/problem.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -123,7 +128,45 @@ test('the toolbar formats the text, which is stored as Telegram HTML', async () 
     .toBe('Hello <b>there</b>\n<tg-spoiler>hidden</tg-spoiler>')
 })
 
+test('the Preview shows the text as the server renders the unsaved one, with its buttons', async () => {
+  const previews: unknown[] = []
+  worker.use(
+    handleSiteTelegramPreviewRender(recording(previews, { text: '<b>Hi ALEX</b> in Berlin' })),
+  )
+  const text = '<b>Hi {{ first_name | upcase }}</b>{% if country %} in Berlin{% endif %}'
+  const screen = await renderWithProviders(
+    <Harness
+      initial={{ ...BASE, text, buttons: [{ label: 'Open', url: 'https://example.com/a' }] }}
+    />,
+  )
+
+  await screen.getByRole('button', { name: 'Preview' }).click()
+
+  const preview = screen.getByRole('figure', { name: 'Preview for a sample contact' })
+  await expect.element(preview).toHaveTextContent('Hi ALEX in BerlinOpen')
+  expect(previews).toEqual([{ text }])
+})
+
+test('a text the server cannot render is refused with its reason in the Preview', async () => {
+  worker.use(
+    handleSiteTelegramPreviewRender(() =>
+      problem(400, {
+        detail: 'The text is not valid',
+        errors: { text: ['The tag "if" has no condition.'] },
+      }),
+    ),
+  )
+  const screen = await renderWithProviders(<Harness initial={{ ...BASE, text: 'Hi {% if %}' }} />)
+
+  await screen.getByRole('button', { name: 'Preview' }).click()
+
+  await expect
+    .element(screen.getByRole('alert').getByText(/The tag "if" has no condition/))
+    .toBeVisible()
+})
+
 test('the unsubscribe button is part of the content and shows last in the preview', async () => {
+  worker.use(handleSiteTelegramPreviewRender({ body: { text: '' } }))
   const screen = await renderWithProviders(
     <Harness initial={{ ...BASE, buttons: [{ label: 'Open', url: 'https://example.com/a' }] }} />,
   )
