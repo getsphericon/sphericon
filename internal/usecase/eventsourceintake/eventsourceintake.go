@@ -81,9 +81,9 @@ func (u *UseCase) Receive(ctx context.Context, s *ent.Scoped, in Input) (Result,
 	return handle(ctx, s, in)
 }
 
-// track records the Event on the Contact the userId names. A message of a userId the Workspace does
-// not know is ignored until the ticket that creates its Contact lands; one with an anonymousId alone
-// is the Event of the Event source's Visitor.
+// track records the Event on the Contact the userId names, which a userId the Workspace does not
+// know creates (ensureContact). A message with an anonymousId alone is the Event of the Event
+// source's Visitor.
 func (u *UseCase) track(ctx context.Context, s *ent.Scoped, in Input) (Result, error) {
 	m := in.Message
 	if m.Event == "" {
@@ -95,14 +95,10 @@ func (u *UseCase) track(ctx context.Context, s *ent.Scoped, in Input) (Result, e
 	if m.UserID == "" {
 		return u.recordAnonymous(ctx, s, in, m.Event, m.Properties)
 	}
-	known, err := u.contacts.Resolve(ctx, s, contacts.AliasKeys{SubjectID: &m.UserID})
-	if err != nil {
+	if err := u.ensureContact(ctx, s, m); err != nil {
 		return Result{}, err
 	}
-	if known == nil {
-		return Result{Outcome: Ignored, Reason: "the Workspace has no Contact with this userId"}, nil
-	}
-	err = u.recording.Record(ctx, s, []eventrecording.Input{{
+	err := u.recording.Record(ctx, s, []eventrecording.Input{{
 		SubjectID:     m.UserID,
 		Email:         present(m.Email),
 		Phone:         present(m.Phone),

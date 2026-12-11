@@ -264,22 +264,6 @@ func TestAnOrderCompletedIsAnEventUnderItsOwnName(t *testing.T) {
 	assert.Equal(t, []string{`2026-12-11T10:00:00Z {"currency":"USD","order_id":"A-7731","products":[{"name":"Go basics course","price":59.9,"product_id":"sku-1","quantity":1}],"total":59.9}`}, stored)
 }
 
-// What a track of a userId the Workspace does not know answers until its ticket lands: 2xx,
-// recorded in Live Events as ignored, nothing stored.
-func TestATrackOfAUserTheWorkspaceDoesNotKnowIsAnsweredButRecordsNothingYet(t *testing.T) {
-	env := setup(t)
-
-	unknown := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "track_unknown_user")})
-
-	assert.Equal(t, http.StatusOK, unknown.Code)
-	actions, err := env.DB.Scoped(fixtures.StarkID).Event().Query().Where(event.ActionIn("Course Started", "Pricing Viewed")).
-		Select(event.FieldAction).Strings(t.Context())
-	require.NoError(t, err)
-	outcomes := attemptOutcomes(t, env, "segment")
-	assert.Empty(t, actions)
-	assert.Equal(t, []string{"ignored"}, outcomes)
-}
-
 func TestEveryRequestIsAnAttemptUnderItsPlatformAndNoRowHoldsTheKey(t *testing.T) {
 	env := setup(t)
 	leaky := strings.Replace(recorded(t, "segment", "track_server"), `"plan": "pro"`, `"plan": "`+segmentKey+`"`, 1)

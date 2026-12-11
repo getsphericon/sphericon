@@ -1,0 +1,13 @@
+{
+  "channel": "server",
+  "context": {
+    "library": { "name": "analytics-node", "version": "6.2.0" },
+    "traits": { "email": "Grace.Hopper@nomail.invalid" }
+  },
+  "event": "Course Started",
+  "messageId": "node-new-user-2",
+  "properties": { "course": "go-basics" },
+  "timestamp": "2026-12-11T10:00:00.000Z",
+  "type": "track",
+  "userId": "user-edsger"
+}

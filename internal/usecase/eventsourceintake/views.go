@@ -4,7 +4,6 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
@@ -50,22 +49,18 @@ func ignore(reason string) call {
 	}
 }
 
-// view records a view of a Contact the userId names. A message of a userId the Workspace does not
-// know is ignored until the ticket that creates its Contact lands; one with an anonymousId alone is
-// the Event of the Event source's Visitor.
+// view records a view of the Contact the userId names, which a userId the Workspace does not know
+// creates (ensureContact). A message with an anonymousId alone is the Event of the Event source's
+// Visitor.
 func (u *UseCase) view(ctx context.Context, s *ent.Scoped, in Input, action string, props map[string]any) (Result, error) {
 	m := in.Message
 	if m.UserID == "" {
 		return u.recordAnonymous(ctx, s, in, action, props)
 	}
-	known, err := u.contacts.Resolve(ctx, s, contacts.AliasKeys{SubjectID: &m.UserID})
-	if err != nil {
+	if err := u.ensureContact(ctx, s, m); err != nil {
 		return Result{}, err
 	}
-	if known == nil {
-		return Result{Outcome: Ignored, Reason: "the Workspace has no Contact with this userId"}, nil
-	}
-	err = u.recording.Record(ctx, s, []eventrecording.Input{{
+	err := u.recording.Record(ctx, s, []eventrecording.Input{{
 		SubjectID:     m.UserID,
 		Action:        action,
 		OccurredAt:    m.At(),
