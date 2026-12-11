@@ -36,7 +36,7 @@ func (m *UseCase) blocked(ctx context.Context, s *ent.Scoped) ([]webhookendpoint
 	if err != nil {
 		return nil, err
 	}
-	items, err := m.items(ctx, s, ws, lo.Filter(m.readers(), func(r reader, _ int) bool { return r.mayBlock() }), false)
+	items, err := m.items(ctx, s, ws, lo.Filter(m.readers(), func(r reader, _ int) bool { return r.mayBlock() }), oneAtATime)
 	if err != nil {
 		return nil, err
 	}
