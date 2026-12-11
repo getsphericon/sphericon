@@ -52,15 +52,8 @@ type Notice struct {
 	To              string
 	Subject         string
 	Text            string
-	Verification    *Verification
+	Verification    bool
 	StaffInvitation *events.StaffInvitationIssued
-}
-
-// Verification carries the original Sign-up credential and its intended User. The queue retains
-// both for the operator to revalidate before recovery.
-type Verification struct {
-	UserID int64
-	Token  string
 }
 
 // Config is what the copy of the Notices needs from the Instance's configuration.
@@ -274,7 +267,7 @@ func (u *Module) link(ctx context.Context, e *events.LinkRequested) ([]Notice, e
 	body := fmt.Sprintf("%s\n\n%s\n\n%s\n", i18n.T(c.intro, nil), c.page().With(url.Values{"token": {token}}).On(u.cfg.AppURL), accountFooter())
 	notice := Notice{To: e.Email, Subject: i18n.T(c.subject, nil), Text: body}
 	if e.Action == events.NameUserVerificationRequested {
-		notice.Verification = &Verification{UserID: usr.ID, Token: token}
+		notice.Verification = true
 	}
 	return []Notice{notice}, nil
 }

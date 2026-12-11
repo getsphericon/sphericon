@@ -13,8 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// A telegram.unsubscribed names the Contact and the bot it came through, not the Telegram user: an
-// opt-out of one of Dee's chats names the message of an Event of that chat's bot alone, never the
+// A telegram.unsubscribed names the Telegram user it is of: an opt-out of one of Dee's chats names the message of an Event of that chat's bot alone, never the
 // Broadcast her later stop in her other chat, on another bot, answered. Both her users are opted
 // out, so her Telegram state reads her first chat, the other bot's (fixtures/bindings.yml).
 func TestATelegramOptOutNamesNoMessageOfAnotherChat(t *testing.T) {
@@ -30,9 +29,8 @@ func TestATelegramOptOutNamesNoMessageOfAnotherChat(t *testing.T) {
 	assert.Equal(t, []*contactconsent.Message{nil}, messages, "the Broadcast is the message 77410's stop answered")
 }
 
-// A telegram.unsubscribed that names no bot is no one chat's opt-out: Bo's standing opt-out names
-// no message from it, while the history shows it with Bo's one Telegram user, not apart as a user
-// no one knows (fixtures/events.yml).
+// A telegram.unsubscribed that names no bot still names its user: Bo's standing opt-out names the
+// Broadcast of the Event, and the history shows it with Bo's user (fixtures/events.yml).
 func TestATelegramEventWithoutABotNamesNoOptOutMessage(t *testing.T) {
 	env := testhelper.Setup(t)
 
@@ -42,7 +40,28 @@ func TestATelegramEventWithoutABotNamesNoOptOutMessage(t *testing.T) {
 	telegram, ok := lo.Find(consent.Channels, func(c contactconsent.Channel) bool { return c.Channel == channels.Telegram })
 	require.True(t, ok)
 	messages := lo.Map(telegram.OptOuts, func(o contactconsent.OptOut, _ int) *contactconsent.Message { return o.Message })
-	assert.Equal(t, []*contactconsent.Message{nil}, messages, "the Event names no bot")
+	assert.Equal(t, []*contactconsent.Message{{BroadcastID: new(int64(fixtures.BroadcastLacunaTelegramHelloID))}}, messages)
 	destinations := lo.Map(telegram.History, func(h contactconsent.DestinationHistory, _ int) *string { return h.Destination })
 	assert.Equal(t, []*string{new("77411")}, destinations)
+}
+
+// A Contact Bound to two Telegram users shows each user's stop in the history of that user alone,
+// the one that names no bot too (fixtures/events.yml).
+func TestATelegramStopIsInTheHistoryOfItsUser(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	consent, err := testhelper.Module[*contactconsent.Module](env).Read(t.Context(), env.DB.Scoped(fixtures.LacunaID), fixtures.ContactLacunaTwoBotsID)
+
+	require.NoError(t, err)
+	telegram, ok := lo.Find(consent.Channels, func(c contactconsent.Channel) bool { return c.Channel == channels.Telegram })
+	require.True(t, ok)
+	byUser := map[string][]contactconsent.HistoryKind{}
+	for _, h := range telegram.History {
+		require.NotNil(t, h.Destination, "every stop names its user")
+		byUser[*h.Destination] = lo.Map(h.Entries, func(e contactconsent.HistoryEntry, _ int) contactconsent.HistoryKind { return e.Kind })
+	}
+	assert.Equal(t, map[string][]contactconsent.HistoryKind{
+		"77409": {contactconsent.HistoryOptedOut},
+		"77410": {contactconsent.HistoryOptedOut},
+	}, byUser)
 }

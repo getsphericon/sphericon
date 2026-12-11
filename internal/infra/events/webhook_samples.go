@@ -137,7 +137,7 @@ func sampleEvent(ws int64, name string, at time.Time) DomainEvent {
 		return ev
 	case *TelegramUnsubscribed:
 		*ev = TelegramUnsubscribed{
-			WorkspaceID: ws, ContactID: sampleContactID, Email: sampleEmail, IntegrationID: sampleIntegration,
+			WorkspaceID: ws, ContactID: sampleContactID, Email: sampleEmail, Destination: "123456789", IntegrationID: sampleIntegration,
 			Via: UnsubscribedByButton, BroadcastID: sampleBroadcastID, AutomationID: sampleAutomation,
 		}
 		return ev
@@ -154,7 +154,7 @@ func sampleEvent(ws int64, name string, at time.Time) DomainEvent {
 		}
 		return ev
 	case *TelegramResubscribed:
-		*ev = TelegramResubscribed{WorkspaceID: ws, ContactID: sampleContactID, Email: sampleEmail, IntegrationID: sampleIntegration, ObservedAt: at}
+		*ev = TelegramResubscribed{WorkspaceID: ws, ContactID: sampleContactID, Email: sampleEmail, Destination: "123456789", IntegrationID: sampleIntegration, ObservedAt: at}
 		return ev
 	case *ConsentSuperseded:
 		*ev = ConsentSuperseded{

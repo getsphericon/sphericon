@@ -16,7 +16,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ee/domain/identity/servicecredentials"
 	"github.com/getsphericon/sphericon/internal/app"
-	"github.com/getsphericon/sphericon/internal/domain/identity/noticedelivery"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signup"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
@@ -34,7 +33,6 @@ type core interface {
 	Suspender() (*suspension.Suspender, error)
 	SecondFactors() (*secondfactors.Module, error)
 	SignUp() (*signup.Module, error)
-	VerificationRecovery() (*noticedelivery.VerificationRecovery, error)
 	StaffMembers() (*staffmembers.Module, error)
 	ServiceCredentials() (*servicecredentials.Module, error)
 	SecretReencryption() (app.SecretReencryption, error)
@@ -71,7 +69,6 @@ func newRoot(env string) *cli.Command {
 			serviceCredentialCommand(env),
 			presetCommand(),
 			eventsCommand(env),
-			verificationMailCommand(env),
 			healthcheckCommand(),
 		},
 	}

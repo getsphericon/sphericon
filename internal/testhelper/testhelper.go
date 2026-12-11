@@ -36,6 +36,7 @@ import (
 	apisite "github.com/getsphericon/sphericon/internal/api/site"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
+	"github.com/getsphericon/sphericon/internal/domain/content/images"
 	"github.com/getsphericon/sphericon/internal/domain/identity/idempotencykeys"
 	"github.com/getsphericon/sphericon/internal/domain/identity/noticedelivery"
 	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
@@ -509,12 +510,13 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		client := do.MustInvoke[*ent.Client](injector)
 		ws := do.MustInvoke[*workspaces.Module](injector)
 		p := performers{}
-		add(tb, p, txDB, ws, jobs.NewSendNoticeWorker(systemSender, do.MustInvoke[*noticedelivery.VerificationRecovery](injector), do.MustInvoke[*noticedelivery.StaffInvitationDelivery](injector)))
+		add(tb, p, txDB, ws, jobs.NewSendNoticeWorker(systemSender, do.MustInvoke[*noticedelivery.StaffInvitationDelivery](injector), do.MustInvoke[app.Clock](injector)))
 		addScheduled(tb, p, txDB, client, injector)
 		// The consumers of the domain events, core's and the Edition's (ADR 0101).
 		add(tb, p, txDB, ws, jobs.NewOrderEventWorker(client, do.MustInvoke[*orderrecording.UseCase](injector)))
 		add(tb, p, txDB, ws, jobs.NewBroadcastUnsubscribeEventWorker(client, do.MustInvoke[*broadcasts.Module](injector)))
 		add(tb, p, txDB, ws, jobs.NewMessageObservationWorker(client, do.MustInvoke[*outboundmessages.Module](injector)))
+		add(tb, p, txDB, ws, jobs.NewDeleteImageFilesWorker(do.MustInvoke[*images.Module](injector)))
 		add(tb, p, txDB, ws, jobs.NewSendConfirmationWorker(client, do.MustInvoke[*confirmationrequests.Module](injector)))
 		add(tb, p, txDB, ws, jobs.NewTrackingWithdrawalWorker(client, do.MustInvoke[*trackingwithdrawal.UseCase](injector)))
 		add(tb, p, txDB, ws, jobs.NewWithdrawUngrantedWorker(client, do.MustInvoke[*trackingwithdrawal.UseCase](injector)))

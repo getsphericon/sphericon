@@ -352,11 +352,13 @@ const (
 // with the opt-out in one transaction. Via says how, IntegrationID names the bot it came through (a
 // link's, the bot its message went out through), and the Broadcast or Automation of the message a
 // button was pressed on is named when it resolves.
+// Destination is the Telegram user id the opt-out is of, as sms.unsubscribed carries the number.
 // DedupID is unique per Contact, so a redelivery records nothing twice.
 type TelegramUnsubscribed struct {
 	WorkspaceID   int64  `json:"workspaceId"`
 	ContactID     int64  `json:"contactId"`
 	Email         string `json:"email,omitempty"`
+	Destination   string `json:"destination"`
 	IntegrationID int64  `json:"integrationId,omitempty"`
 	Via           string `json:"via"`
 	BroadcastID   int64  `json:"broadcastId,omitempty"`
@@ -369,7 +371,7 @@ func (*TelegramUnsubscribed) EventVersion() int  { return 1 }
 func (e *TelegramUnsubscribed) Workspace() int64 { return e.WorkspaceID }
 func (e *TelegramUnsubscribed) EventID() string  { return e.DedupID }
 func (e *TelegramUnsubscribed) Project() Projection {
-	props := map[string]any{"via": e.Via}
+	props := map[string]any{"via": e.Via, DestinationProperty: e.Destination}
 	setNonZero(props, "integrationId", e.IntegrationID)
 	setNonZero(props, "broadcastId", e.BroadcastID)
 	setNonZero(props, "automationId", e.AutomationID)
