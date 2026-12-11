@@ -5,32 +5,40 @@ import { cdp, userEvent } from 'vitest/browser'
 import { zConsentEvidence, zSiteUpdateContactInput } from '../generated/site/zod.gen.ts'
 import { fieldProblems } from '../test/problem.ts'
 import { renderWithProviders } from '../test/renderWithProviders.tsx'
-import { showFieldErrors } from './showFieldErrors.ts'
+import { placeRefusals, refusedBy } from './refusals.ts'
 import { submitForm } from './submitForm.ts'
 import { useAppForm } from './useAppForm.ts'
 
-// A form of two fields the contract bounds, saved through submitForm. Refuse stands in for a
-// refused write: it hands a problem to showFieldErrors and keeps what came back.
+// A form of two fields the contract bounds, saved through its submit. Its write is refused with
+// the way a server refuses it; `refusedBy` hands that to the form.
 const schema = zSiteUpdateContactInput.pick({ firstName: true, locale: true })
 const READ = { firstName: 'Ada', locale: '' }
 // The buttons' labels: a test's own words, not the app's catalog.
 const SAVE = 'Save'
-const REFUSE = 'Refuse'
+const PLACE = 'Place'
 
-function Probe({
-  sent,
-  refusal,
-  unplaced,
-}: {
-  sent: unknown[]
-  refusal: Record<string, string[]>
-  unplaced: unknown[]
-}) {
+async function refuse(refusal: Record<string, string[]>) {
+  // The generated client rejects with the problem body itself.
+  return await Promise.reject({
+    code: 'invalid_request',
+    status: 400,
+    errors: fieldProblems(refusal),
+  })
+}
+
+// The server's answers to the writes of the form's submits, one per submit; none is an accepted
+// write.
+type Write = () => Promise<unknown>
+
+function Probe({ sent, writes }: { sent: unknown[]; writes: Write[] }) {
   const form = useAppForm({
     defaultValues: READ,
-    validators: { onBlur: schema },
-    onSubmit: ({ value }) => {
-      sent.push(value)
+    validators: {
+      onDynamic: schema,
+      onSubmitAsync: async ({ value, formApi }) => {
+        sent.push(value)
+        return refusedBy(formApi, writes.shift()?.())
+      },
     },
   })
   return (
@@ -45,45 +53,28 @@ function Probe({
       </form.AppField>
       <form.AppField name="locale">{(field) => <field.TextField label="Locale" />}</form.AppField>
       <Button type="submit">{SAVE}</Button>
-      <Button
-        onClick={() => {
-          unplaced.push(
-            showFieldErrors(form, {
-              code: 'invalid_request',
-              status: 400,
-              errors: fieldProblems(refusal),
-            }),
-          )
-        }}
-      >
-        {REFUSE}
-      </Button>
     </form>
   )
 }
 
-test('a refusal shows under its field, and Save sends the same values again', async () => {
+test('a refused Save shows under its field, and Save sends the same values again', async () => {
   const sent: unknown[] = []
-  const unplaced: unknown[] = []
-  const screen = await renderWithProviders(
-    <Probe sent={sent} refusal={{ firstName: ['Taken'] }} unplaced={unplaced} />,
-  )
-  await screen.getByRole('button', { name: 'Save' }).click()
-  await screen.getByRole('button', { name: 'Refuse' }).click()
+  const writes: Write[] = [async () => refuse({ firstName: ['Taken'] })]
+  const screen = await renderWithProviders(<Probe sent={sent} writes={writes} />)
+  await screen.getByRole('button', { name: SAVE }).click()
 
   await expect.element(screen.getByText('Taken')).toBeVisible()
   await expect.element(screen.getByLabelText('First name')).toHaveAttribute('aria-invalid', 'true')
-  expect(unplaced).toEqual([undefined])
 
-  await screen.getByRole('button', { name: 'Save' }).click()
+  await screen.getByRole('button', { name: SAVE }).click()
+  await expect.element(screen.getByText('Taken')).not.toBeInTheDocument()
   await expect.poll(() => sent).toEqual([READ, READ])
 })
 
 test("a refusal's next change of its field takes it away", async () => {
-  const screen = await renderWithProviders(
-    <Probe sent={[]} refusal={{ firstName: ['Taken'] }} unplaced={[]} />,
-  )
-  await screen.getByRole('button', { name: 'Refuse' }).click()
+  const writes: Write[] = [async () => refuse({ firstName: ['Taken'] })]
+  const screen = await renderWithProviders(<Probe sent={[]} writes={writes} />)
+  await screen.getByRole('button', { name: SAVE }).click()
   await expect.element(screen.getByText('Taken')).toBeVisible()
 
   await screen.getByLabelText('First name').fill('Grace')
@@ -91,35 +82,84 @@ test("a refusal's next change of its field takes it away", async () => {
   await expect.element(screen.getByText('Taken')).not.toBeInTheDocument()
 })
 
-test('the messages of paths no field renders come back as the server wrote them', async () => {
-  const unplaced: unknown[] = []
-  const screen = await renderWithProviders(
-    <Probe
-      sent={[]}
-      refusal={{ firstName: ['Taken'], 'entries[1].name': ['Unknown'] }}
-      unplaced={unplaced}
-    />,
-  )
-  await screen.getByRole('button', { name: 'Refuse' }).click()
+test('a refusal that names a path no field renders still shows the messages of the fields that are', async () => {
+  const writes: Write[] = [
+    async () => refuse({ firstName: ['Taken'], 'entries[1].name': ['Unknown'] }),
+  ]
+  const screen = await renderWithProviders(<Probe sent={[]} writes={writes} />)
+
+  await screen.getByRole('button', { name: SAVE }).click()
 
   await expect.element(screen.getByText('Taken')).toBeVisible()
-  expect(unplaced).toEqual([{ 'entries[1].name': ['Unknown'] }])
+  await expect.element(screen.getByText('Unknown')).not.toBeInTheDocument()
 })
 
 test('a problem that names no field comes back whole for the toast', async () => {
   const unplaced: unknown[] = []
-  const screen = await renderWithProviders(<Probe sent={[]} refusal={{}} unplaced={unplaced} />)
-  await screen.getByRole('button', { name: 'Refuse' }).click()
+  function Place() {
+    const form = useAppForm({ defaultValues: READ })
+    return (
+      <Button
+        onClick={() => {
+          unplaced.push(
+            placeRefusals(form, { code: 'invalid_request', status: 400, errors: [] }).unplaced,
+          )
+        }}
+      >
+        {PLACE}
+      </Button>
+    )
+  }
+  const screen = await renderWithProviders(<Place />)
+
+  await screen.getByRole('button', { name: PLACE }).click()
+
   expect(unplaced).toEqual([{}])
+})
+
+test('the messages of paths no field renders come back as the server wrote them', async () => {
+  const unplaced: unknown[] = []
+  const refusal = { 'entries[1].name': ['Unknown'], firstName: ['Taken'] }
+  function Place() {
+    const form = useAppForm({ defaultValues: READ })
+    return (
+      <>
+        <form.AppField name="firstName">
+          {(field) => <field.TextField label="First name" />}
+        </form.AppField>
+        <Button
+          onClick={() => {
+            unplaced.push(
+              placeRefusals(form, {
+                code: 'invalid_request',
+                status: 400,
+                errors: fieldProblems(refusal),
+              }).unplaced,
+            )
+          }}
+        >
+          {PLACE}
+        </Button>
+      </>
+    )
+  }
+  const screen = await renderWithProviders(<Place />)
+  await screen.getByRole('button', { name: PLACE }).click()
+
+  expect(unplaced).toEqual([{ 'entries[1].name': ['Unknown'] }])
 })
 
 test('a refused list is saved again once one of its rows changed', async () => {
   const sent: unknown[] = []
+  const writes: Write[] = [async () => refuse({ entries: ['Too few'] })]
   function Entries() {
     const form = useAppForm({
       defaultValues: { entries: [{ name: 'Ada' }] },
-      onSubmit: ({ value }) => {
-        sent.push(value)
+      validators: {
+        onSubmitAsync: async ({ value, formApi }) => {
+          sent.push(value)
+          return refusedBy(formApi, writes.shift()?.())
+        },
       },
     })
     return (
@@ -140,67 +180,58 @@ test('a refused list is saved again once one of its rows changed', async () => {
           )}
         </form.AppField>
         <Button type="submit">{SAVE}</Button>
-        <Button
-          onClick={() => {
-            showFieldErrors(form, {
-              code: 'invalid_request',
-              status: 400,
-              errors: fieldProblems({ entries: ['Too few'] }),
-            })
-          }}
-        >
-          {REFUSE}
-        </Button>
       </form>
     )
   }
   const screen = await renderWithProviders(<Entries />)
-  await screen.getByRole('button', { name: 'Refuse' }).click()
+  await screen.getByRole('button', { name: SAVE }).click()
   await expect.element(screen.getByText('Too few')).toBeVisible()
 
   // A row is a field of its own: its change leaves the list's refusal in place.
   await screen.getByLabelText('Name').fill('Grace')
-  await screen.getByRole('button', { name: 'Save' }).click()
+  await screen.getByRole('button', { name: SAVE }).click()
 
-  await expect.poll(() => sent).toEqual([{ entries: [{ name: 'Grace' }] }])
+  await expect
+    .poll(() => sent)
+    .toEqual([{ entries: [{ name: 'Ada' }] }, { entries: [{ name: 'Grace' }] }])
+  await expect.element(screen.getByText('Too few')).not.toBeInTheDocument()
 })
 
 test('a refusal of a part of a list no field renders shows under the list', async () => {
-  const unplaced: unknown[] = []
   function Entries() {
-    const form = useAppForm({ defaultValues: { entries: [{ name: 'Ada', email: '' }] } })
+    const form = useAppForm({
+      defaultValues: { entries: [{ name: 'Ada', email: '' }] },
+      validators: {
+        onSubmitAsync: async ({ formApi }) =>
+          refusedBy(formApi, refuse({ 'entries[0].email': ['Enter a valid email address.'] })),
+      },
+    })
     return (
-      <form.AppField name="entries" mode="array">
-        {(list) => (
-          <>
-            <form.AppField name="entries[0].name">
-              {(field) => <field.TextField label="Name" />}
-            </form.AppField>
-            <list.ErrorText />
-            <Button
-              onClick={() => {
-                unplaced.push(
-                  showFieldErrors(form, {
-                    code: 'invalid_request',
-                    status: 400,
-                    errors: fieldProblems({ 'entries[0].email': ['Enter a valid email address.'] }),
-                  }),
-                )
-              }}
-            >
-              {REFUSE}
-            </Button>
-          </>
-        )}
-      </form.AppField>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault()
+          void submitForm(form)
+        }}
+      >
+        <form.AppField name="entries" mode="array">
+          {(list) => (
+            <>
+              <form.AppField name="entries[0].name">
+                {(field) => <field.TextField label="Name" />}
+              </form.AppField>
+              <list.ErrorText />
+            </>
+          )}
+        </form.AppField>
+        <Button type="submit">{SAVE}</Button>
+      </form>
     )
   }
   const screen = await renderWithProviders(<Entries />)
-  await screen.getByRole('button', { name: 'Refuse' }).click()
+  await screen.getByRole('button', { name: SAVE }).click()
 
   await expect.element(screen.getByText('Enter a valid email address.')).toBeVisible()
   await expect.element(screen.getByLabelText('Name')).not.toHaveAttribute('aria-invalid')
-  expect(unplaced).toEqual([undefined])
 })
 
 test('Save shows a schema error in a field never edited and does not send', async () => {
@@ -208,7 +239,7 @@ test('Save shows a schema error in a field never edited and does not send', asyn
   function TooLong() {
     const form = useAppForm({
       defaultValues: { firstName: 'Ada', locale: 'x'.repeat(36) },
-      validators: { onBlur: schema },
+      validators: { onDynamic: schema },
       onSubmit: ({ value }) => {
         sent.push(value)
       },
@@ -272,7 +303,7 @@ function topEdgeOf(element: Element) {
 function Evidence({ submitters }: { submitters: unknown[] }) {
   const form = useAppForm({
     defaultValues: { wording: '', source: '', brand: '' },
-    validators: { onBlur: zConsentEvidence },
+    validators: { onDynamic: zConsentEvidence },
   })
   return (
     <form
@@ -290,33 +321,51 @@ function Evidence({ submitters }: { submitters: unknown[] }) {
   )
 }
 
-test('an invalid value stays quiet during first input, even after another field was checked', async () => {
+// ADR 0228: one validation mode for every form, quiet until the first submit, then on each change.
+test('leaving a field with a mistake before the first submit shows no error', async () => {
   const screen = await renderWithProviders(<Evidence submitters={[]} />)
-  await screen.getByLabelText('Wording').fill('Consent')
-  const source = screen.getByLabelText('Source')
-  await source.click()
-  await userEvent.keyboard('x{Backspace}')
-  await expect.element(source).not.toHaveAttribute('aria-invalid')
-  await userEvent.keyboard('{Tab}')
-  await expect.element(source).toHaveAttribute('aria-invalid', 'true')
-  await source.fill('signup')
-  await userEvent.keyboard('{Tab}')
-  await expect.element(source).not.toHaveAttribute('aria-invalid')
+  const wording = screen.getByLabelText('Wording')
+  await wording.click()
+  await userEvent.keyboard('x{Backspace}{Tab}')
+  await userEvent.keyboard('{Tab}{Tab}')
+
+  await expect.element(wording).not.toHaveAttribute('aria-invalid')
+  await expect.element(screen.getByLabelText('Source')).not.toHaveAttribute('aria-invalid')
+  await expect.element(screen.getByLabelText('Brand')).not.toHaveAttribute('aria-invalid')
 })
 
-test('Enter saves a correction before the field blurs again', async () => {
+test('after a submit a correction clears its error on change, and a new mistake shows on change', async () => {
   const sent: unknown[] = []
-  const screen = await renderWithProviders(<Probe sent={sent} refusal={{}} unplaced={[]} />)
+  const screen = await renderWithProviders(<Probe sent={sent} writes={[]} />)
   const locale = screen.getByLabelText('Locale')
   await locale.fill('x'.repeat(36))
-  await userEvent.tab()
+  await expect.element(locale).not.toHaveAttribute('aria-invalid')
+  await screen.getByRole('button', { name: SAVE }).click()
+  await expect.element(locale).toHaveAttribute('aria-invalid', 'true')
+
+  await locale.fill('en')
+  await expect.element(locale).not.toHaveAttribute('aria-invalid')
+
+  await locale.fill('x'.repeat(36))
+  await expect.element(locale).toHaveAttribute('aria-invalid', 'true')
+  expect(sent).toEqual([])
+})
+
+test('Enter saves a correction made after a refused submit', async () => {
+  const sent: unknown[] = []
+  const screen = await renderWithProviders(<Probe sent={sent} writes={[]} />)
+  const locale = screen.getByLabelText('Locale')
+  await locale.fill('x'.repeat(36))
+  await userEvent.keyboard('{Enter}')
   await expect.element(locale).toHaveAttribute('aria-invalid', 'true')
   await locale.fill('en')
   await userEvent.keyboard('{Enter}')
   await expect.poll(() => sent).toEqual([{ ...READ, locale: 'en' }])
 })
 
-test('the first press on Save submits from a changed invalid field', async () => {
+// The press on Save takes the focus from a field. No error appears on that blur, so Save does not
+// move under the held button and the press ends on it: click, submit (#2284).
+test('a press on Save submits when it takes the focus from a changed invalid field', async () => {
   const submitters: unknown[] = []
   const screen = await renderWithProviders(<Evidence submitters={submitters} />)
   await screen.getByLabelText('Brand').click()
@@ -324,17 +373,14 @@ test('the first press on Save submits from a changed invalid field', async () =>
   const { x, y } = topEdgeOf(screen.getByRole('button', { name: SAVE }).element())
   await press(x, y)
   await expect.poll(() => submitters).toEqual([SAVE])
+  // The submit checks every field: the ones never focused show their errors too.
   await expect.element(screen.getByLabelText('Source')).toHaveAttribute('aria-invalid', 'true')
   await expect.element(screen.getByLabelText('Brand')).toHaveAttribute('aria-invalid', 'true')
 })
 
-// The press on Save takes the focus from Brand, which was never changed. An error shown on that
-// blur would push Save down under the held button, and the press would end beside it: no click,
-// no submit (#2284).
 test('a press on Save submits when it takes the focus from an empty field that was never changed', async () => {
   const submitters: unknown[] = []
   const screen = await renderWithProviders(<Evidence submitters={submitters} />)
-  // Leaving Wording runs the schema, including the fields not reached yet.
   await screen.getByLabelText('Wording').fill('I agree')
   await screen.getByLabelText('Brand').click()
   const { x, y } = topEdgeOf(screen.getByRole('button', { name: SAVE }).element())
@@ -342,33 +388,8 @@ test('a press on Save submits when it takes the focus from an empty field that w
   await press(x, y)
 
   await expect.poll(() => submitters).toEqual([SAVE])
-  // The submit touches every field: Source, never focused, shows its error too.
   await expect.element(screen.getByLabelText('Source')).toHaveAttribute('aria-invalid', 'true')
   await expect.element(screen.getByLabelText('Brand')).toHaveAttribute('aria-invalid', 'true')
-})
-
-// Tab leaves a field as a click does: the form cannot tell them apart without tracking presses, so
-// a field Tab passes through unchanged shows nothing until the submit (ADR 0205).
-test('Tab through an empty field never changed shows no error until the submit, and a changed one shows it', async () => {
-  const submitters: unknown[] = []
-  const screen = await renderWithProviders(<Evidence submitters={submitters} />)
-  await screen.getByLabelText('Wording').fill('I agree')
-  await userEvent.keyboard('{Tab}')
-  await expect.element(screen.getByLabelText('Source')).toHaveFocus()
-  await userEvent.keyboard('{Tab}')
-  await expect.element(screen.getByLabelText('Brand')).toHaveFocus()
-  await expect.element(screen.getByLabelText('Source')).not.toHaveAttribute('aria-invalid')
-
-  // Brand typed and emptied again changed: Tab out of it shows its error at once.
-  await userEvent.keyboard('x{Backspace}{Tab}')
-  await expect.element(screen.getByRole('button', { name: SAVE })).toHaveFocus()
-  await expect.element(screen.getByLabelText('Brand')).toHaveAttribute('aria-invalid', 'true')
-  await expect.element(screen.getByLabelText('Source')).not.toHaveAttribute('aria-invalid')
-
-  await userEvent.keyboard('{Enter}')
-
-  await expect.poll(() => submitters).toEqual([SAVE])
-  await expect.element(screen.getByLabelText('Source')).toHaveAttribute('aria-invalid', 'true')
 })
 
 test('a NumberField hands the form a number as typed, and null while it is blank', async () => {

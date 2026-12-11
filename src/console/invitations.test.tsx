@@ -9,14 +9,14 @@ import {
   handleStaffAuthLogin,
   handleStaffAuthLogout,
   handleStaffAuthSecondFactor,
+  handleStaffInstanceGetLicense,
   handleStaffInvitationsCreate,
   handleStaffInvitationsList,
   handleStaffMeGet,
 } from '../generated/staff/msw.gen.ts'
 import { StaffPermission } from '../generated/staff/types.gen.ts'
-import { handleStaffWorkspacesList } from '../generated/staffee/msw.gen.ts'
 import { expectAccessible } from '../test/expectAccessible.ts'
-import { testId, TIMESTAMPS } from '../test/payloads.ts'
+import { staffLicense, testId, TIMESTAMPS } from '../test/payloads.ts'
 import { problem } from '../test/problem.ts'
 import { recording } from '../test/recording.ts'
 import { renderApp } from '../test/renderWithRouter.tsx'
@@ -52,7 +52,7 @@ function staffInvitationJourney() {
 
   worker.use(
     handleStaffMeGet(() => (staff ? HttpResponse.json(staff) : problem(401))),
-    handleStaffWorkspacesList(() => problem(404)),
+    handleStaffInstanceGetLicense({ body: staffLicense() }),
     handleStaffInvitationsList(() => HttpResponse.json({ items: pending ? [invitation] : [] })),
     handleStaffInvitationsCreate(async ({ request }) => {
       issued.push(await request.json())

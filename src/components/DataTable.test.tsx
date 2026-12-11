@@ -1,3 +1,5 @@
+import { Button } from '@mantine/core'
+import type { ComponentProps } from 'react'
 import { expect, test } from 'vitest'
 
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
@@ -5,6 +7,8 @@ import { contactProfile } from '../utils/contactProfile.ts'
 import { ContactProfileLink } from './ContactProfileLink.tsx'
 import { DataTable } from './DataTable.tsx'
 import type { RowClick } from './DataTable.tsx'
+
+const LIVE = 'Live'
 
 interface Row {
   id: string
@@ -129,4 +133,52 @@ test('a row without details opens nothing', async () => {
   await row.getByRole('cell', { name: 'has none' }).click()
 
   await expect.element(screen.getByText('Details of Nobody')).not.toBeInTheDocument()
+})
+
+// A table with a toolbar: which of search and Refresh it shows is the page's choice, and the page
+// may put its own switches in the toolbar.
+async function renderToolbar(props: Partial<ComponentProps<typeof DataTable<Row>>>) {
+  return renderWithRouter(
+    <DataTable<Row>
+      data={rows}
+      rowClick="none"
+      columns={[{ accessorKey: 'name', header: 'Name' }]}
+      emptyState="Nothing here"
+      {...props}
+    />,
+  )
+}
+
+test('a table can show Refresh without search', async () => {
+  const { screen } = await renderToolbar({ refreshQueryKey: ['rows'], search: false })
+
+  await expect.element(screen.getByRole('button', { name: 'Refresh' })).toBeInTheDocument()
+  await expect.element(screen.getByRole('textbox')).not.toBeInTheDocument()
+})
+
+test('a table can show search without Refresh', async () => {
+  const { screen } = await renderToolbar({ search: true })
+
+  await expect.element(screen.getByRole('textbox')).toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Refresh' })).not.toBeInTheDocument()
+})
+
+test('a page puts its own switches in the toolbar', async () => {
+  const { screen } = await renderToolbar({
+    refreshQueryKey: ['rows'],
+    switches: <Button>{LIVE}</Button>,
+  })
+
+  await expect.element(screen.getByRole('button', { name: LIVE })).toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Refresh' })).toBeInTheDocument()
+})
+
+test('a search that matches nothing shows the no-match state, and Clear brings the rows back', async () => {
+  const { screen } = await renderToolbar({ search: true })
+
+  await screen.getByRole('textbox').fill('zzz')
+  await expect.element(screen.getByText('No matching records')).toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Clear filter' }).click()
+
+  await expect.element(screen.getByText('Ada')).toBeInTheDocument()
 })

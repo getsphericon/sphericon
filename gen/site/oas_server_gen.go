@@ -174,10 +174,10 @@ type Handler interface {
 	// is unknown, already verified or unverified, so it adds no enumeration; only an Unverified User gets
 	// a mail. Uses Sign-up's address wait (ADR 0223) when email verification is required and has its own
 	// per-IP limit. When verification is off, the per-address budget is silent and acceptance carries no
-	// schedule.
+	// `nextRequestAt`.
 	//
 	// POST /auth/resend-verification
-	SiteAuthResendVerification(ctx context.Context, req *SiteResendVerificationInput, params SiteAuthResendVerificationParams) (SiteAuthResendVerificationRes, error)
+	SiteAuthResendVerification(ctx context.Context, req *SiteResendVerificationInput, params SiteAuthResendVerificationParams) (*SiteVerificationRequestAccepted, error)
 	// SiteAuthResetPassword implements SiteAuth_resetPassword operation.
 	//
 	// Set a new password from a reset token. A password outside the length rule answers 400 with the field
@@ -198,18 +198,18 @@ type Handler interface {
 	//
 	// Create an Unverified User (ADR 0030): no session, no Workspace. A verification mail request is
 	// accepted (202) subject to the same address wait as verification resend (ADR 0223). An address wait
-	// refuses the request with 429, Retry-After, and the same Verification-Next-Request-At and optional
-	// Verification-Wait headers as the accepted response. The answer is the same for taken and untaken
-	// addresses (ADR 0031): the owner of a taken address gets a notice by mail instead. Acceptance sets
-	// the Sign-up browser cookie (httpOnly, SameSite=Strict, scoped to the auth prefix shared by verify
-	// and resend), which binds the link to this browser, so the header does not say whether the address is
-	// taken either. The password is required (400 otherwise). On an Instance that does not require email
-	// verification (the selfhosted Mode) there is no mail to carry that notice and no link: the request
-	// creates a Verified User with its first Workspace at once (202, no session and no cookie: the User
-	// signs in next), and a taken address answers 409. Sign-up is open on every Instance (ADR 0063).
+	// refuses the request with 429, Retry-After, and the problem's `nextRequestAt`, the field the accepted
+	// response carries too. The answer is the same for taken and untaken addresses (ADR 0031): the owner
+	// of a taken address gets a notice by mail instead. Acceptance sets the Sign-up browser cookie
+	// (httpOnly, SameSite=Strict, scoped to the auth prefix shared by verify and resend), which binds the
+	// link to this browser, so the header does not say whether the address is taken either. The password
+	// is required (400 otherwise). On an Instance that does not require email verification (the selfhosted
+	// Mode) there is no mail to carry that notice and no link: the request creates a Verified User with
+	// its first Workspace at once (202, no session and no cookie: the User signs in next), and a taken
+	// address answers 409. Sign-up is open on every Instance (ADR 0063).
 	//
 	// POST /auth/sign-up
-	SiteAuthSignUp(ctx context.Context, req *SiteSignUpInput) (SiteAuthSignUpRes, error)
+	SiteAuthSignUp(ctx context.Context, req *SiteSignUpInput) (*SiteVerificationRequestAcceptedHeaders, error)
 	// SiteAuthSigninCallback implements SiteAuth_signinCallback operation.
 	//
 	// Where the provider sends the browser back (the redirect URI derived from the app URL). Always
@@ -1488,6 +1488,15 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/contacts/{contactId}/sms-confirmations
 	SiteSmsConsentsConfirm(ctx context.Context, req *ConsentEvidence, params SiteSmsConsentsConfirmParams) (*SmsConsent, error)
+	// SiteSmsPreviewRender implements SiteSmsPreview_render operation.
+	//
+	// Render an SMS's text that is not saved, for its editor's Preview: the text a send of it would go out
+	// as to a sample Contact, from the same render, and the parts it takes. It writes nothing and sends
+	// nothing. A text that does not render is a 400 with its reason under `/text`, as a save's. Every
+	// Member who may edit a message may preview it.
+	//
+	// POST /workspaces/{workspaceId}/sms-preview
+	SiteSmsPreviewRender(ctx context.Context, req *SitePreviewSmsInput, params SiteSmsPreviewRenderParams) (*SitePreviewSmsResult, error)
 	// SiteSuppressionsCreate implements SiteSuppressions_create operation.
 	//
 	// Manually suppress an address (reason = manual; idempotent per address). Owners and admins only.
@@ -1568,6 +1577,15 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/contacts/{contactId}/bindings
 	SiteTelegramListBindings(ctx context.Context, params SiteTelegramListBindingsParams) ([]SiteBindingResource, error)
+	// SiteTelegramPreviewRender implements SiteTelegramPreview_render operation.
+	//
+	// Render a Telegram message's text that is not saved, for its editor's Preview: the text a send of it
+	// would go out as to a sample Contact, from the same render. It writes nothing and sends nothing. A
+	// text that does not render is a 400 with its reason under `/text`, as a save's. Every Member who may
+	// edit a message may preview it.
+	//
+	// POST /workspaces/{workspaceId}/telegram-preview
+	SiteTelegramPreviewRender(ctx context.Context, req *SitePreviewTelegramInput, params SiteTelegramPreviewRenderParams) (*SitePreviewTelegramResult, error)
 	// SiteTemplatesCreate implements SiteTemplates_create operation.
 	//
 	// Create a resource from the site UI.

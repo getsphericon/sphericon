@@ -3,6 +3,8 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
+import { refusedBy } from '../../../forms/refusals.ts'
+import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import {
@@ -24,8 +26,11 @@ export function EmailTestSendForm({ path }: { path: { workspaceId: string; id: s
   const start: EmailTestSendValues = { email: me.email }
   const form = useAppForm({
     defaultValues: start,
-    validators: { onBlur: zSiteTestSendEmailBroadcastInput },
-    onSubmit: ({ value }) => send(value),
+    validators: {
+      onDynamic: zSiteTestSendEmailBroadcastInput,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, send(value)),
+    },
   })
   const mutation = useResourceMutation({
     mutation: siteEmailBroadcastsTestSendMutation(),
@@ -33,8 +38,8 @@ export function EmailTestSendForm({ path }: { path: { workspaceId: string; id: s
     errorTitle: t(($) => $.alerts.broadcastSendErrorTitle),
     form,
   })
-  function send(value: EmailTestSendValues) {
-    mutation.mutate({ path, body: value })
+  async function send(value: EmailTestSendValues) {
+    await mutation.mutateAsync({ path, body: value })
   }
   return (
     <SaveForm form={form} pending={mutation.isPending}>

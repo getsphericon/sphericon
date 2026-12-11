@@ -1,8 +1,9 @@
 import { HttpResponse } from 'msw'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 
 import { handleSiteEventsActions, handleSiteEventsList } from '../../generated/site/msw.gen.ts'
 import { Route as activityRoute } from '../../routes/workspaces/$workspaceId/activity.tsx'
+import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { eventActions, testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
@@ -119,4 +120,72 @@ test('shows an error alert when the feed fails to load', async () => {
   const { screen } = await renderWithRouter(<ActivityPage />, mount)
 
   await expect.element(screen.getByText('Failed to load activity')).toBeInTheDocument()
+})
+
+const feedPage = (items: object[], pageNumber: number, totalItems: number) => ({
+  items,
+  page: pageNumber,
+  pageSize: 25,
+  totalItems,
+  totalPages: Math.ceil(totalItems / 25),
+})
+
+test('pages the feed through the route and a filter matching nothing offers Clear', async () => {
+  const pages = new Map([
+    ['1|', feedPage([event(1)], 1, 60)],
+    ['2|', feedPage([event(2)], 2, 60)],
+    ['1|purchase', feedPage([], 1, 0)],
+  ])
+  worker.use(
+    handleSiteEventsActions({ body: eventActions(['purchase']) }),
+    handleSiteEventsList(({ request }) => {
+      const params = new URL(request.url).searchParams
+      return HttpResponse.json(
+        answerOf(pages, `${params.get('page')}|${params.get('action') ?? ''}`),
+      )
+    }),
+  )
+  const { screen, router } = await renderWithRouter(<ActivityPage />, mount)
+
+  await expect.element(screen.getByText('anon:1')).toBeVisible()
+  await screen.getByRole('button', { name: 'Next page' }).click()
+  await expect.element(screen.getByText('anon:2')).toBeVisible()
+  expect(router.state.location.search).toMatchObject({ page: 2 })
+
+  await screen.getByRole('button', { name: 'Action', exact: true }).click()
+  await screen.getByRole('radio', { name: 'purchase' }).click()
+  await expect.element(screen.getByText('No matching records')).toBeVisible()
+  expect(router.state.location.search).toEqual({ action: 'purchase' })
+
+  await screen.getByRole('button', { name: 'Clear filter' }).click()
+  await expect.element(screen.getByText('anon:1')).toBeVisible()
+  expect(router.state.location.search).toEqual({})
+})
+
+test('live mode refetches the feed at its interval until it is switched off', async () => {
+  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'] })
+  try {
+    // Each read of the feed brings the next event, so a refetch shows as a new row.
+    const reads: number[] = []
+    worker.use(
+      handleSiteEventsActions({ body: eventActions() }),
+      handleSiteEventsList(() => {
+        const served = reads.length + 1
+        reads.push(served)
+        return HttpResponse.json(feedPage([event(served)], 1, 1))
+      }),
+    )
+    const { screen } = await renderWithRouter(<ActivityPage />, mount)
+    await expect.element(screen.getByText('anon:1')).toBeVisible()
+
+    await vi.advanceTimersByTimeAsync(5000)
+    await expect.element(screen.getByText('anon:2')).toBeVisible()
+
+    await screen.getByLabelText('Live').click()
+    const paused = [...reads]
+    await vi.advanceTimersByTimeAsync(15_000)
+    expect(reads).toEqual(paused)
+  } finally {
+    vi.useRealTimers()
+  }
 })

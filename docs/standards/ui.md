@@ -101,9 +101,9 @@ tables and controls use the width their layout provides.
   it ("Disabled actions").
 - **A page of one resource** has, at the right of its title: Publish, the filled action of its
   state, then one `Button.Group` of Revert (while a draft is pending), Edit
-  (`EditLink`, a pencil) and its menu (`ResourceActionsMenu`). When the menu is the only header action, its
+  (`EditLink`, a pencil) and its menu. When the menu is the only header action, it is a `ResourceActionsMenu`, whose
   button shows the resource-specific label ("Message actions"). Beside Edit or Preview, it is a
-  compact chevron with the resource-specific label in its tooltip and accessible name. When the
+  `ResourceActionsChevron`, a compact chevron with the resource-specific label in its tooltip and accessible name. When the
   title and controls need more than one line, the controls wrap below the title with their labels
   visible. `DraftControls` draws Publish and Revert and takes the rest of the group as its children.
   The menu holds what is rare (an export of the resource's data, Archive and Restore), a stop
@@ -192,13 +192,13 @@ always red.
 
 A console form is a TanStack form (ADR 0205): `useAppForm` with the bound Mantine fields of
 `src/forms`, its schema the contract's write as generated, and its values that write's as they are
-(ADR 0206). The validation timing is the library's, and the page writes nothing for it.
+(ADR 0206). The validation timing is one for every form (ADR 0228), set in `useAppForm`, and the
+page writes nothing for it.
 
-- A field first shows a schema error when the person leaves it after editing. The next blur
-  checks the correction. An Automation panel uses TanStack Form's default revalidation on
-  change after Save so a correction clears before the next canvas control is pressed. Submit checks every field and shows all errors, including those in
-  untouched fields. When a pointer press moves focus to Submit, that click runs validation
-  so an error cannot move the button before the press ends.
+- A form is quiet until its first submit: leaving a field shows no error, so no error can move a
+  button under a press. Submit checks every field and shows all errors, including those in untouched
+  fields; from then on each change checks the form, so correcting a field clears its error as it is
+  typed. An Automation panel behaves the same.
 - An error about one field, from the schema or from the server (a name already taken), shows under
   that field. An error with no field (a Permission) is an `ApiErrorAlert` above the submit button,
   or a toast. No "fix all errors" banner.
@@ -213,26 +213,29 @@ A console form is a TanStack form (ADR 0205): `useAppForm` with the bound Mantin
 
 How it is written (the Contact's create modal and edit page, `src/pages/contacts/resource.tsx`):
 
-- **The form.** `useAppForm` with the schema as its `onBlur` validator, and a field as
+- **The form.** `useAppForm` with the schema as its `onDynamic` validator, and a field as
   `<form.AppField name="email">{(field) => <field.TextField label=… />}</form.AppField>`. A part of
   the form that two pages share takes the form through `withForm`. A component reads the form's
   values through `useSelector` or `form.Subscribe`, never `form.state`, which does not re-render it.
-- **The submit.** The form is rendered in `SaveForm` (`src/forms`), whose submit is `submitForm`:
-  the form's `handleSubmit` with the server's last refusal taken off the fields. `handleSubmit`
-  sends nothing while a field holds an error, and a field keeps a refusal until its own value
-  changes: a list refused as a whole changes only through its rows, and would never be sent again.
-  The form's `onSubmit` calls the mutation's `mutate`, never `mutateAsync`, which `handleSubmit`
-  would throw again.
-- **A refusal** reaches its fields through the form handed to `useResourceMutation` as its `form`
-  (`showFieldErrors`): each message shows under the field the form renders at the path the server
-  wrote (`entries[1].name`), or else under the nearest one above it (`params.user` on `params`,
-  `sendingWindows[0].days` on `sendingWindows`), whose next change takes it away; only a message
-  with no field on screen at or above its path is the toast. A field that shows the parts of its
-  value its own way (the generated params form of `InboundModal`) reads them from its error
-  (`refusalsOf`). It comes from the
-  mutation's `onError`, not from a form validator (TanStack Form's `onSubmitAsync` returning
-  `{ fields }`): a write of the form that is not its submit (a Broadcast's Send, its review) is
-  refused onto the same fields.
+- **The submit.** The form is rendered in `SaveForm` (`src/forms`), whose submit is `submitForm`: the
+  form's `handleSubmit`, after a sync validation that takes the last refusal off the fields (a list
+  refused as a whole changes only through its rows, and would otherwise never be sent again). The
+  write is made by the form's async submit validator, never by `onSubmit` (ADR 0228):
+  `onSubmitAsync: async ({ value, formApi }): Promise<Refused> => refusedBy(formApi, save(value))`,
+  where `save` is the mutation's `mutateAsync`. The page's `useResourceMutation` still gets the form
+  as its `form`, which only decides the toast.
+- **Every write of a form is its submit.** A form with more than one (a Broadcast's Save, the review
+  of its Send and the Send itself) names the action in the submit's meta, `submit(form, { action })`
+  of `useSubmitActions`, which also holds it for the validator, since TanStack Form gives the
+  validator no meta.
+- **A refusal** is what the async submit validator returns (`refusedBy`): field errors that the
+  library holds and clears, and no code writes or clears field meta. Each message shows under the
+  field the form renders at the path the server wrote (`entries[1].name`), or else under the nearest
+  one above it (`params.user` on `params`, `sendingWindows[0].days` on `sendingWindows`), at once,
+  until the field's next change (a list's, the next submit); only a message with no field on screen
+  at or above its path is the toast. A field that shows the parts of its value its own way (the
+  generated params form of `InboundModal`) reads them from its error (`refusalsOf`). A part of a
+  form taken through `withForm` names `onSubmitAsync: submitRefusals` in its validators, for the type.
 - **Every field the form renders shows its error**, or a refusal of it is lost: no toast, no
   message. A Mantine input takes it as `error`; a field no input draws (a list's rows, an editor
   that writes two fields) renders `<field.ErrorText />` under what edits it, and a control of a
@@ -287,6 +290,9 @@ the confirmation.
   title, with the add control at its right ("Page header"). The row under it, the table's toolbar,
   holds search and filters at the left and the table's actions at the right: it is
   the grid's own toolbar. The grid's footer shows the range and total, and its pagination.
+- A list the contract pages by cursor is a `CursorTable`, which has no pagination: Load more beneath
+  the rows loads the next page below them, spins while it loads, and shows a failed page's alert
+  above the button, which tries it again. The rows already shown stay.
 - Every row of a list opens something, by a click anywhere on it but on a control. The table
   declares what (`rowClick` of `DataTable` and `PagedTable`, which they require): `link` for a row
   with a page of its own (a resource, its report, a Contact it is about), whose name is a `RowLink`
@@ -348,8 +354,7 @@ the confirmation.
   read, not managed (`ReportBoundary`).
 - A table's actions are icons with their name in a tooltip at the right of its toolbar
   (`TableToolbarAction`, `src/components/TableRefresh.tsx`), never a menu: what acts on the rows (Export CSV, Delete all, a destructive one not red, behind its
-  confirmation), then Refresh last. Pass the list’s `refreshQueryKey` to `DataTable` for a toolbar with search at the left and Refresh at the right. A grid can supply a filter for its records in place of text search.
-  A grid with a custom toolbar places its search or filter and `TableRefresh` inside its `DataGrid.Toolbar`. Every server-backed grid has Refresh, including embedded
+  confirmation), then Refresh last. `DataTable` and `PagedTable` draw the one toolbar: search and filters at the left, a slot for the page's own switches (`switches`: Live, machine events), then `tableActions` and Refresh at the right. Pass the list’s `refreshQueryKey` for Refresh, which by default brings the grid's text search; `search` turns the search on or off apart from Refresh. A grid can supply a filter for its records in place of text search (`toolbarFilter`). A grid never builds its own toolbar. Every server-backed grid has Refresh, including embedded
   settings lists and console grids; it reloads the displayed query with its current filters and
   page. Creation and import belong to the add control of the page header. A visually hidden polite
   live region announces the last successful refresh. Keep freshness visible on screens where a
@@ -391,8 +396,8 @@ unpublished changes above a live version are a detail of that status, not a seco
 
 - **Empty** (no resource exists, or all were deleted) and **zero results** (a filter matches none)
   are two states. Zero results never invites the person to create something: a list passes
-  `PagedTable` its empty state, and `PagedTable` shows zero results itself while its search or a
-  filter is on ("No matching records", and "Clear filter" takes both out of the route).
+  its table (`DataTable`, `PagedTable`) as its empty state, and the table shows zero results itself, the one
+  state of both, while its search or a filter is on ("No matching records", and "Clear filter" takes both out of the route).
 - A heading that names the state ("No contacts", "No matches"), bold, no end punctuation. A
   description only when it says why it is empty or what to do, below a heading, punctuated as
   "Writing" says, never repeating the heading or the button.

@@ -316,6 +316,18 @@ export const zStaffInstanceTelemetry = z.object({
 });
 
 /**
+ * The Instance's own settings and state, which belong to no Workspace (ADR 0063): what a Staff
+ * member sees and decides about the Instance itself.
+ */
+export const zStaffInstanceState = z.object({
+  telemetry: zStaffInstanceTelemetry,
+  noticeAcknowledged: z.boolean(),
+  latestRelease: z.string().exactOptional(),
+  telemetrySchemaUrl: z.string(),
+  defaultSendCap: zStaffDefaultSendCap.exactOptional()
+});
+
+/**
  * Which Instance settings a Staff member may write in this deployment.
  */
 export const zStaffInstanceWriteOptions = z.object({
@@ -374,6 +386,16 @@ export const zStaffLegalDocumentDraftInput = z.strictObject({
 export const zStaffLegalDocumentPublishInput = z.strictObject({
   label: zLegalDocumentLabel
 });
+
+/**
+ * An Enterprise feature a License key switches on, each on its own (ADR 0035)
+ */
+export const zStaffLicenseFeature = z.enum([
+  'audit',
+  'retention',
+  'staff',
+  'export'
+]);
 
 /**
  * Sign in with an email and password. The email is a plain string: a malformed
@@ -520,19 +542,6 @@ export const zStaffInstanceAuditEntryList = z.object({
 });
 
 /**
- * The Instance's own settings and state, which belong to no Workspace (ADR 0063): what a Staff
- * member sees and decides about the Instance itself.
- */
-export const zStaffInstanceState = z.object({
-  telemetry: zStaffInstanceTelemetry,
-  noticeAcknowledged: z.boolean(),
-  latestRelease: z.string().exactOptional(),
-  licenseExpiredAt: zTimestamp.exactOptional(),
-  telemetrySchemaUrl: z.string(),
-  defaultSendCap: zStaffDefaultSendCap.exactOptional()
-});
-
-/**
  * A pending Staff invitation, including invitations that expired before activation.
  */
 export const zStaffInvitationResource = z.object({
@@ -599,6 +608,16 @@ export const zStaffLegalDocumentVersion = z.object({
  */
 export const zStaffLegalDocumentVersionList = z.object({
   items: z.array(zStaffLegalDocumentVersion)
+});
+
+/**
+ * The Instance's License as the console needs it: which Enterprise features are on. Every signed-in
+ * Staff member reads it, with no permission (ADR 0226), since which Enterprise sections the console
+ * offers depends on it.
+ */
+export const zStaffLicense = z.object({
+  features: z.array(zStaffLicenseFeature),
+  expiredAt: zTimestamp.exactOptional()
 });
 
 /**
@@ -680,6 +699,7 @@ export const zProblemDetails = z.object({
   instance: z.string().exactOptional(),
   errors: z.array(zFieldProblem).exactOptional(),
   retryAfter: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
+  nextRequestAt: zTimestamp.exactOptional(),
   debug: zProblemDebug.exactOptional(),
   usedBy: z.array(zUsedBy).exactOptional(),
   workspaces: z.array(zSoleOwnedWorkspace).exactOptional()
@@ -785,6 +805,11 @@ export const zStaffInstanceSetDefaultSendCapBody = zStaffDefaultSendCapInput;
  * The request has succeeded.
  */
 export const zStaffInstanceSetDefaultSendCapResponse = zStaffDefaultSendCapChange;
+
+/**
+ * The request has succeeded.
+ */
+export const zStaffInstanceGetLicenseResponse = zStaffLicense;
 
 /**
  * There is no content to send for this request, but the headers may be useful.

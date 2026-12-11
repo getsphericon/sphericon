@@ -11,7 +11,10 @@ import { AddButton, PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../components/Skeletons.tsx'
+import { refusedBy } from '../forms/refusals.ts'
+import type { Refused } from '../forms/refusals.ts'
 import { SaveForm } from '../forms/SaveForm.tsx'
+import { submitForm } from '../forms/submitForm.ts'
 import { useAppForm } from '../forms/useAppForm.ts'
 import {
   staffInvitationsCancelMutation,
@@ -40,18 +43,21 @@ function InviteStaff({ onIssued }: { onIssued: (issued: StaffInvitationIssued) =
   const totp = useStaffTOTPRetry()
   const form = useAppForm({
     defaultValues: { email: '', permissions: [] as StaffPermission[] },
-    validators: { onBlur: zStaffInvitationInput },
-    onSubmit: ({ value }) => issue(value),
+    validators: {
+      onDynamic: zStaffInvitationInput,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, issue(value)),
+    },
   })
   const create = useResourceMutation({
     mutation: { ...staffInvitationsCreateMutation(), gcTime: 0 },
     errorTitle: t(($) => $.console.invitations.createError),
     form,
-    handleError: (error, variables) => totp.handleError(error, () => create.mutate(variables)),
+    handleError: (error) => totp.handleError(error, () => void submitForm(form)),
     onDone: onIssued,
   })
-  function issue(body: StaffInvitationInput) {
-    create.mutate({ body })
+  async function issue(body: StaffInvitationInput) {
+    await create.mutateAsync({ body })
   }
 
   return (

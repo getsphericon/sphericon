@@ -1,24 +1,37 @@
 import { Button, Drawer, Text } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
 import { useDisclosure } from '@mantine/hooks'
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
-import { DataTable } from '../../components/DataTable.tsx'
-import type { GridQuery } from '../../components/useGridQuery.ts'
-import { useGridQuery } from '../../components/useGridQuery.ts'
-import { siteEnrollmentsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { PagedTable } from '../../components/PagedTable.tsx'
+import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
+import { Route as editRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
+import { withPage } from '../../searchSchemas.ts'
 import { contactProfile } from '../../utils/contactProfile.ts'
-import { serverPage } from '../../utils/serverPage.ts'
+import { failedEnrollmentsListQuery } from '../../utils/listQueries.ts'
 
 /**
  * A button with the number of Enrollments an HTTP step failed, opening the reason each recorded.
  * Renders nothing while none failed.
  */
-export function FailedEnrollments({
+export function FailedEnrollments(props: { workspaceId: string; automationId: string }) {
+  const { t } = useTranslation()
+  // A count that fails to load leaves no button, as a count of none does.
+  return (
+    <QueryBoundary
+      fallback={null}
+      errorTitle={t(($) => $.automations.failedEnrollmentsLoadError)}
+      renderError={() => null}
+    >
+      <FailedEnrollmentsButton {...props} />
+    </QueryBoundary>
+  )
+}
+
+function FailedEnrollmentsButton({
   workspaceId,
   automationId,
 }: {
@@ -28,27 +41,13 @@ export function FailedEnrollments({
   const { t } = useTranslation()
   const { formatNumber } = useFormat()
   const [opened, { open, close }] = useDisclosure(false)
-  const listOptions = siteEnrollmentsListOptions({
-    path: { workspaceId, automationId },
-    query: { status: 'failed', withFailure: true },
-  })
-  const failedQuery = useQuery(listOptions)
-
-  const [params, setParams] = useState<GridQuery>({})
-  const grid = useGridQuery(params, setParams)
-  const filteredOptions = siteEnrollmentsListOptions({
-    path: { workspaceId, automationId },
-    query: { status: 'failed', withFailure: true, ...grid.query },
-  })
-  const page = useQuery({
-    ...filteredOptions,
-    enabled: opened,
-    placeholderData: keepPreviousData,
-  }).data
-  const failed = (page?.items ?? []).flatMap(({ id, contactId, failure }) =>
-    failure ? [{ id, contactId, failure }] : [],
-  )
-  const total = failedQuery.data?.totalItems ?? 0
+  const search = editRoute.useSearch()
+  const pageNavigate = editRoute.useNavigate()
+  // The count on the button is the total of the list unsearched, which the route's loader has read.
+  const unsearched = useSuspenseQuery(
+    failedEnrollmentsListQuery(workspaceId, automationId, { page: 1 }),
+  ).data
+  const total = unsearched.totalItems
   if (total === 0) {
     return null
   }
@@ -61,12 +60,18 @@ export function FailedEnrollments({
         {title} ({formatNumber(total)})
       </Button>
       <Drawer opened={opened} onClose={close} title={title} position="right" size="xl">
-        <DataTable
-          searchPlaceholder={t(($) => $.automations.skippedEntriesContactFilter)}
-          options={{ ...grid.options, ...(page && serverPage(page, grid.setPage)) }}
-          refreshQueryKey={filteredOptions.queryKey}
-          mt="md"
-          data={failed}
+        <PagedTable
+          onPageChange={(next) => void pageNavigate({ search: withPage(next) })}
+          options={failedEnrollmentsListQuery(workspaceId, automationId, search)}
+          search={search}
+          searchField={
+            <DataGrid.GlobalFilter
+              placeholder={t(($) => $.automations.skippedEntriesContactFilter)}
+            />
+          }
+          loadErrorTitle={t(($) => $.automations.failedEnrollmentsLoadError)}
+          collection={title}
+          empty={{ title: t(($) => $.automations.noFailedEnrollments) }}
           rowClick={{ link: (record) => contactProfile(workspaceId, record.contactId) }}
           columns={[
             {
@@ -86,9 +91,11 @@ export function FailedEnrollments({
                   original: { failure },
                 },
               }) =>
-                t(($) => $.automations.failureKind[failure.kind], {
-                  status: Number(failure.status),
-                }),
+                failure
+                  ? t(($) => $.automations.failureKind[failure.kind], {
+                      status: Number(failure.status),
+                    })
+                  : null,
             },
             {
               id: 'response',
@@ -99,14 +106,12 @@ export function FailedEnrollments({
                 },
               }) => (
                 <Text size="sm" c="dimmed" lineClamp={2}>
-                  {failure.excerpt}
+                  {failure?.excerpt}
                 </Text>
               ),
             },
           ]}
-        >
-          {page && page.totalPages > 1 && <DataGrid.Footer withPageSize={false} />}
-        </DataTable>
+        />
       </Drawer>
     </>
   )

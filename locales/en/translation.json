@@ -53,7 +53,6 @@
     "details": "Event details",
     "live": "Live",
     "loadErrorTitle": "Failed to load activity",
-    "noMatches": "No events match",
     "noRecords": "No events yet",
     "occurredAt": "Occurred at",
     "openContact": "Open contact profile",
@@ -559,6 +558,7 @@
     "failedEnrollmentContact": "Contact",
     "failedEnrollmentReason": "Reason",
     "failedEnrollmentResponse": "Response",
+    "failedEnrollmentsLoadError": "Failed to load the failed enrollments",
     "failedEnrollmentsTitle": "Failed enrollments",
     "failureKind": {
       "blocked_address": "The address is not allowed",
@@ -610,6 +610,7 @@
     "nodeFigures": "{{sent}} sent · {{skipped}} skipped",
     "noEndEvent": "None",
     "noEnrollments": "No contacts enrolled yet",
+    "noFailedEnrollments": "No failed enrollments",
     "noRecords": "No automations",
     "noSkippedEntries": "No entries were skipped",
     "opens": "Opens",
@@ -651,14 +652,6 @@
       },
       "byStep": "By step",
       "byVersion": "By version",
-      "change": "Change",
-      "columns": {
-        "bar": "Share as a bar",
-        "base": "Over",
-        "count": "Count",
-        "figure": "Figure",
-        "share": "Share"
-      },
       "enrolledContacts_one": "{{count, number}} contact",
       "enrolledContacts_other": "{{count, number}} contacts",
       "enrollsOn": "Enrolls on",
@@ -889,13 +882,6 @@
       "recipients": "of recipients",
       "sent": "of sent",
       "tracked": "of tracked sent"
-    },
-    "columns": {
-      "bar": "Share as a bar",
-      "base": "Over",
-      "count": "Count",
-      "figure": "Figure",
-      "share": "Share"
     },
     "groups": {
       "delivery": "Delivery",
@@ -1430,15 +1416,14 @@
       "deleteMessage": "The job and its attempt history will be removed permanently.",
       "deleteTitle": "Delete job {{id}}?",
       "detail": "Job {{id}}",
-      "firstPage": "First page",
+      "empty": "No jobs",
       "id": "Job ID",
       "jobs": "Jobs",
       "kind": "Kind",
       "loadError": "Could not load the job queue",
-      "next": "Next page",
+      "loadMore": "Load more",
       "pause": "Pause queue",
       "paused": "Paused",
-      "previous": "Previous page",
       "queue": "Queue",
       "queues": "Queues",
       "resume": "Resume queue",
@@ -2023,7 +2008,6 @@
     "smsNoConsent": "No SMS consent recorded. Texts do not go to this number.",
     "smsOptedOut": "Opted out of SMS on {{at}}. Texts do not go to this number.",
     "smsOptOutVia": "How they opted out: {{via}}",
-    "smsProvenance": "How",
     "smsRecordConsent": "Record consent",
     "smsSource": "Source",
     "smsSourceHint": "Where the consent was collected, such as a checkout form or a phone call",
@@ -2207,6 +2191,16 @@
     "visited": "Visited \"{{name}}\"",
     "wasSent": "Was sent"
   },
+  "figureTable": {
+    "columns": {
+      "bar": "Share as a bar",
+      "base": "Over",
+      "change": "Change",
+      "count": "Count",
+      "figure": "Figure",
+      "share": "Share"
+    }
+  },
   "forgotPassword": {
     "backToLogin": "Back to sign in",
     "description": "Enter your email and we'll send you a reset link",
@@ -2372,9 +2366,7 @@
     "placeholder": "Write your message, or type / to add a heading, list or button",
     "previewButton": "Preview",
     "previewTitle": "Preview for a sample contact",
-    "uploadFailedTitle": "Picture not uploaded",
-    "uploadRunning": "A picture is still uploading. Save once it shows in the message.",
-    "uploadRunningTitle": "Not saved yet"
+    "uploadFailedTitle": "Picture not uploaded"
   },
   "messageRevenue": {
     "orders": "Orders",
@@ -3760,6 +3752,8 @@
     "counter": "{{characters}} · {{encoding}} · {{segments}}",
     "linkTracking": "Track links",
     "linkTrackingHint": "Each link goes out as a short link on your Tracking domain, so you see its clicks. The count includes the short links. Turn it off to keep your links as written.",
+    "previewFailedTitle": "The preview failed",
+    "previewRefusedTitle": "The text cannot be rendered",
     "segments_one": "{{count, number}} segment",
     "segments_other": "{{count, number}} segments",
     "tooLong": "Too long: a text may take {{limit, number}} characters in {{encoding}}. Shorten it to save."
@@ -3858,6 +3852,8 @@
     "linkPreviewCard": "Telegram shows the page's title, description and picture here",
     "placeholder": "Write the message",
     "placeholderWithImage": "Write the message, or drop a picture here",
+    "previewFailedTitle": "The preview failed",
+    "previewRefusedTitle": "The text cannot be rendered",
     "removeButton": "Remove button {{n, number}}",
     "spoiler": "Spoiler",
     "tooLong": "Telegram takes up to {{limit, number}} characters in {{what}}: it cannot go out until it is shorter",

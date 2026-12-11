@@ -6,18 +6,20 @@ import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route
 import type { UploadImage } from '../utils/pictures.ts'
 import { workspaceOptions } from '../utils/workspace.ts'
 import { useResourceMutation } from './useResourceMutation.ts'
+import { useUploadMeta } from './useUploadRunning.ts'
 
 // useUploadImage is how a message editor puts a picture into the message: to the Workspace's image
 // library (ADR 0078), which every Member who edits a message may upload to, the message holding its
-// public address. A failed upload is told by the mutation's toast, and rejects. A write of the
-// message waits while one runs (useUploadGuard). `upload` is null on an instance with no storage for
+// public address. A failed upload is told by the mutation's toast, and rejects. The message's
+// own Save and Send wait while one runs (useUploadRunning). `upload` is null on an instance with no storage for
 // uploads, where a picture goes in by its address, and while the Workspace is still read (`ready`).
 export function useUploadImage(): { upload: UploadImage | null; ready: boolean } {
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
   const workspace = useQuery(workspaceOptions(workspaceId))
+  const meta = useUploadMeta()
   const mutation = useResourceMutation({
-    mutation: { ...siteImagesUploadMutation(), meta: { messagePicture: true } },
+    mutation: { ...siteImagesUploadMutation(), meta },
     errorTitle: t(($) => $.messageEditor.uploadFailedTitle),
   })
   const upload: UploadImage | null =

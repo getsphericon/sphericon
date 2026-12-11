@@ -15,8 +15,9 @@ import { CopyTextButton } from '../../components/CopyTextButton.tsx'
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
+import { refusalsOf, refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
-import { refusalsOf } from '../../forms/showFieldErrors.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteIntegrationsGetOptions,
@@ -72,8 +73,11 @@ function InboundForm({
   const values: InboundValues = data
   const form = useAppForm({
     defaultValues: values,
-    validators: { onBlur: zSiteUpdateIntegrationInput },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onDynamic: zSiteUpdateIntegrationInput,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const gone = useIntegrationGone(onClose)
   const saveError = t(($) => $.settings.integrations.inbound.saveError)
@@ -87,8 +91,8 @@ function InboundForm({
     onDone: onClose,
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function save(body: InboundValues) {
-    mutation.mutate({ path, body })
+  async function save(body: InboundValues) {
+    await mutation.mutateAsync({ path, body })
   }
   // Retiring the old secrets of a rotation and a new hook key act on the stored Integration: they
   // wait while the form holds a change or a write is under way.
@@ -211,7 +215,7 @@ function InboundForm({
                   }}
                 >
                   {(field) => {
-                    // The last Save's refusal of the params (showFieldErrors), which their next
+                    // The last Save's refusal of the params (refusedBy), which their next
                     // change takes away, as the Preset's does, which starts them anew.
                     const refusals = refusalsOf(field.state.meta.errorMap.onSubmit)
                     return (

@@ -102,10 +102,7 @@ export function DashboardShell({
   }
 
   return (
-    // Below the message editor's menu over the selected text (its stylesheet gives it 50), which
-    // otherwise slides under the navbar when the selection is near the left edge of the sheet.
     <AppShell
-      zIndex={40}
       header={{ height: 64 }}
       navbar={{
         width: NAVBAR_WIDTH,

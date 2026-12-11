@@ -6,6 +6,7 @@ import {
   handleSiteBroadcastsOutsideWindow,
   handleSiteBroadcastsReview,
   handleSiteBroadcastsSchedule,
+  handleSiteImagesUpload,
   handleSiteIntegrationsList,
   handleSiteSegmentsGet,
   handleSiteSegmentsList,
@@ -181,6 +182,32 @@ test('a Telegram broadcast carries an image, buttons, no preview and an unsubscr
         },
       },
     ])
+})
+
+// While the picture uploads, the message holds no address for it: Save stays disabled until the
+// upload answers.
+test('Save is disabled while the message picture uploads', async () => {
+  const saved = serve()
+  const upload = Promise.withResolvers<Response>()
+  worker.use(handleSiteImagesUpload(async () => upload.promise))
+  const { screen } = await renderWithRouter(<TelegramBroadcastEditPage />, EDIT_ROUTE)
+
+  await screen.getByRole('textbox', { name: 'Message' }).fill('Hello')
+  await pickPicture(screen, 'Add an image')
+
+  await expect.element(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
+  upload.resolve(
+    HttpResponse.json({
+      id: testId(30),
+      url: UPLOADED_PICTURE,
+      type: 'png',
+      size: 4,
+      createdAt: TIMESTAMPS.createdAt,
+    }),
+  )
+  await expect.element(screen.getByRole('button', { name: 'Save' })).toBeEnabled()
+  await screen.getByRole('button', { name: 'Save' }).click()
+  await expect.poll(() => saved).toMatchObject([{ content: { imageUrl: UPLOADED_PICTURE } }])
 })
 
 test('editing a Telegram draft loads its message content and clears what is emptied', async () => {

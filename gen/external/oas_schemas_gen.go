@@ -36539,6 +36539,9 @@ type ProblemDetails struct {
 	Errors []FieldProblem `json:"errors"`
 	// Seconds to wait before retrying; set on a 429 so a client that only sees the body can show the wait.
 	RetryAfter OptInt32 `json:"retryAfter"`
+	// When the next request of the kind a 429 refused will be accepted; sent only by the Sign-up address
+	// wait of a verification mail request (ADR 0223).
+	NextRequestAt OptTimestamp `json:"nextRequestAt"`
 	// Why a 500 happened, sent only by a development server (`SPHERICON_ENV=development`).
 	Debug OptProblemDebug `json:"debug"`
 	// A removal refused because live work still uses the row (a 409, ADR 0049): the rows that use it,
@@ -36587,6 +36590,11 @@ func (s *ProblemDetails) GetErrors() []FieldProblem {
 // GetRetryAfter returns the value of RetryAfter.
 func (s *ProblemDetails) GetRetryAfter() OptInt32 {
 	return s.RetryAfter
+}
+
+// GetNextRequestAt returns the value of NextRequestAt.
+func (s *ProblemDetails) GetNextRequestAt() OptTimestamp {
+	return s.NextRequestAt
 }
 
 // GetDebug returns the value of Debug.
@@ -36642,6 +36650,11 @@ func (s *ProblemDetails) SetErrors(val []FieldProblem) {
 // SetRetryAfter sets the value of RetryAfter.
 func (s *ProblemDetails) SetRetryAfter(val OptInt32) {
 	s.RetryAfter = val
+}
+
+// SetNextRequestAt sets the value of NextRequestAt.
+func (s *ProblemDetails) SetNextRequestAt(val OptTimestamp) {
+	s.NextRequestAt = val
 }
 
 // SetDebug sets the value of Debug.

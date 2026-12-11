@@ -7,6 +7,8 @@ import type * as z from 'zod'
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
+import { refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -40,8 +42,11 @@ function ProviderLimitForm({
   const values: IntegrationValues = data
   const form = useAppForm({
     defaultValues: values,
-    validators: { onBlur: zSiteUpdateIntegrationInput },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onDynamic: zSiteUpdateIntegrationInput,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const gone = useIntegrationGone(onClose)
   const errorTitle = t(($) => $.settings.integrations.providerLimit.saveError)
@@ -55,8 +60,8 @@ function ProviderLimitForm({
     onDone: onClose,
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function save(body: IntegrationValues) {
-    mutation.mutate({ path, body })
+  async function save(body: IntegrationValues) {
+    await mutation.mutateAsync({ path, body })
   }
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)

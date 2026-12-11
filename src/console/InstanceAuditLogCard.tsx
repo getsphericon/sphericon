@@ -1,17 +1,14 @@
 import { Card, EmptyState, Stack, Text, Title } from '@mantine/core'
-import { useSuspenseInfiniteQuery } from '@tanstack/react-query'
-import { useDeferredValue, useState } from 'react'
+import { startTransition, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { AuditActionName } from '../components/AuditActionName.tsx'
-import { DataTable } from '../components/DataTable.tsx'
-import { LoadMore } from '../components/LoadMore.tsx'
+import { CursorTable } from '../components/CursorTable.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../components/Skeletons.tsx'
 import { staffInstanceListAuditEntriesInfiniteOptions } from '../generated/staff/@tanstack/react-query.gen.ts'
 import { InstanceAuditAction } from '../generated/staff/types.gen.ts'
 import type { StaffInstanceAuditEntryResource } from '../generated/staff/types.gen.ts'
-import { suspenseInfinite } from '../utils/suspenseInfinite.ts'
 import { AuditActionFilter } from './AuditActionFilter.tsx'
 import { formatDateTime } from './format.ts'
 
@@ -47,75 +44,63 @@ function Changes({ entry }: { entry: StaffInstanceAuditEntryResource }) {
   ))
 }
 
-// The log's entries, read a page at a time: the first under the card's boundary, each next one
-// beneath the rows already shown.
-function AuditRows() {
+// The log's entries: the picked action filters the list's own query. The card changes it in a
+// transition, so the rows shown stay until the filtered ones are in.
+function AuditRows({
+  action,
+  onActionChange,
+}: {
+  action: string | null
+  onActionChange: (action: string | null) => void
+}) {
   const { t } = useTranslation()
-  const [picked, setPicked] = useState<string | null>(null)
-  const action = useDeferredValue(picked)
   const options = { query: { limit: PAGE_SIZE, ...(action && { action }) } }
-  const listOptions = suspenseInfinite(staffInstanceListAuditEntriesInfiniteOptions(options))
-  const query = useSuspenseInfiniteQuery({
-    ...listOptions,
-    // The empty cursor is the log's start.
-    initialPageParam: '',
-    getNextPageParam: (page) => page.nextCursor ?? undefined,
-  })
-  const items = query.data.pages.flatMap((page) => page.items)
 
   return (
-    <>
-      <DataTable
-        toolbarFilter={
-          <AuditActionFilter
-            actions={Object.values(InstanceAuditAction)}
-            value={picked}
-            onChange={setPicked}
-          />
-        }
-        refreshQueryKey={listOptions.queryKey}
-        rowClick="none"
-        data={items}
-        getRowId={(entry) => entry.id}
-        emptyState={
-          <EmptyState
-            title={
-              action
-                ? t(($) => $.table.noSearchResults)
-                : t(($) => $.console.instance.auditLog.empty)
-            }
-          />
-        }
-        columns={[
-          {
-            id: 'occurredAt',
-            header: t(($) => $.console.instance.auditLog.time),
-            cell: ({ row: { original: entry } }) => formatDateTime(entry.occurredAt),
-          },
-          {
-            id: 'actor',
-            header: t(($) => $.console.instance.auditLog.actor),
-            cell: ({ row: { original: entry } }) =>
-              entry.actor?.email ?? t(($) => $.console.instance.auditLog.actorSystem),
-          },
-          {
-            id: 'action',
-            header: t(($) => $.console.instance.auditLog.action),
-            cell: ({ row: { original: entry } }) => <AuditActionName action={entry.action} />,
-          },
-          {
-            id: 'changes',
-            header: t(($) => $.console.instance.auditLog.changes),
-            cell: ({ row: { original: entry } }) => <Changes entry={entry} />,
-          },
-        ]}
-      />
-      <LoadMore
-        query={query}
-        label={t(($) => $.console.instance.auditLog.loadMore)}
-        errorTitle={t(($) => $.console.instance.auditLog.loadError)}
-      />
-    </>
+    <CursorTable
+      options={staffInstanceListAuditEntriesInfiniteOptions(options)}
+      loadMoreLabel={t(($) => $.console.instance.auditLog.loadMore)}
+      loadErrorTitle={t(($) => $.console.instance.auditLog.loadError)}
+      rowClick="none"
+      getRowId={(entry) => entry.id}
+      emptyState={
+        <EmptyState
+          title={
+            action ? t(($) => $.table.noSearchResults) : t(($) => $.console.instance.auditLog.empty)
+          }
+        />
+      }
+      toolbarFilter={
+        <AuditActionFilter
+          actions={Object.values(InstanceAuditAction)}
+          value={action}
+          onChange={onActionChange}
+        />
+      }
+      columns={[
+        {
+          id: 'occurredAt',
+          header: t(($) => $.console.instance.auditLog.time),
+          cell: ({ row: { original: entry } }) => formatDateTime(entry.occurredAt),
+        },
+        {
+          id: 'actor',
+          header: t(($) => $.console.instance.auditLog.actor),
+          cell: ({ row: { original: entry } }) =>
+            entry.actor?.email ?? t(($) => $.console.instance.auditLog.actorSystem),
+        },
+        {
+          id: 'action',
+          header: t(($) => $.console.instance.auditLog.action),
+          cell: ({ row: { original: entry } }) => <AuditActionName action={entry.action} />,
+        },
+        {
+          id: 'changes',
+          header: t(($) => $.console.instance.auditLog.changes),
+          cell: ({ row: { original: entry } }) => <Changes entry={entry} />,
+        },
+      ]}
+    />
   )
 }
 
@@ -123,6 +108,7 @@ function AuditRows() {
 // Instance itself, from what to what.
 export function InstanceAuditLogCard() {
   const { t } = useTranslation()
+  const [action, setAction] = useState<string | null>(null)
 
   return (
     <Card withBorder>
@@ -135,7 +121,14 @@ export function InstanceAuditLogCard() {
           fallback={<BlockSkeleton />}
           errorTitle={t(($) => $.console.instance.auditLog.loadError)}
         >
-          <AuditRows />
+          <AuditRows
+            action={action}
+            onActionChange={(next) => {
+              startTransition(() => {
+                setAction(next)
+              })
+            }}
+          />
         </QueryBoundary>
       </Stack>
     </Card>

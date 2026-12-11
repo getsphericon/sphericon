@@ -17,6 +17,7 @@ var permissions = map[staffapi.OperationName][]staffpermission.Permission{
 	staffapi.StaffInstanceClearActivityDestinationOperation: {staffpermission.InstanceActivityDestinationWrite},
 	staffapi.StaffInstanceClearDefaultSendCapOperation:      {staffpermission.InstanceSettingsWrite},
 	staffapi.StaffInstanceGetActivityDestinationOperation:   {staffpermission.InstanceActivityDestinationWrite},
+	staffapi.StaffInstanceGetLicenseOperation:               nil,
 	staffapi.StaffInstanceGetStateOperation:                 {staffpermission.InstanceSettingsRead},
 	staffapi.StaffInstanceGetWriteOptionsOperation:          {staffpermission.InstanceSettingsWrite},
 	staffapi.StaffInstanceListActivityWorkspacesOperation:   {staffpermission.InstanceActivityDestinationWrite},

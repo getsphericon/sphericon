@@ -4,7 +4,10 @@ import { useTranslation } from 'react-i18next'
 
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { PageSkeleton } from '../../../components/Skeletons.tsx'
+import { refusedBy } from '../../../forms/refusals.ts'
+import type { Refused } from '../../../forms/refusals.ts'
 import { useAppForm } from '../../../forms/useAppForm.ts'
+import { useSubmitActions } from '../../../forms/useSubmitActions.ts'
 import {
   siteSmsBroadcastsGetOptions,
   siteSmsBroadcastsUpdateMutation,
@@ -15,6 +18,7 @@ import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { Route as smsEditRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/sms/$broadcastId/edit.tsx'
 import { broadcastRoutes } from '../../../utils/broadcastRoutes.ts'
 import { BroadcastEditor } from '../BroadcastEditor.tsx'
+import type { BroadcastAction } from '../BroadcastEditor.tsx'
 import { SmsBroadcastForm } from './SmsBroadcastForm.tsx'
 import type { SmsBroadcastValues } from './SmsBroadcastForm.tsx'
 import { SmsTestSendForm } from './SmsTestSendForm.tsx'
@@ -57,10 +61,17 @@ function SmsBroadcastEditForm({ broadcast }: { broadcast: SiteSmsBroadcastResour
   const path = { workspaceId, id: broadcastId }
 
   const values: SmsBroadcastValues = broadcast
+  const submits = useSubmitActions<BroadcastAction>()
   const form = useAppForm({
     defaultValues: values,
-    validators: { onBlur: zSiteUpdateSmsBroadcastInput },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onDynamic: zSiteUpdateSmsBroadcastInput,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(
+          formApi,
+          submits.run(async () => save(value)),
+        ),
+    },
   })
   const update = useResourceMutation({
     mutation: siteSmsBroadcastsUpdateMutation(),
@@ -70,8 +81,8 @@ function SmsBroadcastEditForm({ broadcast }: { broadcast: SiteSmsBroadcastResour
     onDone: (updated) => form.reset(updated),
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function save(value: SmsBroadcastValues) {
-    update.mutate({ path, body: value })
+  async function save(value: SmsBroadcastValues) {
+    await update.mutateAsync({ path, body: value })
   }
 
   return (
@@ -79,6 +90,7 @@ function SmsBroadcastEditForm({ broadcast }: { broadcast: SiteSmsBroadcastResour
       broadcast={broadcast}
       channel={broadcast.content.channel}
       form={form}
+      submits={submits}
       saving={update.isPending}
       confirmationNotes={null}
       testSend={<SmsTestSendForm path={path} />}

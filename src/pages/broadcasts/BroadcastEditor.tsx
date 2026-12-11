@@ -1,8 +1,8 @@
-import { Button, Divider, Group, SegmentedControl, Stack } from '@mantine/core'
+import { Button, Divider, Group, Modal, SegmentedControl, Stack } from '@mantine/core'
 import { IconSend } from '@tabler/icons-react'
 import { useSelector } from '@tanstack/react-form'
 import type { AnyFormApi } from '@tanstack/react-form'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
@@ -12,9 +12,12 @@ import { BroadcastStatusBadge } from '../../components/BroadcastStatusBadge.tsx'
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { ReportLink } from '../../components/ResourceLinks.tsx'
+import { refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { submitForm } from '../../forms/submitForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
+import { useSubmitActions } from '../../forms/useSubmitActions.ts'
 import {
   siteBroadcastsReviewOptions,
   siteBroadcastsScheduleMutation,
@@ -27,7 +30,7 @@ import type {
 } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
-import { useReviewModal } from '../../hooks/useReviewModal.tsx'
+import { useUploadRunning } from '../../hooks/useUploadRunning.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
@@ -41,8 +44,73 @@ import { TestSend } from './TestSendForm.tsx'
 
 const BROADCAST_FORM_ID = 'broadcast-form'
 
+// The submits of a Broadcast's form besides its Save: the review of a delivery (when it goes out,
+// `at`, null for now), then the Send once the review is confirmed, on the revision it was read on.
+export type BroadcastAction =
+  | { action: 'review'; at: string | null }
+  | { action: 'send'; revision: number }
+export type BroadcastSubmits = ReturnType<typeof useSubmitActions<BroadcastAction>>
+interface ScheduleAction {
+  action: 'schedule'
+  at: string
+  revision: number
+}
+interface Confirming {
+  at: string | null
+  revision: number
+}
+
 // No time picked yet: Schedule's form starts blank.
 const NO_TIME: ScheduleValues = { scheduledAt: '' }
+
+// The confirmation of a delivery: what the review found and who would receive it, for Send now or
+// for Schedule at the time chosen.
+function DeliveryModal({
+  confirming,
+  broadcast,
+  channel,
+  notes,
+  onClose,
+  onConfirm,
+}: {
+  confirming: Confirming | null
+  broadcast: SiteBroadcastState & SiteBroadcastFields
+  channel: BroadcastChannel
+  notes: ReactNode
+  onClose: () => void
+  onConfirm: (delivery: Confirming) => void
+}) {
+  const { t } = useTranslation()
+  const now = confirming?.at === null
+  return (
+    <Modal
+      opened={confirming !== null}
+      onClose={onClose}
+      title={
+        now
+          ? t(($) => $.broadcasts.sendConfirm.title)
+          : t(($) => $.broadcasts.scheduleConfirm.title)
+      }
+    >
+      {confirming !== null && (
+        <DeliveryConfirmation
+          broadcast={broadcast}
+          channel={channel}
+          notes={notes}
+          scheduledAt={confirming.at}
+          {...(now && { consequence: t(($) => $.broadcasts.sendConfirm.consequence) })}
+          confirmLabel={
+            now
+              ? t(($) => $.broadcasts.sendConfirm.confirm)
+              : t(($) => $.broadcasts.scheduleConfirm.confirm)
+          }
+          onCancel={onClose}
+          onConfirm={() => onConfirm(confirming)}
+        />
+      )}
+    </Modal>
+  )
+}
 
 // The edit page of a read draft, whatever its Channel (ADR 0205, ADR 0210). The Channel's page owns
 // its form, whose Save blocks it and sends its values, and hands it here with whether the Save is
@@ -58,6 +126,7 @@ export function BroadcastEditor({
   broadcast,
   channel,
   form,
+  submits,
   saving,
   testSend,
   confirmationNotes,
@@ -66,6 +135,8 @@ export function BroadcastEditor({
   broadcast: SiteBroadcastState & SiteBroadcastFields
   channel: BroadcastChannel
   form: AnyFormApi
+  // The form's submits: the page's form runs their writes (`useSubmitActions`).
+  submits: BroadcastSubmits
   saving: boolean
   testSend: ReactNode
   // What the Channel's page shows under the review in the confirmation (email's lint warnings of
@@ -79,6 +150,7 @@ export function BroadcastEditor({
   const { workspaceId } = workspaceRoute.useParams()
   const broadcastId = broadcast.id
   const path = { workspaceId, id: broadcastId }
+  const queryClient = useQueryClient()
   const kind = useBroadcastKind(channel)
   const { report } = broadcastRoutes[channel]
   const zone = useQuery(workspaceOptions(workspaceId)).data?.timezone
@@ -86,14 +158,49 @@ export function BroadcastEditor({
   // Which checklist row is open, and whether the draft goes out now or at a time.
   const [open, setOpen] = useState<string | null>(null)
   const [mode, setMode] = useState<SendMode>('now')
+  // The delivery waiting to be confirmed, with the revision its review was read on.
+  const [confirming, setConfirming] = useState<Confirming | null>(null)
+  // The schedule's own submits (its time, then its write once confirmed) name their action alike.
+  const scheduleSubmits = useSubmitActions<ScheduleAction>()
   const scheduleForm = useAppForm({
     defaultValues: NO_TIME,
-    validators: { onBlur: scheduleSchema },
-    onSubmit: ({ value }) => scheduleAt(value.scheduledAt),
+    validators: {
+      onDynamic: scheduleSchema,
+      onSubmitAsync: async ({ formApi }): Promise<Refused> =>
+        refusedBy(
+          formApi,
+          scheduleSubmits.run(() => undefined),
+        ),
+    },
+    // Its time passed: the review of the delivery at that time is the Broadcast form's submit. The
+    // submit of the confirmed schedule names its action, and has nothing more to do.
+    onSubmit: ({ value, meta }) => {
+      if (meta === undefined) {
+        void submits.submit(form, { action: 'review', at: value.scheduledAt })
+      }
+    },
   })
   const scheduledAt = useSelector(scheduleForm.store, (state) => state.values.scheduledAt)
 
   const toReport = async () => navigate({ to: report, params: { workspaceId, broadcastId } })
+  // The Broadcast's Send and the review of each delivery are writes of its form, the form's submits
+  // (ADR 0228): a refusal of either shows at the field it names, as a refused Save does.
+  const review = useResourceMutation({
+    mutation: {
+      // A read made afresh: a read stays fresh for a while (src/queryClient.ts), and someone may
+      // have written since. It stores nothing.
+      mutationFn: async () => {
+        const reviewed = await queryClient.query({
+          ...siteBroadcastsReviewOptions({ path }),
+          staleTime: 0,
+        })
+        return reviewed.revision
+      },
+    },
+    invalidate: false,
+    errorTitle: t(($) => $.alerts.broadcastSendErrorTitle),
+    form,
+  })
   const send = useResourceMutation({
     mutation: siteBroadcastsSendMutation(),
     successMessage: t(($) => $.notifications.broadcastSent),
@@ -108,60 +215,48 @@ export function BroadcastEditor({
     form: scheduleForm,
     onDone: toReport,
   })
-
-  // Each delivery's review is read afresh first, and its refusal shows at the field it names.
-  const confirmSend = useReviewModal({
-    title: t(($) => $.broadcasts.sendConfirm.title),
-    review: () => siteBroadcastsReviewOptions({ path }),
-    errorTitle: t(($) => $.alerts.broadcastSendErrorTitle),
-    form,
-    render: (_request, revision, close) => (
-      <DeliveryConfirmation
-        broadcast={broadcast}
-        channel={channel}
-        notes={confirmationNotes}
-        scheduledAt={null}
-        consequence={t(($) => $.broadcasts.sendConfirm.consequence)}
-        confirmLabel={t(($) => $.broadcasts.sendConfirm.confirm)}
-        onCancel={close}
-        onConfirm={() => {
-          close()
-          send.mutate({ path, body: { revision } })
-        }}
-      />
-    ),
+  // What each action of the Broadcast's submit does, besides its Save (the page's).
+  submits.handle(async (meta) => {
+    if (meta.action === 'review') {
+      setConfirming({ at: meta.at, revision: await review.mutateAsync() })
+      return
+    }
+    await send.mutateAsync({ path, body: { revision: meta.revision } })
   })
-  const confirmSchedule = useReviewModal({
-    title: t(($) => $.broadcasts.scheduleConfirm.title),
-    review: (_at: string) => siteBroadcastsReviewOptions({ path }),
-    errorTitle: t(($) => $.alerts.broadcastSendErrorTitle),
-    form,
-    render: (at, revision, close) => (
-      <DeliveryConfirmation
-        broadcast={broadcast}
-        channel={channel}
-        notes={confirmationNotes}
-        scheduledAt={at}
-        confirmLabel={t(($) => $.broadcasts.scheduleConfirm.confirm)}
-        onCancel={close}
-        onConfirm={() => {
-          close()
-          schedule.mutate({ path, body: { scheduledAt: at, revision } })
-        }}
-      />
-    ),
+  scheduleSubmits.handle(async (meta) => {
+    await schedule.mutateAsync({
+      path,
+      body: { scheduledAt: meta.at, revision: meta.revision },
+    })
   })
-
-  // Schedule's form and its confirmation each name the other: a function declaration is hoisted.
-  function scheduleAt(at: string) {
-    confirmSchedule.open(at)
-  }
+  const confirmation = (
+    <DeliveryModal
+      confirming={confirming}
+      broadcast={broadcast}
+      channel={channel}
+      notes={confirmationNotes}
+      onClose={() => setConfirming(null)}
+      onConfirm={(delivery) => {
+        setConfirming(null)
+        if (delivery.at === null) {
+          void submits.submit(form, { action: 'send', revision: delivery.revision })
+        } else {
+          void scheduleSubmits.submit(scheduleForm, {
+            action: 'schedule',
+            at: delivery.at,
+            revision: delivery.revision,
+          })
+        }
+      }}
+    />
+  )
 
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
-  const delivering =
-    confirmSend.reading || confirmSchedule.reading || send.isPending || schedule.isPending
+  const delivering = review.isPending || send.isPending || schedule.isPending
   const writing = saving || delivering
+  // The message holds no address for a picture until its upload answers: Save and Send wait.
+  const uploading = useUploadRunning()
 
   // When the draft goes out, as the Workspace's clock reads it (ADR 0206).
   const sendSummary = () => {
@@ -243,17 +338,17 @@ export function BroadcastEditor({
             form={BROADCAST_FORM_ID}
             variant="default"
             loading={saving}
-            disabled={delivering}
+            disabled={delivering || uploading}
           >
             {t(($) => $.actions.save)}
           </Button>
           <Button
             leftSection={<IconSend size={14} aria-hidden />}
             loading={delivering}
-            disabled={changed || saving}
+            disabled={changed || saving || uploading}
             onClick={() => {
               if (mode === 'now') {
-                confirmSend.open()
+                void submits.submit(form, { action: 'review', at: null })
                 return
               }
               void submitForm(scheduleForm)
@@ -265,8 +360,7 @@ export function BroadcastEditor({
           </Button>
         </Group>
       </Group>
-      {confirmSend.modal}
-      {confirmSchedule.modal}
+      {confirmation}
       {/* A pending Save carries the changes: leaving then loses nothing. */}
       <LeaveDialog dirty={changed && !saving} message={t(($) => $.leave.message)} />
     </Stack>

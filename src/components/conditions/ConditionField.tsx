@@ -1,7 +1,6 @@
 import type { ComponentProps } from 'react'
 
 import { ErrorText } from '../../forms/fields.tsx'
-import { blurOf } from '../../forms/fieldState.ts'
 import { useBoundField } from '../../forms/useBoundField.ts'
 import type { ConditionDraft } from './condition.ts'
 import { ConditionBuilder } from './ConditionBuilder.tsx'
@@ -19,7 +18,7 @@ export function ConditionField(
     <>
       <ConditionBuilder
         {...props}
-        onBlur={blurOf(field)}
+        onBlur={field.handleBlur}
         value={field.state.value}
         onChange={field.handleChange}
       />

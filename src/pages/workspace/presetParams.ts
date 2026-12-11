@@ -1,7 +1,7 @@
 import type { ErrorSchema, RJSFSchema, UiSchema } from '@rjsf/utils'
 import * as z from 'zod'
 
-import type { Refusal } from '../../forms/showFieldErrors.ts'
+import type { Refusal } from '../../forms/refusals.ts'
 import type { PresetResource } from '../../generated/site/types.gen.ts'
 
 // The Preset params as the form holds them: each param by name.
@@ -52,7 +52,7 @@ export function formUi(
 }
 
 // The server's refusal of the params as the generated form takes it, each param's on its field:
-// showFieldErrors puts a refusal of `params.<name>` on the `params` field, which the generated form
+// placeRefusals puts a refusal of `params.<name>` on the `params` field, which the generated form
 // is, at the path below it, and the server names a param at the top level only
 // (preset.ParamErrors), so that path is the param's name. A refusal of the params as a whole (path
 // '') the Mantine theme does not show: InboundModal does.

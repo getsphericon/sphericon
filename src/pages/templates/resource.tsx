@@ -11,6 +11,8 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { useResourceKind } from '../../components/resourceKind.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
+import { refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -20,6 +22,7 @@ import {
   siteTemplatesUpdateMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useUploadRunning } from '../../hooks/useUploadRunning.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { Route as templatesEditRoute } from '../../routes/workspaces/$workspaceId/templates/$templateId/edit.tsx'
 import { Route as templatesRoute } from '../../routes/workspaces/$workspaceId/templates/index.tsx'
@@ -50,8 +53,11 @@ function TemplateCreate() {
   const { data: kit } = useSuspenseQuery(siteBrandKitGetOptions({ path: { workspaceId } }))
   const form = useAppForm({
     defaultValues: blankTemplate(kit),
-    validators: { onBlur: templateUpdate },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onDynamic: templateUpdate,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const mutation = useResourceMutation({
     mutation: siteTemplatesCreateMutation(),
@@ -63,8 +69,8 @@ function TemplateCreate() {
       navigate({ to: templatesEditRoute.to, params: { workspaceId, templateId: created.id } }),
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function save(value: TemplateValues) {
-    mutation.mutate({ path: { workspaceId }, body: value })
+  async function save(value: TemplateValues) {
+    await mutation.mutateAsync({ path: { workspaceId }, body: value })
   }
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
 
@@ -107,8 +113,11 @@ function TemplateEdit() {
   const template: TemplateValues = data
   const form = useAppForm({
     defaultValues: template,
-    validators: { onBlur: templateUpdate },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onDynamic: templateUpdate,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const mutation = useResourceMutation({
     mutation: siteTemplatesUpdateMutation(),
@@ -117,8 +126,8 @@ function TemplateEdit() {
     form,
     onDone: (updated) => form.reset(updated),
   })
-  function save(value: TemplateValues) {
-    mutation.mutate({ path, body: value })
+  async function save(value: TemplateValues) {
+    await mutation.mutateAsync({ path, body: value })
   }
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
@@ -143,12 +152,14 @@ function TemplateEdit() {
 
 function TemplateButtons({ workspaceId, pending }: { workspaceId: string; pending: boolean }) {
   const { t } = useTranslation()
+  // A picture still uploading has no address in the message yet: Save waits for it.
+  const uploading = useUploadRunning()
   return (
     <Group justify="flex-end">
       <ButtonLink variant="default" to={templatesRoute.to} params={{ workspaceId }}>
         {t(($) => $.actions.cancel)}
       </ButtonLink>
-      <Button type="submit" loading={pending}>
+      <Button type="submit" loading={pending} disabled={uploading}>
         {t(($) => $.actions.save)}
       </Button>
     </Group>

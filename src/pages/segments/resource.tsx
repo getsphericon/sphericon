@@ -11,6 +11,8 @@ import { useResourceKind } from '../../components/resourceKind.tsx'
 import { ViewLink } from '../../components/ResourceLinks.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
+import { refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -35,8 +37,11 @@ export function SegmentCreatePage() {
   const { workspaceId } = workspaceRoute.useParams()
   const form = useAppForm({
     defaultValues: blankSegment,
-    validators: { onBlur: segmentSchema },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onDynamic: segmentSchema,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const mutation = useResourceMutation({
     mutation: siteSegmentsCreateMutation(),
@@ -48,8 +53,8 @@ export function SegmentCreatePage() {
       navigate({ to: segmentsEditRoute.to, params: { workspaceId, segmentId: created.id } }),
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function save(value: SegmentValues) {
-    mutation.mutate({ path: { workspaceId }, body: value })
+  async function save(value: SegmentValues) {
+    await mutation.mutateAsync({ path: { workspaceId }, body: value })
   }
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
@@ -106,8 +111,11 @@ function SegmentEditForm({ segment }: { segment: SiteSegmentResource }) {
   const values: SegmentValues = segment
   const form = useAppForm({
     defaultValues: values,
-    validators: { onBlur: segmentSchema },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onDynamic: segmentSchema,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const mutation = useResourceMutation({
     mutation: siteSegmentsUpdateMutation(),
@@ -116,8 +124,8 @@ function SegmentEditForm({ segment }: { segment: SiteSegmentResource }) {
     form,
     onDone: (updated) => form.reset(updated),
   })
-  function save(value: SegmentValues) {
-    mutation.mutate({ path, body: value })
+  async function save(value: SegmentValues) {
+    await mutation.mutateAsync({ path, body: value })
   }
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
   const kind = useResourceKind('segment')

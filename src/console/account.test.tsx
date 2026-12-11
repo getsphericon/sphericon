@@ -1,38 +1,40 @@
+import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
-  handleStaffInstanceGetState,
+  handleStaffInstanceGetLicense,
   handleStaffMeGet,
   handleStaffMeReplaceAuthenticator,
   handleStaffMeStartAuthenticatorReplacement,
 } from '../generated/staff/msw.gen.ts'
-import { handleStaffWorkspacesList } from '../generated/staffee/msw.gen.ts'
 import { expectAccessible } from '../test/expectAccessible.ts'
-import { testId } from '../test/payloads.ts'
+import { staffLicense, testId } from '../test/payloads.ts'
 import { problem } from '../test/problem.ts'
 import { recording } from '../test/recording.ts'
 import { renderApp } from '../test/renderWithRouter.tsx'
 import { worker } from '../test/worker.ts'
 
+// Built per request: a Response body is read once.
+const signedIn = () =>
+  HttpResponse.json({ id: testId(1), email: 'ops@example.com', permissions: [] })
+
 test('Staff account settings open directly and confirm a replacement authenticator', async () => {
   const bodies: unknown[] = []
+  // The server ends the session with the replacement: the next read of it is refused.
+  let session = signedIn
   worker.use(
-    handleStaffMeGet({ body: { id: testId(1), email: 'ops@example.com', permissions: [] } }),
-    handleStaffWorkspacesList(() => problem(404, 'Not found')),
-    handleStaffInstanceGetState({
-      body: {
-        telemetry: { enabled: true, locked: false },
-        noticeAcknowledged: true,
-        telemetrySchemaUrl: 'https://docs.example.test/schema',
-      },
-    }),
+    handleStaffMeGet(() => session()),
+    handleStaffInstanceGetLicense({ body: staffLicense() }),
     handleStaffMeStartAuthenticatorReplacement({
       body: {
         challenge: 'staff-replacement',
         enrolment: { secret: 'JBSWY3DPEHPK3PXP', uri: 'otpauth://totp/staff' },
       },
     }),
-    handleStaffMeReplaceAuthenticator(recording(bodies)),
+    handleStaffMeReplaceAuthenticator(async (info) => {
+      session = () => problem(401, { detail: 'unauthorized' })
+      return await recording(bodies)(info)
+    }),
   )
   const { screen, router } = await renderApp('/console/account')
   await expect.element(screen.getByRole('heading', { name: 'Account settings' })).toBeVisible()
@@ -56,4 +58,21 @@ test('Staff account settings open directly and confirm a replacement authenticat
       newCode: '654321',
     },
   ])
+})
+
+test('a Staff session that ended during a write leads to the login', async () => {
+  let session = signedIn
+  worker.use(
+    handleStaffMeGet(() => session()),
+    handleStaffInstanceGetLicense({ body: staffLicense() }),
+    handleStaffMeStartAuthenticatorReplacement(() => {
+      session = () => problem(401, { detail: 'unauthorized' })
+      return problem(401, { detail: 'unauthorized' })
+    }),
+  )
+  const { screen, router } = await renderApp('/console/account')
+  await screen.getByRole('button', { name: 'Replace authenticator' }).click()
+  await screen.getByRole('button', { name: 'Generate setup key' }).click()
+
+  await expect.poll(() => router.state.location.pathname).toBe('/console/login')
 })

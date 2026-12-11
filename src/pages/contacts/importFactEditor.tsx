@@ -3,6 +3,7 @@ import { IconTrash } from '@tabler/icons-react'
 import { useSelector } from '@tanstack/react-form'
 import { useTranslation } from 'react-i18next'
 
+import { submitRefusals } from '../../forms/refusals.ts'
 import { withForm } from '../../forms/useAppForm.ts'
 import type {
   ContactImportColumnInput,
@@ -44,7 +45,7 @@ const factProps: {
 // each a field of the column (`columns[1].channel`), where a refusal of the save shows.
 export const FactColumnFields = withForm({
   defaultValues: blankMapping,
-  validators: { onBlur: zContactImportMappingInput },
+  validators: { onDynamic: zContactImportMappingInput, onSubmitAsync: submitRefusals },
   props: factProps,
   render: function Render({ form, at, column, name, header, canSuppress }) {
     const { t } = useTranslation()

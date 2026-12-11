@@ -21,10 +21,9 @@ import type { BoundTags } from '../../utils/mergeTags.ts'
 import type { TelegramContentValue } from '../../utils/telegramContent.ts'
 import { TELEGRAM_MAX_BUTTONS, telegramLimit } from '../../utils/telegramContent.ts'
 import { MergeTagMenu } from '../MergeTagMenu.tsx'
-import { MessagePreview } from '../MessagePreview.tsx'
 import { BlockSkeleton } from '../Skeletons.tsx'
 import type { TelegramTextEditorHandle } from '../TelegramTextEditor.tsx'
-import { TelegramPreview } from './TelegramPreview.tsx'
+import { TelegramContentPreview } from './TelegramContentPreview.tsx'
 import { TelegramUnsubscribeControl } from './TelegramUnsubscribeControl.tsx'
 
 // The text editor's code is its own chunk: it loads when a Telegram message is first edited.
@@ -103,9 +102,7 @@ export function TelegramContentEditor({ value, onChange, bound = NOTHING_BOUND }
               disabled={text === null}
               onInsert={(tag) => text?.insertTag(tag)}
             />
-            <MessagePreview>
-              <TelegramPreview content={value} />
-            </MessagePreview>
+            <TelegramContentPreview content={() => value} />
           </Group>
         </Grid.Col>
       </Grid>

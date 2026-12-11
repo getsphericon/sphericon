@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"html"
 	"strings"
+
+	"github.com/getsphericon/sphericon/internal/kernel/liquid"
 )
 
 // The layout of the email, in pixels.
@@ -316,7 +318,7 @@ func colorStyle(text, background string) string {
 func attrURL(u string) string {
 	var sb strings.Builder
 	last := 0
-	for _, loc := range liquidTags.FindAllStringIndex(u, -1) {
+	for _, loc := range liquid.Spans(u) {
 		sb.WriteString(html.EscapeString(u[last:loc[0]]))
 		sb.WriteString(u[loc[0]:loc[1]])
 		last = loc[1]

@@ -10,6 +10,8 @@ import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { PostalAddressNotice } from '../../components/PostalAddressNotice.tsx'
 import { ReportLink } from '../../components/ResourceLinks.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
+import { refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { submitForm } from '../../forms/submitForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -23,6 +25,7 @@ import { zName } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useNotify } from '../../hooks/useNotify.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useUploadRunning } from '../../hooks/useUploadRunning.ts'
 import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
 import { AutomationHeader } from './AutomationHeader.tsx'
@@ -55,7 +58,7 @@ import { useStepInfo } from './stepKinds.ts'
 import { StepPanel } from './StepPanel.tsx'
 import type { ForkControls } from './StepPanel.tsx'
 import { PanelNode } from './stepValidator.ts'
-import { automationSnapshot, automationSubmission, editedFlow } from './submission.ts'
+import { automationSubmission, editedFlow, flowSnapshot, isUnsaved } from './submission.ts'
 import { usePublishReview } from './usePublishReview.tsx'
 import { useUnknownPaths } from './useUnknownPaths.ts'
 
@@ -129,8 +132,11 @@ export function AutomationBuilder({ workspaceId, automation, brandStyle }: Autom
   // The bar's name is a form of its own, whose submit is the canvas's Save.
   const form = useAppForm({
     defaultValues: { name: automation.name },
-    validators: { onBlur: automationName },
-    onSubmit: ({ value }) => send(value.name),
+    validators: {
+      onDynamic: automationName,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, send(value.name)),
+    },
   })
 
   // The canvas as the Automation a write answered holds it, its name with it.
@@ -192,7 +198,7 @@ export function AutomationBuilder({ workspaceId, automation, brandStyle }: Autom
 
   // The Save, once the name passed its form: the flow as it stands, unless a part of it is still
   // being typed.
-  function send(name: string) {
+  async function send(name: string) {
     const submission = automationSubmission(name, flow)
     if (submission === null) {
       return
@@ -206,7 +212,7 @@ export function AutomationBuilder({ workspaceId, automation, brandStyle }: Autom
       return
     }
     sent.current = submission.body
-    update.mutate({ path, body: submission.body })
+    await update.mutateAsync({ path, body: submission.body })
   }
 
   const onSave = () => {
@@ -218,8 +224,18 @@ export function AutomationBuilder({ workspaceId, automation, brandStyle }: Autom
 
   const name = useSelector(form.store, (state) => state.values.name)
   const stored = useMemo(() => editedFlow(automation), [automation])
-  const unsaved = automationSnapshot(name, flow) !== automationSnapshot(automation.name, stored)
+  // Each flow is serialized when it changes: the stored one with the read, the canvas's with an
+  // edit, and a keystroke in the name serializes neither.
+  const storedSnapshot = useMemo(() => flowSnapshot(stored), [stored])
+  const flowShown = useMemo(() => flowSnapshot(flow), [flow])
+  const unsaved = isUnsaved(
+    { name, snapshot: flowShown },
+    { name: automation.name, snapshot: storedSnapshot },
+  )
   const writing = update.isPending || publish.isPending || revert.isPending
+  // A picture still uploading has no address in its step's message yet: Save and Publish wait.
+  const uploading = useUploadRunning()
+  const held = writing || uploading
   // A version holding a Step of a kind newer than this editor is shown read-only: no edit and no
   // save could drop it. Publish and Revert act on the stored version, which keeps it. A write in
   // flight blocks the editor until it is answered.
@@ -393,7 +409,7 @@ export function AutomationBuilder({ workspaceId, automation, brandStyle }: Autom
               </Group>
               <Group wrap="nowrap" flex="none">
                 <FailedEnrollments workspaceId={workspaceId} automationId={automation.id} />
-                <Button loading={update.isPending} disabled={writing || kept} onClick={onSave}>
+                <Button loading={update.isPending} disabled={held || kept} onClick={onSave}>
                   {t(($) => $.actions.save)}
                 </Button>
                 {/* Publish makes the stored draft live, or resumes an inactive live version
@@ -407,7 +423,7 @@ export function AutomationBuilder({ workspaceId, automation, brandStyle }: Autom
                   }
                   publishing={publish.isPending || publishReview.reading}
                   reverting={revert.isPending}
-                  disabled={unsaved || writing}
+                  disabled={unsaved || held}
                   onPublish={() => {
                     publishReview.review({
                       automationId: automation.id,

@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/samber/lo"
+	"golang.org/x/sync/errgroup"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/insights/abusewarning"
@@ -158,7 +159,7 @@ func (m *UseCase) Items(ctx context.Context, s *ent.Scoped) ([]Item, error) {
 	if err != nil {
 		return nil, err
 	}
-	return m.items(ctx, s, ws, m.readers())
+	return m.items(ctx, s, ws, m.readers(), allTogether)
 }
 
 // at is what the readers of one report read against: the scope's Workspace row, read once for all
@@ -201,23 +202,41 @@ func (m *UseCase) readers() []reader {
 	}
 }
 
+// How many readers run at a time (errgroup's limit): a negative one is no limit.
+const (
+	allTogether = -1
+	oneAtATime  = 1
+)
+
 // items is the items the readers find in the Workspace behind s, whose row is ws, in the report's
-// order.
-func (m *UseCase) items(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, readers []reader) ([]Item, error) {
+// order. The readers run at most `limit` at a time: allTogether, so a read costs about as much as
+// its slowest reader, and the first error fails the read; the observer reads inside a transaction,
+// whose one connection cannot serve readers together, and passes oneAtATime. The items keep the
+// readers' order either way, which the stable sort below relies on.
+func (m *UseCase) items(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, readers []reader, limit int) ([]Item, error) {
 	report := at{ws: ws, now: m.now()}
-	var items []Item
-	for _, r := range readers {
-		got, err := r.read(ctx, s, report)
-		if err != nil {
-			return nil, err
-		}
-		for _, item := range got {
-			if !slices.Contains(r.kinds, item.Kind) {
-				return nil, fmt.Errorf("needsattentionreport: a reader of %v yielded an item of kind %s", r.kinds, item.Kind)
+	found := make([][]Item, len(readers))
+	g, gctx := errgroup.WithContext(ctx)
+	g.SetLimit(limit)
+	for i, r := range readers {
+		g.Go(func() error {
+			got, err := r.read(gctx, s, report)
+			if err != nil {
+				return err
 			}
-		}
-		items = append(items, got...)
+			for _, item := range got {
+				if !slices.Contains(r.kinds, item.Kind) {
+					return fmt.Errorf("needsattentionreport: a reader of %v yielded an item of kind %s", r.kinds, item.Kind)
+				}
+			}
+			found[i] = got
+			return nil
+		})
 	}
+	if err := g.Wait(); err != nil {
+		return nil, err
+	}
+	items := slices.Concat(found...)
 	for i := range items {
 		items[i].Severity = items[i].severity()
 	}

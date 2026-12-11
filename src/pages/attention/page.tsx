@@ -1,8 +1,6 @@
 import { Accordion, Box, Group, Stack, Text } from '@mantine/core'
 import { linkOptions } from '@tanstack/react-router'
-import type { CustomTypeOptions, TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
-import type { And, IsUnion } from 'type-fest'
 
 import { CenteredEmptyState } from '../../components/CenteredEmptyState.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
@@ -10,11 +8,7 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import type { WorkspacePage } from '../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
-import type {
-  SiteAttentionItem,
-  SiteAttentionSubject,
-  AttentionKind,
-} from '../../generated/site/types.gen.ts'
+import type { SiteAttentionItem, SiteAttentionSubject } from '../../generated/site/types.gen.ts'
 import { useAttentionRows } from '../../hooks/useAttentionRows.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as attentionRoute } from '../../routes/workspaces/$workspaceId/attention.tsx'
@@ -25,130 +19,12 @@ import { Route as generalRoute } from '../../routes/workspaces/$workspaceId/sett
 import { Route as credentialsRoute } from '../../routes/workspaces/$workspaceId/settings/integrations/$integrationId/credentials.tsx'
 import { Route as webhooksRoute } from '../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
 import { Route as suppressionsRoute } from '../../routes/workspaces/$workspaceId/suppressions/index.tsx'
-import type { AttentionRow } from '../../utils/attention.ts'
+import { ACTION_LABELS, KINDS } from '../../utils/attention.ts'
+import type { Action, AttentionRow } from '../../utils/attention.ts'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { channelRoutes } from '../../utils/channelRoutes.ts'
-import { holdExplanation } from '../../utils/hold.ts'
 
 const nameOf = (item: SiteAttentionItem) => item.subject?.name ?? ''
-
-type Format = ReturnType<typeof useFormat>
-
-// RowText is what a row says: its title, what is wrong in one short sentence, and its detail, what
-// follows and how to fix it (ADR 0209).
-interface RowText {
-  title: string
-  detail: string
-}
-
-type Items = AttentionRow['items']
-
-type Say = (t: TFunction, items: Items, format: Format) => RowText
-
-type Kinds = CustomTypeOptions['resources']['translation']['attention']['kinds']
-
-// ObjectKind is a kind whose title and detail both have a plural form (the generated types give
-// such a translation as a union of its forms): they differ only by how many objects its row holds
-// and the name of the first. The type is read from the translations so that it repeats no list of
-// the contract's kinds.
-type ObjectKind = {
-  [K in keyof Kinds]: Kinds[K] extends { title: infer T; detail: infer D }
-    ? And<IsUnion<T>, IsUnion<D>> extends true
-      ? K
-      : never
-    : never
-}[keyof Kinds]
-
-// byObjects says a row of an ObjectKind: its title and detail, given its objects' count and the
-// first one's name.
-const byObjects =
-  (kind: ObjectKind): Say =>
-  (t, items) => {
-    const options = { count: items.length, name: nameOf(items[0]) }
-    return {
-      title: t(($) => $.attention.kinds[kind].title, options),
-      detail: t(($) => $.attention.kinds[kind].detail, options),
-    }
-  }
-
-// TEXT is each kind of row in words. A grouped kind is said once for its row's objects: with one
-// object the title names it, with several it counts them and the row lists them below. An instant
-// it names is shown in the User time zone.
-const TEXT = {
-  sendingDomainEnvelopeBroken: (t, [item]) => ({
-    title: t(($) => $.attention.kinds.sendingDomainEnvelopeBroken.title, { name: nameOf(item) }),
-    detail:
-      item.severity === 'blocked'
-        ? t(($) => $.attention.kinds.sendingDomainEnvelopeBroken.detailReject)
-        : t(($) => $.attention.kinds.sendingDomainEnvelopeBroken.detailFallback),
-  }),
-  sendingDomainVerificationLost: byObjects('sendingDomainVerificationLost'),
-  integrationProviderStopped: byObjects('integrationProviderStopped'),
-  integrationProviderRefused: byObjects('integrationProviderRefused'),
-  // A hold's detail is what lifts it, and without a reason what follows from it.
-  broadcastHeld: (t, items) => {
-    const options = { count: items.length, name: nameOf(items[0]) }
-    const reason = items[0].holdReason
-    return {
-      title: t(($) => $.attention.kinds.broadcastHeld.title, options),
-      detail: reason
-        ? holdExplanation(t, reason)
-        : t(($) => $.attention.kinds.broadcastHeld.detail, options),
-    }
-  },
-  automationCannotSend: (t, items) => {
-    const options = { count: items.length, name: nameOf(items[0]) }
-    const reason = items[0].holdReason
-    return {
-      title: t(($) => $.attention.kinds.automationCannotSend.title, options),
-      detail: reason
-        ? t(($) => $.attention.kinds.automationCannotSend.detailWithReason, {
-            reason: holdExplanation(t, reason),
-          })
-        : t(($) => $.attention.kinds.automationCannotSend.detail),
-    }
-  },
-  deliverabilityWarning: (t, [item], format) => {
-    const metric = item.abuse?.metric ?? 'bounce'
-    return {
-      title: t(($) => $.attention.kinds.deliverabilityWarning.title, {
-        metric: t(($) => $.attention.metrics[metric]),
-        rate: format.formatPercent(item.abuse?.rate ?? 0),
-        domain: item.abuse?.domain ?? '',
-      }),
-      detail: t(($) => $.attention.kinds.deliverabilityWarning.detail),
-    }
-  },
-  sendCapSpent: (t) => ({
-    title: t(($) => $.attention.kinds.sendCapSpent.title),
-    detail: t(($) => $.attention.kinds.sendCapSpent.detail),
-  }),
-  scheduledBroadcastOverSendCap: (t, [item], format) => ({
-    title: t(($) => $.attention.kinds.scheduledBroadcastOverSendCap.title, { name: nameOf(item) }),
-    detail: t(($) => $.attention.kinds.scheduledBroadcastOverSendCap.detail, {
-      count: item.count,
-      finish: item.estimatedCompletionAt ? format.formatDateTime(item.estimatedCompletionAt) : '',
-    }),
-  }),
-  providerLimitSpent: byObjects('providerLimitSpent'),
-  integrationProviderProbation: byObjects('integrationProviderProbation'),
-  integrationProviderSandbox: byObjects('integrationProviderSandbox'),
-  integrationNoPreset: byObjects('integrationNoPreset'),
-  enrollmentsFailed: (t, [item]) => ({
-    title: t(($) => $.attention.kinds.enrollmentsFailed.title, {
-      count: item.count,
-      name: nameOf(item),
-    }),
-    detail: t(($) => $.attention.kinds.enrollmentsFailed.detail),
-  }),
-  broadcastFailed: byObjects('broadcastFailed'),
-  webhookDisabled: byObjects('webhookDisabled'),
-  sendingDomainNotBulkReady: byObjects('sendingDomainNotBulkReady'),
-  postalAddressMissing: (t) => ({
-    title: t(($) => $.attention.kinds.postalAddressMissing.title),
-    detail: t(($) => $.attention.kinds.postalAddressMissing.detail),
-  }),
-} as const satisfies Record<AttentionKind, Say>
 
 interface Subject {
   workspaceId: string
@@ -161,8 +37,7 @@ const workspacePage = (to: WorkspacePage) => ({
   link: ({ workspaceId }: Subject) => linkOptions({ to, params: { workspaceId } }),
 })
 
-// ACTIONS are the places an item is fixed, each named by its label under
-// `attention.actions`. An `object` action opens the object an item is about rather than
+// ACTIONS are where each action of KINDS opens (src/utils/attention.ts). An `object` action opens the object an item is about rather than
 // a page of the Workspace: in a group, each name links to its object and the row has no link of
 // its own.
 const ACTIONS = {
@@ -221,9 +96,7 @@ const ACTIONS = {
   postalAddress: workspacePage(generalRoute.to),
   webhooks: workspacePage(webhooksRoute.to),
   suppressions: workspacePage(suppressionsRoute.to),
-} as const
-
-type Action = keyof typeof ACTIONS
+} as const satisfies Record<Action, { object: boolean; link: (subject: Subject) => unknown }>
 
 // ActionLink is the link to where an item is fixed; label is its text in place of the action's
 // own. An action with no link for the subject shows the label alone.
@@ -235,39 +108,22 @@ function ActionLink({ action, label, ...subject }: Subject & { action: Action; l
   }
   return (
     <AnchorLink {...link} size="sm">
-      {label ?? t(($) => $.attention.actions[action])}
+      {label ?? ACTION_LABELS[action](t)}
     </AnchorLink>
   )
 }
 
-// ACTION is where each kind of item is fixed; the Send cap refills by itself and has none.
-const ACTION = {
-  sendingDomainEnvelopeBroken: 'domains',
-  sendingDomainVerificationLost: 'domains',
-  integrationProviderStopped: 'channel',
-  integrationProviderRefused: 'credentials',
-  broadcastHeld: 'broadcast',
-  automationCannotSend: 'automation',
-  deliverabilityWarning: 'suppressions',
-  sendCapSpent: null,
-  scheduledBroadcastOverSendCap: 'broadcast',
-  providerLimitSpent: 'channel',
-  integrationProviderProbation: 'channel',
-  integrationProviderSandbox: 'channel',
-  integrationNoPreset: 'inbound',
-  enrollmentsFailed: 'automation',
-  broadcastFailed: 'broadcast',
-  webhookDisabled: 'webhooks',
-  sendingDomainNotBulkReady: 'domains',
-  postalAddressMissing: 'postalAddress',
-} as const satisfies Record<AttentionKind, Action | null>
-
 // Names are the objects of a grouped row, every one of them: each a link to its own page where the
 // row's fix is on the object itself, plain text otherwise.
-function Names({ items, workspaceId }: { items: Items; workspaceId: string }) {
-  const action = ACTION[items[0].kind]
-  // objectAction is the action that links each name to its object, null when names are plain.
-  const objectAction = action !== null && ACTIONS[action].object ? action : null
+function Names({
+  items,
+  objectAction,
+  workspaceId,
+}: {
+  items: AttentionRow['items']
+  objectAction: Action | null
+  workspaceId: string
+}) {
   return (
     <Group gap="xs" maw="100%">
       {items.map((item, index) =>
@@ -302,10 +158,11 @@ function AttentionRowItem({ row, workspaceId }: { row: AttentionRow; workspaceId
   const format = useFormat()
   const [first] = items
   const grouped = items.length > 1
-  const action = ACTION[first.kind]
-  // rowAction is the row's own link, null when it has none or its names link to their objects.
-  const rowAction = action !== null && !(grouped && ACTIONS[action].object) ? action : null
-  const { title, detail } = TEXT[first.kind](t, items, format)
+  const { action, say } = KINDS[first.kind]
+  // Whether the action opens the object an item is about, worked out once for the row: a group's
+  // names then link to their objects and the row has no link of its own.
+  const linksObjects = action !== null && ACTIONS[action].object
+  const { title, detail } = say(t, items, format)
 
   return (
     <Accordion.Item value={row.key} component="li" display="block">
@@ -315,9 +172,15 @@ function AttentionRowItem({ row, workspaceId }: { row: AttentionRow; workspaceId
           <Text size="sm" c="dimmed">
             {detail}
           </Text>
-          {grouped && <Names items={items} workspaceId={workspaceId} />}
-          {rowAction !== null && (
-            <ActionLink action={rowAction} workspaceId={workspaceId} subject={first.subject} />
+          {grouped && (
+            <Names
+              items={items}
+              objectAction={linksObjects ? action : null}
+              workspaceId={workspaceId}
+            />
+          )}
+          {action !== null && !(grouped && linksObjects) && (
+            <ActionLink action={action} workspaceId={workspaceId} subject={first.subject} />
           )}
         </Stack>
       </Accordion.Panel>

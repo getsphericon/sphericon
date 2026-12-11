@@ -243,3 +243,39 @@ func (m *Module) sendSMSTest(ctx context.Context, s *ent.Scoped, content SMSCont
 	}
 	return Result{Outcome: Sent}, nil
 }
+
+// SMSPreview is an SMS's text rendered for a sample Contact, with the parts it is sent in.
+type SMSPreview struct {
+	Text  string
+	Parts int
+}
+
+// sampleUnsubscribeURL stands for the source-scoped unsubscribe link of a real send, which is minted
+// per recipient and so cannot be shown before one exists.
+const sampleUnsubscribeURL = "https://example.com/e/u/sample"
+
+// previewVariables are the sample merge data of an editor's Preview: a Test send's, and the
+// unsubscribe link of a real send as a placeholder.
+func previewVariables() map[string]any {
+	vars := testVariables(testSampleEmail)
+	vars[unsubscribeURLTag] = sampleUnsubscribeURL
+	return vars
+}
+
+// PreviewSMS renders content for the sample Contact of a Test send, as a send renders it, for the
+// editor's Preview (ADR 0210): the text with its merge tags, filters and conditions evaluated and
+// its links as written, and the parts it takes, the links counted as short links when tracked. It
+// stores and sends nothing. A text that does not render is emailrender.ErrInvalidContent on `text`.
+func (m *Module) PreviewSMS(ctx context.Context, s *ent.Scoped, content SMSContent) (SMSPreview, error) {
+	text, err := smsrender.Render(content.Text, previewVariables())
+	if err != nil {
+		return SMSPreview{}, emailrender.InvalidContent("text", err.Error())
+	}
+	linkLength := 0
+	if !content.NoLinkTracking {
+		if linkLength, err = m.ShortLinkLength(ctx, s); err != nil {
+			return SMSPreview{}, err
+		}
+	}
+	return SMSPreview{Text: text, Parts: smsrender.MeasureLinked(text, linkLength).Parts}, nil
+}

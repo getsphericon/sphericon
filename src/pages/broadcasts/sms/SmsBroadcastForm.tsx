@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
 import { SmsContentEditor } from '../../../components/sms/SmsContentEditor.tsx'
+import { submitRefusals } from '../../../forms/refusals.ts'
 import { withForm } from '../../../forms/useAppForm.ts'
 import { zSiteUpdateSmsBroadcastInput } from '../../../generated/site/zod.gen.ts'
 import {
@@ -33,7 +34,7 @@ const blankSms: SmsBroadcastValues = {
 // no opt-out, so the Send cap counts that reach.
 export const SmsBroadcastForm = withForm({
   defaultValues: blankSms,
-  validators: { onBlur: zSiteUpdateSmsBroadcastInput },
+  validators: { onDynamic: zSiteUpdateSmsBroadcastInput, onSubmitAsync: submitRefusals },
   props: checklistProps,
   render: function Render({ form, ...checklist }) {
     const { t } = useTranslation()

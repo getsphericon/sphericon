@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 
 import { FormActions } from '../forms/FormActions.tsx'
+import { refusedBy } from '../forms/refusals.ts'
+import type { Refused } from '../forms/refusals.ts'
 import { SaveForm } from '../forms/SaveForm.tsx'
 import { useAppForm } from '../forms/useAppForm.ts'
 import { staffWorkspacesSetHoldMutation } from '../generated/staffee/@tanstack/react-query.gen.ts'
@@ -39,8 +41,11 @@ export function HoldForm({
       actionUrl: hold?.actionUrl ?? '',
       expiresAt: '',
     },
-    validators: { onBlur: holdForm },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onDynamic: holdForm,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const mutation = useResourceMutation({
     mutation: staffWorkspacesSetHoldMutation(),
@@ -52,8 +57,14 @@ export function HoldForm({
     },
   })
 
-  function save({ key, reasonCode, message, actionUrl, expiresAt }: typeof form.state.values) {
-    mutation.mutate({
+  async function save({
+    key,
+    reasonCode,
+    message,
+    actionUrl,
+    expiresAt,
+  }: typeof form.state.values) {
+    await mutation.mutateAsync({
       path: { workspaceId, key },
       body: {
         reasonCode,

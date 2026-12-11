@@ -1,17 +1,19 @@
-import { Button, Group, Modal, Stack, Tabs, Text } from '@mantine/core'
+import { Button, EmptyState, Group, Modal, Stack, Tabs, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { useLocation, useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { CursorTable } from '../components/CursorTable.tsx'
 import { DataTable } from '../components/DataTable.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
+import { RowButton } from '../components/RowLink.tsx'
 import { BlockSkeleton } from '../components/Skeletons.tsx'
 import {
   staffJobsCancelMutation,
   staffJobsDeleteMutation,
   staffJobsGetOptions,
+  staffJobsListInfiniteOptions,
   staffJobsListQueuesOptions,
   staffJobsPauseQueueMutation,
   staffJobsResumeQueueMutation,
@@ -21,7 +23,6 @@ import type { StaffJob, StaffJobQueue } from '../generated/staff/types.gen.ts'
 import { StaffJobState, StaffPermission } from '../generated/staff/types.gen.ts'
 import { useConfirmation } from '../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
-import { Route, staffJobsListQuery } from '../routes/console/_authed/jobs.tsx'
 import { useStaffAccess } from './useStaffAccess.ts'
 
 function JobDetails({ id, onClose }: { id: string; onClose: () => void }) {
@@ -110,37 +111,24 @@ function JobActions({ job, onClose }: { job: StaffJob; onClose: () => void }) {
 
 function JobList() {
   const { t } = useTranslation()
-  const router = useRouter()
-  const navigate = Route.useNavigate()
-  const search = Route.useSearch()
-  const previousPage = useLocation({ select: (location) => location.state.staffJobsPreviousPage })
   const [selected, setSelected] = useState<string | null>(null)
-  const query = staffJobsListQuery(search)
-  const { data, isFetching } = useSuspenseQuery(query)
-  const { nextCursor } = data
   const close = () => setSelected(null)
 
   return (
     <Stack>
-      <DataTable
-        data={data.items}
+      <CursorTable
+        options={staffJobsListInfiniteOptions()}
+        loadMoreLabel={t(($) => $.console.jobs.loadMore)}
+        loadErrorTitle={t(($) => $.console.jobs.loadError)}
         getRowId={(job) => job.id}
-        loading={isFetching}
-        loadingVariant="bar"
-        refreshQueryKey={query.queryKey}
-        rowClick="none"
+        rowClick={{ open: (job) => setSelected(job.id) }}
+        emptyState={<EmptyState title={t(($) => $.console.jobs.empty)} />}
         columns={[
           {
             id: 'id',
             header: t(($) => $.console.jobs.id),
             cell: ({ row }) => (
-              <Button
-                variant="subtle"
-                size="compact-sm"
-                onClick={() => setSelected(row.original.id)}
-              >
-                {row.original.id}
-              </Button>
+              <RowButton onClick={() => setSelected(row.original.id)}>{row.original.id}</RowButton>
             ),
           },
           { id: 'kind', accessorKey: 'kind', header: t(($) => $.console.jobs.kind) },
@@ -148,35 +136,6 @@ function JobList() {
           { id: 'state', accessorKey: 'state', header: t(($) => $.console.jobs.state) },
         ]}
       />
-      <Group justify="flex-end">
-        <Button
-          variant="default"
-          disabled={!search.cursor}
-          onClick={() => {
-            if (previousPage) {
-              router.history.back()
-            } else {
-              void navigate({ search: {} })
-            }
-          }}
-        >
-          {previousPage ? t(($) => $.console.jobs.previous) : t(($) => $.console.jobs.firstPage)}
-        </Button>
-        <Button
-          variant="default"
-          disabled={!nextCursor}
-          onClick={() => {
-            if (nextCursor) {
-              void navigate({
-                search: { cursor: nextCursor },
-                state: { staffJobsPreviousPage: true },
-              })
-            }
-          }}
-        >
-          {t(($) => $.console.jobs.next)}
-        </Button>
-      </Group>
       <Modal
         opened={selected !== null}
         onClose={close}

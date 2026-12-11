@@ -15,6 +15,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
@@ -38,6 +39,13 @@ const (
 	// rows through into its own warehouse.
 	FeatureExport Feature = "export"
 )
+
+// declared is every Feature in the order the constants are declared: the one list of them, which
+// Features and All read.
+var declared = []Feature{FeatureAudit, FeatureRetention, FeatureStaff, FeatureExport}
+
+// All lists every Feature a key can license, in the order the constants are declared.
+func All() []Feature { return slices.Clone(declared) }
 
 // ProductionKey is the Ed25519 public key production licenses are verified against.
 // The matching private key stays with the license issuer.
@@ -69,6 +77,18 @@ func (l *License) Active() bool { return l != nil && len(l.features) > 0 }
 // Has reports whether the feature is licensed. Safe on a nil License.
 func (l *License) Has(f Feature) bool {
 	return l != nil && l.features[f]
+}
+
+// Features lists the licensed features in the order the constants are declared. Safe on a nil
+// License.
+func (l *License) Features() []Feature {
+	var out []Feature
+	for _, f := range declared {
+		if l.Has(f) {
+			out = append(out, f)
+		}
+	}
+	return out
 }
 
 type claims struct {

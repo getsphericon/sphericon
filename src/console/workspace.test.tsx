@@ -1,8 +1,8 @@
 import { HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 
-import { handleStaffMeGet } from '../generated/staff/msw.gen.ts'
-import { StaffPermission } from '../generated/staff/types.gen.ts'
+import { handleStaffInstanceGetLicense, handleStaffMeGet } from '../generated/staff/msw.gen.ts'
+import { StaffLicenseFeature, StaffPermission } from '../generated/staff/types.gen.ts'
 import {
   handleStaffWorkspaceAuditList,
   handleStaffWorkspacesClearSendCap,
@@ -18,7 +18,7 @@ import type { StaffWorkspaceDetailResource } from '../generated/staffee/types.ge
 import { Route as consoleWorkspaceRoute } from '../routes/console/_authed/_enterprise/workspaces.$workspaceId.tsx'
 import { answerOf } from '../test/answers.ts'
 import { expectAccessible } from '../test/expectAccessible.ts'
-import { page, testId } from '../test/payloads.ts'
+import { page, staffLicense, testId } from '../test/payloads.ts'
 import { problem } from '../test/problem.ts'
 import { recording } from '../test/recording.ts'
 import { renderApp, renderWithRouter } from '../test/renderWithRouter.tsx'
@@ -94,6 +94,9 @@ test('a Workspace viewer sees oversight metadata without privileged controls', a
         email: 'ops@example.com',
         permissions: [StaffPermission.WORKSPACES_READ],
       },
+    }),
+    handleStaffInstanceGetLicense({
+      body: staffLicense({ features: [StaffLicenseFeature.STAFF] }),
     }),
     handleStaffWorkspacesList({ body: page([]) }),
     handleStaffWorkspacesGet({

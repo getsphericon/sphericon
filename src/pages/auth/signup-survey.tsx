@@ -122,10 +122,19 @@ export function SignupSurveyPage() {
 
   const form = useAppForm({
     defaultValues: blankSurvey,
-    validators: { onBlur: signupSurveySchema },
+    validators: { onDynamic: signupSurveySchema },
     // The values go as they are; the parse, which changes none, gives them the request's type
     // (a question is no longer null once the schema let the submit through).
     onSubmit: ({ value }) => submit.mutate({ body: signupSurveySchema.parse(value) }),
+    // Next is the submit of its screen only (below), so the form's own revalidation on change
+    // (useAppForm) has not started: a screen that showed an error clears it as it is corrected.
+    listeners: {
+      onChange: ({ fieldApi }) => {
+        if (fieldApi.state.meta.errors.length > 0) {
+          void fieldApi.validate('submit')
+        }
+      },
+    },
   })
 
   const [index, { increment, decrement }] = useCounter(0, { min: 0, max: steps.length - 1 })
@@ -140,18 +149,13 @@ export function SignupSurveyPage() {
   const isLast = index === steps.length - 1
   const otherField = `${step.question}Other` as const
 
-  // Next checks the screen's fields, which shows their errors, before the following screen shows;
-  // Finish checks them all and sends the answers. A field's errors are read from its meta: the
-  // form's schema puts them there, when the current fields receive their blur.
+  // Next submits the screen: it checks the screen's fields, which shows their errors, before the
+  // following screen shows; Finish checks them all and sends the answers. A field's errors are
+  // read from its meta: the form's schema puts them there.
   const next = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
     const shown = choice === OTHER ? [step.question, otherField] : [step.question]
-    await Promise.all(
-      shown.map(async (name) => {
-        form.setFieldMeta(name, (meta) => ({ ...meta, isBlurred: true }))
-        await form.validateField(name, 'blur')
-      }),
-    )
+    await Promise.all(shown.map(async (name) => form.validateField(name, 'submit')))
     if (shown.every((name) => form.getFieldMeta(name)?.errors.length === 0)) {
       increment()
     }

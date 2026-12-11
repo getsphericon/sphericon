@@ -17,6 +17,7 @@ import {
 import type {
   CheckboxProps,
   ColorInputProps,
+  InputWrapperProps,
   MultiSelectProps,
   NativeSelectProps,
   NumberInputProps,
@@ -37,7 +38,7 @@ import type { ComponentProps } from 'react'
 
 import { OneTimeCodeInput } from '../components/OneTimeCodeInput.tsx'
 import { PasswordField as PasswordInput } from '../components/PasswordField.tsx'
-import { blurOf, numberOrNull } from './fieldState.ts'
+import { numberOrNull } from './fieldState.ts'
 import { useBoundField } from './useBoundField.ts'
 
 // The Mantine inputs bound to a field of a TanStack form (ADR 0205), so that a page names a field
@@ -58,7 +59,7 @@ export function TextField(props: Bound<TextInputProps>) {
       name={field.name}
       value={field.state.value}
       onChange={(event) => field.handleChange(event.currentTarget.value)}
-      onBlur={blurOf(field)}
+      onBlur={field.handleBlur}
       error={error}
     />
   )
@@ -74,7 +75,7 @@ export function PhoneField(props: Bound<PhoneInputProps>) {
       name={field.name}
       value={field.state.value}
       onChange={(value) => field.handleChange(value)}
-      onBlur={blurOf(field)}
+      onBlur={field.handleBlur}
       error={error}
     />
   )
@@ -88,7 +89,7 @@ export function TextareaField(props: Bound<TextareaProps>) {
       name={field.name}
       value={field.state.value}
       onChange={(event) => field.handleChange(event.currentTarget.value)}
-      onBlur={blurOf(field)}
+      onBlur={field.handleBlur}
       error={error}
     />
   )
@@ -104,7 +105,7 @@ export function PasswordField(props: Bound<PasswordInputProps>) {
       name={field.name}
       value={field.state.value}
       onChange={(event) => field.handleChange(event.currentTarget.value)}
-      onBlur={blurOf(field)}
+      onBlur={field.handleBlur}
       error={error}
     />
   )
@@ -116,7 +117,7 @@ export function OneTimeCodeField(props: Bound<ComponentProps<typeof OneTimeCodeI
   const { field, error } = useBoundField<string>()
   return (
     <OneTimeCodeInput
-      onBlur={blurOf(field)}
+      onBlur={field.handleBlur}
       {...props}
       value={field.state.value}
       onChange={(value) => field.handleChange(value)}
@@ -133,7 +134,7 @@ export function SelectField(props: Bound<SelectProps>) {
       name={field.name}
       value={field.state.value}
       onChange={(value) => field.handleChange(value)}
-      onBlur={blurOf(field)}
+      onBlur={field.handleBlur}
       error={error}
     />
   )
@@ -157,7 +158,7 @@ export function SelectOfField<TValue>({
       name={field.name}
       value={toOption(field.state.value)}
       onChange={(option) => field.handleChange(fromOption(option))}
-      onBlur={blurOf(field)}
+      onBlur={field.handleBlur}
       error={error}
     />
   )
@@ -172,7 +173,7 @@ export function ColorField(props: Bound<ColorInputProps>) {
       name={field.name}
       value={field.state.value}
       onChange={(value) => field.handleChange(value)}
-      onBlur={blurOf(field)}
+      onBlur={field.handleBlur}
       error={error}
     />
   )
@@ -187,7 +188,7 @@ export function NativeSelectField(props: Bound<NativeSelectProps>) {
       name={field.name}
       value={field.state.value}
       onChange={(event) => field.handleChange(event.currentTarget.value)}
-      onBlur={blurOf(field)}
+      onBlur={field.handleBlur}
       error={error}
     />
   )
@@ -201,7 +202,7 @@ export function MultiSelectField(props: Bound<MultiSelectProps>) {
       name={field.name}
       value={field.state.value}
       onChange={(value) => field.handleChange(value)}
-      onBlur={blurOf(field)}
+      onBlur={field.handleBlur}
       error={error}
     />
   )
@@ -215,7 +216,7 @@ export function TagsField(props: Bound<TagsInputProps>) {
       name={field.name}
       value={field.state.value}
       onChange={(value) => field.handleChange(value)}
-      onBlur={blurOf(field)}
+      onBlur={field.handleBlur}
       error={error}
     />
   )
@@ -230,7 +231,7 @@ export function DateField(props: Bound<DateInputProps>) {
       name={field.name}
       value={field.state.value}
       onChange={(value) => field.handleChange(value)}
-      onBlur={blurOf(field)}
+      onBlur={field.handleBlur}
       error={error}
     />
   )
@@ -246,7 +247,7 @@ export function DateTimeField(props: Bound<Omit<DateTimePickerProps, 'ref'>>) {
       name={field.name}
       value={field.state.value || null}
       onChange={(value) => field.handleChange(value?.slice(0, 16).replace(' ', 'T') ?? '')}
-      onBlur={blurOf(field)}
+      onBlur={field.handleBlur}
       error={error}
     />
   )
@@ -261,7 +262,7 @@ export function TimeField(props: Bound<TimeInputProps>) {
       name={field.name}
       value={field.state.value}
       onChange={(event) => field.handleChange(event.currentTarget.value)}
-      onBlur={blurOf(field)}
+      onBlur={field.handleBlur}
       error={error}
     />
   )
@@ -284,7 +285,7 @@ export function NumberField(props: Bound<NumberInputProps>) {
         setTyped(value)
         field.handleChange(numberOrNull(value))
       }}
-      onBlur={blurOf(field)}
+      onBlur={field.handleBlur}
       error={error}
     />
   )
@@ -298,7 +299,7 @@ export function SwitchField(props: Bound<Omit<SwitchProps, 'checked'>>) {
       name={field.name}
       checked={field.state.value}
       onChange={(event) => field.handleChange(event.currentTarget.checked)}
-      onBlur={blurOf(field)}
+      onBlur={field.handleBlur}
       error={error}
     />
   )
@@ -312,7 +313,7 @@ export function CheckboxField(props: Bound<Omit<CheckboxProps, 'checked'>>) {
       name={field.name}
       checked={field.state.value}
       onChange={(event) => field.handleChange(event.currentTarget.checked)}
-      onBlur={blurOf(field)}
+      onBlur={field.handleBlur}
       error={error}
     />
   )
@@ -327,28 +328,51 @@ export function RadioGroupField(props: Bound<RadioGroupProps>) {
       name={field.name}
       value={field.state.value}
       onChange={(value) => field.handleChange(value)}
-      onBlur={blurOf(field)}
+      onBlur={field.handleBlur}
       error={error}
     />
   )
 }
 
 // One of the segments it is given (`data`), which the field always holds: a segmented control
-// has no blank. Mantine's control has no error of its own: the field's error
-// shows under it, as an input's does. No wrapper around the control, which a Stack stretches.
-export function SegmentedControlField(props: Bound<SegmentedControlProps>) {
-  const { field } = useBoundField<string>()
+// has no blank. Mantine's control has no label or error of its own: given a `label` (or a
+// `description`) it is wrapped in an Input.Wrapper that shows them with the field's error, as an
+// input does; without one the error shows under the bare control, which a Stack stretches, so no
+// wrapper goes around it.
+export function SegmentedControlField({
+  label,
+  description,
+  withAsterisk,
+  ...props
+}: Bound<SegmentedControlProps> &
+  Pick<InputWrapperProps, 'label' | 'description' | 'withAsterisk'>) {
+  const { field, error } = useBoundField<string>()
+  const control = (
+    <SegmentedControl
+      onBlur={field.handleBlur}
+      {...props}
+      name={field.name}
+      value={field.state.value}
+      onChange={(value) => field.handleChange(value)}
+    />
+  )
+  if (label === undefined && description === undefined) {
+    return (
+      <>
+        {control}
+        <ErrorText />
+      </>
+    )
+  }
   return (
-    <>
-      <SegmentedControl
-        onBlur={blurOf(field)}
-        {...props}
-        name={field.name}
-        value={field.state.value}
-        onChange={(value) => field.handleChange(value)}
-      />
-      <ErrorText />
-    </>
+    <Input.Wrapper
+      label={label}
+      description={description}
+      withAsterisk={withAsterisk ?? false}
+      error={error}
+    >
+      {control}
+    </Input.Wrapper>
   )
 }
 

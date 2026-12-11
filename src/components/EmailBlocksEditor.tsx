@@ -55,6 +55,7 @@ import type { EmailBlock, MessageStyle } from '../generated/site/types.gen.ts'
 import { mergeTag } from '../utils/mergeTags.ts'
 import { PICTURE_SCHEMES } from '../utils/pictures.ts'
 import type { UploadImage } from '../utils/pictures.ts'
+import { LINK_SCHEMES, sendable } from '../utils/sendableAddress.ts'
 
 import { editor as editorClass } from './EmailBlocksEditor.module.css'
 
@@ -215,40 +216,6 @@ const COLORS = new Set(['default', ...Object.keys(COLORS_DEFAULT)])
 
 // The bounds of a numbered list's start, 1 to 2^30 (internal/kernel/emailblocks, Schema).
 const START = { min: 1, max: 1_073_741_824 }
-
-// The schemes the email's links may use (internal/kernel/emailblocks, Schema); a picture's are
-// PICTURE_SCHEMES.
-const LINK_SCHEMES = ['https', 'http', 'mailto', 'tel']
-
-// Liquid in an address, and the tags it begins with (internal/kernel/emailblocks, check.go).
-const LIQUID_TAGS = /\{\{[^{}]*\}\}|\{%[^{}]*%\}/g
-const LIQUID_LEAD = /^(\{\{[^{}]+\}\})+/
-const SCHEME = /^([a-zA-Z][a-zA-Z0-9+.-]*):/
-// oxlint-disable-next-line no-control-regex -- the control characters an address may not hold
-const UNSAFE_IN_URL = /[\x00-\x20\x7f"<>]/
-// oxlint-disable-next-line no-control-regex -- the control characters Liquid in an address may not hold
-const UNSAFE_IN_LIQUID = /[\x00-\x1f\x7f"<>]/
-
-// Whether the server takes address as one of a link or a picture: an absolute URL of one of the
-// schemes, a web one with its host, or one that begins with Liquid, which is known only at send
-// (internal/kernel/emailblocks, check.go's url).
-function sendable(address: string, schemes: readonly string[]): boolean {
-  const plain = address.replaceAll(LIQUID_TAGS, 'x')
-  const inside = (address.match(LIQUID_TAGS) ?? []).join('')
-  if (address === '' || UNSAFE_IN_URL.test(plain) || UNSAFE_IN_LIQUID.test(inside)) {
-    return false
-  }
-  const rest = address.replace(LIQUID_LEAD, '')
-  const scheme = (rest === address ? plain : rest).match(SCHEME)?.[1]?.toLowerCase()
-  if (rest !== address) {
-    return scheme === undefined || schemes.includes(scheme)
-  }
-  if (scheme === undefined || !schemes.includes(scheme)) {
-    return false
-  }
-  return !(scheme === 'http' || scheme === 'https') || URL.parse(plain)?.host !== ''
-}
-
 // Paste goes around the schema (BlockNote keeps `<h4>` as a heading of level 4, a CSS color, a
 // link to `#top` and a picture held in the page as they are), and the server refuses what is
 // outside it (ADR 0040): what a paste brought in is brought into the schema here. A deeper heading

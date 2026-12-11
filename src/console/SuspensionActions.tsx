@@ -5,6 +5,8 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { RowActionsMenu } from '../components/RowActionsMenu.tsx'
+import { refusedBy } from '../forms/refusals.ts'
+import type { Refused } from '../forms/refusals.ts'
 import { SaveForm } from '../forms/SaveForm.tsx'
 import { useAppForm } from '../forms/useAppForm.ts'
 import { StaffPermission } from '../generated/staff/types.gen.ts'
@@ -26,8 +28,11 @@ function SuspendForm({ workspaceId, onClose }: { workspaceId: string; onClose: (
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { reason: '' },
-    validators: { onBlur: zStaffSuspendInput },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onDynamic: zStaffSuspendInput,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const notifyUnchanged = useChangeNotice(
     t(($) => $.console.workspace.suspend.done),
@@ -43,8 +48,8 @@ function SuspendForm({ workspaceId, onClose }: { workspaceId: string; onClose: (
     },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function save(body: typeof form.state.values) {
-    mutation.mutate({ path: { workspaceId }, body })
+  async function save(body: typeof form.state.values) {
+    await mutation.mutateAsync({ path: { workspaceId }, body })
   }
 
   return (

@@ -3,15 +3,16 @@ import { expect, test } from 'vitest'
 
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { renderWithProviders } from '../test/renderWithProviders.tsx'
+import { ResourceActionsChevron } from './ResourceActionsChevron.tsx'
 import { ResourceActionsMenu } from './ResourceActionsMenu.tsx'
 
 // The chevron beside a primary action names its menu in a tooltip, and the menu button's own
 // attributes (aria-haspopup, aria-expanded, aria-controls) stay on the button, not on the tooltip.
 test('the compact chevron is a menu button that says whether its menu is open', async () => {
   const screen = await renderWithProviders(
-    <ResourceActionsMenu hasPrimaryAction label="Rule actions">
+    <ResourceActionsChevron label="Rule actions">
       <Menu.Item>{'Delete'}</Menu.Item>
-    </ResourceActionsMenu>,
+    </ResourceActionsChevron>,
   )
 
   const chevron = screen.getByRole('button', { name: 'Rule actions' })

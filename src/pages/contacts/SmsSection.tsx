@@ -7,6 +7,8 @@ import { useTranslation } from 'react-i18next'
 import { headerControl } from '../../components/headerControl.ts'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { FormActions } from '../../forms/FormActions.tsx'
+import { refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -15,11 +17,11 @@ import {
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { ConsentEvidence } from '../../generated/site/types.gen.ts'
 import { zConsentEvidence } from '../../generated/site/zod.gen.ts'
-import { useConfirmationProvenances, useOptOutVias } from '../../hooks/useConsentLabels.ts'
+import { useOptOutVias } from '../../hooks/useConsentLabels.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
-import { AttributeTable } from './AttributeTable.tsx'
 import { channelConsent } from './channelConsent.ts'
+import { ConfirmationTable } from './ConfirmationTable.tsx'
 import { ConsentHistory, PastConsent } from './ConsentHistory.tsx'
 import { RecordOptOut } from './RecordOptOut.tsx'
 
@@ -45,7 +47,6 @@ export function SmsSection({ workspaceId, contactId }: Props) {
   const consent = useQuery(siteContactConsentsGetOptions({ path }))
 
   const optOutVias = useOptOutVias()
-  const provenances = useConfirmationProvenances()
 
   const sms = channelConsent(consent.data, 'sms')
   if (!sms || !consent.data) {
@@ -93,20 +94,9 @@ export function SmsSection({ workspaceId, contactId }: Props) {
         </Stack>
       ) : null}
       {confirmation ? (
-        <AttributeTable
-          rows={[
-            {
-              label: t(($) => $.contacts.smsConfirmedAt),
-              value: formatDateTime(confirmation.confirmedAt),
-            },
-            {
-              label: t(($) => $.contacts.smsProvenance),
-              value: provenances[confirmation.provenance],
-            },
-            { label: t(($) => $.contacts.smsWording), value: confirmation.wording ?? '' },
-            { label: t(($) => $.contacts.smsSource), value: confirmation.source ?? '' },
-            { label: t(($) => $.contacts.smsBrand), value: confirmation.brand ?? '' },
-          ]}
+        <ConfirmationTable
+          confirmation={confirmation}
+          confirmedAtLabel={t(($) => $.contacts.smsConfirmedAt)}
         />
       ) : (
         <Text c="dimmed" size="sm">
@@ -131,8 +121,11 @@ function ConsentForm({ path, onDone }: { path: Props; onDone: () => void }) {
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: blankEvidence,
-    validators: { onBlur: zConsentEvidence },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onDynamic: zConsentEvidence,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const confirm = useResourceMutation({
     mutation: siteSmsConsentsConfirmMutation(),
@@ -142,8 +135,8 @@ function ConsentForm({ path, onDone }: { path: Props; onDone: () => void }) {
     onDone,
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function save(body: ConsentEvidence) {
-    confirm.mutate({ path, body })
+  async function save(body: ConsentEvidence) {
+    await confirm.mutateAsync({ path, body })
   }
 
   return (

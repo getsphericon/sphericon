@@ -3,6 +3,8 @@ import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
+import { refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { siteAutomationsCreateMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
@@ -42,8 +44,11 @@ function AutomationCreateBody({ onClose }: { onClose: () => void }) {
   const blank: CreateAutomationValues = { name: '' }
   const form = useAppForm({
     defaultValues: blank,
-    validators: { onBlur: createAutomation },
-    onSubmit: ({ value }) => create(value),
+    validators: {
+      onDynamic: createAutomation,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, create(value)),
+    },
   })
   const mutation = useResourceMutation({
     mutation: siteAutomationsCreateMutation(),
@@ -54,8 +59,8 @@ function AutomationCreateBody({ onClose }: { onClose: () => void }) {
       navigate({ to: automationsEditRoute.to, params: { workspaceId, automationId: created.id } }),
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function create(value: CreateAutomationValues) {
-    mutation.mutate({
+  async function create(value: CreateAutomationValues) {
+    await mutation.mutateAsync({
       path: { workspaceId },
       body: { ...value, trigger: { kind: 'event', action: DEFAULT_TRIGGER_EVENT } },
     })

@@ -1,4 +1,4 @@
-import { createFormHook } from '@tanstack/react-form'
+import { createFormHook, revalidateLogic } from '@tanstack/react-form'
 
 import {
   CheckboxField,
@@ -28,7 +28,15 @@ import { fieldContext, formContext } from './formContext.ts'
 // so a page renders `<form.AppField name="email">{(field) => <field.TextField label=… />}</form.AppField>`
 // and never wires a value, a change or an error by hand. A part of a form shared by two pages (a
 // create and an edit) takes the form through withForm.
-export const { useAppForm, withForm, withFieldGroup } = createFormHook({
+//
+// Every form has one validation mode (ADR 0228): quiet until the first submit, then checked on each
+// change. It is TanStack Form's own revalidation logic, set here for all, so a form's schema is its
+// `validators: { onDynamic }` and no form, field or page sets a timing of its own.
+const {
+  useAppForm: useConfiguredForm,
+  withForm,
+  withFieldGroup,
+} = createFormHook({
   fieldContext,
   formContext,
   fieldComponents: {
@@ -55,3 +63,28 @@ export const { useAppForm, withForm, withFieldGroup } = createFormHook({
   },
   formComponents: {},
 })
+
+export { withFieldGroup, withForm }
+
+const validationLogic = revalidateLogic()
+
+// A refusal of the submit's write is the field errors its async validator returned (`refusedBy`),
+// and TanStack Form takes such errors off a field only when a sync validator of the same kind runs
+// at the next submit, or when that field itself changes. Without one, a list refused as a whole
+// (`entries`), which changes only through the rows (fields of their own), keeps its error and its
+// submit stops before sending. This validator checks nothing and gives every submit that run. It is
+// needed together with `submitForm`, which runs the sync submit validation before `handleSubmit`
+// (the form's own run of it comes after the fields', too late): without a sync submit validator
+// that call has nothing to run (checked on @tanstack/form-core 1.33, forms.test.tsx).
+const dropsRefusals = () => undefined
+
+export const useAppForm: typeof useConfiguredForm = (options) =>
+  useConfiguredForm({
+    ...options,
+    validationLogic,
+    // The annotation of useAppForm is the type pages see; what the options are here is not.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the sync validator is no part of that type
+    validators: { onSubmit: dropsRefusals, ...options.validators } as NonNullable<
+      typeof options.validators
+    >,
+  })

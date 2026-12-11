@@ -7,6 +7,8 @@ import { CenteredLayout } from '../../components/CenteredLayout.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { UserMenu } from '../../components/UserMenu.tsx'
+import { refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -29,8 +31,11 @@ export function CreateWorkspacePage() {
   const hasWorkspaces = (workspaces.data?.length ?? 0) > 0
   const form = useAppForm({
     defaultValues: { name: '' },
-    validators: { onBlur: zSiteCreateWorkspaceInput },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onDynamic: zSiteCreateWorkspaceInput,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const createMutation = useResourceMutation({
     mutation: siteWorkspacesCreateMutation(),
@@ -40,8 +45,8 @@ export function CreateWorkspacePage() {
       navigate({ to: overviewRoute.to, params: { workspaceId: created.id } }),
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function save(body: SiteCreateWorkspaceInput) {
-    createMutation.mutate({ body })
+  async function save(body: SiteCreateWorkspaceInput) {
+    await createMutation.mutateAsync({ body })
   }
 
   return (

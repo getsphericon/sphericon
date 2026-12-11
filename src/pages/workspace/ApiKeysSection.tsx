@@ -11,6 +11,8 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { ScopesBadge } from '../../components/ScopesBadge.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
+import { refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -127,8 +129,11 @@ function TokenRename({
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { name: token.name },
-    validators: { onBlur: zSiteUpdateTokenInput },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onDynamic: zSiteUpdateTokenInput,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const mutation = useResourceMutation({
     mutation: siteTokensUpdateMutation(),
@@ -137,8 +142,8 @@ function TokenRename({
     onDone,
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function save(body: SiteUpdateTokenInput) {
-    mutation.mutate({ path: { workspaceId, id: token.id }, body })
+  async function save(body: SiteUpdateTokenInput) {
+    await mutation.mutateAsync({ path: { workspaceId, id: token.id }, body })
   }
 
   return (
@@ -177,8 +182,11 @@ function TokenCreate({
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: blankToken,
-    validators: { onBlur: tokenCreate },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onDynamic: tokenCreate,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const mutation = useResourceMutation({
     mutation: siteTokensCreateMutation(),
@@ -186,8 +194,8 @@ function TokenCreate({
     form,
     onDone: (data) => onCreated(data.token),
   })
-  function save(body: TokenValues) {
-    mutation.mutate({ path: { workspaceId }, body })
+  async function save(body: TokenValues) {
+    await mutation.mutateAsync({ path: { workspaceId }, body })
   }
 
   return (

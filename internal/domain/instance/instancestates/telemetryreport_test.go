@@ -104,7 +104,7 @@ func newRig(t *testing.T, version string, edit func(*config.Config), observe ...
 	host.AppVersion = version
 	client, err := instancestates.NewTelemetryReceiver(recv.URL, httptelemetry.New())
 	require.NoError(t, err)
-	mod := instancestates.New(env.DB, instancestates.EnvironmentOf(cfg, version, time.Time{}), clk.Now,
+	mod := instancestates.New(env.DB, instancestates.EnvironmentOf(cfg, version, time.Time{}, nil), clk.Now,
 		nil, nil, nil, host, client, slog.Default())
 	err = mod.AcknowledgeNotice(t.Context())
 	require.NoError(t, err)

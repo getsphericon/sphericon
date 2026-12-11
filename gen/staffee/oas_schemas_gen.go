@@ -2091,6 +2091,71 @@ func (o OptString) Ptr() *string {
 	return &v
 }
 
+// NewOptTimestamp returns new OptTimestamp with value set to v.
+func NewOptTimestamp(v Timestamp) OptTimestamp {
+	return OptTimestamp{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptTimestamp is optional Timestamp.
+type OptTimestamp struct {
+	Value Timestamp
+	Set   bool
+}
+
+// IsSet returns true if OptTimestamp was set.
+func (o OptTimestamp) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptTimestamp) Reset() {
+	var v Timestamp
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptTimestamp) SetTo(v Timestamp) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptTimestamp) Get() (v Timestamp, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptTimestamp) Or(d Timestamp) Timestamp {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptTimestampFromPtr returns new OptTimestamp with value set to *v.
+//
+// A nil v is not set.
+func NewOptTimestampFromPtr(v *Timestamp) OptTimestamp {
+	if v == nil {
+		return OptTimestamp{}
+	}
+	return NewOptTimestamp(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptTimestamp) Ptr() *Timestamp {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the HTTP
 // status. Every problem carries one `code`, and so does each of its field errors. Within an API
 // version the catalog only grows: a client treats a value it does not know as the generic code of the
@@ -2440,6 +2505,9 @@ type ProblemDetails struct {
 	Errors []FieldProblem `json:"errors"`
 	// Seconds to wait before retrying; set on a 429 so a client that only sees the body can show the wait.
 	RetryAfter OptInt32 `json:"retryAfter"`
+	// When the next request of the kind a 429 refused will be accepted; sent only by the Sign-up address
+	// wait of a verification mail request (ADR 0223).
+	NextRequestAt OptTimestamp `json:"nextRequestAt"`
 	// Why a 500 happened, sent only by a development server (`SPHERICON_ENV=development`).
 	Debug OptProblemDebug `json:"debug"`
 	// A removal refused because live work still uses the row (a 409, ADR 0049): the rows that use it,
@@ -2488,6 +2556,11 @@ func (s *ProblemDetails) GetErrors() []FieldProblem {
 // GetRetryAfter returns the value of RetryAfter.
 func (s *ProblemDetails) GetRetryAfter() OptInt32 {
 	return s.RetryAfter
+}
+
+// GetNextRequestAt returns the value of NextRequestAt.
+func (s *ProblemDetails) GetNextRequestAt() OptTimestamp {
+	return s.NextRequestAt
 }
 
 // GetDebug returns the value of Debug.
@@ -2543,6 +2616,11 @@ func (s *ProblemDetails) SetErrors(val []FieldProblem) {
 // SetRetryAfter sets the value of RetryAfter.
 func (s *ProblemDetails) SetRetryAfter(val OptInt32) {
 	s.RetryAfter = val
+}
+
+// SetNextRequestAt sets the value of NextRequestAt.
+func (s *ProblemDetails) SetNextRequestAt(val OptTimestamp) {
+	s.NextRequestAt = val
 }
 
 // SetDebug sets the value of Debug.

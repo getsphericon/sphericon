@@ -8,6 +8,8 @@ import (
 	"strings"
 
 	"github.com/santhosh-tekuri/jsonschema/v6"
+
+	"github.com/getsphericon/sphericon/internal/kernel/liquid"
 )
 
 // formats are the custom formats of the schemas, each a rule a pattern cannot say or a person
@@ -49,10 +51,6 @@ func checkVariableName(name string) error {
 }
 
 var (
-	// liquidTags are the Liquid tags in a URL, which Liquid replaces at send.
-	liquidTags = regexp.MustCompile(`\{\{[^{}]*\}\}|\{%[^{}]*%\}`)
-	// liquidLead are the Liquid output tags a URL begins with.
-	liquidLead = regexp.MustCompile(`^(\{\{[^{}]+\}\})+`)
 	// schemePrefix is a URL's scheme with its colon.
 	schemePrefix = regexp.MustCompile(`^[a-zA-Z][a-zA-Z0-9+.-]*:`)
 	// unsafeInURL are the characters a URL is refused for outside a Liquid tag: white space and
@@ -77,8 +75,7 @@ func checkURL(value, format string) error {
 	if value == "" {
 		return formatError("The address is empty: write the absolute URL it opens.")
 	}
-	plain := liquidTags.ReplaceAllString(value, "x")
-	inside := strings.Join(liquidTags.FindAllString(value, -1), "")
+	plain, inside := splitTags(value)
 	if unsafeInURL.MatchString(plain) || unsafeInLiquid.MatchString(inside) {
 		return formatError(fmt.Sprintf("%s %s holds a space, a control character, a quote or an angle bracket; write the URL without any.", what, show(value)))
 	}
@@ -88,11 +85,39 @@ func checkURL(value, format string) error {
 	return nil
 }
 
+// splitTags is an address with each of its Liquid tags (which Liquid replaces at send, found as
+// liquid.Spans does, as the editor's check finds them) replaced by an "x", and the tags joined.
+func splitTags(value string) (plain, inside string) {
+	var outside, tags strings.Builder
+	last := 0
+	for _, s := range liquid.Spans(value) {
+		outside.WriteString(value[last:s[0]])
+		outside.WriteString("x")
+		tags.WriteString(value[s[0]:s[1]])
+		last = s[1]
+	}
+	outside.WriteString(value[last:])
+	return outside.String(), tags.String()
+}
+
+// outputsLead is the length of the Liquid outputs (`{{ … }}`) an address begins with.
+func outputsLead(value string) int {
+	at := 0
+	for strings.HasPrefix(value[at:], "{{") {
+		end := liquid.End(value, at)
+		if end == -1 {
+			break
+		}
+		at = end
+	}
+	return at
+}
+
 // allowedAddress says whether an address, plain with its Liquid tags replaced, is an absolute URL of
 // one of schemes. An address that begins with Liquid (a variable of the whole URL, or of its start)
 // is known only at send; whatever scheme follows the tags is still held to the list.
 func allowedAddress(value, plain string, schemes []string) bool {
-	if rest := liquidLead.ReplaceAllString(value, ""); rest != value {
+	if rest := value[outputsLead(value):]; rest != value {
 		scheme := strings.ToLower(strings.TrimSuffix(schemePrefix.FindString(rest), ":"))
 		return scheme == "" || slices.Contains(schemes, scheme)
 	}

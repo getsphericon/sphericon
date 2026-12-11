@@ -17,6 +17,7 @@ import (
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/riverdriver/riverdatabasesql"
 	"github.com/samber/do/v2"
+	"github.com/samber/lo"
 	"gocloud.dev/blob"
 
 	sphericon "github.com/getsphericon/sphericon"
@@ -1154,7 +1155,7 @@ var instancePackage = do.Package(
 		if err != nil {
 			return nil, err
 		}
-		return instancestates.New(do.MustInvoke[*ent.Client](i), instancestates.EnvironmentOf(cfg, version, lapsedAt), do.MustInvoke[Clock](i),
+		return instancestates.New(do.MustInvoke[*ent.Client](i), instancestates.EnvironmentOf(cfg, version, lapsedAt, licenseFeatures(lic)), do.MustInvoke[Clock](i),
 			do.MustInvoke[*suspension.DefaultSendCap](i), do.MustInvoke[*instanceauditentries.Log](i), source, instancestates.HostOf(version, lic.Active()), receiver, slog.Default()), nil
 	}),
 )
@@ -1540,4 +1541,11 @@ func dnsResolver(addr string) *net.Resolver {
 			return (&net.Dialer{}).DialContext(ctx, network, addr)
 		},
 	}
+}
+
+// licenseFeatures is the License features in effect, as the Staff module carries them.
+func licenseFeatures(lic *licensekey.License) []instancestates.LicenseFeature {
+	return lo.Map(lic.Features(), func(f licensekey.Feature, _ int) instancestates.LicenseFeature {
+		return instancestates.LicenseFeature(f)
+	})
 }

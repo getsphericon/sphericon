@@ -8,6 +8,8 @@ import { DataTable } from '../../components/DataTable.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
+import { refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -62,8 +64,11 @@ function InviteForm({
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: blankInvitation,
-    validators: { onBlur: zSiteCreateInvitationInput },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onDynamic: zSiteCreateInvitationInput,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const mutation = useResourceMutation({
     mutation: siteInvitationsCreateMutation(),
@@ -72,8 +77,8 @@ function InviteForm({
     onDone: (data) => onInvited(data.inviteUrl),
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function save(body: SiteCreateInvitationInput) {
-    mutation.mutate({ path: { workspaceId }, body })
+  async function save(body: SiteCreateInvitationInput) {
+    await mutation.mutateAsync({ path: { workspaceId }, body })
   }
 
   return (

@@ -8,6 +8,8 @@ import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { FormActions } from '../../forms/FormActions.tsx'
+import { refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -39,7 +41,10 @@ function ProfileForm({ user }: { user: SiteUserResource }) {
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: profileOf(user),
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const updateMutation = useResourceMutation({
     mutation: siteUserUpdateMeMutation(),
@@ -49,8 +54,8 @@ function ProfileForm({ user }: { user: SiteUserResource }) {
     onDone: (updated) => form.reset(profileOf(updated)),
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function save(body: ReturnType<typeof profileOf>) {
-    updateMutation.mutate({ body })
+  async function save(body: ReturnType<typeof profileOf>) {
+    await updateMutation.mutateAsync({ body })
   }
 
   return (
@@ -111,7 +116,10 @@ function PasswordForm({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { currentPassword: '', newPassword: '' },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const updateMutation = useResourceMutation({
     mutation: siteUserUpdateMeMutation(),
@@ -120,8 +128,8 @@ function PasswordForm({ onClose }: { onClose: () => void }) {
     form,
     onDone: onClose,
   })
-  function save(body: typeof form.state.values) {
-    updateMutation.mutate({ body })
+  async function save(body: typeof form.state.values) {
+    await updateMutation.mutateAsync({ body })
   }
 
   return (
@@ -154,7 +162,10 @@ function EmailForm({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { newEmail: '', currentPassword: '' },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const changeMutation = useResourceMutation({
     mutation: siteUserEmailChangeMutation(),
@@ -163,8 +174,8 @@ function EmailForm({ onClose }: { onClose: () => void }) {
     form,
     onDone: onClose,
   })
-  function save(body: typeof form.state.values) {
-    changeMutation.mutate({ body })
+  async function save(body: typeof form.state.values) {
+    await changeMutation.mutateAsync({ body })
   }
 
   return (

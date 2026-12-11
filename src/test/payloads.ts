@@ -29,6 +29,7 @@ import type {
   SiteRuleResource,
   SiteWorkspaceResource,
 } from '../generated/site/types.gen.ts'
+import type { StaffLicense } from '../generated/staff/types.gen.ts'
 
 // Typed building blocks for the contract-typed `{ body }` responses of the generated MSW handlers.
 
@@ -598,4 +599,9 @@ export function telegramBroadcast(fields: Record<string, unknown> = {}) {
     unsubscribeButton: '',
   }
   return broadcastRead(TELEGRAM_BROADCAST_FIGURES, content, fields)
+}
+
+// The License of a console with the open-source core: no License feature in effect.
+export function staffLicense(over: Partial<StaffLicense> = {}): StaffLicense {
+  return { features: [], ...over }
 }

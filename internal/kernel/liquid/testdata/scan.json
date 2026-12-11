@@ -1,0 +1,39 @@
+{
+  "about": "Where a Liquid tag or output ends, read by both splitters (internal/kernel/liquid and src/utils/liquid.ts). A case is a text and the tags found in it, in order. A string literal of a tag, in single or double quotes, may hold the closing delimiter; a `>` or a `{` inside a tag does not end it; a tag may span lines; a tag never closed is plain text.",
+  "cases": [
+    {
+      "name": "an output and a tag",
+      "text": "Hi {{ name }}, {% if a %}x{% endif %}",
+      "tags": ["{{ name }}", "{% if a %}", "{% endif %}"]
+    },
+    {
+      "name": "a closing brace in a double-quoted string",
+      "text": "a {{ x | default: \"}}\" }} b",
+      "tags": ["{{ x | default: \"}}\" }}"]
+    },
+    {
+      "name": "a closing delimiter in a single-quoted string",
+      "text": "{% if a == '%}' %}",
+      "tags": ["{% if a == '%}' %}"]
+    },
+    {
+      "name": "an angle bracket inside a tag",
+      "text": "{% if a > b %}<{% endif %}",
+      "tags": ["{% if a > b %}", "{% endif %}"]
+    },
+    {
+      "name": "an opening brace inside a tag",
+      "text": "{{ a | append: \"{\" }}",
+      "tags": ["{{ a | append: \"{\" }}"]
+    },
+    {
+      "name": "a tag over several lines",
+      "text": "{{ a |\n default: 1 }}",
+      "tags": ["{{ a |\n default: 1 }}"]
+    },
+    { "name": "an empty output", "text": "x{{}}y", "tags": ["{{}}"] },
+    { "name": "a tag never closed is text", "text": "a {{ name", "tags": [] },
+    { "name": "an unclosed string swallows the close", "text": "{{ \"a }}", "tags": [] },
+    { "name": "a tag after an unclosed one", "text": "{{ a }} b {% if", "tags": ["{{ a }}"] }
+  ]
+}

@@ -230,6 +230,11 @@ export type ProblemDetails = {
    */
   retryAfter?: number;
   /**
+   * When the next request of the kind a 429 refused will be accepted; sent only by the Sign-up
+   * address wait of a verification mail request (ADR 0223)
+   */
+  nextRequestAt?: Timestamp;
+  /**
    * Why a 500 happened, sent only by a development server (`SPHERICON_ENV=development`)
    */
   debug?: ProblemDebug;
@@ -487,11 +492,6 @@ export type StaffInstanceState = {
    */
   latestRelease?: string;
   /**
-   * When the Instance's license key expired, set only while it has lapsed: the Instance then
-   * runs the open-source core, and nothing Enterprise is deleted (ADR 0035).
-   */
-  licenseExpiredAt?: Timestamp;
-  /**
    * The page that documents the schema of the Telemetry report
    */
   telemetrySchemaUrl: string;
@@ -709,6 +709,40 @@ export type StaffLegalDocumentVersion = {
 export type StaffLegalDocumentVersionList = {
   items: Array<StaffLegalDocumentVersion>;
 };
+
+/**
+ * The Instance's License as the console needs it: which Enterprise features are on. Every signed-in
+ * Staff member reads it, with no permission (ADR 0226), since which Enterprise sections the console
+ * offers depends on it.
+ */
+export type StaffLicense = {
+  /**
+   * The License features in effect: the ones the License key switches on, none without a key or
+   * once it has lapsed (ADR 0035). The console shows an Enterprise section only while `staff` is
+   * among them.
+   */
+  features: Array<StaffLicenseFeature>;
+  /**
+   * When the Instance's license key expired, set only while it has lapsed: the Instance then
+   * runs the open-source core, and nothing Enterprise is deleted (ADR 0035).
+   */
+  expiredAt?: Timestamp;
+};
+
+/**
+ * An Enterprise feature a License key switches on, each on its own (ADR 0035)
+ */
+export const StaffLicenseFeature = {
+  AUDIT: 'audit',
+  RETENTION: 'retention',
+  STAFF: 'staff',
+  EXPORT: 'export'
+} as const;
+
+/**
+ * An Enterprise feature a License key switches on, each on its own (ADR 0035)
+ */
+export type StaffLicenseFeature = typeof StaffLicenseFeature[keyof typeof StaffLicenseFeature];
 
 /**
  * Sign in with an email and password. The email is a plain string: a malformed
@@ -1464,6 +1498,36 @@ export type StaffInstanceSetDefaultSendCapResponses = {
 };
 
 export type StaffInstanceSetDefaultSendCapResponse = StaffInstanceSetDefaultSendCapResponses[keyof StaffInstanceSetDefaultSendCapResponses];
+
+export type StaffInstanceGetLicenseData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/instance/license';
+};
+
+export type StaffInstanceGetLicenseErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type StaffInstanceGetLicenseError = StaffInstanceGetLicenseErrors[keyof StaffInstanceGetLicenseErrors];
+
+export type StaffInstanceGetLicenseResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: StaffLicense;
+};
+
+export type StaffInstanceGetLicenseResponse = StaffInstanceGetLicenseResponses[keyof StaffInstanceGetLicenseResponses];
 
 export type StaffInstanceAcknowledgeNoticeData = {
   body?: never;

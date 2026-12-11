@@ -12,13 +12,12 @@ import {
   Text,
   VisuallyHidden,
 } from '@mantine/core'
-import { DataGrid } from '@mantine/data-grid'
 import { DatePickerInput } from '@mantine/dates'
 import type { DatesRangeValue } from '@mantine/dates'
 import { useDisclosure } from '@mantine/hooks'
 import { IconDownload, IconHistory } from '@tabler/icons-react'
 import { useSelector } from '@tanstack/react-form'
-import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { useLocation } from '@tanstack/react-router'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
@@ -26,17 +25,18 @@ import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
 import { ActionOption } from '../../components/ActionName.tsx'
-import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
 import { AuditActionName } from '../../components/AuditActionName.tsx'
 import { CredentialNote } from '../../components/CredentialNote.tsx'
-import { DataTable } from '../../components/DataTable.tsx'
+import { CursorTable } from '../../components/CursorTable.tsx'
 import { FilterSelect } from '../../components/FilterInputs.tsx'
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
-import { LoadMore } from '../../components/LoadMore.tsx'
+import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
 import { ActiveTableFilters, ResetFiltersButton } from '../../components/TableFilters.tsx'
-import { TableRefresh, TableToolbarAction } from '../../components/TableRefresh.tsx'
+import { TableToolbarAction } from '../../components/TableRefresh.tsx'
+import { refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -256,139 +256,115 @@ function auditEntriesOptions(
   return siteAuditListInfiniteOptions(options)
 }
 
-// The first error of the log's own loads, not a next page's, which LoadMore shows beneath the rows.
-function loadError(
-  entries: { error: unknown; isFetchNextPageError: boolean },
-  facetsError: unknown,
-) {
-  return (entries.isFetchNextPageError ? null : entries.error) ?? facetsError
-}
-
-// AuditEntries is the log narrowed by the filter, read a page at a time, each next one beneath the
-// rows already shown, in the data grid with the filters in its toolbar. As in any table, the first
-// load is a skeleton, a changed filter keeps the rows shown under the grid's loading bar, and a
-// failed load is an alert above the grid (docs/standards/ui.md, "Lists and tables").
+// AuditEntries is the log narrowed by the filter: a cursor table with the filters in its toolbar,
+// under a boundary that holds the first load. A filter is a navigation, so the rows shown stay
+// until the filtered ones are in. A refusal of the log (no license, no permission) shows nothing.
 function AuditEntries({
   workspaceId,
   filter,
   onFilterChange,
 }: FilterProps & { workspaceId: string }) {
   const { t } = useTranslation()
+  return (
+    <QueryBoundary
+      fallback={<TableSkeleton />}
+      errorTitle={t(($) => $.settings.auditLog.loadError)}
+      renderError={(error) => (isHidden(error) ? null : undefined)}
+    >
+      <AuditTable workspaceId={workspaceId} filter={filter} onFilterChange={onFilterChange} />
+    </QueryBoundary>
+  )
+}
+
+function AuditTable({
+  workspaceId,
+  filter,
+  onFilterChange,
+}: FilterProps & { workspaceId: string }) {
+  const { t } = useTranslation()
   const timeZone = useTimeZone()
-  const query = useInfiniteQuery({
-    ...auditEntriesOptions(workspaceId, filter, timeZone),
-    // The empty cursor is the log's start.
-    initialPageParam: '',
-    getNextPageParam: (page) => page.nextCursor ?? undefined,
-    placeholderData: keepPreviousData,
-  })
-  const facets = useQuery(siteAuditFacetsOptions({ path: { workspaceId } }))
+  const facets = useSuspenseQuery(siteAuditFacetsOptions({ path: { workspaceId } }))
   const { formatDateTime } = useFormat()
   const actorLabel = useActorLabel()
-  const error = loadError(query, facets.error)
-  if (isHidden(error)) {
-    return null
-  }
-  if (query.isPending || facets.isPending) {
-    return <TableSkeleton />
-  }
-  const items = query.data?.pages.flatMap((page) => page.items) ?? []
 
   return (
-    <>
-      {error ? (
-        <ApiErrorAlert error={error} title={t(($) => $.settings.auditLog.loadError)} />
-      ) : null}
-      {/* An entry with details opens them under its row, by a click on the row or its chevron,
-          so the list stays scannable. Its actor and target narrow the log to their entries. */}
-      <DataTable
-        striped
-        loading={query.isFetching && !query.isFetchingNextPage}
-        loadingVariant="bar"
-        data={items}
-        // By id, so an open entry stays open when the next page comes.
-        getRowId={(entry) => entry.id}
-        rowClick={{
-          expand: {
-            canExpand: hasDetails,
-            content: (entry) => (
-              <EntryDetails
-                entry={entry}
-                diff={entryDiff(entry)}
-                filter={filter}
-                onFilterChange={onFilterChange}
-              />
-            ),
-          },
-        }}
-        emptyState={
-          <EmptyState
-            title={
-              Object.keys(auditQuery(filter)).length > 0
-                ? t(($) => $.settings.auditLog.noMatches)
-                : t(($) => $.settings.auditLog.empty)
-            }
-          />
-        }
-        columns={[
-          {
-            accessorKey: 'occurredAt',
-            header: t(($) => $.settings.auditLog.time),
-            cell: ({ row: { original: entry } }) => formatDateTime(entry.occurredAt),
-          },
-          {
-            accessorKey: 'actor',
-            header: t(($) => $.settings.auditLog.actor),
-            cell: ({ row: { original: entry } }) => (
-              <>
-                <FilterValue
-                  next={withActor(filter, actorValue(entry.actor))}
-                  onFilterChange={onFilterChange}
-                >
-                  {actorLabel(entry.actor)}
-                </FilterValue>
-                {entry.credential ? <CredentialNote credential={entry.credential} /> : null}
-              </>
-            ),
-          },
-          {
-            accessorKey: 'action',
-            header: t(($) => $.settings.auditLog.action),
-            cell: ({ row: { original: entry } }) => <AuditActionName action={entry.action} />,
-          },
-          {
-            accessorKey: 'target',
-            header: t(($) => $.settings.auditLog.target),
-            cell: ({ row: { original: entry } }) => (
-              <FilterValue
-                next={targetFilter(filter, entry.target)}
-                onFilterChange={onFilterChange}
-              >
-                <TargetLabel entry={entry} />
-              </FilterValue>
-            ),
-          },
-        ]}
-      >
-        {/* The grid places its toolbar by the element's type, so it is a child of its own. */}
-        <DataGrid.Toolbar>
-          {facets.data ? (
-            <FilterBar
-              key={JSON.stringify([filter.from, filter.to])}
-              workspaceId={workspaceId}
-              facets={facets.data}
+    <CursorTable
+      striped
+      options={auditEntriesOptions(workspaceId, filter, timeZone)}
+      loadMoreLabel={t(($) => $.settings.auditLog.loadMore)}
+      loadErrorTitle={t(($) => $.settings.auditLog.loadError)}
+      // By id, so an open entry stays open when the next page comes.
+      getRowId={(entry) => entry.id}
+      // An entry with details opens them under its row, by a click on the row or its chevron, so
+      // the list stays scannable. Its actor and target narrow the log to their entries.
+      rowClick={{
+        expand: {
+          canExpand: hasDetails,
+          content: (entry) => (
+            <EntryDetails
+              entry={entry}
+              diff={entryDiff(entry)}
               filter={filter}
               onFilterChange={onFilterChange}
             />
-          ) : null}
-        </DataGrid.Toolbar>
-      </DataTable>
-      <LoadMore
-        query={query}
-        label={t(($) => $.settings.auditLog.loadMore)}
-        errorTitle={t(($) => $.settings.auditLog.loadError)}
-      />
-    </>
+          ),
+        },
+      }}
+      emptyState={
+        <EmptyState
+          title={
+            Object.keys(auditQuery(filter)).length > 0
+              ? t(($) => $.settings.auditLog.noMatches)
+              : t(($) => $.settings.auditLog.empty)
+          }
+        />
+      }
+      toolbarFilter={
+        <FilterBar
+          key={JSON.stringify([filter.from, filter.to])}
+          facets={facets.data}
+          filter={filter}
+          onFilterChange={onFilterChange}
+        />
+      }
+      tableActions={<AuditExportAction workspaceId={workspaceId} filter={filter} />}
+      columns={[
+        {
+          accessorKey: 'occurredAt',
+          header: t(($) => $.settings.auditLog.time),
+          cell: ({ row: { original: entry } }) => formatDateTime(entry.occurredAt),
+        },
+        {
+          accessorKey: 'actor',
+          header: t(($) => $.settings.auditLog.actor),
+          cell: ({ row: { original: entry } }) => (
+            <>
+              <FilterValue
+                next={withActor(filter, actorValue(entry.actor))}
+                onFilterChange={onFilterChange}
+              >
+                {actorLabel(entry.actor)}
+              </FilterValue>
+              {entry.credential ? <CredentialNote credential={entry.credential} /> : null}
+            </>
+          ),
+        },
+        {
+          accessorKey: 'action',
+          header: t(($) => $.settings.auditLog.action),
+          cell: ({ row: { original: entry } }) => <AuditActionName action={entry.action} />,
+        },
+        {
+          accessorKey: 'target',
+          header: t(($) => $.settings.auditLog.target),
+          cell: ({ row: { original: entry } }) => (
+            <FilterValue next={targetFilter(filter, entry.target)} onFilterChange={onFilterChange}>
+              <TargetLabel entry={entry} />
+            </FilterValue>
+          ),
+        },
+      ]}
+    />
   )
 }
 
@@ -451,8 +427,11 @@ function RetentionForm({
   const values: RetentionValues = retention
   const form = useAppForm({
     defaultValues: values,
-    validators: { onBlur: zSiteAuditRetentionInput },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onDynamic: zSiteAuditRetentionInput,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const mutation = useResourceMutation({
     mutation: siteAuditSetRetentionMutation(),
@@ -462,8 +441,8 @@ function RetentionForm({
     onDone: onClose,
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function save(value: RetentionValues) {
-    mutation.mutate({ path: { workspaceId }, body: value })
+  async function save(value: RetentionValues) {
+    await mutation.mutateAsync({ path: { workspaceId }, body: value })
   }
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
@@ -606,14 +585,8 @@ function FilterChips({ filter, onFilterChange }: FilterProps) {
 // FilterBar is the grid's toolbar: it narrows the log by period, actor, action and target type,
 // choosing among the values that occur in the log (`facets`); every change applies at once through
 // the route's search, the single owner of the filter.
-function FilterBar({
-  workspaceId,
-  facets,
-  filter,
-  onFilterChange,
-}: FilterProps & { workspaceId: string; facets: SiteAuditFacets }) {
+function FilterBar({ facets, filter, onFilterChange }: FilterProps & { facets: SiteAuditFacets }) {
   const { t } = useTranslation()
-  const timeZone = useTimeZone()
   const hasQuery = useLocation({ select: (location) => Boolean(location.searchStr) })
   const [range, setRange] = useState<DatesRangeValue<string>>([
     filter.from ?? null,
@@ -640,7 +613,7 @@ function FilterBar({
   })
 
   return (
-    <Group gap="xs" w="100%">
+    <Group gap="xs">
       <PeriodInput
         range={range}
         onChange={(next) => {
@@ -687,21 +660,14 @@ function FilterBar({
         onChange={(value) => onFilterChange(withValue(filter, 'targetType', value))}
       />
       <FilterChips filter={filter} onFilterChange={onFilterChange} />
-      <Group ml="auto" gap="xs" wrap="nowrap">
-        <ResetFiltersButton
-          size="grid-toolbar"
-          active={hasQuery || Boolean(range[0]) || Object.keys(auditQuery(filter)).length > 0}
-          onClear={() => {
-            setRange([null, null])
-            onFilterChange({})
-          }}
-        />
-        <AuditExportAction workspaceId={workspaceId} filter={filter} />
-        <TableRefresh
-          queryKey={auditEntriesOptions(workspaceId, filter, timeZone).queryKey}
-          size="grid-toolbar"
-        />
-      </Group>
+      <ResetFiltersButton
+        size="grid-toolbar"
+        active={hasQuery || Boolean(range[0]) || Object.keys(auditQuery(filter)).length > 0}
+        onClear={() => {
+          setRange([null, null])
+          onFilterChange({})
+        }}
+      />
     </Group>
   )
 }

@@ -1,5 +1,5 @@
 import { Alert, Button, Divider, Loader, Stack, Text } from '@mantine/core'
-import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { usePrefetchQuery, useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useLocation, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
@@ -10,6 +10,8 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { SigninProviders } from '../../components/SigninProviders.tsx'
 import { SignupItemFields } from '../../components/SignupItemFields.tsx'
+import { refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -42,8 +44,21 @@ function InvitationLoading() {
   )
 }
 
+// The reads of the page that do not depend on each other. The invitation is looked up with
+// `retry: false`, as is the session probe (a refused probe means signed out).
+const lookupOptions = (token: string) => ({
+  ...sitePublicInvitationsLookupOptions({ path: { token } }),
+  retry: false,
+})
+const sessionOptions = () => ({ ...siteWorkspacesListOptions(), retry: false })
+
 export function AcceptInvitationPage() {
   const { t } = useTranslation()
+  const { token } = acceptInvitationRoute.useParams()
+  // All three start with the page, before the boundary below waits for the first of them.
+  usePrefetchQuery(lookupOptions(token))
+  usePrefetchQuery(sessionOptions())
+  usePrefetchQuery(siteLegalDocumentsSignupItemsOptions())
 
   return (
     <QueryBoundary
@@ -72,16 +87,13 @@ function AcceptInvitation() {
   // Set when the server's provider callback sent the person back here without joining.
   const { error: signinError } = acceptInvitationRoute.useSearch()
 
-  const invite = useSuspenseQuery({
-    ...sitePublicInvitationsLookupOptions({ path: { token } }),
-    retry: false,
-  }).data
+  const invite = useSuspenseQuery(lookupOptions(token)).data
 
   // The lookup says nothing about whether the address has an account (ADR 0031), so the
   // page offers both ways in: set up an account, or join with the session of the account
   // that already holds the address. Probe the session to know which of the two to show. A
   // refused probe means signed out, not a failure, so it stays out of the boundary.
-  const session = useQuery({ ...siteWorkspacesListOptions(), retry: false })
+  const session = useQuery(sessionOptions())
 
   // The Sign-up items in effect (ADR 0062), asked only of an invitee who sets up an account:
   // consent follows an existing User, so joining with a session answers none.
@@ -89,8 +101,11 @@ function AcceptInvitation() {
   const blank: SetUpValues = { name: '', password: '', signupItems: blankAnswers(items) }
   const form = useAppForm({
     defaultValues: blank,
-    validators: { onBlur: setUpAccount },
-    onSubmit: ({ value }) => accept(value),
+    validators: {
+      onDynamic: setUpAccount,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, accept(value)),
+    },
   })
 
   const mutation = useResourceMutation({
@@ -111,8 +126,8 @@ function AcceptInvitation() {
   })
 
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function accept(body: SetUpValues) {
-    mutation.mutate({ path: { token }, body })
+  async function accept(body: SetUpValues) {
+    await mutation.mutateAsync({ path: { token }, body })
   }
 
   if (session.isLoading) {

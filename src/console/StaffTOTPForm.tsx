@@ -1,6 +1,8 @@
 import { Button, Group, Stack, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
+import { refusedBy } from '../forms/refusals.ts'
+import type { Refused } from '../forms/refusals.ts'
 import { SaveForm } from '../forms/SaveForm.tsx'
 import { useAppForm } from '../forms/useAppForm.ts'
 import { staffAuthReconfirmTotpMutation } from '../generated/staff/@tanstack/react-query.gen.ts'
@@ -8,15 +10,23 @@ import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 
 export function StaffTOTPForm({ onConfirmed }: { onConfirmed: () => void }) {
   const { t } = useTranslation()
+  const form = useAppForm({
+    defaultValues: { code: '' },
+    validators: {
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value.code)),
+    },
+  })
   const reconfirm = useResourceMutation({
     mutation: { ...staffAuthReconfirmTotpMutation(), gcTime: 0 },
     errorTitle: t(($) => $.console.reconfirm.errorTitle),
+    form,
     onDone: onConfirmed,
   })
-  const form = useAppForm({
-    defaultValues: { code: '' },
-    onSubmit: ({ value }) => reconfirm.mutate({ body: value }),
-  })
+  // The form's submit and the mutation each name the other: a function declaration is hoisted.
+  async function save(code: string) {
+    await reconfirm.mutateAsync({ body: { code } })
+  }
 
   return (
     <SaveForm form={form} pending={reconfirm.isPending}>

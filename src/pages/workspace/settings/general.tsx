@@ -9,6 +9,8 @@ import { LeaveDialog } from '../../../components/LeaveDialog.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { FormActions } from '../../../forms/FormActions.tsx'
+import { refusedBy } from '../../../forms/refusals.ts'
+import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import {
@@ -67,8 +69,11 @@ function WorkspaceForm({
   const values: GeneralValues = data
   const form = useAppForm({
     defaultValues: values,
-    validators: { onBlur: zSiteUpdateWorkspaceInput },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onDynamic: zSiteUpdateWorkspaceInput,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const mutation = useResourceMutation({
     mutation: siteWorkspacesUpdateMutation(),
@@ -81,8 +86,8 @@ function WorkspaceForm({
     },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function save(value: GeneralValues) {
-    mutation.mutate({ path, body: value })
+  async function save(value: GeneralValues) {
+    await mutation.mutateAsync({ path, body: value })
   }
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
@@ -122,8 +127,11 @@ function TimezoneForm({ workspaceId, onClose }: { workspaceId: string; onClose: 
   const values: TimezoneValues = data
   const form = useAppForm({
     defaultValues: values,
-    validators: { onBlur: zSiteWorkspaceTimezoneInput },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onDynamic: zSiteWorkspaceTimezoneInput,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const mutation = useResourceMutation({
     mutation: siteWorkspacesSetTimezoneMutation(),
@@ -132,8 +140,8 @@ function TimezoneForm({ workspaceId, onClose }: { workspaceId: string; onClose: 
     form,
     onDone: onClose,
   })
-  function save(value: TimezoneValues) {
-    mutation.mutate({ path, body: value })
+  async function save(value: TimezoneValues) {
+    await mutation.mutateAsync({ path, body: value })
   }
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
 

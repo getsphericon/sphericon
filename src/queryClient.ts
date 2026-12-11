@@ -2,7 +2,7 @@ import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
 import type { DefaultOptions } from '@tanstack/react-query'
 
 import { siteWorkspacesListQueryKey } from './generated/site/@tanstack/react-query.gen.ts'
-import { isSecondFactorRequiredError } from './utils/apiErrors.ts'
+import { hasErrorStatus, isSecondFactorRequiredError } from './utils/apiErrors.ts'
 
 declare module '@tanstack/react-query' {
   interface Register {
@@ -10,9 +10,10 @@ declare module '@tanstack/react-query' {
       // false for a mutation that changes nothing stored (a dry run, a preview, an export) or ends
       // the session: it invalidates nothing, whether it succeeds or is refused.
       invalidates?: false
-      // true for the upload of a picture put into a message being written: while one runs, the
-      // message holds no address for it, and every other write waits for it (useUploadGuard).
-      messagePicture?: true
+      // The editor (its page's path) of the upload of a picture put into a message being written:
+      // while one runs, the message holds no address for it, and that editor's own Save and Send
+      // wait for it (useUploadRunning).
+      messagePicture?: string
     }
   }
 }
@@ -30,6 +31,24 @@ async function rereadShown(client: QueryClient) {
   await client.invalidateQueries({ predicate: (query) => query.state.data !== undefined })
 }
 
+// Whether a query or mutation key (the generated operations' `{ _id, baseUrl }`) belongs to the
+// Staff surface.
+function isStaffKey(key: readonly unknown[] | undefined) {
+  const head: unknown = key?.[0]
+  return typeof head === 'object' && head !== null && 'baseUrl' in head && head.baseUrl === '/staff'
+}
+
+// The router is made over this client (its context) and the client's cache callbacks need the
+// router: the cycle is broken by late binding, once, here. A handler passed to createQueryClient
+// would have to name the router before it exists, which `no-use-before-define` refuses.
+const staffSessionHandlers = new WeakMap<QueryClient, () => Promise<unknown>>()
+
+// onStaffSessionEnded sets what the client does when a Staff session ends: the router's
+// invalidation, which re-runs its guard.
+export function onStaffSessionEnded(client: QueryClient, handler: () => Promise<unknown>) {
+  staffSessionHandlers.set(client, handler)
+}
+
 // createQueryClient builds the app's QueryClient. Every mutation invalidates every query, and a
 // refused one every query that holds data (rereadShown): those on screen read again before the
 // mutation's own onSuccess or onError runs (the cache's callback is awaited first, so a navigation
@@ -42,17 +61,24 @@ async function rereadShown(client: QueryClient) {
 // A 403 second_factor_required on any query or mutation means the Workspace's Two-factor
 // requirement withholds it from the User now (ADR 0020): the Workspace list is read again, and the
 // server's `secondFactorWithheld` in it puts the enrollment screen in place of the page.
+//
+// A 401 on any Staff query or mutation means the Staff session ended: the Staff queries are marked
+// stale, so the guard reads the session again, and the handler set by `onStaffSessionEnded` (the
+// router's invalidation) re-runs the guard, which clears the cache and goes to the login. One run
+// at a time: the guard's own refused read is not a second one.
 export function createQueryClient(defaultOptions: DefaultOptions = {}) {
   const queryClient: QueryClient = new QueryClient({
     defaultOptions: {
       ...defaultOptions,
       queries: { staleTime: STALE_TIME, ...defaultOptions.queries },
     },
-    queryCache: new QueryCache({ onError: (error) => onRefusal(error) }),
+    queryCache: new QueryCache({
+      onError: (error, query) => onRefusal(error, isStaffKey(query.queryKey)),
+    }),
     mutationCache: new MutationCache({
       // The callbacks' fourth and fifth arguments: the mutation and its context.
       onError: async (error, ...[, , mutation, { client }]) => {
-        onRefusal(error)
+        onRefusal(error, isStaffKey(mutation.options.mutationKey))
         if (mutation.meta?.invalidates !== false) {
           await rereadShown(client)
         }
@@ -64,9 +90,29 @@ export function createQueryClient(defaultOptions: DefaultOptions = {}) {
       },
     }),
   })
-  function onRefusal(error: Error) {
+  let ending = false
+  async function endStaffSession() {
+    const handler = staffSessionHandlers.get(queryClient)
+    if (ending || !handler) {
+      return
+    }
+    ending = true
+    try {
+      await queryClient.invalidateQueries({
+        predicate: (query) => isStaffKey(query.queryKey),
+        refetchType: 'none',
+      })
+      await handler()
+    } finally {
+      ending = false
+    }
+  }
+  function onRefusal(error: Error, staff: boolean) {
     if (isSecondFactorRequiredError(error)) {
       void queryClient.invalidateQueries({ queryKey: siteWorkspacesListQueryKey() })
+    }
+    if (staff && hasErrorStatus(error, [401])) {
+      void endStaffSession()
     }
   }
   return queryClient

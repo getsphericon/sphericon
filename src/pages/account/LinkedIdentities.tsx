@@ -3,6 +3,8 @@ import { useSuspenseQueries } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { FormActions } from '../../forms/FormActions.tsx'
+import { refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -148,7 +150,10 @@ function ConnectForm({
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { currentPassword: '' },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const start = useResourceMutation({
     mutation: siteIdentitiesLinkMutation(),
@@ -159,8 +164,8 @@ function ConnectForm({
     onDone: (data) => window.location.assign(data.redirectUrl),
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function save(value: typeof form.state.values) {
-    start.mutate({ body: { provider: provider.name, ...value } })
+  async function save(value: typeof form.state.values) {
+    await start.mutateAsync({ body: { provider: provider.name, ...value } })
   }
 
   return (

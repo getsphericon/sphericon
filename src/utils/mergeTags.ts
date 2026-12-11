@@ -140,33 +140,3 @@ export function insertTag(text: string, field: HTMLTextAreaElement | null, tag: 
   const end = field?.selectionEnd ?? at
   return `${text.slice(0, at)}${mergeTag(tag)}${text.slice(end)}`
 }
-
-// A merge tag a Preview fills in: each a message binds on its Channel, and the action of the Event
-// an Automation's Enrollment began on.
-type SampleTag = ChannelTag | typeof EVENT_ACTION_TAG
-
-// The sample Contact a Preview resolves merge tags for, one value per tag it knows.
-const SAMPLE_CONTACT: Record<SampleTag, string> = {
-  first_name: 'Alex',
-  last_name: 'Morgan',
-  email: 'alex@example.com',
-  city: 'Berlin',
-  country: 'Germany',
-  locale: 'en',
-  [EVENT_ACTION_TAG]: 'order_placed',
-  [UNSUBSCRIBE_URL_TAG]: 'https://example.com/e/u/…',
-  [TELEGRAM_START_TAG]: 'https://t.me/your_bot?start=…',
-}
-
-const isSampleTag = (name: string): name is SampleTag => Object.hasOwn(SAMPLE_CONTACT, name)
-
-const TAG = /\{\{\s*([\w.]+)\s*\}\}/g
-
-// fillSampleTags writes the sample Contact's values where the text names a merge tag, each as the
-// Channel writes a value (`encode`: Telegram escapes it for its HTML, an SMS takes it as it is); a
-// tag the sample does not know renders empty, as an unbound one does.
-export function fillSampleTags(text: string, encode = (value: string) => value): string {
-  return text.replace(TAG, (_, name: string) =>
-    encode(isSampleTag(name) ? SAMPLE_CONTACT[name] : ''),
-  )
-}

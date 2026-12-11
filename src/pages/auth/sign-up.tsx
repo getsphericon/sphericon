@@ -13,21 +13,18 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { SigninProviders } from '../../components/SigninProviders.tsx'
 import { SignupItemFields } from '../../components/SignupItemFields.tsx'
+import { refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteAuthSignUpMutation,
   siteLegalDocumentsSignupItemsOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import { siteAuthSignUp } from '../../generated/site/sdk.gen.ts'
 import { zSiteSignUpInput } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { useSignUpNotice } from '../../hooks/useSignUpNotice.ts'
-import {
-  useVerificationMailWait,
-  verificationMailWait,
-  VerificationMailWaitRefusal,
-} from '../../hooks/useVerificationMailWait.ts'
+import { useVerificationMailWait } from '../../hooks/useVerificationMailWait.ts'
 import { requiresEmailVerification } from '../../instance.ts'
 import { Route as loginRoute } from '../../routes/login.tsx'
 import { Route as checkEmailRoute } from '../../routes/sign-up/check-email.tsx'
@@ -122,29 +119,29 @@ function SignUpForm({
   }
   const form = useAppForm({
     defaultValues: blank,
-    validators: { onBlur: schema },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onDynamic: schema,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const address = useSelector(form.store, (state) => state.values.email)
   const wait = useVerificationMailWait(address)
   const mutation = useResourceMutation({
-    mutation: {
-      ...siteAuthSignUpMutation(),
-      mutationFn: async (options) => verificationMailWait(await siteAuthSignUp(options)),
-    },
+    mutation: siteAuthSignUpMutation(),
     errorTitle: t(($) => $.signUp.errorTitle),
     form,
-    onDone: async (nextWait, variables) => {
-      if (nextWait) {
-        wait.remember(variables.body.email, nextWait)
+    onDone: async ({ nextRequestAt }, variables) => {
+      if (nextRequestAt) {
+        wait.remember(variables.body.email, nextRequestAt)
       }
       await onSignedUp(variables.body.email)
     },
-    handleError: (error, variables) => {
-      if (!(error instanceof VerificationMailWaitRefusal)) {
+    handleError: ({ nextRequestAt }, variables) => {
+      if (!nextRequestAt) {
         return false
       }
-      wait.remember(variables.body.email, error.wait)
+      wait.remember(variables.body.email, nextRequestAt)
       return true
     },
   })
@@ -157,9 +154,9 @@ function SignUpForm({
   }
 
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function save(value: SignUpValues) {
+  async function save(value: SignUpValues) {
     if (!waiting && !mutation.isPending) {
-      mutation.mutate({ body: omit(value, ['confirm']) })
+      await mutation.mutateAsync({ body: omit(value, ['confirm']) })
     }
   }
 
