@@ -3687,6 +3687,8 @@ export default interface Resources {
       "counter": "{{characters}} · {{encoding}} · {{segments}}",
       "linkTracking": "Track links",
       "linkTrackingHint": "Each link goes out as a short link on your Tracking domain, so you see its clicks. The count includes the short links. Turn it off to keep your links as written.",
+      "previewFailedTitle": "The preview failed",
+      "previewRefusedTitle": "The text cannot be rendered",
       "segments": "{{count, number}} segment" | "{{count, number}} segments",
       "tooLong": "Too long: a text may take {{limit, number}} characters in {{encoding}}. Shorten it to save."
     },

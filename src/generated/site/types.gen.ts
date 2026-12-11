@@ -12259,6 +12259,34 @@ export type SitePreviewSegmentResult = {
 };
 
 /**
+ * Request body for a preview: an SMS's content as its editor holds it, unsaved (ADR 0210)
+ */
+export type SitePreviewSmsInput = {
+  /**
+   * The text, plain, with Liquid merge tags, as the editor holds it
+   */
+  text: string;
+  /**
+   * Whether each http(s) link of the text goes out as a short tracked link, which the part count takes into account
+   */
+  linkTracking: boolean;
+};
+
+/**
+ * An SMS's content rendered for a sample Contact, as it would be sent
+ */
+export type SitePreviewSmsResult = {
+  /**
+   * The text with its merge tags, filters and conditions rendered for the sample Contact; its links as written
+   */
+  text: string;
+  /**
+   * The parts the text is sent in, its links counted as short links while link tracking is on
+   */
+  parts: number;
+};
+
+/**
  * The Brand kit of a public page, as it stands
  */
 export type SitePublicBrand = {
@@ -27419,6 +27447,38 @@ export type SiteSetupChecklistGetResponses = {
 };
 
 export type SiteSetupChecklistGetResponse = SiteSetupChecklistGetResponses[keyof SiteSetupChecklistGetResponses];
+
+export type SiteSmsPreviewRenderData = {
+  body: SitePreviewSmsInput;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/sms-preview';
+};
+
+export type SiteSmsPreviewRenderErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteSmsPreviewRenderError = SiteSmsPreviewRenderErrors[keyof SiteSmsPreviewRenderErrors];
+
+export type SiteSmsPreviewRenderResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SitePreviewSmsResult;
+};
+
+export type SiteSmsPreviewRenderResponse = SiteSmsPreviewRenderResponses[keyof SiteSmsPreviewRenderResponses];
 
 export type SiteSuppressionsListData = {
   body?: never;

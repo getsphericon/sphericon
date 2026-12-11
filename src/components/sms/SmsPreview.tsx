@@ -1,16 +1,68 @@
-import { Box } from '@mantine/core'
+import { Box, Button, Modal, Text } from '@mantine/core'
+import { useDisclosure } from '@mantine/hooks'
+import { IconEye } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
-import { fillSampleTags } from '../../utils/mergeTags.ts'
+import { siteSmsPreviewRenderMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
+import type { SitePreviewSmsInput } from '../../generated/site/types.gen.ts'
+import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
+import { getProblemFieldErrors } from '../../utils/apiErrors.ts'
+import { PHONE_WIDTH } from '../../utils/messageWidth.ts'
+import { ApiErrorAlert } from '../ApiErrorAlert.tsx'
+import { BlockSkeleton } from '../Skeletons.tsx'
 import { SmsMessage } from './SmsMessage.tsx'
 
-// SmsPreview shows an SMS for the sample Contact: its merge tags filled in as they are, since an
-// SMS escapes nothing. It is a figure named as the Preview is titled.
-export function SmsPreview({ text }: { text: string }) {
+// The Preview of an SMS (ADR 0210): the text as its editor holds it, unsaved, rendered by the server
+// for a sample Contact as a send renders it, with the parts it takes. `content` reads what the editor
+// holds when the Preview opens.
+export function SmsPreview({ content }: { content: () => SitePreviewSmsInput }) {
   const { t } = useTranslation()
+  const { workspaceId } = workspaceRoute.useParams()
+  const [opened, { open, close }] = useDisclosure(false)
+  // A text the server cannot render shows its reasons in the modal; any other failure is the toast.
+  const render = useResourceMutation({
+    mutation: siteSmsPreviewRenderMutation(),
+    invalidate: false,
+    errorTitle: t(($) => $.smsEditor.previewFailedTitle),
+    handleError: (error) => getProblemFieldErrors(error) !== undefined,
+  })
+  const reasons = Object.values(getProblemFieldErrors(render.error) ?? {}).flat()
+
   return (
-    <Box component="figure" m={0} aria-label={t(($) => $.messageEditor.previewTitle)}>
-      <SmsMessage text={fillSampleTags(text)} />
-    </Box>
+    <>
+      <Button
+        size="compact-sm"
+        variant="default"
+        leftSection={<IconEye size={14} />}
+        onClick={() => {
+          render.reset()
+          render.mutate({ path: { workspaceId }, body: content() })
+          open()
+        }}
+      >
+        {t(($) => $.messageEditor.previewButton)}
+      </Button>
+      <Modal opened={opened} onClose={close} title={t(($) => $.messageEditor.previewTitle)}>
+        <Box maw={PHONE_WIDTH} mx="auto">
+          {render.isPending ? <BlockSkeleton /> : null}
+          {reasons.length > 0 ? (
+            <ApiErrorAlert
+              error={render.error}
+              title={t(($) => $.smsEditor.previewRefusedTitle)}
+              message={reasons.join(' ')}
+            />
+          ) : null}
+          {render.data === undefined ? null : (
+            <Box component="figure" m={0} aria-label={t(($) => $.messageEditor.previewTitle)}>
+              <SmsMessage text={render.data.text} />
+              <Text size="sm" c="dimmed" mt="xs">
+                {t(($) => $.smsEditor.segments, { count: render.data.parts })}
+              </Text>
+            </Box>
+          )}
+        </Box>
+      </Modal>
+    </>
   )
 }

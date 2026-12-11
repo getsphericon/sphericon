@@ -968,6 +968,20 @@ func encodeSiteSmsConsentsConfirmRequest(
 	return nil
 }
 
+func encodeSiteSmsPreviewRenderRequest(
+	req *SitePreviewSmsInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeSiteSuppressionsCreateRequest(
 	req *SiteCreateSuppressionInput,
 	r *http.Request,
