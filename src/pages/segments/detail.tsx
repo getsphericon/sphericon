@@ -2,6 +2,8 @@ import { Button, EmptyState, Menu, Stack, Text, Tooltip } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconArchive, IconArchiveOff, IconDownload } from '@tabler/icons-react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { useNavigate } from '@tanstack/react-router'
+import { startTransition } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ContactCell } from '../../components/ContactCell.tsx'
@@ -50,6 +52,7 @@ export function SegmentDetailPage() {
 function SegmentDetail() {
   const { t } = useTranslation()
   const { workspaceId, segmentId } = segmentsDetailRoute.useParams()
+  const { search } = segmentsDetailRoute.useSearch()
   const segmentQuery = useSuspenseQuery(
     siteSegmentsGetOptions({ path: { workspaceId, id: segmentId } }),
   )
@@ -77,6 +80,7 @@ function SegmentDetail() {
       <ContactCsvExportModal
         workspaceId={workspaceId}
         segmentId={segmentId}
+        filter={search ? { search } : {}}
         opened={exportOpened}
         onClose={closeExport}
       />
@@ -142,8 +146,9 @@ function SegmentCondition({ condition }: { condition: SiteSegmentResource['condi
 }
 
 // The Contacts the Segment matches, read a page at a time by cursor: the first under the page's
-// boundary, each next one beneath the rows already shown. The contract's search is not offered:
-// the table searches only the rows it holds, which would miss a Contact on a later page.
+// boundary, each next one beneath the rows already shown. The search is the contract's own, from
+// the route's search: a change of it is a navigation, in a transition so the rows shown stay until
+// the list for the new search has come.
 function SegmentContacts({
   workspaceId,
   segmentId,
@@ -154,7 +159,12 @@ function SegmentContacts({
   onExport: (() => void) | undefined
 }) {
   const { t } = useTranslation()
-  const options = { path: { workspaceId, segmentId }, query: { limit: PAGE_SIZE } }
+  const navigate = useNavigate()
+  const { search } = segmentsDetailRoute.useSearch()
+  const options = {
+    path: { workspaceId, segmentId },
+    query: { limit: PAGE_SIZE, ...(search && { search }) },
+  }
 
   return (
     <CursorTable
@@ -164,7 +174,15 @@ function SegmentContacts({
       withTableBorder
       // Striped, so the eye keeps its row across the columns (docs/standards/ui.md).
       striped
-      search={false}
+      serverSearch={{
+        term: search,
+        onChange: (next) =>
+          startTransition(() => {
+            void navigate({ to: '.', search: (prev) => ({ ...prev, search: next }), replace: true })
+          }),
+      }}
+      searchPlaceholder={t(($) => $.contacts.searchNameOrEmail)}
+      switches={<Text fw={600}>{t(($) => $.segments.matchingContacts)}</Text>}
       rowClick={{ link: (record) => contactProfile(workspaceId, record.id) }}
       getRowId={(record) => record.id}
       emptyState={<EmptyState title={t(($) => $.segments.noMatchingContacts)} />}
