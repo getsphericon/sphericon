@@ -531,7 +531,7 @@ const (
 )
 
 // ConditionWithinDays is how many days back a condition looks: an Event count's window or a moment's within the last days.
-// From site EventLeafInput.withinDays, site WithinLastTestInput.days.
+// From site EventLeafInput.withinDays, site WithinLastTestInput.days, site OrderCountTestInput.withinDays.
 const (
 	ConditionWithinDaysMin = 1
 )
@@ -543,7 +543,7 @@ const (
 )
 
 // ConditionEventTimes is how many Events of an action a condition leaf counts.
-// From site EventLeafInput.times.
+// From site EventLeafInput.times, site OrderCountTestInput.times.
 const (
 	ConditionEventTimesMin = 0
 )

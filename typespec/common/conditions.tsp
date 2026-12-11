@@ -520,6 +520,81 @@ model CustomFieldLeaf is CustomFieldLeafOf<CustomFieldTest>;
 model CustomFieldLeafInput is CustomFieldLeafOf<CustomFieldTestInput>;
 model EventLeaf is EventLeafOf<EventFilter>;
 model EventLeafInput is EventLeafOf<EventFilterInput>;
+
+/** A test of how many Orders a Contact has: at least or at most `times`, over all time or within the
+ * last `withinDays` days of their placement. "No Order in 90 days" is atMost 0 within 90 days, which
+ * a Contact who never ordered also meets. A cancelled Order is not counted; a refunded one is, in
+ * any currency (ADR 0162). */
+model OrderCountTest {
+  measure: "count";
+
+  /** How the count is bounded */
+  operator: EventCountOperator;
+
+  /** The bound: zero or more */
+  @minValue(0)
+  times: int32;
+
+  /** Count only the Orders placed in the last this many days; absent counts all time */
+  @minValue(1)
+  withinDays?: int32;
+}
+
+model OrderCountTestInput is OrderCountTest;
+
+/** When the last Order was placed, as a moment test or a window: before or after a moment, or
+ * within the last days, by `kind` */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union OrderLastWhen {
+  moment: MomentTest,
+  withinLast: WithinLastTest,
+}
+
+/** When the last Order was placed, as a moment test or a window, by `kind` */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union OrderLastWhenInput {
+  moment: MomentTestInput,
+  withinLast: WithinLastTestInput,
+}
+
+/** A test of when a Contact's last Order was placed: a Contact with no Order, or only cancelled
+ * ones, matches none of them (ADR 0162) */
+model OrderLastTestOf<When> {
+  measure: "last";
+
+  /** Before or after a moment, or within the last days, of the placement of the last Order */
+  when: When;
+}
+
+model OrderLastTest is OrderLastTestOf<OrderLastWhen>;
+model OrderLastTestInput is OrderLastTestOf<OrderLastWhenInput>;
+
+/** What an `order` test measures, by `measure` */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "measure" })
+union OrderTest {
+  count: OrderCountTest,
+  last: OrderLastTest,
+}
+
+/** What an `order` test measures, by `measure` */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "measure" })
+union OrderTestInput {
+  count: OrderCountTestInput,
+  last: OrderLastTestInput,
+}
+
+/** A test of a Contact's Orders (ADR 0162): how many they placed, or when the last one was placed.
+ * The window and the last one read an Order's placement time, the source time of its
+ * `Order Completed`. */
+model OrderLeafOf<Test> {
+  kind: "order";
+
+  /** What it measures and the bound */
+  test: Test;
+}
+
+model OrderLeaf is OrderLeafOf<OrderTest>;
+model OrderLeafInput is OrderLeafOf<OrderTestInput>;
 model SentByLeafInput is SentByLeaf;
 model StepMessageLeafInput is StepMessageLeaf;
 model RulePropertyLeaf is PropertyLeafOf<RulePropertySource, PropertyTest>;
@@ -573,6 +648,7 @@ union SegmentConditionNode {
   engagementTracking: EngagementTrackingLeaf,
   customField: CustomFieldLeaf,
   event: EventLeaf,
+  order: OrderLeaf,
 }
 
 /** An entry of a Segment's Condition, by `kind`: a test of the Contact, an event count or a nested
@@ -587,6 +663,7 @@ union SegmentConditionNodeInput {
   engagementTracking: EngagementTrackingLeafInput,
   customField: CustomFieldLeafInput,
   event: EventLeafInput,
+  order: OrderLeafInput,
 }
 
 /** A Segment's Condition: the tree of tests a Contact matches */
@@ -607,6 +684,7 @@ union RuleConditionNode {
   engagementTracking: EngagementTrackingLeaf,
   customField: CustomFieldLeaf,
   event: EventLeaf,
+  order: OrderLeaf,
   property: RulePropertyLeaf,
 }
 
@@ -622,6 +700,7 @@ union RuleConditionNodeInput {
   engagementTracking: EngagementTrackingLeafInput,
   customField: CustomFieldLeafInput,
   event: EventLeafInput,
+  order: OrderLeafInput,
   property: RulePropertyLeafInput,
 }
 
@@ -643,6 +722,7 @@ union BranchConditionNode {
   engagementTracking: EngagementTrackingLeaf,
   customField: CustomFieldLeaf,
   event: EventLeaf,
+  order: OrderLeaf,
   property: BranchPropertyLeaf,
   stepMessage: StepMessageLeaf,
 }
@@ -659,6 +739,7 @@ union BranchConditionNodeInput {
   engagementTracking: EngagementTrackingLeafInput,
   customField: CustomFieldLeafInput,
   event: EventLeafInput,
+  order: OrderLeafInput,
   property: BranchPropertyLeafInput,
   stepMessage: StepMessageLeafInput,
 }
@@ -686,6 +767,7 @@ union WaitForEventConditionNode {
   engagementTracking: EngagementTrackingLeaf,
   customField: CustomFieldLeaf,
   event: EventLeaf,
+  order: OrderLeaf,
   property: WaitForEventPropertyLeaf,
 }
 
@@ -702,6 +784,7 @@ union WaitForEventConditionNodeInput {
   engagementTracking: EngagementTrackingLeafInput,
   customField: CustomFieldLeafInput,
   event: EventLeafInput,
+  order: OrderLeafInput,
   property: WaitForEventPropertyLeafInput,
 }
 

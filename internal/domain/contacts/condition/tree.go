@@ -315,6 +315,8 @@ func decodeEntry(raw json.RawMessage, p place, sub func(conditiontree.Group) (no
 		return customFieldLeaf{key: e.Key, test: t}, nil
 	case conditiontree.KindEvent:
 		return decodeEvent(e)
+	case conditiontree.KindOrder:
+		return decodeOrder(e)
 	case conditiontree.KindProperty:
 		return decodeProperty(e, p.sources)
 	case conditiontree.KindStepMessage:

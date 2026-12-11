@@ -7177,6 +7177,7 @@ type BranchConditionNodeInputSum struct {
 	EngagementTrackingLeafInput EngagementTrackingLeafInput
 	CustomFieldLeafInput        CustomFieldLeafInput
 	EventLeafInput              EventLeafInput
+	OrderLeafInput              OrderLeafInput
 	BranchPropertyLeafInput     BranchPropertyLeafInput
 	StepMessageLeafInput        StepMessageLeafInput
 }
@@ -7194,6 +7195,7 @@ const (
 	EngagementTrackingLeafInputBranchConditionNodeInputSum BranchConditionNodeInputSumType = "engagementTracking"
 	CustomFieldLeafInputBranchConditionNodeInputSum        BranchConditionNodeInputSumType = "customField"
 	EventLeafInputBranchConditionNodeInputSum              BranchConditionNodeInputSumType = "event"
+	OrderLeafInputBranchConditionNodeInputSum              BranchConditionNodeInputSumType = "order"
 	BranchPropertyLeafInputBranchConditionNodeInputSum     BranchConditionNodeInputSumType = "property"
 	StepMessageLeafInputBranchConditionNodeInputSum        BranchConditionNodeInputSumType = "stepMessage"
 )
@@ -7236,6 +7238,11 @@ func (s BranchConditionNodeInputSum) IsCustomFieldLeafInput() bool {
 // IsEventLeafInput reports whether BranchConditionNodeInputSum is EventLeafInput.
 func (s BranchConditionNodeInputSum) IsEventLeafInput() bool {
 	return s.Type == EventLeafInputBranchConditionNodeInputSum
+}
+
+// IsOrderLeafInput reports whether BranchConditionNodeInputSum is OrderLeafInput.
+func (s BranchConditionNodeInputSum) IsOrderLeafInput() bool {
+	return s.Type == OrderLeafInputBranchConditionNodeInputSum
 }
 
 // IsBranchPropertyLeafInput reports whether BranchConditionNodeInputSum is BranchPropertyLeafInput.
@@ -7416,6 +7423,27 @@ func NewEventLeafInputBranchConditionNodeInputSum(v EventLeafInput) BranchCondit
 	return s
 }
 
+// SetOrderLeafInput sets BranchConditionNodeInputSum to OrderLeafInput.
+func (s *BranchConditionNodeInputSum) SetOrderLeafInput(v OrderLeafInput) {
+	s.Type = OrderLeafInputBranchConditionNodeInputSum
+	s.OrderLeafInput = v
+}
+
+// GetOrderLeafInput returns OrderLeafInput and true boolean if BranchConditionNodeInputSum is OrderLeafInput.
+func (s BranchConditionNodeInputSum) GetOrderLeafInput() (v OrderLeafInput, ok bool) {
+	if !s.IsOrderLeafInput() {
+		return v, false
+	}
+	return s.OrderLeafInput, true
+}
+
+// NewOrderLeafInputBranchConditionNodeInputSum returns new BranchConditionNodeInputSum from OrderLeafInput.
+func NewOrderLeafInputBranchConditionNodeInputSum(v OrderLeafInput) BranchConditionNodeInputSum {
+	var s BranchConditionNodeInputSum
+	s.SetOrderLeafInput(v)
+	return s
+}
+
 // SetBranchPropertyLeafInput sets BranchConditionNodeInputSum to BranchPropertyLeafInput.
 func (s *BranchConditionNodeInputSum) SetBranchPropertyLeafInput(v BranchPropertyLeafInput) {
 	s.Type = BranchPropertyLeafInputBranchConditionNodeInputSum
@@ -7470,6 +7498,7 @@ type BranchConditionNodeSum struct {
 	EngagementTrackingLeaf EngagementTrackingLeaf
 	CustomFieldLeaf        CustomFieldLeaf
 	EventLeaf              EventLeaf
+	OrderLeaf              OrderLeaf
 	BranchPropertyLeaf     BranchPropertyLeaf
 	StepMessageLeaf        StepMessageLeaf
 }
@@ -7487,6 +7516,7 @@ const (
 	EngagementTrackingLeafBranchConditionNodeSum BranchConditionNodeSumType = "engagementTracking"
 	CustomFieldLeafBranchConditionNodeSum        BranchConditionNodeSumType = "customField"
 	EventLeafBranchConditionNodeSum              BranchConditionNodeSumType = "event"
+	OrderLeafBranchConditionNodeSum              BranchConditionNodeSumType = "order"
 	BranchPropertyLeafBranchConditionNodeSum     BranchConditionNodeSumType = "property"
 	StepMessageLeafBranchConditionNodeSum        BranchConditionNodeSumType = "stepMessage"
 )
@@ -7526,6 +7556,9 @@ func (s BranchConditionNodeSum) IsCustomFieldLeaf() bool {
 
 // IsEventLeaf reports whether BranchConditionNodeSum is EventLeaf.
 func (s BranchConditionNodeSum) IsEventLeaf() bool { return s.Type == EventLeafBranchConditionNodeSum }
+
+// IsOrderLeaf reports whether BranchConditionNodeSum is OrderLeaf.
+func (s BranchConditionNodeSum) IsOrderLeaf() bool { return s.Type == OrderLeafBranchConditionNodeSum }
 
 // IsBranchPropertyLeaf reports whether BranchConditionNodeSum is BranchPropertyLeaf.
 func (s BranchConditionNodeSum) IsBranchPropertyLeaf() bool {
@@ -7702,6 +7735,27 @@ func (s BranchConditionNodeSum) GetEventLeaf() (v EventLeaf, ok bool) {
 func NewEventLeafBranchConditionNodeSum(v EventLeaf) BranchConditionNodeSum {
 	var s BranchConditionNodeSum
 	s.SetEventLeaf(v)
+	return s
+}
+
+// SetOrderLeaf sets BranchConditionNodeSum to OrderLeaf.
+func (s *BranchConditionNodeSum) SetOrderLeaf(v OrderLeaf) {
+	s.Type = OrderLeafBranchConditionNodeSum
+	s.OrderLeaf = v
+}
+
+// GetOrderLeaf returns OrderLeaf and true boolean if BranchConditionNodeSum is OrderLeaf.
+func (s BranchConditionNodeSum) GetOrderLeaf() (v OrderLeaf, ok bool) {
+	if !s.IsOrderLeaf() {
+		return v, false
+	}
+	return s.OrderLeaf, true
+}
+
+// NewOrderLeafBranchConditionNodeSum returns new BranchConditionNodeSum from OrderLeaf.
+func NewOrderLeafBranchConditionNodeSum(v OrderLeaf) BranchConditionNodeSum {
+	var s BranchConditionNodeSum
+	s.SetOrderLeaf(v)
 	return s
 }
 
@@ -35813,6 +35867,769 @@ func (o OptWebhookFailure) Ptr() *WebhookFailure {
 	return &v
 }
 
+// A test of how many Orders a Contact has: at least or at most `times`, over all time or within the
+// last `withinDays` days of their placement. "No Order in 90 days" is atMost 0 within 90 days, which a
+// Contact who never ordered also meets. A cancelled Order is not counted; a refunded one is, in any
+// currency (ADR 0162).
+// Ref: #/components/schemas/OrderCountTest
+type OrderCountTest struct {
+	Measure OrderCountTestMeasure `json:"measure"`
+	// How the count is bounded.
+	Operator EventCountOperator `json:"operator"`
+	// The bound: zero or more.
+	Times int32 `json:"times"`
+	// Count only the Orders placed in the last this many days; absent counts all time.
+	WithinDays OptInt32 `json:"withinDays"`
+}
+
+// GetMeasure returns the value of Measure.
+func (s *OrderCountTest) GetMeasure() OrderCountTestMeasure {
+	return s.Measure
+}
+
+// GetOperator returns the value of Operator.
+func (s *OrderCountTest) GetOperator() EventCountOperator {
+	return s.Operator
+}
+
+// GetTimes returns the value of Times.
+func (s *OrderCountTest) GetTimes() int32 {
+	return s.Times
+}
+
+// GetWithinDays returns the value of WithinDays.
+func (s *OrderCountTest) GetWithinDays() OptInt32 {
+	return s.WithinDays
+}
+
+// SetMeasure sets the value of Measure.
+func (s *OrderCountTest) SetMeasure(val OrderCountTestMeasure) {
+	s.Measure = val
+}
+
+// SetOperator sets the value of Operator.
+func (s *OrderCountTest) SetOperator(val EventCountOperator) {
+	s.Operator = val
+}
+
+// SetTimes sets the value of Times.
+func (s *OrderCountTest) SetTimes(val int32) {
+	s.Times = val
+}
+
+// SetWithinDays sets the value of WithinDays.
+func (s *OrderCountTest) SetWithinDays(val OptInt32) {
+	s.WithinDays = val
+}
+
+// A test of how many Orders a Contact has: at least or at most `times`, over all time or within the
+// last `withinDays` days of their placement. "No Order in 90 days" is atMost 0 within 90 days, which a
+// Contact who never ordered also meets. A cancelled Order is not counted; a refunded one is, in any
+// currency (ADR 0162).
+// Ref: #/components/schemas/OrderCountTestInput
+type OrderCountTestInput struct {
+	Measure OrderCountTestInputMeasure `json:"measure"`
+	// How the count is bounded.
+	Operator EventCountOperator `json:"operator"`
+	// The bound: zero or more.
+	Times int32 `json:"times"`
+	// Count only the Orders placed in the last this many days; absent counts all time.
+	WithinDays OptInt32 `json:"withinDays"`
+}
+
+// GetMeasure returns the value of Measure.
+func (s *OrderCountTestInput) GetMeasure() OrderCountTestInputMeasure {
+	return s.Measure
+}
+
+// GetOperator returns the value of Operator.
+func (s *OrderCountTestInput) GetOperator() EventCountOperator {
+	return s.Operator
+}
+
+// GetTimes returns the value of Times.
+func (s *OrderCountTestInput) GetTimes() int32 {
+	return s.Times
+}
+
+// GetWithinDays returns the value of WithinDays.
+func (s *OrderCountTestInput) GetWithinDays() OptInt32 {
+	return s.WithinDays
+}
+
+// SetMeasure sets the value of Measure.
+func (s *OrderCountTestInput) SetMeasure(val OrderCountTestInputMeasure) {
+	s.Measure = val
+}
+
+// SetOperator sets the value of Operator.
+func (s *OrderCountTestInput) SetOperator(val EventCountOperator) {
+	s.Operator = val
+}
+
+// SetTimes sets the value of Times.
+func (s *OrderCountTestInput) SetTimes(val int32) {
+	s.Times = val
+}
+
+// SetWithinDays sets the value of WithinDays.
+func (s *OrderCountTestInput) SetWithinDays(val OptInt32) {
+	s.WithinDays = val
+}
+
+type OrderCountTestInputMeasure string
+
+const (
+	OrderCountTestInputMeasureCount OrderCountTestInputMeasure = "count"
+)
+
+// AllValues returns all OrderCountTestInputMeasure values.
+func (OrderCountTestInputMeasure) AllValues() []OrderCountTestInputMeasure {
+	return []OrderCountTestInputMeasure{
+		OrderCountTestInputMeasureCount,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s OrderCountTestInputMeasure) MarshalText() ([]byte, error) {
+	switch s {
+	case OrderCountTestInputMeasureCount:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *OrderCountTestInputMeasure) UnmarshalText(data []byte) error {
+	switch OrderCountTestInputMeasure(data) {
+	case OrderCountTestInputMeasureCount:
+		*s = OrderCountTestInputMeasureCount
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type OrderCountTestMeasure string
+
+const (
+	OrderCountTestMeasureCount OrderCountTestMeasure = "count"
+)
+
+// AllValues returns all OrderCountTestMeasure values.
+func (OrderCountTestMeasure) AllValues() []OrderCountTestMeasure {
+	return []OrderCountTestMeasure{
+		OrderCountTestMeasureCount,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s OrderCountTestMeasure) MarshalText() ([]byte, error) {
+	switch s {
+	case OrderCountTestMeasureCount:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *OrderCountTestMeasure) UnmarshalText(data []byte) error {
+	switch OrderCountTestMeasure(data) {
+	case OrderCountTestMeasureCount:
+		*s = OrderCountTestMeasureCount
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A test of when a Contact's last Order was placed: a Contact with no Order, or only cancelled ones,
+// matches none of them (ADR 0162).
+// Ref: #/components/schemas/OrderLastTest
+type OrderLastTest struct {
+	Measure OrderLastTestMeasure `json:"measure"`
+	// Before or after a moment, or within the last days, of the placement of the last Order.
+	When OrderLastWhen `json:"when"`
+}
+
+// GetMeasure returns the value of Measure.
+func (s *OrderLastTest) GetMeasure() OrderLastTestMeasure {
+	return s.Measure
+}
+
+// GetWhen returns the value of When.
+func (s *OrderLastTest) GetWhen() OrderLastWhen {
+	return s.When
+}
+
+// SetMeasure sets the value of Measure.
+func (s *OrderLastTest) SetMeasure(val OrderLastTestMeasure) {
+	s.Measure = val
+}
+
+// SetWhen sets the value of When.
+func (s *OrderLastTest) SetWhen(val OrderLastWhen) {
+	s.When = val
+}
+
+// A test of when a Contact's last Order was placed: a Contact with no Order, or only cancelled ones,
+// matches none of them (ADR 0162).
+// Ref: #/components/schemas/OrderLastTestInput
+type OrderLastTestInput struct {
+	Measure OrderLastTestInputMeasure `json:"measure"`
+	// Before or after a moment, or within the last days, of the placement of the last Order.
+	When OrderLastWhenInput `json:"when"`
+}
+
+// GetMeasure returns the value of Measure.
+func (s *OrderLastTestInput) GetMeasure() OrderLastTestInputMeasure {
+	return s.Measure
+}
+
+// GetWhen returns the value of When.
+func (s *OrderLastTestInput) GetWhen() OrderLastWhenInput {
+	return s.When
+}
+
+// SetMeasure sets the value of Measure.
+func (s *OrderLastTestInput) SetMeasure(val OrderLastTestInputMeasure) {
+	s.Measure = val
+}
+
+// SetWhen sets the value of When.
+func (s *OrderLastTestInput) SetWhen(val OrderLastWhenInput) {
+	s.When = val
+}
+
+type OrderLastTestInputMeasure string
+
+const (
+	OrderLastTestInputMeasureLast OrderLastTestInputMeasure = "last"
+)
+
+// AllValues returns all OrderLastTestInputMeasure values.
+func (OrderLastTestInputMeasure) AllValues() []OrderLastTestInputMeasure {
+	return []OrderLastTestInputMeasure{
+		OrderLastTestInputMeasureLast,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s OrderLastTestInputMeasure) MarshalText() ([]byte, error) {
+	switch s {
+	case OrderLastTestInputMeasureLast:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *OrderLastTestInputMeasure) UnmarshalText(data []byte) error {
+	switch OrderLastTestInputMeasure(data) {
+	case OrderLastTestInputMeasureLast:
+		*s = OrderLastTestInputMeasureLast
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type OrderLastTestMeasure string
+
+const (
+	OrderLastTestMeasureLast OrderLastTestMeasure = "last"
+)
+
+// AllValues returns all OrderLastTestMeasure values.
+func (OrderLastTestMeasure) AllValues() []OrderLastTestMeasure {
+	return []OrderLastTestMeasure{
+		OrderLastTestMeasureLast,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s OrderLastTestMeasure) MarshalText() ([]byte, error) {
+	switch s {
+	case OrderLastTestMeasureLast:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *OrderLastTestMeasure) UnmarshalText(data []byte) error {
+	switch OrderLastTestMeasure(data) {
+	case OrderLastTestMeasureLast:
+		*s = OrderLastTestMeasureLast
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// When the last Order was placed, as a moment test or a window: before or after a moment, or within
+// the last days, by `kind`.
+// Ref: #/components/schemas/OrderLastWhen
+type OrderLastWhen struct {
+	OneOf OrderLastWhenSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *OrderLastWhen) GetOneOf() OrderLastWhenSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *OrderLastWhen) SetOneOf(val OrderLastWhenSum) {
+	s.OneOf = val
+}
+
+// When the last Order was placed, as a moment test or a window, by `kind`.
+// Ref: #/components/schemas/OrderLastWhenInput
+type OrderLastWhenInput struct {
+	OneOf OrderLastWhenInputSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *OrderLastWhenInput) GetOneOf() OrderLastWhenInputSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *OrderLastWhenInput) SetOneOf(val OrderLastWhenInputSum) {
+	s.OneOf = val
+}
+
+// OrderLastWhenInputSum represents sum type.
+type OrderLastWhenInputSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                OrderLastWhenInputSumType
+	MomentTestInput     MomentTestInput
+	WithinLastTestInput WithinLastTestInput
+}
+
+// OrderLastWhenInputSumType is oneOf type of OrderLastWhenInputSum.
+type OrderLastWhenInputSumType string
+
+// Possible values for OrderLastWhenInputSumType.
+const (
+	MomentTestInputOrderLastWhenInputSum     OrderLastWhenInputSumType = "moment"
+	WithinLastTestInputOrderLastWhenInputSum OrderLastWhenInputSumType = "withinLast"
+)
+
+// IsMomentTestInput reports whether OrderLastWhenInputSum is MomentTestInput.
+func (s OrderLastWhenInputSum) IsMomentTestInput() bool {
+	return s.Type == MomentTestInputOrderLastWhenInputSum
+}
+
+// IsWithinLastTestInput reports whether OrderLastWhenInputSum is WithinLastTestInput.
+func (s OrderLastWhenInputSum) IsWithinLastTestInput() bool {
+	return s.Type == WithinLastTestInputOrderLastWhenInputSum
+}
+
+// SetMomentTestInput sets OrderLastWhenInputSum to MomentTestInput.
+func (s *OrderLastWhenInputSum) SetMomentTestInput(v MomentTestInput) {
+	s.Type = MomentTestInputOrderLastWhenInputSum
+	s.MomentTestInput = v
+}
+
+// GetMomentTestInput returns MomentTestInput and true boolean if OrderLastWhenInputSum is MomentTestInput.
+func (s OrderLastWhenInputSum) GetMomentTestInput() (v MomentTestInput, ok bool) {
+	if !s.IsMomentTestInput() {
+		return v, false
+	}
+	return s.MomentTestInput, true
+}
+
+// NewMomentTestInputOrderLastWhenInputSum returns new OrderLastWhenInputSum from MomentTestInput.
+func NewMomentTestInputOrderLastWhenInputSum(v MomentTestInput) OrderLastWhenInputSum {
+	var s OrderLastWhenInputSum
+	s.SetMomentTestInput(v)
+	return s
+}
+
+// SetWithinLastTestInput sets OrderLastWhenInputSum to WithinLastTestInput.
+func (s *OrderLastWhenInputSum) SetWithinLastTestInput(v WithinLastTestInput) {
+	s.Type = WithinLastTestInputOrderLastWhenInputSum
+	s.WithinLastTestInput = v
+}
+
+// GetWithinLastTestInput returns WithinLastTestInput and true boolean if OrderLastWhenInputSum is WithinLastTestInput.
+func (s OrderLastWhenInputSum) GetWithinLastTestInput() (v WithinLastTestInput, ok bool) {
+	if !s.IsWithinLastTestInput() {
+		return v, false
+	}
+	return s.WithinLastTestInput, true
+}
+
+// NewWithinLastTestInputOrderLastWhenInputSum returns new OrderLastWhenInputSum from WithinLastTestInput.
+func NewWithinLastTestInputOrderLastWhenInputSum(v WithinLastTestInput) OrderLastWhenInputSum {
+	var s OrderLastWhenInputSum
+	s.SetWithinLastTestInput(v)
+	return s
+}
+
+// OrderLastWhenSum represents sum type.
+type OrderLastWhenSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type           OrderLastWhenSumType
+	MomentTest     MomentTest
+	WithinLastTest WithinLastTest
+}
+
+// OrderLastWhenSumType is oneOf type of OrderLastWhenSum.
+type OrderLastWhenSumType string
+
+// Possible values for OrderLastWhenSumType.
+const (
+	MomentTestOrderLastWhenSum     OrderLastWhenSumType = "moment"
+	WithinLastTestOrderLastWhenSum OrderLastWhenSumType = "withinLast"
+)
+
+// IsMomentTest reports whether OrderLastWhenSum is MomentTest.
+func (s OrderLastWhenSum) IsMomentTest() bool { return s.Type == MomentTestOrderLastWhenSum }
+
+// IsWithinLastTest reports whether OrderLastWhenSum is WithinLastTest.
+func (s OrderLastWhenSum) IsWithinLastTest() bool { return s.Type == WithinLastTestOrderLastWhenSum }
+
+// SetMomentTest sets OrderLastWhenSum to MomentTest.
+func (s *OrderLastWhenSum) SetMomentTest(v MomentTest) {
+	s.Type = MomentTestOrderLastWhenSum
+	s.MomentTest = v
+}
+
+// GetMomentTest returns MomentTest and true boolean if OrderLastWhenSum is MomentTest.
+func (s OrderLastWhenSum) GetMomentTest() (v MomentTest, ok bool) {
+	if !s.IsMomentTest() {
+		return v, false
+	}
+	return s.MomentTest, true
+}
+
+// NewMomentTestOrderLastWhenSum returns new OrderLastWhenSum from MomentTest.
+func NewMomentTestOrderLastWhenSum(v MomentTest) OrderLastWhenSum {
+	var s OrderLastWhenSum
+	s.SetMomentTest(v)
+	return s
+}
+
+// SetWithinLastTest sets OrderLastWhenSum to WithinLastTest.
+func (s *OrderLastWhenSum) SetWithinLastTest(v WithinLastTest) {
+	s.Type = WithinLastTestOrderLastWhenSum
+	s.WithinLastTest = v
+}
+
+// GetWithinLastTest returns WithinLastTest and true boolean if OrderLastWhenSum is WithinLastTest.
+func (s OrderLastWhenSum) GetWithinLastTest() (v WithinLastTest, ok bool) {
+	if !s.IsWithinLastTest() {
+		return v, false
+	}
+	return s.WithinLastTest, true
+}
+
+// NewWithinLastTestOrderLastWhenSum returns new OrderLastWhenSum from WithinLastTest.
+func NewWithinLastTestOrderLastWhenSum(v WithinLastTest) OrderLastWhenSum {
+	var s OrderLastWhenSum
+	s.SetWithinLastTest(v)
+	return s
+}
+
+// A test of a Contact's Orders (ADR 0162): how many they placed, or when the last one was placed. The
+// window and the last one read an Order's placement time, the source time of its `Order Completed`.
+// Ref: #/components/schemas/OrderLeaf
+type OrderLeaf struct {
+	Kind OrderLeafKind `json:"kind"`
+	// What it measures and the bound.
+	Test OrderTest `json:"test"`
+}
+
+// GetKind returns the value of Kind.
+func (s *OrderLeaf) GetKind() OrderLeafKind {
+	return s.Kind
+}
+
+// GetTest returns the value of Test.
+func (s *OrderLeaf) GetTest() OrderTest {
+	return s.Test
+}
+
+// SetKind sets the value of Kind.
+func (s *OrderLeaf) SetKind(val OrderLeafKind) {
+	s.Kind = val
+}
+
+// SetTest sets the value of Test.
+func (s *OrderLeaf) SetTest(val OrderTest) {
+	s.Test = val
+}
+
+// A test of a Contact's Orders (ADR 0162): how many they placed, or when the last one was placed. The
+// window and the last one read an Order's placement time, the source time of its `Order Completed`.
+// Ref: #/components/schemas/OrderLeafInput
+type OrderLeafInput struct {
+	Kind OrderLeafInputKind `json:"kind"`
+	// What it measures and the bound.
+	Test OrderTestInput `json:"test"`
+}
+
+// GetKind returns the value of Kind.
+func (s *OrderLeafInput) GetKind() OrderLeafInputKind {
+	return s.Kind
+}
+
+// GetTest returns the value of Test.
+func (s *OrderLeafInput) GetTest() OrderTestInput {
+	return s.Test
+}
+
+// SetKind sets the value of Kind.
+func (s *OrderLeafInput) SetKind(val OrderLeafInputKind) {
+	s.Kind = val
+}
+
+// SetTest sets the value of Test.
+func (s *OrderLeafInput) SetTest(val OrderTestInput) {
+	s.Test = val
+}
+
+type OrderLeafInputKind string
+
+const (
+	OrderLeafInputKindOrder OrderLeafInputKind = "order"
+)
+
+// AllValues returns all OrderLeafInputKind values.
+func (OrderLeafInputKind) AllValues() []OrderLeafInputKind {
+	return []OrderLeafInputKind{
+		OrderLeafInputKindOrder,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s OrderLeafInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case OrderLeafInputKindOrder:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *OrderLeafInputKind) UnmarshalText(data []byte) error {
+	switch OrderLeafInputKind(data) {
+	case OrderLeafInputKindOrder:
+		*s = OrderLeafInputKindOrder
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type OrderLeafKind string
+
+const (
+	OrderLeafKindOrder OrderLeafKind = "order"
+)
+
+// AllValues returns all OrderLeafKind values.
+func (OrderLeafKind) AllValues() []OrderLeafKind {
+	return []OrderLeafKind{
+		OrderLeafKindOrder,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s OrderLeafKind) MarshalText() ([]byte, error) {
+	switch s {
+	case OrderLeafKindOrder:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *OrderLeafKind) UnmarshalText(data []byte) error {
+	switch OrderLeafKind(data) {
+	case OrderLeafKindOrder:
+		*s = OrderLeafKindOrder
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// What an `order` test measures, by `measure`.
+// Ref: #/components/schemas/OrderTest
+type OrderTest struct {
+	OneOf OrderTestSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *OrderTest) GetOneOf() OrderTestSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *OrderTest) SetOneOf(val OrderTestSum) {
+	s.OneOf = val
+}
+
+// What an `order` test measures, by `measure`.
+// Ref: #/components/schemas/OrderTestInput
+type OrderTestInput struct {
+	OneOf OrderTestInputSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *OrderTestInput) GetOneOf() OrderTestInputSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *OrderTestInput) SetOneOf(val OrderTestInputSum) {
+	s.OneOf = val
+}
+
+// OrderTestInputSum represents sum type.
+type OrderTestInputSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                OrderTestInputSumType
+	OrderCountTestInput OrderCountTestInput
+	OrderLastTestInput  OrderLastTestInput
+}
+
+// OrderTestInputSumType is oneOf type of OrderTestInputSum.
+type OrderTestInputSumType string
+
+// Possible values for OrderTestInputSumType.
+const (
+	OrderCountTestInputOrderTestInputSum OrderTestInputSumType = "count"
+	OrderLastTestInputOrderTestInputSum  OrderTestInputSumType = "last"
+)
+
+// IsOrderCountTestInput reports whether OrderTestInputSum is OrderCountTestInput.
+func (s OrderTestInputSum) IsOrderCountTestInput() bool {
+	return s.Type == OrderCountTestInputOrderTestInputSum
+}
+
+// IsOrderLastTestInput reports whether OrderTestInputSum is OrderLastTestInput.
+func (s OrderTestInputSum) IsOrderLastTestInput() bool {
+	return s.Type == OrderLastTestInputOrderTestInputSum
+}
+
+// SetOrderCountTestInput sets OrderTestInputSum to OrderCountTestInput.
+func (s *OrderTestInputSum) SetOrderCountTestInput(v OrderCountTestInput) {
+	s.Type = OrderCountTestInputOrderTestInputSum
+	s.OrderCountTestInput = v
+}
+
+// GetOrderCountTestInput returns OrderCountTestInput and true boolean if OrderTestInputSum is OrderCountTestInput.
+func (s OrderTestInputSum) GetOrderCountTestInput() (v OrderCountTestInput, ok bool) {
+	if !s.IsOrderCountTestInput() {
+		return v, false
+	}
+	return s.OrderCountTestInput, true
+}
+
+// NewOrderCountTestInputOrderTestInputSum returns new OrderTestInputSum from OrderCountTestInput.
+func NewOrderCountTestInputOrderTestInputSum(v OrderCountTestInput) OrderTestInputSum {
+	var s OrderTestInputSum
+	s.SetOrderCountTestInput(v)
+	return s
+}
+
+// SetOrderLastTestInput sets OrderTestInputSum to OrderLastTestInput.
+func (s *OrderTestInputSum) SetOrderLastTestInput(v OrderLastTestInput) {
+	s.Type = OrderLastTestInputOrderTestInputSum
+	s.OrderLastTestInput = v
+}
+
+// GetOrderLastTestInput returns OrderLastTestInput and true boolean if OrderTestInputSum is OrderLastTestInput.
+func (s OrderTestInputSum) GetOrderLastTestInput() (v OrderLastTestInput, ok bool) {
+	if !s.IsOrderLastTestInput() {
+		return v, false
+	}
+	return s.OrderLastTestInput, true
+}
+
+// NewOrderLastTestInputOrderTestInputSum returns new OrderTestInputSum from OrderLastTestInput.
+func NewOrderLastTestInputOrderTestInputSum(v OrderLastTestInput) OrderTestInputSum {
+	var s OrderTestInputSum
+	s.SetOrderLastTestInput(v)
+	return s
+}
+
+// OrderTestSum represents sum type.
+type OrderTestSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type           OrderTestSumType
+	OrderCountTest OrderCountTest
+	OrderLastTest  OrderLastTest
+}
+
+// OrderTestSumType is oneOf type of OrderTestSum.
+type OrderTestSumType string
+
+// Possible values for OrderTestSumType.
+const (
+	OrderCountTestOrderTestSum OrderTestSumType = "count"
+	OrderLastTestOrderTestSum  OrderTestSumType = "last"
+)
+
+// IsOrderCountTest reports whether OrderTestSum is OrderCountTest.
+func (s OrderTestSum) IsOrderCountTest() bool { return s.Type == OrderCountTestOrderTestSum }
+
+// IsOrderLastTest reports whether OrderTestSum is OrderLastTest.
+func (s OrderTestSum) IsOrderLastTest() bool { return s.Type == OrderLastTestOrderTestSum }
+
+// SetOrderCountTest sets OrderTestSum to OrderCountTest.
+func (s *OrderTestSum) SetOrderCountTest(v OrderCountTest) {
+	s.Type = OrderCountTestOrderTestSum
+	s.OrderCountTest = v
+}
+
+// GetOrderCountTest returns OrderCountTest and true boolean if OrderTestSum is OrderCountTest.
+func (s OrderTestSum) GetOrderCountTest() (v OrderCountTest, ok bool) {
+	if !s.IsOrderCountTest() {
+		return v, false
+	}
+	return s.OrderCountTest, true
+}
+
+// NewOrderCountTestOrderTestSum returns new OrderTestSum from OrderCountTest.
+func NewOrderCountTestOrderTestSum(v OrderCountTest) OrderTestSum {
+	var s OrderTestSum
+	s.SetOrderCountTest(v)
+	return s
+}
+
+// SetOrderLastTest sets OrderTestSum to OrderLastTest.
+func (s *OrderTestSum) SetOrderLastTest(v OrderLastTest) {
+	s.Type = OrderLastTestOrderTestSum
+	s.OrderLastTest = v
+}
+
+// GetOrderLastTest returns OrderLastTest and true boolean if OrderTestSum is OrderLastTest.
+func (s OrderTestSum) GetOrderLastTest() (v OrderLastTest, ok bool) {
+	if !s.IsOrderLastTest() {
+		return v, false
+	}
+	return s.OrderLastTest, true
+}
+
+// NewOrderLastTestOrderTestSum returns new OrderTestSum from OrderLastTest.
+func NewOrderLastTestOrderTestSum(v OrderLastTest) OrderTestSum {
+	var s OrderTestSum
+	s.SetOrderLastTest(v)
+	return s
+}
+
 // One Step of a Branch's listed path, by `type`: the arms of AutomationStep.
 // Ref: #/components/schemas/PathStep
 type PathStep struct {
@@ -39243,6 +40060,7 @@ type RuleConditionNodeInputSum struct {
 	EngagementTrackingLeafInput EngagementTrackingLeafInput
 	CustomFieldLeafInput        CustomFieldLeafInput
 	EventLeafInput              EventLeafInput
+	OrderLeafInput              OrderLeafInput
 	RulePropertyLeafInput       RulePropertyLeafInput
 }
 
@@ -39259,6 +40077,7 @@ const (
 	EngagementTrackingLeafInputRuleConditionNodeInputSum RuleConditionNodeInputSumType = "engagementTracking"
 	CustomFieldLeafInputRuleConditionNodeInputSum        RuleConditionNodeInputSumType = "customField"
 	EventLeafInputRuleConditionNodeInputSum              RuleConditionNodeInputSumType = "event"
+	OrderLeafInputRuleConditionNodeInputSum              RuleConditionNodeInputSumType = "order"
 	RulePropertyLeafInputRuleConditionNodeInputSum       RuleConditionNodeInputSumType = "property"
 )
 
@@ -39300,6 +40119,11 @@ func (s RuleConditionNodeInputSum) IsCustomFieldLeafInput() bool {
 // IsEventLeafInput reports whether RuleConditionNodeInputSum is EventLeafInput.
 func (s RuleConditionNodeInputSum) IsEventLeafInput() bool {
 	return s.Type == EventLeafInputRuleConditionNodeInputSum
+}
+
+// IsOrderLeafInput reports whether RuleConditionNodeInputSum is OrderLeafInput.
+func (s RuleConditionNodeInputSum) IsOrderLeafInput() bool {
+	return s.Type == OrderLeafInputRuleConditionNodeInputSum
 }
 
 // IsRulePropertyLeafInput reports whether RuleConditionNodeInputSum is RulePropertyLeafInput.
@@ -39475,6 +40299,27 @@ func NewEventLeafInputRuleConditionNodeInputSum(v EventLeafInput) RuleConditionN
 	return s
 }
 
+// SetOrderLeafInput sets RuleConditionNodeInputSum to OrderLeafInput.
+func (s *RuleConditionNodeInputSum) SetOrderLeafInput(v OrderLeafInput) {
+	s.Type = OrderLeafInputRuleConditionNodeInputSum
+	s.OrderLeafInput = v
+}
+
+// GetOrderLeafInput returns OrderLeafInput and true boolean if RuleConditionNodeInputSum is OrderLeafInput.
+func (s RuleConditionNodeInputSum) GetOrderLeafInput() (v OrderLeafInput, ok bool) {
+	if !s.IsOrderLeafInput() {
+		return v, false
+	}
+	return s.OrderLeafInput, true
+}
+
+// NewOrderLeafInputRuleConditionNodeInputSum returns new RuleConditionNodeInputSum from OrderLeafInput.
+func NewOrderLeafInputRuleConditionNodeInputSum(v OrderLeafInput) RuleConditionNodeInputSum {
+	var s RuleConditionNodeInputSum
+	s.SetOrderLeafInput(v)
+	return s
+}
+
 // SetRulePropertyLeafInput sets RuleConditionNodeInputSum to RulePropertyLeafInput.
 func (s *RuleConditionNodeInputSum) SetRulePropertyLeafInput(v RulePropertyLeafInput) {
 	s.Type = RulePropertyLeafInputRuleConditionNodeInputSum
@@ -39508,6 +40353,7 @@ type RuleConditionNodeSum struct {
 	EngagementTrackingLeaf EngagementTrackingLeaf
 	CustomFieldLeaf        CustomFieldLeaf
 	EventLeaf              EventLeaf
+	OrderLeaf              OrderLeaf
 	RulePropertyLeaf       RulePropertyLeaf
 }
 
@@ -39524,6 +40370,7 @@ const (
 	EngagementTrackingLeafRuleConditionNodeSum RuleConditionNodeSumType = "engagementTracking"
 	CustomFieldLeafRuleConditionNodeSum        RuleConditionNodeSumType = "customField"
 	EventLeafRuleConditionNodeSum              RuleConditionNodeSumType = "event"
+	OrderLeafRuleConditionNodeSum              RuleConditionNodeSumType = "order"
 	RulePropertyLeafRuleConditionNodeSum       RuleConditionNodeSumType = "property"
 )
 
@@ -39562,6 +40409,9 @@ func (s RuleConditionNodeSum) IsCustomFieldLeaf() bool {
 
 // IsEventLeaf reports whether RuleConditionNodeSum is EventLeaf.
 func (s RuleConditionNodeSum) IsEventLeaf() bool { return s.Type == EventLeafRuleConditionNodeSum }
+
+// IsOrderLeaf reports whether RuleConditionNodeSum is OrderLeaf.
+func (s RuleConditionNodeSum) IsOrderLeaf() bool { return s.Type == OrderLeafRuleConditionNodeSum }
 
 // IsRulePropertyLeaf reports whether RuleConditionNodeSum is RulePropertyLeaf.
 func (s RuleConditionNodeSum) IsRulePropertyLeaf() bool {
@@ -39733,6 +40583,27 @@ func (s RuleConditionNodeSum) GetEventLeaf() (v EventLeaf, ok bool) {
 func NewEventLeafRuleConditionNodeSum(v EventLeaf) RuleConditionNodeSum {
 	var s RuleConditionNodeSum
 	s.SetEventLeaf(v)
+	return s
+}
+
+// SetOrderLeaf sets RuleConditionNodeSum to OrderLeaf.
+func (s *RuleConditionNodeSum) SetOrderLeaf(v OrderLeaf) {
+	s.Type = OrderLeafRuleConditionNodeSum
+	s.OrderLeaf = v
+}
+
+// GetOrderLeaf returns OrderLeaf and true boolean if RuleConditionNodeSum is OrderLeaf.
+func (s RuleConditionNodeSum) GetOrderLeaf() (v OrderLeaf, ok bool) {
+	if !s.IsOrderLeaf() {
+		return v, false
+	}
+	return s.OrderLeaf, true
+}
+
+// NewOrderLeafRuleConditionNodeSum returns new RuleConditionNodeSum from OrderLeaf.
+func NewOrderLeafRuleConditionNodeSum(v OrderLeaf) RuleConditionNodeSum {
+	var s RuleConditionNodeSum
+	s.SetOrderLeaf(v)
 	return s
 }
 
@@ -41275,6 +42146,7 @@ type SegmentConditionNodeInputSum struct {
 	EngagementTrackingLeafInput EngagementTrackingLeafInput
 	CustomFieldLeafInput        CustomFieldLeafInput
 	EventLeafInput              EventLeafInput
+	OrderLeafInput              OrderLeafInput
 }
 
 // SegmentConditionNodeInputSumType is oneOf type of SegmentConditionNodeInputSum.
@@ -41290,6 +42162,7 @@ const (
 	EngagementTrackingLeafInputSegmentConditionNodeInputSum SegmentConditionNodeInputSumType = "engagementTracking"
 	CustomFieldLeafInputSegmentConditionNodeInputSum        SegmentConditionNodeInputSumType = "customField"
 	EventLeafInputSegmentConditionNodeInputSum              SegmentConditionNodeInputSumType = "event"
+	OrderLeafInputSegmentConditionNodeInputSum              SegmentConditionNodeInputSumType = "order"
 )
 
 // IsSegmentConditionInput reports whether SegmentConditionNodeInputSum is SegmentConditionInput.
@@ -41330,6 +42203,11 @@ func (s SegmentConditionNodeInputSum) IsCustomFieldLeafInput() bool {
 // IsEventLeafInput reports whether SegmentConditionNodeInputSum is EventLeafInput.
 func (s SegmentConditionNodeInputSum) IsEventLeafInput() bool {
 	return s.Type == EventLeafInputSegmentConditionNodeInputSum
+}
+
+// IsOrderLeafInput reports whether SegmentConditionNodeInputSum is OrderLeafInput.
+func (s SegmentConditionNodeInputSum) IsOrderLeafInput() bool {
+	return s.Type == OrderLeafInputSegmentConditionNodeInputSum
 }
 
 // SetSegmentConditionInput sets SegmentConditionNodeInputSum to SegmentConditionInput.
@@ -41500,6 +42378,27 @@ func NewEventLeafInputSegmentConditionNodeInputSum(v EventLeafInput) SegmentCond
 	return s
 }
 
+// SetOrderLeafInput sets SegmentConditionNodeInputSum to OrderLeafInput.
+func (s *SegmentConditionNodeInputSum) SetOrderLeafInput(v OrderLeafInput) {
+	s.Type = OrderLeafInputSegmentConditionNodeInputSum
+	s.OrderLeafInput = v
+}
+
+// GetOrderLeafInput returns OrderLeafInput and true boolean if SegmentConditionNodeInputSum is OrderLeafInput.
+func (s SegmentConditionNodeInputSum) GetOrderLeafInput() (v OrderLeafInput, ok bool) {
+	if !s.IsOrderLeafInput() {
+		return v, false
+	}
+	return s.OrderLeafInput, true
+}
+
+// NewOrderLeafInputSegmentConditionNodeInputSum returns new SegmentConditionNodeInputSum from OrderLeafInput.
+func NewOrderLeafInputSegmentConditionNodeInputSum(v OrderLeafInput) SegmentConditionNodeInputSum {
+	var s SegmentConditionNodeInputSum
+	s.SetOrderLeafInput(v)
+	return s
+}
+
 // SegmentConditionNodeSum represents sum type.
 type SegmentConditionNodeSum struct {
 	// Type selects the active sum variant, switch on this field.
@@ -41512,6 +42411,7 @@ type SegmentConditionNodeSum struct {
 	EngagementTrackingLeaf EngagementTrackingLeaf
 	CustomFieldLeaf        CustomFieldLeaf
 	EventLeaf              EventLeaf
+	OrderLeaf              OrderLeaf
 }
 
 // SegmentConditionNodeSumType is oneOf type of SegmentConditionNodeSum.
@@ -41527,6 +42427,7 @@ const (
 	EngagementTrackingLeafSegmentConditionNodeSum SegmentConditionNodeSumType = "engagementTracking"
 	CustomFieldLeafSegmentConditionNodeSum        SegmentConditionNodeSumType = "customField"
 	EventLeafSegmentConditionNodeSum              SegmentConditionNodeSumType = "event"
+	OrderLeafSegmentConditionNodeSum              SegmentConditionNodeSumType = "order"
 )
 
 // IsSegmentCondition reports whether SegmentConditionNodeSum is SegmentCondition.
@@ -41565,6 +42466,11 @@ func (s SegmentConditionNodeSum) IsCustomFieldLeaf() bool {
 // IsEventLeaf reports whether SegmentConditionNodeSum is EventLeaf.
 func (s SegmentConditionNodeSum) IsEventLeaf() bool {
 	return s.Type == EventLeafSegmentConditionNodeSum
+}
+
+// IsOrderLeaf reports whether SegmentConditionNodeSum is OrderLeaf.
+func (s SegmentConditionNodeSum) IsOrderLeaf() bool {
+	return s.Type == OrderLeafSegmentConditionNodeSum
 }
 
 // SetSegmentCondition sets SegmentConditionNodeSum to SegmentCondition.
@@ -41732,6 +42638,27 @@ func (s SegmentConditionNodeSum) GetEventLeaf() (v EventLeaf, ok bool) {
 func NewEventLeafSegmentConditionNodeSum(v EventLeaf) SegmentConditionNodeSum {
 	var s SegmentConditionNodeSum
 	s.SetEventLeaf(v)
+	return s
+}
+
+// SetOrderLeaf sets SegmentConditionNodeSum to OrderLeaf.
+func (s *SegmentConditionNodeSum) SetOrderLeaf(v OrderLeaf) {
+	s.Type = OrderLeafSegmentConditionNodeSum
+	s.OrderLeaf = v
+}
+
+// GetOrderLeaf returns OrderLeaf and true boolean if SegmentConditionNodeSum is OrderLeaf.
+func (s SegmentConditionNodeSum) GetOrderLeaf() (v OrderLeaf, ok bool) {
+	if !s.IsOrderLeaf() {
+		return v, false
+	}
+	return s.OrderLeaf, true
+}
+
+// NewOrderLeafSegmentConditionNodeSum returns new SegmentConditionNodeSum from OrderLeaf.
+func NewOrderLeafSegmentConditionNodeSum(v OrderLeaf) SegmentConditionNodeSum {
+	var s SegmentConditionNodeSum
+	s.SetOrderLeaf(v)
 	return s
 }
 
@@ -52356,6 +53283,7 @@ type WaitForEventConditionNodeInputSum struct {
 	EngagementTrackingLeafInput   EngagementTrackingLeafInput
 	CustomFieldLeafInput          CustomFieldLeafInput
 	EventLeafInput                EventLeafInput
+	OrderLeafInput                OrderLeafInput
 	WaitForEventPropertyLeafInput WaitForEventPropertyLeafInput
 }
 
@@ -52372,6 +53300,7 @@ const (
 	EngagementTrackingLeafInputWaitForEventConditionNodeInputSum   WaitForEventConditionNodeInputSumType = "engagementTracking"
 	CustomFieldLeafInputWaitForEventConditionNodeInputSum          WaitForEventConditionNodeInputSumType = "customField"
 	EventLeafInputWaitForEventConditionNodeInputSum                WaitForEventConditionNodeInputSumType = "event"
+	OrderLeafInputWaitForEventConditionNodeInputSum                WaitForEventConditionNodeInputSumType = "order"
 	WaitForEventPropertyLeafInputWaitForEventConditionNodeInputSum WaitForEventConditionNodeInputSumType = "property"
 )
 
@@ -52413,6 +53342,11 @@ func (s WaitForEventConditionNodeInputSum) IsCustomFieldLeafInput() bool {
 // IsEventLeafInput reports whether WaitForEventConditionNodeInputSum is EventLeafInput.
 func (s WaitForEventConditionNodeInputSum) IsEventLeafInput() bool {
 	return s.Type == EventLeafInputWaitForEventConditionNodeInputSum
+}
+
+// IsOrderLeafInput reports whether WaitForEventConditionNodeInputSum is OrderLeafInput.
+func (s WaitForEventConditionNodeInputSum) IsOrderLeafInput() bool {
+	return s.Type == OrderLeafInputWaitForEventConditionNodeInputSum
 }
 
 // IsWaitForEventPropertyLeafInput reports whether WaitForEventConditionNodeInputSum is WaitForEventPropertyLeafInput.
@@ -52588,6 +53522,27 @@ func NewEventLeafInputWaitForEventConditionNodeInputSum(v EventLeafInput) WaitFo
 	return s
 }
 
+// SetOrderLeafInput sets WaitForEventConditionNodeInputSum to OrderLeafInput.
+func (s *WaitForEventConditionNodeInputSum) SetOrderLeafInput(v OrderLeafInput) {
+	s.Type = OrderLeafInputWaitForEventConditionNodeInputSum
+	s.OrderLeafInput = v
+}
+
+// GetOrderLeafInput returns OrderLeafInput and true boolean if WaitForEventConditionNodeInputSum is OrderLeafInput.
+func (s WaitForEventConditionNodeInputSum) GetOrderLeafInput() (v OrderLeafInput, ok bool) {
+	if !s.IsOrderLeafInput() {
+		return v, false
+	}
+	return s.OrderLeafInput, true
+}
+
+// NewOrderLeafInputWaitForEventConditionNodeInputSum returns new WaitForEventConditionNodeInputSum from OrderLeafInput.
+func NewOrderLeafInputWaitForEventConditionNodeInputSum(v OrderLeafInput) WaitForEventConditionNodeInputSum {
+	var s WaitForEventConditionNodeInputSum
+	s.SetOrderLeafInput(v)
+	return s
+}
+
 // SetWaitForEventPropertyLeafInput sets WaitForEventConditionNodeInputSum to WaitForEventPropertyLeafInput.
 func (s *WaitForEventConditionNodeInputSum) SetWaitForEventPropertyLeafInput(v WaitForEventPropertyLeafInput) {
 	s.Type = WaitForEventPropertyLeafInputWaitForEventConditionNodeInputSum
@@ -52621,6 +53576,7 @@ type WaitForEventConditionNodeSum struct {
 	EngagementTrackingLeaf   EngagementTrackingLeaf
 	CustomFieldLeaf          CustomFieldLeaf
 	EventLeaf                EventLeaf
+	OrderLeaf                OrderLeaf
 	WaitForEventPropertyLeaf WaitForEventPropertyLeaf
 }
 
@@ -52637,6 +53593,7 @@ const (
 	EngagementTrackingLeafWaitForEventConditionNodeSum   WaitForEventConditionNodeSumType = "engagementTracking"
 	CustomFieldLeafWaitForEventConditionNodeSum          WaitForEventConditionNodeSumType = "customField"
 	EventLeafWaitForEventConditionNodeSum                WaitForEventConditionNodeSumType = "event"
+	OrderLeafWaitForEventConditionNodeSum                WaitForEventConditionNodeSumType = "order"
 	WaitForEventPropertyLeafWaitForEventConditionNodeSum WaitForEventConditionNodeSumType = "property"
 )
 
@@ -52678,6 +53635,11 @@ func (s WaitForEventConditionNodeSum) IsCustomFieldLeaf() bool {
 // IsEventLeaf reports whether WaitForEventConditionNodeSum is EventLeaf.
 func (s WaitForEventConditionNodeSum) IsEventLeaf() bool {
 	return s.Type == EventLeafWaitForEventConditionNodeSum
+}
+
+// IsOrderLeaf reports whether WaitForEventConditionNodeSum is OrderLeaf.
+func (s WaitForEventConditionNodeSum) IsOrderLeaf() bool {
+	return s.Type == OrderLeafWaitForEventConditionNodeSum
 }
 
 // IsWaitForEventPropertyLeaf reports whether WaitForEventConditionNodeSum is WaitForEventPropertyLeaf.
@@ -52850,6 +53812,27 @@ func (s WaitForEventConditionNodeSum) GetEventLeaf() (v EventLeaf, ok bool) {
 func NewEventLeafWaitForEventConditionNodeSum(v EventLeaf) WaitForEventConditionNodeSum {
 	var s WaitForEventConditionNodeSum
 	s.SetEventLeaf(v)
+	return s
+}
+
+// SetOrderLeaf sets WaitForEventConditionNodeSum to OrderLeaf.
+func (s *WaitForEventConditionNodeSum) SetOrderLeaf(v OrderLeaf) {
+	s.Type = OrderLeafWaitForEventConditionNodeSum
+	s.OrderLeaf = v
+}
+
+// GetOrderLeaf returns OrderLeaf and true boolean if WaitForEventConditionNodeSum is OrderLeaf.
+func (s WaitForEventConditionNodeSum) GetOrderLeaf() (v OrderLeaf, ok bool) {
+	if !s.IsOrderLeaf() {
+		return v, false
+	}
+	return s.OrderLeaf, true
+}
+
+// NewOrderLeafWaitForEventConditionNodeSum returns new WaitForEventConditionNodeSum from OrderLeaf.
+func NewOrderLeafWaitForEventConditionNodeSum(v OrderLeaf) WaitForEventConditionNodeSum {
+	var s WaitForEventConditionNodeSum
+	s.SetOrderLeaf(v)
 	return s
 }
 

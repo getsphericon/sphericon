@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.AttributeLeaf"/>, <see cref="global::Sphericon.Generated.Models.BirthdayLeaf"/>, <see cref="global::Sphericon.Generated.Models.ChannelStateLeaf"/>, <see cref="global::Sphericon.Generated.Models.CustomFieldLeaf"/>, <see cref="global::Sphericon.Generated.Models.EngagementTrackingLeaf"/>, <see cref="global::Sphericon.Generated.Models.EventLeaf"/>, <see cref="global::Sphericon.Generated.Models.RuleCondition"/>, <see cref="global::Sphericon.Generated.Models.RulePropertyLeaf"/>, <see cref="global::Sphericon.Generated.Models.TagLeaf"/>
+    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.AttributeLeaf"/>, <see cref="global::Sphericon.Generated.Models.BirthdayLeaf"/>, <see cref="global::Sphericon.Generated.Models.ChannelStateLeaf"/>, <see cref="global::Sphericon.Generated.Models.CustomFieldLeaf"/>, <see cref="global::Sphericon.Generated.Models.EngagementTrackingLeaf"/>, <see cref="global::Sphericon.Generated.Models.EventLeaf"/>, <see cref="global::Sphericon.Generated.Models.OrderLeaf"/>, <see cref="global::Sphericon.Generated.Models.RuleCondition"/>, <see cref="global::Sphericon.Generated.Models.RulePropertyLeaf"/>, <see cref="global::Sphericon.Generated.Models.TagLeaf"/>
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class RuleConditionNode : IBackedModel, IComposedTypeWrapper, IParsable
@@ -112,6 +112,22 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("EventLeaf", value); }
         }
 #endif
+        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.OrderLeaf"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.OrderLeaf? OrderLeaf
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.OrderLeaf?>("OrderLeaf"); }
+            set { BackingStore?.Set("OrderLeaf", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.OrderLeaf OrderLeaf
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.OrderLeaf>("OrderLeaf"); }
+            set { BackingStore?.Set("OrderLeaf", value); }
+        }
+#endif
         /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.RuleCondition"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -201,6 +217,10 @@ namespace Sphericon.Generated.Models
             {
                 result.EventLeaf = new global::Sphericon.Generated.Models.EventLeaf();
             }
+            else if("order".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            {
+                result.OrderLeaf = new global::Sphericon.Generated.Models.OrderLeaf();
+            }
             else if("group".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
                 result.RuleCondition = new global::Sphericon.Generated.Models.RuleCondition();
@@ -244,6 +264,10 @@ namespace Sphericon.Generated.Models
             else if(EventLeaf != null)
             {
                 return EventLeaf.GetFieldDeserializers();
+            }
+            else if(OrderLeaf != null)
+            {
+                return OrderLeaf.GetFieldDeserializers();
             }
             else if(RuleCondition != null)
             {
@@ -289,6 +313,10 @@ namespace Sphericon.Generated.Models
             else if(EventLeaf != null)
             {
                 writer.WriteObjectValue<global::Sphericon.Generated.Models.EventLeaf>(null, EventLeaf);
+            }
+            else if(OrderLeaf != null)
+            {
+                writer.WriteObjectValue<global::Sphericon.Generated.Models.OrderLeaf>(null, OrderLeaf);
             }
             else if(RuleCondition != null)
             {

@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Composed type wrapper for classes {@link AttributeLeafInput}, {@link BirthdayLeafInput}, {@link ChannelStateLeafInput}, {@link CustomFieldLeafInput}, {@link EngagementTrackingLeafInput}, {@link EventLeafInput}, {@link TagLeafInput}, {@link WaitForEventConditionInput}, {@link WaitForEventPropertyLeafInput}
+ * Composed type wrapper for classes {@link AttributeLeafInput}, {@link BirthdayLeafInput}, {@link ChannelStateLeafInput}, {@link CustomFieldLeafInput}, {@link EngagementTrackingLeafInput}, {@link EventLeafInput}, {@link OrderLeafInput}, {@link TagLeafInput}, {@link WaitForEventConditionInput}, {@link WaitForEventPropertyLeafInput}
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class WaitForEventConditionNodeInput implements BackedModel, ComposedTypeWrapper, Parsable {
@@ -50,6 +50,8 @@ public class WaitForEventConditionNodeInput implements BackedModel, ComposedType
                 result.setEngagementTrackingLeafInput(new EngagementTrackingLeafInput());
             } else if ("event".equalsIgnoreCase(mappingValue)) {
                 result.setEventLeafInput(new EventLeafInput());
+            } else if ("order".equalsIgnoreCase(mappingValue)) {
+                result.setOrderLeafInput(new OrderLeafInput());
             } else if ("tag".equalsIgnoreCase(mappingValue)) {
                 result.setTagLeafInput(new TagLeafInput());
             } else if ("group".equalsIgnoreCase(mappingValue)) {
@@ -134,6 +136,8 @@ public class WaitForEventConditionNodeInput implements BackedModel, ComposedType
             return this.getEngagementTrackingLeafInput().getFieldDeserializers();
         } else if (this.getEventLeafInput() != null) {
             return this.getEventLeafInput().getFieldDeserializers();
+        } else if (this.getOrderLeafInput() != null) {
+            return this.getOrderLeafInput().getFieldDeserializers();
         } else if (this.getTagLeafInput() != null) {
             return this.getTagLeafInput().getFieldDeserializers();
         } else if (this.getWaitForEventConditionInput() != null) {
@@ -142,6 +146,14 @@ public class WaitForEventConditionNodeInput implements BackedModel, ComposedType
             return this.getWaitForEventPropertyLeafInput().getFieldDeserializers();
         }
         return new HashMap<String, java.util.function.Consumer<ParseNode>>();
+    }
+    /**
+     * Gets the OrderLeafInput property value. Composed type representation for type {@link OrderLeafInput}
+     * @return a {@link OrderLeafInput}
+     */
+    @jakarta.annotation.Nullable
+    public OrderLeafInput getOrderLeafInput() {
+        return this.backingStore.get("orderLeafInput");
     }
     /**
      * Gets the TagLeafInput property value. Composed type representation for type {@link TagLeafInput}
@@ -185,6 +197,8 @@ public class WaitForEventConditionNodeInput implements BackedModel, ComposedType
             writer.writeObjectValue(null, this.getEngagementTrackingLeafInput());
         } else if (this.getEventLeafInput() != null) {
             writer.writeObjectValue(null, this.getEventLeafInput());
+        } else if (this.getOrderLeafInput() != null) {
+            writer.writeObjectValue(null, this.getOrderLeafInput());
         } else if (this.getTagLeafInput() != null) {
             writer.writeObjectValue(null, this.getTagLeafInput());
         } else if (this.getWaitForEventConditionInput() != null) {
@@ -242,6 +256,13 @@ public class WaitForEventConditionNodeInput implements BackedModel, ComposedType
      */
     public void setEventLeafInput(@jakarta.annotation.Nullable final EventLeafInput value) {
         this.backingStore.set("eventLeafInput", value);
+    }
+    /**
+     * Sets the OrderLeafInput property value. Composed type representation for type {@link OrderLeafInput}
+     * @param value Value to set for the OrderLeafInput property.
+     */
+    public void setOrderLeafInput(@jakarta.annotation.Nullable final OrderLeafInput value) {
+        this.backingStore.set("orderLeafInput", value);
     }
     /**
      * Sets the TagLeafInput property value. Composed type representation for type {@link TagLeafInput}

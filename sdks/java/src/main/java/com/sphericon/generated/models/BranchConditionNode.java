@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Composed type wrapper for classes {@link AttributeLeaf}, {@link BirthdayLeaf}, {@link BranchCondition}, {@link BranchPropertyLeaf}, {@link ChannelStateLeaf}, {@link CustomFieldLeaf}, {@link EngagementTrackingLeaf}, {@link EventLeaf}, {@link StepMessageLeaf}, {@link TagLeaf}
+ * Composed type wrapper for classes {@link AttributeLeaf}, {@link BirthdayLeaf}, {@link BranchCondition}, {@link BranchPropertyLeaf}, {@link ChannelStateLeaf}, {@link CustomFieldLeaf}, {@link EngagementTrackingLeaf}, {@link EventLeaf}, {@link OrderLeaf}, {@link StepMessageLeaf}, {@link TagLeaf}
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class BranchConditionNode implements BackedModel, ComposedTypeWrapper, Parsable {
@@ -54,6 +54,8 @@ public class BranchConditionNode implements BackedModel, ComposedTypeWrapper, Pa
                 result.setEngagementTrackingLeaf(new EngagementTrackingLeaf());
             } else if ("event".equalsIgnoreCase(mappingValue)) {
                 result.setEventLeaf(new EventLeaf());
+            } else if ("order".equalsIgnoreCase(mappingValue)) {
+                result.setOrderLeaf(new OrderLeaf());
             } else if ("stepMessage".equalsIgnoreCase(mappingValue)) {
                 result.setStepMessageLeaf(new StepMessageLeaf());
             } else if ("tag".equalsIgnoreCase(mappingValue)) {
@@ -156,12 +158,22 @@ public class BranchConditionNode implements BackedModel, ComposedTypeWrapper, Pa
             return this.getEngagementTrackingLeaf().getFieldDeserializers();
         } else if (this.getEventLeaf() != null) {
             return this.getEventLeaf().getFieldDeserializers();
+        } else if (this.getOrderLeaf() != null) {
+            return this.getOrderLeaf().getFieldDeserializers();
         } else if (this.getStepMessageLeaf() != null) {
             return this.getStepMessageLeaf().getFieldDeserializers();
         } else if (this.getTagLeaf() != null) {
             return this.getTagLeaf().getFieldDeserializers();
         }
         return new HashMap<String, java.util.function.Consumer<ParseNode>>();
+    }
+    /**
+     * Gets the OrderLeaf property value. Composed type representation for type {@link OrderLeaf}
+     * @return a {@link OrderLeaf}
+     */
+    @jakarta.annotation.Nullable
+    public OrderLeaf getOrderLeaf() {
+        return this.backingStore.get("orderLeaf");
     }
     /**
      * Gets the StepMessageLeaf property value. Composed type representation for type {@link StepMessageLeaf}
@@ -201,6 +213,8 @@ public class BranchConditionNode implements BackedModel, ComposedTypeWrapper, Pa
             writer.writeObjectValue(null, this.getEngagementTrackingLeaf());
         } else if (this.getEventLeaf() != null) {
             writer.writeObjectValue(null, this.getEventLeaf());
+        } else if (this.getOrderLeaf() != null) {
+            writer.writeObjectValue(null, this.getOrderLeaf());
         } else if (this.getStepMessageLeaf() != null) {
             writer.writeObjectValue(null, this.getStepMessageLeaf());
         } else if (this.getTagLeaf() != null) {
@@ -270,6 +284,13 @@ public class BranchConditionNode implements BackedModel, ComposedTypeWrapper, Pa
      */
     public void setEventLeaf(@jakarta.annotation.Nullable final EventLeaf value) {
         this.backingStore.set("eventLeaf", value);
+    }
+    /**
+     * Sets the OrderLeaf property value. Composed type representation for type {@link OrderLeaf}
+     * @param value Value to set for the OrderLeaf property.
+     */
+    public void setOrderLeaf(@jakarta.annotation.Nullable final OrderLeaf value) {
+        this.backingStore.set("orderLeaf", value);
     }
     /**
      * Sets the StepMessageLeaf property value. Composed type representation for type {@link StepMessageLeaf}

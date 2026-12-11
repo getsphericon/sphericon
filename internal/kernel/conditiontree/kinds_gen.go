@@ -15,6 +15,7 @@ const (
 	KindEngagementTracking Kind = "engagementTracking"
 	KindCustomField        Kind = "customField"
 	KindEvent              Kind = "event"
+	KindOrder              Kind = "order"
 	KindProperty           Kind = "property"
 	KindStepMessage        Kind = "stepMessage"
 	KindSentBy             Kind = "sentBy"
@@ -30,6 +31,7 @@ var SegmentKinds = []Kind{
 	KindEngagementTracking,
 	KindCustomField,
 	KindEvent,
+	KindOrder,
 }
 
 // RuleKinds is every Kind a Rule's Condition admits.
@@ -42,6 +44,7 @@ var RuleKinds = []Kind{
 	KindEngagementTracking,
 	KindCustomField,
 	KindEvent,
+	KindOrder,
 	KindProperty,
 }
 
@@ -55,6 +58,7 @@ var BranchKinds = []Kind{
 	KindEngagementTracking,
 	KindCustomField,
 	KindEvent,
+	KindOrder,
 	KindProperty,
 	KindStepMessage,
 }
@@ -69,6 +73,7 @@ var WaitForEventKinds = []Kind{
 	KindEngagementTracking,
 	KindCustomField,
 	KindEvent,
+	KindOrder,
 	KindProperty,
 }
 

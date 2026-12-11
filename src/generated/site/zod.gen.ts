@@ -1956,6 +1956,32 @@ export const zOptOutVia = z.enum([
 ]);
 
 /**
+ * A test of how many Orders a Contact has: at least or at most `times`, over all time or within the
+ * last `withinDays` days of their placement. "No Order in 90 days" is atMost 0 within 90 days, which
+ * a Contact who never ordered also meets. A cancelled Order is not counted; a refunded one is, in
+ * any currency (ADR 0162).
+ */
+export const zOrderCountTest = z.object({
+  measure: z.enum(['count']),
+  operator: zEventCountOperator,
+  times: z.int().gte(0).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  withinDays: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional()
+});
+
+/**
+ * A test of how many Orders a Contact has: at least or at most `times`, over all time or within the
+ * last `withinDays` days of their placement. "No Order in 90 days" is atMost 0 within 90 days, which
+ * a Contact who never ordered also meets. A cancelled Order is not counted; a refunded one is, in
+ * any currency (ADR 0162).
+ */
+export const zOrderCountTestInput = z.strictObject({
+  measure: z.enum(['count']),
+  operator: zEventCountOperator,
+  times: z.int().gte(0).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  withinDays: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional()
+});
+
+/**
  * A named action in a Workspace that a Role allows (ADR 0061, GLOSSARY "Permission"),
  * written `resource:verb` like the API token scopes. A Role is a set of them; the table
  * from Role to Permissions lives in the server, and the client reads a Membership's
@@ -8464,6 +8490,42 @@ export const zCustomFieldLeaf = z.object({
 });
 
 /**
+ * When the last Order was placed, as a moment test or a window: before or after a moment, or
+ * within the last days, by `kind`
+ */
+export const zOrderLastWhen = z.discriminatedUnion('kind', [
+  zMomentTest.extend({ kind: z.literal('moment') }),
+  zWithinLastTest.extend({ kind: z.literal('withinLast') })
+]);
+
+/**
+ * A test of when a Contact's last Order was placed: a Contact with no Order, or only cancelled
+ * ones, matches none of them (ADR 0162)
+ */
+export const zOrderLastTest = z.object({
+  measure: z.enum(['last']),
+  when: zOrderLastWhen
+});
+
+/**
+ * What an `order` test measures, by `measure`
+ */
+export const zOrderTest = z.discriminatedUnion('measure', [
+  zOrderCountTest.extend({ measure: z.literal('count') }),
+  zOrderLastTest.extend({ measure: z.literal('last') })
+]);
+
+/**
+ * A test of a Contact's Orders (ADR 0162): how many they placed, or when the last one was placed.
+ * The window and the last one read an Order's placement time, the source time of its
+ * `Order Completed`.
+ */
+export const zOrderLeaf = z.object({
+  kind: z.enum(['order']),
+  test: zOrderTest
+});
+
+/**
  * A test of a moment: within the last `days` days up to now, so a moment still to come is not
  * within. A moment is read as for the moment test.
  */
@@ -8508,6 +8570,41 @@ export const zCustomFieldLeafInput = z.strictObject({
   kind: z.enum(['customField']),
   key: z.string(),
   test: zCustomFieldTestInput
+});
+
+/**
+ * When the last Order was placed, as a moment test or a window, by `kind`
+ */
+export const zOrderLastWhenInput = z.discriminatedUnion('kind', [
+  zMomentTestInput.extend({ kind: z.literal('moment') }),
+  zWithinLastTestInput.extend({ kind: z.literal('withinLast') })
+]);
+
+/**
+ * A test of when a Contact's last Order was placed: a Contact with no Order, or only cancelled
+ * ones, matches none of them (ADR 0162)
+ */
+export const zOrderLastTestInput = z.strictObject({
+  measure: z.enum(['last']),
+  when: zOrderLastWhenInput
+});
+
+/**
+ * What an `order` test measures, by `measure`
+ */
+export const zOrderTestInput = z.discriminatedUnion('measure', [
+  zOrderCountTestInput.extend({ measure: z.literal('count') }),
+  zOrderLastTestInput.extend({ measure: z.literal('last') })
+]);
+
+/**
+ * A test of a Contact's Orders (ADR 0162): how many they placed, or when the last one was placed.
+ * The window and the last one read an Order's placement time, the source time of its
+ * `Order Completed`.
+ */
+export const zOrderLeafInput = z.strictObject({
+  kind: z.enum(['order']),
+  test: zOrderTestInput
 });
 
 /**
@@ -8757,6 +8854,9 @@ export const zBranchConditionNode = z.union([
     kind: z.literal('event')
   }).and(z.lazy((): any => zEventLeaf)),
   z.object({
+    kind: z.literal('order')
+  }).and(zOrderLeaf),
+  z.object({
     kind: z.literal('property')
   }).and(zBranchPropertyLeaf),
   z.object({
@@ -8793,6 +8893,9 @@ export const zBranchConditionNodeInput = z.union([
   z.object({
     kind: z.literal('event')
   }).and(z.lazy((): any => zEventLeafInput)),
+  z.object({
+    kind: z.literal('order')
+  }).and(zOrderLeafInput),
   z.object({
     kind: z.literal('property')
   }).and(zBranchPropertyLeafInput),
@@ -9121,6 +9224,7 @@ export const zRuleConditionNode = z.discriminatedUnion('kind', [
   zEngagementTrackingLeaf.extend({ kind: z.literal('engagementTracking') }),
   zCustomFieldLeaf.extend({ kind: z.literal('customField') }),
   zEventLeaf.extend({ kind: z.literal('event') }),
+  zOrderLeaf.extend({ kind: z.literal('order') }),
   zRulePropertyLeaf.extend({ kind: z.literal('property') })
 ]);
 
@@ -9137,6 +9241,7 @@ export const zRuleConditionNodeInput = z.discriminatedUnion('kind', [
   zEngagementTrackingLeafInput.extend({ kind: z.literal('engagementTracking') }),
   zCustomFieldLeafInput.extend({ kind: z.literal('customField') }),
   zEventLeafInput.extend({ kind: z.literal('event') }),
+  zOrderLeafInput.extend({ kind: z.literal('order') }),
   zRulePropertyLeafInput.extend({ kind: z.literal('property') })
 ]);
 
@@ -9182,7 +9287,8 @@ export const zSegmentConditionNode = z.discriminatedUnion('kind', [
   zChannelStateLeaf.extend({ kind: z.literal('channelState') }),
   zEngagementTrackingLeaf.extend({ kind: z.literal('engagementTracking') }),
   zCustomFieldLeaf.extend({ kind: z.literal('customField') }),
-  zEventLeaf.extend({ kind: z.literal('event') })
+  zEventLeaf.extend({ kind: z.literal('event') }),
+  zOrderLeaf.extend({ kind: z.literal('order') })
 ]);
 
 /**
@@ -9197,7 +9303,8 @@ export const zSegmentConditionNodeInput = z.discriminatedUnion('kind', [
   zChannelStateLeafInput.extend({ kind: z.literal('channelState') }),
   zEngagementTrackingLeafInput.extend({ kind: z.literal('engagementTracking') }),
   zCustomFieldLeafInput.extend({ kind: z.literal('customField') }),
-  zEventLeafInput.extend({ kind: z.literal('event') })
+  zEventLeafInput.extend({ kind: z.literal('event') }),
+  zOrderLeafInput.extend({ kind: z.literal('order') })
 ]);
 
 /**
@@ -9573,6 +9680,7 @@ export const zWaitForEventConditionNode = z.discriminatedUnion('kind', [
   zEngagementTrackingLeaf.extend({ kind: z.literal('engagementTracking') }),
   zCustomFieldLeaf.extend({ kind: z.literal('customField') }),
   zEventLeaf.extend({ kind: z.literal('event') }),
+  zOrderLeaf.extend({ kind: z.literal('order') }),
   zWaitForEventPropertyLeaf.extend({ kind: z.literal('property') })
 ]);
 
@@ -9590,6 +9698,7 @@ export const zWaitForEventConditionNodeInput = z.discriminatedUnion('kind', [
   zEngagementTrackingLeafInput.extend({ kind: z.literal('engagementTracking') }),
   zCustomFieldLeafInput.extend({ kind: z.literal('customField') }),
   zEventLeafInput.extend({ kind: z.literal('event') }),
+  zOrderLeafInput.extend({ kind: z.literal('order') }),
   zWaitForEventPropertyLeafInput.extend({ kind: z.literal('property') })
 ]);
 

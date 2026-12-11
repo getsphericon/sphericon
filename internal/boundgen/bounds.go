@@ -422,6 +422,7 @@ var Bounds = []Bound{
 		Owners: []string{"internal/domain/contacts/condition"},
 	},
 	{Name: "ConditionWithinDays", Spec: site, Schema: "WithinLastTestInput", Property: "days"},
+	{Name: "ConditionWithinDays", Spec: site, Schema: "OrderCountTestInput", Property: "withinDays"},
 	{
 		Name: "ConditionChannelStates", Doc: "are the Channel states a channelState leaf compares the Contact's with.",
 		Spec: site, Schema: "ChannelStateLeafInput", Property: "states",
@@ -432,6 +433,7 @@ var Bounds = []Bound{
 		Spec: site, Schema: "EventLeafInput", Property: "times",
 		Owners: []string{"internal/domain/contacts/condition"},
 	},
+	{Name: "ConditionEventTimes", Spec: site, Schema: "OrderCountTestInput", Property: "times"},
 	{
 		Name: "SigningSecret", Doc: "is the Standard Webhooks secret an HTTP step or an http Action signs its calls with.",
 		Spec: site, Schema: "SigningSecret", Owners: []string{httpcallOwner},

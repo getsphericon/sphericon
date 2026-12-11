@@ -18015,6 +18015,9 @@
             "$ref": "#/components/schemas/EventLeaf"
           },
           {
+            "$ref": "#/components/schemas/OrderLeaf"
+          },
+          {
             "$ref": "#/components/schemas/BranchPropertyLeaf"
           },
           {
@@ -18031,6 +18034,7 @@
             "engagementTracking": "#/components/schemas/EngagementTrackingLeaf",
             "customField": "#/components/schemas/CustomFieldLeaf",
             "event": "#/components/schemas/EventLeaf",
+            "order": "#/components/schemas/OrderLeaf",
             "property": "#/components/schemas/BranchPropertyLeaf",
             "stepMessage": "#/components/schemas/StepMessageLeaf",
             "group": "#/components/schemas/BranchCondition"
@@ -18066,6 +18070,9 @@
             "$ref": "#/components/schemas/EventLeafInput"
           },
           {
+            "$ref": "#/components/schemas/OrderLeafInput"
+          },
+          {
             "$ref": "#/components/schemas/BranchPropertyLeafInput"
           },
           {
@@ -18082,6 +18089,7 @@
             "engagementTracking": "#/components/schemas/EngagementTrackingLeafInput",
             "customField": "#/components/schemas/CustomFieldLeafInput",
             "event": "#/components/schemas/EventLeafInput",
+            "order": "#/components/schemas/OrderLeafInput",
             "property": "#/components/schemas/BranchPropertyLeafInput",
             "stepMessage": "#/components/schemas/StepMessageLeafInput",
             "group": "#/components/schemas/BranchConditionInput"
@@ -29501,6 +29509,199 @@
         ],
         "description": "How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported)"
       },
+      "OrderCountTest": {
+        "type": "object",
+        "required": ["measure", "operator", "times"],
+        "properties": {
+          "measure": {
+            "type": "string",
+            "enum": ["count"]
+          },
+          "operator": {
+            "$ref": "#/components/schemas/EventCountOperator",
+            "description": "How the count is bounded"
+          },
+          "times": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "description": "The bound: zero or more"
+          },
+          "withinDays": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "description": "Count only the Orders placed in the last this many days; absent counts all time"
+          }
+        },
+        "description": "A test of how many Orders a Contact has: at least or at most `times`, over all time or within the\nlast `withinDays` days of their placement. \"No Order in 90 days\" is atMost 0 within 90 days, which\na Contact who never ordered also meets. A cancelled Order is not counted; a refunded one is, in\nany currency (ADR 0162)."
+      },
+      "OrderCountTestInput": {
+        "type": "object",
+        "required": ["measure", "operator", "times"],
+        "properties": {
+          "measure": {
+            "type": "string",
+            "enum": ["count"]
+          },
+          "operator": {
+            "$ref": "#/components/schemas/EventCountOperator",
+            "description": "How the count is bounded"
+          },
+          "times": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "description": "The bound: zero or more"
+          },
+          "withinDays": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "description": "Count only the Orders placed in the last this many days; absent counts all time"
+          }
+        },
+        "description": "A test of how many Orders a Contact has: at least or at most `times`, over all time or within the\nlast `withinDays` days of their placement. \"No Order in 90 days\" is atMost 0 within 90 days, which\na Contact who never ordered also meets. A cancelled Order is not counted; a refunded one is, in\nany currency (ADR 0162).",
+        "additionalProperties": false
+      },
+      "OrderLastTest": {
+        "type": "object",
+        "required": ["measure", "when"],
+        "properties": {
+          "measure": {
+            "type": "string",
+            "enum": ["last"]
+          },
+          "when": {
+            "$ref": "#/components/schemas/OrderLastWhen",
+            "description": "Before or after a moment, or within the last days, of the placement of the last Order"
+          }
+        },
+        "description": "A test of when a Contact's last Order was placed: a Contact with no Order, or only cancelled\nones, matches none of them (ADR 0162)"
+      },
+      "OrderLastTestInput": {
+        "type": "object",
+        "required": ["measure", "when"],
+        "properties": {
+          "measure": {
+            "type": "string",
+            "enum": ["last"]
+          },
+          "when": {
+            "$ref": "#/components/schemas/OrderLastWhenInput",
+            "description": "Before or after a moment, or within the last days, of the placement of the last Order"
+          }
+        },
+        "description": "A test of when a Contact's last Order was placed: a Contact with no Order, or only cancelled\nones, matches none of them (ADR 0162)",
+        "additionalProperties": false
+      },
+      "OrderLastWhen": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/MomentTest"
+          },
+          {
+            "$ref": "#/components/schemas/WithinLastTest"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "moment": "#/components/schemas/MomentTest",
+            "withinLast": "#/components/schemas/WithinLastTest"
+          }
+        },
+        "description": "When the last Order was placed, as a moment test or a window: before or after a moment, or\nwithin the last days, by `kind`"
+      },
+      "OrderLastWhenInput": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/MomentTestInput"
+          },
+          {
+            "$ref": "#/components/schemas/WithinLastTestInput"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "moment": "#/components/schemas/MomentTestInput",
+            "withinLast": "#/components/schemas/WithinLastTestInput"
+          }
+        },
+        "description": "When the last Order was placed, as a moment test or a window, by `kind`"
+      },
+      "OrderLeaf": {
+        "type": "object",
+        "required": ["kind", "test"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["order"]
+          },
+          "test": {
+            "$ref": "#/components/schemas/OrderTest",
+            "description": "What it measures and the bound"
+          }
+        },
+        "description": "A test of a Contact's Orders (ADR 0162): how many they placed, or when the last one was placed.\nThe window and the last one read an Order's placement time, the source time of its\n`Order Completed`."
+      },
+      "OrderLeafInput": {
+        "type": "object",
+        "required": ["kind", "test"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["order"]
+          },
+          "test": {
+            "$ref": "#/components/schemas/OrderTestInput",
+            "description": "What it measures and the bound"
+          }
+        },
+        "description": "A test of a Contact's Orders (ADR 0162): how many they placed, or when the last one was placed.\nThe window and the last one read an Order's placement time, the source time of its\n`Order Completed`.",
+        "additionalProperties": false
+      },
+      "OrderTest": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/OrderCountTest"
+          },
+          {
+            "$ref": "#/components/schemas/OrderLastTest"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "measure",
+          "mapping": {
+            "count": "#/components/schemas/OrderCountTest",
+            "last": "#/components/schemas/OrderLastTest"
+          }
+        },
+        "description": "What an `order` test measures, by `measure`"
+      },
+      "OrderTestInput": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/OrderCountTestInput"
+          },
+          {
+            "$ref": "#/components/schemas/OrderLastTestInput"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "measure",
+          "mapping": {
+            "count": "#/components/schemas/OrderCountTestInput",
+            "last": "#/components/schemas/OrderLastTestInput"
+          }
+        },
+        "description": "What an `order` test measures, by `measure`"
+      },
       "PathStep": {
         "type": "object",
         "oneOf": [
@@ -30730,6 +30931,9 @@
             "$ref": "#/components/schemas/EventLeaf"
           },
           {
+            "$ref": "#/components/schemas/OrderLeaf"
+          },
+          {
             "$ref": "#/components/schemas/RulePropertyLeaf"
           }
         ],
@@ -30743,6 +30947,7 @@
             "engagementTracking": "#/components/schemas/EngagementTrackingLeaf",
             "customField": "#/components/schemas/CustomFieldLeaf",
             "event": "#/components/schemas/EventLeaf",
+            "order": "#/components/schemas/OrderLeaf",
             "property": "#/components/schemas/RulePropertyLeaf",
             "group": "#/components/schemas/RuleCondition"
           }
@@ -30777,6 +30982,9 @@
             "$ref": "#/components/schemas/EventLeafInput"
           },
           {
+            "$ref": "#/components/schemas/OrderLeafInput"
+          },
+          {
             "$ref": "#/components/schemas/RulePropertyLeafInput"
           }
         ],
@@ -30790,6 +30998,7 @@
             "engagementTracking": "#/components/schemas/EngagementTrackingLeafInput",
             "customField": "#/components/schemas/CustomFieldLeafInput",
             "event": "#/components/schemas/EventLeafInput",
+            "order": "#/components/schemas/OrderLeafInput",
             "property": "#/components/schemas/RulePropertyLeafInput",
             "group": "#/components/schemas/RuleConditionInput"
           }
@@ -31377,6 +31586,9 @@
           },
           {
             "$ref": "#/components/schemas/EventLeaf"
+          },
+          {
+            "$ref": "#/components/schemas/OrderLeaf"
           }
         ],
         "discriminator": {
@@ -31389,6 +31601,7 @@
             "engagementTracking": "#/components/schemas/EngagementTrackingLeaf",
             "customField": "#/components/schemas/CustomFieldLeaf",
             "event": "#/components/schemas/EventLeaf",
+            "order": "#/components/schemas/OrderLeaf",
             "group": "#/components/schemas/SegmentCondition"
           }
         },
@@ -31420,6 +31633,9 @@
           },
           {
             "$ref": "#/components/schemas/EventLeafInput"
+          },
+          {
+            "$ref": "#/components/schemas/OrderLeafInput"
           }
         ],
         "discriminator": {
@@ -31432,6 +31648,7 @@
             "engagementTracking": "#/components/schemas/EngagementTrackingLeafInput",
             "customField": "#/components/schemas/CustomFieldLeafInput",
             "event": "#/components/schemas/EventLeafInput",
+            "order": "#/components/schemas/OrderLeafInput",
             "group": "#/components/schemas/SegmentConditionInput"
           }
         },
@@ -36924,6 +37141,9 @@
             "$ref": "#/components/schemas/EventLeaf"
           },
           {
+            "$ref": "#/components/schemas/OrderLeaf"
+          },
+          {
             "$ref": "#/components/schemas/WaitForEventPropertyLeaf"
           }
         ],
@@ -36937,6 +37157,7 @@
             "engagementTracking": "#/components/schemas/EngagementTrackingLeaf",
             "customField": "#/components/schemas/CustomFieldLeaf",
             "event": "#/components/schemas/EventLeaf",
+            "order": "#/components/schemas/OrderLeaf",
             "property": "#/components/schemas/WaitForEventPropertyLeaf",
             "group": "#/components/schemas/WaitForEventCondition"
           }
@@ -36971,6 +37192,9 @@
             "$ref": "#/components/schemas/EventLeafInput"
           },
           {
+            "$ref": "#/components/schemas/OrderLeafInput"
+          },
+          {
             "$ref": "#/components/schemas/WaitForEventPropertyLeafInput"
           }
         ],
@@ -36984,6 +37208,7 @@
             "engagementTracking": "#/components/schemas/EngagementTrackingLeafInput",
             "customField": "#/components/schemas/CustomFieldLeafInput",
             "event": "#/components/schemas/EventLeafInput",
+            "order": "#/components/schemas/OrderLeafInput",
             "property": "#/components/schemas/WaitForEventPropertyLeafInput",
             "group": "#/components/schemas/WaitForEventConditionInput"
           }

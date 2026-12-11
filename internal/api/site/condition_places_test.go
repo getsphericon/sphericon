@@ -31,10 +31,14 @@ const (
 			{"kind":"customField","key":"plan","test":{"kind":"presence","operator":"set"}},
 			{"kind":"birthday","test":{"kind":"withinLast","days":30}}
 		]},
-		{"kind":"event","action":"order.placed","operator":"atLeast","times":2,"withinDays":7}
+		{"kind":"event","action":"order.placed","operator":"atLeast","times":2,"withinDays":7},
+		{"kind":"order","test":{"measure":"count","operator":"atMost","times":0,"withinDays":90}},
+		{"kind":"order","test":{"measure":"last","when":{"kind":"moment","operator":"before","at":"2000-01-02T03:04:05Z"}}},
+		{"kind":"order","test":{"measure":"last","when":{"kind":"withinLast","days":30}}}
 	]}`
 	ruleConditionOfEveryLeaf = `{"kind":"group","combinator":"or","entries":[
 		{"kind":"tag","name":"vip","operator":"doesNotHave"},
+		{"kind":"order","test":{"measure":"count","operator":"atLeast","times":2}},
 		{"kind":"engagementTracking","channel":"sms","test":{"kind":"text","operator":"neq","value":"granted"}},
 		{"kind":"group","combinator":"and","entries":[
 			{"kind":"property","of":{"kind":"trigger"},"key":"cart.total","test":{"kind":"number","operator":"gt","value":100}},

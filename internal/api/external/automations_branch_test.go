@@ -129,6 +129,25 @@ func TestExternalAutomationRefusesABranchConditionOnAnUnknownCustomField(t *test
 	assert.Contains(t, detail, "no_such_field")
 }
 
+// A Branch path's Condition takes the order test (ADR 0162), and the one that bounds a count by a
+// negative number is refused.
+func TestExternalAutomationBranchConditionTakesAnOrderTest(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, stepAuthorScopes...)
+	branchOn := func(leaf string) string {
+		return `{"id":"` + branchID + `","type":"branch","paths":[{"condition":{"kind":"group","combinator":"and","entries":[` + leaf +
+			`]},"steps":[]}],"otherwise":{"steps":[]}}`
+	}
+
+	_, repeat := saveBranch(t, c, branchOn(`{"kind":"order","test":{"measure":"count","operator":"atLeast","times":2}}`))
+	_, lapsed := saveBranch(t, c, branchOn(`{"kind":"order","test":{"measure":"last","when":{"kind":"withinLast","days":90}}}`))
+	_, negative := saveBranch(t, c, branchOn(`{"kind":"order","test":{"measure":"count","operator":"atLeast","times":-1}}`))
+
+	require.NoError(t, repeat)
+	require.NoError(t, lapsed)
+	testhelper.ExternalRefusal(t, negative, http.StatusBadRequest)
+}
+
 // branchOnSender is a Branch whose one path's Condition counts the action's Events sent by the
 // Broadcast id (ADR 0153).
 func branchOnSender(action string, id int64) string {

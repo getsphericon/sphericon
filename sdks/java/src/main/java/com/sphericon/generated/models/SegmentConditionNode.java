@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Composed type wrapper for classes {@link AttributeLeaf}, {@link BirthdayLeaf}, {@link ChannelStateLeaf}, {@link CustomFieldLeaf}, {@link EngagementTrackingLeaf}, {@link EventLeaf}, {@link SegmentCondition}, {@link TagLeaf}
+ * Composed type wrapper for classes {@link AttributeLeaf}, {@link BirthdayLeaf}, {@link ChannelStateLeaf}, {@link CustomFieldLeaf}, {@link EngagementTrackingLeaf}, {@link EventLeaf}, {@link OrderLeaf}, {@link SegmentCondition}, {@link TagLeaf}
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class SegmentConditionNode implements BackedModel, ComposedTypeWrapper, Parsable {
@@ -50,6 +50,8 @@ public class SegmentConditionNode implements BackedModel, ComposedTypeWrapper, P
                 result.setEngagementTrackingLeaf(new EngagementTrackingLeaf());
             } else if ("event".equalsIgnoreCase(mappingValue)) {
                 result.setEventLeaf(new EventLeaf());
+            } else if ("order".equalsIgnoreCase(mappingValue)) {
+                result.setOrderLeaf(new OrderLeaf());
             } else if ("group".equalsIgnoreCase(mappingValue)) {
                 result.setSegmentCondition(new SegmentCondition());
             } else if ("tag".equalsIgnoreCase(mappingValue)) {
@@ -132,12 +134,22 @@ public class SegmentConditionNode implements BackedModel, ComposedTypeWrapper, P
             return this.getEngagementTrackingLeaf().getFieldDeserializers();
         } else if (this.getEventLeaf() != null) {
             return this.getEventLeaf().getFieldDeserializers();
+        } else if (this.getOrderLeaf() != null) {
+            return this.getOrderLeaf().getFieldDeserializers();
         } else if (this.getSegmentCondition() != null) {
             return this.getSegmentCondition().getFieldDeserializers();
         } else if (this.getTagLeaf() != null) {
             return this.getTagLeaf().getFieldDeserializers();
         }
         return new HashMap<String, java.util.function.Consumer<ParseNode>>();
+    }
+    /**
+     * Gets the OrderLeaf property value. Composed type representation for type {@link OrderLeaf}
+     * @return a {@link OrderLeaf}
+     */
+    @jakarta.annotation.Nullable
+    public OrderLeaf getOrderLeaf() {
+        return this.backingStore.get("orderLeaf");
     }
     /**
      * Gets the SegmentCondition property value. Composed type representation for type {@link SegmentCondition}
@@ -173,6 +185,8 @@ public class SegmentConditionNode implements BackedModel, ComposedTypeWrapper, P
             writer.writeObjectValue(null, this.getEngagementTrackingLeaf());
         } else if (this.getEventLeaf() != null) {
             writer.writeObjectValue(null, this.getEventLeaf());
+        } else if (this.getOrderLeaf() != null) {
+            writer.writeObjectValue(null, this.getOrderLeaf());
         } else if (this.getSegmentCondition() != null) {
             writer.writeObjectValue(null, this.getSegmentCondition());
         } else if (this.getTagLeaf() != null) {
@@ -228,6 +242,13 @@ public class SegmentConditionNode implements BackedModel, ComposedTypeWrapper, P
      */
     public void setEventLeaf(@jakarta.annotation.Nullable final EventLeaf value) {
         this.backingStore.set("eventLeaf", value);
+    }
+    /**
+     * Sets the OrderLeaf property value. Composed type representation for type {@link OrderLeaf}
+     * @param value Value to set for the OrderLeaf property.
+     */
+    public void setOrderLeaf(@jakarta.annotation.Nullable final OrderLeaf value) {
+        this.backingStore.set("orderLeaf", value);
     }
     /**
      * Sets the SegmentCondition property value. Composed type representation for type {@link SegmentCondition}

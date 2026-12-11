@@ -1437,6 +1437,8 @@ export type BranchConditionNode = ({
 } & CustomFieldLeaf) | ({
   kind: 'event';
 } & EventLeaf) | ({
+  kind: 'order';
+} & OrderLeaf) | ({
   kind: 'property';
 } & BranchPropertyLeaf) | ({
   kind: 'stepMessage';
@@ -1463,6 +1465,8 @@ export type BranchConditionNodeInput = ({
 } & CustomFieldLeafInput) | ({
   kind: 'event';
 } & EventLeafInput) | ({
+  kind: 'order';
+} & OrderLeafInput) | ({
   kind: 'property';
 } & BranchPropertyLeafInput) | ({
   kind: 'stepMessage';
@@ -6196,6 +6200,137 @@ export const OptOutVia = {
 export type OptOutVia = typeof OptOutVia[keyof typeof OptOutVia];
 
 /**
+ * A test of how many Orders a Contact has: at least or at most `times`, over all time or within the
+ * last `withinDays` days of their placement. "No Order in 90 days" is atMost 0 within 90 days, which
+ * a Contact who never ordered also meets. A cancelled Order is not counted; a refunded one is, in
+ * any currency (ADR 0162).
+ */
+export type OrderCountTest = {
+  measure: 'count';
+  /**
+   * How the count is bounded
+   */
+  operator: EventCountOperator;
+  /**
+   * The bound: zero or more
+   */
+  times: number;
+  /**
+   * Count only the Orders placed in the last this many days; absent counts all time
+   */
+  withinDays?: number;
+};
+
+/**
+ * A test of how many Orders a Contact has: at least or at most `times`, over all time or within the
+ * last `withinDays` days of their placement. "No Order in 90 days" is atMost 0 within 90 days, which
+ * a Contact who never ordered also meets. A cancelled Order is not counted; a refunded one is, in
+ * any currency (ADR 0162).
+ */
+export type OrderCountTestInput = {
+  measure: 'count';
+  /**
+   * How the count is bounded
+   */
+  operator: EventCountOperator;
+  /**
+   * The bound: zero or more
+   */
+  times: number;
+  /**
+   * Count only the Orders placed in the last this many days; absent counts all time
+   */
+  withinDays?: number;
+};
+
+/**
+ * A test of when a Contact's last Order was placed: a Contact with no Order, or only cancelled
+ * ones, matches none of them (ADR 0162)
+ */
+export type OrderLastTest = {
+  measure: 'last';
+  /**
+   * Before or after a moment, or within the last days, of the placement of the last Order
+   */
+  when: OrderLastWhen;
+};
+
+/**
+ * A test of when a Contact's last Order was placed: a Contact with no Order, or only cancelled
+ * ones, matches none of them (ADR 0162)
+ */
+export type OrderLastTestInput = {
+  measure: 'last';
+  /**
+   * Before or after a moment, or within the last days, of the placement of the last Order
+   */
+  when: OrderLastWhenInput;
+};
+
+/**
+ * When the last Order was placed, as a moment test or a window: before or after a moment, or
+ * within the last days, by `kind`
+ */
+export type OrderLastWhen = ({
+  kind: 'moment';
+} & MomentTest) | ({
+  kind: 'withinLast';
+} & WithinLastTest);
+
+/**
+ * When the last Order was placed, as a moment test or a window, by `kind`
+ */
+export type OrderLastWhenInput = ({
+  kind: 'moment';
+} & MomentTestInput) | ({
+  kind: 'withinLast';
+} & WithinLastTestInput);
+
+/**
+ * A test of a Contact's Orders (ADR 0162): how many they placed, or when the last one was placed.
+ * The window and the last one read an Order's placement time, the source time of its
+ * `Order Completed`.
+ */
+export type OrderLeaf = {
+  kind: 'order';
+  /**
+   * What it measures and the bound
+   */
+  test: OrderTest;
+};
+
+/**
+ * A test of a Contact's Orders (ADR 0162): how many they placed, or when the last one was placed.
+ * The window and the last one read an Order's placement time, the source time of its
+ * `Order Completed`.
+ */
+export type OrderLeafInput = {
+  kind: 'order';
+  /**
+   * What it measures and the bound
+   */
+  test: OrderTestInput;
+};
+
+/**
+ * What an `order` test measures, by `measure`
+ */
+export type OrderTest = ({
+  measure: 'count';
+} & OrderCountTest) | ({
+  measure: 'last';
+} & OrderLastTest);
+
+/**
+ * What an `order` test measures, by `measure`
+ */
+export type OrderTestInput = ({
+  measure: 'count';
+} & OrderCountTestInput) | ({
+  measure: 'last';
+} & OrderLastTestInput);
+
+/**
  * One Step of a Branch's listed path, by `type`: the arms of AutomationStep
  */
 export type PathStep = ({
@@ -7116,6 +7251,8 @@ export type RuleConditionNode = ({
 } & CustomFieldLeaf) | ({
   kind: 'event';
 } & EventLeaf) | ({
+  kind: 'order';
+} & OrderLeaf) | ({
   kind: 'property';
 } & RulePropertyLeaf);
 
@@ -7140,6 +7277,8 @@ export type RuleConditionNodeInput = ({
 } & CustomFieldLeafInput) | ({
   kind: 'event';
 } & EventLeafInput) | ({
+  kind: 'order';
+} & OrderLeafInput) | ({
   kind: 'property';
 } & RulePropertyLeafInput);
 
@@ -7394,7 +7533,9 @@ export type SegmentConditionNode = ({
   kind: 'customField';
 } & CustomFieldLeaf) | ({
   kind: 'event';
-} & EventLeaf);
+} & EventLeaf) | ({
+  kind: 'order';
+} & OrderLeaf);
 
 /**
  * An entry of a Segment's Condition, by `kind`: a test of the Contact, an event count or a nested
@@ -7416,7 +7557,9 @@ export type SegmentConditionNodeInput = ({
   kind: 'customField';
 } & CustomFieldLeafInput) | ({
   kind: 'event';
-} & EventLeafInput);
+} & EventLeafInput) | ({
+  kind: 'order';
+} & OrderLeafInput);
 
 /**
  * The Workspace's Send cap (ADR 0067): the most messages it may send per rolling 24 hours across
@@ -18230,6 +18373,8 @@ export type WaitForEventConditionNode = ({
 } & CustomFieldLeaf) | ({
   kind: 'event';
 } & EventLeaf) | ({
+  kind: 'order';
+} & OrderLeaf) | ({
   kind: 'property';
 } & WaitForEventPropertyLeaf);
 
@@ -18255,6 +18400,8 @@ export type WaitForEventConditionNodeInput = ({
 } & CustomFieldLeafInput) | ({
   kind: 'event';
 } & EventLeafInput) | ({
+  kind: 'order';
+} & OrderLeafInput) | ({
   kind: 'property';
 } & WaitForEventPropertyLeafInput);
 

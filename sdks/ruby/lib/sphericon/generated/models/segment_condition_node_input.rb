@@ -5,7 +5,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # Composed type wrapper for classes AttributeLeafInput, BirthdayLeafInput, ChannelStateLeafInput, CustomFieldLeafInput, EngagementTrackingLeafInput, EventLeafInput, SegmentConditionInput, TagLeafInput
+      # Composed type wrapper for classes AttributeLeafInput, BirthdayLeafInput, ChannelStateLeafInput, CustomFieldLeafInput, EngagementTrackingLeafInput, EventLeafInput, OrderLeafInput, SegmentConditionInput, TagLeafInput
       class SegmentConditionNodeInput
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
@@ -67,6 +67,15 @@ module Sphericon
           @backing_store.set("EventLeafInput", value)
         end
 
+        # Composed type representation for type OrderLeafInput
+        def order_leaf_input
+          @backing_store.get("OrderLeafInput")
+        end
+
+        def order_leaf_input=(value)
+          @backing_store.set("OrderLeafInput", value)
+        end
+
         # Composed type representation for type SegmentConditionInput
         def segment_condition_input
           @backing_store.get("SegmentConditionInput")
@@ -111,6 +120,8 @@ module Sphericon
             result.engagement_tracking_leaf_input = Sphericon::Generated::Models::EngagementTrackingLeafInput.new
           elsif mapping_value&.downcase == "event".downcase
             result.event_leaf_input = Sphericon::Generated::Models::EventLeafInput.new
+          elsif mapping_value&.downcase == "order".downcase
+            result.order_leaf_input = Sphericon::Generated::Models::OrderLeafInput.new
           elsif mapping_value&.downcase == "group".downcase
             result.segment_condition_input = Sphericon::Generated::Models::SegmentConditionInput.new
           elsif mapping_value&.downcase == "tag".downcase
@@ -122,6 +133,7 @@ module Sphericon
             result.custom_field_leaf_input = Sphericon::Generated::Models::CustomFieldLeafInput.new
             result.engagement_tracking_leaf_input = Sphericon::Generated::Models::EngagementTrackingLeafInput.new
             result.event_leaf_input = Sphericon::Generated::Models::EventLeafInput.new
+            result.order_leaf_input = Sphericon::Generated::Models::OrderLeafInput.new
             result.segment_condition_input = Sphericon::Generated::Models::SegmentConditionInput.new
             result.tag_leaf_input = Sphericon::Generated::Models::TagLeafInput.new
           end
@@ -131,7 +143,7 @@ module Sphericon
         # The deserialization information for the current model
         # @return a i_dictionary
         def get_field_deserializers
-          return MicrosoftKiotaAbstractions::ParseNodeHelper.merge_deserializers_for_intersection_wrapper(@backing_store.get("AttributeLeafInput"), @backing_store.get("BirthdayLeafInput"), @backing_store.get("ChannelStateLeafInput"), @backing_store.get("CustomFieldLeafInput"), @backing_store.get("EngagementTrackingLeafInput"), @backing_store.get("EventLeafInput"), @backing_store.get("SegmentConditionInput"), @backing_store.get("TagLeafInput")) if @backing_store.get("AttributeLeafInput") || @backing_store.get("BirthdayLeafInput") || @backing_store.get("ChannelStateLeafInput") || @backing_store.get("CustomFieldLeafInput") || @backing_store.get("EngagementTrackingLeafInput") || @backing_store.get("EventLeafInput") || @backing_store.get("SegmentConditionInput") || @backing_store.get("TagLeafInput")
+          return MicrosoftKiotaAbstractions::ParseNodeHelper.merge_deserializers_for_intersection_wrapper(@backing_store.get("AttributeLeafInput"), @backing_store.get("BirthdayLeafInput"), @backing_store.get("ChannelStateLeafInput"), @backing_store.get("CustomFieldLeafInput"), @backing_store.get("EngagementTrackingLeafInput"), @backing_store.get("EventLeafInput"), @backing_store.get("OrderLeafInput"), @backing_store.get("SegmentConditionInput"), @backing_store.get("TagLeafInput")) if @backing_store.get("AttributeLeafInput") || @backing_store.get("BirthdayLeafInput") || @backing_store.get("ChannelStateLeafInput") || @backing_store.get("CustomFieldLeafInput") || @backing_store.get("EngagementTrackingLeafInput") || @backing_store.get("EventLeafInput") || @backing_store.get("OrderLeafInput") || @backing_store.get("SegmentConditionInput") || @backing_store.get("TagLeafInput")
 
           {}
         end
@@ -142,7 +154,7 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          composed_values = [@backing_store.get("AttributeLeafInput"), @backing_store.get("BirthdayLeafInput"), @backing_store.get("ChannelStateLeafInput"), @backing_store.get("CustomFieldLeafInput"), @backing_store.get("EngagementTrackingLeafInput"), @backing_store.get("EventLeafInput"), @backing_store.get("SegmentConditionInput"), @backing_store.get("TagLeafInput")].compact
+          composed_values = [@backing_store.get("AttributeLeafInput"), @backing_store.get("BirthdayLeafInput"), @backing_store.get("ChannelStateLeafInput"), @backing_store.get("CustomFieldLeafInput"), @backing_store.get("EngagementTrackingLeafInput"), @backing_store.get("EventLeafInput"), @backing_store.get("OrderLeafInput"), @backing_store.get("SegmentConditionInput"), @backing_store.get("TagLeafInput")].compact
           writer.write_object_value(nil, *composed_values) unless composed_values.empty?
         end
       end

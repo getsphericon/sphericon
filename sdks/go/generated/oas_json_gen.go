@@ -11864,6 +11864,16 @@ func (s BranchConditionNodeInputSum) encodeFields(e *jx.Encoder) {
 				}
 			}
 		}
+	case OrderLeafInputBranchConditionNodeInputSum:
+		e.FieldStart("kind")
+		e.Str("order")
+		{
+			s := s.OrderLeafInput
+			{
+				e.FieldStart("test")
+				s.Test.Encode(e)
+			}
+		}
 	case BranchPropertyLeafInputBranchConditionNodeInputSum:
 		e.FieldStart("kind")
 		e.Str("property")
@@ -11946,6 +11956,9 @@ func (s *BranchConditionNodeInputSum) Decode(d *jx.Decoder) error {
 				case "event":
 					s.Type = EventLeafInputBranchConditionNodeInputSum
 					found = true
+				case "order":
+					s.Type = OrderLeafInputBranchConditionNodeInputSum
+					found = true
 				case "property":
 					s.Type = BranchPropertyLeafInputBranchConditionNodeInputSum
 					found = true
@@ -11996,6 +12009,10 @@ func (s *BranchConditionNodeInputSum) Decode(d *jx.Decoder) error {
 		}
 	case EventLeafInputBranchConditionNodeInputSum:
 		if err := s.EventLeafInput.Decode(d); err != nil {
+			return err
+		}
+	case OrderLeafInputBranchConditionNodeInputSum:
+		if err := s.OrderLeafInput.Decode(d); err != nil {
 			return err
 		}
 	case BranchPropertyLeafInputBranchConditionNodeInputSum:
@@ -12176,6 +12193,16 @@ func (s BranchConditionNodeSum) encodeFields(e *jx.Encoder) {
 				}
 			}
 		}
+	case OrderLeafBranchConditionNodeSum:
+		e.FieldStart("kind")
+		e.Str("order")
+		{
+			s := s.OrderLeaf
+			{
+				e.FieldStart("test")
+				s.Test.Encode(e)
+			}
+		}
 	case BranchPropertyLeafBranchConditionNodeSum:
 		e.FieldStart("kind")
 		e.Str("property")
@@ -12258,6 +12285,9 @@ func (s *BranchConditionNodeSum) Decode(d *jx.Decoder) error {
 				case "event":
 					s.Type = EventLeafBranchConditionNodeSum
 					found = true
+				case "order":
+					s.Type = OrderLeafBranchConditionNodeSum
+					found = true
 				case "property":
 					s.Type = BranchPropertyLeafBranchConditionNodeSum
 					found = true
@@ -12308,6 +12338,10 @@ func (s *BranchConditionNodeSum) Decode(d *jx.Decoder) error {
 		}
 	case EventLeafBranchConditionNodeSum:
 		if err := s.EventLeaf.Decode(d); err != nil {
+			return err
+		}
+	case OrderLeafBranchConditionNodeSum:
+		if err := s.OrderLeaf.Decode(d); err != nil {
 			return err
 		}
 	case BranchPropertyLeafBranchConditionNodeSum:
@@ -50488,6 +50522,1592 @@ func (s *OptWebhookFailure) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *OrderCountTest) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *OrderCountTest) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("measure")
+		s.Measure.Encode(e)
+	}
+	{
+		e.FieldStart("operator")
+		s.Operator.Encode(e)
+	}
+	{
+		e.FieldStart("times")
+		e.Int32(s.Times)
+	}
+	{
+		if s.WithinDays.Set {
+			e.FieldStart("withinDays")
+			s.WithinDays.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfOrderCountTest = [4]string{
+	0: "measure",
+	1: "operator",
+	2: "times",
+	3: "withinDays",
+}
+
+// Decode decodes OrderCountTest from json.
+func (s *OrderCountTest) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode OrderCountTest to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "measure":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Measure.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"measure\"")
+			}
+		case "operator":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Operator.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"operator\"")
+			}
+		case "times":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Int32()
+				s.Times = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"times\"")
+			}
+		case "withinDays":
+			if err := func() error {
+				s.WithinDays.Reset()
+				if err := s.WithinDays.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"withinDays\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode OrderCountTest")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfOrderCountTest) {
+					name = jsonFieldsNameOfOrderCountTest[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *OrderCountTest) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OrderCountTest) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *OrderCountTestInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *OrderCountTestInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("measure")
+		s.Measure.Encode(e)
+	}
+	{
+		e.FieldStart("operator")
+		s.Operator.Encode(e)
+	}
+	{
+		e.FieldStart("times")
+		e.Int32(s.Times)
+	}
+	{
+		if s.WithinDays.Set {
+			e.FieldStart("withinDays")
+			s.WithinDays.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfOrderCountTestInput = [4]string{
+	0: "measure",
+	1: "operator",
+	2: "times",
+	3: "withinDays",
+}
+
+// Decode decodes OrderCountTestInput from json.
+func (s *OrderCountTestInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode OrderCountTestInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "measure":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Measure.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"measure\"")
+			}
+		case "operator":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Operator.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"operator\"")
+			}
+		case "times":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Int32()
+				s.Times = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"times\"")
+			}
+		case "withinDays":
+			if err := func() error {
+				s.WithinDays.Reset()
+				if err := s.WithinDays.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"withinDays\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode OrderCountTestInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfOrderCountTestInput) {
+					name = jsonFieldsNameOfOrderCountTestInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *OrderCountTestInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OrderCountTestInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes OrderCountTestInputMeasure as json.
+func (s OrderCountTestInputMeasure) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes OrderCountTestInputMeasure from json.
+func (s *OrderCountTestInputMeasure) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode OrderCountTestInputMeasure to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch OrderCountTestInputMeasure(v) {
+	case OrderCountTestInputMeasureCount:
+		*s = OrderCountTestInputMeasureCount
+	default:
+		*s = OrderCountTestInputMeasure(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OrderCountTestInputMeasure) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OrderCountTestInputMeasure) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes OrderCountTestMeasure as json.
+func (s OrderCountTestMeasure) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes OrderCountTestMeasure from json.
+func (s *OrderCountTestMeasure) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode OrderCountTestMeasure to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch OrderCountTestMeasure(v) {
+	case OrderCountTestMeasureCount:
+		*s = OrderCountTestMeasureCount
+	default:
+		*s = OrderCountTestMeasure(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OrderCountTestMeasure) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OrderCountTestMeasure) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *OrderLastTest) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *OrderLastTest) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("measure")
+		s.Measure.Encode(e)
+	}
+	{
+		e.FieldStart("when")
+		s.When.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfOrderLastTest = [2]string{
+	0: "measure",
+	1: "when",
+}
+
+// Decode decodes OrderLastTest from json.
+func (s *OrderLastTest) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode OrderLastTest to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "measure":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Measure.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"measure\"")
+			}
+		case "when":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.When.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"when\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode OrderLastTest")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfOrderLastTest) {
+					name = jsonFieldsNameOfOrderLastTest[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *OrderLastTest) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OrderLastTest) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *OrderLastTestInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *OrderLastTestInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("measure")
+		s.Measure.Encode(e)
+	}
+	{
+		e.FieldStart("when")
+		s.When.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfOrderLastTestInput = [2]string{
+	0: "measure",
+	1: "when",
+}
+
+// Decode decodes OrderLastTestInput from json.
+func (s *OrderLastTestInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode OrderLastTestInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "measure":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Measure.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"measure\"")
+			}
+		case "when":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.When.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"when\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode OrderLastTestInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfOrderLastTestInput) {
+					name = jsonFieldsNameOfOrderLastTestInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *OrderLastTestInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OrderLastTestInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes OrderLastTestInputMeasure as json.
+func (s OrderLastTestInputMeasure) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes OrderLastTestInputMeasure from json.
+func (s *OrderLastTestInputMeasure) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode OrderLastTestInputMeasure to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch OrderLastTestInputMeasure(v) {
+	case OrderLastTestInputMeasureLast:
+		*s = OrderLastTestInputMeasureLast
+	default:
+		*s = OrderLastTestInputMeasure(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OrderLastTestInputMeasure) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OrderLastTestInputMeasure) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes OrderLastTestMeasure as json.
+func (s OrderLastTestMeasure) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes OrderLastTestMeasure from json.
+func (s *OrderLastTestMeasure) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode OrderLastTestMeasure to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch OrderLastTestMeasure(v) {
+	case OrderLastTestMeasureLast:
+		*s = OrderLastTestMeasureLast
+	default:
+		*s = OrderLastTestMeasure(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OrderLastTestMeasure) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OrderLastTestMeasure) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *OrderLastWhen) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *OrderLastWhen) encodeFields(e *jx.Encoder) {
+	s.OneOf.encodeFields(e)
+}
+
+var jsonFieldsNameOfOrderLastWhen = [0]string{}
+
+// Decode decodes OrderLastWhen from json.
+func (s *OrderLastWhen) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode OrderLastWhen to nil")
+	}
+	if err := d.Capture(func(d *jx.Decoder) error {
+		return s.OneOf.Decode(d)
+	}); err != nil {
+		return errors.Wrap(err, "decode field OneOf")
+	}
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		default:
+			return d.Skip()
+		}
+	}); err != nil {
+		return errors.Wrap(err, "decode OrderLastWhen")
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *OrderLastWhen) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OrderLastWhen) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *OrderLastWhenInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *OrderLastWhenInput) encodeFields(e *jx.Encoder) {
+	s.OneOf.encodeFields(e)
+}
+
+var jsonFieldsNameOfOrderLastWhenInput = [0]string{}
+
+// Decode decodes OrderLastWhenInput from json.
+func (s *OrderLastWhenInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode OrderLastWhenInput to nil")
+	}
+	if err := d.Capture(func(d *jx.Decoder) error {
+		return s.OneOf.Decode(d)
+	}); err != nil {
+		return errors.Wrap(err, "decode field OneOf")
+	}
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		default:
+			return d.Skip()
+		}
+	}); err != nil {
+		return errors.Wrap(err, "decode OrderLastWhenInput")
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *OrderLastWhenInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OrderLastWhenInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes OrderLastWhenInputSum as json.
+func (s OrderLastWhenInputSum) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+func (s OrderLastWhenInputSum) encodeFields(e *jx.Encoder) {
+	switch s.Type {
+	case MomentTestInputOrderLastWhenInputSum:
+		e.FieldStart("kind")
+		e.Str("moment")
+		{
+			s := s.MomentTestInput
+			{
+				e.FieldStart("operator")
+				s.Operator.Encode(e)
+			}
+			{
+				e.FieldStart("at")
+				s.At.Encode(e)
+			}
+		}
+	case WithinLastTestInputOrderLastWhenInputSum:
+		e.FieldStart("kind")
+		e.Str("withinLast")
+		{
+			s := s.WithinLastTestInput
+			{
+				e.FieldStart("days")
+				e.Int32(s.Days)
+			}
+		}
+	}
+}
+
+// Decode decodes OrderLastWhenInputSum from json.
+func (s *OrderLastWhenInputSum) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode OrderLastWhenInputSum to nil")
+	}
+	// Sum type discriminator.
+	if typ := d.Next(); typ != jx.Object {
+		return errors.Errorf("unexpected json type %q", typ)
+	}
+
+	var found bool
+	if err := d.Capture(func(d *jx.Decoder) error {
+		return d.ObjBytes(func(d *jx.Decoder, key []byte) error {
+			if found {
+				return d.Skip()
+			}
+			switch string(key) {
+			case "kind":
+				typ, err := d.Str()
+				if err != nil {
+					return err
+				}
+				switch typ {
+				case "moment":
+					s.Type = MomentTestInputOrderLastWhenInputSum
+					found = true
+				case "withinLast":
+					s.Type = WithinLastTestInputOrderLastWhenInputSum
+					found = true
+				default:
+					return errors.Errorf("unknown type %s", typ)
+				}
+				return nil
+			}
+			return d.Skip()
+		})
+	}); err != nil {
+		return errors.Wrap(err, "capture")
+	}
+	if !found {
+		return errors.New("unable to detect sum type variant")
+	}
+	switch s.Type {
+	case MomentTestInputOrderLastWhenInputSum:
+		if err := s.MomentTestInput.Decode(d); err != nil {
+			return err
+		}
+	case WithinLastTestInputOrderLastWhenInputSum:
+		if err := s.WithinLastTestInput.Decode(d); err != nil {
+			return err
+		}
+	default:
+		return errors.Errorf("inferred invalid type: %s", s.Type)
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OrderLastWhenInputSum) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OrderLastWhenInputSum) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes OrderLastWhenSum as json.
+func (s OrderLastWhenSum) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+func (s OrderLastWhenSum) encodeFields(e *jx.Encoder) {
+	switch s.Type {
+	case MomentTestOrderLastWhenSum:
+		e.FieldStart("kind")
+		e.Str("moment")
+		{
+			s := s.MomentTest
+			{
+				e.FieldStart("operator")
+				s.Operator.Encode(e)
+			}
+			{
+				e.FieldStart("at")
+				s.At.Encode(e)
+			}
+		}
+	case WithinLastTestOrderLastWhenSum:
+		e.FieldStart("kind")
+		e.Str("withinLast")
+		{
+			s := s.WithinLastTest
+			{
+				e.FieldStart("days")
+				e.Int32(s.Days)
+			}
+		}
+	}
+}
+
+// Decode decodes OrderLastWhenSum from json.
+func (s *OrderLastWhenSum) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode OrderLastWhenSum to nil")
+	}
+	// Sum type discriminator.
+	if typ := d.Next(); typ != jx.Object {
+		return errors.Errorf("unexpected json type %q", typ)
+	}
+
+	var found bool
+	if err := d.Capture(func(d *jx.Decoder) error {
+		return d.ObjBytes(func(d *jx.Decoder, key []byte) error {
+			if found {
+				return d.Skip()
+			}
+			switch string(key) {
+			case "kind":
+				typ, err := d.Str()
+				if err != nil {
+					return err
+				}
+				switch typ {
+				case "moment":
+					s.Type = MomentTestOrderLastWhenSum
+					found = true
+				case "withinLast":
+					s.Type = WithinLastTestOrderLastWhenSum
+					found = true
+				default:
+					return errors.Errorf("unknown type %s", typ)
+				}
+				return nil
+			}
+			return d.Skip()
+		})
+	}); err != nil {
+		return errors.Wrap(err, "capture")
+	}
+	if !found {
+		return errors.New("unable to detect sum type variant")
+	}
+	switch s.Type {
+	case MomentTestOrderLastWhenSum:
+		if err := s.MomentTest.Decode(d); err != nil {
+			return err
+		}
+	case WithinLastTestOrderLastWhenSum:
+		if err := s.WithinLastTest.Decode(d); err != nil {
+			return err
+		}
+	default:
+		return errors.Errorf("inferred invalid type: %s", s.Type)
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OrderLastWhenSum) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OrderLastWhenSum) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *OrderLeaf) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *OrderLeaf) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("test")
+		s.Test.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfOrderLeaf = [2]string{
+	0: "kind",
+	1: "test",
+}
+
+// Decode decodes OrderLeaf from json.
+func (s *OrderLeaf) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode OrderLeaf to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "test":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Test.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"test\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode OrderLeaf")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfOrderLeaf) {
+					name = jsonFieldsNameOfOrderLeaf[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *OrderLeaf) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OrderLeaf) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *OrderLeafInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *OrderLeafInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("test")
+		s.Test.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfOrderLeafInput = [2]string{
+	0: "kind",
+	1: "test",
+}
+
+// Decode decodes OrderLeafInput from json.
+func (s *OrderLeafInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode OrderLeafInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "test":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Test.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"test\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode OrderLeafInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfOrderLeafInput) {
+					name = jsonFieldsNameOfOrderLeafInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *OrderLeafInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OrderLeafInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes OrderLeafInputKind as json.
+func (s OrderLeafInputKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes OrderLeafInputKind from json.
+func (s *OrderLeafInputKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode OrderLeafInputKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch OrderLeafInputKind(v) {
+	case OrderLeafInputKindOrder:
+		*s = OrderLeafInputKindOrder
+	default:
+		*s = OrderLeafInputKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OrderLeafInputKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OrderLeafInputKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes OrderLeafKind as json.
+func (s OrderLeafKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes OrderLeafKind from json.
+func (s *OrderLeafKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode OrderLeafKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch OrderLeafKind(v) {
+	case OrderLeafKindOrder:
+		*s = OrderLeafKindOrder
+	default:
+		*s = OrderLeafKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OrderLeafKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OrderLeafKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *OrderTest) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *OrderTest) encodeFields(e *jx.Encoder) {
+	s.OneOf.encodeFields(e)
+}
+
+var jsonFieldsNameOfOrderTest = [0]string{}
+
+// Decode decodes OrderTest from json.
+func (s *OrderTest) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode OrderTest to nil")
+	}
+	if err := d.Capture(func(d *jx.Decoder) error {
+		return s.OneOf.Decode(d)
+	}); err != nil {
+		return errors.Wrap(err, "decode field OneOf")
+	}
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		default:
+			return d.Skip()
+		}
+	}); err != nil {
+		return errors.Wrap(err, "decode OrderTest")
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *OrderTest) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OrderTest) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *OrderTestInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *OrderTestInput) encodeFields(e *jx.Encoder) {
+	s.OneOf.encodeFields(e)
+}
+
+var jsonFieldsNameOfOrderTestInput = [0]string{}
+
+// Decode decodes OrderTestInput from json.
+func (s *OrderTestInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode OrderTestInput to nil")
+	}
+	if err := d.Capture(func(d *jx.Decoder) error {
+		return s.OneOf.Decode(d)
+	}); err != nil {
+		return errors.Wrap(err, "decode field OneOf")
+	}
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		default:
+			return d.Skip()
+		}
+	}); err != nil {
+		return errors.Wrap(err, "decode OrderTestInput")
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *OrderTestInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OrderTestInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes OrderTestInputSum as json.
+func (s OrderTestInputSum) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+func (s OrderTestInputSum) encodeFields(e *jx.Encoder) {
+	switch s.Type {
+	case OrderCountTestInputOrderTestInputSum:
+		e.FieldStart("measure")
+		e.Str("count")
+		{
+			s := s.OrderCountTestInput
+			{
+				e.FieldStart("operator")
+				s.Operator.Encode(e)
+			}
+			{
+				e.FieldStart("times")
+				e.Int32(s.Times)
+			}
+			{
+				if s.WithinDays.Set {
+					e.FieldStart("withinDays")
+					s.WithinDays.Encode(e)
+				}
+			}
+		}
+	case OrderLastTestInputOrderTestInputSum:
+		e.FieldStart("measure")
+		e.Str("last")
+		{
+			s := s.OrderLastTestInput
+			{
+				e.FieldStart("when")
+				s.When.Encode(e)
+			}
+		}
+	}
+}
+
+// Decode decodes OrderTestInputSum from json.
+func (s *OrderTestInputSum) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode OrderTestInputSum to nil")
+	}
+	// Sum type discriminator.
+	if typ := d.Next(); typ != jx.Object {
+		return errors.Errorf("unexpected json type %q", typ)
+	}
+
+	var found bool
+	if err := d.Capture(func(d *jx.Decoder) error {
+		return d.ObjBytes(func(d *jx.Decoder, key []byte) error {
+			if found {
+				return d.Skip()
+			}
+			switch string(key) {
+			case "measure":
+				typ, err := d.Str()
+				if err != nil {
+					return err
+				}
+				switch typ {
+				case "count":
+					s.Type = OrderCountTestInputOrderTestInputSum
+					found = true
+				case "last":
+					s.Type = OrderLastTestInputOrderTestInputSum
+					found = true
+				default:
+					return errors.Errorf("unknown type %s", typ)
+				}
+				return nil
+			}
+			return d.Skip()
+		})
+	}); err != nil {
+		return errors.Wrap(err, "capture")
+	}
+	if !found {
+		return errors.New("unable to detect sum type variant")
+	}
+	switch s.Type {
+	case OrderCountTestInputOrderTestInputSum:
+		if err := s.OrderCountTestInput.Decode(d); err != nil {
+			return err
+		}
+	case OrderLastTestInputOrderTestInputSum:
+		if err := s.OrderLastTestInput.Decode(d); err != nil {
+			return err
+		}
+	default:
+		return errors.Errorf("inferred invalid type: %s", s.Type)
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OrderTestInputSum) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OrderTestInputSum) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes OrderTestSum as json.
+func (s OrderTestSum) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+func (s OrderTestSum) encodeFields(e *jx.Encoder) {
+	switch s.Type {
+	case OrderCountTestOrderTestSum:
+		e.FieldStart("measure")
+		e.Str("count")
+		{
+			s := s.OrderCountTest
+			{
+				e.FieldStart("operator")
+				s.Operator.Encode(e)
+			}
+			{
+				e.FieldStart("times")
+				e.Int32(s.Times)
+			}
+			{
+				if s.WithinDays.Set {
+					e.FieldStart("withinDays")
+					s.WithinDays.Encode(e)
+				}
+			}
+		}
+	case OrderLastTestOrderTestSum:
+		e.FieldStart("measure")
+		e.Str("last")
+		{
+			s := s.OrderLastTest
+			{
+				e.FieldStart("when")
+				s.When.Encode(e)
+			}
+		}
+	}
+}
+
+// Decode decodes OrderTestSum from json.
+func (s *OrderTestSum) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode OrderTestSum to nil")
+	}
+	// Sum type discriminator.
+	if typ := d.Next(); typ != jx.Object {
+		return errors.Errorf("unexpected json type %q", typ)
+	}
+
+	var found bool
+	if err := d.Capture(func(d *jx.Decoder) error {
+		return d.ObjBytes(func(d *jx.Decoder, key []byte) error {
+			if found {
+				return d.Skip()
+			}
+			switch string(key) {
+			case "measure":
+				typ, err := d.Str()
+				if err != nil {
+					return err
+				}
+				switch typ {
+				case "count":
+					s.Type = OrderCountTestOrderTestSum
+					found = true
+				case "last":
+					s.Type = OrderLastTestOrderTestSum
+					found = true
+				default:
+					return errors.Errorf("unknown type %s", typ)
+				}
+				return nil
+			}
+			return d.Skip()
+		})
+	}); err != nil {
+		return errors.Wrap(err, "capture")
+	}
+	if !found {
+		return errors.New("unable to detect sum type variant")
+	}
+	switch s.Type {
+	case OrderCountTestOrderTestSum:
+		if err := s.OrderCountTest.Decode(d); err != nil {
+			return err
+		}
+	case OrderLastTestOrderTestSum:
+		if err := s.OrderLastTest.Decode(d); err != nil {
+			return err
+		}
+	default:
+		return errors.Errorf("inferred invalid type: %s", s.Type)
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OrderTestSum) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OrderTestSum) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *PathStep) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -56518,6 +58138,16 @@ func (s RuleConditionNodeInputSum) encodeFields(e *jx.Encoder) {
 				}
 			}
 		}
+	case OrderLeafInputRuleConditionNodeInputSum:
+		e.FieldStart("kind")
+		e.Str("order")
+		{
+			s := s.OrderLeafInput
+			{
+				e.FieldStart("test")
+				s.Test.Encode(e)
+			}
+		}
 	case RulePropertyLeafInputRuleConditionNodeInputSum:
 		e.FieldStart("kind")
 		e.Str("property")
@@ -56586,6 +58216,9 @@ func (s *RuleConditionNodeInputSum) Decode(d *jx.Decoder) error {
 				case "event":
 					s.Type = EventLeafInputRuleConditionNodeInputSum
 					found = true
+				case "order":
+					s.Type = OrderLeafInputRuleConditionNodeInputSum
+					found = true
 				case "property":
 					s.Type = RulePropertyLeafInputRuleConditionNodeInputSum
 					found = true
@@ -56633,6 +58266,10 @@ func (s *RuleConditionNodeInputSum) Decode(d *jx.Decoder) error {
 		}
 	case EventLeafInputRuleConditionNodeInputSum:
 		if err := s.EventLeafInput.Decode(d); err != nil {
+			return err
+		}
+	case OrderLeafInputRuleConditionNodeInputSum:
+		if err := s.OrderLeafInput.Decode(d); err != nil {
 			return err
 		}
 	case RulePropertyLeafInputRuleConditionNodeInputSum:
@@ -56809,6 +58446,16 @@ func (s RuleConditionNodeSum) encodeFields(e *jx.Encoder) {
 				}
 			}
 		}
+	case OrderLeafRuleConditionNodeSum:
+		e.FieldStart("kind")
+		e.Str("order")
+		{
+			s := s.OrderLeaf
+			{
+				e.FieldStart("test")
+				s.Test.Encode(e)
+			}
+		}
 	case RulePropertyLeafRuleConditionNodeSum:
 		e.FieldStart("kind")
 		e.Str("property")
@@ -56877,6 +58524,9 @@ func (s *RuleConditionNodeSum) Decode(d *jx.Decoder) error {
 				case "event":
 					s.Type = EventLeafRuleConditionNodeSum
 					found = true
+				case "order":
+					s.Type = OrderLeafRuleConditionNodeSum
+					found = true
 				case "property":
 					s.Type = RulePropertyLeafRuleConditionNodeSum
 					found = true
@@ -56924,6 +58574,10 @@ func (s *RuleConditionNodeSum) Decode(d *jx.Decoder) error {
 		}
 	case EventLeafRuleConditionNodeSum:
 		if err := s.EventLeaf.Decode(d); err != nil {
+			return err
+		}
+	case OrderLeafRuleConditionNodeSum:
+		if err := s.OrderLeaf.Decode(d); err != nil {
 			return err
 		}
 	case RulePropertyLeafRuleConditionNodeSum:
@@ -59618,6 +61272,16 @@ func (s SegmentConditionNodeInputSum) encodeFields(e *jx.Encoder) {
 				}
 			}
 		}
+	case OrderLeafInputSegmentConditionNodeInputSum:
+		e.FieldStart("kind")
+		e.Str("order")
+		{
+			s := s.OrderLeafInput
+			{
+				e.FieldStart("test")
+				s.Test.Encode(e)
+			}
+		}
 	}
 }
 
@@ -59668,6 +61332,9 @@ func (s *SegmentConditionNodeInputSum) Decode(d *jx.Decoder) error {
 				case "event":
 					s.Type = EventLeafInputSegmentConditionNodeInputSum
 					found = true
+				case "order":
+					s.Type = OrderLeafInputSegmentConditionNodeInputSum
+					found = true
 				default:
 					return errors.Errorf("unknown type %s", typ)
 				}
@@ -59712,6 +61379,10 @@ func (s *SegmentConditionNodeInputSum) Decode(d *jx.Decoder) error {
 		}
 	case EventLeafInputSegmentConditionNodeInputSum:
 		if err := s.EventLeafInput.Decode(d); err != nil {
+			return err
+		}
+	case OrderLeafInputSegmentConditionNodeInputSum:
+		if err := s.OrderLeafInput.Decode(d); err != nil {
 			return err
 		}
 	default:
@@ -59884,6 +61555,16 @@ func (s SegmentConditionNodeSum) encodeFields(e *jx.Encoder) {
 				}
 			}
 		}
+	case OrderLeafSegmentConditionNodeSum:
+		e.FieldStart("kind")
+		e.Str("order")
+		{
+			s := s.OrderLeaf
+			{
+				e.FieldStart("test")
+				s.Test.Encode(e)
+			}
+		}
 	}
 }
 
@@ -59934,6 +61615,9 @@ func (s *SegmentConditionNodeSum) Decode(d *jx.Decoder) error {
 				case "event":
 					s.Type = EventLeafSegmentConditionNodeSum
 					found = true
+				case "order":
+					s.Type = OrderLeafSegmentConditionNodeSum
+					found = true
 				default:
 					return errors.Errorf("unknown type %s", typ)
 				}
@@ -59978,6 +61662,10 @@ func (s *SegmentConditionNodeSum) Decode(d *jx.Decoder) error {
 		}
 	case EventLeafSegmentConditionNodeSum:
 		if err := s.EventLeaf.Decode(d); err != nil {
+			return err
+		}
+	case OrderLeafSegmentConditionNodeSum:
+		if err := s.OrderLeaf.Decode(d); err != nil {
 			return err
 		}
 	default:
@@ -78321,6 +80009,16 @@ func (s WaitForEventConditionNodeInputSum) encodeFields(e *jx.Encoder) {
 				}
 			}
 		}
+	case OrderLeafInputWaitForEventConditionNodeInputSum:
+		e.FieldStart("kind")
+		e.Str("order")
+		{
+			s := s.OrderLeafInput
+			{
+				e.FieldStart("test")
+				s.Test.Encode(e)
+			}
+		}
 	case WaitForEventPropertyLeafInputWaitForEventConditionNodeInputSum:
 		e.FieldStart("kind")
 		e.Str("property")
@@ -78389,6 +80087,9 @@ func (s *WaitForEventConditionNodeInputSum) Decode(d *jx.Decoder) error {
 				case "event":
 					s.Type = EventLeafInputWaitForEventConditionNodeInputSum
 					found = true
+				case "order":
+					s.Type = OrderLeafInputWaitForEventConditionNodeInputSum
+					found = true
 				case "property":
 					s.Type = WaitForEventPropertyLeafInputWaitForEventConditionNodeInputSum
 					found = true
@@ -78436,6 +80137,10 @@ func (s *WaitForEventConditionNodeInputSum) Decode(d *jx.Decoder) error {
 		}
 	case EventLeafInputWaitForEventConditionNodeInputSum:
 		if err := s.EventLeafInput.Decode(d); err != nil {
+			return err
+		}
+	case OrderLeafInputWaitForEventConditionNodeInputSum:
+		if err := s.OrderLeafInput.Decode(d); err != nil {
 			return err
 		}
 	case WaitForEventPropertyLeafInputWaitForEventConditionNodeInputSum:
@@ -78612,6 +80317,16 @@ func (s WaitForEventConditionNodeSum) encodeFields(e *jx.Encoder) {
 				}
 			}
 		}
+	case OrderLeafWaitForEventConditionNodeSum:
+		e.FieldStart("kind")
+		e.Str("order")
+		{
+			s := s.OrderLeaf
+			{
+				e.FieldStart("test")
+				s.Test.Encode(e)
+			}
+		}
 	case WaitForEventPropertyLeafWaitForEventConditionNodeSum:
 		e.FieldStart("kind")
 		e.Str("property")
@@ -78680,6 +80395,9 @@ func (s *WaitForEventConditionNodeSum) Decode(d *jx.Decoder) error {
 				case "event":
 					s.Type = EventLeafWaitForEventConditionNodeSum
 					found = true
+				case "order":
+					s.Type = OrderLeafWaitForEventConditionNodeSum
+					found = true
 				case "property":
 					s.Type = WaitForEventPropertyLeafWaitForEventConditionNodeSum
 					found = true
@@ -78727,6 +80445,10 @@ func (s *WaitForEventConditionNodeSum) Decode(d *jx.Decoder) error {
 		}
 	case EventLeafWaitForEventConditionNodeSum:
 		if err := s.EventLeaf.Decode(d); err != nil {
+			return err
+		}
+	case OrderLeafWaitForEventConditionNodeSum:
+		if err := s.OrderLeaf.Decode(d); err != nil {
 			return err
 		}
 	case WaitForEventPropertyLeafWaitForEventConditionNodeSum:

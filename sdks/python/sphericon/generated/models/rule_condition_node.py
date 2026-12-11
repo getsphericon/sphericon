@@ -12,6 +12,7 @@ if TYPE_CHECKING:
     from .custom_field_leaf import CustomFieldLeaf
     from .engagement_tracking_leaf import EngagementTrackingLeaf
     from .event_leaf import EventLeaf
+    from .order_leaf import OrderLeaf
     from .rule_condition import RuleCondition
     from .rule_property_leaf import RulePropertyLeaf
     from .tag_leaf import TagLeaf
@@ -19,7 +20,7 @@ if TYPE_CHECKING:
 @dataclass
 class RuleConditionNode(BackedModel, ComposedTypeWrapper, Parsable):
     """
-    Composed type wrapper for classes AttributeLeaf, BirthdayLeaf, ChannelStateLeaf, CustomFieldLeaf, EngagementTrackingLeaf, EventLeaf, RuleCondition, RulePropertyLeaf, TagLeaf
+    Composed type wrapper for classes AttributeLeaf, BirthdayLeaf, ChannelStateLeaf, CustomFieldLeaf, EngagementTrackingLeaf, EventLeaf, OrderLeaf, RuleCondition, RulePropertyLeaf, TagLeaf
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -36,6 +37,8 @@ class RuleConditionNode(BackedModel, ComposedTypeWrapper, Parsable):
     engagement_tracking_leaf: Optional[EngagementTrackingLeaf] = None
     # Composed type representation for type EventLeaf
     event_leaf: Optional[EventLeaf] = None
+    # Composed type representation for type OrderLeaf
+    order_leaf: Optional[OrderLeaf] = None
     # Composed type representation for type RuleCondition
     rule_condition: Optional[RuleCondition] = None
     # Composed type representation for type RulePropertyLeaf
@@ -82,6 +85,10 @@ class RuleConditionNode(BackedModel, ComposedTypeWrapper, Parsable):
             from .event_leaf import EventLeaf
 
             result.event_leaf = EventLeaf()
+        elif mapping_value and mapping_value.casefold() == "order".casefold():
+            from .order_leaf import OrderLeaf
+
+            result.order_leaf = OrderLeaf()
         elif mapping_value and mapping_value.casefold() == "group".casefold():
             from .rule_condition import RuleCondition
 
@@ -107,6 +114,7 @@ class RuleConditionNode(BackedModel, ComposedTypeWrapper, Parsable):
         from .custom_field_leaf import CustomFieldLeaf
         from .engagement_tracking_leaf import EngagementTrackingLeaf
         from .event_leaf import EventLeaf
+        from .order_leaf import OrderLeaf
         from .rule_condition import RuleCondition
         from .rule_property_leaf import RulePropertyLeaf
         from .tag_leaf import TagLeaf
@@ -123,6 +131,8 @@ class RuleConditionNode(BackedModel, ComposedTypeWrapper, Parsable):
             return self.engagement_tracking_leaf.get_field_deserializers()
         if self.event_leaf:
             return self.event_leaf.get_field_deserializers()
+        if self.order_leaf:
+            return self.order_leaf.get_field_deserializers()
         if self.rule_condition:
             return self.rule_condition.get_field_deserializers()
         if self.rule_property_leaf:
@@ -151,6 +161,8 @@ class RuleConditionNode(BackedModel, ComposedTypeWrapper, Parsable):
             writer.write_object_value(None, self.engagement_tracking_leaf)
         elif self.event_leaf is not None:
             writer.write_object_value(None, self.event_leaf)
+        elif self.order_leaf is not None:
+            writer.write_object_value(None, self.order_leaf)
         elif self.rule_condition is not None:
             writer.write_object_value(None, self.rule_condition)
         elif self.rule_property_leaf is not None:
