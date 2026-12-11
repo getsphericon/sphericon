@@ -13,6 +13,8 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/instanceauditentry"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
@@ -52,6 +54,7 @@ func New(client *ent.Client) *Log { return &Log{client: client} }
 
 // RecordInput is one entry of the log: the Staff member StaffMemberID made the change Action, with
 // Diff the old and the new value of each changed field (events.Change, events.ChangeOf).
+// StaffMemberID is 0 for a change the Instance made itself.
 type RecordInput struct {
 	StaffMemberID int64
 	Action        string
@@ -62,7 +65,7 @@ type RecordInput struct {
 // a rolled-back change leaves no entry.
 func (l *Log) Record(ctx context.Context, tx *ent.Client, in RecordInput) error {
 	err := tx.InstanceAuditEntry.Create().
-		SetStaffMemberID(in.StaffMemberID).
+		SetNillableStaffMemberID(lo.EmptyableToPtr(in.StaffMemberID)).
 		SetAction(in.Action).
 		SetDiff(in.Diff).
 		Exec(ctx)

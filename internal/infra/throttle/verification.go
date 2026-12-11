@@ -13,7 +13,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 )
 
-const verificationInterval = time.Minute
+// VerificationInterval is the wait before an address may ask for another verification email.
+const VerificationInterval = time.Minute
 
 // VerificationSchedule describes when the address can ask for another verification email.
 type VerificationSchedule struct {
@@ -32,7 +33,7 @@ func (a *Attempts) TakeVerification(ctx context.Context, address string) (Verifi
 	count := row.C(authattempt.FieldFailures)
 	// Ent qualifies a single conflict predicate with the target table. It leaves the
 	// children of a compound predicate to qualify their own columns.
-	minuteAgo := now.Add(-verificationInterval)
+	minuteAgo := now.Add(-VerificationInterval)
 	available := sql.LTE(authattempt.FieldLastAttemptAt, minuteAgo)
 	if rule.Threshold > 0 {
 		available = sql.And(sql.LTE(last, minuteAgo), sql.Or(sql.LTE(last, expired), sql.LT(count, rule.Threshold)))
@@ -78,7 +79,7 @@ func (a *Attempts) TakeVerification(ctx context.Context, address string) (Verifi
 		return VerificationSchedule{}, err
 	}
 
-	wait, limit := verificationInterval, 1
+	wait, limit := VerificationInterval, 1
 	exhausted := rule.Threshold > 0 && current.Failures >= rule.Threshold
 	if exhausted {
 		wait, limit = rule.Window, rule.Threshold

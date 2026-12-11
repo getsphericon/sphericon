@@ -21,10 +21,10 @@ import (
 	twclient "github.com/twilio/twilio-go/client"
 	api "github.com/twilio/twilio-go/rest/api/v2010"
 	msgapi "github.com/twilio/twilio-go/rest/messaging/v1"
-	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 
 	"github.com/samber/lo"
 
+	"github.com/getsphericon/sphericon/internal/infra/httptelemetry"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
@@ -322,7 +322,7 @@ func rebase(base *url.URL, rawURL string) (string, error) {
 // refusal's body is read whole here and its connection released; any other answer's body releases
 // the call when twilio-go closes it.
 func withContext(ctx context.Context) http.RoundTripper {
-	transport := otelhttp.NewTransport(nil)
+	transport := httptelemetry.New().Transport
 	return roundTripper(func(req *http.Request) (*http.Response, error) {
 		ctx, cancel := context.WithTimeout(ctx, timeout)
 		res, err := transport.RoundTrip(req.WithContext(ctx))

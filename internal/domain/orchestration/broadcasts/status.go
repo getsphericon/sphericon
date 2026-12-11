@@ -38,9 +38,12 @@ type change struct {
 	scheduledAt *time.Time
 }
 
-// matchesSchedule binds a delayed job to the schedule it was enqueued for.
-func (c change) matchesSchedule(b *ent.Broadcast) bool {
-	return c.scheduledAt == nil || b.ScheduledAt != nil && b.ScheduledAt.Equal(*c.scheduledAt)
+// scheduleHolds binds a delayed job to the schedule it was enqueued for: the guard of the resume
+// moves. A mismatch is no named refusal, so the move is a bare lifecycle.ErrInvalidTransition.
+func scheduleHolds(b *ent.Broadcast, c change) stateless.GuardFunc {
+	return func(context.Context, ...any) bool {
+		return c.scheduledAt == nil || b.ScheduledAt != nil && b.ScheduledAt.Equal(*c.scheduledAt)
+	}
 }
 
 // table is the Broadcast transition table over b, the row its move reads, written through
@@ -57,8 +60,14 @@ func (c change) matchesSchedule(b *ent.Broadcast) bool {
 // whatever revision it names), of one changed since the revision named (ErrRevisionChanged); an
 // unschedule of one not scheduled (ErrNotScheduled); a cancel of one not sending (ErrNotSending).
 // The worker's moves (plan, resume, finalize, fail) stay bare: a worker skips any refusal.
-func table(b *ent.Broadcast, c change, storage lifecycle.Storage[broadcast.Status]) *stateless.StateMachine {
-	m, _ := lifecycle.Loaded(b.Status, storage.Write)
+//
+// A resume carries the schedule of the job that queued it, and is legal only while the Broadcast
+// still has it (scheduleHolds). Entering sending from another state runs started, the entry action
+// of that state, after the write that won the move; a re-plan or a re-run of sending is an internal
+// transition that writes but enters nothing. A nil started is no effect: a decision without a write.
+func table(b *ent.Broadcast, c change, storage lifecycle.Storage[broadcast.Status], started stateless.ActionFunc) *stateless.StateMachine {
+	m, rewrite := lifecycle.Loaded(b.Status, storage.Write)
+	bound := scheduleHolds(b, c)
 	refuse := lifecycle.Refusing(m)
 	archived := refuse.Unless(b.ArchivedAt != nil, ErrArchived)
 	stale := refuse.Unless(c.revision != nil && *c.revision != b.Revision, ErrRevisionChanged)
@@ -76,17 +85,20 @@ func table(b *ent.Broadcast, c change, storage lifecycle.Storage[broadcast.Statu
 		Permit(triggerSend, broadcast.StatusSending, archived, stale).
 		Permit(triggerUnschedule, broadcast.StatusDraft).
 		Permit(triggerPlan, broadcast.StatusSending).
-		Permit(triggerResume, broadcast.StatusSending).
+		Permit(triggerResume, broadcast.StatusSending, bound).
 		Ignore(triggerCancel, notSending)
-	m.Configure(broadcast.StatusSending).
+	sending := m.Configure(broadcast.StatusSending).
 		Ignore(triggerSchedule, archived, notSendable).
 		Ignore(triggerSend, archived, notSendable).
 		Ignore(triggerUnschedule, notScheduled).
-		PermitReentry(triggerPlan).
-		PermitReentry(triggerResume).
+		InternalTransition(triggerPlan, rewrite).
+		InternalTransition(triggerResume, rewrite, bound).
 		Permit(triggerFinalize, broadcast.StatusSent).
 		Permit(triggerFail, broadcast.StatusFailed).
 		Permit(triggerCancel, broadcast.StatusCancelled)
+	if started != nil {
+		sending.OnEntry(started)
+	}
 	for _, ended := range []broadcast.Status{broadcast.StatusSent, broadcast.StatusFailed, broadcast.StatusCancelled} {
 		m.Configure(ended).
 			Ignore(triggerSchedule, archived, notSendable).
@@ -124,12 +136,35 @@ func copyCondition(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, from, t
 	return nil
 }
 
+// tableOf builds the table of the Broadcast b the move c reads, over storage, with what entering
+// sending does at the time at in the scope s. tableOn makes the one that does it for real.
+type tableOf func(b *ent.Broadcast, c change, storage lifecycle.Storage[broadcast.Status], s *ent.Scoped, at time.Time) *stateless.StateMachine
+
+// tableOn is the table of the Broadcast lifecycle whose entry into sending stamps when the send
+// started and tells bus of it (events.BroadcastSendingStarted), in the transaction of the move.
+func tableOn(bus *events.Bus) tableOf {
+	return func(b *ent.Broadcast, c change, storage lifecycle.Storage[broadcast.Status], s *ent.Scoped, at time.Time) *stateless.StateMachine {
+		return table(b, c, storage, func(ctx context.Context, _ ...any) error {
+			if _, err := s.Broadcast().Update().Where(broadcast.ID(b.ID)).SetSendingStartedAt(at).Save(ctx); err != nil {
+				return err
+			}
+			userID, err := events.UserOf(s.Actor())
+			if err != nil {
+				return err
+			}
+			return bus.PublishIn(ctx, s, &events.BroadcastSendingStarted{
+				WorkspaceID: b.WorkspaceID, BroadcastID: b.ID, UserID: userID, OccurredAt: at,
+			})
+		})
+	}
+}
+
 // fire makes one move of the Broadcast id, read here, writing set with the status: a
 // compare-and-swap on the status it read. A refusal the table names is it (wrapped with
 // lifecycle.ErrInvalidTransition); any other unpermitted move, or one that lost the race, is a bare
-// lifecycle.ErrInvalidTransition; an unknown Broadcast is ErrNotFound. Entering sending records
-// the activity in the transaction that won the move.
-func fire(ctx context.Context, s *ent.Scoped, bus *events.Bus, id int64, c change, at time.Time, set update) error {
+// lifecycle.ErrInvalidTransition; an unknown Broadcast is ErrNotFound. The table decides which
+// moves record activity and which schedule a move needs; fire names no state.
+func (newTable tableOf) fire(ctx context.Context, s *ent.Scoped, id int64, c change, at time.Time, set update) error {
 	q := s.Broadcast().QueryWithArchived().Where(broadcast.ID(id))
 	if c.revision != nil {
 		// A claim holds the row from its read to its write: an edit waits for it, so the revision
@@ -141,18 +176,11 @@ func fire(ctx context.Context, s *ent.Scoped, bus *events.Bus, id int64, c chang
 	if err != nil {
 		return db.NotFoundAs(err, ErrNotFound)
 	}
-	if !c.matchesSchedule(b) {
-		return lifecycle.ErrInvalidTransition
-	}
-	return table(b, c, lifecycle.Storage[broadcast.Status]{
+	return newTable(b, c, lifecycle.Storage[broadcast.Status]{
 		Write: func(ctx context.Context, from, to broadcast.Status) (bool, error) {
 			u := s.Broadcast().Update().
 				Where(broadcast.ID(id), broadcast.StatusEQ(from)).
 				SetStatus(to)
-			startsSending := to == broadcast.StatusSending && from != to
-			if startsSending {
-				u.SetSendingStartedAt(at)
-			}
 			if c.scheduledAt != nil {
 				// A reschedule keeps the same status, so the status check alone cannot fence it.
 				u.Where(broadcast.ScheduledAtEQ(*c.scheduledAt))
@@ -164,15 +192,9 @@ func fire(ctx context.Context, s *ent.Scoped, bus *events.Bus, id int64, c chang
 				return false, err
 			}
 			n, err := u.Save(ctx)
-			if err != nil || n == 0 || !startsSending {
-				return n > 0, err
-			}
-			return true, bus.RecordActivityIn(ctx, s, events.Activity{
-				Kind: events.InstanceActivityBroadcastSendingStarted, OccurredAt: at,
-				WorkspaceID: b.WorkspaceID, ObjectID: b.ID,
-			}.WithActor(s.Actor()))
+			return n > 0, err
 		},
-	}).FireCtx(ctx, c.trigger)
+	}, s, at).FireCtx(ctx, c.trigger)
 }
 
 // load reads the Broadcast id a move starts from: ErrNotFound when the Workspace has none.
@@ -188,24 +210,21 @@ func load(ctx context.Context, s *ent.Scoped, id int64) (*ent.Broadcast, error) 
 func (d *Delivery) begin(ctx context.Context, s *ent.Scoped, id int64, c change) error {
 	at := d.out.Now()
 	return d.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		return fire(ctx, ts, d.bus, id, c, at, nil)
+		return tableOn(d.bus).fire(ctx, ts, id, c, at, nil)
 	})
 }
 
 // canBegin is begin's verdict on the Broadcast read by the plan, without a write (ADR 0208).
 func canBegin(ctx context.Context, b *ent.Broadcast, c change) error {
-	if !c.matchesSchedule(b) {
-		return lifecycle.ErrInvalidTransition
-	}
 	_, err := lifecycle.Decide(ctx, func(write lifecycle.Write[broadcast.Status]) *stateless.StateMachine {
-		return table(b, c, lifecycle.Storage[broadcast.Status]{Write: write})
+		return table(b, c, lifecycle.Storage[broadcast.Status]{Write: write}, nil)
 	}, c.trigger)
 	return err
 }
 
 // failBroadcast moves a sending Broadcast to failed, stamping when it failed.
 func (d *Delivery) failBroadcast(ctx context.Context, s *ent.Scoped, id int64, at time.Time) error {
-	return fire(ctx, s, d.bus, id, change{trigger: triggerFail}, at, func(u *ent.BroadcastScopedUpdate) {
+	return tableOn(d.bus).fire(ctx, s, id, change{trigger: triggerFail}, at, func(u *ent.BroadcastScopedUpdate) {
 		u.SetFailedAt(at)
 	})
 }

@@ -766,6 +766,43 @@ export type StaffHold = {
 };
 
 /**
+ * An action granted directly to a Staff member on an Instance resource.
+ */
+export const StaffPermission = {
+  INSTANCE_SETTINGS_READ: 'instance_settings.read',
+  INSTANCE_SETTINGS_WRITE: 'instance_settings.write',
+  SIGNUP_ITEMS_READ: 'signup_items.read',
+  SIGNUP_ITEMS_WRITE: 'signup_items.write',
+  INSTANCE_AUDIT_LOG_READ: 'instance_audit_log.read',
+  INSTANCE_ACTIVITY_DESTINATION_WRITE: 'instance_activity_destination.write',
+  SIGNUP_SURVEY_READ: 'signup_survey.read',
+  JOBS_READ: 'jobs.read',
+  JOBS_RETRY: 'jobs.retry',
+  JOBS_CANCEL: 'jobs.cancel',
+  JOBS_DELETE: 'jobs.delete',
+  QUEUES_WRITE: 'queues.write',
+  WORKSPACES_READ: 'workspaces.read',
+  WORKSPACE_SENDING_SUSPEND: 'workspace_sending.suspend',
+  WORKSPACE_SENDING_RESUME: 'workspace_sending.resume',
+  WORKSPACE_HOLDS_WRITE: 'workspace_holds.write',
+  WORKSPACE_SEND_CAPS_WRITE: 'workspace_send_caps.write',
+  WORKSPACE_ABUSE_WRITE: 'workspace_abuse.write',
+  WORKSPACE_AUDIT_LOG_READ: 'workspace_audit_log.read',
+  STAFF_INVITATIONS_READ: 'staff_invitations.read',
+  STAFF_INVITATIONS_CREATE: 'staff_invitations.create',
+  STAFF_INVITATIONS_CANCEL: 'staff_invitations.cancel',
+  STAFF_MEMBERS_READ: 'staff_members.read',
+  STAFF_MEMBERS_DISABLE: 'staff_members.disable',
+  STAFF_GRANTS_GRANT: 'staff_grants.grant',
+  STAFF_GRANTS_REVOKE: 'staff_grants.revoke'
+} as const;
+
+/**
+ * An action granted directly to a Staff member on an Instance resource.
+ */
+export type StaffPermission = typeof StaffPermission[keyof typeof StaffPermission];
+
+/**
  * A rate as the (numerator, denominator, rate) triple (ADR 0011)
  */
 export type StaffRate = {

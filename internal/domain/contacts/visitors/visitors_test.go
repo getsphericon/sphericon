@@ -33,7 +33,7 @@ func TestCollectCarriesTheIdentityTheDeviceResolvesTo(t *testing.T) {
 	require.NoError(t, env.DB.Contact.UpdateOneID(fixtures.ContactAliceID).SetSubjectID("alice-1").Exec(ctx))
 
 	require.NoError(t, testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, env.DB.Scoped(fixtures.AcmeID), visitoridentification.Input{
-		VisitorID: "dev-id", Email: lo.ToPtr(fixtures.ContactAliceEmail), SubjectID: new("alice-1"),
+		VisitorID: "dev-id", Email: new(fixtures.ContactAliceEmail), SubjectID: new("alice-1"),
 	}))
 
 	require.NoError(t, testhelper.Module[*visitors.Module](env).Collect(ctx, env.DB.Scoped(fixtures.AcmeID), []visitors.CollectEventInput{

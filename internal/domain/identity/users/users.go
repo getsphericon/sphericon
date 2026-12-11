@@ -207,7 +207,7 @@ func (a *Module) CreateUnverified(ctx context.Context, n NewUser) (*ent.User, er
 		return nil, err
 	}
 	var created *ent.User
-	err = a.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err = a.bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
 		err := constraints.Write(ctx, tx, func() error {
 			var err error
 			created, err = tx.User.Create().SetName(n.Name).SetEmail(n.Email).SetPasswordHash(n.PasswordHash).
@@ -217,12 +217,10 @@ func (a *Module) CreateUnverified(ctx context.Context, n NewUser) (*ent.User, er
 		if err != nil {
 			return err
 		}
-		if err := a.consents.Write(ctx, tx, created.ID, n.Consents); err != nil {
+		if err := pub.Publish(ctx, &events.UserSignUpStarted{UserID: created.ID, OccurredAt: created.CreatedAt}); err != nil {
 			return err
 		}
-		return a.bus.RecordActivityIn(ctx, tx, events.Activity{
-			Kind: events.InstanceActivitySignupStarted, OccurredAt: created.CreatedAt, UserID: created.ID,
-		})
+		return a.consents.Write(ctx, tx, created.ID, n.Consents)
 	})
 	return created, err
 }

@@ -1016,6 +1016,71 @@ func (o OptStaffLegalDocumentVersion) Ptr() *StaffLegalDocumentVersion {
 	return &v
 }
 
+// NewOptStaffResource returns new OptStaffResource with value set to v.
+func NewOptStaffResource(v StaffResource) OptStaffResource {
+	return OptStaffResource{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptStaffResource is optional StaffResource.
+type OptStaffResource struct {
+	Value StaffResource
+	Set   bool
+}
+
+// IsSet returns true if OptStaffResource was set.
+func (o OptStaffResource) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptStaffResource) Reset() {
+	var v StaffResource
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptStaffResource) SetTo(v StaffResource) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptStaffResource) Get() (v StaffResource, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptStaffResource) Or(d StaffResource) StaffResource {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptStaffResourceFromPtr returns new OptStaffResource with value set to *v.
+//
+// A nil v is not set.
+func NewOptStaffResourceFromPtr(v *StaffResource) OptStaffResource {
+	if v == nil {
+		return OptStaffResource{}
+	}
+	return NewOptStaffResource(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptStaffResource) Ptr() *StaffResource {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptString returns new OptString with value set to v.
 func NewOptString(v string) OptString {
 	return OptString{
@@ -2169,15 +2234,15 @@ func (s *StaffInstanceAuditEntryList) SetNextCursor(val NilString) {
 }
 
 // One entry of the Instance audit log (ADR 0070): a Staff member changed a setting of the Instance
-// itself.
+// itself, or the Instance changed it.
 // Ref: #/components/schemas/StaffInstanceAuditEntryResource
 type StaffInstanceAuditEntryResource struct {
 	// Unique identifier.
 	ID EntityId `json:"id"`
 	// When the change was made.
 	OccurredAt Timestamp `json:"occurredAt"`
-	// The Staff member who made it.
-	Actor StaffResource `json:"actor"`
+	// The Staff member who made it, absent for a change the Instance made itself.
+	Actor OptStaffResource `json:"actor"`
 	// What was changed.
 	Action InstanceAuditAction `json:"action"`
 	// The old (`from`) and the new (`to`) value of each changed field; `from` is absent where there was no
@@ -2196,7 +2261,7 @@ func (s *StaffInstanceAuditEntryResource) GetOccurredAt() Timestamp {
 }
 
 // GetActor returns the value of Actor.
-func (s *StaffInstanceAuditEntryResource) GetActor() StaffResource {
+func (s *StaffInstanceAuditEntryResource) GetActor() OptStaffResource {
 	return s.Actor
 }
 
@@ -2221,7 +2286,7 @@ func (s *StaffInstanceAuditEntryResource) SetOccurredAt(val Timestamp) {
 }
 
 // SetActor sets the value of Actor.
-func (s *StaffInstanceAuditEntryResource) SetActor(val StaffResource) {
+func (s *StaffInstanceAuditEntryResource) SetActor(val OptStaffResource) {
 	s.Actor = val
 }
 

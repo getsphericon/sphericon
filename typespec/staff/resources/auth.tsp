@@ -11,36 +11,6 @@ model StaffResource {
   email: EmailAddress;
 }
 
-/** An action granted directly to a Staff member on an Instance resource. */
-enum StaffPermission {
-  instanceSettingsRead: "instance_settings.read",
-  instanceSettingsWrite: "instance_settings.write",
-  signupItemsRead: "signup_items.read",
-  signupItemsWrite: "signup_items.write",
-  instanceAuditLogRead: "instance_audit_log.read",
-  instanceActivityDestinationWrite: "instance_activity_destination.write",
-  signupSurveyRead: "signup_survey.read",
-  jobsRead: "jobs.read",
-  jobsRetry: "jobs.retry",
-  jobsCancel: "jobs.cancel",
-  jobsDelete: "jobs.delete",
-  queuesWrite: "queues.write",
-  workspacesRead: "workspaces.read",
-  workspaceSendingSuspend: "workspace_sending.suspend",
-  workspaceSendingResume: "workspace_sending.resume",
-  workspaceHoldsWrite: "workspace_holds.write",
-  workspaceSendCapsWrite: "workspace_send_caps.write",
-  workspaceAbuseWrite: "workspace_abuse.write",
-  workspaceAuditLogRead: "workspace_audit_log.read",
-  staffInvitationsRead: "staff_invitations.read",
-  staffInvitationsCreate: "staff_invitations.create",
-  staffInvitationsCancel: "staff_invitations.cancel",
-  staffMembersRead: "staff_members.read",
-  staffMembersDisable: "staff_members.disable",
-  staffGrantsGrant: "staff_grants.grant",
-  staffGrantsRevoke: "staff_grants.revoke",
-}
-
 /** The signed-in Staff member and their current grants. */
 model StaffMeResource extends StaffResource {
   permissions: StaffPermission[];
@@ -140,6 +110,7 @@ namespace StaffAuth {
   @post
   @route("/reconfirm-totp")
   @rateLimited("login")
+  @requiresStaffPermissions(#[])
   op reconfirmTOTP(@body body: StaffReconfirmTOTPInput):
     | {
         @statusCode statusCode: 204;
@@ -151,6 +122,7 @@ namespace StaffAuth {
    * the Staff member (a copied one too) stops verifying, and clears the session cookie. */
   @post
   @route("/logout")
+  @requiresStaffPermissions(#[])
   op logout():
     | {
         @statusCode statusCode: 204;
@@ -199,12 +171,14 @@ model StaffSignedOut {
 namespace StaffMe {
   /** The authenticated Staff member */
   @get
+  @requiresStaffPermissions(#[])
   op get(): StaffMeResource | Problem;
 
   /** Change the current Staff member's password and end all their sessions. */
   @post
   @route("/password")
   @rateLimited("login")
+  @requiresStaffPermissions(#[])
   op changePassword(@body body: StaffChangePasswordInput):
     | StaffSignedOut
     | Problem;
@@ -213,6 +187,7 @@ namespace StaffMe {
   @post
   @route("/authenticator/replacement")
   @rateLimited("login")
+  @requiresStaffPermissions(#[])
   op startAuthenticatorReplacement():
     | {
         @body body: StaffAuthenticatorReplacement;
@@ -224,6 +199,7 @@ namespace StaffMe {
   @post
   @route("/authenticator")
   @rateLimited("login")
+  @requiresStaffPermissions(#[])
   op replaceAuthenticator(@body body: StaffReplaceAuthenticatorInput):
     | StaffSignedOut
     | Problem;

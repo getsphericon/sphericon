@@ -22,6 +22,9 @@ func TestAnErasureNamesExactlyOneIdentifier(t *testing.T) {
 	idAndEmail := erasure.Erase(t.Context(), acme, contacterasure.Identifier{ContactID: fixtures.ContactAliceID, Email: new(fixtures.ContactAliceEmail)}, apiRequester)
 	emptyVisitor := erasure.Erase(t.Context(), acme, contacterasure.Identifier{VisitorID: new("")}, apiRequester)
 
+	userAndID := erasure.Erase(t.Context(), acme, contacterasure.Identifier{ContactID: fixtures.ContactAliceID, UserID: fixtures.OwnerJohnID}, apiRequester)
+
+	require.ErrorIs(t, userAndID, contacterasure.ErrIdentifier, "a User's id is an identifier of its own")
 	require.ErrorIs(t, neither, contacterasure.ErrIdentifier)
 	require.ErrorIs(t, both, contacterasure.ErrIdentifier)
 	require.ErrorIs(t, idAndEmail, contacterasure.ErrIdentifier)

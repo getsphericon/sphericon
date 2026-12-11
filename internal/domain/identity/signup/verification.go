@@ -45,9 +45,7 @@ func (m *Module) verified(ctx context.Context, write func(tx *ent.Client, pub ev
 			return err
 		}
 		if usr.EmailProvenAt != nil {
-			return m.bus.RecordActivityIn(ctx, tx, events.Activity{
-				Kind: events.InstanceActivityEmailConfirmed, OccurredAt: *usr.EmailProvenAt, UserID: usr.ID,
-			})
+			return pub.Publish(ctx, &events.UserEmailConfirmed{UserID: usr.ID, OccurredAt: *usr.EmailProvenAt})
 		}
 		return nil
 	})

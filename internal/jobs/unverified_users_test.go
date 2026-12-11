@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/unverifieduserprune"
 )
 
 const unverifiedRetention = 7 * 24 * time.Hour
@@ -20,8 +21,8 @@ const unverifiedRetention = 7 * 24 * time.Hour
 func pruneUnverified(t *testing.T, env *testhelper.TestEnv, retention time.Duration) {
 	t.Helper()
 	w := jobs.NewPruneWorker[jobs.PruneUnverifiedUsersArgs](jobs.Deps{
-		Users:     testhelper.Module[*users.Module](env),
-		Retention: jobs.Retention{UnverifiedUsers: retention},
+		UnverifiedPrune: testhelper.Module[*unverifieduserprune.UseCase](env),
+		Retention:       jobs.Retention{UnverifiedUsers: retention},
 	})
 	require.NoError(t, w.Work(t.Context(), job(jobs.PruneUnverifiedUsersArgs{})))
 }

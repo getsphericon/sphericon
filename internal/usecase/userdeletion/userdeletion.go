@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
+	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 )
 
 // Request is a User's ask to delete themself.
@@ -51,6 +52,7 @@ type UseCase struct {
 	factors     *secondfactors.Module
 	workspaces  *workspaces.Module
 	login       *login.Module[*ent.User]
+	erasure     *contacterasure.UseCase
 }
 
 // New builds the use case over the bus whose transaction it opens, and the Memberships the User
@@ -58,12 +60,12 @@ type UseCase struct {
 // of the Users (throttle.KindLogin), the budget every proof of a signed-in User feeds, and passwords
 // the hasher the stored passwords were made with: the password is proven through the login
 // module's one prove path over them. The Workspaces say which of the User's sole-owned ones are live.
-func New(bus *events.Bus, usersModule *users.Module, members *memberships.Module, links *users.Links, factors *secondfactors.Module, ws *workspaces.Module, budget login.Throttle, passwords *credentials.Hasher) *UseCase {
+func New(bus *events.Bus, usersModule *users.Module, members *memberships.Module, links *users.Links, factors *secondfactors.Module, ws *workspaces.Module, budget login.Throttle, passwords *credentials.Hasher, erasure *contacterasure.UseCase) *UseCase {
 	return &UseCase{
 		bus: bus, users: usersModule, removal: usersunchecked.New(usersModule, bus),
 		memberships: members, leave: membershipsunchecked.New(members, bus), links: links, factors: factors,
-		workspaces: ws,
-		login:      login.New(login.Config[*ent.User]{Throttle: budget, Passwords: passwords}),
+		workspaces: ws, erasure: erasure,
+		login: login.New(login.Config[*ent.User]{Throttle: budget, Passwords: passwords}),
 	}
 }
 
@@ -88,7 +90,8 @@ func New(bus *events.Bus, usersModule *users.Module, members *memberships.Module
 // the only Owner of a Workspace that is not in its deletion window (ADR 0043); a sole-owned
 // Workspace in the window does not block and is erased on schedule. Every Membership then goes
 // through its Workspace's scope with the User as actor of a `membership.delete` Audit entry, and
-// the deletion is applied, which publishes events.UserDeleted.
+// the User's Internal Contacts (ADR 0231) are erased in every Workspace that holds one, and the
+// deletion is applied, which publishes events.UserDeleted.
 func (uc *UseCase) Delete(ctx context.Context, req Request) error {
 	u, err := uc.users.DeletionSubject(ctx, req.UserID, req.Email)
 	if err != nil {
@@ -108,7 +111,7 @@ func (uc *UseCase) Delete(ctx context.Context, req Request) error {
 		}
 	}
 
-	err = uc.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err = uc.bus.WithinPurgeTx(ctx, func(tx *ent.Client) error {
 		return uc.deleteIn(ctx, tx, u, req.Code)
 	})
 	if errors.Is(err, secondfactors.ErrDeletionCodeInvalid) {
@@ -152,6 +155,12 @@ func (uc *UseCase) deleteIn(ctx context.Context, tx *ent.Client, proven *ent.Use
 		if err != nil {
 			return err
 		}
+	}
+	// The User's Internal Contacts are erased before the User, in every Workspace that holds one:
+	// the foreign key refuses the opposite order (ADR 0231). The User's row is locked, so the
+	// Instance records no new one meanwhile.
+	if err := uc.erasure.EraseInternalIn(ctx, tx, userID); err != nil {
+		return err
 	}
 	return uc.removal.ApplyDeletion(ctx, tx, deletion)
 }

@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"entgo.io/ent/dialect/sql"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automation"
@@ -101,17 +102,34 @@ func sentIn(since, until time.Time) predicate.OutboundMessage {
 }
 
 // machineOpenedCount counts each message of email's send cohort once, however many machine opens
-// it has. An open can arrive after the period in which the message was sent.
-func machineOpenedCount(ctx context.Context, s *ent.Scoped, w reportday.Window) (int, error) {
+// it has, for each period of days in one read over both. An open can arrive after the period in
+// which the message was sent.
+func machineOpenedCount(ctx context.Context, s *ent.Scoped, days reportday.Window) (pair[int], error) {
+	w := both(days)
 	log := sql.Table(event.Table)
 	opened := sql.SelectExpr(events.MessageIDExpr(log.C(event.FieldProperties))).From(log).Where(sql.And(
 		sql.EQ(log.C(event.FieldWorkspaceID), s.WorkspaceID()),
 		sql.EQ(log.C(event.FieldAction), systemevent.EmailOpened),
 		sql.EQ(log.C(event.FieldMachine), true),
 	))
-	return s.OutboundMessage().Query().Where(sentIn(w.Since, w.Until), sendCohort(channels.Email), func(sel *sql.Selector) {
+	type dayRow struct {
+		Day   string `sql:"day"`
+		Count int    `sql:"count"`
+	}
+	var rows []dayRow
+	err := s.OutboundMessage().Query().Where(sentIn(w.Since, w.Until), sendCohort(channels.Email), func(sel *sql.Selector) {
 		sel.Where(sql.In(sel.C(outboundmessage.FieldID), opened))
-	}).Count(ctx)
+	}).Modify(func(sel *sql.Selector) {
+		sel.Select(sql.As(sql.Count("*"), "count")).
+			AppendSelectExprAs(reportday.Label(sel.C(outboundmessage.FieldSentAt), w.Loc), "day").
+			GroupBy("day")
+	}).Scan(ctx, &rows)
+	if err != nil {
+		return pair[int]{}, err
+	}
+	split := splitByDay(days, rows, func(r dayRow) string { return r.Day })
+	sum := func(rows []dayRow) int { return lo.SumBy(rows, func(r dayRow) int { return r.Count }) }
+	return pair[int]{Current: sum(split.Current), Previous: sum(split.Previous)}, nil
 }
 
 func automationCounts(ctx context.Context, s *ent.Scoped) (Automations, error) {

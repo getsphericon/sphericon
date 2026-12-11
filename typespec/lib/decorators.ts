@@ -50,7 +50,7 @@ import type {
   Value,
 } from '@typespec/compiler'
 import { $ } from '@typespec/compiler/typekit'
-import { getAllHttpServices } from '@typespec/http'
+import { getAllHttpServices, getAuthenticationForOperation } from '@typespec/http'
 import type { HttpOperation, HttpService } from '@typespec/http'
 import { $extension, getExtensions, setExtension } from '@typespec/openapi'
 
@@ -176,6 +176,20 @@ export const $lib = createTypeSpecLibrary({
           'The operation addresses a Workspace and declares no Permissions: give it @requiresPermissions, `#[]` for any member',
       },
     },
+    'staff-permissions-missing': {
+      severity: 'error',
+      messages: {
+        default:
+          'The operation of a signed-in Staff member declares no Staff permissions: give it @requiresStaffPermissions, `#[]` for any signed-in Staff member (ADR 0230)',
+      },
+    },
+    'staff-permissions-on-public': {
+      severity: 'error',
+      messages: {
+        default:
+          'The operation takes no sign-in (@useAuth(NoAuth)) and declares Staff permissions: there is no Staff member to hold them',
+      },
+    },
     'problem-missing': {
       severity: 'error',
       messages: {
@@ -270,6 +284,7 @@ const extensions = {
   effect: 'x-effect',
   mcp: 'x-mcp',
   requiresPermissions: 'x-required-permissions',
+  requiresStaffPermissions: 'x-required-permissions',
   requiresScopes: 'x-required-scopes',
   requiresServiceScopes: 'x-required-scopes',
   untrusted: 'x-untrusted',
@@ -606,6 +621,7 @@ type Rule =
   | 'effect'
   | 'scopes'
   | 'workspacePermissions'
+  | 'staffPermissions'
   | 'problem'
   | 'described'
   | 'exemplified'
@@ -617,7 +633,8 @@ const rulesKey = Symbol('sphericon.everyOperationDeclares')
 /**
  * `@everyOperationDeclares`: what each operation of the surface declares. `scopes`: its scopes
  * (/api, /service). `workspacePermissions` (/site): an operation of a Workspace declares its
- * Permissions, and only it declares Permissions or `@allowedWhileWithheld`. `problem`: it answers
+ * Permissions, and only it declares Permissions or `@allowedWhileWithheld`. `staffPermissions`
+ * (/staff, ADR 0230): an operation that takes a sign-in declares its Staff permissions. `problem`: it answers
  * its errors with the Problem as its `default` response (ADR 0103).
  */
 function $everyOperationDeclares(context: DecoratorContext, target: Namespace, ...rules: Rule[]) {
@@ -686,6 +703,8 @@ export const $decorators = {
     mcp: $mcp,
     // The Permissions an operation needs (ADR 0061).
     requiresPermissions: listOf('requiresPermissions'),
+    // The Staff permissions a /staff operation needs (ADR 0230).
+    requiresStaffPermissions: listOf('requiresStaffPermissions'),
     // The API token scopes an /api operation needs (ADR 0061).
     requiresScopes: listOf('requiresScopes'),
     // The scopes a /service operation needs (ADR 0026).
@@ -872,6 +891,8 @@ type Finding =
         | 'effect-missing'
         | 'scopes-missing'
         | 'permissions-missing'
+        | 'staff-permissions-missing'
+        | 'staff-permissions-on-public'
         | 'problem-missing'
         | 'rate-limit-headers-missing'
         | 'operation-undescribed'
@@ -934,6 +955,19 @@ function checksOf(program: Program): Record<Rule, Check> {
       return (['requiresPermissions', 'allowedWhileWithheld'] as const)
         .filter((decorator) => declared.has(extensions[decorator]))
         .map((decorator) => ({ code: 'outside-workspace', format: { decorator } }))
+    },
+    // An operation that takes the Staff cookie declares its Staff permissions, `#[]` for any
+    // signed-in Staff member; one that takes no sign-in declares none (ADR 0230).
+    staffPermissions: ({ operation }) => {
+      const declared = getExtensions(program, operation).has(extensions.requiresStaffPermissions)
+      const options = getAuthenticationForOperation(program, operation)?.options ?? []
+      const signedIn = options.some((option) =>
+        option.schemes.some((scheme) => scheme.type !== 'noAuth'),
+      )
+      if (signedIn) {
+        return declared ? [] : [{ code: 'staff-permissions-missing' }]
+      }
+      return declared ? [{ code: 'staff-permissions-on-public' }] : []
     },
     described: ({ operation, parameters }) => [
       ...(getDoc(program, operation) === undefined

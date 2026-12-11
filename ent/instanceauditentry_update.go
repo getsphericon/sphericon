@@ -76,14 +76,6 @@ func (_u *InstanceAuditEntryUpdate) defaults() {
 	}
 }
 
-// check runs all checks and user-defined validators on the builder.
-func (_u *InstanceAuditEntryUpdate) check() error {
-	if _u.mutation.StaffMemberCleared() && len(_u.mutation.StaffMemberIDs()) > 0 {
-		return errors.New(`ent: clearing a required unique edge "InstanceAuditEntry.staff_member"`)
-	}
-	return nil
-}
-
 // Modify adds a statement modifier for attaching custom logic to the UPDATE statement.
 func (_u *InstanceAuditEntryUpdate) Modify(modifiers ...func(u *sql.UpdateBuilder)) *InstanceAuditEntryUpdate {
 	_u.modifiers = append(_u.modifiers, modifiers...)
@@ -91,9 +83,6 @@ func (_u *InstanceAuditEntryUpdate) Modify(modifiers ...func(u *sql.UpdateBuilde
 }
 
 func (_u *InstanceAuditEntryUpdate) sqlSave(ctx context.Context) (_node int, err error) {
-	if err := _u.check(); err != nil {
-		return _node, err
-	}
 	_spec := sqlgraph.NewUpdateSpec(instanceauditentry.Table, instanceauditentry.Columns, sqlgraph.NewFieldSpec(instanceauditentry.FieldID, field.TypeInt64))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
@@ -187,14 +176,6 @@ func (_u *InstanceAuditEntryUpdateOne) defaults() {
 	}
 }
 
-// check runs all checks and user-defined validators on the builder.
-func (_u *InstanceAuditEntryUpdateOne) check() error {
-	if _u.mutation.StaffMemberCleared() && len(_u.mutation.StaffMemberIDs()) > 0 {
-		return errors.New(`ent: clearing a required unique edge "InstanceAuditEntry.staff_member"`)
-	}
-	return nil
-}
-
 // Modify adds a statement modifier for attaching custom logic to the UPDATE statement.
 func (_u *InstanceAuditEntryUpdateOne) Modify(modifiers ...func(u *sql.UpdateBuilder)) *InstanceAuditEntryUpdateOne {
 	_u.modifiers = append(_u.modifiers, modifiers...)
@@ -202,9 +183,6 @@ func (_u *InstanceAuditEntryUpdateOne) Modify(modifiers ...func(u *sql.UpdateBui
 }
 
 func (_u *InstanceAuditEntryUpdateOne) sqlSave(ctx context.Context) (_node *InstanceAuditEntry, err error) {
-	if err := _u.check(); err != nil {
-		return _node, err
-	}
 	_spec := sqlgraph.NewUpdateSpec(instanceauditentry.Table, instanceauditentry.Columns, sqlgraph.NewFieldSpec(instanceauditentry.FieldID, field.TypeInt64))
 	id, ok := _u.mutation.ID()
 	if !ok {

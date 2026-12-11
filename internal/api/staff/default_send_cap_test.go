@@ -103,8 +103,8 @@ func TestAStaffMemberSetsChangesAndClearsTheDefaultSendCap(t *testing.T) {
 		`instance.default_send_cap_change {"default_send_cap":{"from":2000}}`,
 	}), recorded, "each change records the old and the new value, absent where there is none")
 	for _, e := range log.Items {
-		assert.Equal(t, staffapi.EntityId(fixtures.StaffEnrolledID), e.Actor.ID, "the signed-in Staff member is the actor")
-		assert.Equal(t, staffapi.EmailAddress(fixtures.StaffEnrolledEmail), e.Actor.Email)
+		assert.Equal(t, staffapi.EntityId(fixtures.StaffEnrolledID), e.Actor.Value.ID, "the signed-in Staff member is the actor")
+		assert.Equal(t, staffapi.EmailAddress(fixtures.StaffEnrolledEmail), e.Actor.Value.Email)
 	}
 	assert.True(t, log.NextCursor.IsNull(), "one page holds them all")
 }

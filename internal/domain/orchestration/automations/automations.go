@@ -608,19 +608,21 @@ func (m *Module) build(ctx context.Context, s *ent.Scoped, steps, stored automat
 			held[st.ID] = e.Style
 		}
 	}
-	// The Brand kit is read once for every step that takes its style.
+	// The Brand kit is read once, and only when a step takes its style.
 	kitStyle := sync.OnceValues(func() (emailblocks.Style, error) { return m.kits.StyleOr(ctx, s, nil) })
 	return automationstep.Map(steps, func(_ int, st *automationstep.Step) (automationstep.Step, error) {
 		e, ok := st.Payload.(automationstep.Email)
 		if !ok {
 			return *st, nil
 		}
-		style, err := kitStyle()
+		var style emailblocks.Style
 		if own := lo.CoalesceOrEmpty(e.Style, held[st.ID]); own != nil {
-			style, err = *own, nil
-		}
-		if err != nil {
-			return automationstep.Step{}, err
+			style = *own
+		} else {
+			var err error
+			if style, err = kitStyle(); err != nil {
+				return automationstep.Step{}, err
+			}
 		}
 		e.Style = &style
 		body, err := emailrender.Build(emailrender.Written{Subject: &e.Subject, PreviewText: e.PreviewText, Style: style, Doc: e.Doc})
@@ -1065,10 +1067,13 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*en
 		if err != nil {
 			return 0, err
 		}
-		err = m.bus.RecordActivityIn(ctx, ts, events.Activity{
-			Kind: events.InstanceActivityAutomationCreated, OccurredAt: a.CreatedAt,
-			WorkspaceID: ts.WorkspaceID(), ObjectID: a.ID,
-		}.WithActor(ts.Actor()))
+		userID, err := events.UserOf(ts.Actor())
+		if err != nil {
+			return 0, err
+		}
+		err = m.bus.PublishIn(ctx, ts, &events.AutomationCreated{
+			WorkspaceID: ts.WorkspaceID(), AutomationID: a.ID, UserID: userID, OccurredAt: a.CreatedAt,
+		})
 		return a.ID, err
 	}
 	e := edit{trigger: in.Trigger, entry: &in.Entry, exits: &in.ExitEvents, goal: patch.FromPtr(in.GoalEvent)}
@@ -1475,7 +1480,7 @@ func (m *Module) refuseEnrollers(ctx context.Context, l *ent.WorkspaceLocked, au
 	return ErrDateTriggerEnrolledInto.With("enrolled into by the active rules " + strings.Join(names, ", "))
 }
 
-// Published records the successful Publish as Instance activity (ADR 0225). For a date Trigger,
+// Published publishes the successful Publish (events.AutomationPublished). For a date Trigger,
 // the scheduler's active span and watermark start at this Publish (ADR 0126, decision 1 of #1613).
 func (v versioned) Published(ctx context.Context, l *ent.WorkspaceLocked, version *ent.AutomationVersion, wasActive bool) error {
 	s := l.Scope()
@@ -1485,10 +1490,14 @@ func (v versioned) Published(ctx context.Context, l *ent.WorkspaceLocked, versio
 			return err
 		}
 	}
-	return v.m.bus.RecordActivityIn(ctx, s, events.Activity{
-		Kind: events.InstanceActivityAutomationPublished, OccurredAt: now,
-		WorkspaceID: s.WorkspaceID(), ObjectID: version.AutomationID, WasActive: wasActive,
-	}.WithActor(s.Actor()))
+	userID, err := events.UserOf(s.Actor())
+	if err != nil {
+		return err
+	}
+	return v.m.bus.PublishIn(ctx, s, &events.AutomationPublished{
+		WorkspaceID: s.WorkspaceID(), AutomationID: version.AutomationID, WasActive: wasActive,
+		UserID: userID, OccurredAt: now,
+	})
 }
 
 // activeSenders returns the Workspace's active, kept Automations whose live version has a send

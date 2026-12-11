@@ -38,6 +38,20 @@ func countsPerRecipient() predicate.Order {
 	return order.And(creditedToMessages(), order.CreditedTrackingWithdrawnAtIsNil())
 }
 
+// countedColumn selects, of the Movements of sel joined to their Orders o, the amount of those
+// whose credit counts (countsPerRecipient) as `counted`, for the read that sums it with the
+// attributed revenue in one aggregate (creditedRows). The filter is countsPerRecipient itself,
+// applied to o, never a second statement of it.
+func countedColumn(sel *sql.Selector, o *sql.SelectTable) {
+	counts := sql.Select().From(o)
+	countsPerRecipient()(counts)
+	// raw sql: ent has no sum over a filter of the joined Order.
+	sel.AppendSelectExprAs(sql.ExprFunc(func(b *sql.Builder) {
+		b.WriteString("COALESCE(SUM(").WriteString(sel.C(ordermovement.FieldAmount)).WriteString(") FILTER (WHERE ").
+			Join(counts.P()).WriteString("), 0)")
+	}), "counted")
+}
+
 // countedGroup is one group of a per-recipient sum (perRecipientAmounts): its amount and the
 // credit's values it is grouped by, each scanned only when the grouping selects it.
 type countedGroup struct {
@@ -124,18 +138,20 @@ type HistoryFigures struct {
 // history reads the Figures of the ids, whose Orders of selects by the Order column column, and the
 // part of each that a Revenue per recipient counts.
 func history(ctx context.Context, s *ent.Scoped, ids []int64, column string, of predicate.Order) (HistoryFigures, error) {
-	f, err := credited(ctx, s, ids, column, of)
+	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return HistoryFigures{}, err
 	}
-	counted := Amounts[int64]{currency: f.Currency, windowDays: f.AttributionWindowDays}
-	if len(ids) > 0 {
-		counted.counted, err = perRecipientAmounts(ctx, s, f.Currency, of, byColumn(column))
-		if err != nil {
-			return HistoryFigures{}, err
-		}
+	return historyIn(ctx, s, ws, ids, column, of)
+}
+
+// historyIn is history for the Workspace ws the caller has read.
+func historyIn(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, ids []int64, column string, of predicate.Order) (HistoryFigures, error) {
+	f, counted, err := creditedRows(ctx, s, ws, ids, column, of, countedColumn)
+	if err != nil {
+		return HistoryFigures{}, err
 	}
-	return HistoryFigures{Figures: f, counted: counted}, nil
+	return HistoryFigures{Figures: f, counted: Amounts[int64]{currency: f.Currency, windowDays: f.AttributionWindowDays, counted: counted}}, nil
 }
 
 // PerRecipient is the Revenue per recipient of the set of messages credited to id, over its tracked
@@ -160,6 +176,11 @@ func amounts[K comparable](ctx context.Context, s *ent.Scoped, of predicate.Orde
 	if err != nil {
 		return Amounts[K]{}, err
 	}
+	return amountsIn(ctx, s, ws, of, by)
+}
+
+// amountsIn is amounts for the Workspace ws the caller has read.
+func amountsIn[K comparable](ctx context.Context, s *ent.Scoped, ws *ent.Workspace, of predicate.Order, by grouping[K]) (Amounts[K], error) {
 	counted, err := perRecipientAmounts(ctx, s, ws.ReportingCurrency, of, by)
 	if err != nil {
 		return Amounts[K]{}, err
@@ -296,12 +317,33 @@ func (r *Revenues) ByMessage(ctx context.Context, s *ent.Scoped, messageIDs []in
 	return out, nil
 }
 
-// CreditedToAutomationSteps reads what a Revenue per recipient counts of the Orders credited to the
-// Automation id, by the version and the Step of the message whose click earned each credit (ADR
-// 0191). Every Automation credit names its Step, so the Steps' amounts add up to the Automation's
-// (HistoryFigures.PerRecipient).
-func (r *Revenues) CreditedToAutomationSteps(ctx context.Context, s *ent.Scoped, id int64) (Amounts[automationstep.VersionStep], error) {
-	return amounts(ctx, s, order.AutomationID(id), byStep)
+// AutomationRevenue is what an Automation earned over its whole history, as its report shows it.
+type AutomationRevenue struct {
+	// Figures is the Automation's figures, whose PerRecipient is the sum of Steps' amounts.
+	Figures HistoryFigures
+	// Steps is what a Revenue per recipient counts by the version and the Step of the message whose
+	// click earned each credit.
+	Steps Amounts[automationstep.VersionStep]
+}
+
+// CreditedToAutomation reads what the Automation id earned over its whole history, as its report
+// shows it (ADR 0191): its figures in one aggregate with the per-recipient amount they count, and the
+// same credits by Step, which every Automation credit names, so the Steps' amounts add up to the
+// Automation's; the Workspace is read once.
+func (r *Revenues) CreditedToAutomation(ctx context.Context, s *ent.Scoped, id int64) (AutomationRevenue, error) {
+	ws, err := s.Workspace(ctx)
+	if err != nil {
+		return AutomationRevenue{}, err
+	}
+	h, err := historyIn(ctx, s, ws, []int64{id}, order.FieldAutomationID, order.AutomationID(id))
+	if err != nil {
+		return AutomationRevenue{}, err
+	}
+	steps, err := amountsIn(ctx, s, ws, order.AutomationID(id), byStep)
+	if err != nil {
+		return AutomationRevenue{}, err
+	}
+	return AutomationRevenue{Figures: h, Steps: steps}, nil
 }
 
 // CohortCreditedToAutomation reads what a Revenue per recipient counts of the Automation id's

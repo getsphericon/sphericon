@@ -42,9 +42,6 @@ type Bus struct {
 	newTxClient func(dialect.Driver) *ent.Client
 	// now is the Instance clock an envelope is stamped by.
 	now func() time.Time
-
-	activityDestination ActivityDestination
-	activityContact     func(context.Context, *ent.Client, *ent.Scoped, int64) (int64, error)
 }
 
 // New builds a Bus over the application's database pool. newTxClient builds the ent client of
@@ -245,20 +242,19 @@ type txPublisher struct {
 	// purging marks the transaction of an Erasure (WithinScopedPurgeTx), the one PurgeJobsIn
 	// purges in.
 	purging bool
-	// The intake may claim a collected Event's receipt before publishing it. Only this same
-	// Event uses the reservation. An alias can reserve a receipt without being published.
-	reserved *CollectedEvent
 }
 
 // Publish claims an external identity, writes the optional Event row, runs mandatory reactions
 // and queues asynchronous consumers in one transaction. A duplicate reaches neither kind of
 // handler. Any publication error prevents the transaction from committing, even if the caller
 // ignores the returned error.
-func (p *txPublisher) Publish(ctx context.Context, ev DomainEvent) (err error) {
-	reserved := ev == p.reserved
-	if reserved {
-		p.reserved = nil
-	}
+func (p *txPublisher) Publish(ctx context.Context, ev DomainEvent) error {
+	return p.publish(ctx, ev, false)
+}
+
+// publish is Publish; reserved says the Event's external identity is claimed already
+// (ReserveAndPublishIn), so it is not claimed again and a taken Event row is a conflict.
+func (p *txPublisher) publish(ctx context.Context, ev DomainEvent, reserved bool) (err error) {
 	defer func() {
 		if err != nil {
 			p.failed = err
@@ -316,7 +312,7 @@ func (p *txPublisher) Publish(ctx context.Context, ev DomainEvent) (err error) {
 		}
 		if rowID == 0 {
 			if reserved {
-				return Reject("order fact conflicts with an accepted Event identity")
+				return Reject("event conflicts with an accepted Event identity")
 			}
 			trackingintake.Duplicate(ctx)
 			return nil // a repeat: published when it first arrived

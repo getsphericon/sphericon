@@ -87,8 +87,10 @@ forbid_symbol:
       - internal/domain/orchestration/webhookendpoints/*.go
       - internal/domain/instance/instancestates/*.go
       - internal/domain/instance/instanceauditentries/*.go
-      - internal/usecase/useractivityerasure/*.go
+      - internal/usecase/instanceactivity/*.go
+      - internal/usecase/unverifieduserprune/*.go
       - internal/usecase/userdeletion/*.go
+      - internal/usecase/contacterasure/*.go
       - internal/usecase/workspacedeletion/*.go
       - internal/usecase/workspaceview/*.go
       - internal/infra/db/*.go
@@ -354,7 +356,7 @@ components:
     in: internal/usecase/*
     isolated: true
     allow_importers:
-      [
+      &usecase-importers [
         api-site,
         api-external,
         api-collect,
@@ -367,7 +369,37 @@ components:
         cli,
         wiring,
       ]
-    because: a use case is called by a driver (an API surface, a job, a command; MCP reaches one only through the external API's handler, which it is given) and built by the wiring; no domain module imports one, and no use case imports another (ADR 0102)
+    because: a use case is called by a driver (an API surface, a job, a command; MCP reaches one only through the external API's handler, which it is given) and built by the wiring; no domain module imports one, and no use case imports another (ADR 0102), but for the one exception below
+  # The one exception: deleting a User, and pruning the Unverified Users, erase the Internal
+  # Contacts of the Users (ADR 0231) by Contact Erasure before they delete them, in one transaction.
+  # Each is a use case that calls the Erasure use case, since the Erasure composes unchecked
+  # operations only a use case imports and no module below may own it. Their directories are
+  # carved out of `usecase` (`priority`), so the one use case an exception names is the only one
+  # either may import.
+  usecase-userremoval:
+    in: [internal/usecase/userdeletion, internal/usecase/unverifieduserprune]
+    priority: 1
+    allow_importers: *usecase-importers
+    because: a use case that removes a User is called by a driver and built by the wiring; it alone, with the prune of Unverified Users, imports another use case, the Contact Erasure that clears the User's Internal Contacts before the User goes (ADR 0231)
+  usecase-contacterasure:
+    in: internal/usecase/contacterasure
+    priority: 1
+    allow_importers:
+      [
+        api-site,
+        api-external,
+        api-collect,
+        api-staff,
+        api-oauth,
+        api-tracking,
+        api-hooks,
+        api-surface,
+        runner,
+        cli,
+        wiring,
+        usecase-userremoval,
+      ]
+    because: Contact Erasure is called by a driver and built by the wiring, and by the two use cases that remove a User, which erase the User's Internal Contacts first (ADR 0231); no other use case imports it (ADR 0102)
 
   # The domain tier (ADR 0102) is internal/domain/<context>/<module>, the contexts ordered from
   # the bottom: identity -> contacts -> content -> sending -> orchestration -> insights -> instance.
@@ -422,7 +454,7 @@ components:
   # a row (`domain-*-removalcheck-readers`). It is called by the use cases that remove a checked row.
   domain-orchestration-removalcheck:
     in: internal/domain/orchestration/removalcheck
-    allow_importers: [usecase, wiring]
+    allow_importers: [usecase, usecase-userremoval, usecase-contacterasure, wiring]
     because: the Removal check runs inside a use case's transaction under the Workspace lock (ADR 0099), before its unchecked removal; a domain module never removes a row another module may hold. The Workspace view runs it before it clears the postal address (ADR 0156)
   # The readers of the Removal check: each owner that may hold a row keeps them in a subpackage
   # `<module>use`, which may import its owner and which the owner does not import (the Definition
@@ -479,7 +511,7 @@ components:
   domain-identity-unchecked:
     in: ['internal/domain/identity/**/*unchecked']
     priority: 1
-    allow_importers: &unchecked-importers [usecase]
+    allow_importers: &unchecked-importers [usecase, usecase-userremoval, usecase-contacterasure]
     because: &unchecked-because an unchecked operation leaves its check to the use case that calls it (ADR 0110), so only a use case of the core imports it, after the check; call the use case
   domain-contacts-unchecked:
     in: ['internal/domain/contacts/**/*unchecked']
@@ -517,7 +549,8 @@ components:
   infra-unchecked:
     in: ['internal/infra/**/*unchecked']
     priority: 1
-    allow_importers: [usecase, domain-orchestration-unchecked]
+    allow_importers:
+      [usecase, usecase-userremoval, usecase-contacterasure, domain-orchestration-unchecked]
     because: an unchecked operation leaves its check to the use case that calls it (ADR 0110), so only a use case of the core imports it, after the check, or an unchecked operation of orchestration that only a use case imports in turn (a refusal's reach-back deletes the opens and clicks of the messages it withdrew, reachbackunchecked); call the use case
 
   # The infrastructure tier (ADR 0102): the bus (docs/design/domain-events.md), which stores an Event
@@ -618,7 +651,8 @@ layers:
     ]
   - [api-auth, api-problem, api-surface]
   - gen-surfaces
-  - [usecase, ee-usecase]
+  - usecase-userremoval
+  - [usecase, usecase-contacterasure, ee-usecase]
   # Instance, the top context.
   - domain-instance-unchecked
   - domain-instance
@@ -705,6 +739,10 @@ rules:
     because: a command receives its arguments, calls one operation of a domain module or a use case and prints the result (review rule 5, ADR 0111); it takes them from the command app the wiring builds, never the raw client or the container, and of the Enterprise Edition it reaches only the Service credentials
   usecase:
     because: a use case composes the domain modules (ADR 0102); a piece two use cases share moves down into the domain module that owns it, or, when it composes unchecked operations, into an unchecked package of the highest context it touches (ADR 0110), and the kernel, the infrastructure and ent are open to it (common)
+  usecase-userremoval:
+    because: a use case that removes a User composes the domain modules and the Contact Erasure (ADR 0102, ADR 0231), and the kernel, the infrastructure and ent are open to it (common)
+  usecase-contacterasure:
+    because: Contact Erasure composes the domain modules and their unchecked operations (ADR 0102, ADR 0110), and the kernel, the infrastructure and ent are open to it (common)
   domain-instance:
     may_depend_on:
       - name: gen-telemetry
@@ -849,11 +887,19 @@ examples:
     to: internal/usecase/contacterasure/contacterasure.go
     expect: rejected
     because: no domain module imports a use case
-  - from: internal/usecase/contacterasure/contacterasure.go
+  - from: internal/usecase/customfieldretyping/customfieldretyping.go
     to: internal/usecase/tagdeletion/tagdeletion.go
     expect: rejected
     rule: isolation
     because: no use case imports another; what two share moves down into a domain module
+  - from: internal/usecase/userdeletion/userdeletion.go
+    to: internal/usecase/contacterasure/contacterasure.go
+    expect: allowed
+    because: User deletion erases the User's Internal Contacts through Contact Erasure before it deletes the User (ADR 0231), the one use case that calls another
+  - from: internal/usecase/tagdeletion/tagdeletion.go
+    to: internal/usecase/contacterasure/contacterasure.go
+    expect: rejected
+    because: no other use case imports Contact Erasure
   - from: internal/infra/events/account.go
     to: internal/domain/contacts/contacts/bounds.go
     expect: rejected
@@ -930,7 +976,7 @@ examples:
     symbol: github.com/getsphericon/sphericon/ent.Client
     expect: allowed
     because: the deletion cycle starts with no Workspace to scope to
-  - from: internal/usecase/contacterasure/contacterasure.go
+  - from: internal/usecase/tagdeletion/tagdeletion.go
     symbol: github.com/getsphericon/sphericon/ent.Client
     expect: rejected
     because: a use case takes the *ent.Scoped its driver built

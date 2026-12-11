@@ -8,7 +8,8 @@ module Sphericon
         Manual: "manual",
         Api: "api",
         Tracker: "tracker",
-        Import: "import"
+        Import: "import",
+        Instance: "instance"
       }.freeze
     end
   end

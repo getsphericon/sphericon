@@ -67,12 +67,6 @@ func (r *Revenues) CreditedToBroadcasts(ctx context.Context, s *ent.Scoped, ids 
 	return history(ctx, s, ids, order.FieldBroadcastID, order.BroadcastIDIn(ids...))
 }
 
-// CreditedToAutomations reads the figures of the given Automations over their whole history, with
-// what a Revenue per recipient counts of each.
-func (r *Revenues) CreditedToAutomations(ctx context.Context, s *ent.Scoped, ids ...int64) (HistoryFigures, error) {
-	return history(ctx, s, ids, order.FieldAutomationID, order.AutomationIDIn(ids...))
-}
-
 // CreditedToAutomationsOver reads the figures of the given Automations from the Movements that
 // fell in the window w, [w.Since, w.Until), only: the Orders completed then, and the net change of
 // their revenue then. A late financial fact can revise the figures of a past period (ADR 0064).
@@ -85,34 +79,53 @@ func credited(ctx context.Context, s *ent.Scoped, ids []int64, column string, of
 	if err != nil {
 		return Figures{}, err
 	}
+	out, _, err := creditedRows(ctx, s, ws, ids, column, ofThem, nil, within...)
+	return out, err
+}
+
+// creditedRows is credited for the Workspace ws the caller has read. ofThem must select credited
+// Orders only, which every id column of an Order does. extra adds a column to the one aggregate
+// (the per-recipient amount, countedColumn) and the amounts it sums come back by id, nil without it.
+func creditedRows(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, ids []int64, column string, ofThem predicate.Order, extra func(sel *sql.Selector, o *sql.SelectTable), within ...predicate.OrderMovement) (Figures, map[int64]int64, error) {
 	out := Figures{Currency: ws.ReportingCurrency, AttributionWindowDays: ws.AttributionWindowDays, ByID: make(map[int64]Credited, len(ids))}
 	for _, id := range ids {
 		out.ByID[id] = Credited{}
 	}
+	var summed map[int64]int64
+	if extra != nil {
+		summed = map[int64]int64{}
+	}
 	if out.Currency == nil || len(ids) == 0 {
-		return out, nil
+		return out, summed, nil
 	}
 	var rows []struct {
-		ID     int64 `sql:"credited_id"`
-		Orders int   `sql:"orders"`
-		Amount int64 `sql:"amount"`
+		ID      int64 `sql:"credited_id"`
+		Orders  int   `sql:"orders"`
+		Amount  int64 `sql:"amount"`
+		Counted int64 `sql:"counted"`
 	}
-	err = s.OrderMovement().Query().
+	err := s.OrderMovement().Query().
 		Where(ordermovement.HasOrderWith(ofThem, order.Currency(*out.Currency))).
 		Where(within...).
 		Modify(func(sel *sql.Selector) {
 			o := sql.Table(order.Table)
 			sel.Join(o).On(sel.C(ordermovement.FieldOrderID), o.C(order.FieldID))
 			netAndCompleted(sel)
+			if extra != nil {
+				extra(sel, o)
+			}
 			sel.AppendSelectAs(o.C(column), "credited_id").GroupBy(o.C(column))
 		}).Scan(ctx, &rows)
 	if err != nil {
-		return Figures{}, err
+		return Figures{}, nil, err
 	}
 	for _, r := range rows {
 		out.ByID[r.ID] = Credited{Orders: r.Orders, Amount: r.Amount}
+		if r.Counted != 0 {
+			summed[r.ID] = r.Counted
+		}
 	}
-	return out, nil
+	return out, summed, nil
 }
 
 // WorkspaceRevenue is the revenue of the Orders a Workspace sent to Sphericon over a window of

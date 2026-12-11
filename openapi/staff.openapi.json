@@ -354,7 +354,8 @@
             }
           }
         },
-        "tags": ["StaffMember Auth"]
+        "tags": ["StaffMember Auth"],
+        "x-required-permissions": []
       }
     },
     "/auth/reconfirm-totp": {
@@ -420,6 +421,7 @@
             }
           }
         },
+        "x-required-permissions": [],
         "x-rate-limit": "login"
       }
     },
@@ -549,7 +551,8 @@
             }
           }
         },
-        "tags": ["StaffMember Instance"]
+        "tags": ["StaffMember Instance"],
+        "x-required-permissions": ["instance_settings.read"]
       }
     },
     "/instance/activity-destination": {
@@ -603,7 +606,8 @@
             }
           }
         },
-        "tags": ["StaffMember Instance"]
+        "tags": ["StaffMember Instance"],
+        "x-required-permissions": ["instance_activity_destination.write"]
       },
       "put": {
         "operationId": "StaffInstance_setActivityDestination",
@@ -658,7 +662,8 @@
               }
             }
           }
-        }
+        },
+        "x-required-permissions": ["instance_activity_destination.write"]
       },
       "delete": {
         "operationId": "StaffInstance_clearActivityDestination",
@@ -703,7 +708,8 @@
             }
           }
         },
-        "tags": ["StaffMember Instance"]
+        "tags": ["StaffMember Instance"],
+        "x-required-permissions": ["instance_activity_destination.write"]
       }
     },
     "/instance/activity-workspaces": {
@@ -767,7 +773,8 @@
             }
           }
         },
-        "tags": ["StaffMember Instance"]
+        "tags": ["StaffMember Instance"],
+        "x-required-permissions": ["instance_activity_destination.write"]
       }
     },
     "/instance/audit-entries": {
@@ -856,7 +863,8 @@
             }
           }
         },
-        "tags": ["StaffMember Instance"]
+        "tags": ["StaffMember Instance"],
+        "x-required-permissions": ["instance_audit_log.read"]
       }
     },
     "/instance/default-send-cap": {
@@ -920,7 +928,8 @@
               }
             }
           }
-        }
+        },
+        "x-required-permissions": ["instance_settings.write"]
       },
       "delete": {
         "operationId": "StaffInstance_clearDefaultSendCap",
@@ -972,7 +981,8 @@
             }
           }
         },
-        "tags": ["StaffMember Instance"]
+        "tags": ["StaffMember Instance"],
+        "x-required-permissions": ["instance_settings.write"]
       }
     },
     "/instance/license": {
@@ -1026,7 +1036,8 @@
             }
           }
         },
-        "tags": ["StaffMember Instance"]
+        "tags": ["StaffMember Instance"],
+        "x-required-permissions": []
       }
     },
     "/instance/notice/acknowledge": {
@@ -1073,7 +1084,8 @@
             }
           }
         },
-        "tags": ["StaffMember Instance"]
+        "tags": ["StaffMember Instance"],
+        "x-required-permissions": ["instance_settings.write"]
       }
     },
     "/instance/telemetry": {
@@ -1130,7 +1142,8 @@
               }
             }
           }
-        }
+        },
+        "x-required-permissions": ["instance_settings.write"]
       }
     },
     "/instance/telemetry/preview": {
@@ -1184,7 +1197,8 @@
             }
           }
         },
-        "tags": ["StaffMember Instance"]
+        "tags": ["StaffMember Instance"],
+        "x-required-permissions": ["instance_settings.read"]
       }
     },
     "/instance/write-options": {
@@ -1238,7 +1252,8 @@
             }
           }
         },
-        "tags": ["StaffMember Instance"]
+        "tags": ["StaffMember Instance"],
+        "x-required-permissions": ["instance_settings.write"]
       }
     },
     "/invitations": {
@@ -1292,7 +1307,8 @@
             }
           }
         },
-        "tags": ["Staff Invitations"]
+        "tags": ["Staff Invitations"],
+        "x-required-permissions": ["staff_invitations.read"]
       },
       "post": {
         "operationId": "StaffInvitations_create",
@@ -1354,7 +1370,8 @@
               }
             }
           }
-        }
+        },
+        "x-required-permissions": ["staff_invitations.create"]
       }
     },
     "/invitations/{id}": {
@@ -1410,7 +1427,8 @@
             }
           }
         },
-        "tags": ["Staff Invitations"]
+        "tags": ["Staff Invitations"],
+        "x-required-permissions": ["staff_invitations.cancel"]
       }
     },
     "/invitations/{id}/reissue": {
@@ -1473,7 +1491,8 @@
             }
           }
         },
-        "tags": ["Staff Invitations"]
+        "tags": ["Staff Invitations"],
+        "x-required-permissions": ["staff_invitations.create"]
       }
     },
     "/job-queue/jobs": {
@@ -1561,7 +1580,8 @@
             }
           }
         },
-        "tags": ["StaffMember Jobs"]
+        "tags": ["StaffMember Jobs"],
+        "x-required-permissions": ["jobs.read"]
       }
     },
     "/job-queue/jobs/{id}": {
@@ -1623,7 +1643,8 @@
             }
           }
         },
-        "tags": ["StaffMember Jobs"]
+        "tags": ["StaffMember Jobs"],
+        "x-required-permissions": ["jobs.read"]
       },
       "delete": {
         "operationId": "StaffJobs_delete",
@@ -1676,7 +1697,8 @@
             }
           }
         },
-        "tags": ["StaffMember Jobs"]
+        "tags": ["StaffMember Jobs"],
+        "x-required-permissions": ["jobs.delete"]
       }
     },
     "/job-queue/jobs/{id}/cancel": {
@@ -1731,7 +1753,8 @@
             }
           }
         },
-        "tags": ["StaffMember Jobs"]
+        "tags": ["StaffMember Jobs"],
+        "x-required-permissions": ["jobs.cancel"]
       }
     },
     "/job-queue/jobs/{id}/retry": {
@@ -1786,7 +1809,8 @@
             }
           }
         },
-        "tags": ["StaffMember Jobs"]
+        "tags": ["StaffMember Jobs"],
+        "x-required-permissions": ["jobs.retry"]
       }
     },
     "/job-queue/queues": {
@@ -1839,7 +1863,8 @@
             }
           }
         },
-        "tags": ["StaffMember Jobs"]
+        "tags": ["StaffMember Jobs"],
+        "x-required-permissions": ["jobs.read"]
       }
     },
     "/job-queue/queues/{name}/pause": {
@@ -1894,7 +1919,8 @@
             }
           }
         },
-        "tags": ["StaffMember Jobs"]
+        "tags": ["StaffMember Jobs"],
+        "x-required-permissions": ["queues.write"]
       }
     },
     "/job-queue/queues/{name}/resume": {
@@ -1949,7 +1975,8 @@
             }
           }
         },
-        "tags": ["StaffMember Jobs"]
+        "tags": ["StaffMember Jobs"],
+        "x-required-permissions": ["queues.write"]
       }
     },
     "/me": {
@@ -2003,7 +2030,8 @@
             }
           }
         },
-        "tags": ["StaffMember"]
+        "tags": ["StaffMember"],
+        "x-required-permissions": []
       }
     },
     "/me/authenticator": {
@@ -2070,6 +2098,7 @@
             }
           }
         },
+        "x-required-permissions": [],
         "x-rate-limit": "login"
       }
     },
@@ -2133,6 +2162,7 @@
           }
         },
         "tags": ["StaffMember"],
+        "x-required-permissions": [],
         "x-rate-limit": "login"
       }
     },
@@ -2200,6 +2230,7 @@
             }
           }
         },
+        "x-required-permissions": [],
         "x-rate-limit": "login"
       }
     },
@@ -2254,7 +2285,8 @@
             }
           }
         },
-        "tags": ["Staff Members"]
+        "tags": ["Staff Members"],
+        "x-required-permissions": ["staff_members.read"]
       }
     },
     "/members/{id}/disable": {
@@ -2310,7 +2342,8 @@
             }
           }
         },
-        "tags": ["Staff Members"]
+        "tags": ["Staff Members"],
+        "x-required-permissions": ["staff_members.disable"]
       }
     },
     "/members/{id}/grants/{permission}": {
@@ -2374,7 +2407,8 @@
             }
           }
         },
-        "tags": ["Staff Members"]
+        "tags": ["Staff Members"],
+        "x-required-permissions": ["staff_grants.grant"]
       },
       "delete": {
         "operationId": "StaffMembers_revoke",
@@ -2436,7 +2470,8 @@
             }
           }
         },
-        "tags": ["Staff Members"]
+        "tags": ["Staff Members"],
+        "x-required-permissions": ["staff_grants.revoke"]
       }
     },
     "/signup-items": {
@@ -2490,7 +2525,8 @@
             }
           }
         },
-        "tags": ["StaffMember Signup Items"]
+        "tags": ["StaffMember Signup Items"],
+        "x-required-permissions": ["signup_items.read"]
       },
       "post": {
         "operationId": "StaffSignupItems_create",
@@ -2552,7 +2588,8 @@
               }
             }
           }
-        }
+        },
+        "x-required-permissions": ["signup_items.write"]
       }
     },
     "/signup-items/order": {
@@ -2616,7 +2653,8 @@
               }
             }
           }
-        }
+        },
+        "x-required-permissions": ["signup_items.write"]
       }
     },
     "/signup-items/{id}": {
@@ -2679,7 +2717,8 @@
             }
           }
         },
-        "tags": ["StaffMember Signup Items"]
+        "tags": ["StaffMember Signup Items"],
+        "x-required-permissions": ["signup_items.read"]
       },
       "patch": {
         "operationId": "StaffSignupItems_update",
@@ -2750,7 +2789,8 @@
               }
             }
           }
-        }
+        },
+        "x-required-permissions": ["signup_items.write"]
       },
       "delete": {
         "operationId": "StaffSignupItems_delete",
@@ -2804,7 +2844,8 @@
             }
           }
         },
-        "tags": ["StaffMember Signup Items"]
+        "tags": ["StaffMember Signup Items"],
+        "x-required-permissions": ["signup_items.write"]
       }
     },
     "/signup-items/{id}/draft": {
@@ -2877,7 +2918,8 @@
               }
             }
           }
-        }
+        },
+        "x-required-permissions": ["signup_items.write"]
       }
     },
     "/signup-items/{id}/versions": {
@@ -2940,7 +2982,8 @@
             }
           }
         },
-        "tags": ["StaffMember Signup Items"]
+        "tags": ["StaffMember Signup Items"],
+        "x-required-permissions": ["signup_items.read"]
       },
       "post": {
         "operationId": "StaffSignupItems_publish",
@@ -3011,7 +3054,8 @@
               }
             }
           }
-        }
+        },
+        "x-required-permissions": ["signup_items.write"]
       }
     }
   },
@@ -3609,7 +3653,7 @@
       },
       "StaffInstanceAuditEntryResource": {
         "type": "object",
-        "required": ["id", "occurredAt", "actor", "action", "diff"],
+        "required": ["id", "occurredAt", "action", "diff"],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/EntityId",
@@ -3621,7 +3665,7 @@
           },
           "actor": {
             "$ref": "#/components/schemas/StaffResource",
-            "description": "The Staff member who made it"
+            "description": "The Staff member who made it, absent for a change the Instance made itself"
           },
           "action": {
             "$ref": "#/components/schemas/InstanceAuditAction",
@@ -3632,7 +3676,7 @@
             "description": "The old (`from`) and the new (`to`) value of each changed field; `from` is absent where there\nwas no value, `to` where it was cleared"
           }
         },
-        "description": "One entry of the Instance audit log (ADR 0070): a Staff member changed a setting of the\nInstance itself"
+        "description": "One entry of the Instance audit log (ADR 0070): a Staff member changed a setting of the\nInstance itself, or the Instance changed it"
       },
       "StaffInstanceState": {
         "type": "object",

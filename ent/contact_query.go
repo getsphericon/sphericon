@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/tag"
+	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/ent/workspace"
 )
@@ -35,6 +36,7 @@ type ContactQuery struct {
 	predicates      []predicate.Contact
 	withWorkspace   *WorkspaceQuery
 	withVisitors    *VisitorQuery
+	withUser        *UserQuery
 	withBindings    *BindingQuery
 	withStartTokens *StartTokenQuery
 	withDates       *ContactDateQuery
@@ -116,6 +118,28 @@ func (_q *ContactQuery) QueryVisitors() *VisitorQuery {
 			sqlgraph.From(contact.Table, contact.FieldID, selector),
 			sqlgraph.To(visitor.Table, visitor.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, contact.VisitorsTable, contact.VisitorsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryUser chains the current query on the "user" edge.
+func (_q *ContactQuery) QueryUser() *UserQuery {
+	query := (&UserClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(contact.Table, contact.FieldID, selector),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, contact.UserTable, contact.UserColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -471,6 +495,7 @@ func (_q *ContactQuery) Clone() *ContactQuery {
 		predicates:      append([]predicate.Contact{}, _q.predicates...),
 		withWorkspace:   _q.withWorkspace.Clone(),
 		withVisitors:    _q.withVisitors.Clone(),
+		withUser:        _q.withUser.Clone(),
 		withBindings:    _q.withBindings.Clone(),
 		withStartTokens: _q.withStartTokens.Clone(),
 		withDates:       _q.withDates.Clone(),
@@ -504,6 +529,17 @@ func (_q *ContactQuery) WithVisitors(opts ...func(*VisitorQuery)) *ContactQuery 
 		opt(query)
 	}
 	_q.withVisitors = query
+	return _q
+}
+
+// WithUser tells the query-builder to eager-load the nodes that are connected to
+// the "user" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *ContactQuery) WithUser(opts ...func(*UserQuery)) *ContactQuery {
+	query := (&UserClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withUser = query
 	return _q
 }
 
@@ -662,9 +698,10 @@ func (_q *ContactQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Cont
 	var (
 		nodes       = []*Contact{}
 		_spec       = _q.querySpec()
-		loadedTypes = [9]bool{
+		loadedTypes = [10]bool{
 			_q.withWorkspace != nil,
 			_q.withVisitors != nil,
+			_q.withUser != nil,
 			_q.withBindings != nil,
 			_q.withStartTokens != nil,
 			_q.withDates != nil,
@@ -705,6 +742,12 @@ func (_q *ContactQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Cont
 		if err := _q.loadVisitors(ctx, query, nodes,
 			func(n *Contact) { n.Edges.Visitors = []*Visitor{} },
 			func(n *Contact, e *Visitor) { n.Edges.Visitors = append(n.Edges.Visitors, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withUser; query != nil {
+		if err := _q.loadUser(ctx, query, nodes, nil,
+			func(n *Contact, e *User) { n.Edges.User = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -819,6 +862,38 @@ func (_q *ContactQuery) loadVisitors(ctx context.Context, query *VisitorQuery, n
 			return fmt.Errorf(`unexpected referenced foreign-key "contact_id" returned %v for node %v`, *fk, n.ID)
 		}
 		assign(node, n)
+	}
+	return nil
+}
+func (_q *ContactQuery) loadUser(ctx context.Context, query *UserQuery, nodes []*Contact, init func(*Contact), assign func(*Contact, *User)) error {
+	ids := make([]int64, 0, len(nodes))
+	nodeids := make(map[int64][]*Contact)
+	for i := range nodes {
+		if nodes[i].UserID == nil {
+			continue
+		}
+		fk := *nodes[i].UserID
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(user.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "user_id" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
 	}
 	return nil
 }
@@ -1106,6 +1181,9 @@ func (_q *ContactQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withWorkspace != nil {
 			_spec.Node.AddColumnOnce(contact.FieldWorkspaceID)
+		}
+		if _q.withUser != nil {
+			_spec.Node.AddColumnOnce(contact.FieldUserID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

@@ -6,10 +6,12 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/internal/app/entclient"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -175,4 +177,64 @@ func TestRecordAuditInRecordsInTheTransactionOfItsClient(t *testing.T) {
 	}))
 	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 	assert.Equal(t, []*events.AuditEntry{auditEntry(events.ActorUser)}, entries, "the entry commits with it, and the ingest actor's is skipped")
+}
+
+// LockIn takes a lock key inside the bus transaction its scope is bound to, and refuses a scope
+// the bus did not open a transaction for.
+func TestLockInTakesTheKeyInTheScopesTransaction(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	scope := env.DB.Scoped(fixtures.AcmeID)
+
+	err := env.Bus.WithinScopedTx(ctx, scope, func(ts *ent.Scoped, _ events.Publisher) error {
+		return env.Bus.LockIn(ctx, ts, 42)
+	})
+	require.NoError(t, err)
+	assert.ErrorIs(t, env.Bus.LockIn(ctx, scope, 42), events.ErrNotInBusTx)
+}
+
+// ReserveAndPublishIn reserves the identity of an Event, runs prepare, and publishes the Event
+// only when the identity was free and prepare says so.
+func TestReserveAndPublishInPublishesAReservedEventOnce(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	scope := env.DB.Scoped(fixtures.AcmeID)
+	// stored is the source ids of the Events the log holds for the action.
+	stored := func(action string) []string {
+		rows, err := scope.Event().Query().Where(event.Action(action)).All(ctx)
+		require.NoError(t, err)
+		return lo.Map(rows, func(e *ent.Event, _ int) string { return lo.FromPtr(e.SourceID) })
+	}
+	sourceOf := func(id string) string { return events.NameCollected + ":" + id }
+	collected := func(action, id string) *events.CollectedEvent {
+		return &events.CollectedEvent{WorkspaceID: fixtures.AcmeID, SubjectID: "reserve-subject", Action: action, DedupID: id}
+	}
+	run := func(ev *events.CollectedEvent, publish bool, prepareErr error) (availables []bool, err error) {
+		err = env.Bus.WithinCollectionTx(ctx, scope, func(ts *ent.Scoped) error {
+			return env.Bus.ReserveAndPublishIn(ctx, ts, ev, func(_ context.Context, available bool) (bool, error) {
+				availables = append(availables, available)
+				return publish, prepareErr
+			})
+		})
+		return availables, err
+	}
+
+	got, err := run(collected("reserve.a", "id-1"), true, nil)
+	require.NoError(t, err)
+	assert.Equal(t, []bool{true}, got)
+	assert.Equal(t, []string{sourceOf("id-1")}, stored("reserve.a"))
+
+	got, err = run(collected("reserve.a", "id-1"), true, nil)
+	require.NoError(t, err)
+	assert.Equal(t, []bool{false}, got, "the identity is taken")
+	assert.Equal(t, []string{sourceOf("id-1")}, stored("reserve.a"), "an Event whose identity is taken is not published")
+
+	_, err = run(collected("reserve.b", "id-2"), false, nil)
+	require.NoError(t, err)
+	assert.Empty(t, stored("reserve.b"), "prepare declined")
+
+	boom := errors.New("prepare failed")
+	_, err = run(collected("reserve.c", "id-3"), true, boom)
+	require.ErrorIs(t, err, boom)
+	assert.Empty(t, stored("reserve.c"))
 }

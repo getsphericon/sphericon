@@ -1,5 +1,7 @@
 package events
 
+import "time"
+
 // The events of a User's account. They belong to the Instance, not to a Workspace: a Sign-up, a
 // password reset or a Passkey is the User's, whatever Workspaces they hold. None is Projected,
 // so none has an Event row or reaches a Webhook endpoint; the consumers that ask for them (the
@@ -21,8 +23,13 @@ const (
 	// NameUserAddressClaimed: a Sign-up or an email change asked for an address a Verified User
 	// holds (ADR 0031).
 	NameUserAddressClaimed = "user.address_claimed"
+	// NameUserSignUpStarted: a Sign-up created an Unverified User.
+	NameUserSignUpStarted = "user.signup_started"
 	// NameUserSignedUp: a Sign-up completed: the User is Verified with their first Workspace.
 	NameUserSignedUp = "user.signed_up"
+	// NameUserEmailConfirmed: the User proved their address, by a Sign-up link or a Sign-in
+	// provider's proof.
+	NameUserEmailConfirmed = "user.email_confirmed"
 	// NameUserIdentityLinked: a Sign-in provider was linked to the account, at a sign-in or by the
 	// User (ADR 0048, ADR 0176).
 	NameUserIdentityLinked = "user.identity_linked"
@@ -70,6 +77,16 @@ type AddressClaimed struct {
 
 func (*AddressClaimed) EventName() string { return NameUserAddressClaimed }
 func (*AddressClaimed) EventVersion() int { return 1 }
+
+// UserSignUpStarted is a Sign-up creating the Unverified User UserID at OccurredAt. It is published
+// in the transaction that creates the User, so the fact is never lost with a mail request.
+type UserSignUpStarted struct {
+	UserID     int64     `json:"userId"`
+	OccurredAt time.Time `json:"occurredAt"`
+}
+
+func (*UserSignUpStarted) EventName() string { return NameUserSignUpStarted }
+func (*UserSignUpStarted) EventVersion() int { return 1 }
 
 // UserSignedUp is a completed Sign-up: the User at Email is Verified with their first Workspace.
 type UserSignedUp struct {
@@ -145,3 +162,13 @@ type EmailChanged struct {
 
 func (*EmailChanged) EventName() string { return NameUserEmailChanged }
 func (*EmailChanged) EventVersion() int { return 1 }
+
+// UserEmailConfirmed is the User UserID proving their address at OccurredAt, whichever way: the
+// Sign-up link, a reset link or a Sign-in provider. Unlike UserSignedUp it welcomes no one.
+type UserEmailConfirmed struct {
+	UserID     int64     `json:"userId"`
+	OccurredAt time.Time `json:"occurredAt"`
+}
+
+func (*UserEmailConfirmed) EventName() string { return NameUserEmailConfirmed }
+func (*UserEmailConfirmed) EventVersion() int { return 1 }

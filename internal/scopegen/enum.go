@@ -106,15 +106,15 @@ var SystemEventActions = Table{
 	}.Decls,
 }
 
-// InstanceActivityActions is the Event read vocabulary of the Instance activity projection.
+// InstanceActivityActions is the actions of the Events the Instance records about its own Users and Workspaces.
 var InstanceActivityActions = Table{
 	Spec:    siteSpec,
-	Out:     "internal/infra/events/instance_activity_gen.go",
-	Package: "events",
+	Out:     "internal/kernel/systemevent/instance_activity_gen.go",
+	Package: "systemevent",
 	Decls: Enum{
 		Schema: "InstanceActivityAction",
 		Type:   "ActivityKind",
-		Doc:    []string{"ActivityKind is a fact that the Instance activity projection records (ADR 0225)."},
+		Doc:    []string{"ActivityKind is the action of an Event the Instance records in its Activity Workspace (ADR 0225, ADR 0231)."},
 	}.Decls,
 }
 

@@ -134,7 +134,7 @@ func TestUpsertIsScopedToTheWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*contacts.Module](env)
 
-	res, err := m.Upsert(t.Context(), env.DB.Scoped(fixtures.GlobexID), contact.SourceManual, contacts.UpsertInput{Email: lo.ToPtr(fixtures.ContactAliceEmail)})
+	res, err := m.Upsert(t.Context(), env.DB.Scoped(fixtures.GlobexID), contact.SourceManual, contacts.UpsertInput{Email: new(fixtures.ContactAliceEmail)})
 	require.NoError(t, err)
 	assert.True(t, res.Created, "Acme's Alice is not Globex's contact")
 	assert.NotEqual(t, int64(fixtures.ContactAliceID), res.Contact.ID)
@@ -145,7 +145,7 @@ func TestResolvePrefersSubjectThenEmailThenPhone(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	got, err := testhelper.Module[*contacts.Module](env).Resolve(ctx, env.DB.Scoped(fixtures.AcmeID), contacts.AliasKeys{SubjectID: new(" user:export-subject "), Email: lo.ToPtr(fixtures.ContactAliceEmail)})
+	got, err := testhelper.Module[*contacts.Module](env).Resolve(ctx, env.DB.Scoped(fixtures.AcmeID), contacts.AliasKeys{SubjectID: new(" user:export-subject "), Email: new(fixtures.ContactAliceEmail)})
 	require.NoError(t, err)
 	require.NotNil(t, got)
 	assert.EqualValues(t, fixtures.ContactExportSubjectID, got.ID, "subject_id wins over email")
@@ -155,7 +155,7 @@ func TestResolvePrefersSubjectThenEmailThenPhone(t *testing.T) {
 	require.NotNil(t, got)
 	assert.EqualValues(t, fixtures.ContactTexterID, got.ID, "falls through to the next key")
 
-	got, err = testhelper.Module[*contacts.Module](env).Resolve(ctx, env.DB.Scoped(fixtures.GlobexID), contacts.AliasKeys{Email: lo.ToPtr(fixtures.ContactAliceEmail)})
+	got, err = testhelper.Module[*contacts.Module](env).Resolve(ctx, env.DB.Scoped(fixtures.GlobexID), contacts.AliasKeys{Email: new(fixtures.ContactAliceEmail)})
 	require.NoError(t, err)
 	assert.Nil(t, got, "another workspace's contact does not resolve")
 

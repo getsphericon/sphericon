@@ -181,12 +181,5 @@ func (h *SecurityHandler) HandleApiKeyAuth(ctx context.Context, operation staffa
 	if err != nil {
 		return ctx, err
 	}
-	switch operation {
-	case staffapi.StaffMeGetOperation, staffapi.StaffInstanceGetLicenseOperation, staffapi.StaffMeChangePasswordOperation,
-		staffapi.StaffMeStartAuthenticatorReplacementOperation, staffapi.StaffMeReplaceAuthenticatorOperation,
-		staffapi.StaffAuthLogoutOperation, staffapi.StaffAuthReconfirmTOTPOperation:
-		return ctx, nil
-	default:
-		return ctx, staffmembers.RequirePermission(auth.StaffMember(ctx), permissions[operation])
-	}
+	return ctx, staffmembers.RequireOperation(auth.StaffMember(ctx), permissions, operation)
 }

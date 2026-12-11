@@ -97,25 +97,23 @@ func changesMark(m *entclient.SignupItemMutation) bool {
 	return marked
 }
 
-// Hook is the ent hook to install on a client bound to a transaction (Client.Use). It calls
-// afterDeletion with the deleted Users after writing their tombstones, within that transaction.
-func Hook(afterDeletion func(context.Context, *entclient.Client, []int64) error) ent.Hook {
-	return func(next ent.Mutator) ent.Mutator {
-		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-			switch mu := m.(type) {
-			case *entclient.UserMutation:
-				return mutateUser(ctx, next, mu, afterDeletion)
-			case *entclient.ConsentRecordMutation:
-				return mutateConsent(ctx, next, mu)
-			case *entclient.SignupItemMutation:
-				return mutateMark(ctx, next, mu)
-			}
-			return next.Mutate(ctx, m)
-		})
-	}
+// Hook is the ent hook to install on a client bound to a transaction (Client.Use). It writes the
+// tombstones of the deleted Users, within that transaction.
+func Hook(next ent.Mutator) ent.Mutator {
+	return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+		switch mu := m.(type) {
+		case *entclient.UserMutation:
+			return mutateUser(ctx, next, mu)
+		case *entclient.ConsentRecordMutation:
+			return mutateConsent(ctx, next, mu)
+		case *entclient.SignupItemMutation:
+			return mutateMark(ctx, next, mu)
+		}
+		return next.Mutate(ctx, m)
+	})
 }
 
-func mutateUser(ctx context.Context, next ent.Mutator, m *entclient.UserMutation, afterDeletion func(context.Context, *entclient.Client, []int64) error) (ent.Value, error) {
+func mutateUser(ctx context.Context, next ent.Mutator, m *entclient.UserMutation) (ent.Value, error) {
 	c := m.Client()
 	switch {
 	case m.Op().Is(ent.OpCreate):
@@ -137,10 +135,7 @@ func mutateUser(ctx context.Context, next ent.Mutator, m *entclient.UserMutation
 		if err != nil || len(ids) == 0 {
 			return v, err
 		}
-		if err := bury(ctx, c, ids); err != nil {
-			return v, err
-		}
-		return v, afterDeletion(ctx, c, ids)
+		return v, bury(ctx, c, ids)
 	case changesUser(m):
 		ids, err := m.IDs(ctx)
 		if err != nil {

@@ -99,11 +99,11 @@ func New(apiURL, token string, opts ...Option) (*Bot, error) {
 	if !ValidToken(token) {
 		return nil, ErrTokenFormat
 	}
-	client := &http.Client{Timeout: timeout}
+	plain := &http.Client{}
 	for _, opt := range opts {
-		opt(client)
+		opt(plain)
 	}
-	client.Transport = httptelemetry.NewPrivateURLTransport(client.Transport)
+	client := httptelemetry.New(httptelemetry.WithTransport(plain.Transport), httptelemetry.WithTimeout(timeout), httptelemetry.WithoutDestination())
 	b, err := telego.NewBot(token,
 		telego.WithAPIServer(strings.TrimRight(apiURL, "/")),
 		telego.WithHTTPClient(client),

@@ -445,7 +445,7 @@ export type StaffInstanceAuditEntryList = {
 
 /**
  * One entry of the Instance audit log (ADR 0070): a Staff member changed a setting of the
- * Instance itself
+ * Instance itself, or the Instance changed it
  */
 export type StaffInstanceAuditEntryResource = {
   /**
@@ -457,9 +457,9 @@ export type StaffInstanceAuditEntryResource = {
    */
   occurredAt: Timestamp;
   /**
-   * The Staff member who made it
+   * The Staff member who made it, absent for a change the Instance made itself
    */
-  actor: StaffResource;
+  actor?: StaffResource;
   /**
    * What was changed
    */

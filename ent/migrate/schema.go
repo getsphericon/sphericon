@@ -1275,7 +1275,6 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "revision", Type: field.TypeInt64},
 		{Name: "subject_id", Type: field.TypeString, Nullable: true},
-		{Name: "activity_user_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "email", Type: field.TypeString, Nullable: true},
 		{Name: "phone", Type: field.TypeString, Nullable: true},
 		{Name: "first_name", Type: field.TypeString, Nullable: true},
@@ -1286,8 +1285,9 @@ var (
 		{Name: "birthday", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "date"}},
 		{Name: "city", Type: field.TypeString, Nullable: true},
 		{Name: "avatar", Type: field.TypeString, Nullable: true},
-		{Name: "source", Type: field.TypeEnum, Enums: []string{"manual", "api", "tracker", "import"}},
+		{Name: "source", Type: field.TypeEnum, Enums: []string{"manual", "api", "tracker", "import", "instance"}},
 		{Name: "custom_fields", Type: field.TypeJSON, Nullable: true},
+		{Name: "user_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
 	// ContactsTable holds the schema information for the "contacts" table.
@@ -1296,6 +1296,12 @@ var (
 		Columns:    ContactsColumns,
 		PrimaryKey: []*schema.Column{ContactsColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "contacts_users_internal_contacts",
+				Columns:    []*schema.Column{ContactsColumns[17]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
 			{
 				Symbol:     "contacts_workspaces_contacts",
 				Columns:    []*schema.Column{ContactsColumns[18]},
@@ -1307,28 +1313,22 @@ var (
 			{
 				Name:    "contacts_email_workspace_id",
 				Unique:  true,
-				Columns: []*schema.Column{ContactsColumns[6], ContactsColumns[18]},
+				Columns: []*schema.Column{ContactsColumns[5], ContactsColumns[18]},
 			},
 			{
 				Name:    "contacts_subject_id_workspace_id",
 				Unique:  true,
 				Columns: []*schema.Column{ContactsColumns[4], ContactsColumns[18]},
-				Annotation: &entsql.IndexAnnotation{
-					Where: "activity_user_id IS NULL",
-				},
 			},
 			{
 				Name:    "contacts_phone_workspace_id",
 				Unique:  true,
-				Columns: []*schema.Column{ContactsColumns[7], ContactsColumns[18]},
+				Columns: []*schema.Column{ContactsColumns[6], ContactsColumns[18]},
 			},
 			{
-				Name:    "contacts_activity_user_id_workspace_id",
+				Name:    "contacts_user_id_workspace_id",
 				Unique:  true,
-				Columns: []*schema.Column{ContactsColumns[5], ContactsColumns[18]},
-				Annotation: &entsql.IndexAnnotation{
-					Where: "activity_user_id IS NOT NULL",
-				},
+				Columns: []*schema.Column{ContactsColumns[17], ContactsColumns[18]},
 			},
 			{
 				Name:    "contact_workspace_id_updated_at_id",
@@ -2062,14 +2062,6 @@ var (
 				Columns: []*schema.Column{EventsColumns[23], EventsColumns[8], EventsColumns[10]},
 			},
 			{
-				Name:    "events_instance_activity_subject_id",
-				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[5]},
-				Annotation: &entsql.IndexAnnotation{
-					Where: "starts_with(action, 'instance_activity.')",
-				},
-			},
-			{
 				Name:    "event_workspace_id_email_action_email_run_at",
 				Unique:  false,
 				Columns: []*schema.Column{EventsColumns[23], EventsColumns[6], EventsColumns[8], EventsColumns[11]},
@@ -2469,7 +2461,7 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "action", Type: field.TypeString},
 		{Name: "diff", Type: field.TypeJSON},
-		{Name: "staff_member_id", Type: field.TypeInt64},
+		{Name: "staff_member_id", Type: field.TypeInt64, Nullable: true},
 	}
 	// InstanceAuditEntriesTable holds the schema information for the "instance_audit_entries" table.
 	InstanceAuditEntriesTable = &schema.Table{
@@ -5338,7 +5330,8 @@ func init() {
 	ConsentStampsTable.Annotation = &entsql.Annotation{
 		Table: "consent_stamps",
 	}
-	ContactsTable.ForeignKeys[0].RefTable = WorkspacesTable
+	ContactsTable.ForeignKeys[0].RefTable = UsersTable
+	ContactsTable.ForeignKeys[1].RefTable = WorkspacesTable
 	ContactsTable.Annotation = &entsql.Annotation{
 		Table: "contacts",
 	}

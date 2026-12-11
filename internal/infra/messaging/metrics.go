@@ -98,3 +98,17 @@ func sendStatusOf(err error) SendStatus {
 		return SendError
 	}
 }
+
+// RecordVerificationSenderConfigurationFailure is the operator's alert signal. One counter
+// per process is enough; the structured logs carry the affected job IDs.
+func RecordVerificationSenderConfigurationFailure(ctx context.Context) {
+	counter, err := otel.Meter(otelScope).Int64Counter(
+		"verification.notice.sender_configuration.failures",
+		metric.WithDescription("Verification Notices blocked by System sender configuration."),
+	)
+	if err != nil {
+		otel.Handle(err)
+		return
+	}
+	counter.Add(ctx, 1)
+}

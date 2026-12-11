@@ -1419,6 +1419,8 @@ func (c *ConverterImpl) ContactExportSourceToResource(source contact.Source) sit
 		siteapiContactExportSource = site.ContactExportSourceAPI
 	case contact.SourceImport:
 		siteapiContactExportSource = site.ContactExportSourceImport
+	case contact.SourceInstance:
+		siteapiContactExportSource = site.ContactExportSourceInstance
 	case contact.SourceManual:
 		siteapiContactExportSource = site.ContactExportSourceManual
 	case contact.SourceTracker:

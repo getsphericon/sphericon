@@ -35,7 +35,7 @@ func TestUpsertBatchRunsEachItemIndependentlyAndInOrder(t *testing.T) {
 
 	out, err := intake.UpsertBatch(t.Context(), env.DB.Scoped(fixtures.AcmeID), contact.SourceManual, []contacts.IntakeInput{
 		{Email: new("batch.new@example.com"), CustomFields: map[string]any{"source": "import"}},
-		{Email: lo.ToPtr(fixtures.ContactAliceEmail), FirstName: patch.Set("Alicia")},
+		{Email: new(fixtures.ContactAliceEmail), FirstName: patch.Set("Alicia")},
 		{FirstName: patch.Set("No identity")},
 	})
 	require.NoError(t, err)
@@ -107,7 +107,7 @@ func TestUpsertBatchUpdatesAnAddressTheWorkspaceHoldsWhateverItsDomain(t *testin
 
 	// example.com is outside the zones, so it is NXDOMAIN here; Alice holds the address already.
 	out, err := intake.UpsertBatch(t.Context(), env.DB.Scoped(fixtures.AcmeID), contact.SourceAPI, []contacts.IntakeInput{
-		{Email: lo.ToPtr(fixtures.ContactAliceEmail), FirstName: patch.Set("Alicia")},
+		{Email: new(fixtures.ContactAliceEmail), FirstName: patch.Set("Alicia")},
 	})
 	require.NoError(t, err)
 

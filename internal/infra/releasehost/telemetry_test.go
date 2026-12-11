@@ -82,6 +82,6 @@ func TestReleaseFetchTracesAPIAndDownloadWithoutExposingTheSignedURL(t *testing.
 		assert.Equal(t, trace.SpanKindClient, span.SpanKind())
 		assert.Equal(t, parent.SpanContext(), span.Parent())
 		_, hasURL := lo.Find(span.Attributes(), func(a attribute.KeyValue) bool { return a.Key == "url.full" })
-		assert.Equal(t, hit.query != signed, hasURL)
+		assert.False(t, hasURL)
 	}
 }

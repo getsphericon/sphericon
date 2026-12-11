@@ -137,7 +137,7 @@ func TestChannelStateTellsWhenTheOptOutOccurred(t *testing.T) {
 
 	states := statesOf(t, env, fixtures.TyrellID)
 
-	assert.Equal(t, []eligibility.OptOut{{Scope: sendingsource.Broadcasts(), At: stopped, Via: lo.ToPtr(unsubscribe.ViaLink)}},
+	assert.Equal(t, []eligibility.OptOut{{Scope: sendingsource.Broadcasts(), At: stopped, Via: new(unsubscribe.ViaLink)}},
 		states[fixtures.TyrellMatrixCleanID][channels.Email].OptOuts)
 }
 
@@ -189,7 +189,7 @@ func TestChannelStatesOnTelegram(t *testing.T) {
 	assert.Equal(t, eligibility.ChannelState{Destination: "77401", State: eligibility.StateMayReceive},
 		states[fixtures.ContactLacunaTwoChatsID][channels.Telegram])
 	stopped := eligibility.OptOut{
-		Scope: sendingsource.Broadcasts(), At: time.Date(2026, 2, 2, 0, 0, 0, 0, time.UTC), Via: lo.ToPtr(unsubscribe.ViaManual),
+		Scope: sendingsource.Broadcasts(), At: time.Date(2026, 2, 2, 0, 0, 0, 0, time.UTC), Via: new(unsubscribe.ViaManual),
 	}
 	assert.Equal(t, eligibility.ChannelState{
 		Destination: "77407", State: eligibility.StateOptedOut, OptOuts: []eligibility.OptOut{stopped}, OptedOutBy: &stopped,

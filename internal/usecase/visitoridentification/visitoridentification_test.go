@@ -59,7 +59,7 @@ func TestIdentifyCreatesTheContactBindsTheDeviceAndStitchesEarlierEvents(t *test
 func TestIdentifyReusesAnExistingContactAndDevice(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	input := visitoridentification.Input{VisitorID: "dev-known", Email: lo.ToPtr(fixtures.ContactAliceEmail)}
+	input := visitoridentification.Input{VisitorID: "dev-known", Email: new(fixtures.ContactAliceEmail)}
 
 	require.NoError(t, testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, env.DB.Scoped(fixtures.AcmeID), input))
 	require.NoError(t, testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, env.DB.Scoped(fixtures.AcmeID), input), "identify is idempotent")
@@ -145,7 +145,7 @@ func TestAClaimFillsNoAliasKeyOfAContactThatExists(t *testing.T) {
 	ctx := t.Context()
 
 	err := testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, env.DB.Scoped(fixtures.AcmeID), visitoridentification.Input{
-		VisitorID: "dev-phone", Email: lo.ToPtr(fixtures.ContactAliceEmail), Phone: new("+14155550199"), SubjectID: new("claimed-subject"),
+		VisitorID: "dev-phone", Email: new(fixtures.ContactAliceEmail), Phone: new("+14155550199"), SubjectID: new("claimed-subject"),
 	})
 	require.NoError(t, err)
 

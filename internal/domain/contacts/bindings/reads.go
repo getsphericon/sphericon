@@ -29,6 +29,20 @@ func (r *Reads) OwnTelegramUsers(ctx context.Context, s *ent.Scoped, contactID i
 		Strings(ctx)
 }
 
+// OwnTelegramUsersInOrder are the Telegram users of the Contact's own Bindings, once each, in the
+// order the Bindings were made.
+func (r *Reads) OwnTelegramUsersInOrder(ctx context.Context, s *ent.Scoped, contactID int64) ([]string, error) {
+	users, err := s.Binding().Query().
+		Where(binding.ChannelEQ(binding.ChannelTelegram), binding.ContactID(contactID)).
+		Order(binding.ByID()).
+		Select(binding.FieldDestination).
+		Strings(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return lo.Uniq(users), nil
+}
+
 // OwnTelegramUsersOf is OwnTelegramUsers of each of contactIDs, in one read; a Contact with none
 // has no entry.
 func (r *Reads) OwnTelegramUsersOf(ctx context.Context, s *ent.Scoped, contactIDs []int64) (map[int64][]string, error) {

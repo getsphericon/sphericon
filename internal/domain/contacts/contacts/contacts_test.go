@@ -157,13 +157,13 @@ func TestUpsertDoesNotResolveAnotherWorkspacesContact(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*contacts.Module](env)
 
-	res, err := m.Upsert(t.Context(), env.DB.Scoped(fixtures.GlobexID), contact.SourceManual, contacts.UpsertInput{Email: lo.ToPtr(fixtures.ContactAliceEmail)})
+	res, err := m.Upsert(t.Context(), env.DB.Scoped(fixtures.GlobexID), contact.SourceManual, contacts.UpsertInput{Email: new(fixtures.ContactAliceEmail)})
 	require.NoError(t, err)
 	assert.True(t, res.Created, "Alice's email is free in Globex, so a new contact is made")
 	assert.NotEqual(t, int64(fixtures.ContactAliceID), res.Contact.ID)
 	assert.Equal(t, int64(fixtures.GlobexID), res.Contact.WorkspaceID)
 
-	found, err := testhelper.Module[*contacts.Module](env).Resolve(t.Context(), env.DB.Scoped(fixtures.GlobexID), contacts.AliasKeys{Email: lo.ToPtr(fixtures.ContactBobEmail)})
+	found, err := testhelper.Module[*contacts.Module](env).Resolve(t.Context(), env.DB.Scoped(fixtures.GlobexID), contacts.AliasKeys{Email: new(fixtures.ContactBobEmail)})
 	require.NoError(t, err)
 	assert.Nil(t, found, "an Acme contact is invisible to a Globex-scoped resolve")
 }
@@ -172,7 +172,7 @@ func TestResolveIDFindsExistingContactsOnly(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	id, err := testhelper.Module[*contacts.Module](env).ResolveID(ctx, env.DB.Scoped(fixtures.AcmeID), contacts.AliasKeys{Email: lo.ToPtr(fixtures.ContactAliceEmail)})
+	id, err := testhelper.Module[*contacts.Module](env).ResolveID(ctx, env.DB.Scoped(fixtures.AcmeID), contacts.AliasKeys{Email: new(fixtures.ContactAliceEmail)})
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.ContactAliceID, id)
 
@@ -180,7 +180,7 @@ func TestResolveIDFindsExistingContactsOnly(t *testing.T) {
 	require.NoError(t, err)
 	assert.Zero(t, id, "never creates")
 
-	id, err = testhelper.Module[*contacts.Module](env).ResolveID(ctx, env.DB.Scoped(fixtures.GlobexID), contacts.AliasKeys{Email: lo.ToPtr(fixtures.ContactAliceEmail)})
+	id, err = testhelper.Module[*contacts.Module](env).ResolveID(ctx, env.DB.Scoped(fixtures.GlobexID), contacts.AliasKeys{Email: new(fixtures.ContactAliceEmail)})
 	require.NoError(t, err)
 	assert.Zero(t, id, "another workspace's contact is not resolved")
 }

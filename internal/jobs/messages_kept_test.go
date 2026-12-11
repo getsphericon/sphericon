@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/unverifieduserprune"
 	"github.com/getsphericon/sphericon/internal/usecase/workspacedeletion"
 )
 
@@ -106,6 +107,7 @@ func runDailyPrunes(t *testing.T, env *testhelper.TestEnv) {
 		CapturedMessages: testhelper.Module[*capturedmessages.Module](env),
 		FrequencyCaps:    testhelper.Module[*frequencycap.Module](env),
 		Users:            testhelper.Module[*users.Module](env),
+		UnverifiedPrune:  testhelper.Module[*unverifieduserprune.UseCase](env),
 		Passkeys:         testhelper.Module[*passkeys.Module](env),
 		Chats:            testhelper.Module[*bindings.Chats](env),
 		Deletion:         testhelper.Module[*workspacedeletion.UseCase](env),

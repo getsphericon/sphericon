@@ -66,7 +66,7 @@ func (c *ConverterImpl) InstanceAuditEntryToResource(source *ent.InstanceAuditEn
 	if source != nil {
 		staffapiStaffInstanceAuditEntryResource.ID = staff.EntityId((*source).ID)
 		staffapiStaffInstanceAuditEntryResource.OccurredAt = timestamp((*source).CreatedAt)
-		staffapiStaffInstanceAuditEntryResource.Actor = c.StaffMemberToResource((*source).Edges.StaffMember)
+		staffapiStaffInstanceAuditEntryResource.Actor = optStaffMember(c, (*source).Edges.StaffMember)
 		staffapiStaffInstanceAuditEntryResource.Action = staff.InstanceAuditAction((*source).Action)
 		staffapiStaffInstanceAuditEntryResource.Diff = instanceAuditDiff((*source).Diff)
 	}

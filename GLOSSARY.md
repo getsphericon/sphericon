@@ -846,6 +846,12 @@ not the platform. Applies to Broadcast and Automation sends; Transactional sends
 delayed or deferred by it but still count against the 24-hour total.
 _Avoid_: Send rate limit, send limit, throttle (as a noun for the limit), quota
 
+**SES-compatible service**:
+An email provider other than Amazon SES that takes the SES API at an endpoint of its own. An
+Integration connects to it or to Amazon SES, chosen when the Integration is created and never
+changed. It reports no limit of its own, so the customer gives its Provider limit.
+_Avoid_: Custom SES, SES endpoint (as the name of the service)
+
 **Send cap**:
 The most messages a Workspace may send per rolling 24 hours across all its Integrations and
 Channels, each message counting once whatever its Channel, set by

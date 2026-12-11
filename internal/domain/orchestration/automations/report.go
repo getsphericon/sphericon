@@ -180,10 +180,11 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, p Report
 	if err != nil {
 		return Report{}, err
 	}
-	revenue, err := m.revenues.CreditedToAutomations(ctx, s, id)
+	earned, err := m.revenues.CreditedToAutomation(ctx, s, id)
 	if err != nil {
 		return Report{}, err
 	}
+	revenue, stepAmounts := earned.Figures, earned.Steps
 	tracked, err := trackedOf(ctx, s, []int64{id})
 	if err != nil {
 		return Report{}, err
@@ -214,10 +215,6 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, p Report
 	if len(delivery) > 0 {
 		report.Delivered, report.Bounced, report.Complained = delivery[0].Delivered, delivery[0].Bounced, delivery[0].Complained
 		report.Captured = delivery[0].Captured
-	}
-	stepAmounts, err := m.revenues.CreditedToAutomationSteps(ctx, s, id)
-	if err != nil {
-		return Report{}, err
 	}
 	if err := stepFiguresOf(ctx, s, id, sent, tracked, stepAmounts, &report); err != nil {
 		return Report{}, err

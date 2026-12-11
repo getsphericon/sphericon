@@ -22,9 +22,15 @@ form even told it that the Integration's From would be used until a domain was v
 - **A send does not start without one.** Sending or scheduling a Broadcast, publishing a Broadcast
   series and publishing an Automation are refused, like a Transactional request already is, while
   the From they would send from (their own, else the Integration's; an Automation's send step has
-  none of its own) is on no verified Sending domain. A Broadcast's refusal is on its From field,
-  where the verified Sending domains are offered; an Automation's, which has no From field, leads
-  to Domains. The start asks the send's own gate, without sending, so the two cannot drift.
+  none of its own) is on no verified Sending domain. A Broadcast's refusal is the From save check's
+  own, on its From field, where the verified Sending domains are offered; its review, read before
+  the confirmation opens, refuses it too. An Automation's, which has no From field, has a problem
+  code of its own and leads to Domains; it comes at Publish, like the postal address's. The start
+  asks the send's own gate, without sending, so the two cannot drift.
+- **Send now arms a Broadcast as Schedule does.** It refuses what Schedule refuses: no postal
+  address, a Send route that cannot send, a From on no verified Sending domain, content its Channel
+  cannot send. A Send route that cannot send was held after Send now; it is refused before it, as
+  at Schedule.
 - **A test send keeps [[0041-test-send-falls-back-to-the-system-sender]].** With no verified Sending
   domain the System sender sends it to the asker; otherwise it is already refused at once.
 - **The `unverified_domain` hold stays** for a send that started from a verified domain that then

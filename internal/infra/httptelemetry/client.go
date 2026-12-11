@@ -1,74 +1,65 @@
-// Package httptelemetry instruments outbound HTTP calls that carry credentials in URLs.
+// Package httptelemetry builds every outbound HTTP client of the app (ADR 0224): traced, with client
+// metrics, and without the full URL on a span, since a URL can carry a credential in its path or in
+// any query parameter. otelhttp's own default only redacts recognized keys.
 package httptelemetry
 
 import (
-	"context"
 	"net/http"
-	"slices"
+	"time"
 
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 	"go.opentelemetry.io/otel"
-	"go.opentelemetry.io/otel/attribute"
-	"go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/semconv/v1.45.0"
-	"go.opentelemetry.io/otel/trace"
-	"go.opentelemetry.io/otel/trace/embedded"
+
+	"github.com/getsphericon/sphericon/internal/infra/redactspan"
 )
 
-// NewPrivateURLTransport instruments calls whose URL may carry credentials in the path or in
-// arbitrary query parameters. otelhttp's default only redacts recognized keys, so omit the full
-// URL and free-form error descriptions on these client spans. The underlying request and error
-// still go to their ordinary destinations.
-func NewPrivateURLTransport(base http.RoundTripper) http.RoundTripper {
-	return otelhttp.NewTransport(base, otelhttp.WithTracerProvider(privateURLProvider{}))
+// Option changes the client New builds.
+type Option func(*config)
+
+type config struct {
+	withoutDestination bool
+	transport          http.RoundTripper
+	timeout            time.Duration
+	checkRedirect      func(req *http.Request, via []*http.Request) error
 }
 
-// NewPrivateDestinationTransport also omits the host and port from metrics for
-// a destination that can be set per Workspace.
-func NewPrivateDestinationTransport(base http.RoundTripper) http.RoundTripper {
-	return otelhttp.NewTransport(base,
-		otelhttp.WithTracerProvider(privateURLProvider{}),
-		otelhttp.WithMeterProvider(privateURLMeterProvider{otel.GetMeterProvider()}),
-	)
+// WithoutDestination also omits the host and port from the client's metrics, for a destination that
+// can be set per Workspace (webhooks), or one that names the party behind a Workspace (Telegram,
+// signed release downloads).
+func WithoutDestination() Option {
+	return func(c *config) { c.withoutDestination = true }
 }
 
-type privateURLProvider struct {
-	embedded.TracerProvider
+// WithTransport sets the transport the traced one wraps (the default transport when not set): a
+// library's own, one that dials through a proxy or a guard, or a recorded one in a test.
+func WithTransport(base http.RoundTripper) Option {
+	return func(c *config) { c.transport = base }
 }
 
-func (privateURLProvider) Tracer(name string, opts ...trace.TracerOption) trace.Tracer {
-	return privateURLTracer{name: name, options: opts}
+// WithTimeout bounds each call (no bound when not set).
+func WithTimeout(timeout time.Duration) Option {
+	return func(c *config) { c.timeout = timeout }
 }
 
-type privateURLTracer struct {
-	embedded.Tracer
-
-	name    string
-	options []trace.TracerOption
+// WithCheckRedirect sets the redirect policy of the client (the default policy when not set).
+func WithCheckRedirect(check func(req *http.Request, via []*http.Request) error) Option {
+	return func(c *config) { c.checkRedirect = check }
 }
 
-//nolint:spancheck // otelhttp ends the returned span on transport errors and response body completion.
-func (t privateURLTracer) Start(ctx context.Context, name string, opts ...trace.SpanStartOption) (context.Context, trace.Span) {
-	// Match otelhttp's ordinary provider selection when it can use the active parent provider.
-	provider := otel.GetTracerProvider()
-	if parent := trace.SpanFromContext(ctx); parent.SpanContext().IsValid() {
-		provider = parent.TracerProvider()
+// New is the one HTTP client for an outbound call: traced, its spans without the full URL.
+func New(opts ...Option) *http.Client {
+	var cfg config
+	for _, opt := range opts {
+		opt(&cfg)
 	}
-	ctx, span := provider.Tracer(t.name, t.options...).Start(ctx, name, opts...)
-	// The wrapper is for otelhttp only. Any inner instrumentation sees the SDK span in ctx.
-	return ctx, privateURLSpan{Span: span}
-}
-
-type privateURLSpan struct {
-	trace.Span
-}
-
-func (s privateURLSpan) SetAttributes(attributes ...attribute.KeyValue) {
-	s.Span.SetAttributes(slices.DeleteFunc(slices.Clone(attributes), func(kv attribute.KeyValue) bool {
-		return kv.Key == semconv.URLFullKey
-	})...)
-}
-
-func (s privateURLSpan) SetStatus(code codes.Code, _ string) {
-	s.Span.SetStatus(code, "")
+	otelOpts := []otelhttp.Option{otelhttp.WithTracerProvider(redactspan.NewProvider(semconv.URLFullKey))}
+	if cfg.withoutDestination {
+		otelOpts = append(otelOpts, otelhttp.WithMeterProvider(privateURLMeterProvider{otel.GetMeterProvider()}))
+	}
+	return &http.Client{
+		Transport:     otelhttp.NewTransport(cfg.transport, otelOpts...),
+		Timeout:       cfg.timeout,
+		CheckRedirect: cfg.checkRedirect,
+	}
 }

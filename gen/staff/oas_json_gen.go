@@ -961,6 +961,46 @@ func (s *OptStaffLegalDocumentVersion) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes StaffResource as json.
+func (o OptStaffResource) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes StaffResource from json.
+func (o *OptStaffResource) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptStaffResource to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptStaffResource) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptStaffResource) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		*s = OptStaffResource{}
+		return nil
+	}
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes string as json.
 func (o OptString) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -3360,8 +3400,10 @@ func (s *StaffInstanceAuditEntryResource) encodeFields(e *jx.Encoder) {
 		s.OccurredAt.Encode(e)
 	}
 	{
-		e.FieldStart("actor")
-		s.Actor.Encode(e)
+		if s.Actor.Set {
+			e.FieldStart("actor")
+			s.Actor.Encode(e)
+		}
 	}
 	{
 		e.FieldStart("action")
@@ -3411,8 +3453,8 @@ func (s *StaffInstanceAuditEntryResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"occurredAt\"")
 			}
 		case "actor":
-			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
+				s.Actor.Reset()
 				if err := s.Actor.Decode(d); err != nil {
 					return err
 				}
@@ -3450,7 +3492,7 @@ func (s *StaffInstanceAuditEntryResource) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00011111,
+		0b00011011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
