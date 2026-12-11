@@ -1,4 +1,4 @@
-import { Button, EmptyState, Stack, Text, VisuallyHidden } from '@mantine/core'
+import { EmptyState, Stack, Text, VisuallyHidden } from '@mantine/core'
 import type { TitleOrder } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
 import type { DataGridColumnDef, UseDataGridOptions } from '@mantine/data-grid'
@@ -21,7 +21,6 @@ import type { RowClick } from './DataTable.tsx'
 import { PageHeader } from './PageHeader.tsx'
 import { QueryBoundary } from './QueryBoundary.tsx'
 import { RelativeTime } from './RelativeTime.tsx'
-import { TableRefresh } from './TableRefresh.tsx'
 import { useTableSearch } from './useTableSearch.tsx'
 
 interface Page {
@@ -58,6 +57,8 @@ interface PagedTableProps<TPage extends Page, TError extends ApiErrorLike, TKey 
   // The grid's text search of a list embedded in a page or a drawer that has its title already (no
   // `pageHeader`): a DataGrid.GlobalFilter, first in the table toolbar.
   searchField?: ReactNode
+  // The page's own switches (Live, machine events) in the table's toolbar, after its filters.
+  switches?: ReactNode
   // The order the server sorts the whole collection in, from the route's search, and the change of
   // it from a sortable column's header; a new order starts again from the first page.
   sort?: Sort
@@ -136,6 +137,7 @@ function PagedTableBody<TPage extends Page, TError extends ApiErrorLike, TKey ex
   collection,
   pageHeader,
   searchField,
+  switches,
 }: PagedTableProps<TPage, TError, TKey>) {
   const { t } = useTranslation()
   const list = useQuery({
@@ -206,34 +208,27 @@ function PagedTableBody<TPage extends Page, TError extends ApiErrorLike, TKey ex
             )),
           ...(columnVisibility && { columnVisibility }),
         }}
+        // Zero results of a search or filter is the shared no-match state of DataTable.
+        noMatch={{
+          active: searched,
+          onClear: () => changeSearch({ ...unfiltered, search: undefined }),
+        }}
         emptyState={
-          searched ? (
-            <EmptyState title={t(($) => $.table.noSearchResults)}>
-              <EmptyState.Actions>
-                <Button
-                  variant="default"
-                  onClick={() => changeSearch({ ...unfiltered, search: undefined })}
-                >
-                  {t(($) => $.table.clearFilter)}
-                </Button>
-              </EmptyState.Actions>
-            </EmptyState>
-          ) : (
-            <EmptyState title={empty.title} description={empty.description}>
-              {empty.action ? <EmptyState.Actions>{empty.action}</EmptyState.Actions> : null}
-            </EmptyState>
-          )
+          <EmptyState title={empty.title} description={empty.description}>
+            {empty.action ? <EmptyState.Actions>{empty.action}</EmptyState.Actions> : null}
+          </EmptyState>
         }
+        refreshQueryKey={options.queryKey}
+        toolbarFilter={
+          <>
+            {pageHeader ? pageHeader.search : searchField}
+            {pageHeader ? pageHeader.toolbar : <Text fw={600}>{collection}</Text>}
+            <DataGrid.ClearFilters />
+          </>
+        }
+        switches={switches}
+        tableActions={pageHeader?.tableActions}
       >
-        {/* The grid places its toolbar by the element's type, so it is a child of its own. */}
-        <DataGrid.Toolbar>
-          <PagedTableToolbar
-            collection={collection}
-            pageHeader={pageHeader}
-            searchField={searchField}
-            queryKey={options.queryKey}
-          />
-        </DataGrid.Toolbar>
         {list.data ? <DataGrid.Footer withPageSize={false} /> : null}
       </DataTable>
     </>
@@ -275,34 +270,4 @@ function gridSearch<T extends RowData>(
     onColumnFiltersChange: (update) =>
       onFilters(filterValues(functionalUpdate(update, columnFilters))),
   }
-}
-
-// The toolbar above the rows, its items the grid toolbar's own, which wraps them on a narrow
-// screen. A full-page list puts its page header above the grid, the collection's name as the title
-// and the add control at its right, then this toolbar: search and filters at the left, the
-// table's actions as icons at the right (`tableActions`, Refresh), past the toolbar's spacer.
-// Embedded lists name the collection where the filters go. The grid's own Clear filters follows the
-// filters, shown while one is set.
-function PagedTableToolbar({
-  collection,
-  pageHeader,
-  searchField,
-  queryKey,
-}: {
-  collection: string
-  pageHeader: PageHeaderSlots | undefined
-  searchField: ReactNode
-  queryKey: QueryKey
-}) {
-  return (
-    <>
-      {pageHeader ? pageHeader.search : searchField}
-      {pageHeader ? pageHeader.toolbar : <Text fw={600}>{collection}</Text>}
-      <DataGrid.ClearFilters />
-      {/* The grid toolbar's own spacer, which its default toolbar puts before its actions. */}
-      <div data-toolbar-spacer />
-      {pageHeader?.tableActions}
-      <TableRefresh queryKey={queryKey} size="grid-toolbar" />
-    </>
-  )
 }
