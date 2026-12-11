@@ -20,7 +20,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -385,7 +384,7 @@ func TestStaffInvitationDeliveryFailureIsVisibleAndRetriesTheSameInvitation(t *t
 
 	list, err := operator.StaffJobsList(t.Context(), staffapi.StaffJobsListParams{State: staffapi.NewOptString("retryable")})
 	require.NoError(t, err)
-	index := slices.IndexFunc(list.Items, func(row staffapi.StaffJob) bool { return row.Kind == (jobs.SendNoticeArgs{}).Kind() })
+	index := slices.IndexFunc(list.Items, func(row staffapi.StaffJob) bool { return row.Kind == (staffmembers.DeliverInvitationArgs{}).Kind() })
 	require.NotEqual(t, -1, index, "the job queue lists the failed invitation send")
 	id := list.Items[index].ID
 	detail, err := operator.StaffJobsGet(t.Context(), staffapi.StaffJobsGetParams{ID: id})

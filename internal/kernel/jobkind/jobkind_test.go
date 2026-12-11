@@ -75,8 +75,9 @@ var jobSources = []string{"cmd", "config", "ee", "internal"}
 // it holds no Workspace's data. An args type with no field is a job of the Instance (a periodic
 // sweep) and needs no entry.
 var instanceJobsWithArgs = map[string]string{
-	"internal/domain/content/images.DeleteFilesArgs": "the random storage keys of a Workspace's erased Images: no personal data, and the erase's purge of the Workspace's jobs must not take the job that deletes them",
-	"internal/jobs.SendNoticeArgs":                   "a Notice to a User's own address (ADR 0105): account mail, gone with the User, not with a Workspace",
+	"internal/domain/content/images.DeleteFilesArgs":              "the random storage keys of a Workspace's erased Images: no personal data, and the erase's purge of the Workspace's jobs must not take the job that deletes them",
+	"internal/domain/identity/staffmembers.DeliverInvitationArgs": "the id and generation of a Staff invitation: no Workspace, no address, no link",
+	"internal/jobs.SendNoticeArgs":                                "a Notice to a User's own address (ADR 0105): account mail, gone with the User, not with a Workspace",
 }
 
 // workspaceEmbeds are the embedded types that name a job's Workspace at jobkind.WorkspaceArg, by
