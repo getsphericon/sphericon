@@ -3,7 +3,6 @@ package jobs_test
 import (
 	"testing"
 
-	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/domain/content/images"
@@ -24,6 +23,6 @@ func TestDeleteImageFilesDeletesTheKeysAndCountsAGoneKeyAsDeleted(t *testing.T) 
 	again := worker.Work(t.Context(), job(args))
 
 	require.NoError(t, first)
-	assert.ErrorIs(t, gone, images.ErrNotFound)
+	require.ErrorIs(t, gone, images.ErrNotFound)
 	require.NoError(t, again)
 }
