@@ -15615,13 +15615,14 @@ func (s *CreateIntegrationConfigInput) SetOneOf(val CreateIntegrationConfigInput
 // CreateIntegrationConfigInputSum represents sum type.
 type CreateIntegrationConfigInputSum struct {
 	// Type selects the active sum variant, switch on this field.
-	Type                           CreateIntegrationConfigInputSumType
-	SmtpConfigInput                SmtpConfigInput
-	CreateSesConfigInput           CreateSesConfigInput
-	CreateSesCompatibleConfigInput CreateSesCompatibleConfigInput
-	InboxConfigInput               InboxConfigInput
-	CreateTelegramConfigInput      CreateTelegramConfigInput
-	CreateTwilioConfigInput        CreateTwilioConfigInput
+	Type                             CreateIntegrationConfigInputSumType
+	SmtpConfigInput                  SmtpConfigInput
+	CreateSesConfigInput             CreateSesConfigInput
+	CreateSesCompatibleConfigInput   CreateSesCompatibleConfigInput
+	InboxConfigInput                 InboxConfigInput
+	CreateTelegramConfigInput        CreateTelegramConfigInput
+	CreateTwilioApiKeyConfigInput    CreateTwilioApiKeyConfigInput
+	CreateTwilioAuthTokenConfigInput CreateTwilioAuthTokenConfigInput
 }
 
 // CreateIntegrationConfigInputSumType is oneOf type of CreateIntegrationConfigInputSum.
@@ -15629,12 +15630,13 @@ type CreateIntegrationConfigInputSumType string
 
 // Possible values for CreateIntegrationConfigInputSumType.
 const (
-	SmtpConfigInputCreateIntegrationConfigInputSum                CreateIntegrationConfigInputSumType = "smtp"
-	CreateSesConfigInputCreateIntegrationConfigInputSum           CreateIntegrationConfigInputSumType = "ses"
-	CreateSesCompatibleConfigInputCreateIntegrationConfigInputSum CreateIntegrationConfigInputSumType = "sesCompatible"
-	InboxConfigInputCreateIntegrationConfigInputSum               CreateIntegrationConfigInputSumType = "inbox"
-	CreateTelegramConfigInputCreateIntegrationConfigInputSum      CreateIntegrationConfigInputSumType = "telegram"
-	CreateTwilioConfigInputCreateIntegrationConfigInputSum        CreateIntegrationConfigInputSumType = "twilio"
+	SmtpConfigInputCreateIntegrationConfigInputSum                  CreateIntegrationConfigInputSumType = "smtp"
+	CreateSesConfigInputCreateIntegrationConfigInputSum             CreateIntegrationConfigInputSumType = "ses"
+	CreateSesCompatibleConfigInputCreateIntegrationConfigInputSum   CreateIntegrationConfigInputSumType = "sesCompatible"
+	InboxConfigInputCreateIntegrationConfigInputSum                 CreateIntegrationConfigInputSumType = "inbox"
+	CreateTelegramConfigInputCreateIntegrationConfigInputSum        CreateIntegrationConfigInputSumType = "telegram"
+	CreateTwilioApiKeyConfigInputCreateIntegrationConfigInputSum    CreateIntegrationConfigInputSumType = "twilioApiKey"
+	CreateTwilioAuthTokenConfigInputCreateIntegrationConfigInputSum CreateIntegrationConfigInputSumType = "twilioAuthToken"
 )
 
 // IsSmtpConfigInput reports whether CreateIntegrationConfigInputSum is SmtpConfigInput.
@@ -15662,9 +15664,14 @@ func (s CreateIntegrationConfigInputSum) IsCreateTelegramConfigInput() bool {
 	return s.Type == CreateTelegramConfigInputCreateIntegrationConfigInputSum
 }
 
-// IsCreateTwilioConfigInput reports whether CreateIntegrationConfigInputSum is CreateTwilioConfigInput.
-func (s CreateIntegrationConfigInputSum) IsCreateTwilioConfigInput() bool {
-	return s.Type == CreateTwilioConfigInputCreateIntegrationConfigInputSum
+// IsCreateTwilioApiKeyConfigInput reports whether CreateIntegrationConfigInputSum is CreateTwilioApiKeyConfigInput.
+func (s CreateIntegrationConfigInputSum) IsCreateTwilioApiKeyConfigInput() bool {
+	return s.Type == CreateTwilioApiKeyConfigInputCreateIntegrationConfigInputSum
+}
+
+// IsCreateTwilioAuthTokenConfigInput reports whether CreateIntegrationConfigInputSum is CreateTwilioAuthTokenConfigInput.
+func (s CreateIntegrationConfigInputSum) IsCreateTwilioAuthTokenConfigInput() bool {
+	return s.Type == CreateTwilioAuthTokenConfigInputCreateIntegrationConfigInputSum
 }
 
 // SetSmtpConfigInput sets CreateIntegrationConfigInputSum to SmtpConfigInput.
@@ -15772,32 +15779,53 @@ func NewCreateTelegramConfigInputCreateIntegrationConfigInputSum(v CreateTelegra
 	return s
 }
 
-// SetCreateTwilioConfigInput sets CreateIntegrationConfigInputSum to CreateTwilioConfigInput.
-func (s *CreateIntegrationConfigInputSum) SetCreateTwilioConfigInput(v CreateTwilioConfigInput) {
-	s.Type = CreateTwilioConfigInputCreateIntegrationConfigInputSum
-	s.CreateTwilioConfigInput = v
+// SetCreateTwilioApiKeyConfigInput sets CreateIntegrationConfigInputSum to CreateTwilioApiKeyConfigInput.
+func (s *CreateIntegrationConfigInputSum) SetCreateTwilioApiKeyConfigInput(v CreateTwilioApiKeyConfigInput) {
+	s.Type = CreateTwilioApiKeyConfigInputCreateIntegrationConfigInputSum
+	s.CreateTwilioApiKeyConfigInput = v
 }
 
-// GetCreateTwilioConfigInput returns CreateTwilioConfigInput and true boolean if CreateIntegrationConfigInputSum is CreateTwilioConfigInput.
-func (s CreateIntegrationConfigInputSum) GetCreateTwilioConfigInput() (v CreateTwilioConfigInput, ok bool) {
-	if !s.IsCreateTwilioConfigInput() {
+// GetCreateTwilioApiKeyConfigInput returns CreateTwilioApiKeyConfigInput and true boolean if CreateIntegrationConfigInputSum is CreateTwilioApiKeyConfigInput.
+func (s CreateIntegrationConfigInputSum) GetCreateTwilioApiKeyConfigInput() (v CreateTwilioApiKeyConfigInput, ok bool) {
+	if !s.IsCreateTwilioApiKeyConfigInput() {
 		return v, false
 	}
-	return s.CreateTwilioConfigInput, true
+	return s.CreateTwilioApiKeyConfigInput, true
 }
 
-// NewCreateTwilioConfigInputCreateIntegrationConfigInputSum returns new CreateIntegrationConfigInputSum from CreateTwilioConfigInput.
-func NewCreateTwilioConfigInputCreateIntegrationConfigInputSum(v CreateTwilioConfigInput) CreateIntegrationConfigInputSum {
+// NewCreateTwilioApiKeyConfigInputCreateIntegrationConfigInputSum returns new CreateIntegrationConfigInputSum from CreateTwilioApiKeyConfigInput.
+func NewCreateTwilioApiKeyConfigInputCreateIntegrationConfigInputSum(v CreateTwilioApiKeyConfigInput) CreateIntegrationConfigInputSum {
 	var s CreateIntegrationConfigInputSum
-	s.SetCreateTwilioConfigInput(v)
+	s.SetCreateTwilioApiKeyConfigInput(v)
+	return s
+}
+
+// SetCreateTwilioAuthTokenConfigInput sets CreateIntegrationConfigInputSum to CreateTwilioAuthTokenConfigInput.
+func (s *CreateIntegrationConfigInputSum) SetCreateTwilioAuthTokenConfigInput(v CreateTwilioAuthTokenConfigInput) {
+	s.Type = CreateTwilioAuthTokenConfigInputCreateIntegrationConfigInputSum
+	s.CreateTwilioAuthTokenConfigInput = v
+}
+
+// GetCreateTwilioAuthTokenConfigInput returns CreateTwilioAuthTokenConfigInput and true boolean if CreateIntegrationConfigInputSum is CreateTwilioAuthTokenConfigInput.
+func (s CreateIntegrationConfigInputSum) GetCreateTwilioAuthTokenConfigInput() (v CreateTwilioAuthTokenConfigInput, ok bool) {
+	if !s.IsCreateTwilioAuthTokenConfigInput() {
+		return v, false
+	}
+	return s.CreateTwilioAuthTokenConfigInput, true
+}
+
+// NewCreateTwilioAuthTokenConfigInputCreateIntegrationConfigInputSum returns new CreateIntegrationConfigInputSum from CreateTwilioAuthTokenConfigInput.
+func NewCreateTwilioAuthTokenConfigInputCreateIntegrationConfigInputSum(v CreateTwilioAuthTokenConfigInput) CreateIntegrationConfigInputSum {
+	var s CreateIntegrationConfigInputSum
+	s.SetCreateTwilioAuthTokenConfigInput(v)
 	return s
 }
 
 // Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox
 // (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused
 // with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save;
-// a refusal is a 400. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks
-// set before the save; a refusal is a 400.
+// a refusal is a 400. A Twilio account (`twilioApiKey` or `twilioAuthToken`) is checked with Twilio
+// and its sender's callbacks set before the save; a refusal is a 400.
 // Ref: #/components/schemas/CreateIntegrationInput
 type CreateIntegrationInput struct {
 	// Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender.
@@ -16639,17 +16667,16 @@ func (s *CreateTemplateInput) SetDoc(val []EmailBlock) {
 	s.Doc = val
 }
 
-// A Twilio account as a create writes it: its secret is required.
-// Ref: #/components/schemas/CreateTwilioConfigInput
-type CreateTwilioConfigInput struct {
-	Kind CreateTwilioConfigInputKind `json:"kind"`
+// A Twilio account sending with an API key as a create writes it: its secret is required.
+// Ref: #/components/schemas/CreateTwilioApiKeyConfigInput
+type CreateTwilioApiKeyConfigInput struct {
+	Kind CreateTwilioApiKeyConfigInputKind `json:"kind"`
 	// The Account SID (`AC…`).
 	AccountSid string `json:"accountSid"`
-	// An API key's SID (`SK…`) to send with; omit or null to send with the Account SID and its Auth
-	// Token.
-	ApiKeySid OptNilString `json:"apiKeySid"`
-	// The API key's secret, or the Auth Token when no API key is given. Write-only: blank on an update
-	// keeps the stored one while the Account SID and the API key stay the same, a create requires it.
+	// The API key's SID (`SK…`) to send with.
+	ApiKeySid string `json:"apiKeySid"`
+	// The API key's secret. Write-only: blank on an update keeps the stored one while the Account SID and
+	// the API key stay the same, a create requires it.
 	Secret NewSecret `json:"secret"`
 	// What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric
 	// sender ID of up to 11 characters, or a Messaging Service SID (`MG…`).
@@ -16657,72 +16684,72 @@ type CreateTwilioConfigInput struct {
 }
 
 // GetKind returns the value of Kind.
-func (s *CreateTwilioConfigInput) GetKind() CreateTwilioConfigInputKind {
+func (s *CreateTwilioApiKeyConfigInput) GetKind() CreateTwilioApiKeyConfigInputKind {
 	return s.Kind
 }
 
 // GetAccountSid returns the value of AccountSid.
-func (s *CreateTwilioConfigInput) GetAccountSid() string {
+func (s *CreateTwilioApiKeyConfigInput) GetAccountSid() string {
 	return s.AccountSid
 }
 
 // GetApiKeySid returns the value of ApiKeySid.
-func (s *CreateTwilioConfigInput) GetApiKeySid() OptNilString {
+func (s *CreateTwilioApiKeyConfigInput) GetApiKeySid() string {
 	return s.ApiKeySid
 }
 
 // GetSecret returns the value of Secret.
-func (s *CreateTwilioConfigInput) GetSecret() NewSecret {
+func (s *CreateTwilioApiKeyConfigInput) GetSecret() NewSecret {
 	return s.Secret
 }
 
 // GetFrom returns the value of From.
-func (s *CreateTwilioConfigInput) GetFrom() string {
+func (s *CreateTwilioApiKeyConfigInput) GetFrom() string {
 	return s.From
 }
 
 // SetKind sets the value of Kind.
-func (s *CreateTwilioConfigInput) SetKind(val CreateTwilioConfigInputKind) {
+func (s *CreateTwilioApiKeyConfigInput) SetKind(val CreateTwilioApiKeyConfigInputKind) {
 	s.Kind = val
 }
 
 // SetAccountSid sets the value of AccountSid.
-func (s *CreateTwilioConfigInput) SetAccountSid(val string) {
+func (s *CreateTwilioApiKeyConfigInput) SetAccountSid(val string) {
 	s.AccountSid = val
 }
 
 // SetApiKeySid sets the value of ApiKeySid.
-func (s *CreateTwilioConfigInput) SetApiKeySid(val OptNilString) {
+func (s *CreateTwilioApiKeyConfigInput) SetApiKeySid(val string) {
 	s.ApiKeySid = val
 }
 
 // SetSecret sets the value of Secret.
-func (s *CreateTwilioConfigInput) SetSecret(val NewSecret) {
+func (s *CreateTwilioApiKeyConfigInput) SetSecret(val NewSecret) {
 	s.Secret = val
 }
 
 // SetFrom sets the value of From.
-func (s *CreateTwilioConfigInput) SetFrom(val string) {
+func (s *CreateTwilioApiKeyConfigInput) SetFrom(val string) {
 	s.From = val
 }
 
-type CreateTwilioConfigInputKind string
+type CreateTwilioApiKeyConfigInputKind string
 
 const (
-	CreateTwilioConfigInputKindTwilio CreateTwilioConfigInputKind = "twilio"
+	CreateTwilioApiKeyConfigInputKindTwilioApiKey CreateTwilioApiKeyConfigInputKind = "twilioApiKey"
 )
 
-// AllValues returns all CreateTwilioConfigInputKind values.
-func (CreateTwilioConfigInputKind) AllValues() []CreateTwilioConfigInputKind {
-	return []CreateTwilioConfigInputKind{
-		CreateTwilioConfigInputKindTwilio,
+// AllValues returns all CreateTwilioApiKeyConfigInputKind values.
+func (CreateTwilioApiKeyConfigInputKind) AllValues() []CreateTwilioApiKeyConfigInputKind {
+	return []CreateTwilioApiKeyConfigInputKind{
+		CreateTwilioApiKeyConfigInputKindTwilioApiKey,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
-func (s CreateTwilioConfigInputKind) MarshalText() ([]byte, error) {
+func (s CreateTwilioApiKeyConfigInputKind) MarshalText() ([]byte, error) {
 	switch s {
-	case CreateTwilioConfigInputKindTwilio:
+	case CreateTwilioApiKeyConfigInputKindTwilioApiKey:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -16730,10 +16757,98 @@ func (s CreateTwilioConfigInputKind) MarshalText() ([]byte, error) {
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler.
-func (s *CreateTwilioConfigInputKind) UnmarshalText(data []byte) error {
-	switch CreateTwilioConfigInputKind(data) {
-	case CreateTwilioConfigInputKindTwilio:
-		*s = CreateTwilioConfigInputKindTwilio
+func (s *CreateTwilioApiKeyConfigInputKind) UnmarshalText(data []byte) error {
+	switch CreateTwilioApiKeyConfigInputKind(data) {
+	case CreateTwilioApiKeyConfigInputKindTwilioApiKey:
+		*s = CreateTwilioApiKeyConfigInputKindTwilioApiKey
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A Twilio account sending with its Auth Token as a create writes it: its secret is required.
+// Ref: #/components/schemas/CreateTwilioAuthTokenConfigInput
+type CreateTwilioAuthTokenConfigInput struct {
+	Kind CreateTwilioAuthTokenConfigInputKind `json:"kind"`
+	// The Account SID (`AC…`).
+	AccountSid string `json:"accountSid"`
+	// The account's Auth Token. Write-only: blank on an update keeps the stored one while the Account SID
+	// stays the same, a create requires it.
+	Secret NewSecret `json:"secret"`
+	// What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric
+	// sender ID of up to 11 characters, or a Messaging Service SID (`MG…`).
+	From string `json:"from"`
+}
+
+// GetKind returns the value of Kind.
+func (s *CreateTwilioAuthTokenConfigInput) GetKind() CreateTwilioAuthTokenConfigInputKind {
+	return s.Kind
+}
+
+// GetAccountSid returns the value of AccountSid.
+func (s *CreateTwilioAuthTokenConfigInput) GetAccountSid() string {
+	return s.AccountSid
+}
+
+// GetSecret returns the value of Secret.
+func (s *CreateTwilioAuthTokenConfigInput) GetSecret() NewSecret {
+	return s.Secret
+}
+
+// GetFrom returns the value of From.
+func (s *CreateTwilioAuthTokenConfigInput) GetFrom() string {
+	return s.From
+}
+
+// SetKind sets the value of Kind.
+func (s *CreateTwilioAuthTokenConfigInput) SetKind(val CreateTwilioAuthTokenConfigInputKind) {
+	s.Kind = val
+}
+
+// SetAccountSid sets the value of AccountSid.
+func (s *CreateTwilioAuthTokenConfigInput) SetAccountSid(val string) {
+	s.AccountSid = val
+}
+
+// SetSecret sets the value of Secret.
+func (s *CreateTwilioAuthTokenConfigInput) SetSecret(val NewSecret) {
+	s.Secret = val
+}
+
+// SetFrom sets the value of From.
+func (s *CreateTwilioAuthTokenConfigInput) SetFrom(val string) {
+	s.From = val
+}
+
+type CreateTwilioAuthTokenConfigInputKind string
+
+const (
+	CreateTwilioAuthTokenConfigInputKindTwilioAuthToken CreateTwilioAuthTokenConfigInputKind = "twilioAuthToken"
+)
+
+// AllValues returns all CreateTwilioAuthTokenConfigInputKind values.
+func (CreateTwilioAuthTokenConfigInputKind) AllValues() []CreateTwilioAuthTokenConfigInputKind {
+	return []CreateTwilioAuthTokenConfigInputKind{
+		CreateTwilioAuthTokenConfigInputKindTwilioAuthToken,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s CreateTwilioAuthTokenConfigInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case CreateTwilioAuthTokenConfigInputKindTwilioAuthToken:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *CreateTwilioAuthTokenConfigInputKind) UnmarshalText(data []byte) error {
+	switch CreateTwilioAuthTokenConfigInputKind(data) {
+	case CreateTwilioAuthTokenConfigInputKindTwilioAuthToken:
+		*s = CreateTwilioAuthTokenConfigInputKindTwilioAuthToken
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -24471,13 +24586,14 @@ func (s *IntegrationConfigInput) SetOneOf(val IntegrationConfigInputSum) {
 // IntegrationConfigInputSum represents sum type.
 type IntegrationConfigInputSum struct {
 	// Type selects the active sum variant, switch on this field.
-	Type                     IntegrationConfigInputSumType
-	SmtpConfigInput          SmtpConfigInput
-	SesConfigInput           SesConfigInput
-	SesCompatibleConfigInput SesCompatibleConfigInput
-	InboxConfigInput         InboxConfigInput
-	TelegramConfigInput      TelegramConfigInput
-	TwilioConfigInput        TwilioConfigInput
+	Type                       IntegrationConfigInputSumType
+	SmtpConfigInput            SmtpConfigInput
+	SesConfigInput             SesConfigInput
+	SesCompatibleConfigInput   SesCompatibleConfigInput
+	InboxConfigInput           InboxConfigInput
+	TelegramConfigInput        TelegramConfigInput
+	TwilioApiKeyConfigInput    TwilioApiKeyConfigInput
+	TwilioAuthTokenConfigInput TwilioAuthTokenConfigInput
 }
 
 // IntegrationConfigInputSumType is oneOf type of IntegrationConfigInputSum.
@@ -24485,12 +24601,13 @@ type IntegrationConfigInputSumType string
 
 // Possible values for IntegrationConfigInputSumType.
 const (
-	SmtpConfigInputIntegrationConfigInputSum          IntegrationConfigInputSumType = "smtp"
-	SesConfigInputIntegrationConfigInputSum           IntegrationConfigInputSumType = "ses"
-	SesCompatibleConfigInputIntegrationConfigInputSum IntegrationConfigInputSumType = "sesCompatible"
-	InboxConfigInputIntegrationConfigInputSum         IntegrationConfigInputSumType = "inbox"
-	TelegramConfigInputIntegrationConfigInputSum      IntegrationConfigInputSumType = "telegram"
-	TwilioConfigInputIntegrationConfigInputSum        IntegrationConfigInputSumType = "twilio"
+	SmtpConfigInputIntegrationConfigInputSum            IntegrationConfigInputSumType = "smtp"
+	SesConfigInputIntegrationConfigInputSum             IntegrationConfigInputSumType = "ses"
+	SesCompatibleConfigInputIntegrationConfigInputSum   IntegrationConfigInputSumType = "sesCompatible"
+	InboxConfigInputIntegrationConfigInputSum           IntegrationConfigInputSumType = "inbox"
+	TelegramConfigInputIntegrationConfigInputSum        IntegrationConfigInputSumType = "telegram"
+	TwilioApiKeyConfigInputIntegrationConfigInputSum    IntegrationConfigInputSumType = "twilioApiKey"
+	TwilioAuthTokenConfigInputIntegrationConfigInputSum IntegrationConfigInputSumType = "twilioAuthToken"
 )
 
 // IsSmtpConfigInput reports whether IntegrationConfigInputSum is SmtpConfigInput.
@@ -24518,9 +24635,14 @@ func (s IntegrationConfigInputSum) IsTelegramConfigInput() bool {
 	return s.Type == TelegramConfigInputIntegrationConfigInputSum
 }
 
-// IsTwilioConfigInput reports whether IntegrationConfigInputSum is TwilioConfigInput.
-func (s IntegrationConfigInputSum) IsTwilioConfigInput() bool {
-	return s.Type == TwilioConfigInputIntegrationConfigInputSum
+// IsTwilioApiKeyConfigInput reports whether IntegrationConfigInputSum is TwilioApiKeyConfigInput.
+func (s IntegrationConfigInputSum) IsTwilioApiKeyConfigInput() bool {
+	return s.Type == TwilioApiKeyConfigInputIntegrationConfigInputSum
+}
+
+// IsTwilioAuthTokenConfigInput reports whether IntegrationConfigInputSum is TwilioAuthTokenConfigInput.
+func (s IntegrationConfigInputSum) IsTwilioAuthTokenConfigInput() bool {
+	return s.Type == TwilioAuthTokenConfigInputIntegrationConfigInputSum
 }
 
 // SetSmtpConfigInput sets IntegrationConfigInputSum to SmtpConfigInput.
@@ -24628,37 +24750,59 @@ func NewTelegramConfigInputIntegrationConfigInputSum(v TelegramConfigInput) Inte
 	return s
 }
 
-// SetTwilioConfigInput sets IntegrationConfigInputSum to TwilioConfigInput.
-func (s *IntegrationConfigInputSum) SetTwilioConfigInput(v TwilioConfigInput) {
-	s.Type = TwilioConfigInputIntegrationConfigInputSum
-	s.TwilioConfigInput = v
+// SetTwilioApiKeyConfigInput sets IntegrationConfigInputSum to TwilioApiKeyConfigInput.
+func (s *IntegrationConfigInputSum) SetTwilioApiKeyConfigInput(v TwilioApiKeyConfigInput) {
+	s.Type = TwilioApiKeyConfigInputIntegrationConfigInputSum
+	s.TwilioApiKeyConfigInput = v
 }
 
-// GetTwilioConfigInput returns TwilioConfigInput and true boolean if IntegrationConfigInputSum is TwilioConfigInput.
-func (s IntegrationConfigInputSum) GetTwilioConfigInput() (v TwilioConfigInput, ok bool) {
-	if !s.IsTwilioConfigInput() {
+// GetTwilioApiKeyConfigInput returns TwilioApiKeyConfigInput and true boolean if IntegrationConfigInputSum is TwilioApiKeyConfigInput.
+func (s IntegrationConfigInputSum) GetTwilioApiKeyConfigInput() (v TwilioApiKeyConfigInput, ok bool) {
+	if !s.IsTwilioApiKeyConfigInput() {
 		return v, false
 	}
-	return s.TwilioConfigInput, true
+	return s.TwilioApiKeyConfigInput, true
 }
 
-// NewTwilioConfigInputIntegrationConfigInputSum returns new IntegrationConfigInputSum from TwilioConfigInput.
-func NewTwilioConfigInputIntegrationConfigInputSum(v TwilioConfigInput) IntegrationConfigInputSum {
+// NewTwilioApiKeyConfigInputIntegrationConfigInputSum returns new IntegrationConfigInputSum from TwilioApiKeyConfigInput.
+func NewTwilioApiKeyConfigInputIntegrationConfigInputSum(v TwilioApiKeyConfigInput) IntegrationConfigInputSum {
 	var s IntegrationConfigInputSum
-	s.SetTwilioConfigInput(v)
+	s.SetTwilioApiKeyConfigInput(v)
+	return s
+}
+
+// SetTwilioAuthTokenConfigInput sets IntegrationConfigInputSum to TwilioAuthTokenConfigInput.
+func (s *IntegrationConfigInputSum) SetTwilioAuthTokenConfigInput(v TwilioAuthTokenConfigInput) {
+	s.Type = TwilioAuthTokenConfigInputIntegrationConfigInputSum
+	s.TwilioAuthTokenConfigInput = v
+}
+
+// GetTwilioAuthTokenConfigInput returns TwilioAuthTokenConfigInput and true boolean if IntegrationConfigInputSum is TwilioAuthTokenConfigInput.
+func (s IntegrationConfigInputSum) GetTwilioAuthTokenConfigInput() (v TwilioAuthTokenConfigInput, ok bool) {
+	if !s.IsTwilioAuthTokenConfigInput() {
+		return v, false
+	}
+	return s.TwilioAuthTokenConfigInput, true
+}
+
+// NewTwilioAuthTokenConfigInputIntegrationConfigInputSum returns new IntegrationConfigInputSum from TwilioAuthTokenConfigInput.
+func NewTwilioAuthTokenConfigInputIntegrationConfigInputSum(v TwilioAuthTokenConfigInput) IntegrationConfigInputSum {
+	var s IntegrationConfigInputSum
+	s.SetTwilioAuthTokenConfigInput(v)
 	return s
 }
 
 // IntegrationConfigSum represents sum type.
 type IntegrationConfigSum struct {
 	// Type selects the active sum variant, switch on this field.
-	Type                IntegrationConfigSumType
-	SmtpConfig          SmtpConfig
-	SesConfig           SesConfig
-	SesCompatibleConfig SesCompatibleConfig
-	InboxConfig         InboxConfig
-	TelegramConfig      TelegramConfig
-	TwilioConfig        TwilioConfig
+	Type                  IntegrationConfigSumType
+	SmtpConfig            SmtpConfig
+	SesConfig             SesConfig
+	SesCompatibleConfig   SesCompatibleConfig
+	InboxConfig           InboxConfig
+	TelegramConfig        TelegramConfig
+	TwilioApiKeyConfig    TwilioApiKeyConfig
+	TwilioAuthTokenConfig TwilioAuthTokenConfig
 }
 
 // IntegrationConfigSumType is oneOf type of IntegrationConfigSum.
@@ -24666,12 +24810,13 @@ type IntegrationConfigSumType string
 
 // Possible values for IntegrationConfigSumType.
 const (
-	SmtpConfigIntegrationConfigSum          IntegrationConfigSumType = "smtp"
-	SesConfigIntegrationConfigSum           IntegrationConfigSumType = "ses"
-	SesCompatibleConfigIntegrationConfigSum IntegrationConfigSumType = "sesCompatible"
-	InboxConfigIntegrationConfigSum         IntegrationConfigSumType = "inbox"
-	TelegramConfigIntegrationConfigSum      IntegrationConfigSumType = "telegram"
-	TwilioConfigIntegrationConfigSum        IntegrationConfigSumType = "twilio"
+	SmtpConfigIntegrationConfigSum            IntegrationConfigSumType = "smtp"
+	SesConfigIntegrationConfigSum             IntegrationConfigSumType = "ses"
+	SesCompatibleConfigIntegrationConfigSum   IntegrationConfigSumType = "sesCompatible"
+	InboxConfigIntegrationConfigSum           IntegrationConfigSumType = "inbox"
+	TelegramConfigIntegrationConfigSum        IntegrationConfigSumType = "telegram"
+	TwilioApiKeyConfigIntegrationConfigSum    IntegrationConfigSumType = "twilioApiKey"
+	TwilioAuthTokenConfigIntegrationConfigSum IntegrationConfigSumType = "twilioAuthToken"
 )
 
 // IsSmtpConfig reports whether IntegrationConfigSum is SmtpConfig.
@@ -24693,9 +24838,14 @@ func (s IntegrationConfigSum) IsTelegramConfig() bool {
 	return s.Type == TelegramConfigIntegrationConfigSum
 }
 
-// IsTwilioConfig reports whether IntegrationConfigSum is TwilioConfig.
-func (s IntegrationConfigSum) IsTwilioConfig() bool {
-	return s.Type == TwilioConfigIntegrationConfigSum
+// IsTwilioApiKeyConfig reports whether IntegrationConfigSum is TwilioApiKeyConfig.
+func (s IntegrationConfigSum) IsTwilioApiKeyConfig() bool {
+	return s.Type == TwilioApiKeyConfigIntegrationConfigSum
+}
+
+// IsTwilioAuthTokenConfig reports whether IntegrationConfigSum is TwilioAuthTokenConfig.
+func (s IntegrationConfigSum) IsTwilioAuthTokenConfig() bool {
+	return s.Type == TwilioAuthTokenConfigIntegrationConfigSum
 }
 
 // SetSmtpConfig sets IntegrationConfigSum to SmtpConfig.
@@ -24803,24 +24953,45 @@ func NewTelegramConfigIntegrationConfigSum(v TelegramConfig) IntegrationConfigSu
 	return s
 }
 
-// SetTwilioConfig sets IntegrationConfigSum to TwilioConfig.
-func (s *IntegrationConfigSum) SetTwilioConfig(v TwilioConfig) {
-	s.Type = TwilioConfigIntegrationConfigSum
-	s.TwilioConfig = v
+// SetTwilioApiKeyConfig sets IntegrationConfigSum to TwilioApiKeyConfig.
+func (s *IntegrationConfigSum) SetTwilioApiKeyConfig(v TwilioApiKeyConfig) {
+	s.Type = TwilioApiKeyConfigIntegrationConfigSum
+	s.TwilioApiKeyConfig = v
 }
 
-// GetTwilioConfig returns TwilioConfig and true boolean if IntegrationConfigSum is TwilioConfig.
-func (s IntegrationConfigSum) GetTwilioConfig() (v TwilioConfig, ok bool) {
-	if !s.IsTwilioConfig() {
+// GetTwilioApiKeyConfig returns TwilioApiKeyConfig and true boolean if IntegrationConfigSum is TwilioApiKeyConfig.
+func (s IntegrationConfigSum) GetTwilioApiKeyConfig() (v TwilioApiKeyConfig, ok bool) {
+	if !s.IsTwilioApiKeyConfig() {
 		return v, false
 	}
-	return s.TwilioConfig, true
+	return s.TwilioApiKeyConfig, true
 }
 
-// NewTwilioConfigIntegrationConfigSum returns new IntegrationConfigSum from TwilioConfig.
-func NewTwilioConfigIntegrationConfigSum(v TwilioConfig) IntegrationConfigSum {
+// NewTwilioApiKeyConfigIntegrationConfigSum returns new IntegrationConfigSum from TwilioApiKeyConfig.
+func NewTwilioApiKeyConfigIntegrationConfigSum(v TwilioApiKeyConfig) IntegrationConfigSum {
 	var s IntegrationConfigSum
-	s.SetTwilioConfig(v)
+	s.SetTwilioApiKeyConfig(v)
+	return s
+}
+
+// SetTwilioAuthTokenConfig sets IntegrationConfigSum to TwilioAuthTokenConfig.
+func (s *IntegrationConfigSum) SetTwilioAuthTokenConfig(v TwilioAuthTokenConfig) {
+	s.Type = TwilioAuthTokenConfigIntegrationConfigSum
+	s.TwilioAuthTokenConfig = v
+}
+
+// GetTwilioAuthTokenConfig returns TwilioAuthTokenConfig and true boolean if IntegrationConfigSum is TwilioAuthTokenConfig.
+func (s IntegrationConfigSum) GetTwilioAuthTokenConfig() (v TwilioAuthTokenConfig, ok bool) {
+	if !s.IsTwilioAuthTokenConfig() {
+		return v, false
+	}
+	return s.TwilioAuthTokenConfig, true
+}
+
+// NewTwilioAuthTokenConfigIntegrationConfigSum returns new IntegrationConfigSum from TwilioAuthTokenConfig.
+func NewTwilioAuthTokenConfigIntegrationConfigSum(v TwilioAuthTokenConfig) IntegrationConfigSum {
+	var s IntegrationConfigSum
+	s.SetTwilioAuthTokenConfig(v)
 	return s
 }
 
@@ -49681,14 +49852,14 @@ func (s *TriggerSourceKind) UnmarshalText(data []byte) error {
 	}
 }
 
-// A Twilio account without its secret.
-// Ref: #/components/schemas/TwilioConfig
-type TwilioConfig struct {
-	Kind TwilioConfigKind `json:"kind"`
+// A Twilio account that sends with an API key, without its secret.
+// Ref: #/components/schemas/TwilioApiKeyConfig
+type TwilioApiKeyConfig struct {
+	Kind TwilioApiKeyConfigKind `json:"kind"`
 	// The Account SID.
 	AccountSid string `json:"accountSid"`
-	// The API key messages are sent with; null when they are sent with the Auth Token.
-	ApiKeySid NilString `json:"apiKeySid"`
+	// The API key messages are sent with.
+	ApiKeySid string `json:"apiKeySid"`
 	// What messages go out from.
 	From string `json:"from"`
 	// What kind of sender `from` is.
@@ -49700,76 +49871,75 @@ type TwilioConfig struct {
 }
 
 // GetKind returns the value of Kind.
-func (s *TwilioConfig) GetKind() TwilioConfigKind {
+func (s *TwilioApiKeyConfig) GetKind() TwilioApiKeyConfigKind {
 	return s.Kind
 }
 
 // GetAccountSid returns the value of AccountSid.
-func (s *TwilioConfig) GetAccountSid() string {
+func (s *TwilioApiKeyConfig) GetAccountSid() string {
 	return s.AccountSid
 }
 
 // GetApiKeySid returns the value of ApiKeySid.
-func (s *TwilioConfig) GetApiKeySid() NilString {
+func (s *TwilioApiKeyConfig) GetApiKeySid() string {
 	return s.ApiKeySid
 }
 
 // GetFrom returns the value of From.
-func (s *TwilioConfig) GetFrom() string {
+func (s *TwilioApiKeyConfig) GetFrom() string {
 	return s.From
 }
 
 // GetFromKind returns the value of FromKind.
-func (s *TwilioConfig) GetFromKind() SmsFromKind {
+func (s *TwilioApiKeyConfig) GetFromKind() SmsFromKind {
 	return s.FromKind
 }
 
 // GetCallbacksSet returns the value of CallbacksSet.
-func (s *TwilioConfig) GetCallbacksSet() bool {
+func (s *TwilioApiKeyConfig) GetCallbacksSet() bool {
 	return s.CallbacksSet
 }
 
 // SetKind sets the value of Kind.
-func (s *TwilioConfig) SetKind(val TwilioConfigKind) {
+func (s *TwilioApiKeyConfig) SetKind(val TwilioApiKeyConfigKind) {
 	s.Kind = val
 }
 
 // SetAccountSid sets the value of AccountSid.
-func (s *TwilioConfig) SetAccountSid(val string) {
+func (s *TwilioApiKeyConfig) SetAccountSid(val string) {
 	s.AccountSid = val
 }
 
 // SetApiKeySid sets the value of ApiKeySid.
-func (s *TwilioConfig) SetApiKeySid(val NilString) {
+func (s *TwilioApiKeyConfig) SetApiKeySid(val string) {
 	s.ApiKeySid = val
 }
 
 // SetFrom sets the value of From.
-func (s *TwilioConfig) SetFrom(val string) {
+func (s *TwilioApiKeyConfig) SetFrom(val string) {
 	s.From = val
 }
 
 // SetFromKind sets the value of FromKind.
-func (s *TwilioConfig) SetFromKind(val SmsFromKind) {
+func (s *TwilioApiKeyConfig) SetFromKind(val SmsFromKind) {
 	s.FromKind = val
 }
 
 // SetCallbacksSet sets the value of CallbacksSet.
-func (s *TwilioConfig) SetCallbacksSet(val bool) {
+func (s *TwilioApiKeyConfig) SetCallbacksSet(val bool) {
 	s.CallbacksSet = val
 }
 
-// A Twilio account as an update writes it: a blank secret keeps the stored one.
-// Ref: #/components/schemas/TwilioConfigInput
-type TwilioConfigInput struct {
-	Kind TwilioConfigInputKind `json:"kind"`
+// A Twilio account sending with an API key as an update writes it: a blank secret keeps the stored one.
+// Ref: #/components/schemas/TwilioApiKeyConfigInput
+type TwilioApiKeyConfigInput struct {
+	Kind TwilioApiKeyConfigInputKind `json:"kind"`
 	// The Account SID (`AC…`).
 	AccountSid string `json:"accountSid"`
-	// An API key's SID (`SK…`) to send with; omit or null to send with the Account SID and its Auth
-	// Token.
-	ApiKeySid OptNilString `json:"apiKeySid"`
-	// The API key's secret, or the Auth Token when no API key is given. Write-only: blank on an update
-	// keeps the stored one while the Account SID and the API key stay the same, a create requires it.
+	// The API key's SID (`SK…`) to send with.
+	ApiKeySid string `json:"apiKeySid"`
+	// The API key's secret. Write-only: blank on an update keeps the stored one while the Account SID and
+	// the API key stay the same, a create requires it.
 	Secret KeptSecret `json:"secret"`
 	// What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric
 	// sender ID of up to 11 characters, or a Messaging Service SID (`MG…`).
@@ -49777,72 +49947,72 @@ type TwilioConfigInput struct {
 }
 
 // GetKind returns the value of Kind.
-func (s *TwilioConfigInput) GetKind() TwilioConfigInputKind {
+func (s *TwilioApiKeyConfigInput) GetKind() TwilioApiKeyConfigInputKind {
 	return s.Kind
 }
 
 // GetAccountSid returns the value of AccountSid.
-func (s *TwilioConfigInput) GetAccountSid() string {
+func (s *TwilioApiKeyConfigInput) GetAccountSid() string {
 	return s.AccountSid
 }
 
 // GetApiKeySid returns the value of ApiKeySid.
-func (s *TwilioConfigInput) GetApiKeySid() OptNilString {
+func (s *TwilioApiKeyConfigInput) GetApiKeySid() string {
 	return s.ApiKeySid
 }
 
 // GetSecret returns the value of Secret.
-func (s *TwilioConfigInput) GetSecret() KeptSecret {
+func (s *TwilioApiKeyConfigInput) GetSecret() KeptSecret {
 	return s.Secret
 }
 
 // GetFrom returns the value of From.
-func (s *TwilioConfigInput) GetFrom() string {
+func (s *TwilioApiKeyConfigInput) GetFrom() string {
 	return s.From
 }
 
 // SetKind sets the value of Kind.
-func (s *TwilioConfigInput) SetKind(val TwilioConfigInputKind) {
+func (s *TwilioApiKeyConfigInput) SetKind(val TwilioApiKeyConfigInputKind) {
 	s.Kind = val
 }
 
 // SetAccountSid sets the value of AccountSid.
-func (s *TwilioConfigInput) SetAccountSid(val string) {
+func (s *TwilioApiKeyConfigInput) SetAccountSid(val string) {
 	s.AccountSid = val
 }
 
 // SetApiKeySid sets the value of ApiKeySid.
-func (s *TwilioConfigInput) SetApiKeySid(val OptNilString) {
+func (s *TwilioApiKeyConfigInput) SetApiKeySid(val string) {
 	s.ApiKeySid = val
 }
 
 // SetSecret sets the value of Secret.
-func (s *TwilioConfigInput) SetSecret(val KeptSecret) {
+func (s *TwilioApiKeyConfigInput) SetSecret(val KeptSecret) {
 	s.Secret = val
 }
 
 // SetFrom sets the value of From.
-func (s *TwilioConfigInput) SetFrom(val string) {
+func (s *TwilioApiKeyConfigInput) SetFrom(val string) {
 	s.From = val
 }
 
-type TwilioConfigInputKind string
+type TwilioApiKeyConfigInputKind string
 
 const (
-	TwilioConfigInputKindTwilio TwilioConfigInputKind = "twilio"
+	TwilioApiKeyConfigInputKindTwilioApiKey TwilioApiKeyConfigInputKind = "twilioApiKey"
 )
 
-// AllValues returns all TwilioConfigInputKind values.
-func (TwilioConfigInputKind) AllValues() []TwilioConfigInputKind {
-	return []TwilioConfigInputKind{
-		TwilioConfigInputKindTwilio,
+// AllValues returns all TwilioApiKeyConfigInputKind values.
+func (TwilioApiKeyConfigInputKind) AllValues() []TwilioApiKeyConfigInputKind {
+	return []TwilioApiKeyConfigInputKind{
+		TwilioApiKeyConfigInputKindTwilioApiKey,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
-func (s TwilioConfigInputKind) MarshalText() ([]byte, error) {
+func (s TwilioApiKeyConfigInputKind) MarshalText() ([]byte, error) {
 	switch s {
-	case TwilioConfigInputKindTwilio:
+	case TwilioApiKeyConfigInputKindTwilioApiKey:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -49850,33 +50020,33 @@ func (s TwilioConfigInputKind) MarshalText() ([]byte, error) {
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler.
-func (s *TwilioConfigInputKind) UnmarshalText(data []byte) error {
-	switch TwilioConfigInputKind(data) {
-	case TwilioConfigInputKindTwilio:
-		*s = TwilioConfigInputKindTwilio
+func (s *TwilioApiKeyConfigInputKind) UnmarshalText(data []byte) error {
+	switch TwilioApiKeyConfigInputKind(data) {
+	case TwilioApiKeyConfigInputKindTwilioApiKey:
+		*s = TwilioApiKeyConfigInputKindTwilioApiKey
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
 
-type TwilioConfigKind string
+type TwilioApiKeyConfigKind string
 
 const (
-	TwilioConfigKindTwilio TwilioConfigKind = "twilio"
+	TwilioApiKeyConfigKindTwilioApiKey TwilioApiKeyConfigKind = "twilioApiKey"
 )
 
-// AllValues returns all TwilioConfigKind values.
-func (TwilioConfigKind) AllValues() []TwilioConfigKind {
-	return []TwilioConfigKind{
-		TwilioConfigKindTwilio,
+// AllValues returns all TwilioApiKeyConfigKind values.
+func (TwilioApiKeyConfigKind) AllValues() []TwilioApiKeyConfigKind {
+	return []TwilioApiKeyConfigKind{
+		TwilioApiKeyConfigKindTwilioApiKey,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
-func (s TwilioConfigKind) MarshalText() ([]byte, error) {
+func (s TwilioApiKeyConfigKind) MarshalText() ([]byte, error) {
 	switch s {
-	case TwilioConfigKindTwilio:
+	case TwilioApiKeyConfigKindTwilioApiKey:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -49884,10 +50054,199 @@ func (s TwilioConfigKind) MarshalText() ([]byte, error) {
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler.
-func (s *TwilioConfigKind) UnmarshalText(data []byte) error {
-	switch TwilioConfigKind(data) {
-	case TwilioConfigKindTwilio:
-		*s = TwilioConfigKindTwilio
+func (s *TwilioApiKeyConfigKind) UnmarshalText(data []byte) error {
+	switch TwilioApiKeyConfigKind(data) {
+	case TwilioApiKeyConfigKindTwilioApiKey:
+		*s = TwilioApiKeyConfigKindTwilioApiKey
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A Twilio account that sends with its Auth Token, without it.
+// Ref: #/components/schemas/TwilioAuthTokenConfig
+type TwilioAuthTokenConfig struct {
+	Kind TwilioAuthTokenConfigKind `json:"kind"`
+	// The Account SID.
+	AccountSid string `json:"accountSid"`
+	// What messages go out from.
+	From string `json:"from"`
+	// What kind of sender `from` is.
+	FromKind SmsFromKind `json:"fromKind"`
+	// Whether connecting pointed the sender's callbacks at the hook. False for an alphanumeric sender ID,
+	// which receives nothing, and when the credentials may not change the sender: then paste `hookUrl`
+	// into Twilio as the sender's inbound and status callback.
+	CallbacksSet bool `json:"callbacksSet"`
+}
+
+// GetKind returns the value of Kind.
+func (s *TwilioAuthTokenConfig) GetKind() TwilioAuthTokenConfigKind {
+	return s.Kind
+}
+
+// GetAccountSid returns the value of AccountSid.
+func (s *TwilioAuthTokenConfig) GetAccountSid() string {
+	return s.AccountSid
+}
+
+// GetFrom returns the value of From.
+func (s *TwilioAuthTokenConfig) GetFrom() string {
+	return s.From
+}
+
+// GetFromKind returns the value of FromKind.
+func (s *TwilioAuthTokenConfig) GetFromKind() SmsFromKind {
+	return s.FromKind
+}
+
+// GetCallbacksSet returns the value of CallbacksSet.
+func (s *TwilioAuthTokenConfig) GetCallbacksSet() bool {
+	return s.CallbacksSet
+}
+
+// SetKind sets the value of Kind.
+func (s *TwilioAuthTokenConfig) SetKind(val TwilioAuthTokenConfigKind) {
+	s.Kind = val
+}
+
+// SetAccountSid sets the value of AccountSid.
+func (s *TwilioAuthTokenConfig) SetAccountSid(val string) {
+	s.AccountSid = val
+}
+
+// SetFrom sets the value of From.
+func (s *TwilioAuthTokenConfig) SetFrom(val string) {
+	s.From = val
+}
+
+// SetFromKind sets the value of FromKind.
+func (s *TwilioAuthTokenConfig) SetFromKind(val SmsFromKind) {
+	s.FromKind = val
+}
+
+// SetCallbacksSet sets the value of CallbacksSet.
+func (s *TwilioAuthTokenConfig) SetCallbacksSet(val bool) {
+	s.CallbacksSet = val
+}
+
+// A Twilio account sending with its Auth Token as an update writes it: a blank secret keeps the stored
+// one.
+// Ref: #/components/schemas/TwilioAuthTokenConfigInput
+type TwilioAuthTokenConfigInput struct {
+	Kind TwilioAuthTokenConfigInputKind `json:"kind"`
+	// The Account SID (`AC…`).
+	AccountSid string `json:"accountSid"`
+	// The account's Auth Token. Write-only: blank on an update keeps the stored one while the Account SID
+	// stays the same, a create requires it.
+	Secret KeptSecret `json:"secret"`
+	// What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric
+	// sender ID of up to 11 characters, or a Messaging Service SID (`MG…`).
+	From string `json:"from"`
+}
+
+// GetKind returns the value of Kind.
+func (s *TwilioAuthTokenConfigInput) GetKind() TwilioAuthTokenConfigInputKind {
+	return s.Kind
+}
+
+// GetAccountSid returns the value of AccountSid.
+func (s *TwilioAuthTokenConfigInput) GetAccountSid() string {
+	return s.AccountSid
+}
+
+// GetSecret returns the value of Secret.
+func (s *TwilioAuthTokenConfigInput) GetSecret() KeptSecret {
+	return s.Secret
+}
+
+// GetFrom returns the value of From.
+func (s *TwilioAuthTokenConfigInput) GetFrom() string {
+	return s.From
+}
+
+// SetKind sets the value of Kind.
+func (s *TwilioAuthTokenConfigInput) SetKind(val TwilioAuthTokenConfigInputKind) {
+	s.Kind = val
+}
+
+// SetAccountSid sets the value of AccountSid.
+func (s *TwilioAuthTokenConfigInput) SetAccountSid(val string) {
+	s.AccountSid = val
+}
+
+// SetSecret sets the value of Secret.
+func (s *TwilioAuthTokenConfigInput) SetSecret(val KeptSecret) {
+	s.Secret = val
+}
+
+// SetFrom sets the value of From.
+func (s *TwilioAuthTokenConfigInput) SetFrom(val string) {
+	s.From = val
+}
+
+type TwilioAuthTokenConfigInputKind string
+
+const (
+	TwilioAuthTokenConfigInputKindTwilioAuthToken TwilioAuthTokenConfigInputKind = "twilioAuthToken"
+)
+
+// AllValues returns all TwilioAuthTokenConfigInputKind values.
+func (TwilioAuthTokenConfigInputKind) AllValues() []TwilioAuthTokenConfigInputKind {
+	return []TwilioAuthTokenConfigInputKind{
+		TwilioAuthTokenConfigInputKindTwilioAuthToken,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TwilioAuthTokenConfigInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case TwilioAuthTokenConfigInputKindTwilioAuthToken:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TwilioAuthTokenConfigInputKind) UnmarshalText(data []byte) error {
+	switch TwilioAuthTokenConfigInputKind(data) {
+	case TwilioAuthTokenConfigInputKindTwilioAuthToken:
+		*s = TwilioAuthTokenConfigInputKindTwilioAuthToken
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type TwilioAuthTokenConfigKind string
+
+const (
+	TwilioAuthTokenConfigKindTwilioAuthToken TwilioAuthTokenConfigKind = "twilioAuthToken"
+)
+
+// AllValues returns all TwilioAuthTokenConfigKind values.
+func (TwilioAuthTokenConfigKind) AllValues() []TwilioAuthTokenConfigKind {
+	return []TwilioAuthTokenConfigKind{
+		TwilioAuthTokenConfigKindTwilioAuthToken,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TwilioAuthTokenConfigKind) MarshalText() ([]byte, error) {
+	switch s {
+	case TwilioAuthTokenConfigKindTwilioAuthToken:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TwilioAuthTokenConfigKind) UnmarshalText(data []byte) error {
+	switch TwilioAuthTokenConfigKind(data) {
+	case TwilioAuthTokenConfigKindTwilioAuthToken:
+		*s = TwilioAuthTokenConfigKindTwilioAuthToken
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

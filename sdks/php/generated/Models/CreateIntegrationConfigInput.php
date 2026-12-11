@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * Composed type wrapper for classes CreateSesCompatibleConfigInput, CreateSesConfigInput, CreateTelegramConfigInput, CreateTwilioConfigInput, InboxConfigInput, SmtpConfigInput
+ * Composed type wrapper for classes CreateSesCompatibleConfigInput, CreateSesConfigInput, CreateTelegramConfigInput, CreateTwilioApiKeyConfigInput, CreateTwilioAuthTokenConfigInput, InboxConfigInput, SmtpConfigInput
 */
 class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, Parsable 
 {
@@ -43,8 +43,10 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
                 $result->setCreateSesConfigInput(new CreateSesConfigInput());
             } else if ('telegram' === $mappingValue) {
                 $result->setCreateTelegramConfigInput(new CreateTelegramConfigInput());
-            } else if ('twilio' === $mappingValue) {
-                $result->setCreateTwilioConfigInput(new CreateTwilioConfigInput());
+            } else if ('twilioApiKey' === $mappingValue) {
+                $result->setCreateTwilioApiKeyConfigInput(new CreateTwilioApiKeyConfigInput());
+            } else if ('twilioAuthToken' === $mappingValue) {
+                $result->setCreateTwilioAuthTokenConfigInput(new CreateTwilioAuthTokenConfigInput());
             } else if ('inbox' === $mappingValue) {
                 $result->setInboxConfigInput(new InboxConfigInput());
             } else if ('smtp' === $mappingValue) {
@@ -99,15 +101,27 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
     }
 
     /**
-     * Gets the CreateTwilioConfigInput property value. Composed type representation for type CreateTwilioConfigInput
-     * @return CreateTwilioConfigInput|null
+     * Gets the CreateTwilioApiKeyConfigInput property value. Composed type representation for type CreateTwilioApiKeyConfigInput
+     * @return CreateTwilioApiKeyConfigInput|null
     */
-    public function getCreateTwilioConfigInput(): ?CreateTwilioConfigInput {
-        $val = $this->getBackingStore()->get('createTwilioConfigInput');
-        if (is_null($val) || $val instanceof CreateTwilioConfigInput) {
+    public function getCreateTwilioApiKeyConfigInput(): ?CreateTwilioApiKeyConfigInput {
+        $val = $this->getBackingStore()->get('createTwilioApiKeyConfigInput');
+        if (is_null($val) || $val instanceof CreateTwilioApiKeyConfigInput) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'createTwilioConfigInput'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'createTwilioApiKeyConfigInput'");
+    }
+
+    /**
+     * Gets the CreateTwilioAuthTokenConfigInput property value. Composed type representation for type CreateTwilioAuthTokenConfigInput
+     * @return CreateTwilioAuthTokenConfigInput|null
+    */
+    public function getCreateTwilioAuthTokenConfigInput(): ?CreateTwilioAuthTokenConfigInput {
+        $val = $this->getBackingStore()->get('createTwilioAuthTokenConfigInput');
+        if (is_null($val) || $val instanceof CreateTwilioAuthTokenConfigInput) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'createTwilioAuthTokenConfigInput'");
     }
 
     /**
@@ -121,8 +135,10 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
             return $this->getCreateSesConfigInput()->getFieldDeserializers();
         } else if ($this->getCreateTelegramConfigInput() !== null) {
             return $this->getCreateTelegramConfigInput()->getFieldDeserializers();
-        } else if ($this->getCreateTwilioConfigInput() !== null) {
-            return $this->getCreateTwilioConfigInput()->getFieldDeserializers();
+        } else if ($this->getCreateTwilioApiKeyConfigInput() !== null) {
+            return $this->getCreateTwilioApiKeyConfigInput()->getFieldDeserializers();
+        } else if ($this->getCreateTwilioAuthTokenConfigInput() !== null) {
+            return $this->getCreateTwilioAuthTokenConfigInput()->getFieldDeserializers();
         } else if ($this->getInboxConfigInput() !== null) {
             return $this->getInboxConfigInput()->getFieldDeserializers();
         } else if ($this->getSmtpConfigInput() !== null) {
@@ -166,8 +182,10 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
             $writer->writeObjectValue(null, $this->getCreateSesConfigInput());
         } else if ($this->getCreateTelegramConfigInput() !== null) {
             $writer->writeObjectValue(null, $this->getCreateTelegramConfigInput());
-        } else if ($this->getCreateTwilioConfigInput() !== null) {
-            $writer->writeObjectValue(null, $this->getCreateTwilioConfigInput());
+        } else if ($this->getCreateTwilioApiKeyConfigInput() !== null) {
+            $writer->writeObjectValue(null, $this->getCreateTwilioApiKeyConfigInput());
+        } else if ($this->getCreateTwilioAuthTokenConfigInput() !== null) {
+            $writer->writeObjectValue(null, $this->getCreateTwilioAuthTokenConfigInput());
         } else if ($this->getInboxConfigInput() !== null) {
             $writer->writeObjectValue(null, $this->getInboxConfigInput());
         } else if ($this->getSmtpConfigInput() !== null) {
@@ -208,11 +226,19 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
     }
 
     /**
-     * Sets the CreateTwilioConfigInput property value. Composed type representation for type CreateTwilioConfigInput
-     * @param CreateTwilioConfigInput|null $value Value to set for the CreateTwilioConfigInput property.
+     * Sets the CreateTwilioApiKeyConfigInput property value. Composed type representation for type CreateTwilioApiKeyConfigInput
+     * @param CreateTwilioApiKeyConfigInput|null $value Value to set for the CreateTwilioApiKeyConfigInput property.
     */
-    public function setCreateTwilioConfigInput(?CreateTwilioConfigInput $value): void {
-        $this->getBackingStore()->set('createTwilioConfigInput', $value);
+    public function setCreateTwilioApiKeyConfigInput(?CreateTwilioApiKeyConfigInput $value): void {
+        $this->getBackingStore()->set('createTwilioApiKeyConfigInput', $value);
+    }
+
+    /**
+     * Sets the CreateTwilioAuthTokenConfigInput property value. Composed type representation for type CreateTwilioAuthTokenConfigInput
+     * @param CreateTwilioAuthTokenConfigInput|null $value Value to set for the CreateTwilioAuthTokenConfigInput property.
+    */
+    public function setCreateTwilioAuthTokenConfigInput(?CreateTwilioAuthTokenConfigInput $value): void {
+        $this->getBackingStore()->set('createTwilioAuthTokenConfigInput', $value);
     }
 
     /**

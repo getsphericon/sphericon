@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Composed type wrapper for classes {@link CreateSesCompatibleConfigInput}, {@link CreateSesConfigInput}, {@link CreateTelegramConfigInput}, {@link CreateTwilioConfigInput}, {@link InboxConfigInput}, {@link SmtpConfigInput}
+ * Composed type wrapper for classes {@link CreateSesCompatibleConfigInput}, {@link CreateSesConfigInput}, {@link CreateTelegramConfigInput}, {@link CreateTwilioApiKeyConfigInput}, {@link CreateTwilioAuthTokenConfigInput}, {@link InboxConfigInput}, {@link SmtpConfigInput}
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, Parsable {
@@ -44,8 +44,10 @@ public class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWr
                 result.setCreateSesConfigInput(new CreateSesConfigInput());
             } else if ("telegram".equalsIgnoreCase(mappingValue)) {
                 result.setCreateTelegramConfigInput(new CreateTelegramConfigInput());
-            } else if ("twilio".equalsIgnoreCase(mappingValue)) {
-                result.setCreateTwilioConfigInput(new CreateTwilioConfigInput());
+            } else if ("twilioApiKey".equalsIgnoreCase(mappingValue)) {
+                result.setCreateTwilioApiKeyConfigInput(new CreateTwilioApiKeyConfigInput());
+            } else if ("twilioAuthToken".equalsIgnoreCase(mappingValue)) {
+                result.setCreateTwilioAuthTokenConfigInput(new CreateTwilioAuthTokenConfigInput());
             } else if ("inbox".equalsIgnoreCase(mappingValue)) {
                 result.setInboxConfigInput(new InboxConfigInput());
             } else if ("smtp".equalsIgnoreCase(mappingValue)) {
@@ -87,12 +89,20 @@ public class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWr
         return this.backingStore.get("createTelegramConfigInput");
     }
     /**
-     * Gets the CreateTwilioConfigInput property value. Composed type representation for type {@link CreateTwilioConfigInput}
-     * @return a {@link CreateTwilioConfigInput}
+     * Gets the CreateTwilioApiKeyConfigInput property value. Composed type representation for type {@link CreateTwilioApiKeyConfigInput}
+     * @return a {@link CreateTwilioApiKeyConfigInput}
      */
     @jakarta.annotation.Nullable
-    public CreateTwilioConfigInput getCreateTwilioConfigInput() {
-        return this.backingStore.get("createTwilioConfigInput");
+    public CreateTwilioApiKeyConfigInput getCreateTwilioApiKeyConfigInput() {
+        return this.backingStore.get("createTwilioApiKeyConfigInput");
+    }
+    /**
+     * Gets the CreateTwilioAuthTokenConfigInput property value. Composed type representation for type {@link CreateTwilioAuthTokenConfigInput}
+     * @return a {@link CreateTwilioAuthTokenConfigInput}
+     */
+    @jakarta.annotation.Nullable
+    public CreateTwilioAuthTokenConfigInput getCreateTwilioAuthTokenConfigInput() {
+        return this.backingStore.get("createTwilioAuthTokenConfigInput");
     }
     /**
      * The deserialization information for the current model
@@ -106,8 +116,10 @@ public class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWr
             return this.getCreateSesConfigInput().getFieldDeserializers();
         } else if (this.getCreateTelegramConfigInput() != null) {
             return this.getCreateTelegramConfigInput().getFieldDeserializers();
-        } else if (this.getCreateTwilioConfigInput() != null) {
-            return this.getCreateTwilioConfigInput().getFieldDeserializers();
+        } else if (this.getCreateTwilioApiKeyConfigInput() != null) {
+            return this.getCreateTwilioApiKeyConfigInput().getFieldDeserializers();
+        } else if (this.getCreateTwilioAuthTokenConfigInput() != null) {
+            return this.getCreateTwilioAuthTokenConfigInput().getFieldDeserializers();
         } else if (this.getInboxConfigInput() != null) {
             return this.getInboxConfigInput().getFieldDeserializers();
         } else if (this.getSmtpConfigInput() != null) {
@@ -143,8 +155,10 @@ public class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWr
             writer.writeObjectValue(null, this.getCreateSesConfigInput());
         } else if (this.getCreateTelegramConfigInput() != null) {
             writer.writeObjectValue(null, this.getCreateTelegramConfigInput());
-        } else if (this.getCreateTwilioConfigInput() != null) {
-            writer.writeObjectValue(null, this.getCreateTwilioConfigInput());
+        } else if (this.getCreateTwilioApiKeyConfigInput() != null) {
+            writer.writeObjectValue(null, this.getCreateTwilioApiKeyConfigInput());
+        } else if (this.getCreateTwilioAuthTokenConfigInput() != null) {
+            writer.writeObjectValue(null, this.getCreateTwilioAuthTokenConfigInput());
         } else if (this.getInboxConfigInput() != null) {
             writer.writeObjectValue(null, this.getInboxConfigInput());
         } else if (this.getSmtpConfigInput() != null) {
@@ -181,11 +195,18 @@ public class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWr
         this.backingStore.set("createTelegramConfigInput", value);
     }
     /**
-     * Sets the CreateTwilioConfigInput property value. Composed type representation for type {@link CreateTwilioConfigInput}
-     * @param value Value to set for the CreateTwilioConfigInput property.
+     * Sets the CreateTwilioApiKeyConfigInput property value. Composed type representation for type {@link CreateTwilioApiKeyConfigInput}
+     * @param value Value to set for the CreateTwilioApiKeyConfigInput property.
      */
-    public void setCreateTwilioConfigInput(@jakarta.annotation.Nullable final CreateTwilioConfigInput value) {
-        this.backingStore.set("createTwilioConfigInput", value);
+    public void setCreateTwilioApiKeyConfigInput(@jakarta.annotation.Nullable final CreateTwilioApiKeyConfigInput value) {
+        this.backingStore.set("createTwilioApiKeyConfigInput", value);
+    }
+    /**
+     * Sets the CreateTwilioAuthTokenConfigInput property value. Composed type representation for type {@link CreateTwilioAuthTokenConfigInput}
+     * @param value Value to set for the CreateTwilioAuthTokenConfigInput property.
+     */
+    public void setCreateTwilioAuthTokenConfigInput(@jakarta.annotation.Nullable final CreateTwilioAuthTokenConfigInput value) {
+        this.backingStore.set("createTwilioAuthTokenConfigInput", value);
     }
     /**
      * Sets the InboxConfigInput property value. Composed type representation for type {@link InboxConfigInput}

@@ -3672,11 +3672,13 @@ export type CreateIntegrationConfigInput = ({
 } & InboxConfigInput) | ({
   kind: 'telegram';
 } & CreateTelegramConfigInput) | ({
-  kind: 'twilio';
-} & CreateTwilioConfigInput);
+  kind: 'twilioApiKey';
+} & CreateTwilioApiKeyConfigInput) | ({
+  kind: 'twilioAuthToken';
+} & CreateTwilioAuthTokenConfigInput);
 
 /**
- * Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 400
+ * Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilioApiKey` or `twilioAuthToken`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 400
  */
 export type CreateIntegrationInput = {
   /**
@@ -3843,20 +3845,39 @@ export type CreateTemplateInput = {
 };
 
 /**
- * A Twilio account as a create writes it: its secret is required
+ * A Twilio account sending with an API key as a create writes it: its secret is required
  */
-export type CreateTwilioConfigInput = {
-  kind: 'twilio';
+export type CreateTwilioApiKeyConfigInput = {
+  kind: 'twilioApiKey';
   /**
    * The Account SID (`AC…`)
    */
   accountSid: string;
   /**
-   * An API key's SID (`SK…`) to send with; omit or null to send with the Account SID and its Auth Token
+   * The API key's SID (`SK…`) to send with
    */
-  apiKeySid?: string | null;
+  apiKeySid: string;
   /**
-   * The API key's secret, or the Auth Token when no API key is given. Write-only: blank on an update keeps the stored one while the Account SID and the API key stay the same, a create requires it
+   * The API key's secret. Write-only: blank on an update keeps the stored one while the Account SID and the API key stay the same, a create requires it
+   */
+  secret: NewSecret;
+  /**
+   * What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)
+   */
+  from: string;
+};
+
+/**
+ * A Twilio account sending with its Auth Token as a create writes it: its secret is required
+ */
+export type CreateTwilioAuthTokenConfigInput = {
+  kind: 'twilioAuthToken';
+  /**
+   * The Account SID (`AC…`)
+   */
+  accountSid: string;
+  /**
+   * The account's Auth Token. Write-only: blank on an update keeps the stored one while the Account SID stays the same, a create requires it
    */
   secret: NewSecret;
   /**
@@ -5587,8 +5608,10 @@ export type IntegrationConfig = ({
 } & InboxConfig) | ({
   kind: 'telegram';
 } & TelegramConfig) | ({
-  kind: 'twilio';
-} & TwilioConfig);
+  kind: 'twilioApiKey';
+} & TwilioApiKeyConfig) | ({
+  kind: 'twilioAuthToken';
+} & TwilioAuthTokenConfig);
 
 /**
  * Provider config submitted by the caller, discriminated by `kind`.
@@ -5604,8 +5627,10 @@ export type IntegrationConfigInput = ({
 } & InboxConfigInput) | ({
   kind: 'telegram';
 } & TelegramConfigInput) | ({
-  kind: 'twilio';
-} & TwilioConfigInput);
+  kind: 'twilioApiKey';
+} & TwilioApiKeyConfigInput) | ({
+  kind: 'twilioAuthToken';
+} & TwilioAuthTokenConfigInput);
 
 /**
  * Concrete sending provider
@@ -10522,11 +10547,13 @@ export type SiteCreateIntegrationConfigInput = ({
 } & InboxConfigInput) | ({
   kind: 'telegram';
 } & SiteCreateTelegramConfigInput) | ({
-  kind: 'twilio';
-} & SiteCreateTwilioConfigInput);
+  kind: 'twilioApiKey';
+} & SiteCreateTwilioApiKeyConfigInput) | ({
+  kind: 'twilioAuthToken';
+} & SiteCreateTwilioAuthTokenConfigInput);
 
 /**
- * Connect a provider from the console. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 400
+ * Connect a provider from the console. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilioApiKey` or `twilioAuthToken`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 400
  */
 export type SiteCreateIntegrationInput = {
   /**
@@ -10814,24 +10841,41 @@ export type SiteCreateTokenResponse = {
 };
 
 /**
- * A Twilio account as a create writes it: its secret is required
+ * A Twilio account sending with an API key as a create writes it: its secret is required
  */
-export type SiteCreateTwilioConfigInput = {
-  kind: 'twilio';
-  /**
-   * How it sends
-   */
-  credential: TwilioCredential;
+export type SiteCreateTwilioApiKeyConfigInput = {
+  kind: 'twilioApiKey';
   /**
    * The Account SID (`AC…`)
    */
   accountSid: string;
   /**
-   * The API key's SID (`SK…`) to send with; read only with the `apiKey` credential
+   * The API key's SID (`SK…`) to send with
    */
   apiKeySid: string;
   /**
-   * The API key's secret, or the Auth Token with the `authToken` credential. A save takes blank as keeping the stored one while a create requires it, and the Account SID and the API key stay. An Auth Token typed here also signs the callbacks: it becomes the `twilio` Preset's `auth_token`
+   * The API key's secret. A save takes blank as keeping the stored one while a create requires it, and the Account SID and the API key stay
+   */
+  secret: NewSecret;
+  /**
+   * What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)
+   */
+  from: string;
+  fromKind?: unknown;
+  callbacksSet?: unknown;
+};
+
+/**
+ * A Twilio account sending with its Auth Token as a create writes it: its secret is required
+ */
+export type SiteCreateTwilioAuthTokenConfigInput = {
+  kind: 'twilioAuthToken';
+  /**
+   * The Account SID (`AC…`)
+   */
+  accountSid: string;
+  /**
+   * The account's Auth Token. A save takes blank as keeping the stored one while a create requires it, and the Account SID stays. It also signs the callbacks: it becomes the `twilio` Preset's `auth_token`
    */
   secret: NewSecret;
   /**
@@ -11592,8 +11636,10 @@ export type SiteIntegrationConfig = ({
 } & InboxConfig) | ({
   kind: 'telegram';
 } & SiteTelegramConfig) | ({
-  kind: 'twilio';
-} & SiteTwilioConfig);
+  kind: 'twilioApiKey';
+} & SiteTwilioApiKeyConfig) | ({
+  kind: 'twilioAuthToken';
+} & SiteTwilioAuthTokenConfig);
 
 /**
  * An Integration's config as the console writes it, discriminated by `kind`
@@ -11609,8 +11655,10 @@ export type SiteIntegrationConfigInput = ({
 } & InboxConfigInput) | ({
   kind: 'telegram';
 } & SiteTelegramConfigInput) | ({
-  kind: 'twilio';
-} & SiteTwilioConfigInput);
+  kind: 'twilioApiKey';
+} & SiteTwilioApiKeyConfigInput) | ({
+  kind: 'twilioAuthToken';
+} & SiteTwilioAuthTokenConfigInput);
 
 /**
  * A workspace sending-provider integration
@@ -15085,20 +15133,16 @@ export const SiteTransactionalEmailStatus = {
 export type SiteTransactionalEmailStatus = typeof SiteTransactionalEmailStatus[keyof typeof SiteTransactionalEmailStatus];
 
 /**
- * A Workspace's own Twilio account on the `sms` channel
+ * A Workspace's own Twilio account on the `sms` channel, sending with an API key
  */
-export type SiteTwilioConfig = {
-  kind: 'twilio';
-  /**
-   * How it sends
-   */
-  credential: TwilioCredential;
+export type SiteTwilioApiKeyConfig = {
+  kind: 'twilioApiKey';
   /**
    * The Account SID (`AC…`)
    */
   accountSid: string;
   /**
-   * The API key's SID (`SK…`) it sends with; `''` when it sends with the Auth Token
+   * The API key's SID (`SK…`) it sends with
    */
   apiKeySid: string;
   /**
@@ -15120,24 +15164,68 @@ export type SiteTwilioConfig = {
 };
 
 /**
- * A Twilio account as a save of the credentials writes it: a blank secret keeps the stored one
+ * A Twilio account sending with an API key as a save of the credentials writes it: a blank secret keeps the stored one
  */
-export type SiteTwilioConfigInput = {
-  kind: 'twilio';
-  /**
-   * How it sends
-   */
-  credential: TwilioCredential;
+export type SiteTwilioApiKeyConfigInput = {
+  kind: 'twilioApiKey';
   /**
    * The Account SID (`AC…`)
    */
   accountSid: string;
   /**
-   * The API key's SID (`SK…`) to send with; read only with the `apiKey` credential
+   * The API key's SID (`SK…`) to send with
    */
   apiKeySid: string;
   /**
-   * The API key's secret, or the Auth Token with the `authToken` credential. A save takes blank as keeping the stored one while a create requires it, and the Account SID and the API key stay. An Auth Token typed here also signs the callbacks: it becomes the `twilio` Preset's `auth_token`
+   * The API key's secret. A save takes blank as keeping the stored one while a create requires it, and the Account SID and the API key stay
+   */
+  secret: KeptSecret;
+  /**
+   * What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)
+   */
+  from: string;
+  fromKind?: unknown;
+  callbacksSet?: unknown;
+};
+
+/**
+ * A Workspace's own Twilio account on the `sms` channel, sending with the account's Auth Token
+ */
+export type SiteTwilioAuthTokenConfig = {
+  kind: 'twilioAuthToken';
+  /**
+   * The Account SID (`AC…`)
+   */
+  accountSid: string;
+  /**
+   * Never read back: always `''`
+   */
+  secret: string;
+  /**
+   * What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)
+   */
+  from: string;
+  /**
+   * What kind of sender `from` is
+   */
+  fromKind: SmsFromKind;
+  /**
+   * Whether connecting pointed the sender's callbacks at the hook. False for an alphanumeric sender ID, which receives nothing, and when the credentials may not change the sender: then paste `hookUrl` into Twilio as the sender's inbound and status callback
+   */
+  callbacksSet: boolean;
+};
+
+/**
+ * A Twilio account sending with its Auth Token as a save of the credentials writes it: a blank secret keeps the stored one
+ */
+export type SiteTwilioAuthTokenConfigInput = {
+  kind: 'twilioAuthToken';
+  /**
+   * The Account SID (`AC…`)
+   */
+  accountSid: string;
+  /**
+   * The account's Auth Token. A save takes blank as keeping the stored one while a create requires it, and the Account SID stays. It also signs the callbacks: it becomes the `twilio` Preset's `auth_token`
    */
   secret: KeptSecret;
   /**
@@ -17713,18 +17801,18 @@ export type TriggerSourceInput = {
 };
 
 /**
- * A Twilio account without its secret
+ * A Twilio account that sends with an API key, without its secret
  */
-export type TwilioConfig = {
-  kind: 'twilio';
+export type TwilioApiKeyConfig = {
+  kind: 'twilioApiKey';
   /**
    * The Account SID
    */
   accountSid: string;
   /**
-   * The API key messages are sent with; null when they are sent with the Auth Token
+   * The API key messages are sent with
    */
-  apiKeySid: string | null;
+  apiKeySid: string;
   /**
    * What messages go out from
    */
@@ -17740,20 +17828,20 @@ export type TwilioConfig = {
 };
 
 /**
- * A Twilio account as an update writes it: a blank secret keeps the stored one
+ * A Twilio account sending with an API key as an update writes it: a blank secret keeps the stored one
  */
-export type TwilioConfigInput = {
-  kind: 'twilio';
+export type TwilioApiKeyConfigInput = {
+  kind: 'twilioApiKey';
   /**
    * The Account SID (`AC…`)
    */
   accountSid: string;
   /**
-   * An API key's SID (`SK…`) to send with; omit or null to send with the Account SID and its Auth Token
+   * The API key's SID (`SK…`) to send with
    */
-  apiKeySid?: string | null;
+  apiKeySid: string;
   /**
-   * The API key's secret, or the Auth Token when no API key is given. Write-only: blank on an update keeps the stored one while the Account SID and the API key stay the same, a create requires it
+   * The API key's secret. Write-only: blank on an update keeps the stored one while the Account SID and the API key stay the same, a create requires it
    */
   secret: KeptSecret;
   /**
@@ -17763,14 +17851,46 @@ export type TwilioConfigInput = {
 };
 
 /**
- * How a Twilio account sends: with an API key and its secret, or with the account's Auth Token
+ * A Twilio account that sends with its Auth Token, without it
  */
-export const TwilioCredential = { API_KEY: 'apiKey', AUTH_TOKEN: 'authToken' } as const;
+export type TwilioAuthTokenConfig = {
+  kind: 'twilioAuthToken';
+  /**
+   * The Account SID
+   */
+  accountSid: string;
+  /**
+   * What messages go out from
+   */
+  from: string;
+  /**
+   * What kind of sender `from` is
+   */
+  fromKind: SmsFromKind;
+  /**
+   * Whether connecting pointed the sender's callbacks at the hook. False for an alphanumeric sender ID, which receives nothing, and when the credentials may not change the sender: then paste `hookUrl` into Twilio as the sender's inbound and status callback
+   */
+  callbacksSet: boolean;
+};
 
 /**
- * How a Twilio account sends: with an API key and its secret, or with the account's Auth Token
+ * A Twilio account sending with its Auth Token as an update writes it: a blank secret keeps the stored one
  */
-export type TwilioCredential = typeof TwilioCredential[keyof typeof TwilioCredential];
+export type TwilioAuthTokenConfigInput = {
+  kind: 'twilioAuthToken';
+  /**
+   * The Account SID (`AC…`)
+   */
+  accountSid: string;
+  /**
+   * The account's Auth Token. Write-only: blank on an update keeps the stored one while the Account SID stays the same, a create requires it
+   */
+  secret: KeptSecret;
+  /**
+   * What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)
+   */
+  from: string;
+};
 
 /**
  * Request body for updating an automation. The name changes at once; the trigger, exit and

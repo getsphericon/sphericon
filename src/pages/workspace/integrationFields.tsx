@@ -1,16 +1,27 @@
-import { Group, Text } from '@mantine/core'
+import { Group, SegmentedControl, Text } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
 import { withFieldGroup } from '../../forms/useAppForm.ts'
-import type { TwilioCredential } from '../../generated/site/types.gen.ts'
-import { zTwilioCredential } from '../../generated/site/zod.gen.ts'
 import type { zSiteIntegrationConfigInput } from '../../generated/site/zod.gen.ts'
 
 // An Integration's config as a form holds it: the write's, which a read is (ADR 0206).
 export type ConfigValues = z.input<typeof zSiteIntegrationConfigInput>
+
+// A Twilio account's config: its kind is the credential it sends with (ADR 0234).
+type TwilioValues = Extract<ConfigValues, { kind: 'twilioApiKey' | 'twilioAuthToken' }>
+type TwilioKind = TwilioValues['kind']
+
+// The config of the other credential, keeping the account, the secret and the sender. Each kind is
+// a closed shape, so the one left is rebuilt rather than relabelled.
+function withCredential(config: TwilioValues, kind: TwilioKind): TwilioValues {
+  const { accountSid, secret, from } = config
+  return kind === 'twilioApiKey'
+    ? { kind, accountSid, apiKeySid: '', secret, from }
+    : { kind, accountSid, secret, from }
+}
 
 // The values the group is typed by: a form's `config`, whichever kind it is.
 const noConfig: { config: ConfigValues } = { config: { kind: 'inbox' } }
@@ -31,16 +42,11 @@ export const ConfigFields = withFieldGroup({
   render: function Render({ group, stored, accessKeyIdLast4, authToken }) {
     const { t } = useTranslation()
     const kind = useSelector(group.store, (state) => state.values.config.kind)
-    const withAPIKey = useSelector(
-      group.store,
-      (state) =>
-        state.values.config.kind === 'twilio' && state.values.config.credential === 'apiKey',
-    )
-    // What each way of sending is called: keyed by every credential, so one the contract adds fails
-    // to compile until it has one.
-    const credentialLabels: Record<TwilioCredential, string> = {
-      apiKey: t(($) => $.settings.integrations.fields.twilioApiKey),
-      authToken: t(($) => $.settings.integrations.fields.twilioAuthTokenOnly),
+    // What each way of sending is called: keyed by every Twilio kind, so one the contract adds
+    // fails to compile until it has one.
+    const credentialLabels: Record<TwilioKind, string> = {
+      twilioApiKey: t(($) => $.settings.integrations.fields.twilioApiKey),
+      twilioAuthToken: t(($) => $.settings.integrations.fields.twilioAuthTokenOnly),
     }
     const keep = stored ? t(($) => $.settings.integrations.fields.secretKeep) : undefined
     // A secret is required to connect a provider, and kept when left blank once stored.
@@ -62,7 +68,7 @@ export const ConfigFields = withFieldGroup({
         </group.AppField>
       )
     }
-    if (kind === 'twilio') {
+    if (kind === 'twilioApiKey' || kind === 'twilioAuthToken') {
       return (
         <>
           <group.AppField name="config.accountSid">
@@ -74,18 +80,32 @@ export const ConfigFields = withFieldGroup({
               />
             )}
           </group.AppField>
-          <group.AppField name="config.credential">
-            {(field) => (
-              <field.SegmentedControlField
-                aria-label={t(($) => $.settings.integrations.fields.twilioCredential)}
-                data={zTwilioCredential.options.map((value) => ({
-                  value,
-                  label: credentialLabels[value],
-                }))}
-              />
-            )}
+          <group.AppField name="config">
+            {(field) => {
+              const config = field.state.value
+              return config.kind === 'twilioApiKey' || config.kind === 'twilioAuthToken' ? (
+                // The credential is the config's kind, so a switch replaces the config (a plain
+                // field of `kind` would leave the other kind's fields in a closed shape).
+                <SegmentedControl
+                  aria-label={t(($) => $.settings.integrations.fields.twilioCredential)}
+                  value={config.kind}
+                  data={Object.entries(credentialLabels).map(([value, label]) => ({
+                    value,
+                    label,
+                  }))}
+                  onChange={(value) =>
+                    field.handleChange(
+                      withCredential(
+                        config,
+                        value === 'twilioApiKey' ? 'twilioApiKey' : 'twilioAuthToken',
+                      ),
+                    )
+                  }
+                />
+              ) : null
+            }}
           </group.AppField>
-          {withAPIKey ? (
+          {kind === 'twilioApiKey' ? (
             <>
               <Group grow align="flex-start">
                 <group.AppField name="config.apiKeySid">

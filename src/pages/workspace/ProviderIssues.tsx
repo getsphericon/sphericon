@@ -45,7 +45,10 @@ function useProviderIssues(record: SiteIntegrationResource) {
       color: 'red',
     })
   }
-  if (config.kind === 'twilio' && !config.callbacksSet) {
+  if (
+    (config.kind === 'twilioApiKey' || config.kind === 'twilioAuthToken') &&
+    !config.callbacksSet
+  ) {
     issues.push({
       title: t(($) => $.settings.integrations.twilioCallbacks.title),
       body: t(($) => $.settings.integrations.twilioCallbacks.body),

@@ -132,8 +132,10 @@ func integrationResource(v integrations.View) externalapi.IntegrationResource {
 		res.Config = externalapi.IntegrationConfig{OneOf: externalapi.NewInboxConfigIntegrationConfigSum(externalapi.InboxConfig{Kind: externalapi.InboxConfigKindInbox})}
 	case cfg.Telegram != nil:
 		res.Config = externalapi.IntegrationConfig{OneOf: externalapi.NewTelegramConfigIntegrationConfigSum(mapper.TelegramConfigToResource(*cfg.Telegram))}
+	case cfg.Twilio != nil && cfg.Twilio.APIKeySID != "":
+		res.Config = externalapi.IntegrationConfig{OneOf: externalapi.NewTwilioApiKeyConfigIntegrationConfigSum(mapper.TwilioApiKeyConfigToResource(*cfg.Twilio))}
 	case cfg.Twilio != nil:
-		res.Config = externalapi.IntegrationConfig{OneOf: externalapi.NewTwilioConfigIntegrationConfigSum(mapper.TwilioConfigToResource(*cfg.Twilio))}
+		res.Config = externalapi.IntegrationConfig{OneOf: externalapi.NewTwilioAuthTokenConfigIntegrationConfigSum(mapper.TwilioAuthTokenConfigToResource(*cfg.Twilio))}
 	}
 	return res
 }
