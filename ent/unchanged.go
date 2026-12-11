@@ -186,6 +186,7 @@ func (m *ContactMutation) ifChanged() (func(context.Context) (Value, error), boo
 	for _, e := range slices.Concat(m.AddedEdges(), m.RemovedEdges(), m.ClearedEdges()) {
 		switch e {
 		case "workspace":
+		case "user":
 		default:
 			return nil, false
 		}

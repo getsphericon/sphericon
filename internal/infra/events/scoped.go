@@ -74,6 +74,17 @@ type PurgingPublisher interface {
 	QueuePurger
 }
 
+// WithinPurgeTx is WithinTx for the callers besides WithinScopedPurgeTx that run an Erasure in a
+// transaction of their own making: User deletion and the prune of Unverified Users, which erase
+// the User's Internal Contacts (ADR 0231) in the transaction that then deletes the User. A scope
+// built on tx hands the Erasure its purging publisher (PurgingIn).
+func (b *Bus) WithinPurgeTx(ctx context.Context, fn func(tx *ent.Client) error) error {
+	return b.within(ctx, func(tx *ent.Client, pub *txPublisher) error {
+		pub.purging = true
+		return fn(tx)
+	})
+}
+
 // WithinScopedPurgeTx is WithinScopedTx for the one caller that clears the internal
 // queues in the same transaction: Erasure (ADR 0021). Asking for the purging
 // publisher here, not by type assertion on a Publisher, makes it a compile-time

@@ -42,12 +42,12 @@ func TestInstanceActivityRecordsBroadcastDraftCreation(t *testing.T) {
 
 	created := soleActivityEvent(t, reader, fixtures.GlobexID, broadcastCreatedAction)
 	assertBroadcastActivity(t, created, int64(b.ID), time.Time(b.CreatedAt))
-	assert.Equal(t, strconv.FormatInt(fixtures.OwnerJohnID, 10), created.SubjectId)
+	assert.Empty(t, created.SubjectId, "the Internal Contact has no subject id")
 	contactID, linked := created.ContactId.Get()
 	require.True(t, linked)
 	contact, err := reader.SiteContactsGet(t.Context(), siteapi.SiteContactsGetParams{WorkspaceId: fixtures.GlobexID, ID: contactID})
 	require.NoError(t, err)
-	assert.Equal(t, created.SubjectId, contact.SubjectId.Or(""))
+	assert.Empty(t, contact.SubjectId.Or(""))
 	assert.Empty(t, contact.Email)
 	starts := activityEvents(t, reader, fixtures.GlobexID, broadcastStartedAction)
 	assert.Empty(t, starts)
@@ -80,7 +80,7 @@ func TestInstanceActivityRecordsBroadcastSendOnceForItsUser(t *testing.T) {
 
 	started := soleActivityEvent(t, reader, fixtures.GlobexID, broadcastStartedAction)
 	assertBroadcastActivity(t, started, int64(id), clock.Now())
-	assert.Equal(t, strconv.FormatInt(fixtures.OwnerJohnID, 10), started.SubjectId)
+	assert.Empty(t, started.SubjectId)
 	assert.False(t, started.ContactId.IsNull())
 
 	_, err = sender.SiteBroadcastsSend(t.Context(), &siteapi.RevisionInput{Revision: sent.Revision}, params)

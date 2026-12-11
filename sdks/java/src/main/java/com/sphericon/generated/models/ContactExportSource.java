@@ -11,7 +11,8 @@ public enum ContactExportSource implements ValuedEnum {
     Manual("manual"),
     Api("api"),
     Tracker("tracker"),
-    Import("import");
+    Import("import"),
+    Instance("instance");
     public final String value;
     ContactExportSource(final String value) {
         this.value = value;
@@ -26,6 +27,7 @@ public enum ContactExportSource implements ValuedEnum {
             case "api": return Api;
             case "tracker": return Tracker;
             case "import": return Import;
+            case "instance": return Instance;
             default: return null;
         }
     }

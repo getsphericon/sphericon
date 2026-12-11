@@ -40,6 +40,8 @@ const (
 	FieldFeedPosition = "feed_position"
 	// EdgeMemberships holds the string denoting the memberships edge name in mutations.
 	EdgeMemberships = "memberships"
+	// EdgeInternalContacts holds the string denoting the internal_contacts edge name in mutations.
+	EdgeInternalContacts = "internal_contacts"
 	// EdgeSentInvitations holds the string denoting the sent_invitations edge name in mutations.
 	EdgeSentInvitations = "sent_invitations"
 	// EdgeSecondFactor holds the string denoting the second_factor edge name in mutations.
@@ -65,6 +67,13 @@ const (
 	MembershipsInverseTable = "memberships"
 	// MembershipsColumn is the table column denoting the memberships relation/edge.
 	MembershipsColumn = "user_id"
+	// InternalContactsTable is the table that holds the internal_contacts relation/edge.
+	InternalContactsTable = "contacts"
+	// InternalContactsInverseTable is the table name for the Contact entity.
+	// It exists in this package in order to avoid circular dependency with the "contact" package.
+	InternalContactsInverseTable = "contacts"
+	// InternalContactsColumn is the table column denoting the internal_contacts relation/edge.
+	InternalContactsColumn = "user_id"
 	// SentInvitationsTable is the table that holds the sent_invitations relation/edge.
 	SentInvitationsTable = "invitations"
 	// SentInvitationsInverseTable is the table name for the Invitation entity.
@@ -253,6 +262,20 @@ func ByMemberships(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByInternalContactsCount orders the results by internal_contacts count.
+func ByInternalContactsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newInternalContactsStep(), opts...)
+	}
+}
+
+// ByInternalContacts orders the results by internal_contacts terms.
+func ByInternalContacts(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newInternalContactsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // BySentInvitationsCount orders the results by sent_invitations count.
 func BySentInvitationsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -357,6 +380,13 @@ func newMembershipsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, MembershipsTable, MembershipsColumn),
 	)
 }
+func newInternalContactsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(InternalContactsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, InternalContactsTable, InternalContactsColumn),
+	)
+}
 func newSentInvitationsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -421,6 +451,10 @@ const (
 	ReadsOf_HasMembershipsWith           = "Membership"
 	ReadsOf_ByMembershipsCount           = "Membership"
 	ReadsOf_ByMemberships                = "Membership"
+	ReadsOf_HasInternalContacts          = "Contact"
+	ReadsOf_HasInternalContactsWith      = "Contact"
+	ReadsOf_ByInternalContactsCount      = "Contact"
+	ReadsOf_ByInternalContacts           = "Contact"
 	ReadsOf_HasSentInvitations           = "Invitation"
 	ReadsOf_HasSentInvitationsWith       = "Invitation"
 	ReadsOf_BySentInvitationsCount       = "Invitation"

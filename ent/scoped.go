@@ -26643,23 +26643,23 @@ func (x *ContactScopedCreate) SetNillableSubjectID(v *string) *ContactScopedCrea
 
 const RoleOf_ContactScopedCreate_SetNillableSubjectID = RoleStep
 
-// SetActivityUserID sets the "activity_user_id" field.
-func (x *ContactScopedCreate) SetActivityUserID(v int64) *ContactScopedCreate {
-	x.set = append(x.set, func(b *ContactCreate) { b.SetActivityUserID(v) })
+// SetUserID sets the "user_id" field.
+func (x *ContactScopedCreate) SetUserID(v int64) *ContactScopedCreate {
+	x.set = append(x.set, func(b *ContactCreate) { b.SetUserID(v) })
 	return x
 }
 
-const RoleOf_ContactScopedCreate_SetActivityUserID = RoleStep
+const RoleOf_ContactScopedCreate_SetUserID = RoleStep
 
-// SetNillableActivityUserID sets the "activity_user_id" field if the given value is not nil.
-func (x *ContactScopedCreate) SetNillableActivityUserID(v *int64) *ContactScopedCreate {
+// SetNillableUserID sets the "user_id" field if the given value is not nil.
+func (x *ContactScopedCreate) SetNillableUserID(v *int64) *ContactScopedCreate {
 	if v != nil {
-		x.SetActivityUserID(*v)
+		x.SetUserID(*v)
 	}
 	return x
 }
 
-const RoleOf_ContactScopedCreate_SetNillableActivityUserID = RoleStep
+const RoleOf_ContactScopedCreate_SetNillableUserID = RoleStep
 
 // SetEmail sets the "email" field.
 func (x *ContactScopedCreate) SetEmail(v string) *ContactScopedCreate {
@@ -26872,6 +26872,14 @@ func (x *ContactScopedCreate) AddVisitors(v ...*Visitor) *ContactScopedCreate {
 }
 
 const RoleOf_ContactScopedCreate_AddVisitors = RoleStep
+
+// SetUser sets the "user" edge to the User entity.
+func (x *ContactScopedCreate) SetUser(v *User) *ContactScopedCreate {
+	x.set = append(x.set, func(b *ContactCreate) { b.SetUser(v) })
+	return x
+}
+
+const RoleOf_ContactScopedCreate_SetUser = RoleStep
 
 // AddBindingIDs adds the "bindings" edge to the Binding entity by IDs.
 func (x *ContactScopedCreate) AddBindingIDs(ids ...int64) *ContactScopedCreate {

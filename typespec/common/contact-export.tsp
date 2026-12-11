@@ -10,6 +10,7 @@ enum ContactExportSource {
   api,
   tracker,
   `import`,
+  instance,
 }
 
 /** The contact itself */

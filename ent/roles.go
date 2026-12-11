@@ -1543,6 +1543,9 @@ const (
 	RoleOf_ContactClient_QueryVisitors         = RoleRead
 	RoleOf_Contact_QueryVisitors               = RoleRead
 	RoleOf_ContactQuery_QueryVisitors          = RoleRead
+	RoleOf_ContactClient_QueryUser             = RoleRead
+	RoleOf_Contact_QueryUser                   = RoleRead
+	RoleOf_ContactQuery_QueryUser              = RoleRead
 	RoleOf_ContactClient_QueryBindings         = RoleRead
 	RoleOf_Contact_QueryBindings               = RoleRead
 	RoleOf_ContactQuery_QueryBindings          = RoleRead
@@ -6689,6 +6692,9 @@ const (
 	RoleOf_UserClient_QueryMemberships           = RoleRead
 	RoleOf_User_QueryMemberships                 = RoleRead
 	RoleOf_UserQuery_QueryMemberships            = RoleRead
+	RoleOf_UserClient_QueryInternalContacts      = RoleRead
+	RoleOf_User_QueryInternalContacts            = RoleRead
+	RoleOf_UserQuery_QueryInternalContacts       = RoleRead
 	RoleOf_UserClient_QuerySentInvitations       = RoleRead
 	RoleOf_User_QuerySentInvitations             = RoleRead
 	RoleOf_UserQuery_QuerySentInvitations        = RoleRead

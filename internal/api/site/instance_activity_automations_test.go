@@ -43,7 +43,7 @@ func TestInstanceActivityRecordsAutomationCreatedWithAnUnpublishedDraft(t *testi
 	require.True(t, draft.Live.IsNull())
 
 	record := soleActivityEvent(t, reader, fixtures.GlobexID, action)
-	assert.Equal(t, strconv.FormatInt(fixtures.OwnerJohnID, 10), record.SubjectId)
+	assert.Empty(t, record.SubjectId, "the Internal Contact has no subject id")
 	assert.True(t, record.Email.IsNull())
 	assert.Equal(t, draft.CreatedAt, record.OccurredAt)
 	assert.Equal(t, strconv.Quote(strconv.FormatInt(int64(draft.ID), 10)), string(record.Properties.Value["automationId"]))
@@ -54,7 +54,7 @@ func TestInstanceActivityRecordsAutomationCreatedWithAnUnpublishedDraft(t *testi
 	require.True(t, linked)
 	projected, err := reader.SiteContactsGet(t.Context(), siteapi.SiteContactsGetParams{WorkspaceId: fixtures.GlobexID, ID: id})
 	require.NoError(t, err)
-	assert.Equal(t, record.SubjectId, projected.SubjectId.Or(""))
+	assert.Empty(t, projected.SubjectId.Or(""))
 	assert.Empty(t, projected.Email)
 	inSource := activityEvents(t, author, fixtures.AcmeID, action)
 	assert.Empty(t, inSource)
@@ -114,7 +114,6 @@ func TestInstanceActivityRecordsEachSuccessfulAutomationPublish(t *testing.T) {
 	occurrences := make([]occurrence, 0, len(records))
 	automationID := strconv.Quote(strconv.FormatInt(int64(draft.ID), 10))
 	workspaceID := strconv.FormatInt(fixtures.AcmeID, 10)
-	userID := strconv.FormatInt(fixtures.OwnerJohnID, 10)
 	for _, record := range records {
 		var wasActive *bool
 		err := json.Unmarshal(record.Properties.Value["wasActive"], &wasActive)
@@ -123,7 +122,7 @@ func TestInstanceActivityRecordsEachSuccessfulAutomationPublish(t *testing.T) {
 		source := activitySourceWorkspace(t, &record)
 		assert.Equal(t, workspaceID, source)
 		assert.Equal(t, automationID, string(record.Properties.Value["automationId"]))
-		assert.Equal(t, userID, record.SubjectId)
+		assert.Empty(t, record.SubjectId)
 		at := time.Time(record.OccurredAt).UTC()
 		occurrences = append(occurrences, occurrence{at, *wasActive})
 	}

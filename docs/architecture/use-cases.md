@@ -118,10 +118,16 @@ the others; whether the refusal stands is the use case's to know. One unchecked 
 calls another is named in that one's component's `allow_importers` (`infra-unchecked` names
 `domain-orchestration-unchecked`): a use case is still the only caller that reaches either, so the
 fence holds, and the first does the check the second leaves to its caller (the reach-back deletes
-only the Events of the messages it withdrew in the same transaction). The User deletion hook calls `internal/usecase/useractivityerasure` with its transaction. The use
-case locks the projection-owned Contacts against new Event references, runs the Event and queue
-steps of Contact Erasure, removes the Contacts, and keeps the activity facts without User identity
-(ADR 0225).
+only the Events of the messages it withdrew in the same transaction). User deletion (`internal/usecase/userdeletion`) and the prune of Unverified Users
+(`users.Module.PruneUnverified`) erase the User's Internal Contacts (ADR 0231) before they delete
+the User: in their one transaction, opened with `events.Bus.WithinPurgeTx`,
+`users.Module.EraseInternalContactsIn` lists the Contacts that refer to the User, in every Workspace
+that holds one, and runs `contacterasure.UseCase.EraseInternal` on each, an ordinary Contact
+Erasure of a new identifier kind (the User's id). The users module reaches `contacterasure`
+through its `users.InternalContactErasure` seam, which the wiring supplies (`internal/app`), since
+no use case imports another and identity sits below contacts. The Events of the User's activity go
+with their Contact, as any Contact's Events do, and the foreign key from the Contact to the User
+refuses the opposite order.
 No `forbid_symbol` names an unchecked operation: that list holds only what the program's builders use (the raw
 client, the ent hooks and guards, the upgrade boundaries, river's workers). They are the Live
 use writes behind the Removal check (`tagsunchecked.Deletion`, the edit

@@ -2,7 +2,6 @@ package contacts
 
 import (
 	"context"
-	"strconv"
 
 	entsql "entgo.io/ent/dialect/sql"
 
@@ -12,20 +11,23 @@ import (
 )
 
 var _ = db.Declare(
-	db.Fault("contacts_activity_user_id_workspace_id", "activity projection creates at most one Contact per User and Workspace under the User's projection lock"),
+	db.Fault("contacts_user_id_workspace_id", "the Instance creates at most one Internal Contact per User and Workspace, after holding the User's row"),
 )
 
-// ActivityContacts manages the Contacts owned by the Instance activity projection.
-type ActivityContacts struct{}
+// InternalContacts manages the Internal Contacts of a Workspace (ADR 0231): the Contacts through
+// which the Instance records what one of its own Users did, each referring to its User by a
+// foreign key, with no subject_id and Contact source instance.
+type InternalContacts struct{}
 
-// NewActivityContacts builds the projection's Contact operations.
-func NewActivityContacts() *ActivityContacts { return &ActivityContacts{} }
+// NewInternalContacts builds the Internal Contact operations.
+func NewInternalContacts() *InternalContacts { return &InternalContacts{} }
 
-// ResolveIn finds or creates a Contact owned by the Instance activity projection.
-// The caller holds the User's projection fence.
-func (*ActivityContacts) ResolveIn(ctx context.Context, s *ent.Scoped, userID int64) (int64, error) {
-	// Contact erasure takes the same lock before selecting the Events to anonymize.
-	c, err := s.Contact().Query().Where(contact.ActivityUserID(userID)).
+// ResolveIn finds or creates the Internal Contact of the User in the scope's Workspace. The
+// caller holds the User's row, so the foreign key finds the User.
+func (*InternalContacts) ResolveIn(ctx context.Context, s *ent.Scoped, userID int64) (int64, error) {
+	// Erasure locks the Contact before selecting its Events, so this lock keeps it from erasing the
+	// Contact between the find and the Event that refers to it.
+	c, err := s.Contact().Query().Where(contact.UserID(userID)).
 		ForShare(func(options *entsql.LockOptions) { options.Strength = entsql.LockNoKeyUpdate }).Only(ctx)
 	if err == nil {
 		return c.ID, nil
@@ -34,9 +36,8 @@ func (*ActivityContacts) ResolveIn(ctx context.Context, s *ent.Scoped, userID in
 		return 0, err
 	}
 	c, err = s.Contact().Create().
-		SetSubjectID(strconv.FormatInt(userID, 10)).
-		SetActivityUserID(userID).
-		SetSource(contact.SourceManual).
+		SetUserID(userID).
+		SetSource(contact.SourceInstance).
 		Save(ctx)
 	if err != nil {
 		return 0, err
@@ -44,14 +45,8 @@ func (*ActivityContacts) ResolveIn(ctx context.Context, s *ent.Scoped, userID in
 	return c.ID, nil
 }
 
-// LockOwnedIn locks the projection-owned Contacts of deleted Users across all destinations.
-func (*ActivityContacts) LockOwnedIn(ctx context.Context, tx *ent.Client, userIDs []int64) ([]*ent.Contact, error) {
-	// Also fence foreign-key references so ordinary Events cannot acquire fresh snapshots while
-	// User deletion erases the existing ones. The caller holds the Users' projection locks.
-	return tx.Contact.Query().Where(contact.ActivityUserIDIn(userIDs...)).Order(contact.ByID()).ForUpdate().All(ctx)
-}
-
-// DeleteIn deletes the projection-owned Contact after erasing its associated data.
-func (*ActivityContacts) DeleteIn(ctx context.Context, s *ent.Scoped, id int64) error {
-	return s.Contact().DeleteOneID(id).Exec(ctx)
+// OfUserIn lists the Internal Contacts of the User in every Workspace that holds one, in the
+// order of their ids, for the User's deletion to erase them first.
+func (*InternalContacts) OfUserIn(ctx context.Context, tx *ent.Client, userID int64) ([]*ent.Contact, error) {
+	return tx.Contact.Query().Where(contact.UserID(userID)).Order(contact.ByID()).All(ctx)
 }

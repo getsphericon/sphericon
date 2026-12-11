@@ -684,6 +684,7 @@ var identityPackage = do.Package(
 			users.Modules{
 				Memberships: do.MustInvoke[*memberships.Module](i), Invitations: do.MustInvoke[*invitations.Module](i),
 				JoinDomains: do.MustInvoke[*joindomains.Module](i),
+				Erasure:     internalContactErasure{injector: i},
 			},
 			do.MustInvoke[Clock](i)), nil
 	}),

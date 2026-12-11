@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/tag"
+	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/ent/workspace"
 )
@@ -92,16 +93,16 @@ func (_c *ContactCreate) SetNillableSubjectID(v *string) *ContactCreate {
 	return _c
 }
 
-// SetActivityUserID sets the "activity_user_id" field.
-func (_c *ContactCreate) SetActivityUserID(v int64) *ContactCreate {
-	_c.mutation.SetActivityUserID(v)
+// SetUserID sets the "user_id" field.
+func (_c *ContactCreate) SetUserID(v int64) *ContactCreate {
+	_c.mutation.SetUserID(v)
 	return _c
 }
 
-// SetNillableActivityUserID sets the "activity_user_id" field if the given value is not nil.
-func (_c *ContactCreate) SetNillableActivityUserID(v *int64) *ContactCreate {
+// SetNillableUserID sets the "user_id" field if the given value is not nil.
+func (_c *ContactCreate) SetNillableUserID(v *int64) *ContactCreate {
 	if v != nil {
-		_c.SetActivityUserID(*v)
+		_c.SetUserID(*v)
 	}
 	return _c
 }
@@ -282,6 +283,11 @@ func (_c *ContactCreate) AddVisitors(v ...*Visitor) *ContactCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddVisitorIDs(ids...)
+}
+
+// SetUser sets the "user" edge to the User entity.
+func (_c *ContactCreate) SetUser(v *User) *ContactCreate {
+	return _c.SetUserID(v.ID)
 }
 
 // AddBindingIDs adds the "bindings" edge to the Binding entity by IDs.
@@ -502,10 +508,6 @@ func (_c *ContactCreate) createSpec() (*Contact, *sqlgraph.CreateSpec) {
 		_spec.SetField(contact.FieldSubjectID, field.TypeString, value)
 		_node.SubjectID = &value
 	}
-	if value, ok := _c.mutation.ActivityUserID(); ok {
-		_spec.SetField(contact.FieldActivityUserID, field.TypeInt64, value)
-		_node.ActivityUserID = &value
-	}
 	if value, ok := _c.mutation.Email(); ok {
 		_spec.SetField(contact.FieldEmail, field.TypeString, value)
 		_node.Email = &value
@@ -585,6 +587,23 @@ func (_c *ContactCreate) createSpec() (*Contact, *sqlgraph.CreateSpec) {
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.UserIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   contact.UserTable,
+			Columns: []string{contact.UserColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.UserID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.BindingsIDs(); len(nodes) > 0 {
@@ -1013,8 +1032,8 @@ func (u *ContactUpsertOne) UpdateNewValues() *ContactUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(contact.FieldCreatedAt)
 		}
-		if _, exists := u.create.mutation.ActivityUserID(); exists {
-			s.SetIgnore(contact.FieldActivityUserID)
+		if _, exists := u.create.mutation.UserID(); exists {
+			s.SetIgnore(contact.FieldUserID)
 		}
 		if _, exists := u.create.mutation.Source(); exists {
 			s.SetIgnore(contact.FieldSource)
@@ -1536,8 +1555,8 @@ func (u *ContactUpsertBulk) UpdateNewValues() *ContactUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(contact.FieldCreatedAt)
 			}
-			if _, exists := b.mutation.ActivityUserID(); exists {
-				s.SetIgnore(contact.FieldActivityUserID)
+			if _, exists := b.mutation.UserID(); exists {
+				s.SetIgnore(contact.FieldUserID)
 			}
 			if _, exists := b.mutation.Source(); exists {
 				s.SetIgnore(contact.FieldSource)

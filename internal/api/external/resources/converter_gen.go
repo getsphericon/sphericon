@@ -1187,6 +1187,8 @@ func (c *ConverterImpl) ContactExportSourceToResource(source contact.Source) ext
 		externalapiContactExportSource = external.ContactExportSourceAPI
 	case contact.SourceImport:
 		externalapiContactExportSource = external.ContactExportSourceImport
+	case contact.SourceInstance:
+		externalapiContactExportSource = external.ContactExportSourceInstance
 	case contact.SourceManual:
 		externalapiContactExportSource = external.ContactExportSourceManual
 	case contact.SourceTracker:
