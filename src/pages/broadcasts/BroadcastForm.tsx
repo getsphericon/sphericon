@@ -1,10 +1,11 @@
-import { Accordion, Alert, Box, Stack } from '@mantine/core'
+import { Accordion, Box, Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useQuery } from '@tanstack/react-query'
 import { noop } from 'es-toolkit'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { InlineHint } from '../../components/InlineHint.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { withFieldGroup } from '../../forms/useAppForm.ts'
 import {
@@ -140,9 +141,7 @@ export const BroadcastShell = withFieldGroup({
                 />
               )}
             </group.AppField>
-            <Alert color="blue" variant="light">
-              {note}
-            </Alert>
+            <InlineHint>{note}</InlineHint>
             <SendCapWarning
               workspaceId={workspaceId}
               segmentId={segmentId}

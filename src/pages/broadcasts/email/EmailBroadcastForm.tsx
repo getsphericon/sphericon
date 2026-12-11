@@ -1,4 +1,4 @@
-import { Alert, Group, Select, Stack, TextInput } from '@mantine/core'
+import { Group, Select, Stack, TextInput } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
 import { EmailContentFields, PreviewTextField } from '../../../components/EmailContentFields.tsx'
+import { InlineHint } from '../../../components/InlineHint.tsx'
 import { PostalAddressNotice } from '../../../components/PostalAddressNotice.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { blurOf, shownError } from '../../../forms/fieldState.ts'
@@ -181,12 +182,12 @@ export const EmailBroadcastForm = withForm({
                 <FromAddress form={form} verifiedDomains={verifiedDomains} />
               </Group>
               {noDomain ? (
-                <Alert color="blue" variant="light">
+                <InlineHint>
                   {t(($) => $.broadcasts.fromNoDomain)}{' '}
                   <AnchorLink to={domainsRoute.to} params={{ workspaceId }}>
                     {t(($) => $.broadcasts.fromNoDomainLink)}
                   </AnchorLink>
-                </Alert>
+                </InlineHint>
               ) : null}
               <IntegrationSelect form={form} fields={INTEGRATION} integrations={integrations} />
             </Stack>

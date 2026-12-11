@@ -2913,7 +2913,7 @@ export default interface Resources {
         "description": "Email reaches an address only once it confirms, by the link of a confirmation email. Turning it off keeps every confirmation.",
         "editEmail": "Edit confirmation email",
         "emailDescription": "The email a confirmation request sends. Its Confirm button, the line that nothing happens if the person did not ask, and your postal address when you have one are added for you.",
-        "emailRequired": "Set up the confirmation email below before turning this on",
+        "emailRequired": "Set up the confirmation email above to turn this on",
         "emailTitle": "Confirmation email",
         "errorTitle": "Could not change confirmed opt-in",
         "fromEmailDescription": "An address on one of your verified sending domains",

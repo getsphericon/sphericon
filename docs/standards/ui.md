@@ -97,7 +97,8 @@ tables and controls use the width their layout provides.
   is a description under the title (Cloudscape's form header), not an info alert: Cloudscape keeps
   the info alert from replacing regular content. A text about one field is that field's
   `description`. An alert is for a state the person has to know about now (an error, a missing
-  prerequisite).
+  prerequisite of the page or its main action); a note about one control is an `InlineHint` under
+  it ("Disabled actions").
 - **A page of one resource** has, at the right of its title: Publish, the filled action of its
   state, then one `Button.Group` of Revert (while a draft is pending), Edit
   (`EditLink`, a pencil) and its menu (`ResourceActionsMenu`). When the menu is the only header action, its
@@ -249,6 +250,23 @@ An action with nothing to act on yet stays in view and says when it is available
 changes looks disabled and its tooltip reads "Available when there are changes to publish"
 (`DraftActions`, `data-disabled` rather than `disabled`, so the tooltip shows on hover and focus).
 [Disabled and read-only states](https://cloudscape.design/patterns/general/disabled-and-read-only-states/).
+
+A control that a click cannot refuse, a `Switch` or a `Checkbox` that would only flip back, is
+disabled until its prerequisite is met, and the reason sits under it as an `InlineHint`: the
+missing step, named by the control's `aria-describedby` (a Mantine text input sets that attribute
+from its own description and error only), shown only while the control is off
+(`ConfirmedOptInSection`). A prerequisite on the same page comes before the control that needs it.
+The reason is not the control's `description`, which says what the control is: Mantine's `Switch`
+label holds its description, which then joins the control's name. The reason never lives only in a
+tooltip of the disabled control, which takes no focus.
+
+How loud the reason is follows what it blocks:
+
+| What it blocks                                    | The reason                                     |
+| ------------------------------------------------- | ---------------------------------------------- |
+| A dense control: a button, a menu item, a segment | A tooltip, on `data-disabled` (`DraftActions`) |
+| One field or setting                              | An `InlineHint` under it                       |
+| A whole page or its main action                   | An `Alert` at its top (`PostalAddressNotice`)  |
 
 ## Scheduling
 
