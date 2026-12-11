@@ -87,16 +87,17 @@ test('a wait and a tag step are edited in the side panel and saved', async () =>
   ])
 })
 
-test("a Step's field shows its error on blur, and the Save stops on it", async () => {
+test("a Step's field shows its error at the Save, which stops on it", async () => {
   const { screen, saved } = await editing([TAG])
 
   await nodeButton(screen, 'Apply tag').click()
   await screen.getByRole('textbox', { name: 'Tag' }).fill('')
   await userEvent.tab()
-  await expect.element(screen.getByText('This field is required')).toBeVisible()
+  await expect.element(screen.getByText('This field is required')).not.toBeInTheDocument()
   await save(screen)
 
   // The Save sends nothing, and the Step's node says what is wrong beside its field.
+  await expect.element(screen.getByText('This field is required')).toBeVisible()
   await expect.element(screen.getByText('Tag is required')).toBeVisible()
   expect(saved()).toEqual([])
 })

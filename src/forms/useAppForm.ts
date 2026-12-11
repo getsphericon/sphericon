@@ -1,4 +1,4 @@
-import { createFormHook } from '@tanstack/react-form'
+import { createFormHook, revalidateLogic } from '@tanstack/react-form'
 
 import {
   CheckboxField,
@@ -28,7 +28,15 @@ import { fieldContext, formContext } from './formContext.ts'
 // so a page renders `<form.AppField name="email">{(field) => <field.TextField label=… />}</form.AppField>`
 // and never wires a value, a change or an error by hand. A part of a form shared by two pages (a
 // create and an edit) takes the form through withForm.
-export const { useAppForm, withForm, withFieldGroup } = createFormHook({
+//
+// Every form has one validation mode (ADR 0228): quiet until the first submit, then checked on each
+// change. It is TanStack Form's own revalidation logic, set here for all, so a form's schema is its
+// `validators: { onDynamic }` and no form, field or page sets a timing of its own.
+const {
+  useAppForm: useConfiguredForm,
+  withForm,
+  withFieldGroup,
+} = createFormHook({
   fieldContext,
   formContext,
   fieldComponents: {
@@ -55,3 +63,10 @@ export const { useAppForm, withForm, withFieldGroup } = createFormHook({
   },
   formComponents: {},
 })
+
+export { withFieldGroup, withForm }
+
+const validationLogic = revalidateLogic()
+
+export const useAppForm: typeof useConfiguredForm = (options) =>
+  useConfiguredForm({ ...options, validationLogic })

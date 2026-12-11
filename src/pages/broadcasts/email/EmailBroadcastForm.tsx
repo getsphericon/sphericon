@@ -1,7 +1,6 @@
-import { Group, Select, Stack, TextInput } from '@mantine/core'
+import { Group, Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
@@ -9,7 +8,6 @@ import { EmailContentFields, PreviewTextField } from '../../../components/EmailC
 import { InlineHint } from '../../../components/InlineHint.tsx'
 import { PostalAddressNotice } from '../../../components/PostalAddressNotice.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
-import { blurOf, shownError } from '../../../forms/fieldState.ts'
 import { withForm } from '../../../forms/useAppForm.ts'
 import { siteSendingDomainsListOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type { LintFinding } from '../../../generated/site/types.gen.ts'
@@ -20,7 +18,7 @@ import {
 import { Route as workspaceRoute } from '../../../routes/workspaces/$workspaceId/route.tsx'
 import { Route as domainsRoute } from '../../../routes/workspaces/$workspaceId/settings/domains.tsx'
 import { maxPageSize } from '../../../utils/bounds.ts'
-import { joinEmail, splitEmail } from '../../../utils/emailAddress.ts'
+import { splitEmail } from '../../../utils/emailAddress.ts'
 import { NOTHING_BOUND } from '../../../utils/mergeTags.ts'
 import { BLANK_STYLE } from '../../../utils/messageStyle.ts'
 import {
@@ -32,6 +30,7 @@ import {
   IntegrationSelect,
   useIntegrations,
 } from '../BroadcastForm.tsx'
+import { FromAddressInputs } from './FromAddressInputs.tsx'
 
 // The email edit form holds the Broadcast as email's endpoint reads it (ADR 0203, ADR 0210): its
 // name, its subject, From, preview text, style and document of Email blocks (ADR 0218), its Segment
@@ -65,58 +64,13 @@ const blankEmail: EmailBroadcastValues = {
 // marked, so the reason for a hold can be seen.
 const FromAddress = withForm({
   defaultValues: blankEmail,
-  validators: { onBlur: emailBroadcastUpdate },
+  validators: { onDynamic: emailBroadcastUpdate },
   props: { verifiedDomains: [] as string[] },
   render: function Render({ form, verifiedDomains }) {
-    const attempts = useSelector(form.store, (state) => state.submissionAttempts)
-    const { t } = useTranslation()
-    // The domain picked while no local part is typed, which the address cannot hold yet.
-    const [chosenDomain, setChosenDomain] = useState('')
     return (
-      <form.Field name="content.fromEmail">
-        {(field) => {
-          const { local, domain: savedDomain } = splitEmail(field.state.value)
-          const domain = savedDomain || chosenDomain || (verifiedDomains[0] ?? '')
-          const unverified = savedDomain !== '' && !verifiedDomains.includes(savedDomain)
-          const options = [
-            ...verifiedDomains.map((d) => ({ value: d, label: d })),
-            ...(unverified
-              ? [
-                  {
-                    value: savedDomain,
-                    label: t(($) => $.broadcasts.fromNotVerified, { domain: savedDomain }),
-                  },
-                ]
-              : []),
-          ]
-          // An empty local part is an empty From: the Integration's default.
-          const setFrom = (nextLocal: string, nextDomain: string) => {
-            setChosenDomain(nextDomain)
-            field.handleChange(joinEmail(nextLocal, nextDomain))
-          }
-          return (
-            <>
-              <TextInput
-                label={t(($) => $.broadcasts.fromEmailLabel)}
-                name={field.name}
-                disabled={options.length === 0}
-                value={local}
-                onChange={(event) => setFrom(event.currentTarget.value, domain)}
-                onBlur={blurOf(field)}
-                error={shownError(field.state.meta, attempts)}
-              />
-              <Select
-                label={t(($) => $.broadcasts.fromDomainLabel)}
-                data={options}
-                value={domain}
-                disabled={options.length === 0}
-                allowDeselect={false}
-                onChange={(next) => setFrom(local, next ?? '')}
-              />
-            </>
-          )
-        }}
-      </form.Field>
+      <form.AppField name="content.fromEmail">
+        {() => <FromAddressInputs verifiedDomains={verifiedDomains} />}
+      </form.AppField>
     )
   },
 })
@@ -125,7 +79,7 @@ const FromAddress = withForm({
 // reaches every Contact of the Segment with an address, so the Send cap counts the Segment's match.
 export const EmailBroadcastForm = withForm({
   defaultValues: blankEmail,
-  validators: { onBlur: emailBroadcastUpdate },
+  validators: { onDynamic: emailBroadcastUpdate },
   props: { ...checklistProps, warnings: [] as LintFinding[] },
   render: function Render({ form, warnings, ...props }) {
     const { t } = useTranslation()

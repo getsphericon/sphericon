@@ -1,16 +1,4 @@
-import {
-  Card,
-  Group,
-  Progress,
-  SegmentedControl,
-  SimpleGrid,
-  Stack,
-  Table,
-  Tabs,
-  Text,
-  Title,
-  VisuallyHidden,
-} from '@mantine/core'
+import { Group, SegmentedControl, SimpleGrid, Stack, Table, Tabs, Text, Title } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { sumBy } from 'es-toolkit'
 import { startTransition, useState } from 'react'
@@ -26,14 +14,12 @@ import {
   RevenuePerRecipientCard,
   RevenuePerRecipientFigure,
 } from '../../components/RevenuePerRecipientFigure.tsx'
-import { AnchorLink } from '../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { StatCard } from '../../components/StatCard.tsx'
 import { TableRefresh } from '../../components/TableRefresh.tsx'
 import { UnsubscribesLink } from '../../components/UnsubscribesLink.tsx'
 import { siteAutomationReportsGetOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
-  AutomationPeriodResults,
   AutomationReport,
   AutomationReportPeriod,
   AutomationStep,
@@ -41,8 +27,8 @@ import type {
 } from '../../generated/site/types.gen.ts'
 import { zAutomationReportPeriod, zBroadcastChannel } from '../../generated/site/zod.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
-import { Route as skippedEntriesRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/skipped-entries.tsx'
 import { formatMessageRevenue } from '../../utils/messageRevenue.ts'
+import { ResultsCards, ResultsTable } from './ResultsFigures.tsx'
 import { reportedStepLabel } from './stepLabel.ts'
 
 const PERIODS = zAutomationReportPeriod.options
@@ -50,454 +36,6 @@ const PERIODS = zAutomationReportPeriod.options
 // How many Enrollments wait at a Step now, whatever the cause.
 function waitingTotal(waitingByCause: DeferralCauseCount[]): number {
   return sumBy(waitingByCause, ({ count }) => count)
-}
-
-// The enrollments that ended in a period, whatever their outcome: what an outcome's share is over.
-// Those that entered in it are another cohort (an enrollment counts as entered on the day it began
-// and under its outcome on the day it ended), so a share of them would mix the two.
-function endedIn(results: AutomationPeriodResults): number {
-  return results.completed + results.goalReached + results.exited + results.failed
-}
-
-function shareOf(count: number, base: number): number | null {
-  return base === 0 ? null : count / base
-}
-
-// The entries a period's entry checks refused, by reason, labelled.
-function useRefusedReasons() {
-  const { t } = useTranslation()
-  return (skipped: AutomationPeriodResults['skipped']) =>
-    [
-      { key: 'cycle', label: t(($) => $.automations.results.skippedCycle), count: skipped.cycle },
-      {
-        key: 'activeEnrollment',
-        label: t(($) => $.automations.results.skippedActiveEnrollment),
-        count: skipped.activeEnrollment,
-      },
-      { key: 'once', label: t(($) => $.automations.results.skippedOnce), count: skipped.once },
-      {
-        key: 'cooldown',
-        label: t(($) => $.automations.results.skippedCooldown),
-        count: skipped.cooldown,
-      },
-      {
-        key: 'noEnrollmentKey',
-        label: t(($) => $.automations.results.skippedNoEnrollmentKey),
-        count: skipped.noEnrollmentKey,
-      },
-      {
-        key: 'enrollmentCeiling',
-        label: t(($) => $.automations.results.skippedEnrollmentCeiling),
-        count: skipped.enrollmentCeiling,
-      },
-      {
-        key: 'missed',
-        label: t(($) => $.automations.results.skippedMissed),
-        count: skipped.missed,
-      },
-      {
-        key: 'sendLocked',
-        label: t(($) => $.automations.results.skippedSendLocked),
-        count: skipped.sendLocked,
-      },
-    ] as const
-}
-
-// A change from the period before as quiet text, not a badge: green while it is good, red while it
-// is bad (`adverse` turns a rise bad), dimmed while it is none or has no direction (`neutral`).
-function Change({
-  change,
-  adverse = false,
-  neutral = false,
-}: {
-  change: string | null
-  adverse?: boolean
-  neutral?: boolean
-}) {
-  if (change === null) {
-    return null
-  }
-  const rose = change.startsWith('+')
-  const flat = neutral || !/[1-9]/.test(change)
-  const good = adverse ? !rose : rose
-  let color = good ? 'teal.7' : 'red.7'
-  if (flat) {
-    color = 'dimmed'
-  }
-  return (
-    <Text component="span" size="sm" fw={500} c={color}>
-      {change}
-    </Text>
-  )
-}
-
-// A key figure as a card, as the Broadcast report has them: the figure large, its change in the
-// corner and what it is of under it. The card is an article named by its label.
-function Headline({
-  label,
-  value,
-  change,
-  adverse,
-  children,
-}: {
-  label: string
-  value: string
-  change: string | null
-  adverse?: boolean
-  children: ReactNode
-}) {
-  return (
-    <Card component="article" withBorder padding="md" aria-label={label}>
-      <Group justify="space-between" gap="xs" wrap="nowrap">
-        <Text size="sm" c="dimmed">
-          {label}
-        </Text>
-        <Change change={change} adverse={adverse ?? false} />
-      </Group>
-      <Text component="div" fz="h1" fw={700} lh={1.2}>
-        {value}
-      </Text>
-      <Text component="div" size="sm" c="dimmed">
-        {children}
-      </Text>
-    </Card>
-  )
-}
-
-interface Row {
-  label: string
-  count: ReactNode
-  // A share of the count over its base, null where the base is zero; undefined has no share.
-  rate?: number | null
-  base?: string
-  // A figure that counts against the automation: its bar is red and its rise is bad.
-  adverse?: boolean
-  // A figure whose change has no good direction, such as a duration.
-  neutral?: boolean
-  previous: ReactNode
-  change: string | null
-  details?: ReactNode
-  // A row that breaks down the one above it.
-  nested?: boolean
-}
-
-// Every figure of the period in one table grouped by stage, as the Broadcast report's: a row's
-// count, its share and what the share is over, and the period before with the change since.
-function FigureTable({
-  groups,
-  previousLabel,
-}: {
-  groups: { title: string; rows: Row[] }[]
-  previousLabel: string
-}) {
-  const { t } = useTranslation()
-  const { formatRate } = useFormat()
-  return (
-    <Table.ScrollContainer minWidth={720}>
-      <Table verticalSpacing={6} withTableBorder>
-        <Table.Thead>
-          <Table.Tr>
-            <Table.Th>{t(($) => $.automations.report.columns.figure)}</Table.Th>
-            <Table.Th ta="right">{t(($) => $.automations.report.columns.count)}</Table.Th>
-            <Table.Th ta="right">{t(($) => $.automations.report.columns.share)}</Table.Th>
-            <Table.Th w="16%">
-              <VisuallyHidden>{t(($) => $.automations.report.columns.bar)}</VisuallyHidden>
-            </Table.Th>
-            <Table.Th>{t(($) => $.automations.report.columns.base)}</Table.Th>
-            <Table.Th ta="right">{previousLabel}</Table.Th>
-            <Table.Th ta="right">{t(($) => $.automations.report.change)}</Table.Th>
-          </Table.Tr>
-        </Table.Thead>
-        {groups.map((group) => (
-          <Table.Tbody key={group.title}>
-            <Table.Tr bg="var(--mantine-color-default-hover)">
-              <Table.Th colSpan={7} scope="colgroup">
-                <Text size="xs" fw={700} tt="uppercase">
-                  {group.title}
-                </Text>
-              </Table.Th>
-            </Table.Tr>
-            {group.rows.map((row) => (
-              <Table.Tr key={row.label}>
-                <Table.Td {...(row.nested ? { pl: 'xl' } : {})}>
-                  <Text size="sm" {...(row.nested ? { c: 'dimmed' } : {})}>
-                    {row.label}
-                  </Text>
-                  {row.details}
-                </Table.Td>
-                <Table.Td ta="right" {...(row.nested ? {} : { fw: 600 })}>
-                  {row.count}
-                </Table.Td>
-                <Table.Td ta="right">
-                  {row.rate === undefined ? null : formatRate(row.rate)}
-                </Table.Td>
-                <Table.Td>
-                  {row.rate === undefined || row.rate === null ? null : (
-                    <Progress
-                      size="sm"
-                      value={row.rate * 100}
-                      color={row.adverse && row.rate > 0 ? 'red' : 'blue'}
-                      aria-hidden
-                    />
-                  )}
-                </Table.Td>
-                <Table.Td>
-                  <Text size="xs" c="dimmed">
-                    {row.base}
-                  </Text>
-                </Table.Td>
-                <Table.Td ta="right">
-                  <Text component="span" size="sm" c="dimmed">
-                    {row.previous}
-                  </Text>
-                </Table.Td>
-                <Table.Td ta="right">
-                  <Change
-                    change={row.change}
-                    adverse={row.adverse ?? false}
-                    neutral={row.neutral ?? false}
-                  />
-                </Table.Td>
-              </Table.Tr>
-            ))}
-          </Table.Tbody>
-        ))}
-      </Table>
-    </Table.ScrollContainer>
-  )
-}
-
-// What an Automation's Enrollments did over the period against the period before: the key figures
-// as cards above the tabs (`show="cards"`), or every figure in one table in the first tab
-// (`show="table"`), both read the same way. An outcome's share is over the enrollments that ended
-// in the period, and the change of a share is in percentage points.
-function ResultsFigures({
-  workspaceId,
-  automationId,
-  report,
-  hasGoal,
-  show,
-}: {
-  workspaceId: string
-  automationId: string
-  report: AutomationReport
-  hasGoal: boolean
-  show: 'cards' | 'table'
-}) {
-  const { t } = useTranslation()
-  const { formatChange, formatDuration, formatNumber, formatPointChange, formatRate, locale } =
-    useFormat()
-  const refusedReasons = useRefusedReasons()
-  const { current, previous } = report.results
-  const ended = endedIn(current)
-  const endedBefore = endedIn(previous)
-  const refusedNow = refusedReasons(current.skipped)
-  const refusedBefore = refusedReasons(previous.skipped)
-  const refused = sumBy(refusedNow, ({ count }) => count)
-  const refusedEarlier = sumBy(refusedBefore, ({ count }) => count)
-  const revenue = formatMessageRevenue(current.revenue, locale)
-  const revenueBefore = formatMessageRevenue(previous.revenue, locale)
-  const skippedLink = { to: skippedEntriesRoute.to, params: { workspaceId, automationId } }
-  // Goal reached is shown while the live version names a goal, or while either period counts one.
-  const showGoal = hasGoal || current.goalReached > 0 || previous.goalReached > 0
-
-  const pointChange = (now: number, before: number) => {
-    const rate = shareOf(now, ended)
-    const rateBefore = shareOf(before, endedBefore)
-    return rate === null || rateBefore === null
-      ? null
-      : t(($) => $.automations.report.pointChange, { change: formatPointChange(rate, rateBefore) })
-  }
-  const outcome = (label: string, [now, before]: [number, number], adverse = false): Row => ({
-    label,
-    count: formatNumber(now),
-    rate: shareOf(now, ended),
-    base: t(($) => $.automations.report.base.ended),
-    adverse,
-    previous: `${formatNumber(before)} · ${formatRate(shareOf(before, endedBefore))}`,
-    change: formatChange(now, before),
-  })
-  const count = (label: string, now: number, before: number): Row => ({
-    label,
-    count: formatNumber(now),
-    previous: formatNumber(before),
-    change: formatChange(now, before),
-  })
-
-  const groups = [
-    {
-      title: t(($) => $.automations.report.groups.entry),
-      rows: [
-        count(
-          t(($) => $.automations.results.entered),
-          current.entered,
-          previous.entered,
-        ),
-        count(
-          t(($) => $.automations.results.contacts),
-          current.contacts,
-          previous.contacts,
-        ),
-        {
-          label: t(($) => $.automations.report.refused),
-          count: formatNumber(refused),
-          rate: shareOf(refused, refused + current.entered),
-          base: t(($) => $.automations.report.base.attempts),
-          adverse: true,
-          previous: formatNumber(refusedEarlier),
-          change: formatChange(refused, refusedEarlier),
-          details:
-            refused + refusedEarlier > 0 ? (
-              <AnchorLink {...skippedLink} size="xs">
-                {t(($) => $.automations.report.seeRefused)}
-              </AnchorLink>
-            ) : null,
-        },
-        // A reason that refused none in either period has no row.
-        ...refusedNow.flatMap((reason, index) => {
-          const before = refusedBefore[index]?.count ?? 0
-          return reason.count + before === 0
-            ? []
-            : [{ ...count(reason.label, reason.count, before), adverse: true, nested: true }]
-        }),
-      ] satisfies Row[],
-    },
-    {
-      title: t(($) => $.automations.report.groups.outcomes),
-      rows: [
-        ...(showGoal
-          ? [
-              outcome(
-                t(($) => $.automations.results.goalReached),
-                [current.goalReached, previous.goalReached],
-              ),
-            ]
-          : []),
-        outcome(
-          t(($) => $.automations.results.completed),
-          [current.completed, previous.completed],
-        ),
-        outcome(
-          t(($) => $.automations.results.exited),
-          [current.exited, previous.exited],
-          true,
-        ),
-        outcome(
-          t(($) => $.automations.results.failed),
-          [current.failed, previous.failed],
-          true,
-        ),
-        {
-          label: t(($) => $.automations.results.averageDuration),
-          count:
-            current.averageDurationSeconds === null
-              ? '–'
-              : formatDuration(current.averageDurationSeconds),
-          neutral: true,
-          previous:
-            previous.averageDurationSeconds === null
-              ? '–'
-              : formatDuration(previous.averageDurationSeconds),
-          change:
-            current.averageDurationSeconds === null || previous.averageDurationSeconds === null
-              ? null
-              : formatChange(current.averageDurationSeconds, previous.averageDurationSeconds),
-        },
-      ] satisfies Row[],
-    },
-    // Orders, Revenue and Revenue per recipient are left out while the Reporting currency is
-    // unset: no figure, not a zero.
-    ...(revenue === null || revenueBefore === null
-      ? []
-      : [
-          {
-            title: t(($) => $.automations.report.groups.revenue),
-            rows: [
-              count(
-                t(($) => $.automations.results.orders),
-                current.revenue.orders,
-                previous.revenue.orders,
-              ),
-              {
-                label: t(($) => $.automations.results.revenue),
-                count: revenue,
-                previous: revenueBefore,
-                change: formatChange(current.revenue.amount, previous.revenue.amount),
-              },
-              {
-                label: t(($) => $.automations.results.perRecipient),
-                count: <RevenuePerRecipientFigure figure={current.revenuePerRecipient} />,
-                previous: <RevenuePerRecipientFigure figure={previous.revenuePerRecipient} />,
-                change: null,
-              },
-            ] satisfies Row[],
-          },
-        ]),
-  ]
-
-  const exitedOrFailed = current.exited + current.failed
-  const exitedOrFailedBefore = previous.exited + previous.failed
-  const settled = showGoal
-    ? {
-        label: t(($) => $.automations.report.goalConversion),
-        now: current.goalReached,
-        before: previous.goalReached,
-      }
-    : {
-        label: t(($) => $.automations.results.completed),
-        now: current.completed,
-        before: previous.completed,
-      }
-
-  if (show === 'cards') {
-    return (
-      <SimpleGrid cols={{ base: 2, md: revenue === null ? 3 : 4 }}>
-        <Headline
-          label={t(($) => $.automations.results.entered)}
-          value={formatNumber(current.entered)}
-          change={formatChange(current.entered, previous.entered)}
-        >
-          {t(($) => $.automations.report.enrolledContacts, { count: current.contacts })}
-          {' · '}
-          <AnchorLink {...skippedLink} size="sm">
-            {t(($) => $.automations.report.refusedCount, { count: refused })}
-          </AnchorLink>
-        </Headline>
-        <Headline
-          label={settled.label}
-          value={formatRate(shareOf(settled.now, ended))}
-          change={pointChange(settled.now, settled.before)}
-        >
-          {t(($) => $.automations.report.ofEnded, { part: settled.now, whole: ended })}
-        </Headline>
-        <Headline
-          label={t(($) => $.automations.report.exitedOrFailed)}
-          value={formatRate(shareOf(exitedOrFailed, ended))}
-          change={pointChange(exitedOrFailed, exitedOrFailedBefore)}
-          adverse
-        >
-          {t(($) => $.automations.report.ofEnded, { part: exitedOrFailed, whole: ended })}
-        </Headline>
-        {revenue === null ? null : (
-          <Headline
-            label={t(($) => $.automations.results.revenue)}
-            value={revenue}
-            change={formatChange(current.revenue.amount, previous.revenue.amount)}
-          >
-            {t(($) => $.automations.report.orders, { count: current.revenue.orders })}
-          </Headline>
-        )}
-      </SimpleGrid>
-    )
-  }
-  return (
-    <FigureTable
-      groups={groups}
-      previousLabel={t(($) => $.automations.results.previous, {
-        period: t(($) => $.automations.results.periods[report.results.period]),
-      })}
-    />
-  )
 }
 
 // What each send Step sent and skipped, by its id over every version, named by its place in the live
@@ -828,12 +366,11 @@ function ReportView({
           title={t(($) => $.automations.results.loadError)}
         />
       )}
-      <ResultsFigures
+      <ResultsCards
         workspaceId={workspaceId}
         automationId={automationId}
         report={report}
         hasGoal={hasGoal}
-        show="cards"
       />
       <Tabs defaultValue="figures">
         <Tabs.List>
@@ -845,12 +382,11 @@ function ReportView({
           <Tabs.Tab value="live">{t(($) => $.automations.report.tabs.liveVersion)}</Tabs.Tab>
         </Tabs.List>
         <Tabs.Panel value="figures" pt="md">
-          <ResultsFigures
+          <ResultsTable
             workspaceId={workspaceId}
             automationId={automationId}
             report={report}
             hasGoal={hasGoal}
-            show="table"
           />
         </Tabs.Panel>
         <Tabs.Panel value="steps" pt="md">

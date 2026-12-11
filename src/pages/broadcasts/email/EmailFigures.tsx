@@ -2,8 +2,8 @@ import { useTranslation } from 'react-i18next'
 
 import { MachineOpensLine } from '../../../components/openFigure/MachineOpensLine.tsx'
 import type { SiteEmailBroadcastFigures } from '../../../generated/site/types.gen.ts'
+import { shareOf } from '../../../utils/shareOf.ts'
 import type { ChannelFigures } from '../BroadcastFigures.tsx'
-import { shareOf } from '../shareOf.ts'
 
 // What email's report adds to the figures every Channel has (ADR 0210): the open rate as a key
 // figure; the deliveries, captured mail, bounces and complaints; the opens with the machine opens

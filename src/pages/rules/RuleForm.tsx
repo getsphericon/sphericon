@@ -28,7 +28,7 @@ const groupDescriptionProps = { mb: 'calc(var(--mantine-spacing-xs) / 2)' }
 // (ADR 0206).
 export const RuleFields = withForm({
   defaultValues: blankRule,
-  validators: { onBlur: zSiteUpdateRuleInput },
+  validators: { onDynamic: zSiteUpdateRuleInput },
   render: function Render({ form }) {
     const { t } = useTranslation()
     const actionFilter = useEventActionFilter()

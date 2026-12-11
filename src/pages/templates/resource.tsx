@@ -20,6 +20,7 @@ import {
   siteTemplatesUpdateMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useUploadRunning } from '../../hooks/useUploadRunning.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { Route as templatesEditRoute } from '../../routes/workspaces/$workspaceId/templates/$templateId/edit.tsx'
 import { Route as templatesRoute } from '../../routes/workspaces/$workspaceId/templates/index.tsx'
@@ -50,7 +51,7 @@ function TemplateCreate() {
   const { data: kit } = useSuspenseQuery(siteBrandKitGetOptions({ path: { workspaceId } }))
   const form = useAppForm({
     defaultValues: blankTemplate(kit),
-    validators: { onBlur: templateUpdate },
+    validators: { onDynamic: templateUpdate },
     onSubmit: ({ value }) => save(value),
   })
   const mutation = useResourceMutation({
@@ -107,7 +108,7 @@ function TemplateEdit() {
   const template: TemplateValues = data
   const form = useAppForm({
     defaultValues: template,
-    validators: { onBlur: templateUpdate },
+    validators: { onDynamic: templateUpdate },
     onSubmit: ({ value }) => save(value),
   })
   const mutation = useResourceMutation({
@@ -143,12 +144,14 @@ function TemplateEdit() {
 
 function TemplateButtons({ workspaceId, pending }: { workspaceId: string; pending: boolean }) {
   const { t } = useTranslation()
+  // A picture still uploading has no address in the message yet: Save waits for it.
+  const uploading = useUploadRunning()
   return (
     <Group justify="flex-end">
       <ButtonLink variant="default" to={templatesRoute.to} params={{ workspaceId }}>
         {t(($) => $.actions.cancel)}
       </ButtonLink>
-      <Button type="submit" loading={pending}>
+      <Button type="submit" loading={pending} disabled={uploading}>
         {t(($) => $.actions.save)}
       </Button>
     </Group>

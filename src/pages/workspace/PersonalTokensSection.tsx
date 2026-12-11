@@ -120,7 +120,7 @@ function PersonalTokenCreate({
   const grantable = useQuery(sitePersonalTokensGrantableScopesOptions({ path: { workspaceId } }))
   const form = useAppForm({
     defaultValues: blankPersonalToken,
-    validators: { onBlur: zSiteCreatePersonalTokenInput },
+    validators: { onDynamic: zSiteCreatePersonalTokenInput },
     onSubmit: ({ value }) => save(value),
   })
   const mutation = useResourceMutation({

@@ -8,6 +8,8 @@ import { ContactProfileLink } from './ContactProfileLink.tsx'
 import { DataTable } from './DataTable.tsx'
 import type { RowClick } from './DataTable.tsx'
 
+const LIVE = 'Live'
+
 interface Row {
   id: string
   contactId: string | null
@@ -164,10 +166,10 @@ test('a table can show search without Refresh', async () => {
 test('a page puts its own switches in the toolbar', async () => {
   const { screen } = await renderToolbar({
     refreshQueryKey: ['rows'],
-    switches: <Button>{'Live'}</Button>,
+    switches: <Button>{LIVE}</Button>,
   })
 
-  await expect.element(screen.getByRole('button', { name: 'Live' })).toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: LIVE })).toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Refresh' })).toBeInTheDocument()
 })
 

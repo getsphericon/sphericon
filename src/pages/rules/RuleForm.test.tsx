@@ -116,9 +116,9 @@ test('removing the last trigger event is refused before anything is sent', async
   await expect.element(screen.getByLabelText('Name', { exact: false })).toHaveValue('Tag signups')
   await screen.getByRole('combobox', { name: 'Trigger events' }).click()
   await userEvent.keyboard('{Backspace}')
-  // Leaving the field shows its error, which moves the button down: a click must not chase it.
+  // Leaving the field shows nothing, so the button stays where it is under the click.
   await userEvent.tab()
-  await expect.element(screen.getByText('This field is required')).toBeInTheDocument()
+  await expect.element(screen.getByText('This field is required')).not.toBeInTheDocument()
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect.element(screen.getByText('This field is required')).toBeInTheDocument()
