@@ -1,0 +1,13 @@
+id: outbound-client-is-built-in-infra
+valid:
+  - |
+    func New(client *http.Client) *Source { return &Source{client: client} }
+  - |
+    func client() *http.Client { return httptelemetry.NewClient(time.Minute) }
+invalid:
+  - |
+    func New() *Source { return &Source{client: &http.Client{Timeout: time.Minute}} }
+  - |
+    func client() http.Client { return http.Client{} }
+  - |
+    func New() *Source { return &Source{client: http.DefaultClient} }

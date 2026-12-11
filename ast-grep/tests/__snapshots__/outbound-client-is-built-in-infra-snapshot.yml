@@ -1,0 +1,28 @@
+id: outbound-client-is-built-in-infra
+snapshots:
+  "func New() *Source { return &Source{client: &http.Client{Timeout: time.Minute}} }\n":
+    labels:
+      - source: 'http.Client{Timeout: time.Minute}'
+        style: primary
+        start: 45
+        end: 78
+      - source: http.Client
+        style: secondary
+        start: 45
+        end: 56
+  "func New() *Source { return &Source{client: http.DefaultClient} }\n":
+    labels:
+      - source: http.DefaultClient
+        style: primary
+        start: 44
+        end: 62
+  "func client() http.Client { return http.Client{} }\n":
+    labels:
+      - source: http.Client{}
+        style: primary
+        start: 35
+        end: 48
+      - source: http.Client
+        style: secondary
+        start: 35
+        end: 46
