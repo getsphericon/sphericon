@@ -117,7 +117,9 @@ in CI from the build cache `main` saves (`-count=1` forces a run). The nightly `
 `.testcoverage.yml` (Go) and `vite.config.ts` (frontend) are raised when coverage rises, never
 lowered. A new advisory can fail
 `check:vulns` with no change on our side, so it is deliberately not part of `check`: put a check
-there when its result does not depend on the diff under review.
+there when its result does not depend on the diff under review. Its summary also has where CI's time goes
+(`mise run ci:timing`, which runs locally too): each CI job's median and max over the last
+successful pull request runs, with its longest steps.
 
 **Dependency versions.** No bot opens update pull requests: a maintainer moves the dependencies by
 hand. `mise run update` moves the npm and Go ones; the pinned Actions in `.github/workflows/` and

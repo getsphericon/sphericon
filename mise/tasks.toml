@@ -918,6 +918,10 @@ run = "heavy -- golangci-lint custom --version v$(mise current golangci-lint)"
 description = "The analyzers' x/tools and plugin-register versions are the ones that golangci-lint itself uses"
 run = "node mise/scripts/check-lint-pins.ts"
 
+["ci:timing"]
+description = "Where CI's time goes: median and max of each CI job over its last successful pull request runs, and each job's longest steps, as Markdown (reads the Actions API with gh; the nightly workflow puts it in its summary); pass the number of runs after `--` (default 20)"
+run = "node mise/scripts/ci-timing.ts"
+
 ["check:playwright-image"]
 description = "CI's frontend tests run in the Playwright image of the version package.json pins"
 run = "node mise/scripts/check-playwright-image.ts"
