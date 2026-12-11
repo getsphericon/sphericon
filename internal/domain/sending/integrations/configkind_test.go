@@ -15,13 +15,13 @@ func TestRedactedConfigKind(t *testing.T) {
 		config integrations.RedactedConfig
 		want   integrations.ConfigKind
 	}{
-		"smtp":              {integrations.RedactedConfig{SMTP: &integrations.RedactedSMTP{}}, integrations.KindSMTP},
-		"amazon ses":        {integrations.RedactedConfig{SES: &integrations.RedactedSES{}}, integrations.KindSES},
-		"ses compatible":    {integrations.RedactedConfig{SES: &integrations.RedactedSES{Endpoint: "https://ses.example.com"}}, integrations.KindSESCompatible},
-		"inbox":             {integrations.RedactedConfig{Inbox: &integrations.RedactedInbox{}}, integrations.KindInbox},
-		"telegram":          {integrations.RedactedConfig{Telegram: &integrations.RedactedTelegram{}}, integrations.KindTelegram},
-		"twilio api key":    {integrations.RedactedConfig{Twilio: &integrations.RedactedTwilio{APIKeySID: "SKxx"}}, integrations.KindTwilioAPIKey},
-		"twilio auth token": {integrations.RedactedConfig{Twilio: &integrations.RedactedTwilio{}}, integrations.KindTwilioAuthToken},
+		"an SMTP server":             {integrations.RedactedConfig{SMTP: &integrations.RedactedSMTP{}}, integrations.KindSMTP},
+		"Amazon SES":                 {integrations.RedactedConfig{SES: &integrations.RedactedSES{}}, integrations.KindSES},
+		"an SES-compatible service":  {integrations.RedactedConfig{SES: &integrations.RedactedSES{Endpoint: "https://ses.example.com"}}, integrations.KindSESCompatible},
+		"an inbox":                   {integrations.RedactedConfig{Inbox: &integrations.RedactedInbox{}}, integrations.KindInbox},
+		"a Telegram bot":             {integrations.RedactedConfig{Telegram: &integrations.RedactedTelegram{}}, integrations.KindTelegram},
+		"Twilio with an API key":     {integrations.RedactedConfig{Twilio: &integrations.RedactedTwilio{APIKeySID: "SKxx"}}, integrations.KindTwilioAPIKey},
+		"Twilio with the Auth Token": {integrations.RedactedConfig{Twilio: &integrations.RedactedTwilio{}}, integrations.KindTwilioAuthToken},
 	}
 	for name, c := range cases {
 		t.Run(name, func(t *testing.T) {

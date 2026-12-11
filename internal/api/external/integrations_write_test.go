@@ -278,25 +278,25 @@ func TestExternalIntegrationsCreateListsEveryBlankRequiredField(t *testing.T) {
 		cfg    externalapi.CreateIntegrationConfigInput
 		fields []string
 	}{
-		"smtp": {
+		"an SMTP server": {
 			externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewSmtpConfigInputCreateIntegrationConfigInputSum(externalapi.SmtpConfigInput{
 				Kind: externalapi.SmtpConfigInputKindSMTP, Port: 587, From: "sender@acme.test",
 			})},
 			[]string{"/config/host"},
 		},
-		"ses": {
+		"Amazon SES": {
 			externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewCreateSesConfigInputCreateIntegrationConfigInputSum(externalapi.CreateSesConfigInput{
 				Kind: externalapi.CreateSesConfigInputKindSes, From: "sender@acme.test",
 			})},
 			[]string{"/config/region", "/config/accessKeyId", "/config/secretAccessKey"},
 		},
-		"sesCompatible": {
+		"an SES-compatible service": {
 			externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewCreateSesCompatibleConfigInputCreateIntegrationConfigInputSum(externalapi.CreateSesCompatibleConfigInput{
 				Kind: externalapi.CreateSesCompatibleConfigInputKindSesCompatible, From: "sender@acme.test",
 			})},
 			[]string{"/config/endpoint", "/config/region", "/config/accessKeyId", "/config/secretAccessKey"},
 		},
-		"telegram": {
+		"a Telegram bot": {
 			externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewCreateTelegramConfigInputCreateIntegrationConfigInputSum(externalapi.CreateTelegramConfigInput{
 				Kind: externalapi.CreateTelegramConfigInputKindTelegram,
 			})},
