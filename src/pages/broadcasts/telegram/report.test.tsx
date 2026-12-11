@@ -111,8 +111,8 @@ test('shows the provider_refused hold of a Telegram broadcast', async () => {
     .toBeInTheDocument()
 })
 
-// Past its draft the report shows the message as Telegram would, its merge tags filled with a
-// sample Contact's values, so no line says they show as written.
+// Past its draft the report shows the message as Telegram would, its merge tags as written: each
+// recipient got their own values.
 test('a sent Telegram broadcast previews its message and buttons', async () => {
   serve(
     telegramBroadcast({
@@ -135,7 +135,7 @@ test('a sent Telegram broadcast previews its message and buttons', async () => {
   await screen.getByRole('button', { name: 'Preview' }).click()
   await expect.element(screen.getByText('there', { exact: true })).toBeVisible()
   await expect.element(screen.getByText('Open the course')).toBeVisible()
-  await expect.element(screen.getByText(/Merge tags show as written/)).not.toBeInTheDocument()
+  await expect.element(screen.getByText(/Merge tags show as written/)).toBeVisible()
 })
 
 test('an SMS broadcast at the Telegram report path shows the not-found page', async () => {

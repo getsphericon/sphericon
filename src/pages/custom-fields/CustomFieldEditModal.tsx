@@ -7,6 +7,8 @@ import type * as z from 'zod'
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
+import { refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -49,8 +51,11 @@ function CustomFieldEdit({ id, onClose }: { id: string; onClose: () => void }) {
   const values: CustomFieldValues = data
   const form = useAppForm({
     defaultValues: values,
-    validators: { onDynamic: zSiteUpdateCustomFieldInput },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onDynamic: zSiteUpdateCustomFieldInput,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const mutation = useResourceMutation({
     mutation: siteCustomFieldsUpdateMutation(),
@@ -60,8 +65,8 @@ function CustomFieldEdit({ id, onClose }: { id: string; onClose: () => void }) {
     onDone: onClose,
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function save(value: CustomFieldValues) {
-    mutation.mutate({ path, body: value })
+  async function save(value: CustomFieldValues) {
+    await mutation.mutateAsync({ path, body: value })
   }
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)

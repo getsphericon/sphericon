@@ -8,6 +8,8 @@ import { LeaveDialog } from '../../../components/LeaveDialog.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { FormActions } from '../../../forms/FormActions.tsx'
+import { refusedBy } from '../../../forms/refusals.ts'
+import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import {
@@ -139,8 +141,11 @@ function useSendingRulesForm(workspaceId: string, onClose: () => void) {
   const values: SendingRulesValues = data
   const form = useAppForm({
     defaultValues: values,
-    validators: { onDynamic: zSiteReplaceSendingRulesInput },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onDynamic: zSiteReplaceSendingRulesInput,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const mutation = useResourceMutation({
     mutation: siteWorkspacesReplaceSendingRulesMutation(),
@@ -150,8 +155,8 @@ function useSendingRulesForm(workspaceId: string, onClose: () => void) {
     onDone: onClose,
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function save(value: SendingRulesValues) {
-    mutation.mutate({ path, body: value })
+  async function save(value: SendingRulesValues) {
+    await mutation.mutateAsync({ path, body: value })
   }
   return { form, pending: mutation.isPending }
 }

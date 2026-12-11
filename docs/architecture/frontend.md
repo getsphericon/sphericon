@@ -45,8 +45,8 @@ for now and is revisited once more Channels exist.
 
 A console form is `@tanstack/react-form` through `src/forms` (ADR 0205): `useAppForm` binds the
 Mantine inputs once (`createFormHook`), `SaveForm` submits the form and disables it while its write
-is pending, and `showFieldErrors`, run by `useResourceMutation` for the form it is handed, puts a
-refused write's messages under the fields they name. Every form has one validation mode, set once
+is pending. A write of a form is its submit: the form's async submit validator makes it
+(`refusedBy`), and a refusal comes back as field errors the library holds, under the fields they name. Every form has one validation mode, set once
 in `useAppForm` (ADR 0228): quiet until the first submit, then checked on each change; the schema is
 the form's `onDynamic` validator, and no form or field sets a timing of its own. No layer converts between the API and a form
 (ADR 0206): an edit form's values are the resource as `/site` reads it, a create form starts from
@@ -81,6 +81,12 @@ before its confirmation) sets `meta: { invalidates: false }` (`invalidate: false
 
 ## Lists
 
+The contract decides how a list loads: a list the contract pages by page number is a `PagedTable`
+preloaded by its route, and a list it pages by cursor is a `CursorTable`. The console has these two
+shapes and these two mechanisms, and nothing else keeps previous data for a list. A screen that
+fits neither (a list that needs another way to page, filter or order) changes the `/site` contract,
+not the console.
+
 A paged list loads in its route's `loader`: `loaderDeps` is the route's search and the loader
 `preload`s the list query of it (`src/utils/listQueries.ts`), which the page hands `PagedTable`. A
 new page, view or filter is a navigation, and the router keeps the page on screen, rows or empty
@@ -96,4 +102,5 @@ A cursor-paged list is `CursorTable` (`src/components/CursorTable.tsx`): the gen
 options of the list, read by a suspense infinite query from the empty cursor, the pages' rows one
 after another and Load more beneath them. It names no list; the screen gives it the columns, the
 empty state and the toolbar filter, and a QueryBoundary holds the first page. A filter that is
-local state changes the options in `startTransition`.
+local state changes the options in `startTransition`; one in the route's search is a navigation,
+which the router does in a transition, so the rows shown stay until the filtered ones are in.

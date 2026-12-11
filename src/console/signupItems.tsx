@@ -12,6 +12,8 @@ import { AddButton, PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { RowLink } from '../components/RowLink.tsx'
 import { TableSkeleton } from '../components/Skeletons.tsx'
+import { refusedBy } from '../forms/refusals.ts'
+import type { Refused } from '../forms/refusals.ts'
 import { SaveForm } from '../forms/SaveForm.tsx'
 import { useAppForm } from '../forms/useAppForm.ts'
 import {
@@ -48,13 +50,13 @@ function AddItemForm({ onClose }: { onClose: () => void }) {
       kind: null as SignupItemKind | null,
       mailingsConsent: false,
     },
-    validators: { onDynamic: addItemSchema },
-    // The schema refused an unchosen kind before the submit gets here: the check only narrows it.
-    onSubmit: ({ value }) => {
-      const { kind } = value
-      if (kind !== null) {
-        save({ ...value, kind })
-      }
+    validators: {
+      onDynamic: addItemSchema,
+      // The schema refused an unchosen kind before the submit gets here: the check only narrows it.
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> => {
+        const { kind } = value
+        return refusedBy(formApi, kind === null ? undefined : save({ ...value, kind }))
+      },
     },
   })
   const mutation = useResourceMutation({
@@ -70,8 +72,8 @@ function AddItemForm({ onClose }: { onClose: () => void }) {
     },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function save(body: StaffSignupItemInput) {
-    mutation.mutate({ body })
+  async function save(body: StaffSignupItemInput) {
+    await mutation.mutateAsync({ body })
   }
   const optional = useSelector(
     form.store,

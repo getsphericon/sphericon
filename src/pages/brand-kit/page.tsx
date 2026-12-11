@@ -12,6 +12,8 @@ import { PageHeader } from '../../components/PageHeader.tsx'
 import { PictureUploadButton } from '../../components/PictureUploadButton.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
+import { refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -134,8 +136,11 @@ function BrandKit({ workspaceId }: { workspaceId: string }) {
   const values: BrandKitValues = kit
   const form = useAppForm({
     defaultValues: values,
-    validators: { onDynamic: zSiteSaveBrandKitInput },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onDynamic: zSiteSaveBrandKitInput,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const mutation = useResourceMutation({
     mutation: siteBrandKitSaveMutation(),
@@ -145,8 +150,8 @@ function BrandKit({ workspaceId }: { workspaceId: string }) {
     onDone: (saved) => form.reset(saved),
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function save(value: BrandKitValues) {
-    mutation.mutate({ path: { workspaceId }, body: value })
+  async function save(value: BrandKitValues) {
+    await mutation.mutateAsync({ path: { workspaceId }, body: value })
   }
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)

@@ -218,6 +218,7 @@ const (
 	SiteTelegramBroadcastsUpdateOperation               OperationName = "SiteTelegramBroadcastsUpdate"
 	SiteTelegramIssueStartLinkOperation                 OperationName = "SiteTelegramIssueStartLink"
 	SiteTelegramListBindingsOperation                   OperationName = "SiteTelegramListBindings"
+	SiteTelegramPreviewRenderOperation                  OperationName = "SiteTelegramPreviewRender"
 	SiteTemplatesCreateOperation                        OperationName = "SiteTemplatesCreate"
 	SiteTemplatesDeleteOperation                        OperationName = "SiteTemplatesDelete"
 	SiteTemplatesGetOperation                           OperationName = "SiteTemplatesGet"

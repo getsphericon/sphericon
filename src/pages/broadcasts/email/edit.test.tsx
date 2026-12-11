@@ -583,6 +583,25 @@ test('a refused Send now shows the error toast and stays on the page', async () 
   expect(router.state.location.search).toEqual({})
 })
 
+// The Send is the form's submit (ADR 0228): a refusal of the write itself that names a field lands
+// on it as a refused Save's does, after the review passed and the confirmation was answered.
+test("a Send now refused at a field shows in the closed To row's place, with no toast", async () => {
+  serveDraft()
+  worker.use(
+    handleSiteBroadcastsSend(() =>
+      problem(400, { errors: { segmentId: ['Choose who it goes to'] } }),
+    ),
+  )
+  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
+
+  await confirmSendNow(screen)
+
+  await expect
+    .element(screen.getByRole('button', { name: /^To Choose who it goes to/, expanded: false }))
+    .toBeInTheDocument()
+  await expect.element(screen.getByText(SEND_FAILED)).not.toBeInTheDocument()
+})
+
 // Send now names the revision its review was read on (ADR 0119). A draft changed since (its segment
 // set through the API, say) is refused: nothing is sent, the page stays, and the refusal is said.
 test('Send now names the revision its review was read on, and a draft changed since is refused and said so', async () => {

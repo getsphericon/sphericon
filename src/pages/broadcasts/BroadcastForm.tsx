@@ -60,7 +60,7 @@ const shellProps: ShellProps = {
 // what the Broadcast is, one row open at a time (its name, who it goes to, who it is from, the
 // Channel's own rows, and when a draft goes out), then the message. Its From row's fields are names
 // in the form the group is of. Every row stays mounted while it
-// is closed, so a refusal the server names a field of lands on it (showFieldErrors) and its row says
+// is closed, so a refusal the server names a field of lands on it (refusedBy) and its row says
 // so. A form renders it with `fields={{ name: 'name', segmentId: 'segmentId', integrationId:
 // 'integrationId' }}`.
 export const BroadcastShell = withFieldGroup({

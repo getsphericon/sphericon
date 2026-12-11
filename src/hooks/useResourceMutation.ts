@@ -3,7 +3,7 @@ import { useMutation } from '@tanstack/react-query'
 import type { UseMutationOptions } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { showFieldErrors } from '../forms/showFieldErrors.ts'
+import { placeRefusals } from '../forms/refusals.ts'
 import { useApiErrorMessage } from './useApiErrorMessage.ts'
 import { useNotify } from './useNotify.ts'
 
@@ -27,9 +27,9 @@ export interface ResourceMutationOptions<TData, TError, TVars, TCtx> {
   errorTitle: string
   // Takes over a failure before the toast: true when it dealt with the error itself (no toast).
   handleError?: (error: TError, variables: TVars) => boolean | Promise<boolean>
-  // The form whose fields a refusal names (src/forms/showFieldErrors.ts): each message shows under
-  // its field, and only what no field shows is the toast (docs/standards/ui.md, "Forms and
-  // validation").
+  // The form whose fields a refusal names (src/forms/refusals.ts): the form's submit shows each
+  // message under its field (`refusedBy`), so the toast is only for what no field shows
+  // (docs/standards/ui.md, "Forms and validation").
   form?: AnyFormApi
   // Extra success work — navigation, form reset — run once the queries on screen have read the
   // change again (the QueryClient's invalidation is awaited first), so a navigation from here
@@ -71,7 +71,7 @@ export function useResourceMutation<TData, TError, TVars, TCtx>({
     onError: async (error, variables) => {
       if (
         (await handleError?.(error, variables)) ||
-        (form && showFieldErrors(form, error) === undefined)
+        (form && placeRefusals(form, error).unplaced === undefined)
       ) {
         return
       }

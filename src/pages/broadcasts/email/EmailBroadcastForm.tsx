@@ -8,6 +8,7 @@ import { EmailContentFields, PreviewTextField } from '../../../components/EmailC
 import { InlineHint } from '../../../components/InlineHint.tsx'
 import { PostalAddressNotice } from '../../../components/PostalAddressNotice.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
+import { submitRefusals } from '../../../forms/refusals.ts'
 import { withForm } from '../../../forms/useAppForm.ts'
 import { siteSendingDomainsListOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type { LintFinding } from '../../../generated/site/types.gen.ts'
@@ -64,7 +65,7 @@ const blankEmail: EmailBroadcastValues = {
 // marked, so the reason for a hold can be seen.
 const FromAddress = withForm({
   defaultValues: blankEmail,
-  validators: { onDynamic: emailBroadcastUpdate },
+  validators: { onDynamic: emailBroadcastUpdate, onSubmitAsync: submitRefusals },
   props: { verifiedDomains: [] as string[] },
   render: function Render({ form, verifiedDomains }) {
     return (
@@ -79,7 +80,7 @@ const FromAddress = withForm({
 // reaches every Contact of the Segment with an address, so the Send cap counts the Segment's match.
 export const EmailBroadcastForm = withForm({
   defaultValues: blankEmail,
-  validators: { onDynamic: emailBroadcastUpdate },
+  validators: { onDynamic: emailBroadcastUpdate, onSubmitAsync: submitRefusals },
   props: { ...checklistProps, warnings: [] as LintFinding[] },
   render: function Render({ form, warnings, ...props }) {
     const { t } = useTranslation()

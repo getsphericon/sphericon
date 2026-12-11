@@ -2,6 +2,7 @@ import { Input, Stack } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import { ConditionField } from '../../components/conditions/ConditionField.tsx'
+import { submitRefusals } from '../../forms/refusals.ts'
 import { withForm } from '../../forms/useAppForm.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { SegmentPreview } from './SegmentPreview.tsx'
@@ -13,7 +14,7 @@ import { blankSegment, segmentSchema } from './segmentSchema.ts'
 // and the form's schema refuses it until it is complete.
 export const SegmentFields = withForm({
   defaultValues: blankSegment,
-  validators: { onDynamic: segmentSchema },
+  validators: { onDynamic: segmentSchema, onSubmitAsync: submitRefusals },
   render: function Render({ form }) {
     const { t } = useTranslation()
     const { workspaceId } = workspaceRoute.useParams()

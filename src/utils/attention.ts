@@ -47,17 +47,9 @@ const byObjects =
   }
 
 // Action is a place an item is fixed, named by its label under `attention.actions`; the page says
-// where each opens (ACTIONS).
-export type Action =
-  | 'domains'
-  | 'channel'
-  | 'credentials'
-  | 'inbound'
-  | 'broadcast'
-  | 'automation'
-  | 'postalAddress'
-  | 'webhooks'
-  | 'suppressions'
+// where each opens (ACTIONS). The type is read from the translations, as ObjectKind's is, so that it
+// repeats no list.
+export type Action = keyof CustomTypeOptions['resources']['translation']['attention']['actions']
 
 interface Kind {
   grouped: boolean

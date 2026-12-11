@@ -9,6 +9,8 @@ import { CenteredLayout } from '../components/CenteredLayout.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../components/Skeletons.tsx'
+import { refusedBy } from '../forms/refusals.ts'
+import type { Refused } from '../forms/refusals.ts'
 import { SaveForm } from '../forms/SaveForm.tsx'
 import { useAppForm } from '../forms/useAppForm.ts'
 import {
@@ -33,18 +35,25 @@ function ActivateTOTP({
 }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const form = useAppForm({
+    defaultValues: { code: '' },
+    validators: {
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value.code)),
+    },
+  })
   const confirm = useResourceMutation({
     mutation: { ...staffActivationConfirmMutation(), gcTime: 0 },
     errorTitle: t(($) => $.console.activation.errorTitle),
+    form,
     onDone: async () => {
       await navigate({ to: consoleHomeRoute.to, replace: true })
     },
   })
-  const form = useAppForm({
-    defaultValues: { code: '' },
-    onSubmit: ({ value }) =>
-      confirm.mutate({ body: { challenge: attempt.challenge, code: value.code } }),
-  })
+  // The form's submit and the mutation each name the other: a function declaration is hoisted.
+  async function save(code: string) {
+    await confirm.mutateAsync({ body: { challenge: attempt.challenge, code } })
+  }
   return (
     <Stack>
       <Text variant="description">{t(($) => $.console.login.enrolmentDescription)}</Text>
@@ -80,7 +89,10 @@ function ActivatePassword({
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { password: '' },
-    onSubmit: ({ value }) => start({ token, password: value.password }),
+    validators: {
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, start({ token, password: value.password })),
+    },
   })
   const mutation = useResourceMutation({
     mutation: { ...staffActivationStartMutation(), gcTime: 0 },
@@ -89,8 +101,8 @@ function ActivatePassword({
     form,
     onDone: onStart,
   })
-  function start(body: StaffActivationStartInput) {
-    mutation.mutate({ body })
+  async function start(body: StaffActivationStartInput) {
+    await mutation.mutateAsync({ body })
   }
   return (
     <SaveForm form={form} pending={mutation.isPending}>

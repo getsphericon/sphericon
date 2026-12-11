@@ -11,6 +11,8 @@ import { PageHeader } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import { FormActions } from '../../../forms/FormActions.tsx'
+import { refusedBy } from '../../../forms/refusals.ts'
+import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import {
@@ -95,8 +97,11 @@ function HostForm({ workspaceId, onClose }: { workspaceId: string; onClose: () =
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { host: '' },
-    validators: { onDynamic: zSetTrackingDomainInput },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onDynamic: zSetTrackingDomainInput,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const setMutation = useResourceMutation({
     mutation: siteTrackingDomainsSetMutation(),
@@ -106,8 +111,8 @@ function HostForm({ workspaceId, onClose }: { workspaceId: string; onClose: () =
     onDone: onClose,
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function save(body: SetTrackingDomainInput) {
-    setMutation.mutate({ path: { workspaceId }, body })
+  async function save(body: SetTrackingDomainInput) {
+    await setMutation.mutateAsync({ path: { workspaceId }, body })
   }
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)

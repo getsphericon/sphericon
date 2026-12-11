@@ -7,6 +7,8 @@ import { useTranslation } from 'react-i18next'
 import { headerControl } from '../../components/headerControl.ts'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { FormActions } from '../../forms/FormActions.tsx'
+import { refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -119,8 +121,11 @@ function ConsentForm({ path, onDone }: { path: Props; onDone: () => void }) {
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: blankEvidence,
-    validators: { onDynamic: zConsentEvidence },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onDynamic: zConsentEvidence,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
   })
   const confirm = useResourceMutation({
     mutation: siteSmsConsentsConfirmMutation(),
@@ -130,8 +135,8 @@ function ConsentForm({ path, onDone }: { path: Props; onDone: () => void }) {
     onDone,
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function save(body: ConsentEvidence) {
-    confirm.mutate({ path, body })
+  async function save(body: ConsentEvidence) {
+    await confirm.mutateAsync({ path, body })
   }
 
   return (

@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { CountryFlag } from '../../components/CountryFlag.tsx'
+import { submitRefusals } from '../../forms/refusals.ts'
 import { withForm } from '../../forms/useAppForm.ts'
 import { zSiteUpdateContactInput } from '../../generated/site/zod.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
@@ -20,7 +21,7 @@ import { blankContact } from './contactSchema.ts'
 // too: the create modal leaves it out (`profile={false}`), and the edit page shows it.
 export const ContactFields = withForm({
   defaultValues: blankContact,
-  validators: { onDynamic: zSiteUpdateContactInput },
+  validators: { onDynamic: zSiteUpdateContactInput, onSubmitAsync: submitRefusals },
   props: { profile: true },
   render: function Render({ form, profile }) {
     const { t } = useTranslation()

@@ -1,4 +1,4 @@
-// The width of a phone's screen a message's Preview shows it at (EmailPreview, MessagePreview).
+// The width of a phone's screen a message's Preview shows it at (EmailPreview, SmsPreview, TelegramContentPreview).
 export const PHONE_WIDTH = 375
 
 // The widest an SMS is written at (SmsContentEditor): about the widest bubble a messenger's desktop

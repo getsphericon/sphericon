@@ -3860,6 +3860,20 @@ export const zSitePreviewSmsResult = z.object({
 });
 
 /**
+ * Request body for a preview: a Telegram message's text as its editor holds it, unsaved (ADR 0210)
+ */
+export const zSitePreviewTelegramInput = z.strictObject({
+  text: z.string()
+});
+
+/**
+ * A Telegram message's text rendered for a sample Contact, as it would be sent
+ */
+export const zSitePreviewTelegramResult = z.object({
+  text: z.string()
+});
+
+/**
  * The Brand kit of a public page, as it stands
  */
 export const zSitePublicBrand = z.object({
@@ -12076,6 +12090,17 @@ export const zSiteTagsDeletePath = z.object({
  * There is no content to send for this request, but the headers may be useful.
  */
 export const zSiteTagsDeleteResponse = z.void();
+
+export const zSiteTelegramPreviewRenderBody = zSitePreviewTelegramInput;
+
+export const zSiteTelegramPreviewRenderPath = z.object({
+  workspaceId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteTelegramPreviewRenderResponse = zSitePreviewTelegramResult;
 
 export const zSiteTemplatesListPath = z.object({
   workspaceId: zEntityId

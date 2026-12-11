@@ -7,7 +7,10 @@ import { useTranslation } from 'react-i18next'
 
 import { ApiErrorAlert } from '../components/ApiErrorAlert.tsx'
 import { LeaveDialog } from '../components/LeaveDialog.tsx'
+import { refusedBy } from '../forms/refusals.ts'
+import type { Refused } from '../forms/refusals.ts'
 import { SaveForm } from '../forms/SaveForm.tsx'
+import { submitForm } from '../forms/submitForm.ts'
 import { useAppForm } from '../forms/useAppForm.ts'
 import {
   staffInstanceClearActivityDestinationMutation,
@@ -51,8 +54,11 @@ export function ActivityDestinationCard() {
   const { query: workspaces, items, loading } = useActivityWorkspaceSearch(searchText, opened)
   const form = useAppForm({
     defaultValues: { workspaceId: current?.id ?? '' },
-    validators: { onDynamic: zStaffActivityDestinationInput },
-    onSubmit: ({ value }) => submit(value),
+    validators: {
+      onDynamic: zStaffActivityDestinationInput,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, submit(value)),
+    },
   })
   const workspaceId = useSelector(form.store, (state) => state.values.workspaceId)
   const dirty = useSelector(form.store, (state) => state.isDirty)
@@ -62,7 +68,7 @@ export function ActivityDestinationCard() {
     successMessage: t(($) => $.console.instance.activity.saved),
     errorTitle: t(($) => $.console.instance.activity.error),
     form,
-    handleError: (error, variables) => totp.handleError(error, () => save.mutate(variables)),
+    handleError: (error) => totp.handleError(error, () => void submitForm(form)),
     onDone: (_, { body }) => form.reset(body),
   })
   const clear = useResourceMutation({
@@ -77,8 +83,8 @@ export function ActivityDestinationCard() {
     },
   })
 
-  function submit(body: StaffActivityDestinationInput) {
-    save.mutate({ body })
+  async function submit(body: StaffActivityDestinationInput) {
+    await save.mutateAsync({ body })
   }
 
   // Seed the field with the current selection while closed. Select retains its label

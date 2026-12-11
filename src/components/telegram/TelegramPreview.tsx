@@ -4,7 +4,7 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { TelegramContentValue } from '../../utils/telegramContent.ts'
-import { completeButtons, resolveTags } from '../../utils/telegramContent.ts'
+import { completeButtons } from '../../utils/telegramContent.ts'
 import { CodeBlock } from '../CodeBlock.tsx'
 
 function span(key: string, children: ReactNode[], props: Record<string, unknown>) {
@@ -89,17 +89,17 @@ function firstLinkHost(body: HTMLElement): string | null {
   return new URL(href).host
 }
 
-// TelegramPreview approximates the message's bubble for a sample Contact: the merge tags resolved,
-// the allowed formatting applied, the image above, the first link's preview under the text while it
+// TelegramPreview approximates the message's bubble for the text it is given, as it is (the server
+// renders a Preview's merge tags: TelegramContentPreview; a report shows them as written): the
+// allowed formatting applied, the image above, the first link's preview under the text while it
 // is on (where Telegram draws the page's card), and the buttons below, one per row, the unsubscribe
-// button last as the bot sends it. It is a figure named as the Preview is titled (MessagePreview).
+// button last as the bot sends it. It is a figure named as the Preview is titled.
 export function TelegramPreview({ content }: { content: TelegramContentValue }) {
   const { t } = useTranslation()
-  const resolved = useMemo(() => resolveTags(content.text), [content.text])
   const { nodes, link } = useMemo(() => {
-    const doc = new DOMParser().parseFromString(`<body>${resolved}</body>`, 'text/html')
+    const doc = new DOMParser().parseFromString(`<body>${content.text}</body>`, 'text/html')
     return { nodes: toNodes(doc.body, 'p'), link: firstLinkHost(doc.body) }
-  }, [resolved])
+  }, [content.text])
   const buttons = completeButtons(content.buttons)
   // Telegram previews the first link of a text message; a photo's caption has no preview.
   const linkPreview = content.linkPreview && content.imageUrl.trim() === '' ? link : null

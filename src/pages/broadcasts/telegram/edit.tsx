@@ -4,7 +4,10 @@ import { useTranslation } from 'react-i18next'
 
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { PageSkeleton } from '../../../components/Skeletons.tsx'
+import { refusedBy } from '../../../forms/refusals.ts'
+import type { Refused } from '../../../forms/refusals.ts'
 import { useAppForm } from '../../../forms/useAppForm.ts'
+import { useSubmitActions } from '../../../forms/useSubmitActions.ts'
 import {
   siteTelegramBroadcastsGetOptions,
   siteTelegramBroadcastsUpdateMutation,
@@ -15,6 +18,7 @@ import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { Route as telegramEditRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/edit.tsx'
 import { broadcastRoutes } from '../../../utils/broadcastRoutes.ts'
 import { BroadcastEditor } from '../BroadcastEditor.tsx'
+import type { BroadcastAction } from '../BroadcastEditor.tsx'
 import { TelegramBroadcastForm } from './TelegramBroadcastForm.tsx'
 import type { TelegramBroadcastValues } from './TelegramBroadcastForm.tsx'
 
@@ -60,10 +64,17 @@ function TelegramBroadcastEditForm({ broadcast }: { broadcast: SiteTelegramBroad
   const path = { workspaceId, id: broadcastId }
 
   const values: TelegramBroadcastValues = broadcast
+  const submits = useSubmitActions<BroadcastAction>()
   const form = useAppForm({
     defaultValues: values,
-    validators: { onDynamic: zSiteUpdateTelegramBroadcastInput },
-    onSubmit: ({ value }) => save(value),
+    validators: {
+      onDynamic: zSiteUpdateTelegramBroadcastInput,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(
+          formApi,
+          submits.run(async () => save(value)),
+        ),
+    },
   })
   const update = useResourceMutation({
     mutation: siteTelegramBroadcastsUpdateMutation(),
@@ -73,8 +84,8 @@ function TelegramBroadcastEditForm({ broadcast }: { broadcast: SiteTelegramBroad
     onDone: (updated) => form.reset(updated),
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function save(value: TelegramBroadcastValues) {
-    update.mutate({ path, body: value })
+  async function save(value: TelegramBroadcastValues) {
+    await update.mutateAsync({ path, body: value })
   }
 
   return (
@@ -82,6 +93,7 @@ function TelegramBroadcastEditForm({ broadcast }: { broadcast: SiteTelegramBroad
       broadcast={broadcast}
       channel={broadcast.content.channel}
       form={form}
+      submits={submits}
       saving={update.isPending}
       testSend={null}
       confirmationNotes={null}

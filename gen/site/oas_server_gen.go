@@ -1577,6 +1577,15 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/contacts/{contactId}/bindings
 	SiteTelegramListBindings(ctx context.Context, params SiteTelegramListBindingsParams) ([]SiteBindingResource, error)
+	// SiteTelegramPreviewRender implements SiteTelegramPreview_render operation.
+	//
+	// Render a Telegram message's text that is not saved, for its editor's Preview: the text a send of it
+	// would go out as to a sample Contact, from the same render. It writes nothing and sends nothing. A
+	// text that does not render is a 400 with its reason under `/text`, as a save's. Every Member who may
+	// edit a message may preview it.
+	//
+	// POST /workspaces/{workspaceId}/telegram-preview
+	SiteTelegramPreviewRender(ctx context.Context, req *SitePreviewTelegramInput, params SiteTelegramPreviewRenderParams) (*SitePreviewTelegramResult, error)
 	// SiteTemplatesCreate implements SiteTemplates_create operation.
 	//
 	// Create a resource from the site UI.

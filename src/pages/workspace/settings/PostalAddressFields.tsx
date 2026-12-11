@@ -4,6 +4,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
+import { submitRefusals } from '../../../forms/refusals.ts'
 import { withForm } from '../../../forms/useAppForm.ts'
 import {
   sitePostalAddressFormatsGetOptions,
@@ -56,6 +57,7 @@ function blankAddress(country: string): SitePostalAddress {
 // lists them, the rest typed.
 const CountryFields = withForm({
   defaultValues: noWorkspace,
+  validators: { onSubmitAsync: submitRefusals },
   props: { country: '', saved: undefined as SiteWorkspaceUpdateResult | undefined },
   render: function Render({ form, country, saved }) {
     const { t } = useTranslation()
@@ -116,6 +118,7 @@ const CountryFields = withForm({
 // The country select, from the country list.
 const CountrySelect = withForm({
   defaultValues: noWorkspace,
+  validators: { onSubmitAsync: submitRefusals },
   render: function Render({ form }) {
     const { t } = useTranslation()
     const { data } = useSuspenseQuery({
@@ -164,6 +167,7 @@ const CountrySelect = withForm({
 // waited for.
 export const PostalAddressFields = withForm({
   defaultValues: noWorkspace,
+  validators: { onSubmitAsync: submitRefusals },
   props: { saved: undefined as SiteWorkspaceUpdateResult | undefined },
   render: function Render({ form, saved }) {
     const country = useSelector(form.store, (state) => state.values.postalAddress?.country)
