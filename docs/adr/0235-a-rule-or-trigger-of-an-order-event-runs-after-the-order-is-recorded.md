@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [2467]
 ---
 
 # A Rule or Trigger of an order Event runs after the Order is recorded

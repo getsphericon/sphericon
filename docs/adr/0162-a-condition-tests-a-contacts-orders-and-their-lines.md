@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: [1465]
+build: [2469, 2470, 2471, 2472]
 ---
 
 # A Condition tests a Contact's Orders and their lines

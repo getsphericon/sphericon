@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: [1549, 1446, 1465, 1563, 1616, 1621]
+build: [1549, 1446, 2471, 1563, 1616, 1621]
 ---
 
 # A property test runs in Postgres as one SQL/JSON path
@@ -77,7 +77,7 @@ value.
   each a query. A Rule's Condition already is one, and the matching already reads stored Events.
 - No index up front, as ADR 0153 decides. If one is needed, a GIN `jsonb_path_ops` index serves the
   `@?` operator, which takes a path with its values inlined.
-- #1549 builds the grammar and the compiler; #1446 runs it in the count; #1465 in the line filter;
+- #1549 builds the grammar and the compiler; #1446 runs it in the count; #2471 in the line filter;
   #1563 on the Enrollment's `event`; #1616 makes a Wait for event await matchers; #1621 reads an
   `awaited` copy.
 
