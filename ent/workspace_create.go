@@ -45,6 +45,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/erasure"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/eventjournalentry"
+	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/ent/frequencycap"
 	"github.com/getsphericon/sphericon/ent/frequencycount"
 	"github.com/getsphericon/sphericon/ent/heldorderevent"
@@ -975,6 +976,21 @@ func (_c *WorkspaceCreate) AddTrackingDomains(v ...*TrackingDomain) *WorkspaceCr
 		ids[i] = v[i].ID
 	}
 	return _c.AddTrackingDomainIDs(ids...)
+}
+
+// AddEventSourceIDs adds the "event_sources" edge to the EventSource entity by IDs.
+func (_c *WorkspaceCreate) AddEventSourceIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddEventSourceIDs(ids...)
+	return _c
+}
+
+// AddEventSources adds the "event_sources" edges to the EventSource entity.
+func (_c *WorkspaceCreate) AddEventSources(v ...*EventSource) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddEventSourceIDs(ids...)
 }
 
 // AddKnownHostIDs adds the "known_hosts" edge to the KnownHost entity by IDs.
@@ -2582,6 +2598,22 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(trackingdomain.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.EventSourcesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.EventSourcesTable,
+			Columns: []string{workspace.EventSourcesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(eventsource.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

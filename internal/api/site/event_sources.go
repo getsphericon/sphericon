@@ -1,0 +1,47 @@
+package site
+
+import (
+	"context"
+
+	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
+)
+
+// The Event source operations are thin adapters over internal/domain/contacts/eventsources
+// (ADR 0236). Permission event_sources:manage on each.
+
+func (h *Handlers) eventSourceKey(issued eventsources.Issued) *siteapi.SiteEventSourceKeyResponse {
+	return &siteapi.SiteEventSourceKeyResponse{Key: issued.Key, Resource: mapper.EventSourceToResource(issued.Source)}
+}
+
+// SiteEventSourcesList lists the Workspace's Event sources.
+func (h *Handlers) SiteEventSourcesList(ctx context.Context, _ siteapi.SiteEventSourcesListParams) ([]siteapi.SiteEventSourceResource, error) {
+	rows, err := h.eventSources.List(ctx, workspaceScope(ctx))
+	if err != nil {
+		return nil, err
+	}
+	return mapper.EventSourcesToResources(rows), nil
+}
+
+// SiteEventSourcesCreate creates the Event source of a platform and answers its Key once.
+func (h *Handlers) SiteEventSourcesCreate(ctx context.Context, req *siteapi.SiteCreateEventSourceInput, _ siteapi.SiteEventSourcesCreateParams) (*siteapi.SiteEventSourceKeyResponse, error) {
+	issued, err := h.eventSources.Create(ctx, workspaceScope(ctx), eventsources.Platform(req.Platform))
+	if err != nil {
+		return nil, err
+	}
+	return h.eventSourceKey(issued), nil
+}
+
+// SiteEventSourcesRegenerate replaces an Event source's Key and answers the new one once.
+func (h *Handlers) SiteEventSourcesRegenerate(ctx context.Context, params siteapi.SiteEventSourcesRegenerateParams) (*siteapi.SiteEventSourceKeyResponse, error) {
+	issued, err := h.eventSources.Regenerate(ctx, workspaceScope(ctx), int64(params.ID))
+	if err != nil {
+		return nil, err
+	}
+	return h.eventSourceKey(issued), nil
+}
+
+// SiteEventSourcesRemove removes an Event source.
+func (h *Handlers) SiteEventSourcesRemove(ctx context.Context, params siteapi.SiteEventSourcesRemoveParams) error {
+	return h.eventSources.Remove(ctx, workspaceScope(ctx), int64(params.ID))
+}

@@ -13,6 +13,7 @@ const (
 	PermAuditConfigure        Permission = "audit:configure"
 	PermTokensManage          Permission = "tokens:manage"
 	PermIntegrationsManage    Permission = "integrations:manage"
+	PermEventSourcesManage    Permission = "event_sources:manage"
 	PermWebhooksManage        Permission = "webhooks:manage"
 	PermSendingDomainsManage  Permission = "sending_domains:manage"
 	PermContactsErase         Permission = "contacts:erase"

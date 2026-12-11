@@ -1102,6 +1102,45 @@ func (UnimplementedHandler) SiteEnrollmentsList(ctx context.Context, params Site
 	return r, ht.ErrNotImplemented
 }
 
+// SiteEventSourcesCreate implements SiteEventSources_create operation.
+//
+// Create the Event source of a platform; the Key is returned once. Creating the platform's Event
+// source again after it was removed brings back the same one with a new Key. A platform that already
+// has one is 409. Owners and admins only.
+//
+// POST /workspaces/{workspaceId}/event-sources
+func (UnimplementedHandler) SiteEventSourcesCreate(ctx context.Context, req *SiteCreateEventSourceInput, params SiteEventSourcesCreateParams) (r *SiteEventSourceKeyResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteEventSourcesList implements SiteEventSources_list operation.
+//
+// List the Workspace's Event sources, at most one per platform. Owners and admins only.
+//
+// GET /workspaces/{workspaceId}/event-sources
+func (UnimplementedHandler) SiteEventSourcesList(ctx context.Context, params SiteEventSourcesListParams) (r []SiteEventSourceResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteEventSourcesRegenerate implements SiteEventSources_regenerate operation.
+//
+// Replace the Key: the old one stops working at once and the new one is returned once. Owners and
+// admins only.
+//
+// POST /workspaces/{workspaceId}/event-sources/{id}/regenerate
+func (UnimplementedHandler) SiteEventSourcesRegenerate(ctx context.Context, params SiteEventSourcesRegenerateParams) (r *SiteEventSourceKeyResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteEventSourcesRemove implements SiteEventSources_remove operation.
+//
+// Remove an Event source: its Key stops working. Owners and admins only.
+//
+// DELETE /workspaces/{workspaceId}/event-sources/{id}
+func (UnimplementedHandler) SiteEventSourcesRemove(ctx context.Context, params SiteEventSourcesRemoveParams) error {
+	return ht.ErrNotImplemented
+}
+
 // SiteEventsActions implements SiteEvents_actions operation.
 //
 // Distinct event actions in the workspace, sorted — powers the segment builder.

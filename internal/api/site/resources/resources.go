@@ -1008,6 +1008,9 @@ type Converter interface {
 	// goverter:map . Type | dnsRecordType
 	DnsRecordToResource(source sendingdomains.Record) siteapi.DnsRecord
 
+	EventSourceToResource(source *ent.EventSource) siteapi.SiteEventSourceResource
+	EventSourcesToResources(source []*ent.EventSource) []siteapi.SiteEventSourceResource
+
 	// The CNAME target is the module's, which the mapper cannot see: the handler attaches it.
 	// goverter:ignore Record OwnershipRecord
 	// goverter:map CheckedAt LastCheckedAt

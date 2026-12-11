@@ -1,0 +1,9 @@
+# The Segment Event source of Globex (ADR 0236). Acme has none, so a test creates its own. Its Key's
+# secret is 40 characters; the plaintext of the Key is omes_globexsegmnt_<secret>.
+- id: 1 # fixture: EventSourceGlobexSegment
+  platform: segment
+  key_prefix: globexsegmnt
+  key_hash: '{{secretHash "globex-event-source-secret-0000000000000"}}'
+  workspace_id: 2
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

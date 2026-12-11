@@ -94,6 +94,7 @@ import "./resources/broadcasts-email.tsp";
 import "./resources/templates.tsp";
 import "./resources/brand-kit.tsp";
 import "./resources/identity-secret.tsp";
+import "./resources/event-sources.tsp";
 import "./resources/join-domains.tsp";
 import "./resources/automations.tsp";
 import "./resources/enrollments.tsp";

@@ -2180,6 +2180,39 @@ var (
 			},
 		},
 	}
+	// EventSourcesColumns holds the columns for the "event_sources" table.
+	EventSourcesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "archived_at", Type: field.TypeTime, Nullable: true},
+		{Name: "platform", Type: field.TypeEnum, Enums: []string{"segment", "rudderstack"}},
+		{Name: "key_prefix", Type: field.TypeString, Unique: true},
+		{Name: "key_hash", Type: field.TypeString},
+		{Name: "regenerated_at", Type: field.TypeTime, Nullable: true},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// EventSourcesTable holds the schema information for the "event_sources" table.
+	EventSourcesTable = &schema.Table{
+		Name:       "event_sources",
+		Columns:    EventSourcesColumns,
+		PrimaryKey: []*schema.Column{EventSourcesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "event_sources_workspaces_event_sources",
+				Columns:    []*schema.Column{EventSourcesColumns[8]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "eventsource_workspace_id_platform",
+				Unique:  true,
+				Columns: []*schema.Column{EventSourcesColumns[8], EventSourcesColumns[4]},
+			},
+		},
+	}
 	// FrequencyCapsColumns holds the columns for the "frequency_caps" table.
 	FrequencyCapsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -5149,6 +5182,7 @@ var (
 		EventsTable,
 		EventJournalEntriesTable,
 		EventReceiptsTable,
+		EventSourcesTable,
 		FrequencyCapsTable,
 		FrequencyCountsTable,
 		HeldOrderEventsTable,
@@ -5420,6 +5454,10 @@ func init() {
 	}
 	EventReceiptsTable.Annotation = &entsql.Annotation{
 		Table: "event_receipts",
+	}
+	EventSourcesTable.ForeignKeys[0].RefTable = WorkspacesTable
+	EventSourcesTable.Annotation = &entsql.Annotation{
+		Table: "event_sources",
 	}
 	FrequencyCapsTable.ForeignKeys[0].RefTable = WorkspacesTable
 	FrequencyCapsTable.Annotation = &entsql.Annotation{

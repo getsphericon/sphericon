@@ -215,6 +215,7 @@ const (
 	Permission                         = "permission"
 	Permissions                        = "permissions"
 	Phone                              = "phone"
+	Platform                           = "platform"
 	Port                               = "port"
 	PostalAddress                      = "postalAddress"
 	PostalCode                         = "postalCode"

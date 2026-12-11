@@ -48,6 +48,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/erasure"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/eventjournalentry"
+	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/ent/frequencycap"
 	"github.com/getsphericon/sphericon/ent/frequencycount"
 	"github.com/getsphericon/sphericon/ent/heldorderevent"
@@ -131,6 +132,7 @@ type WorkspaceQuery struct {
 	withSendingDomains                 *SendingDomainQuery
 	withJoinDomains                    *JoinDomainQuery
 	withTrackingDomains                *TrackingDomainQuery
+	withEventSources                   *EventSourceQuery
 	withKnownHosts                     *KnownHostQuery
 	withProviderLimiters               *ProviderLimiterQuery
 	withSendCapLimiters                *SendCapLimiterQuery
@@ -808,6 +810,28 @@ func (_q *WorkspaceQuery) QueryTrackingDomains() *TrackingDomainQuery {
 			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
 			sqlgraph.To(trackingdomain.Table, trackingdomain.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, workspace.TrackingDomainsTable, workspace.TrackingDomainsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryEventSources chains the current query on the "event_sources" edge.
+func (_q *WorkspaceQuery) QueryEventSources() *EventSourceQuery {
+	query := (&EventSourceClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(eventsource.Table, eventsource.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.EventSourcesTable, workspace.EventSourcesColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -2200,6 +2224,7 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withSendingDomains:                 _q.withSendingDomains.Clone(),
 		withJoinDomains:                    _q.withJoinDomains.Clone(),
 		withTrackingDomains:                _q.withTrackingDomains.Clone(),
+		withEventSources:                   _q.withEventSources.Clone(),
 		withKnownHosts:                     _q.withKnownHosts.Clone(),
 		withProviderLimiters:               _q.withProviderLimiters.Clone(),
 		withSendCapLimiters:                _q.withSendCapLimiters.Clone(),
@@ -2554,6 +2579,17 @@ func (_q *WorkspaceQuery) WithTrackingDomains(opts ...func(*TrackingDomainQuery)
 		opt(query)
 	}
 	_q.withTrackingDomains = query
+	return _q
+}
+
+// WithEventSources tells the query-builder to eager-load the nodes that are connected to
+// the "event_sources" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithEventSources(opts ...func(*EventSourceQuery)) *WorkspaceQuery {
+	query := (&EventSourceClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withEventSources = query
 	return _q
 }
 
@@ -3218,7 +3254,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	var (
 		nodes       = []*Workspace{}
 		_spec       = _q.querySpec()
-		loadedTypes = [80]bool{
+		loadedTypes = [81]bool{
 			_q.withContacts != nil,
 			_q.withCustomFields != nil,
 			_q.withTags != nil,
@@ -3246,6 +3282,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withSendingDomains != nil,
 			_q.withJoinDomains != nil,
 			_q.withTrackingDomains != nil,
+			_q.withEventSources != nil,
 			_q.withKnownHosts != nil,
 			_q.withProviderLimiters != nil,
 			_q.withSendCapLimiters != nil,
@@ -3512,6 +3549,13 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 		if err := _q.loadTrackingDomains(ctx, query, nodes,
 			func(n *Workspace) { n.Edges.TrackingDomains = []*TrackingDomain{} },
 			func(n *Workspace, e *TrackingDomain) { n.Edges.TrackingDomains = append(n.Edges.TrackingDomains, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withEventSources; query != nil {
+		if err := _q.loadEventSources(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.EventSources = []*EventSource{} },
+			func(n *Workspace, e *EventSource) { n.Edges.EventSources = append(n.Edges.EventSources, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -4720,6 +4764,36 @@ func (_q *WorkspaceQuery) loadTrackingDomains(ctx context.Context, query *Tracki
 	}
 	query.Where(predicate.TrackingDomain(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(workspace.TrackingDomainsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadEventSources(ctx context.Context, query *EventSourceQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *EventSource)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(eventsource.FieldWorkspaceID)
+	}
+	query.Where(predicate.EventSource(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.EventSourcesColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

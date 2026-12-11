@@ -52,6 +52,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/eventjournalentry"
 	"github.com/getsphericon/sphericon/ent/eventreceipt"
+	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/ent/frequencycap"
 	"github.com/getsphericon/sphericon/ent/frequencycount"
 	"github.com/getsphericon/sphericon/ent/heldorderevent"
@@ -221,6 +222,7 @@ func checkColumn(t, c string) error {
 			event.Table:                         event.ValidColumn,
 			eventjournalentry.Table:             eventjournalentry.ValidColumn,
 			eventreceipt.Table:                  eventreceipt.ValidColumn,
+			eventsource.Table:                   eventsource.ValidColumn,
 			frequencycap.Table:                  frequencycap.ValidColumn,
 			frequencycount.Table:                frequencycount.ValidColumn,
 			heldorderevent.Table:                heldorderevent.ValidColumn,

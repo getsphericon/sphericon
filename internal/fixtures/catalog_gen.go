@@ -2435,6 +2435,8 @@ const (
 	EventSoukClickID = 7200
 	// EventSoukClickURL is from fixtures/events.
 	EventSoukClickURL = "https://shop.test/"
+	// EventSourceGlobexSegmentID is from fixtures/event_sources.
+	EventSourceGlobexSegmentID = 1
 	// EventTaggedGoneTagAction is from fixtures/events.
 	EventTaggedGoneTagAction = "contact.tagged"
 	// EventTaggedGoneTagEmail is from fixtures/events.

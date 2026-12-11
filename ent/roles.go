@@ -2729,6 +2729,68 @@ const (
 	RoleOf_EventReceiptCreateBulk_OnConflictColumns = RoleStart
 )
 
+// The types ent generates for EventSource.
+const (
+	TypeOf_EventSource             = TypeEntity
+	TypeOf_EventSources            = TypeOther
+	TypeOf_EventSourceEdges        = TypeOther
+	EntityOf_EventSourceEdges      = "EventSource"
+	TypeOf_EventSourceMutation     = TypeOther
+	TypeOf_EventSourceClient       = TypeClient
+	TypeOf_EventSourceQuery        = TypeQuery
+	TypeOf_EventSourceSelect       = TypeQuery
+	TypeOf_EventSourceGroupBy      = TypeQuery
+	TypeOf_EventSourceCreate       = TypeCreate
+	TypeOf_EventSourceCreateBulk   = TypeCreate
+	TypeOf_EventSourceUpdate       = TypeUpdate
+	TypeOf_EventSourceUpdateOne    = TypeUpdate
+	TypeOf_EventSourceDelete       = TypeDelete
+	TypeOf_EventSourceDeleteOne    = TypeDelete
+	TypeOf_EventSourceUpsert       = TypeUpsert
+	TypeOf_EventSourceUpsertOne    = TypeUpsert
+	TypeOf_EventSourceUpsertBulk   = TypeUpsert
+	EntityOf_EventSources          = "EventSource"
+	EntityOf_EventSource           = "EventSource"
+	EntityOf_EventSourceMutation   = "EventSource"
+	EntityOf_EventSourceClient     = "EventSource"
+	EntityOf_EventSourceQuery      = "EventSource"
+	EntityOf_EventSourceSelect     = "EventSource"
+	EntityOf_EventSourceGroupBy    = "EventSource"
+	EntityOf_EventSourceCreate     = "EventSource"
+	EntityOf_EventSourceCreateBulk = "EventSource"
+	EntityOf_EventSourceUpdate     = "EventSource"
+	EntityOf_EventSourceUpdateOne  = "EventSource"
+	EntityOf_EventSourceDelete     = "EventSource"
+	EntityOf_EventSourceDeleteOne  = "EventSource"
+	EntityOf_EventSourceUpsert     = "EventSource"
+	EntityOf_EventSourceUpsertOne  = "EventSource"
+	EntityOf_EventSourceUpsertBulk = "EventSource"
+)
+
+// The reads and the writes ent's methods for EventSource start.
+const (
+	RoleOf_EventSourceClient_Create                = RoleStart
+	RoleOf_EventSourceClient_CreateBulk            = RoleStart
+	RoleOf_EventSourceClient_MapCreateBulk         = RoleStart
+	RoleOf_EventSourceClient_Update                = RoleStart
+	RoleOf_EventSourceClient_UpdateOne             = RoleStart
+	RoleOf_EventSourceClient_Delete                = RoleStart
+	RoleOf_EventSourceClient_Query                 = RoleRead
+	RoleOf_EventSourceClient_UpdateOneID           = RoleStart
+	RoleOf_EventSourceClient_DeleteOne             = RoleStart
+	RoleOf_EventSourceClient_DeleteOneID           = RoleStart
+	RoleOf_EventSourceClient_Get                   = RoleRead
+	RoleOf_EventSourceClient_GetX                  = RoleRead
+	RoleOf_EventSourceClient_QueryWorkspace        = RoleRead
+	RoleOf_EventSource_QueryWorkspace              = RoleRead
+	RoleOf_EventSourceQuery_QueryWorkspace         = RoleRead
+	RoleOf_EventSource_Update                      = RoleStart
+	RoleOf_EventSourceCreate_OnConflict            = RoleStart
+	RoleOf_EventSourceCreate_OnConflictColumns     = RoleStart
+	RoleOf_EventSourceCreateBulk_OnConflict        = RoleStart
+	RoleOf_EventSourceCreateBulk_OnConflictColumns = RoleStart
+)
+
 // The types ent generates for FrequencyCap.
 const (
 	TypeOf_FrequencyCap             = TypeEntity
@@ -7247,6 +7309,9 @@ const (
 	RoleOf_WorkspaceClient_QueryTrackingDomains                = RoleRead
 	RoleOf_Workspace_QueryTrackingDomains                      = RoleRead
 	RoleOf_WorkspaceQuery_QueryTrackingDomains                 = RoleRead
+	RoleOf_WorkspaceClient_QueryEventSources                   = RoleRead
+	RoleOf_Workspace_QueryEventSources                         = RoleRead
+	RoleOf_WorkspaceQuery_QueryEventSources                    = RoleRead
 	RoleOf_WorkspaceClient_QueryKnownHosts                     = RoleRead
 	RoleOf_Workspace_QueryKnownHosts                           = RoleRead
 	RoleOf_WorkspaceQuery_QueryKnownHosts                      = RoleRead

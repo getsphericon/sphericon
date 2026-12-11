@@ -2771,6 +2771,29 @@ func HasTrackingDomainsWith(preds ...predicate.TrackingDomain) predicate.Workspa
 	})
 }
 
+// HasEventSources applies the HasEdge predicate on the "event_sources" edge.
+func HasEventSources() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, EventSourcesTable, EventSourcesColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasEventSourcesWith applies the HasEdge predicate on the "event_sources" edge with a given conditions (other predicates).
+func HasEventSourcesWith(preds ...predicate.EventSource) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newEventSourcesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasKnownHosts applies the HasEdge predicate on the "known_hosts" edge.
 func HasKnownHosts() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {

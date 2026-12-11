@@ -3,6 +3,7 @@ import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import {
+  handleSiteEventSourcesList,
   handleSiteEventsList,
   handleSiteIdentitySecretGet,
   handleSiteIdentitySecretRegenerate,
@@ -263,5 +264,25 @@ test('a member sees the link identity tokens and cannot change them', async () =
   await expect.element(screen.getByText('On for acme.test')).toBeInTheDocument()
   await expect
     .element(screen.getByRole('button', { name: 'Edit link identity tokens' }))
+    .not.toBeInTheDocument()
+})
+
+test('the Event sources section is offered with event_sources:manage', async () => {
+  serveWorkspace(0, { ...workspace, permissions: ['event_sources:manage'] })
+  worker.use(handleSiteEventSourcesList({ body: [] }))
+
+  const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
+
+  await expect.element(screen.getByRole('heading', { name: 'Event sources' })).toBeInTheDocument()
+})
+
+test('the Event sources section is hidden from a member', async () => {
+  serveWorkspace(0, { ...workspace, permissions: [] })
+
+  const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
+
+  await expect.element(screen.getByText(/s\.async = true/)).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('heading', { name: 'Event sources' }))
     .not.toBeInTheDocument()
 })

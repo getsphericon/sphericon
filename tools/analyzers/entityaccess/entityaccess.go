@@ -118,6 +118,7 @@ var owners = map[string]string{
 	"EngagementTrackingConsent":     "internal/domain/contacts/engagementtracking",
 	"Erasure":                       "ee/domain/insights/erasures",
 	"Event":                         "internal/infra/events",
+	"EventSource":                   "internal/domain/contacts/eventsources",
 	"EventJournalEntry":             "internal/infra/events",
 	"TrackingAttempt":               "internal/infra/events",
 	"EventReceipt":                  "internal/infra/events",

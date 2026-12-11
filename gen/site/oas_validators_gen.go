@@ -587,6 +587,16 @@ func (s AuditAction) Validate() error {
 		return nil
 	case "api_token.delete":
 		return nil
+	case "event_source.create":
+		return nil
+	case "event_source.update":
+		return nil
+	case "event_source.delete":
+		return nil
+	case "event_source.archive":
+		return nil
+	case "event_source.unarchive":
+		return nil
 	case "automation.create":
 		return nil
 	case "automation.update":
@@ -10206,6 +10216,17 @@ func (s *EventMatcherInput) Validate() error {
 	return nil
 }
 
+func (s EventSourcePlatform) Validate() error {
+	switch s {
+	case "segment":
+		return nil
+	case "rudderstack":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *EventTrigger) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -13609,6 +13630,8 @@ func (s Permission) Validate() error {
 	case "tokens:manage":
 		return nil
 	case "integrations:manage":
+		return nil
+	case "event_sources:manage":
 		return nil
 	case "webhooks:manage":
 		return nil
@@ -20319,6 +20342,29 @@ func (s *SiteCreateEmailBroadcastInput) Validate() error {
 	return nil
 }
 
+func (s *SiteCreateEventSourceInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Platform.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "platform",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
 func (s *SiteCreateIntegrationConfigInput) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -22641,6 +22687,52 @@ func (s *SiteEventResource) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "broadcast",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *SiteEventSourceKeyResponse) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Resource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "resource",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *SiteEventSourceResource) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Platform.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "platform",
 			Error: err,
 		})
 	}

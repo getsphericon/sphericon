@@ -53,6 +53,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/identitytokens"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
@@ -768,6 +769,9 @@ var identityPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*downloadlinks.Module, error) {
 		return downloadlinks.New(do.MustInvoke[Clock](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*eventsources.Module, error) {
+		return eventsources.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*joindomains.Module, error) {
 		return joindomains.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[domainname.TXTLookup](i), do.MustInvoke[Clock](i)), nil
@@ -1513,6 +1517,7 @@ func siteDeps(i do.Injector) (*apisite.Deps, error) {
 		TemplateViews:   do.MustInvoke[*emailtemplates.Views](i),
 		AutomationViews: do.MustInvoke[*automations.Views](i),
 		JoinDomains:     do.MustInvoke[*joindomains.Module](i),
+		EventSources:    do.MustInvoke[*eventsources.Module](i),
 		Sessions:        do.MustInvoke[*apiauth.Sessions](i),
 		Tracker:         do.MustInvoke[*messagetoken.Tracker](i),
 		AppURL:          cfg.AppURL,

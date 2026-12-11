@@ -44,6 +44,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/eventjournalentry"
 	"github.com/getsphericon/sphericon/ent/eventreceipt"
+	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/ent/frequencycap"
 	"github.com/getsphericon/sphericon/ent/frequencycount"
 	"github.com/getsphericon/sphericon/ent/heldorderevent"
@@ -1043,6 +1044,29 @@ func init() {
 	eventreceiptDescReceiptKey := eventreceiptFields[1].Descriptor()
 	// eventreceipt.ReceiptKeyValidator is a validator for the "receipt_key" field. It is called by the builders before save.
 	eventreceipt.ReceiptKeyValidator = eventreceiptDescReceiptKey.Validators[0].(func(string) error)
+	eventsourceMixin := schema.EventSource{}.Mixin()
+	eventsourceMixinFields0 := eventsourceMixin[0].Fields()
+	_ = eventsourceMixinFields0
+	eventsourceFields := schema.EventSource{}.Fields()
+	_ = eventsourceFields
+	// eventsourceDescCreatedAt is the schema descriptor for created_at field.
+	eventsourceDescCreatedAt := eventsourceMixinFields0[0].Descriptor()
+	// eventsource.DefaultCreatedAt holds the default value on creation for the created_at field.
+	eventsource.DefaultCreatedAt = eventsourceDescCreatedAt.Default.(func() time.Time)
+	// eventsourceDescUpdatedAt is the schema descriptor for updated_at field.
+	eventsourceDescUpdatedAt := eventsourceMixinFields0[1].Descriptor()
+	// eventsource.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	eventsource.DefaultUpdatedAt = eventsourceDescUpdatedAt.Default.(func() time.Time)
+	// eventsource.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	eventsource.UpdateDefaultUpdatedAt = eventsourceDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// eventsourceDescKeyPrefix is the schema descriptor for key_prefix field.
+	eventsourceDescKeyPrefix := eventsourceFields[2].Descriptor()
+	// eventsource.KeyPrefixValidator is a validator for the "key_prefix" field. It is called by the builders before save.
+	eventsource.KeyPrefixValidator = eventsourceDescKeyPrefix.Validators[0].(func(string) error)
+	// eventsourceDescKeyHash is the schema descriptor for key_hash field.
+	eventsourceDescKeyHash := eventsourceFields[3].Descriptor()
+	// eventsource.KeyHashValidator is a validator for the "key_hash" field. It is called by the builders before save.
+	eventsource.KeyHashValidator = eventsourceDescKeyHash.Validators[0].(func(string) error)
 	frequencycapMixin := schema.FrequencyCap{}.Mixin()
 	frequencycapMixinFields0 := frequencycapMixin[0].Fields()
 	_ = frequencycapMixinFields0

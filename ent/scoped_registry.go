@@ -39,6 +39,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/erasure"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/ent/frequencycap"
 	"github.com/getsphericon/sphericon/ent/frequencycount"
 	"github.com/getsphericon/sphericon/ent/heldorderevent"
@@ -2252,6 +2253,52 @@ func ScopedEntities() []*ScopedEntity {
 					},
 				},
 			},
+		},
+		{
+			Kind:         Kinds["EventSource"],
+			Name:         "EventSource",
+			Wrapper:      reflect.TypeFor[*EventSourceScoped](),
+			AuditActions: []string{"event_source.create", "event_source.update", "event_source.delete", "event_source.archive", "event_source.unarchive"},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.EventSource.Query().Where(eventsource.WorkspaceID(ws)).Order(Asc(eventsource.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.EventSource().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.EventSource().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.EventSource().Update().Where(eventsource.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.EventSource().PurgeOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.EventSource().Purge().Where(eventsource.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+				src, err := s.c.EventSource.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.EventSource().Create()
+				if src.ArchivedAt != nil {
+					b.SetArchivedAt(*src.ArchivedAt)
+				}
+				b.SetPlatform(src.Platform)
+				b.SetKeyPrefix(src.KeyPrefix + "-replanted")
+				b.SetKeyHash(src.KeyHash)
+				if src.RegeneratedAt != nil {
+					b.SetRegeneratedAt(*src.RegeneratedAt)
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
 		},
 		{
 			Kind:         Kinds["FrequencyCap"],

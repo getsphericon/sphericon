@@ -94,6 +94,8 @@ type Tx struct {
 	EventJournalEntry *EventJournalEntryClient
 	// EventReceipt is the client for interacting with the EventReceipt builders.
 	EventReceipt *EventReceiptClient
+	// EventSource is the client for interacting with the EventSource builders.
+	EventSource *EventSourceClient
 	// FrequencyCap is the client for interacting with the FrequencyCap builders.
 	FrequencyCap *FrequencyCapClient
 	// FrequencyCount is the client for interacting with the FrequencyCount builders.
@@ -403,6 +405,7 @@ func (tx *Tx) init() {
 	tx.Event = NewEventClient(tx.config)
 	tx.EventJournalEntry = NewEventJournalEntryClient(tx.config)
 	tx.EventReceipt = NewEventReceiptClient(tx.config)
+	tx.EventSource = NewEventSourceClient(tx.config)
 	tx.FrequencyCap = NewFrequencyCapClient(tx.config)
 	tx.FrequencyCount = NewFrequencyCountClient(tx.config)
 	tx.HeldOrderEvent = NewHeldOrderEventClient(tx.config)

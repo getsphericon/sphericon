@@ -100,6 +100,9 @@
       "name": "Site Identity Secret"
     },
     {
+      "name": "Site Event Sources"
+    },
+    {
       "name": "Site Join Domains"
     },
     {
@@ -12340,6 +12343,282 @@
         "x-required-permissions": ["workspace:update"]
       }
     },
+    "/workspaces/{workspaceId}/event-sources": {
+      "get": {
+        "operationId": "SiteEventSources_list",
+        "description": "List the Workspace's Event sources, at most one per platform. Owners and admins only",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SiteEventSourceResource"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Event Sources"],
+        "x-required-permissions": ["event_sources:manage"]
+      },
+      "post": {
+        "operationId": "SiteEventSources_create",
+        "description": "Create the Event source of a platform; the Key is returned once. Creating the platform's Event source again after it was removed brings back the same one with a new Key. A platform that already has one is 409. Owners and admins only",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The request has succeeded and a new resource has been created as a result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteEventSourceKeyResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Event Sources"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteCreateEventSourceInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["event_sources:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/event-sources/{id}": {
+      "delete": {
+        "operationId": "SiteEventSources_remove",
+        "description": "Remove an Event source: its Key stops working. Owners and admins only",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful."
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Event Sources"],
+        "x-required-permissions": ["event_sources:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/event-sources/{id}/regenerate": {
+      "post": {
+        "operationId": "SiteEventSources_regenerate",
+        "description": "Replace the Key: the old one stops working at once and the new one is returned once. Owners and admins only",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteEventSourceKeyResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Event Sources"],
+        "x-required-permissions": ["event_sources:manage"]
+      }
+    },
     "/workspaces/{workspaceId}/events": {
       "get": {
         "operationId": "SiteEvents_list",
@@ -20110,6 +20389,11 @@
           "api_token.create",
           "api_token.update",
           "api_token.delete",
+          "event_source.create",
+          "event_source.update",
+          "event_source.delete",
+          "event_source.archive",
+          "event_source.unarchive",
           "automation.create",
           "automation.update",
           "automation.delete",
@@ -27134,6 +27418,11 @@
         "description": "An Event matcher that ends an enrollment or that a Wait for event awaits (ADR 0133), as a\nrequest writes it",
         "additionalProperties": false
       },
+      "EventSourcePlatform": {
+        "type": "string",
+        "enum": ["segment", "rudderstack"],
+        "description": "A customer data platform an Event source receives from (ADR 0236)"
+      },
       "EventTrigger": {
         "type": "object",
         "required": ["kind", "action", "entryPolicy", "cooldownHours", "enrollmentKey"],
@@ -28930,6 +29219,7 @@
           "audit:configure",
           "tokens:manage",
           "integrations:manage",
+          "event_sources:manage",
           "webhooks:manage",
           "sending_domains:manage",
           "contacts:erase",
@@ -34938,6 +35228,17 @@
         "description": "Request body for creating an email broadcast: an omitted field takes its default",
         "additionalProperties": false
       },
+      "SiteCreateEventSourceInput": {
+        "type": "object",
+        "required": ["platform"],
+        "properties": {
+          "platform": {
+            "$ref": "#/components/schemas/EventSourcePlatform"
+          }
+        },
+        "description": "Create the Event source of a platform",
+        "additionalProperties": false
+      },
       "SiteCreateIntegrationConfigInput": {
         "type": "object",
         "oneOf": [
@@ -36361,6 +36662,54 @@
           }
         },
         "description": "A tracked event shown in the activity feed"
+      },
+      "SiteEventSourceKeyResponse": {
+        "type": "object",
+        "required": ["key", "resource"],
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "The full Key, to send as `Authorization: Bearer <key>`"
+          },
+          "resource": {
+            "$ref": "#/components/schemas/SiteEventSourceResource"
+          }
+        },
+        "description": "An Event source with its Key, which is shown only once"
+      },
+      "SiteEventSourceResource": {
+        "type": "object",
+        "required": ["id", "platform", "keyPrefix", "createdAt", "regeneratedAt"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier"
+          },
+          "platform": {
+            "$ref": "#/components/schemas/EventSourcePlatform",
+            "description": "The platform it receives from"
+          },
+          "keyPrefix": {
+            "type": "string",
+            "description": "Public prefix of the Key"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Creation timestamp"
+          },
+          "regeneratedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the Key was last regenerated, if it was"
+          }
+        },
+        "description": "A Workspace's Event source of a platform: its door for the Events and Identify calls the platform forwards (ADR 0236). The Key is never returned again after it is shown"
       },
       "SiteForgotPasswordInput": {
         "type": "object",

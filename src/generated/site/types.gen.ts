@@ -267,6 +267,11 @@ export const AuditAction = {
   API_TOKEN_CREATE: 'api_token.create',
   API_TOKEN_UPDATE: 'api_token.update',
   API_TOKEN_DELETE: 'api_token.delete',
+  EVENT_SOURCE_CREATE: 'event_source.create',
+  EVENT_SOURCE_UPDATE: 'event_source.update',
+  EVENT_SOURCE_DELETE: 'event_source.delete',
+  EVENT_SOURCE_ARCHIVE: 'event_source.archive',
+  EVENT_SOURCE_UNARCHIVE: 'event_source.unarchive',
   AUTOMATION_CREATE: 'automation.create',
   AUTOMATION_UPDATE: 'automation.update',
   AUTOMATION_DELETE: 'automation.delete',
@@ -5092,6 +5097,16 @@ export type EventMatcherInput = {
 };
 
 /**
+ * A customer data platform an Event source receives from (ADR 0236)
+ */
+export const EventSourcePlatform = { SEGMENT: 'segment', RUDDERSTACK: 'rudderstack' } as const;
+
+/**
+ * A customer data platform an Event source receives from (ADR 0236)
+ */
+export type EventSourcePlatform = typeof EventSourcePlatform[keyof typeof EventSourcePlatform];
+
+/**
  * A Trigger that enrolls a Contact on an Event (ADR 0133): its action, and an optional filter on
  * that Event's own properties, so `order.completed` where `status` is `paid` starts on paid orders
  * only. An Event that fails the filter is no entry: it enrolls no one and is not a skipped entry.
@@ -6599,6 +6614,7 @@ export const Permission = {
   AUDIT_CONFIGURE: 'audit:configure',
   TOKENS_MANAGE: 'tokens:manage',
   INTEGRATIONS_MANAGE: 'integrations:manage',
+  EVENT_SOURCES_MANAGE: 'event_sources:manage',
   WEBHOOKS_MANAGE: 'webhooks:manage',
   SENDING_DOMAINS_MANAGE: 'sending_domains:manage',
   CONTACTS_ERASE: 'contacts:erase',
@@ -10875,6 +10891,13 @@ export type SiteCreateEmailBroadcastInput = {
 };
 
 /**
+ * Create the Event source of a platform
+ */
+export type SiteCreateEventSourceInput = {
+  platform: EventSourcePlatform;
+};
+
+/**
  * An Integration's config as a create writes it, discriminated by `kind`: what a save of the credentials takes, with the secrets a create has no stored one of required (ADR 0234)
  */
 export type SiteCreateIntegrationConfigInput = ({
@@ -11813,6 +11836,43 @@ export type SiteEventResource = {
    * When the event was recorded
    */
   createdAt: Timestamp;
+};
+
+/**
+ * An Event source with its Key, which is shown only once
+ */
+export type SiteEventSourceKeyResponse = {
+  /**
+   * The full Key, to send as `Authorization: Bearer <key>`
+   */
+  key: string;
+  resource: SiteEventSourceResource;
+};
+
+/**
+ * A Workspace's Event source of a platform: its door for the Events and Identify calls the platform forwards (ADR 0236). The Key is never returned again after it is shown
+ */
+export type SiteEventSourceResource = {
+  /**
+   * Unique identifier
+   */
+  id: EntityId;
+  /**
+   * The platform it receives from
+   */
+  platform: EventSourcePlatform;
+  /**
+   * Public prefix of the Key
+   */
+  keyPrefix: string;
+  /**
+   * Creation timestamp
+   */
+  createdAt: Timestamp;
+  /**
+   * When the Key was last regenerated, if it was
+   */
+  regeneratedAt: Timestamp | null;
 };
 
 /**
@@ -25702,6 +25762,136 @@ export type SiteWorkspacesSetEngagementTrackingDefaultResponses = {
 };
 
 export type SiteWorkspacesSetEngagementTrackingDefaultResponse = SiteWorkspacesSetEngagementTrackingDefaultResponses[keyof SiteWorkspacesSetEngagementTrackingDefaultResponses];
+
+export type SiteEventSourcesListData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/event-sources';
+};
+
+export type SiteEventSourcesListErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteEventSourcesListError = SiteEventSourcesListErrors[keyof SiteEventSourcesListErrors];
+
+export type SiteEventSourcesListResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: Array<SiteEventSourceResource>;
+};
+
+export type SiteEventSourcesListResponse = SiteEventSourcesListResponses[keyof SiteEventSourcesListResponses];
+
+export type SiteEventSourcesCreateData = {
+  body: SiteCreateEventSourceInput;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/event-sources';
+};
+
+export type SiteEventSourcesCreateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteEventSourcesCreateError = SiteEventSourcesCreateErrors[keyof SiteEventSourcesCreateErrors];
+
+export type SiteEventSourcesCreateResponses = {
+  /**
+   * The request has succeeded and a new resource has been created as a result.
+   */
+  201: SiteEventSourceKeyResponse;
+};
+
+export type SiteEventSourcesCreateResponse = SiteEventSourcesCreateResponses[keyof SiteEventSourcesCreateResponses];
+
+export type SiteEventSourcesRemoveData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/event-sources/{id}';
+};
+
+export type SiteEventSourcesRemoveErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteEventSourcesRemoveError = SiteEventSourcesRemoveErrors[keyof SiteEventSourcesRemoveErrors];
+
+export type SiteEventSourcesRemoveResponses = {
+  /**
+   * There is no content to send for this request, but the headers may be useful.
+   */
+  204: void;
+};
+
+export type SiteEventSourcesRemoveResponse = SiteEventSourcesRemoveResponses[keyof SiteEventSourcesRemoveResponses];
+
+export type SiteEventSourcesRegenerateData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/event-sources/{id}/regenerate';
+};
+
+export type SiteEventSourcesRegenerateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteEventSourcesRegenerateError = SiteEventSourcesRegenerateErrors[keyof SiteEventSourcesRegenerateErrors];
+
+export type SiteEventSourcesRegenerateResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteEventSourceKeyResponse;
+};
+
+export type SiteEventSourcesRegenerateResponse = SiteEventSourcesRegenerateResponses[keyof SiteEventSourcesRegenerateResponses];
 
 export type SiteEventsListData = {
   body?: never;

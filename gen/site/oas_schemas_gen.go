@@ -1172,6 +1172,11 @@ const (
 	AuditActionAPITokenCreate              AuditAction = "api_token.create"
 	AuditActionAPITokenUpdate              AuditAction = "api_token.update"
 	AuditActionAPITokenDelete              AuditAction = "api_token.delete"
+	AuditActionEventSourceCreate           AuditAction = "event_source.create"
+	AuditActionEventSourceUpdate           AuditAction = "event_source.update"
+	AuditActionEventSourceDelete           AuditAction = "event_source.delete"
+	AuditActionEventSourceArchive          AuditAction = "event_source.archive"
+	AuditActionEventSourceUnarchive        AuditAction = "event_source.unarchive"
 	AuditActionAutomationCreate            AuditAction = "automation.create"
 	AuditActionAutomationUpdate            AuditAction = "automation.update"
 	AuditActionAutomationDelete            AuditAction = "automation.delete"
@@ -1269,6 +1274,11 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionAPITokenCreate,
 		AuditActionAPITokenUpdate,
 		AuditActionAPITokenDelete,
+		AuditActionEventSourceCreate,
+		AuditActionEventSourceUpdate,
+		AuditActionEventSourceDelete,
+		AuditActionEventSourceArchive,
+		AuditActionEventSourceUnarchive,
 		AuditActionAutomationCreate,
 		AuditActionAutomationUpdate,
 		AuditActionAutomationDelete,
@@ -1401,6 +1411,16 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionAPITokenUpdate:
 		return []byte(s), nil
 	case AuditActionAPITokenDelete:
+		return []byte(s), nil
+	case AuditActionEventSourceCreate:
+		return []byte(s), nil
+	case AuditActionEventSourceUpdate:
+		return []byte(s), nil
+	case AuditActionEventSourceDelete:
+		return []byte(s), nil
+	case AuditActionEventSourceArchive:
+		return []byte(s), nil
+	case AuditActionEventSourceUnarchive:
 		return []byte(s), nil
 	case AuditActionAutomationCreate:
 		return []byte(s), nil
@@ -1628,6 +1648,21 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionAPITokenDelete:
 		*s = AuditActionAPITokenDelete
+		return nil
+	case AuditActionEventSourceCreate:
+		*s = AuditActionEventSourceCreate
+		return nil
+	case AuditActionEventSourceUpdate:
+		*s = AuditActionEventSourceUpdate
+		return nil
+	case AuditActionEventSourceDelete:
+		*s = AuditActionEventSourceDelete
+		return nil
+	case AuditActionEventSourceArchive:
+		*s = AuditActionEventSourceArchive
+		return nil
+	case AuditActionEventSourceUnarchive:
+		*s = AuditActionEventSourceUnarchive
 		return nil
 	case AuditActionAutomationCreate:
 		*s = AuditActionAutomationCreate
@@ -18399,6 +18434,49 @@ func (s *EventMatcherInput) SetFilter(val OptEventFilterInput) {
 	s.Filter = val
 }
 
+// A customer data platform an Event source receives from (ADR 0236).
+// Ref: #/components/schemas/EventSourcePlatform
+type EventSourcePlatform string
+
+const (
+	EventSourcePlatformSegment     EventSourcePlatform = "segment"
+	EventSourcePlatformRudderstack EventSourcePlatform = "rudderstack"
+)
+
+// AllValues returns all EventSourcePlatform values.
+func (EventSourcePlatform) AllValues() []EventSourcePlatform {
+	return []EventSourcePlatform{
+		EventSourcePlatformSegment,
+		EventSourcePlatformRudderstack,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EventSourcePlatform) MarshalText() ([]byte, error) {
+	switch s {
+	case EventSourcePlatformSegment:
+		return []byte(s), nil
+	case EventSourcePlatformRudderstack:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EventSourcePlatform) UnmarshalText(data []byte) error {
+	switch EventSourcePlatform(data) {
+	case EventSourcePlatformSegment:
+		*s = EventSourcePlatformSegment
+		return nil
+	case EventSourcePlatformRudderstack:
+		*s = EventSourcePlatformRudderstack
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // A Trigger that enrolls a Contact on an Event (ADR 0133): its action, and an optional filter on that
 // Event's own properties, so `order.completed` where `status` is `paid` starts on paid orders only. An
 // Event that fails the filter is no entry: it enrolls no one and is not a skipped entry.
@@ -33000,6 +33078,7 @@ const (
 	PermissionAuditConfigure        Permission = "audit:configure"
 	PermissionTokensManage          Permission = "tokens:manage"
 	PermissionIntegrationsManage    Permission = "integrations:manage"
+	PermissionEventSourcesManage    Permission = "event_sources:manage"
 	PermissionWebhooksManage        Permission = "webhooks:manage"
 	PermissionSendingDomainsManage  Permission = "sending_domains:manage"
 	PermissionContactsErase         Permission = "contacts:erase"
@@ -33029,6 +33108,7 @@ func (Permission) AllValues() []Permission {
 		PermissionAuditConfigure,
 		PermissionTokensManage,
 		PermissionIntegrationsManage,
+		PermissionEventSourcesManage,
 		PermissionWebhooksManage,
 		PermissionSendingDomainsManage,
 		PermissionContactsErase,
@@ -33063,6 +33143,8 @@ func (s Permission) MarshalText() ([]byte, error) {
 	case PermissionTokensManage:
 		return []byte(s), nil
 	case PermissionIntegrationsManage:
+		return []byte(s), nil
+	case PermissionEventSourcesManage:
 		return []byte(s), nil
 	case PermissionWebhooksManage:
 		return []byte(s), nil
@@ -33124,6 +33206,9 @@ func (s *Permission) UnmarshalText(data []byte) error {
 		return nil
 	case PermissionIntegrationsManage:
 		*s = PermissionIntegrationsManage
+		return nil
+	case PermissionEventSourcesManage:
+		*s = PermissionEventSourcesManage
 		return nil
 	case PermissionWebhooksManage:
 		*s = PermissionWebhooksManage
@@ -45488,6 +45573,22 @@ func (s *SiteCreateEmailBroadcastInput) SetContent(val OptEmailBroadcastContentI
 	s.Content = val
 }
 
+// Create the Event source of a platform.
+// Ref: #/components/schemas/SiteCreateEventSourceInput
+type SiteCreateEventSourceInput struct {
+	Platform EventSourcePlatform `json:"platform"`
+}
+
+// GetPlatform returns the value of Platform.
+func (s *SiteCreateEventSourceInput) GetPlatform() EventSourcePlatform {
+	return s.Platform
+}
+
+// SetPlatform sets the value of Platform.
+func (s *SiteCreateEventSourceInput) SetPlatform(val EventSourcePlatform) {
+	s.Platform = val
+}
+
 // An Integration's config as a create writes it, discriminated by `kind`: what a save of the
 // credentials takes, with the secrets a create has no stored one of required (ADR 0234).
 // Ref: #/components/schemas/SiteCreateIntegrationConfigInput
@@ -48639,6 +48740,103 @@ func (s *SiteEventResource) SetOccurredAt(val Timestamp) {
 func (s *SiteEventResource) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
 }
+
+// An Event source with its Key, which is shown only once.
+// Ref: #/components/schemas/SiteEventSourceKeyResponse
+type SiteEventSourceKeyResponse struct {
+	// The full Key, to send as `Authorization: Bearer <key>`.
+	Key      string                  `json:"key"`
+	Resource SiteEventSourceResource `json:"resource"`
+}
+
+// GetKey returns the value of Key.
+func (s *SiteEventSourceKeyResponse) GetKey() string {
+	return s.Key
+}
+
+// GetResource returns the value of Resource.
+func (s *SiteEventSourceKeyResponse) GetResource() SiteEventSourceResource {
+	return s.Resource
+}
+
+// SetKey sets the value of Key.
+func (s *SiteEventSourceKeyResponse) SetKey(val string) {
+	s.Key = val
+}
+
+// SetResource sets the value of Resource.
+func (s *SiteEventSourceKeyResponse) SetResource(val SiteEventSourceResource) {
+	s.Resource = val
+}
+
+// A Workspace's Event source of a platform: its door for the Events and Identify calls the platform
+// forwards (ADR 0236). The Key is never returned again after it is shown.
+// Ref: #/components/schemas/SiteEventSourceResource
+type SiteEventSourceResource struct {
+	// Unique identifier.
+	ID EntityId `json:"id"`
+	// The platform it receives from.
+	Platform EventSourcePlatform `json:"platform"`
+	// Public prefix of the Key.
+	KeyPrefix string `json:"keyPrefix"`
+	// Creation timestamp.
+	CreatedAt Timestamp `json:"createdAt"`
+	// When the Key was last regenerated, if it was.
+	RegeneratedAt NilTimestamp `json:"regeneratedAt"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteEventSourceResource) GetID() EntityId {
+	return s.ID
+}
+
+// GetPlatform returns the value of Platform.
+func (s *SiteEventSourceResource) GetPlatform() EventSourcePlatform {
+	return s.Platform
+}
+
+// GetKeyPrefix returns the value of KeyPrefix.
+func (s *SiteEventSourceResource) GetKeyPrefix() string {
+	return s.KeyPrefix
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteEventSourceResource) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// GetRegeneratedAt returns the value of RegeneratedAt.
+func (s *SiteEventSourceResource) GetRegeneratedAt() NilTimestamp {
+	return s.RegeneratedAt
+}
+
+// SetID sets the value of ID.
+func (s *SiteEventSourceResource) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetPlatform sets the value of Platform.
+func (s *SiteEventSourceResource) SetPlatform(val EventSourcePlatform) {
+	s.Platform = val
+}
+
+// SetKeyPrefix sets the value of KeyPrefix.
+func (s *SiteEventSourceResource) SetKeyPrefix(val string) {
+	s.KeyPrefix = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteEventSourceResource) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SetRegeneratedAt sets the value of RegeneratedAt.
+func (s *SiteEventSourceResource) SetRegeneratedAt(val NilTimestamp) {
+	s.RegeneratedAt = val
+}
+
+// SiteEventSourcesRemoveNoContent is response for SiteEventSourcesRemove operation.
+type SiteEventSourcesRemoveNoContent struct{}
 
 // Paginated response.
 type SiteEventsListOK struct {

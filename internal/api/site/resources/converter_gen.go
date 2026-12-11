@@ -2509,6 +2509,27 @@ func (c *ConverterImpl) EventReferenceToResource(source eventlog.Reference) site
 	siteapiSiteEventReference.Name = source.Name
 	return siteapiSiteEventReference
 }
+func (c *ConverterImpl) EventSourceToResource(source *ent.EventSource) site.SiteEventSourceResource {
+	var siteapiSiteEventSourceResource site.SiteEventSourceResource
+	if source != nil {
+		siteapiSiteEventSourceResource.ID = site.EntityId((*source).ID)
+		siteapiSiteEventSourceResource.Platform = site.EventSourcePlatform((*source).Platform)
+		siteapiSiteEventSourceResource.KeyPrefix = (*source).KeyPrefix
+		siteapiSiteEventSourceResource.CreatedAt = timestamp((*source).CreatedAt)
+		siteapiSiteEventSourceResource.RegeneratedAt = nilTimestamp((*source).RegeneratedAt)
+	}
+	return siteapiSiteEventSourceResource
+}
+func (c *ConverterImpl) EventSourcesToResources(source []*ent.EventSource) []site.SiteEventSourceResource {
+	var siteapiSiteEventSourceResourceList []site.SiteEventSourceResource
+	if source != nil {
+		siteapiSiteEventSourceResourceList = make([]site.SiteEventSourceResource, len(source))
+		for i := 0; i < len(source); i++ {
+			siteapiSiteEventSourceResourceList[i] = c.EventSourceToResource(source[i])
+		}
+	}
+	return siteapiSiteEventSourceResourceList
+}
 func (c *ConverterImpl) EventToExport(source *ent.Event) site.ContactExportEvent {
 	var siteapiContactExportEvent site.ContactExportEvent
 	if source != nil {
@@ -3404,6 +3425,8 @@ func (c *ConverterImpl) PermissionToResource(source memberships.Permission) site
 		siteapiPermission = site.PermissionContactsImport
 	case memberships.PermCustomFieldsManage:
 		siteapiPermission = site.PermissionCustomFieldsManage
+	case memberships.PermEventSourcesManage:
+		siteapiPermission = site.PermissionEventSourcesManage
 	case memberships.PermHoldsResolve:
 		siteapiPermission = site.PermissionHoldsResolve
 	case memberships.PermIntegrationsManage:
