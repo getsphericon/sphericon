@@ -1,17 +1,18 @@
 import { Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
-import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { CountryFlag } from '../../components/CountryFlag.tsx'
+import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { submitRefusals } from '../../forms/refusals.ts'
 import { withForm } from '../../forms/useAppForm.ts'
 import { zSiteUpdateContactInput } from '../../generated/site/zod.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { countryOptions } from '../../utils/countries.ts'
 import { TIME_ZONES } from '../../utils/datetime.ts'
-import { tagSuggestionsQuery } from '../../utils/listQueries.ts'
 import { blankContact } from './contactSchema.ts'
+import { TagSuggestions } from './TagSuggestions.tsx'
 
 // The fields of a Contact, which its create modal and its edit page both render in a form of their
 // own. Identity is multi-key: subject_id / email / phone are alias keys, any of which may be absent
@@ -31,8 +32,6 @@ export const ContactFields = withForm({
     // A stored zone the list lacks (an alias) stays selectable.
     const zones =
       timeZone === null || TIME_ZONES.includes(timeZone) ? TIME_ZONES : [...TIME_ZONES, timeZone]
-    const tags = useQuery(tagSuggestionsQuery(workspaceId)).data?.items ?? []
-    const knownTags = tags.map((tag) => tag.name)
 
     return (
       <Stack>
@@ -99,9 +98,15 @@ export const ContactFields = withForm({
             </form.AppField>
           </>
         )}
-        <form.AppField name="tags">
-          {(field) => <field.TagsField label={t(($) => $.table.tags)} data={knownTags} />}
-        </form.AppField>
+        <QueryBoundary fallback={<BlockSkeleton />} errorTitle={t(($) => $.alerts.loadErrorTitle)}>
+          <TagSuggestions workspaceId={workspaceId}>
+            {(knownTags) => (
+              <form.AppField name="tags">
+                {(field) => <field.TagsField label={t(($) => $.table.tags)} data={knownTags} />}
+              </form.AppField>
+            )}
+          </TagSuggestions>
+        </QueryBoundary>
       </Stack>
     )
   },

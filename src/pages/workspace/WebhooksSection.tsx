@@ -1,7 +1,7 @@
 import { Alert, Badge, Button, Menu, Modal, Select, Stack, Text } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
 import { IconKey, IconPower, IconSend, IconTrash } from '@tabler/icons-react'
-import { useQuery } from '@tanstack/react-query'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { linkOptions } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -10,9 +10,11 @@ import { CopyTextButton } from '../../components/CopyTextButton.tsx'
 import { DetailsBadge } from '../../components/DetailsBadge.tsx'
 import { EventActionNames, EventActionOption } from '../../components/EventActionName.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
+import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
+import { TableSkeleton } from '../../components/Skeletons.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
@@ -224,13 +226,14 @@ function WebhooksTable({ workspaceId }: { workspaceId: string }) {
   const webhookDetail = (record: { id: string }) =>
     linkOptions({ to: webhookRoute.to, params: { workspaceId, webhookId: record.id } })
   // Whether the Audit log is offered for the rows' History: asked once the list has rows.
-  const rows = useQuery(webhooksListQuery(workspaceId, search)).data?.items.length ?? 0
-  const historyOffered = useAuditLogOffered(workspaceId, rows > 0)
+  const list = webhooksListQuery(workspaceId, search)
+  const endpoints = useSuspenseQuery(list).data
+  const historyOffered = useAuditLogOffered(workspaceId, endpoints.items.length > 0)
 
   return (
     <PagedTable
       onPageChange={(next) => void pageNavigate({ search: withPage(next) })}
-      options={webhooksListQuery(workspaceId, search)}
+      options={list}
       search={search}
       searchField={<DataGrid.GlobalFilter placeholder={t(($) => $.table.searchUrl)} />}
       loadErrorTitle={t(($) => $.settings.webhooks.loadError)}
@@ -409,7 +412,12 @@ export function WebhooksSection({
 
   return (
     <Stack>
-      <WebhooksTable workspaceId={workspaceId} />
+      <QueryBoundary
+        fallback={<TableSkeleton />}
+        errorTitle={t(($) => $.settings.webhooks.loadError)}
+      >
+        <WebhooksTable workspaceId={workspaceId} />
+      </QueryBoundary>
 
       <Modal
         opened={createOpened}
