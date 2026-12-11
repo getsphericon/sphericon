@@ -346,6 +346,31 @@ test('shows the local time when Sign-up spends the last request and keeps it on 
   }
 })
 
+// The server rounds `nextRequestAt` up to the next second and a browser clock is not exact, so the
+// minute wait arrives as a little over a minute, or several minutes when the clock is behind: it is
+// still a countdown, never a local time.
+test.each([
+  ['rounded up by the server', '2026-03-01T14:01:00.900Z', '2026-03-01T14:00:00Z'],
+  [
+    'seen through a browser clock 3 minutes behind',
+    '2026-03-01T14:01:00.900Z',
+    '2026-03-01T13:57:00Z',
+  ],
+])('counts down the minute wait %s', async (_name, deadline, now) => {
+  worker.use(
+    handleSiteAuthSignUp(() => HttpResponse.json({ nextRequestAt: deadline }, { status: 202 })),
+  )
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+  vi.setSystemTime(new Date(now))
+  try {
+    const { screen } = await openSignUp()
+    await fillAndSubmit(screen)
+    await expect.element(screen.getByRole('button', { name: /^Resend in \d+s$/ })).toBeDisabled()
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
 // The Sign-up items of an Instance that has them (ADR 0062): one of each kind.
 const SIGNUP_ITEMS = [
   {

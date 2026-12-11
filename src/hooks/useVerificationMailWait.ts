@@ -3,10 +3,13 @@ import { useCountdown, useLocalStorage } from '@mantine/hooks'
 import { minutesUntil, parseDeadlineMillis } from '../utils/datetime.ts'
 import { useFormat } from './useFormat.ts'
 
-// The minute wait between two requests is shown as a countdown; a longer wait, as the local time.
+// The minute wait between two requests is shown as a countdown; the hour wait, as the local time.
 // Which one a wait is, is decided when the server's `nextRequestAt` arrives, so the hour wait stays
-// a local time while its last minute runs out.
-const COUNTDOWN_MAX_MINUTES = 1
+// a local time while its last minute runs out. The server rounds `nextRequestAt` up to a whole
+// second and a browser clock is not exact, so the threshold sits far from both waits: a minute wait
+// stays a countdown through a clock 4 minutes behind, and an hour wait stays a local time through
+// one 55 minutes ahead.
+const COUNTDOWN_MAX_MINUTES = 5
 
 interface RememberedWait {
   nextRequestAt: string
