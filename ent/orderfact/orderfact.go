@@ -37,6 +37,8 @@ const (
 	FieldSubmicroNanos = "submicro_nanos"
 	// FieldEventKey holds the string denoting the event_key field in the database.
 	FieldEventKey = "event_key"
+	// FieldLines holds the string denoting the lines field in the database.
+	FieldLines = "lines"
 	// FieldRefundKey holds the string denoting the refund_key field in the database.
 	FieldRefundKey = "refund_key"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
@@ -66,6 +68,7 @@ var Columns = []string{
 	FieldOccurredAt,
 	FieldSubmicroNanos,
 	FieldEventKey,
+	FieldLines,
 	FieldRefundKey,
 }
 

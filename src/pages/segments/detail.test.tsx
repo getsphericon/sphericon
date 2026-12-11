@@ -353,3 +353,52 @@ test('the segment actions menu archives the segment, and its archived page resto
   await expect.poll(() => calls).toEqual([`archive ${testId(1)}`, `restore ${testId(1)}`])
   await expect.element(screen.getByRole('link', { name: 'Edit' })).toBeInTheDocument()
 })
+
+const line = (key: string, value: string) => ({
+  kind: 'group' as const,
+  combinator: 'and' as const,
+  entries: [
+    {
+      kind: 'property' as const,
+      key,
+      test: { kind: 'text' as const, operator: 'eq' as const, value },
+    },
+  ],
+})
+
+test('says in a line what the line filter of an order test asks, and calls the revenue that of Orders with', async () => {
+  const condition: SiteSegmentResource['condition'] = {
+    kind: 'group',
+    combinator: 'and',
+    entries: [
+      {
+        kind: 'order',
+        test: { measure: 'count', operator: 'atLeast', times: 1, line: line('sku', 'Y') },
+      },
+      {
+        kind: 'order',
+        test: {
+          measure: 'revenue',
+          operator: 'atLeast',
+          amount: 20000,
+          currency: 'EUR',
+          line: line('category', 'C'),
+        },
+      },
+    ],
+  }
+  worker.use(
+    handleSiteSegmentsGet({ body: { ...SEGMENT_BODY, condition } }),
+    handleSiteSegmentContactsList({ body: { nextCursor: null, items: [] } }),
+  )
+
+  const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
+
+  await expect
+    .element(
+      screen.getByText(
+        /At least 1 Order, with a line where sku is "Y" and Revenue of Orders with category is "C" at least \S*200\S*/,
+      ),
+    )
+    .toBeVisible()
+})

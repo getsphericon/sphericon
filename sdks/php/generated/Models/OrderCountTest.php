@@ -65,11 +65,24 @@ class OrderCountTest implements AdditionalDataHolder, BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
+            'line' => fn(ParseNode $n) => $o->setLine($n->getObjectValue([LineFilter::class, 'createFromDiscriminatorValue'])),
             'measure' => fn(ParseNode $n) => $o->setMeasure($n->getEnumValue(OrderCountTest_measure::class)),
             'operator' => fn(ParseNode $n) => $o->setOperator($n->getEnumValue(EventCountOperator::class)),
             'times' => fn(ParseNode $n) => $o->setTimes($n->getIntegerValue()),
             'withinDays' => fn(ParseNode $n) => $o->setWithinDays($n->getIntegerValue()),
         ];
+    }
+
+    /**
+     * Gets the line property value. Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`,`sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). AnOrder without lines matches none; the measure is taken over the Orders that pass, whole.
+     * @return LineFilter|null
+    */
+    public function getLine(): ?LineFilter {
+        $val = $this->getBackingStore()->get('line');
+        if (is_null($val) || $val instanceof LineFilter) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'line'");
     }
 
     /**
@@ -125,6 +138,7 @@ class OrderCountTest implements AdditionalDataHolder, BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
+        $writer->writeObjectValue('line', $this->getLine());
         $writer->writeEnumValue('measure', $this->getMeasure());
         $writer->writeEnumValue('operator', $this->getOperator());
         $writer->writeIntegerValue('times', $this->getTimes());
@@ -146,6 +160,14 @@ class OrderCountTest implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setBackingStore(BackingStore $value): void {
         $this->backingStore = $value;
+    }
+
+    /**
+     * Sets the line property value. Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`,`sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). AnOrder without lines matches none; the measure is taken over the Orders that pass, whole.
+     * @param LineFilter|null $value Value to set for the line property.
+    */
+    public function setLine(?LineFilter $value): void {
+        $this->getBackingStore()->set('line', $value);
     }
 
     /**

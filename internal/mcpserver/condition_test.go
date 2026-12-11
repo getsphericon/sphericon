@@ -47,6 +47,7 @@ func TestMCPToolCarriesThePlacesConditionInDefs(t *testing.T) {
 	assert.Contains(t, ruleDefs, "EngagementTrackingLeafInput", "a Rule tests the tracking consent")
 	assert.Contains(t, segmentDefs, "OrderLeafInput", "a Segment tests the Contact's Orders")
 	assert.Contains(t, ruleDefs, "OrderLeafInput", "a Rule tests the Contact's Orders")
+	assert.Contains(t, segmentDefs, "LineFilterInput", "an order test filters the lines of the Orders")
 }
 
 // A Condition an agent sends that its place does not admit is refused, naming the offending

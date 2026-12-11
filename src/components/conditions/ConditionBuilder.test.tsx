@@ -723,3 +723,147 @@ test('with no reporting currency a revenue test requires a currency to be chosen
       },
     ])
 })
+
+// An order test's line filter (ADR 0162): the keys of a line, the operators of an Event filter's
+// tests, and the revenue it labels "revenue of Orders with…".
+const orderedOnce: ConditionDraft = {
+  kind: 'group',
+  combinator: 'and',
+  entries: [{ kind: 'order', test: { measure: 'count', operator: 'atLeast', times: 1 } }],
+}
+
+test("an order test's line filter offers the eight keys of a line", async () => {
+  serve()
+  serveReportingCurrency('EUR')
+  const { screen } = await renderBuilder(orderedOnce)
+
+  await screen.getByRole('button', { name: 'Filter by lines' }).click()
+  const dialog = screen.getByRole('dialog')
+  await dialog.getByRole('button', { name: 'Add rule' }).click()
+  await dialog.getByLabelText('Event property name').click()
+
+  const keys = ['product_id', 'sku', 'name', 'category', 'brand', 'variant', 'quantity', 'price']
+  await Promise.all(
+    keys.map(async (key) => {
+      await expect.element(screen.getByRole('option', { name: key, exact: true })).toBeVisible()
+    }),
+  )
+})
+
+test("an order test's line filter takes the operators of an Event filter and keeps its tests", async () => {
+  serve()
+  serveReportingCurrency('EUR')
+  const onChange = vi.fn<(draft: ConditionDraft) => void>()
+  const { screen } = await renderBuilder(orderedOnce, { onChange })
+
+  await screen.getByRole('button', { name: 'Filter by lines' }).click()
+  const dialog = screen.getByRole('dialog')
+  await dialog.getByRole('button', { name: 'Add rule' }).click()
+  await dialog.getByLabelText('Event property name').fill('sku')
+  await dialog.getByRole('combobox', { name: 'Operator' }).click()
+  await Promise.all(
+    ['is', 'is not', 'contains', 'begins with'].map(async (operator) => {
+      await expect
+        .element(screen.getByRole('option', { name: operator, exact: true }))
+        .toBeVisible()
+    }),
+  )
+  await screen.getByRole('option', { name: 'contains' }).click()
+  await dialog.getByRole('textbox', { name: 'Value' }).fill('mug')
+
+  await expect
+    .poll(() => onChange.mock.lastCall?.[0].entries)
+    .toEqual([
+      {
+        kind: 'order',
+        test: {
+          measure: 'count',
+          operator: 'atLeast',
+          times: 1,
+          line: {
+            kind: 'group',
+            combinator: 'and',
+            entries: [
+              {
+                kind: 'property',
+                key: 'sku',
+                test: { kind: 'text', operator: 'contains', value: 'mug' },
+              },
+            ],
+          },
+        },
+      },
+    ])
+  await screen.getByRole('button', { name: 'Done' }).click()
+  await expect.element(screen.getByRole('button', { name: 'Lines (1 test)' })).toBeVisible()
+})
+
+const withLine = (line?: ConditionDraft): ConditionDraft => ({
+  kind: 'group',
+  combinator: 'and',
+  entries: [
+    {
+      kind: 'order',
+      test: {
+        measure: 'revenue',
+        operator: EventCountOperator.AT_LEAST,
+        amount: 20000,
+        currency: 'EUR',
+        ...(line === undefined ? {} : { line }),
+      },
+    },
+  ],
+})
+
+test('a revenue test with a line filter is labelled as the revenue of Orders with', async () => {
+  serve()
+  serveReportingCurrency('EUR')
+  const bought: ConditionDraft = {
+    kind: 'group',
+    combinator: 'and',
+    entries: [
+      { kind: 'property', key: 'category', test: { kind: 'text', operator: 'eq', value: 'C' } },
+    ],
+  }
+
+  const plain = await renderBuilder(withLine())
+  await expect.element(plain.screen.getByText('revenue of Orders with…')).not.toBeInTheDocument()
+  await plain.screen.unmount()
+  const { screen } = await renderBuilder(withLine(bought))
+
+  await expect.element(screen.getByText('revenue of Orders with…')).toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'Lines (1 test)' })).toBeVisible()
+})
+
+test('the last Order keeps the line filter of its test when it is edited', async () => {
+  serve()
+  const onChange = vi.fn<(draft: ConditionDraft) => void>()
+  const line: ConditionDraft = {
+    kind: 'group',
+    combinator: 'and',
+    entries: [{ kind: 'property', key: 'sku', test: { kind: 'text', operator: 'eq', value: 'Y' } }],
+  }
+  const { screen } = await renderBuilder(
+    {
+      kind: 'group',
+      combinator: 'and',
+      entries: [
+        { kind: 'order', test: { measure: 'last', when: { kind: 'withinLast', days: 30 }, line } },
+      ],
+    },
+    { onChange },
+  )
+
+  await expect.element(screen.getByRole('button', { name: 'Lines (1 test)' })).toBeVisible()
+  await screen.getByRole('combobox', { name: 'Operator' }).click()
+  await screen.getByRole('option', { name: 'is before' }).click()
+
+  await expect
+    .poll(() => onChange.mock.lastCall?.[0].entries)
+    .toEqual([
+      {
+        kind: 'order',
+        test: { measure: 'last', when: { kind: 'moment', operator: 'before' }, line },
+      },
+    ])
+})

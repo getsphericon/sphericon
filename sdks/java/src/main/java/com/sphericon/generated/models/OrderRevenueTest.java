@@ -80,13 +80,22 @@ public class OrderRevenueTest implements AdditionalDataHolder, BackedModel, Pars
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(5);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(6);
         deserializerMap.put("amount", (n) -> { this.setAmount(n.getLongValue()); });
         deserializerMap.put("currency", (n) -> { this.setCurrency(n.getStringValue()); });
+        deserializerMap.put("line", (n) -> { this.setLine(n.getObjectValue(LineFilter::createFromDiscriminatorValue)); });
         deserializerMap.put("measure", (n) -> { this.setMeasure(n.getEnumValue(OrderRevenueTestMeasure::forValue)); });
         deserializerMap.put("operator", (n) -> { this.setOperator(n.getEnumValue(EventCountOperator::forValue)); });
         deserializerMap.put("withinDays", (n) -> { this.setWithinDays(n.getIntegerValue()); });
         return deserializerMap;
+    }
+    /**
+     * Gets the line property value. Narrow the Orders to those with a line matching this filter on the line&apos;s keys: `product_id`,`sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). AnOrder without lines matches none; the revenue is the whole net revenue of the Orders that pass, never the lines&apos; amounts.
+     * @return a {@link LineFilter}
+     */
+    @jakarta.annotation.Nullable
+    public LineFilter getLine() {
+        return this.backingStore.get("line");
     }
     /**
      * Gets the measure property value. The measure property
@@ -120,6 +129,7 @@ public class OrderRevenueTest implements AdditionalDataHolder, BackedModel, Pars
         Objects.requireNonNull(writer);
         writer.writeLongValue("amount", this.getAmount());
         writer.writeStringValue("currency", this.getCurrency());
+        writer.writeObjectValue("line", this.getLine());
         writer.writeEnumValue("measure", this.getMeasure());
         writer.writeEnumValue("operator", this.getOperator());
         writer.writeIntegerValue("withinDays", this.getWithinDays());
@@ -153,6 +163,13 @@ public class OrderRevenueTest implements AdditionalDataHolder, BackedModel, Pars
      */
     public void setCurrency(@jakarta.annotation.Nullable final String value) {
         this.backingStore.set("currency", value);
+    }
+    /**
+     * Sets the line property value. Narrow the Orders to those with a line matching this filter on the line&apos;s keys: `product_id`,`sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). AnOrder without lines matches none; the revenue is the whole net revenue of the Orders that pass, never the lines&apos; amounts.
+     * @param value Value to set for the line property.
+     */
+    public void setLine(@jakarta.annotation.Nullable final LineFilter value) {
+        this.backingStore.set("line", value);
     }
     /**
      * Sets the measure property value. The measure property

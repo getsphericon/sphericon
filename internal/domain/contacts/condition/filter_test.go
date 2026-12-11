@@ -385,3 +385,21 @@ func TestASentByTestIsRefusedOutsideAMessagesEvent(t *testing.T) {
 	require.ErrorContains(t, ofAnOrder, "entry 1: entry 0: order.completed is no message's Event")
 	require.ErrorContains(t, malformed, `entry 0: sent-by id "x7" is no id`)
 }
+
+func TestALineFilterRefusesWhatALineHasNoValueFor(t *testing.T) {
+	cases := map[string]string{
+		"a sent-by test":      `{"kind":"sentBy","sender":"broadcast","id":"1"}`,
+		"a test of a Contact": `{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"x"}}`,
+		"a subject":           `{"kind":"property","of":{"kind":"trigger"},"key":"sku","test":{"kind":"text","operator":"eq","value":"x"}}`,
+	}
+	for name, entry := range cases {
+		t.Run(name, func(t *testing.T) {
+			var f conditiontree.LineFilter
+			require.NoError(t, json.Unmarshal([]byte(`{"kind":"group","combinator":"and","entries":[`+entry+`]}`), &f))
+
+			_, err := condition.CompileLineFilter(f)
+
+			assert.Error(t, err)
+		})
+	}
+}

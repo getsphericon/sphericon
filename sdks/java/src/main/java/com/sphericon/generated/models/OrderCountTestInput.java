@@ -49,12 +49,21 @@ public class OrderCountTestInput implements BackedModel, Parsable {
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(4);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(5);
+        deserializerMap.put("line", (n) -> { this.setLine(n.getObjectValue(LineFilterInput::createFromDiscriminatorValue)); });
         deserializerMap.put("measure", (n) -> { this.setMeasure(n.getEnumValue(OrderCountTestInputMeasure::forValue)); });
         deserializerMap.put("operator", (n) -> { this.setOperator(n.getEnumValue(EventCountOperator::forValue)); });
         deserializerMap.put("times", (n) -> { this.setTimes(n.getIntegerValue()); });
         deserializerMap.put("withinDays", (n) -> { this.setWithinDays(n.getIntegerValue()); });
         return deserializerMap;
+    }
+    /**
+     * Gets the line property value. Narrow the Orders to those with a line matching this filter on the line&apos;s keys: `product_id`,`sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). AnOrder without lines matches none; the measure is taken over the Orders that pass, whole.
+     * @return a {@link LineFilterInput}
+     */
+    @jakarta.annotation.Nullable
+    public LineFilterInput getLine() {
+        return this.backingStore.get("line");
     }
     /**
      * Gets the measure property value. The measure property
@@ -94,6 +103,7 @@ public class OrderCountTestInput implements BackedModel, Parsable {
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
+        writer.writeObjectValue("line", this.getLine());
         writer.writeEnumValue("measure", this.getMeasure());
         writer.writeEnumValue("operator", this.getOperator());
         writer.writeIntegerValue("times", this.getTimes());
@@ -106,6 +116,13 @@ public class OrderCountTestInput implements BackedModel, Parsable {
     public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
         Objects.requireNonNull(value);
         this.backingStore = value;
+    }
+    /**
+     * Sets the line property value. Narrow the Orders to those with a line matching this filter on the line&apos;s keys: `product_id`,`sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). AnOrder without lines matches none; the measure is taken over the Orders that pass, whole.
+     * @param value Value to set for the line property.
+     */
+    public void setLine(@jakarta.annotation.Nullable final LineFilterInput value) {
+        this.backingStore.set("line", value);
     }
     /**
      * Sets the measure property value. The measure property

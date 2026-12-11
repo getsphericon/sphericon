@@ -53,12 +53,17 @@ func (sentByLeaf) isFilterNode()  {}
 // decodeFilter reads a stored filter into its typed tree, refusing what it cannot read with the
 // path of the entry ("entry 0: entry 2: …"), as decode does for the other places.
 func decodeFilter(g conditiontree.Group) (filterGroup, error) {
+	return decodeFilterOf(g, conditiontree.EventFilterKinds)
+}
+
+// decodeFilterOf is decodeFilter of a filter of a place that admits the entry kinds.
+func decodeFilterOf(g conditiontree.Group, kinds []conditiontree.Kind) (filterGroup, error) {
 	if err := checkGroup(g); err != nil {
 		return filterGroup{}, err
 	}
 	d := filterGroup{combinator: g.Combinator, not: g.Not, entries: make([]filterNode, 0, len(g.Entries))}
 	for i, raw := range g.Entries {
-		n, err := decodeFilterEntry(raw)
+		n, err := decodeFilterEntry(raw, kinds)
 		if err != nil {
 			return filterGroup{}, fmt.Errorf("entry %d: %w", i, err)
 		}
@@ -69,12 +74,12 @@ func decodeFilter(g conditiontree.Group) (filterGroup, error) {
 
 // decodeFilterEntry reads an entries[] item of a filter by its `kind`: a nested group, a property
 // test, which names no subject, or a sent-by test, the kinds the filter admits.
-func decodeFilterEntry(raw json.RawMessage) (filterNode, error) {
+func decodeFilterEntry(raw json.RawMessage, kinds []conditiontree.Kind) (filterNode, error) {
 	var e entry
 	if err := json.Unmarshal(raw, &e); err != nil {
 		return nil, fmt.Errorf("malformed entry: %w", err)
 	}
-	if !slices.Contains(conditiontree.EventFilterKinds, e.Kind) {
+	if !slices.Contains(kinds, e.Kind) {
 		return nil, fmt.Errorf("unknown entry kind %q", e.Kind)
 	}
 	if e.Kind == conditiontree.KindGroup {
@@ -82,7 +87,7 @@ func decodeFilterEntry(raw json.RawMessage) (filterNode, error) {
 		if err := json.Unmarshal(raw, &g); err != nil {
 			return nil, fmt.Errorf("malformed group: %w", err)
 		}
-		return decodeFilter(g)
+		return decodeFilterOf(g, kinds)
 	}
 	if e.Kind == conditiontree.KindSentBy {
 		return decodeSentBy(raw)
@@ -183,6 +188,18 @@ func CompileEventFilter(action string, f conditiontree.EventFilter) (Path, error
 		return Path{}, err
 	}
 	if err := checkSenders(action, tree); err != nil {
+		return Path{}, err
+	}
+	b := newPathBuilder()
+	return b.path(b.group(tree))
+}
+
+// CompileLineFilter reads the filter of the lines of an Order, an `order` test's (ADR 0162), refusing a
+// tree it cannot read (an entry other than a group or a property test that names no subject), and
+// compiles it to its path, which Postgres runs on each line.
+func CompileLineFilter(f conditiontree.LineFilter) (Path, error) {
+	tree, err := decodeFilterOf(f.Group, conditiontree.LineFilterKinds)
+	if err != nil {
 		return Path{}, err
 	}
 	b := newPathBuilder()

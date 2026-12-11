@@ -30,6 +30,7 @@ type orderCountLeaf struct {
 	count      eventCount
 	times      int
 	withinDays *int
+	line       *Path
 }
 
 // orderRevenueLeaf bounds the net revenue of the Contact's Orders in one currency, in its minor unit,
@@ -40,12 +41,14 @@ type orderRevenueLeaf struct {
 	amount     int64
 	currency   string
 	withinDays *int
+	line       *Path
 }
 
 // orderLastLeaf places the placement time of the Contact's last Order by when: a moment test or a
 // window. A Contact with no Order has no last one, so it fails every placing.
 type orderLastLeaf struct {
 	when test
+	line *Path
 }
 
 func (l orderCountLeaf) compile(_ context.Context, c *compiler) (predicate.Contact, error) {
@@ -69,6 +72,8 @@ type storedOrder struct {
 	Currency   *string         `json:"currency"`
 	WithinDays *int            `json:"withinDays"`
 	When       json.RawMessage `json:"when"`
+	// Line narrows the Orders to those with a line that matches (ADR 0162, ADR 0180).
+	Line *conditiontree.LineFilter `json:"line"`
 }
 
 // orderTestKinds are the tests that place the last Order.
@@ -97,7 +102,11 @@ func decodeOrder(l entry) (node, error) {
 				return nil, boundError{err}
 			}
 		}
-		return orderCountLeaf{count: count, times: *t.Times, withinDays: t.WithinDays}, nil
+		line, err := decodeLine(t.Line)
+		if err != nil {
+			return nil, err
+		}
+		return orderCountLeaf{count: count, times: *t.Times, withinDays: t.WithinDays, line: line}, nil
 	case "revenue":
 		return decodeOrderRevenue(t)
 	case "last":
@@ -105,7 +114,11 @@ func decodeOrder(l entry) (node, error) {
 		if err != nil {
 			return nil, fmt.Errorf("order last: %w", err)
 		}
-		return orderLastLeaf{when: when}, nil
+		line, err := decodeLine(t.Line)
+		if err != nil {
+			return nil, err
+		}
+		return orderLastLeaf{when: when, line: line}, nil
 	}
 	return nil, fmt.Errorf("unknown order measure %q", t.Measure)
 }
@@ -133,14 +146,32 @@ func decodeOrderRevenue(t storedOrder) (node, error) {
 			return nil, boundError{err}
 		}
 	}
+	line, err := decodeLine(t.Line)
+	if err != nil {
+		return nil, err
+	}
 	return orderRevenueLeaf{
 		operator: conditiontree.EventCountOperator(t.Operator), amount: *t.Amount, currency: *t.Currency, withinDays: t.WithinDays,
+		line: line,
 	}, nil
 }
 
-// ordersOf selects from the Contact s's Orders that are not cancelled and whose placement passes
-// placed (nil for any), as the rows of columns.
-func ordersOf(s *sql.Selector, placed func(*sql.Selector) *sql.Predicate, columns ...string) *sql.Selector {
+// decodeLine compiles an order test's line filter to its path, nil when it has none.
+func decodeLine(f *conditiontree.LineFilter) (*Path, error) {
+	if f == nil {
+		return nil, nil
+	}
+	path, err := CompileLineFilter(*f)
+	if err != nil {
+		return nil, fmt.Errorf("line: %w", err)
+	}
+	return &path, nil
+}
+
+// ordersOf selects from the Contact s's Orders that are not cancelled, whose placement passes
+// placed (nil for any) and that have a line the path line holds on (nil for any), as the rows of
+// columns.
+func ordersOf(s *sql.Selector, placed func(*sql.Selector) *sql.Predicate, line *Path, columns ...string) *sql.Selector {
 	orders := sql.Dialect(s.Dialect()).Select(columns...).From(sql.Table(order.Table))
 	orders.Where(sql.ColumnsEQ(orders.C(order.FieldContactID), s.C(contact.FieldID)))
 	cancelled := sql.Dialect(s.Dialect()).Select(order.FieldID).From(sql.Table(ordermovement.Table))
@@ -149,6 +180,9 @@ func ordersOf(s *sql.Selector, placed func(*sql.Selector) *sql.Predicate, column
 		sql.EQ(cancelled.C(ordermovement.FieldKind), ordermovement.KindCancelled),
 	))
 	orders.Where(sql.NotExists(cancelled))
+	if line != nil {
+		orders.Where(hasLine(orders, *line))
+	}
 	if placed != nil {
 		completed := sql.Dialect(s.Dialect()).Select(order.FieldID).From(sql.Table(ordermovement.Table))
 		completed.Where(sql.And(
@@ -159,6 +193,22 @@ func ordersOf(s *sql.Selector, placed func(*sql.Selector) *sql.Predicate, column
 		orders.Where(sql.Exists(completed))
 	}
 	return orders
+}
+
+// hasLine holds for an Order of orders with a line the path holds on. Postgres runs the path on each
+// element of the Order's lines; an Order with none (NULL, or no list) has no row there, so it fails.
+func hasLine(orders *sql.Selector, line Path) *sql.Predicate {
+	const alias = "order_line"
+	// raw sql: a lateral expansion of a jsonb list, which an ent predicate does not write. The lines
+	// are read as the empty list unless they are a list.
+	return sql.P(func(b *sql.Builder) {
+		lines := orders.C(order.FieldLines)
+		b.WriteString("EXISTS (SELECT 1 FROM jsonb_array_elements(CASE WHEN jsonb_typeof(").WriteString(lines).
+			WriteString(") = 'array' THEN ").WriteString(lines).WriteString(" ELSE '[]'::jsonb END) AS ").
+			WriteString(alias).WriteString(" WHERE ")
+		b.Join(line.On(func(b *sql.Builder) { b.WriteString(alias) }))
+		b.WriteString(")")
+	})
 }
 
 // placedSince holds for a completed Movement at or after at.
@@ -173,7 +223,7 @@ func (c *compiler) orderCount(l orderCountLeaf) predicate.Contact {
 		placed = placedSince(c.since(*l.withinDays))
 	}
 	return predicate.Contact(func(s *sql.Selector) {
-		count := ordersOf(s, placed, sql.Count("*"))
+		count := ordersOf(s, placed, l.line, sql.Count("*"))
 		s.Where(l.count.holds(count, l.times))
 	})
 }
@@ -188,7 +238,7 @@ func (c *compiler) orderRevenue(l orderRevenueLeaf) predicate.Contact {
 		placed = placedSince(c.since(*l.withinDays))
 	}
 	return predicate.Contact(func(s *sql.Selector) {
-		orders := ordersOf(s, placed, order.FieldID)
+		orders := ordersOf(s, placed, l.line, order.FieldID)
 		orders.Where(sql.EQ(orders.C(order.FieldCurrency), l.currency))
 		movements := sql.Dialect(s.Dialect()).Select(sql.Sum(ordermovement.FieldAmount)).From(sql.Table(ordermovement.Table))
 		movements.Where(sql.In(movements.C(ordermovement.FieldOrderID), orders))
@@ -222,11 +272,11 @@ func (c *compiler) orderLast(l orderLastLeaf) (predicate.Contact, error) {
 		return nil, fmt.Errorf("unsupported test %T for the last Order", l.when)
 	}
 	return predicate.Contact(func(s *sql.Selector) {
-		recent := sql.Exists(ordersOf(s, placedSince(since), order.FieldID))
+		recent := sql.Exists(ordersOf(s, placedSince(since), l.line, order.FieldID))
 		if !before {
 			s.Where(recent)
 			return
 		}
-		s.Where(sql.And(sql.Exists(ordersOf(s, nil, order.FieldID)), sql.Not(recent)))
+		s.Where(sql.And(sql.Exists(ordersOf(s, nil, l.line, order.FieldID)), sql.Not(recent)))
 	}), nil
 }

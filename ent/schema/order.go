@@ -47,6 +47,12 @@ func (Order) Fields() []ent.Field {
 		field.String("currency").
 			NotEmpty().
 			Immutable(),
+		// The lines of the Order (ADR 0162): copies of the products of its latest Order Completed or
+		// Order Updated in source order, each with only the keys orders.Line keeps. Null for an Order
+		// recorded before it kept lines, or whose Events sent no products. The domain module that
+		// writes it keeps the shape (ADR 0107).
+		field.JSON("lines", []map[string]any{}).
+			Optional(),
 		// The credit (ADR 0064, ADR 0083): the Broadcast or Automation whose message the Contact
 		// last clicked inside the Attribution window, the time of that click, the Outbound message
 		// it was on and the Channel of that message, and for an Automation message the version and

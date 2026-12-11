@@ -38,6 +38,22 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("currency", value); }
         }
 #endif
+        /// <summary>Narrow the Orders to those with a line matching this filter on the line&apos;s keys: `product_id`,`sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). AnOrder without lines matches none; the revenue is the whole net revenue of the Orders that pass, never the lines&apos; amounts.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.LineFilterInput? Line
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.LineFilterInput?>("line"); }
+            set { BackingStore?.Set("line", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.LineFilterInput Line
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.LineFilterInput>("line"); }
+            set { BackingStore?.Set("line", value); }
+        }
+#endif
         /// <summary>The measure property</summary>
         public global::Sphericon.Generated.Models.OrderRevenueTestInput_measure? Measure
         {
@@ -83,6 +99,7 @@ namespace Sphericon.Generated.Models
             {
                 { "amount", n => { Amount = n.GetLongValue(); } },
                 { "currency", n => { Currency = n.GetStringValue(); } },
+                { "line", n => { Line = n.GetObjectValue<global::Sphericon.Generated.Models.LineFilterInput>(global::Sphericon.Generated.Models.LineFilterInput.CreateFromDiscriminatorValue); } },
                 { "measure", n => { Measure = n.GetEnumValue<global::Sphericon.Generated.Models.OrderRevenueTestInput_measure>(); } },
                 { "operator", n => { Operator = n.GetEnumValue<global::Sphericon.Generated.Models.EventCountOperator>(); } },
                 { "withinDays", n => { WithinDays = n.GetIntValue(); } },
@@ -97,6 +114,7 @@ namespace Sphericon.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteLongValue("amount", Amount);
             writer.WriteStringValue("currency", Currency);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.LineFilterInput>("line", Line);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.OrderRevenueTestInput_measure>("measure", Measure);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.EventCountOperator>("operator", Operator);
             writer.WriteIntValue("withinDays", WithinDays);

@@ -7,6 +7,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .event_count_operator import EventCountOperator
+    from .line_filter_input import LineFilterInput
     from .order_count_test_input_measure import OrderCountTestInput_measure
 
 @dataclass
@@ -17,6 +18,8 @@ class OrderCountTestInput(BackedModel, Parsable):
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
+    # Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`,`sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). AnOrder without lines matches none; the measure is taken over the Orders that pass, whole.
+    line: Optional[LineFilterInput] = None
     # The measure property
     measure: Optional[OrderCountTestInput_measure] = None
     # How the count is bounded
@@ -43,12 +46,15 @@ class OrderCountTestInput(BackedModel, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         from .event_count_operator import EventCountOperator
+        from .line_filter_input import LineFilterInput
         from .order_count_test_input_measure import OrderCountTestInput_measure
 
         from .event_count_operator import EventCountOperator
+        from .line_filter_input import LineFilterInput
         from .order_count_test_input_measure import OrderCountTestInput_measure
 
         fields: dict[str, Callable[[Any], None]] = {
+            "line": lambda n : setattr(self, 'line', n.get_object_value(LineFilterInput)),
             "measure": lambda n : setattr(self, 'measure', n.get_enum_value(OrderCountTestInput_measure)),
             "operator": lambda n : setattr(self, 'operator', n.get_enum_value(EventCountOperator)),
             "times": lambda n : setattr(self, 'times', n.get_int_value()),
@@ -64,6 +70,7 @@ class OrderCountTestInput(BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
+        writer.write_object_value("line", self.line)
         writer.write_enum_value("measure", self.measure)
         writer.write_enum_value("operator", self.operator)
         writer.write_int_value("times", self.times)

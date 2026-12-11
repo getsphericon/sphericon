@@ -65,9 +65,22 @@ class OrderLastTest implements AdditionalDataHolder, BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
+            'line' => fn(ParseNode $n) => $o->setLine($n->getObjectValue([LineFilter::class, 'createFromDiscriminatorValue'])),
             'measure' => fn(ParseNode $n) => $o->setMeasure($n->getEnumValue(OrderLastTest_measure::class)),
             'when' => fn(ParseNode $n) => $o->setWhen($n->getObjectValue([OrderLastWhen::class, 'createFromDiscriminatorValue'])),
         ];
+    }
+
+    /**
+     * Gets the line property value. Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`,`sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). AnOrder without lines matches none; the last Order is the last of those that pass.
+     * @return LineFilter|null
+    */
+    public function getLine(): ?LineFilter {
+        $val = $this->getBackingStore()->get('line');
+        if (is_null($val) || $val instanceof LineFilter) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'line'");
     }
 
     /**
@@ -99,6 +112,7 @@ class OrderLastTest implements AdditionalDataHolder, BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
+        $writer->writeObjectValue('line', $this->getLine());
         $writer->writeEnumValue('measure', $this->getMeasure());
         $writer->writeObjectValue('when', $this->getWhen());
         $writer->writeAdditionalData($this->getAdditionalData());
@@ -118,6 +132,14 @@ class OrderLastTest implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setBackingStore(BackingStore $value): void {
         $this->backingStore = $value;
+    }
+
+    /**
+     * Sets the line property value. Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`,`sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). AnOrder without lines matches none; the last Order is the last of those that pass.
+     * @param LineFilter|null $value Value to set for the line property.
+    */
+    public function setLine(?LineFilter $value): void {
+        $this->getBackingStore()->set('line', $value);
     }
 
     /**

@@ -25762,6 +25762,350 @@ func (s *KeptResponse) SetDropped(val OptHttpBodyDropped) {
 
 type KeptSecret string
 
+// The filter of an `order` test (ADR 0162, ADR 0180): the Event filter's tests over the keys of one
+// line of an Order. An Order passes when one of its lines matches.
+// Ref: #/components/schemas/LineFilter
+type LineFilter struct {
+	Kind LineFilterKind `json:"kind"`
+	// How the entries combine.
+	Combinator ConditionCombinator `json:"combinator"`
+	// Negate the whole group.
+	Not OptBool `json:"not"`
+	// The group's tests and nested groups.
+	Entries []LineFilterNode `json:"entries"`
+}
+
+// GetKind returns the value of Kind.
+func (s *LineFilter) GetKind() LineFilterKind {
+	return s.Kind
+}
+
+// GetCombinator returns the value of Combinator.
+func (s *LineFilter) GetCombinator() ConditionCombinator {
+	return s.Combinator
+}
+
+// GetNot returns the value of Not.
+func (s *LineFilter) GetNot() OptBool {
+	return s.Not
+}
+
+// GetEntries returns the value of Entries.
+func (s *LineFilter) GetEntries() []LineFilterNode {
+	return s.Entries
+}
+
+// SetKind sets the value of Kind.
+func (s *LineFilter) SetKind(val LineFilterKind) {
+	s.Kind = val
+}
+
+// SetCombinator sets the value of Combinator.
+func (s *LineFilter) SetCombinator(val ConditionCombinator) {
+	s.Combinator = val
+}
+
+// SetNot sets the value of Not.
+func (s *LineFilter) SetNot(val OptBool) {
+	s.Not = val
+}
+
+// SetEntries sets the value of Entries.
+func (s *LineFilter) SetEntries(val []LineFilterNode) {
+	s.Entries = val
+}
+
+// The filter of an `order` test (ADR 0162, ADR 0180): the Event filter's tests over the keys of one
+// line of an Order. An Order passes when one of its lines matches.
+// Ref: #/components/schemas/LineFilterInput
+type LineFilterInput struct {
+	Kind LineFilterInputKind `json:"kind"`
+	// How the entries combine.
+	Combinator ConditionCombinator `json:"combinator"`
+	// Negate the whole group.
+	Not OptBool `json:"not"`
+	// The group's tests and nested groups.
+	Entries []LineFilterNodeInput `json:"entries"`
+}
+
+// GetKind returns the value of Kind.
+func (s *LineFilterInput) GetKind() LineFilterInputKind {
+	return s.Kind
+}
+
+// GetCombinator returns the value of Combinator.
+func (s *LineFilterInput) GetCombinator() ConditionCombinator {
+	return s.Combinator
+}
+
+// GetNot returns the value of Not.
+func (s *LineFilterInput) GetNot() OptBool {
+	return s.Not
+}
+
+// GetEntries returns the value of Entries.
+func (s *LineFilterInput) GetEntries() []LineFilterNodeInput {
+	return s.Entries
+}
+
+// SetKind sets the value of Kind.
+func (s *LineFilterInput) SetKind(val LineFilterInputKind) {
+	s.Kind = val
+}
+
+// SetCombinator sets the value of Combinator.
+func (s *LineFilterInput) SetCombinator(val ConditionCombinator) {
+	s.Combinator = val
+}
+
+// SetNot sets the value of Not.
+func (s *LineFilterInput) SetNot(val OptBool) {
+	s.Not = val
+}
+
+// SetEntries sets the value of Entries.
+func (s *LineFilterInput) SetEntries(val []LineFilterNodeInput) {
+	s.Entries = val
+}
+
+type LineFilterInputKind string
+
+const (
+	LineFilterInputKindGroup LineFilterInputKind = "group"
+)
+
+// AllValues returns all LineFilterInputKind values.
+func (LineFilterInputKind) AllValues() []LineFilterInputKind {
+	return []LineFilterInputKind{
+		LineFilterInputKindGroup,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s LineFilterInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case LineFilterInputKindGroup:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *LineFilterInputKind) UnmarshalText(data []byte) error {
+	switch LineFilterInputKind(data) {
+	case LineFilterInputKindGroup:
+		*s = LineFilterInputKindGroup
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type LineFilterKind string
+
+const (
+	LineFilterKindGroup LineFilterKind = "group"
+)
+
+// AllValues returns all LineFilterKind values.
+func (LineFilterKind) AllValues() []LineFilterKind {
+	return []LineFilterKind{
+		LineFilterKindGroup,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s LineFilterKind) MarshalText() ([]byte, error) {
+	switch s {
+	case LineFilterKindGroup:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *LineFilterKind) UnmarshalText(data []byte) error {
+	switch LineFilterKind(data) {
+	case LineFilterKindGroup:
+		*s = LineFilterKindGroup
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// An entry of a line filter, by `kind`: a test of a key of one line of an Order, or a nested group. A
+// line holds no sender and no Contact, so nothing else is admitted (ADR 0180).
+// Ref: #/components/schemas/LineFilterNode
+type LineFilterNode struct {
+	OneOf LineFilterNodeSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *LineFilterNode) GetOneOf() LineFilterNodeSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *LineFilterNode) SetOneOf(val LineFilterNodeSum) {
+	s.OneOf = val
+}
+
+// An entry of a line filter, by `kind`: a test of a key of one line of an Order, or a nested group. A
+// line holds no sender and no Contact, so nothing else is admitted (ADR 0180).
+// Ref: #/components/schemas/LineFilterNodeInput
+type LineFilterNodeInput struct {
+	OneOf LineFilterNodeInputSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *LineFilterNodeInput) GetOneOf() LineFilterNodeInputSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *LineFilterNodeInput) SetOneOf(val LineFilterNodeInputSum) {
+	s.OneOf = val
+}
+
+// LineFilterNodeInputSum represents sum type.
+type LineFilterNodeInputSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                    LineFilterNodeInputSumType
+	LineFilterInput         LineFilterInput
+	FilterPropertyLeafInput FilterPropertyLeafInput
+}
+
+// LineFilterNodeInputSumType is oneOf type of LineFilterNodeInputSum.
+type LineFilterNodeInputSumType string
+
+// Possible values for LineFilterNodeInputSumType.
+const (
+	LineFilterInputLineFilterNodeInputSum         LineFilterNodeInputSumType = "group"
+	FilterPropertyLeafInputLineFilterNodeInputSum LineFilterNodeInputSumType = "property"
+)
+
+// IsLineFilterInput reports whether LineFilterNodeInputSum is LineFilterInput.
+func (s LineFilterNodeInputSum) IsLineFilterInput() bool {
+	return s.Type == LineFilterInputLineFilterNodeInputSum
+}
+
+// IsFilterPropertyLeafInput reports whether LineFilterNodeInputSum is FilterPropertyLeafInput.
+func (s LineFilterNodeInputSum) IsFilterPropertyLeafInput() bool {
+	return s.Type == FilterPropertyLeafInputLineFilterNodeInputSum
+}
+
+// SetLineFilterInput sets LineFilterNodeInputSum to LineFilterInput.
+func (s *LineFilterNodeInputSum) SetLineFilterInput(v LineFilterInput) {
+	s.Type = LineFilterInputLineFilterNodeInputSum
+	s.LineFilterInput = v
+}
+
+// GetLineFilterInput returns LineFilterInput and true boolean if LineFilterNodeInputSum is LineFilterInput.
+func (s LineFilterNodeInputSum) GetLineFilterInput() (v LineFilterInput, ok bool) {
+	if !s.IsLineFilterInput() {
+		return v, false
+	}
+	return s.LineFilterInput, true
+}
+
+// NewLineFilterInputLineFilterNodeInputSum returns new LineFilterNodeInputSum from LineFilterInput.
+func NewLineFilterInputLineFilterNodeInputSum(v LineFilterInput) LineFilterNodeInputSum {
+	var s LineFilterNodeInputSum
+	s.SetLineFilterInput(v)
+	return s
+}
+
+// SetFilterPropertyLeafInput sets LineFilterNodeInputSum to FilterPropertyLeafInput.
+func (s *LineFilterNodeInputSum) SetFilterPropertyLeafInput(v FilterPropertyLeafInput) {
+	s.Type = FilterPropertyLeafInputLineFilterNodeInputSum
+	s.FilterPropertyLeafInput = v
+}
+
+// GetFilterPropertyLeafInput returns FilterPropertyLeafInput and true boolean if LineFilterNodeInputSum is FilterPropertyLeafInput.
+func (s LineFilterNodeInputSum) GetFilterPropertyLeafInput() (v FilterPropertyLeafInput, ok bool) {
+	if !s.IsFilterPropertyLeafInput() {
+		return v, false
+	}
+	return s.FilterPropertyLeafInput, true
+}
+
+// NewFilterPropertyLeafInputLineFilterNodeInputSum returns new LineFilterNodeInputSum from FilterPropertyLeafInput.
+func NewFilterPropertyLeafInputLineFilterNodeInputSum(v FilterPropertyLeafInput) LineFilterNodeInputSum {
+	var s LineFilterNodeInputSum
+	s.SetFilterPropertyLeafInput(v)
+	return s
+}
+
+// LineFilterNodeSum represents sum type.
+type LineFilterNodeSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type               LineFilterNodeSumType
+	LineFilter         LineFilter
+	FilterPropertyLeaf FilterPropertyLeaf
+}
+
+// LineFilterNodeSumType is oneOf type of LineFilterNodeSum.
+type LineFilterNodeSumType string
+
+// Possible values for LineFilterNodeSumType.
+const (
+	LineFilterLineFilterNodeSum         LineFilterNodeSumType = "group"
+	FilterPropertyLeafLineFilterNodeSum LineFilterNodeSumType = "property"
+)
+
+// IsLineFilter reports whether LineFilterNodeSum is LineFilter.
+func (s LineFilterNodeSum) IsLineFilter() bool { return s.Type == LineFilterLineFilterNodeSum }
+
+// IsFilterPropertyLeaf reports whether LineFilterNodeSum is FilterPropertyLeaf.
+func (s LineFilterNodeSum) IsFilterPropertyLeaf() bool {
+	return s.Type == FilterPropertyLeafLineFilterNodeSum
+}
+
+// SetLineFilter sets LineFilterNodeSum to LineFilter.
+func (s *LineFilterNodeSum) SetLineFilter(v LineFilter) {
+	s.Type = LineFilterLineFilterNodeSum
+	s.LineFilter = v
+}
+
+// GetLineFilter returns LineFilter and true boolean if LineFilterNodeSum is LineFilter.
+func (s LineFilterNodeSum) GetLineFilter() (v LineFilter, ok bool) {
+	if !s.IsLineFilter() {
+		return v, false
+	}
+	return s.LineFilter, true
+}
+
+// NewLineFilterLineFilterNodeSum returns new LineFilterNodeSum from LineFilter.
+func NewLineFilterLineFilterNodeSum(v LineFilter) LineFilterNodeSum {
+	var s LineFilterNodeSum
+	s.SetLineFilter(v)
+	return s
+}
+
+// SetFilterPropertyLeaf sets LineFilterNodeSum to FilterPropertyLeaf.
+func (s *LineFilterNodeSum) SetFilterPropertyLeaf(v FilterPropertyLeaf) {
+	s.Type = FilterPropertyLeafLineFilterNodeSum
+	s.FilterPropertyLeaf = v
+}
+
+// GetFilterPropertyLeaf returns FilterPropertyLeaf and true boolean if LineFilterNodeSum is FilterPropertyLeaf.
+func (s LineFilterNodeSum) GetFilterPropertyLeaf() (v FilterPropertyLeaf, ok bool) {
+	if !s.IsFilterPropertyLeaf() {
+		return v, false
+	}
+	return s.FilterPropertyLeaf, true
+}
+
+// NewFilterPropertyLeafLineFilterNodeSum returns new LineFilterNodeSum from FilterPropertyLeaf.
+func NewFilterPropertyLeafLineFilterNodeSum(v FilterPropertyLeaf) LineFilterNodeSum {
+	var s LineFilterNodeSum
+	s.SetFilterPropertyLeaf(v)
+	return s
+}
+
 // How often one link of a broadcast's or an automation's emails was clicked.
 // Ref: #/components/schemas/LinkClicks
 type LinkClicks struct {
@@ -32901,6 +33245,136 @@ func (o OptJsonObject) Ptr() *JsonObject {
 	return &v
 }
 
+// NewOptLineFilter returns new OptLineFilter with value set to v.
+func NewOptLineFilter(v LineFilter) OptLineFilter {
+	return OptLineFilter{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptLineFilter is optional LineFilter.
+type OptLineFilter struct {
+	Value LineFilter
+	Set   bool
+}
+
+// IsSet returns true if OptLineFilter was set.
+func (o OptLineFilter) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptLineFilter) Reset() {
+	var v LineFilter
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptLineFilter) SetTo(v LineFilter) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptLineFilter) Get() (v LineFilter, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptLineFilter) Or(d LineFilter) LineFilter {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptLineFilterFromPtr returns new OptLineFilter with value set to *v.
+//
+// A nil v is not set.
+func NewOptLineFilterFromPtr(v *LineFilter) OptLineFilter {
+	if v == nil {
+		return OptLineFilter{}
+	}
+	return NewOptLineFilter(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptLineFilter) Ptr() *LineFilter {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptLineFilterInput returns new OptLineFilterInput with value set to v.
+func NewOptLineFilterInput(v LineFilterInput) OptLineFilterInput {
+	return OptLineFilterInput{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptLineFilterInput is optional LineFilterInput.
+type OptLineFilterInput struct {
+	Value LineFilterInput
+	Set   bool
+}
+
+// IsSet returns true if OptLineFilterInput was set.
+func (o OptLineFilterInput) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptLineFilterInput) Reset() {
+	var v LineFilterInput
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptLineFilterInput) SetTo(v LineFilterInput) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptLineFilterInput) Get() (v LineFilterInput, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptLineFilterInput) Or(d LineFilterInput) LineFilterInput {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptLineFilterInputFromPtr returns new OptLineFilterInput with value set to *v.
+//
+// A nil v is not set.
+func NewOptLineFilterInputFromPtr(v *LineFilterInput) OptLineFilterInput {
+	if v == nil {
+		return OptLineFilterInput{}
+	}
+	return NewOptLineFilterInput(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptLineFilterInput) Ptr() *LineFilterInput {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptMessageStyleInput returns new OptMessageStyleInput with value set to v.
 func NewOptMessageStyleInput(v MessageStyleInput) OptMessageStyleInput {
 	return OptMessageStyleInput{
@@ -35880,6 +36354,10 @@ type OrderCountTest struct {
 	Times int32 `json:"times"`
 	// Count only the Orders placed in the last this many days; absent counts all time.
 	WithinDays OptInt32 `json:"withinDays"`
+	// Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`, `sku`,
+	// `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). An Order
+	// without lines matches none; the measure is taken over the Orders that pass, whole.
+	Line OptLineFilter `json:"line"`
 }
 
 // GetMeasure returns the value of Measure.
@@ -35902,6 +36380,11 @@ func (s *OrderCountTest) GetWithinDays() OptInt32 {
 	return s.WithinDays
 }
 
+// GetLine returns the value of Line.
+func (s *OrderCountTest) GetLine() OptLineFilter {
+	return s.Line
+}
+
 // SetMeasure sets the value of Measure.
 func (s *OrderCountTest) SetMeasure(val OrderCountTestMeasure) {
 	s.Measure = val
@@ -35922,6 +36405,11 @@ func (s *OrderCountTest) SetWithinDays(val OptInt32) {
 	s.WithinDays = val
 }
 
+// SetLine sets the value of Line.
+func (s *OrderCountTest) SetLine(val OptLineFilter) {
+	s.Line = val
+}
+
 // A test of how many Orders a Contact has: at least or at most `times`, over all time or within the
 // last `withinDays` days of their placement. "No Order in 90 days" is atMost 0 within 90 days, which a
 // Contact who never ordered also meets. A cancelled Order is not counted; a refunded one is, in any
@@ -35935,6 +36423,10 @@ type OrderCountTestInput struct {
 	Times int32 `json:"times"`
 	// Count only the Orders placed in the last this many days; absent counts all time.
 	WithinDays OptInt32 `json:"withinDays"`
+	// Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`, `sku`,
+	// `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). An Order
+	// without lines matches none; the measure is taken over the Orders that pass, whole.
+	Line OptLineFilterInput `json:"line"`
 }
 
 // GetMeasure returns the value of Measure.
@@ -35957,6 +36449,11 @@ func (s *OrderCountTestInput) GetWithinDays() OptInt32 {
 	return s.WithinDays
 }
 
+// GetLine returns the value of Line.
+func (s *OrderCountTestInput) GetLine() OptLineFilterInput {
+	return s.Line
+}
+
 // SetMeasure sets the value of Measure.
 func (s *OrderCountTestInput) SetMeasure(val OrderCountTestInputMeasure) {
 	s.Measure = val
@@ -35975,6 +36472,11 @@ func (s *OrderCountTestInput) SetTimes(val int32) {
 // SetWithinDays sets the value of WithinDays.
 func (s *OrderCountTestInput) SetWithinDays(val OptInt32) {
 	s.WithinDays = val
+}
+
+// SetLine sets the value of Line.
+func (s *OrderCountTestInput) SetLine(val OptLineFilterInput) {
+	s.Line = val
 }
 
 type OrderCountTestInputMeasure string
@@ -36052,6 +36554,10 @@ type OrderLastTest struct {
 	Measure OrderLastTestMeasure `json:"measure"`
 	// Before or after a moment, or within the last days, of the placement of the last Order.
 	When OrderLastWhen `json:"when"`
+	// Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`, `sku`,
+	// `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). An Order
+	// without lines matches none; the last Order is the last of those that pass.
+	Line OptLineFilter `json:"line"`
 }
 
 // GetMeasure returns the value of Measure.
@@ -36064,6 +36570,11 @@ func (s *OrderLastTest) GetWhen() OrderLastWhen {
 	return s.When
 }
 
+// GetLine returns the value of Line.
+func (s *OrderLastTest) GetLine() OptLineFilter {
+	return s.Line
+}
+
 // SetMeasure sets the value of Measure.
 func (s *OrderLastTest) SetMeasure(val OrderLastTestMeasure) {
 	s.Measure = val
@@ -36074,6 +36585,11 @@ func (s *OrderLastTest) SetWhen(val OrderLastWhen) {
 	s.When = val
 }
 
+// SetLine sets the value of Line.
+func (s *OrderLastTest) SetLine(val OptLineFilter) {
+	s.Line = val
+}
+
 // A test of when a Contact's last Order was placed: a Contact with no Order, or only cancelled ones,
 // matches none of them (ADR 0162).
 // Ref: #/components/schemas/OrderLastTestInput
@@ -36081,6 +36597,10 @@ type OrderLastTestInput struct {
 	Measure OrderLastTestInputMeasure `json:"measure"`
 	// Before or after a moment, or within the last days, of the placement of the last Order.
 	When OrderLastWhenInput `json:"when"`
+	// Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`, `sku`,
+	// `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). An Order
+	// without lines matches none; the last Order is the last of those that pass.
+	Line OptLineFilterInput `json:"line"`
 }
 
 // GetMeasure returns the value of Measure.
@@ -36093,6 +36613,11 @@ func (s *OrderLastTestInput) GetWhen() OrderLastWhenInput {
 	return s.When
 }
 
+// GetLine returns the value of Line.
+func (s *OrderLastTestInput) GetLine() OptLineFilterInput {
+	return s.Line
+}
+
 // SetMeasure sets the value of Measure.
 func (s *OrderLastTestInput) SetMeasure(val OrderLastTestInputMeasure) {
 	s.Measure = val
@@ -36101,6 +36626,11 @@ func (s *OrderLastTestInput) SetMeasure(val OrderLastTestInputMeasure) {
 // SetWhen sets the value of When.
 func (s *OrderLastTestInput) SetWhen(val OrderLastWhenInput) {
 	s.When = val
+}
+
+// SetLine sets the value of Line.
+func (s *OrderLastTestInput) SetLine(val OptLineFilterInput) {
+	s.Line = val
 }
 
 type OrderLastTestInputMeasure string
@@ -36482,6 +37012,11 @@ type OrderRevenueTest struct {
 	Currency CurrencyCode `json:"currency"`
 	// Sum only the Orders placed in the last this many days; absent sums all time.
 	WithinDays OptInt32 `json:"withinDays"`
+	// Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`, `sku`,
+	// `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). An Order
+	// without lines matches none; the revenue is the whole net revenue of the Orders that pass, never the
+	// lines' amounts.
+	Line OptLineFilter `json:"line"`
 }
 
 // GetMeasure returns the value of Measure.
@@ -36509,6 +37044,11 @@ func (s *OrderRevenueTest) GetWithinDays() OptInt32 {
 	return s.WithinDays
 }
 
+// GetLine returns the value of Line.
+func (s *OrderRevenueTest) GetLine() OptLineFilter {
+	return s.Line
+}
+
 // SetMeasure sets the value of Measure.
 func (s *OrderRevenueTest) SetMeasure(val OrderRevenueTestMeasure) {
 	s.Measure = val
@@ -36534,6 +37074,11 @@ func (s *OrderRevenueTest) SetWithinDays(val OptInt32) {
 	s.WithinDays = val
 }
 
+// SetLine sets the value of Line.
+func (s *OrderRevenueTest) SetLine(val OptLineFilter) {
+	s.Line = val
+}
+
 // A test of the net revenue of a Contact's Orders in one currency: at least or at most `amount`, over
 // all time or within the last `withinDays` days of their placement. It sums the net revenue of the
 // Orders in `currency` only, which an Order's refunds and cancellation already lower, a refund made
@@ -36550,6 +37095,11 @@ type OrderRevenueTestInput struct {
 	Currency CurrencyCode `json:"currency"`
 	// Sum only the Orders placed in the last this many days; absent sums all time.
 	WithinDays OptInt32 `json:"withinDays"`
+	// Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`, `sku`,
+	// `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). An Order
+	// without lines matches none; the revenue is the whole net revenue of the Orders that pass, never the
+	// lines' amounts.
+	Line OptLineFilterInput `json:"line"`
 }
 
 // GetMeasure returns the value of Measure.
@@ -36577,6 +37127,11 @@ func (s *OrderRevenueTestInput) GetWithinDays() OptInt32 {
 	return s.WithinDays
 }
 
+// GetLine returns the value of Line.
+func (s *OrderRevenueTestInput) GetLine() OptLineFilterInput {
+	return s.Line
+}
+
 // SetMeasure sets the value of Measure.
 func (s *OrderRevenueTestInput) SetMeasure(val OrderRevenueTestInputMeasure) {
 	s.Measure = val
@@ -36600,6 +37155,11 @@ func (s *OrderRevenueTestInput) SetCurrency(val CurrencyCode) {
 // SetWithinDays sets the value of WithinDays.
 func (s *OrderRevenueTestInput) SetWithinDays(val OptInt32) {
 	s.WithinDays = val
+}
+
+// SetLine sets the value of Line.
+func (s *OrderRevenueTestInput) SetLine(val OptLineFilterInput) {
+	s.Line = val
 }
 
 type OrderRevenueTestInputMeasure string

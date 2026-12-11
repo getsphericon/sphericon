@@ -3,6 +3,7 @@
 package ent
 
 import (
+	"encoding/json"
 	"fmt"
 	"strings"
 	"time"
@@ -40,6 +41,8 @@ type OrderFact struct {
 	SubmicroNanos int16 `json:"submicro_nanos,omitempty"`
 	// EventKey holds the value of the "event_key" field.
 	EventKey string `json:"event_key,omitempty"`
+	// Lines holds the value of the "lines" field.
+	Lines []map[string]interface{} `json:"lines,omitempty"`
 	// RefundKey holds the value of the "refund_key" field.
 	RefundKey *string `json:"refund_key,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -73,6 +76,8 @@ func (*OrderFact) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case orderfact.FieldLines:
+			values[i] = new([]byte)
 		case orderfact.FieldID, orderfact.FieldWorkspaceID, orderfact.FieldVersion, orderfact.FieldAmount, orderfact.FieldSubmicroNanos:
 			values[i] = new(sql.NullInt64)
 		case orderfact.FieldOrderKey, orderfact.FieldKind, orderfact.FieldCurrency, orderfact.FieldEventKey, orderfact.FieldRefundKey:
@@ -167,6 +172,14 @@ func (_m *OrderFact) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.EventKey = value.String
 			}
+		case orderfact.FieldLines:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field lines", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.Lines); err != nil {
+					return fmt.Errorf("unmarshal field lines: %w", err)
+				}
+			}
 		case orderfact.FieldRefundKey:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field refund_key", values[i])
@@ -249,6 +262,9 @@ func (_m *OrderFact) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("event_key=")
 	builder.WriteString(_m.EventKey)
+	builder.WriteString(", ")
+	builder.WriteString("lines=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Lines))
 	builder.WriteString(", ")
 	if v := _m.RefundKey; v != nil {
 		builder.WriteString("refund_key=")

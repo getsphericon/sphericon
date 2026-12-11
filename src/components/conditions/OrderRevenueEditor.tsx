@@ -9,6 +9,7 @@ import { zOrderRevenueTestInput } from '../../generated/site/zod.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { minorUnitDigits } from '../../utils/money.ts'
 import { orderRevenue, orderRevenueOf } from './condition.ts'
+import { LineFilterButton } from './LineFilterButton.tsx'
 import type { ValueEditorContext } from './valueEditorContext.ts'
 
 const CURRENCIES = Intl.supportedValuesOf('currency')
@@ -42,14 +43,21 @@ export function OrderRevenueEditor(props: MantineValueEditorProps) {
   const value = orderRevenue(props.value)
   const digits = minorUnitDigits(value.currency ?? reporting ?? 'USD', locale)
   const change = (next: ReturnType<typeof orderRevenue>) =>
-    props.handleOnChange(orderRevenueOf(next.amount, next.currency, next.withinDays))
+    props.handleOnChange(orderRevenueOf(next))
 
   // A new test starts in the reporting currency, which the user may change.
   useEffect(() => {
     if (value.currency === undefined && reporting !== undefined) {
-      props.handleOnChange(orderRevenueOf(value.amount, reporting, value.withinDays))
+      props.handleOnChange(
+        orderRevenueOf({
+          amount: value.amount,
+          currency: reporting,
+          withinDays: value.withinDays,
+          filter: value.filter,
+        }),
+      )
     }
-  }, [value.currency, value.amount, value.withinDays, reporting, props])
+  }, [value.currency, value.amount, value.withinDays, value.filter, reporting, props])
 
   // The currencies, the reporting one first.
   const currencies =
@@ -68,6 +76,11 @@ export function OrderRevenueEditor(props: MantineValueEditorProps) {
 
   return (
     <Group gap="xs" wrap="nowrap">
+      {value.filter === undefined ? null : (
+        <Text size="sm" c="dimmed">
+          {t(($) => $.segments.orderRevenueWithLines)}
+        </Text>
+      )}
       <NumberInput
         w={AMOUNT_WIDTH}
         hideControls
@@ -114,6 +127,11 @@ export function OrderRevenueEditor(props: MantineValueEditorProps) {
       <Text size="sm" c="dimmed">
         {t(($) => $.segments.eventWindowDays, { count: value.withinDays ?? 0 })}
       </Text>
+      <LineFilterButton
+        context={context}
+        filter={value.filter}
+        onChange={(filter) => change({ ...value, filter })}
+      />
     </Group>
   )
 }

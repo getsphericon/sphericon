@@ -22,6 +22,22 @@ namespace Sphericon.Generated.Models
         }
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
+        /// <summary>Narrow the Orders to those with a line matching this filter on the line&apos;s keys: `product_id`,`sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). AnOrder without lines matches none; the last Order is the last of those that pass.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.LineFilter? Line
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.LineFilter?>("line"); }
+            set { BackingStore?.Set("line", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.LineFilter Line
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.LineFilter>("line"); }
+            set { BackingStore?.Set("line", value); }
+        }
+#endif
         /// <summary>The measure property</summary>
         public global::Sphericon.Generated.Models.OrderLastTest_measure? Measure
         {
@@ -70,6 +86,7 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "line", n => { Line = n.GetObjectValue<global::Sphericon.Generated.Models.LineFilter>(global::Sphericon.Generated.Models.LineFilter.CreateFromDiscriminatorValue); } },
                 { "measure", n => { Measure = n.GetEnumValue<global::Sphericon.Generated.Models.OrderLastTest_measure>(); } },
                 { "when", n => { When = n.GetObjectValue<global::Sphericon.Generated.Models.OrderLastWhen>(global::Sphericon.Generated.Models.OrderLastWhen.CreateFromDiscriminatorValue); } },
             };
@@ -81,6 +98,7 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.LineFilter>("line", Line);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.OrderLastTest_measure>("measure", Measure);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.OrderLastWhen>("when", When);
             writer.WriteAdditionalData(AdditionalData);

@@ -595,6 +595,16 @@ func EventKeyContainsFold(v string) predicate.OrderFact {
 	return predicate.OrderFact(sql.FieldContainsFold(FieldEventKey, v))
 }
 
+// LinesIsNil applies the IsNil predicate on the "lines" field.
+func LinesIsNil() predicate.OrderFact {
+	return predicate.OrderFact(sql.FieldIsNull(FieldLines))
+}
+
+// LinesNotNil applies the NotNil predicate on the "lines" field.
+func LinesNotNil() predicate.OrderFact {
+	return predicate.OrderFact(sql.FieldNotNull(FieldLines))
+}
+
 // RefundKeyEQ applies the EQ predicate on the "refund_key" field.
 func RefundKeyEQ(v string) predicate.OrderFact {
 	return predicate.OrderFact(sql.FieldEQ(FieldRefundKey, v))

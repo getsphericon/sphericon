@@ -382,6 +382,16 @@ func CurrencyContainsFold(v string) predicate.Order {
 	return predicate.Order(sql.FieldContainsFold(FieldCurrency, v))
 }
 
+// LinesIsNil applies the IsNil predicate on the "lines" field.
+func LinesIsNil() predicate.Order {
+	return predicate.Order(sql.FieldIsNull(FieldLines))
+}
+
+// LinesNotNil applies the NotNil predicate on the "lines" field.
+func LinesNotNil() predicate.Order {
+	return predicate.Order(sql.FieldNotNull(FieldLines))
+}
+
 // BroadcastIDEQ applies the EQ predicate on the "broadcast_id" field.
 func BroadcastIDEQ(v int64) predicate.Order {
 	return predicate.Order(sql.FieldEQ(FieldBroadcastID, v))

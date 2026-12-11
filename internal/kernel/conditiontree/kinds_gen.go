@@ -84,6 +84,12 @@ var EventFilterKinds = []Kind{
 	KindSentBy,
 }
 
+// LineFilterKinds is every Kind a line filter admits.
+var LineFilterKinds = []Kind{
+	KindGroup,
+	KindProperty,
+}
+
 // TestKind is the kind of a leaf's test: what it asks of the value the leaf reads.
 type TestKind string
 

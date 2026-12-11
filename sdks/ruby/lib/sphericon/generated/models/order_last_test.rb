@@ -23,6 +23,15 @@ module Sphericon
         # Stores model information.
         attr_accessor :backing_store
 
+        # Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`,`sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). AnOrder without lines matches none; the last Order is the last of those that pass.
+        def line
+          @backing_store.get("line")
+        end
+
+        def line=(value)
+          @backing_store.set("line", value)
+        end
+
         # The measure property
         def measure
           @backing_store.get("measure")
@@ -61,6 +70,7 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
+            "line" => ->(n) { @backing_store.set("line", n.get_object_value(->(pn) { Sphericon::Generated::Models::LineFilter.create_from_discriminator_value(pn) })) },
             "measure" => ->(n) { @backing_store.set("measure", n.get_enum_value(Sphericon::Generated::Models::OrderLastTestMeasure)) },
             "when" => ->(n) { @backing_store.set("when", n.get_object_value(->(pn) { Sphericon::Generated::Models::OrderLastWhen.create_from_discriminator_value(pn) })) }
           }
@@ -72,6 +82,7 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
+          writer.write_object_value("line", @backing_store.get("line"))
           writer.write_enum_value("measure", @backing_store.get("measure"))
           writer.write_object_value("when", @backing_store.get("when"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))

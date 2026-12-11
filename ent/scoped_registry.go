@@ -3027,6 +3027,9 @@ func ScopedEntities() []*ScopedEntity {
 					b.SetContactID(remap("Contact", *src.ContactID))
 				}
 				b.SetCurrency(src.Currency)
+				if !reflect.ValueOf(src.Lines).IsZero() {
+					b.SetLines(src.Lines)
+				}
 				if src.BroadcastID != nil {
 					b.SetBroadcastID(remap("Broadcast", *src.BroadcastID))
 				}
@@ -3129,6 +3132,9 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetOccurredAt(src.OccurredAt)
 				b.SetSubmicroNanos(src.SubmicroNanos)
 				b.SetEventKey(src.EventKey)
+				if !reflect.ValueOf(src.Lines).IsZero() {
+					b.SetLines(src.Lines)
+				}
 				if src.RefundKey != nil {
 					b.SetRefundKey(*src.RefundKey)
 				}

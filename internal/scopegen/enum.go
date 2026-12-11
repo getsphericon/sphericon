@@ -345,6 +345,7 @@ var ConditionKinds = Table{
 					"WaitForEventKinds is every Kind a Wait for event's Condition admits.",
 				}},
 				{Schema: "EventFilterNode", List: "EventFilterKinds", Doc: []string{"EventFilterKinds is every Kind an Event filter admits."}},
+				{Schema: "LineFilterNode", List: "LineFilterKinds", Doc: []string{"LineFilterKinds is every Kind a line filter admits."}},
 			},
 		},
 		Discriminators{

@@ -58,7 +58,7 @@ value.
   carries; the link stays the property `url`. A Broadcast or Automation the Workspace lacks is
   refused (ADR 0153). The test is valid where the filtered action is a message's System event.
 - **A line filter is the same filter** over the line's keys (`product_id`, `sku`, `name`,
-  `category`, `quantity`, `price`), with every operator under `and`, `or` and `not`.
+  `category`, `brand`, `variant`, `quantity`, `price`), with every operator under `and`, `or` and `not`.
 - **A Wait for event awaits Event matchers.** Each is an action and an optional filter, as a
   Trigger's, an exit's and a goal's are. Its optional Condition is an Automation Condition, as a
   Branch path's is (the Contact, its history, the Enrollment's `event`, earlier `awaited` copies),

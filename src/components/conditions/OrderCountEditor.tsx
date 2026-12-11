@@ -3,7 +3,10 @@ import type { MantineValueEditorProps } from '@react-querybuilder/mantine'
 import { useTranslation } from 'react-i18next'
 
 import { zOrderCountTestInput } from '../../generated/site/zod.gen.ts'
+import type { ConditionDraft } from './condition.ts'
 import { eventCount, eventCountOf } from './condition.ts'
+import { LineFilterButton } from './LineFilterButton.tsx'
+import type { ValueEditorContext } from './valueEditorContext.ts'
 
 // The least count and window the contract takes, as the inputs' min.
 function least(min: number | null): { min?: number } {
@@ -26,8 +29,9 @@ function typed(input: unknown): number | undefined {
 export function OrderCountEditor(props: MantineValueEditorProps) {
   const { t } = useTranslation()
   const count = eventCount(props.value)
-  const change = (times?: number, withinDays?: number) =>
-    props.handleOnChange(eventCountOf(times, withinDays))
+  const context: ValueEditorContext = props.context ?? {}
+  const change = (times?: number, withinDays?: number, filter?: ConditionDraft) =>
+    props.handleOnChange(eventCountOf(times, withinDays, filter))
   return (
     <Group gap="xs" wrap="nowrap">
       <NumberInput
@@ -40,7 +44,7 @@ export function OrderCountEditor(props: MantineValueEditorProps) {
         allowNegative={false}
         value={count.times ?? ''}
         error={count.times === undefined ? t(($) => $.validation.required) : undefined}
-        onChange={(input) => change(typed(input), count.withinDays)}
+        onChange={(input) => change(typed(input), count.withinDays, count.filter)}
       />
       <Text size="sm" c="dimmed">
         {t(($) => $.segments.orderCountUnit, { count: count.times ?? 0 })}
@@ -57,11 +61,16 @@ export function OrderCountEditor(props: MantineValueEditorProps) {
         allowDecimal={false}
         allowNegative={false}
         value={count.withinDays ?? ''}
-        onChange={(input) => change(count.times, typed(input))}
+        onChange={(input) => change(count.times, typed(input), count.filter)}
       />
       <Text size="sm" c="dimmed">
         {t(($) => $.segments.eventWindowDays, { count: count.withinDays ?? 0 })}
       </Text>
+      <LineFilterButton
+        context={context}
+        filter={count.filter}
+        onChange={(filter) => change(count.times, count.withinDays, filter)}
+      />
     </Group>
   )
 }

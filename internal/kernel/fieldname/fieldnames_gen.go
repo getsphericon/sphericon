@@ -164,6 +164,7 @@ const (
 	LifetimeDays                       = "lifetimeDays"
 	Lifted                             = "lifted"
 	Limit                              = "limit"
+	Line                               = "line"
 	Line1                              = "line1"
 	Line2                              = "line2"
 	Line3                              = "line3"

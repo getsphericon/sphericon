@@ -8010,6 +8010,66 @@ export type KeptResponse = {
 export type KeptSecret = string;
 
 /**
+ * The filter of an `order` test (ADR 0162, ADR 0180): the Event filter's tests over the keys of one
+ * line of an Order. An Order passes when one of its lines matches.
+ */
+export type LineFilter = {
+  kind: 'group';
+  /**
+   * How the entries combine
+   */
+  combinator: ConditionCombinator;
+  /**
+   * Negate the whole group
+   */
+  not?: boolean;
+  /**
+   * The group's tests and nested groups
+   */
+  entries: Array<LineFilterNode>;
+};
+
+/**
+ * The filter of an `order` test (ADR 0162, ADR 0180): the Event filter's tests over the keys of one
+ * line of an Order. An Order passes when one of its lines matches.
+ */
+export type LineFilterInput = {
+  kind: 'group';
+  /**
+   * How the entries combine
+   */
+  combinator: ConditionCombinator;
+  /**
+   * Negate the whole group
+   */
+  not?: boolean;
+  /**
+   * The group's tests and nested groups
+   */
+  entries: Array<LineFilterNodeInput>;
+};
+
+/**
+ * An entry of a line filter, by `kind`: a test of a key of one line of an Order, or a nested group.
+ * A line holds no sender and no Contact, so nothing else is admitted (ADR 0180).
+ */
+export type LineFilterNode = ({
+  kind: 'group';
+} & LineFilter) | ({
+  kind: 'property';
+} & FilterPropertyLeaf);
+
+/**
+ * An entry of a line filter, by `kind`: a test of a key of one line of an Order, or a nested group.
+ * A line holds no sender and no Contact, so nothing else is admitted (ADR 0180).
+ */
+export type LineFilterNodeInput = ({
+  kind: 'group';
+} & LineFilterInput) | ({
+  kind: 'property';
+} & FilterPropertyLeafInput);
+
+/**
  * The data of `sms.clicked` and `telegram.clicked`
  */
 export type LinkClickWebhookData = {
@@ -8733,6 +8793,12 @@ export type OrderCountTest = {
    * Count only the Orders placed in the last this many days; absent counts all time
    */
   withinDays?: number;
+  /**
+   * Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`,
+   * `sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). An
+   * Order without lines matches none; the measure is taken over the Orders that pass, whole.
+   */
+  line?: LineFilter;
 };
 
 /**
@@ -8755,6 +8821,12 @@ export type OrderCountTestInput = {
    * Count only the Orders placed in the last this many days; absent counts all time
    */
   withinDays?: number;
+  /**
+   * Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`,
+   * `sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). An
+   * Order without lines matches none; the measure is taken over the Orders that pass, whole.
+   */
+  line?: LineFilterInput;
 };
 
 /**
@@ -8767,6 +8839,12 @@ export type OrderLastTest = {
    * Before or after a moment, or within the last days, of the placement of the last Order
    */
   when: OrderLastWhen;
+  /**
+   * Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`,
+   * `sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). An
+   * Order without lines matches none; the last Order is the last of those that pass.
+   */
+  line?: LineFilter;
 };
 
 /**
@@ -8779,6 +8857,12 @@ export type OrderLastTestInput = {
    * Before or after a moment, or within the last days, of the placement of the last Order
    */
   when: OrderLastWhenInput;
+  /**
+   * Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`,
+   * `sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). An
+   * Order without lines matches none; the last Order is the last of those that pass.
+   */
+  line?: LineFilterInput;
 };
 
 /**
@@ -8851,6 +8935,12 @@ export type OrderRevenueTest = {
    * Sum only the Orders placed in the last this many days; absent sums all time
    */
   withinDays?: number;
+  /**
+   * Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`,
+   * `sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). An
+   * Order without lines matches none; the revenue is the whole net revenue of the Orders that pass, never the lines' amounts.
+   */
+  line?: LineFilter;
 };
 
 /**
@@ -8878,6 +8968,12 @@ export type OrderRevenueTestInput = {
    * Sum only the Orders placed in the last this many days; absent sums all time
    */
   withinDays?: number;
+  /**
+   * Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`,
+   * `sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). An
+   * Order without lines matches none; the revenue is the whole net revenue of the Orders that pass, never the lines' amounts.
+   */
+  line?: LineFilterInput;
 };
 
 /**

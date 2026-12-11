@@ -28,6 +28,8 @@ const (
 	FieldContactID = "contact_id"
 	// FieldCurrency holds the string denoting the currency field in the database.
 	FieldCurrency = "currency"
+	// FieldLines holds the string denoting the lines field in the database.
+	FieldLines = "lines"
 	// FieldBroadcastID holds the string denoting the broadcast_id field in the database.
 	FieldBroadcastID = "broadcast_id"
 	// FieldAutomationID holds the string denoting the automation_id field in the database.
@@ -111,6 +113,7 @@ var Columns = []string{
 	FieldOrderID,
 	FieldContactID,
 	FieldCurrency,
+	FieldLines,
 	FieldBroadcastID,
 	FieldAutomationID,
 	FieldCreditedClickAt,

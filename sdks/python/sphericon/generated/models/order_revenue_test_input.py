@@ -7,6 +7,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .event_count_operator import EventCountOperator
+    from .line_filter_input import LineFilterInput
     from .order_revenue_test_input_measure import OrderRevenueTestInput_measure
 
 @dataclass
@@ -21,6 +22,8 @@ class OrderRevenueTestInput(BackedModel, Parsable):
     amount: Optional[int] = None
     # The currency of the Orders summed and of the bound
     currency: Optional[str] = None
+    # Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`,`sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). AnOrder without lines matches none; the revenue is the whole net revenue of the Orders that pass, never the lines' amounts.
+    line: Optional[LineFilterInput] = None
     # The measure property
     measure: Optional[OrderRevenueTestInput_measure] = None
     # How the revenue is bounded
@@ -45,14 +48,17 @@ class OrderRevenueTestInput(BackedModel, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         from .event_count_operator import EventCountOperator
+        from .line_filter_input import LineFilterInput
         from .order_revenue_test_input_measure import OrderRevenueTestInput_measure
 
         from .event_count_operator import EventCountOperator
+        from .line_filter_input import LineFilterInput
         from .order_revenue_test_input_measure import OrderRevenueTestInput_measure
 
         fields: dict[str, Callable[[Any], None]] = {
             "amount": lambda n : setattr(self, 'amount', n.get_int_value()),
             "currency": lambda n : setattr(self, 'currency', n.get_str_value()),
+            "line": lambda n : setattr(self, 'line', n.get_object_value(LineFilterInput)),
             "measure": lambda n : setattr(self, 'measure', n.get_enum_value(OrderRevenueTestInput_measure)),
             "operator": lambda n : setattr(self, 'operator', n.get_enum_value(EventCountOperator)),
             "withinDays": lambda n : setattr(self, 'within_days', n.get_int_value()),
@@ -69,6 +75,7 @@ class OrderRevenueTestInput(BackedModel, Parsable):
             raise TypeError("writer cannot be null.")
         writer.write_int_value("amount", self.amount)
         writer.write_str_value("currency", self.currency)
+        writer.write_object_value("line", self.line)
         writer.write_enum_value("measure", self.measure)
         writer.write_enum_value("operator", self.operator)
         writer.write_int_value("withinDays", self.within_days)

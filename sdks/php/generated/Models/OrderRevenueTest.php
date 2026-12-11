@@ -91,10 +91,23 @@ class OrderRevenueTest implements AdditionalDataHolder, BackedModel, Parsable
         return  [
             'amount' => fn(ParseNode $n) => $o->setAmount($n->getIntegerValue()),
             'currency' => fn(ParseNode $n) => $o->setCurrency($n->getStringValue()),
+            'line' => fn(ParseNode $n) => $o->setLine($n->getObjectValue([LineFilter::class, 'createFromDiscriminatorValue'])),
             'measure' => fn(ParseNode $n) => $o->setMeasure($n->getEnumValue(OrderRevenueTest_measure::class)),
             'operator' => fn(ParseNode $n) => $o->setOperator($n->getEnumValue(EventCountOperator::class)),
             'withinDays' => fn(ParseNode $n) => $o->setWithinDays($n->getIntegerValue()),
         ];
+    }
+
+    /**
+     * Gets the line property value. Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`,`sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). AnOrder without lines matches none; the revenue is the whole net revenue of the Orders that pass, never the lines' amounts.
+     * @return LineFilter|null
+    */
+    public function getLine(): ?LineFilter {
+        $val = $this->getBackingStore()->get('line');
+        if (is_null($val) || $val instanceof LineFilter) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'line'");
     }
 
     /**
@@ -140,6 +153,7 @@ class OrderRevenueTest implements AdditionalDataHolder, BackedModel, Parsable
     public function serialize(SerializationWriter $writer): void {
         $writer->writeIntegerValue('amount', $this->getAmount());
         $writer->writeStringValue('currency', $this->getCurrency());
+        $writer->writeObjectValue('line', $this->getLine());
         $writer->writeEnumValue('measure', $this->getMeasure());
         $writer->writeEnumValue('operator', $this->getOperator());
         $writer->writeIntegerValue('withinDays', $this->getWithinDays());
@@ -176,6 +190,14 @@ class OrderRevenueTest implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setCurrency(?string $value): void {
         $this->getBackingStore()->set('currency', $value);
+    }
+
+    /**
+     * Sets the line property value. Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`,`sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). AnOrder without lines matches none; the revenue is the whole net revenue of the Orders that pass, never the lines' amounts.
+     * @param LineFilter|null $value Value to set for the line property.
+    */
+    public function setLine(?LineFilter $value): void {
+        $this->getBackingStore()->set('line', $value);
     }
 
     /**

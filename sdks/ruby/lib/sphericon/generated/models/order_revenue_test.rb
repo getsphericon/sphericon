@@ -41,6 +41,15 @@ module Sphericon
           @backing_store.set("currency", value)
         end
 
+        # Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`,`sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). AnOrder without lines matches none; the revenue is the whole net revenue of the Orders that pass, never the lines' amounts.
+        def line
+          @backing_store.get("line")
+        end
+
+        def line=(value)
+          @backing_store.set("line", value)
+        end
+
         # The measure property
         def measure
           @backing_store.get("measure")
@@ -90,6 +99,7 @@ module Sphericon
           {
             "amount" => ->(n) { @backing_store.set("amount", n.get_number_value) },
             "currency" => ->(n) { @backing_store.set("currency", n.get_string_value) },
+            "line" => ->(n) { @backing_store.set("line", n.get_object_value(->(pn) { Sphericon::Generated::Models::LineFilter.create_from_discriminator_value(pn) })) },
             "measure" => ->(n) { @backing_store.set("measure", n.get_enum_value(Sphericon::Generated::Models::OrderRevenueTestMeasure)) },
             "operator" => ->(n) { @backing_store.set("operator", n.get_enum_value(Sphericon::Generated::Models::EventCountOperator)) },
             "withinDays" => ->(n) { @backing_store.set("withinDays", n.get_number_value) }
@@ -104,6 +114,7 @@ module Sphericon
 
           writer.write_number_value("amount", @backing_store.get("amount"))
           writer.write_string_value("currency", @backing_store.get("currency"))
+          writer.write_object_value("line", @backing_store.get("line"))
           writer.write_enum_value("measure", @backing_store.get("measure"))
           writer.write_enum_value("operator", @backing_store.get("operator"))
           writer.write_number_value("withinDays", @backing_store.get("withinDays"))

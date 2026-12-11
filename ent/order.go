@@ -3,6 +3,7 @@
 package ent
 
 import (
+	"encoding/json"
 	"fmt"
 	"strings"
 	"time"
@@ -36,6 +37,8 @@ type Order struct {
 	ContactID *int64 `json:"contact_id,omitempty"`
 	// Currency holds the value of the "currency" field.
 	Currency string `json:"currency,omitempty"`
+	// Lines holds the value of the "lines" field.
+	Lines []map[string]interface{} `json:"lines,omitempty"`
 	// BroadcastID holds the value of the "broadcast_id" field.
 	BroadcastID *int64 `json:"broadcast_id,omitempty"`
 	// AutomationID holds the value of the "automation_id" field.
@@ -148,6 +151,8 @@ func (*Order) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case order.FieldCreditedStepID:
 			values[i] = &sql.NullScanner{S: new(automationstep.ID)}
+		case order.FieldLines:
+			values[i] = new([]byte)
 		case order.FieldID, order.FieldWorkspaceID, order.FieldContactID, order.FieldBroadcastID, order.FieldAutomationID, order.FieldCreditedMessageID, order.FieldCreditedVersionID:
 			values[i] = new(sql.NullInt64)
 		case order.FieldOrderID, order.FieldCurrency, order.FieldCreditedChannel:
@@ -211,6 +216,14 @@ func (_m *Order) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field currency", values[i])
 			} else if value.Valid {
 				_m.Currency = value.String
+			}
+		case order.FieldLines:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field lines", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.Lines); err != nil {
+					return fmt.Errorf("unmarshal field lines: %w", err)
+				}
 			}
 		case order.FieldBroadcastID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -353,6 +366,9 @@ func (_m *Order) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("currency=")
 	builder.WriteString(_m.Currency)
+	builder.WriteString(", ")
+	builder.WriteString("lines=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Lines))
 	builder.WriteString(", ")
 	if v := _m.BroadcastID; v != nil {
 		builder.WriteString("broadcast_id=")

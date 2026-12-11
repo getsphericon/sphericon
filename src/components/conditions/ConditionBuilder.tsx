@@ -75,6 +75,7 @@ import {
 } from './fieldOperators.ts'
 import type {
   EventFilterEditorProps,
+  LineFilterEditorProps,
   PropertyValues,
   ValueEditorContext,
 } from './valueEditorContext.ts'
@@ -198,12 +199,13 @@ const placeFields: Record<ConditionPlace, (t: TFunction, contact: Field[]) => Fi
   branch: (t, contact) => [...contact, propertyField(t)],
   waitForEvent: (t, contact) => [...contact, propertyField(t)],
   eventFilter: (t) => [propertyField(t)],
+  lineFilter: (t) => [propertyField(t)],
 }
 
 // What a place reads of the Workspace's catalogue to offer the Contact's fields: an Event filter
-// offers none.
+// and a line filter offer none.
 function testsContact(place: ConditionPlace): boolean {
-  return place !== 'eventFilter'
+  return place !== 'eventFilter' && place !== 'lineFilter'
 }
 
 interface ConditionBuilderProps {
@@ -404,7 +406,13 @@ export function ConditionBuilder({
     () => ({
       ...(propertyValues === undefined ? {} : { propertyValues }),
       ...(propertyKeys === undefined ? {} : { propertyKeys }),
-      ...(testsContact(place) ? { workspaceId, eventFilterEditor: EventFilterBuilder } : {}),
+      ...(testsContact(place)
+        ? {
+            workspaceId,
+            eventFilterEditor: EventFilterBuilder,
+            lineFilterEditor: LineFilterBuilder,
+          }
+        : {}),
     }),
     [propertyValues, propertyKeys, place, workspaceId],
   )
@@ -427,7 +435,8 @@ export function ConditionBuilder({
             context={context}
             onQueryChange={(next) => {
               const read = toDraft(next, timeZone)
-              const draft = place === 'eventFilter' ? subjectless(read) : read
+              const draft =
+                place === 'eventFilter' || place === 'lineFilter' ? subjectless(read) : read
               setEdited({ draft, query: next })
               onChange(draft)
             }}
@@ -590,5 +599,34 @@ export function EventFilterBuilder({
         onChange={onChange}
       />
     </Stack>
+  )
+}
+
+// The keys of a line of an Order, which a line filter tests (ADR 0162, ADR 0180): the product keys
+// an Order keeps, a suggestion for the key of a property test, as the keys seen on recent Events are
+// an Event filter's.
+const LINE_KEYS: readonly string[] = [
+  'product_id',
+  'sku',
+  'name',
+  'category',
+  'brand',
+  'variant',
+  'quantity',
+  'price',
+]
+
+// LineFilterBuilder is the builder of the filter of the lines of an order test's Orders (ADR 0162):
+// property tests of the keys of one line, under groups, as an Event filter's are of an Event's.
+export function LineFilterBuilder({ workspaceId, label, value, onChange }: LineFilterEditorProps) {
+  return (
+    <ConditionBuilder
+      workspaceId={workspaceId}
+      label={label}
+      place="lineFilter"
+      value={value}
+      propertyKeys={LINE_KEYS}
+      onChange={onChange}
+    />
   )
 }

@@ -6,6 +6,7 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
+    from .line_filter import LineFilter
     from .order_last_test_measure import OrderLastTest_measure
     from .order_last_when import OrderLastWhen
 
@@ -19,6 +20,8 @@ class OrderLastTest(AdditionalDataHolder, BackedModel, Parsable):
 
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
+    # Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`,`sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). AnOrder without lines matches none; the last Order is the last of those that pass.
+    line: Optional[LineFilter] = None
     # The measure property
     measure: Optional[OrderLastTest_measure] = None
     # Before or after a moment, or within the last days, of the placement of the last Order
@@ -40,13 +43,16 @@ class OrderLastTest(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .line_filter import LineFilter
         from .order_last_test_measure import OrderLastTest_measure
         from .order_last_when import OrderLastWhen
 
+        from .line_filter import LineFilter
         from .order_last_test_measure import OrderLastTest_measure
         from .order_last_when import OrderLastWhen
 
         fields: dict[str, Callable[[Any], None]] = {
+            "line": lambda n : setattr(self, 'line', n.get_object_value(LineFilter)),
             "measure": lambda n : setattr(self, 'measure', n.get_enum_value(OrderLastTest_measure)),
             "when": lambda n : setattr(self, 'when', n.get_object_value(OrderLastWhen)),
         }
@@ -60,6 +66,7 @@ class OrderLastTest(AdditionalDataHolder, BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
+        writer.write_object_value("line", self.line)
         writer.write_enum_value("measure", self.measure)
         writer.write_object_value("when", self.when)
         writer.write_additional_data_value(self.additional_data)

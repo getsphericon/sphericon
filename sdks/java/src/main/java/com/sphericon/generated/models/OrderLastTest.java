@@ -64,10 +64,19 @@ public class OrderLastTest implements AdditionalDataHolder, BackedModel, Parsabl
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(2);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(3);
+        deserializerMap.put("line", (n) -> { this.setLine(n.getObjectValue(LineFilter::createFromDiscriminatorValue)); });
         deserializerMap.put("measure", (n) -> { this.setMeasure(n.getEnumValue(OrderLastTestMeasure::forValue)); });
         deserializerMap.put("when", (n) -> { this.setWhen(n.getObjectValue(OrderLastWhen::createFromDiscriminatorValue)); });
         return deserializerMap;
+    }
+    /**
+     * Gets the line property value. Narrow the Orders to those with a line matching this filter on the line&apos;s keys: `product_id`,`sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). AnOrder without lines matches none; the last Order is the last of those that pass.
+     * @return a {@link LineFilter}
+     */
+    @jakarta.annotation.Nullable
+    public LineFilter getLine() {
+        return this.backingStore.get("line");
     }
     /**
      * Gets the measure property value. The measure property
@@ -91,6 +100,7 @@ public class OrderLastTest implements AdditionalDataHolder, BackedModel, Parsabl
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
+        writer.writeObjectValue("line", this.getLine());
         writer.writeEnumValue("measure", this.getMeasure());
         writer.writeObjectValue("when", this.getWhen());
         writer.writeAdditionalData(this.getAdditionalData());
@@ -109,6 +119,13 @@ public class OrderLastTest implements AdditionalDataHolder, BackedModel, Parsabl
     public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
         Objects.requireNonNull(value);
         this.backingStore = value;
+    }
+    /**
+     * Sets the line property value. Narrow the Orders to those with a line matching this filter on the line&apos;s keys: `product_id`,`sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). AnOrder without lines matches none; the last Order is the last of those that pass.
+     * @param value Value to set for the line property.
+     */
+    public void setLine(@jakarta.annotation.Nullable final LineFilter value) {
+        this.backingStore.set("line", value);
     }
     /**
      * Sets the measure property value. The measure property

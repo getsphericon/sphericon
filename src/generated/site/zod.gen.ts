@@ -1956,62 +1956,6 @@ export const zOptOutVia = z.enum([
 ]);
 
 /**
- * A test of how many Orders a Contact has: at least or at most `times`, over all time or within the
- * last `withinDays` days of their placement. "No Order in 90 days" is atMost 0 within 90 days, which
- * a Contact who never ordered also meets. A cancelled Order is not counted; a refunded one is, in
- * any currency (ADR 0162).
- */
-export const zOrderCountTest = z.object({
-  measure: z.enum(['count']),
-  operator: zEventCountOperator,
-  times: z.int().gte(0).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  withinDays: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional()
-});
-
-/**
- * A test of how many Orders a Contact has: at least or at most `times`, over all time or within the
- * last `withinDays` days of their placement. "No Order in 90 days" is atMost 0 within 90 days, which
- * a Contact who never ordered also meets. A cancelled Order is not counted; a refunded one is, in
- * any currency (ADR 0162).
- */
-export const zOrderCountTestInput = z.strictObject({
-  measure: z.enum(['count']),
-  operator: zEventCountOperator,
-  times: z.int().gte(0).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  withinDays: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional()
-});
-
-/**
- * A test of the net revenue of a Contact's Orders in one currency: at least or at most `amount`,
- * over all time or within the last `withinDays` days of their placement. It sums the net revenue of
- * the Orders in `currency` only, which an Order's refunds and cancellation already lower, a refund
- * made after the window included; nothing is converted, and the Workspace's reporting currency is
- * not read (ADR 0162).
- */
-export const zOrderRevenueTest = z.object({
-  measure: z.enum(['revenue']),
-  operator: zEventCountOperator,
-  amount: z.int().gte(0),
-  currency: zCurrencyCode,
-  withinDays: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional()
-});
-
-/**
- * A test of the net revenue of a Contact's Orders in one currency: at least or at most `amount`,
- * over all time or within the last `withinDays` days of their placement. It sums the net revenue of
- * the Orders in `currency` only, which an Order's refunds and cancellation already lower, a refund
- * made after the window included; nothing is converted, and the Workspace's reporting currency is
- * not read (ADR 0162).
- */
-export const zOrderRevenueTestInput = z.strictObject({
-  measure: z.enum(['revenue']),
-  operator: zEventCountOperator,
-  amount: z.int().gte(0),
-  currency: zCurrencyCode,
-  withinDays: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional()
-});
-
-/**
  * A named action in a Workspace that a Role allows (ADR 0061, GLOSSARY "Permission"),
  * written `resource:verb` like the API token scopes. A Role is a set of them; the table
  * from Role to Permissions lives in the server, and the client reads a Membership's
@@ -8529,34 +8473,6 @@ export const zOrderLastWhen = z.discriminatedUnion('kind', [
 ]);
 
 /**
- * A test of when a Contact's last Order was placed: a Contact with no Order, or only cancelled
- * ones, matches none of them (ADR 0162)
- */
-export const zOrderLastTest = z.object({
-  measure: z.enum(['last']),
-  when: zOrderLastWhen
-});
-
-/**
- * What an `order` test measures, by `measure`
- */
-export const zOrderTest = z.discriminatedUnion('measure', [
-  zOrderCountTest.extend({ measure: z.literal('count') }),
-  zOrderRevenueTest.extend({ measure: z.literal('revenue') }),
-  zOrderLastTest.extend({ measure: z.literal('last') })
-]);
-
-/**
- * A test of a Contact's Orders (ADR 0162): how many they placed, the net revenue of those in a currency, or when the last one was placed.
- * The window and the last one read an Order's placement time, the source time of its
- * `Order Completed`.
- */
-export const zOrderLeaf = z.object({
-  kind: z.enum(['order']),
-  test: zOrderTest
-});
-
-/**
  * A test of a moment: within the last `days` days up to now, so a moment still to come is not
  * within. A moment is read as for the moment test.
  */
@@ -8610,34 +8526,6 @@ export const zOrderLastWhenInput = z.discriminatedUnion('kind', [
   zMomentTestInput.extend({ kind: z.literal('moment') }),
   zWithinLastTestInput.extend({ kind: z.literal('withinLast') })
 ]);
-
-/**
- * A test of when a Contact's last Order was placed: a Contact with no Order, or only cancelled
- * ones, matches none of them (ADR 0162)
- */
-export const zOrderLastTestInput = z.strictObject({
-  measure: z.enum(['last']),
-  when: zOrderLastWhenInput
-});
-
-/**
- * What an `order` test measures, by `measure`
- */
-export const zOrderTestInput = z.discriminatedUnion('measure', [
-  zOrderCountTestInput.extend({ measure: z.literal('count') }),
-  zOrderRevenueTestInput.extend({ measure: z.literal('revenue') }),
-  zOrderLastTestInput.extend({ measure: z.literal('last') })
-]);
-
-/**
- * A test of a Contact's Orders (ADR 0162): how many they placed, the net revenue of those in a currency, or when the last one was placed.
- * The window and the last one read an Order's placement time, the source time of its
- * `Order Completed`.
- */
-export const zOrderLeafInput = z.strictObject({
-  kind: z.enum(['order']),
-  test: zOrderTestInput
-});
 
 /**
  * The occurrence of a yearly date Trigger an Enrollment was made for: its anniversary year
@@ -8887,7 +8775,7 @@ export const zBranchConditionNode = z.union([
   }).and(z.lazy((): any => zEventLeaf)),
   z.object({
     kind: z.literal('order')
-  }).and(zOrderLeaf),
+  }).and(z.lazy((): any => zOrderLeaf)),
   z.object({
     kind: z.literal('property')
   }).and(zBranchPropertyLeaf),
@@ -8927,7 +8815,7 @@ export const zBranchConditionNodeInput = z.union([
   }).and(z.lazy((): any => zEventLeafInput)),
   z.object({
     kind: z.literal('order')
-  }).and(zOrderLeafInput),
+  }).and(z.lazy((): any => zOrderLeafInput)),
   z.object({
     kind: z.literal('property')
   }).and(zBranchPropertyLeafInput),
@@ -9138,6 +9026,164 @@ export const zEventTriggerInput = z.strictObject({
   cooldownHours: zEntryCooldownHours.optional().default(1),
   enrollmentKey: z.string().exactOptional()
 });
+
+/**
+ * The filter of an `order` test (ADR 0162, ADR 0180): the Event filter's tests over the keys of one
+ * line of an Order. An Order passes when one of its lines matches.
+ */
+export const zLineFilter = z.object({
+  kind: z.enum(['group']),
+  combinator: zConditionCombinator,
+  not: z.boolean().exactOptional(),
+  entries: z.array(z.lazy((): any => zLineFilterNode))
+});
+
+/**
+ * The filter of an `order` test (ADR 0162, ADR 0180): the Event filter's tests over the keys of one
+ * line of an Order. An Order passes when one of its lines matches.
+ */
+export const zLineFilterInput = z.strictObject({
+  kind: z.enum(['group']),
+  combinator: zConditionCombinator,
+  not: z.boolean().exactOptional(),
+  entries: z.array(z.lazy((): any => zLineFilterNodeInput))
+});
+
+/**
+ * An entry of a line filter, by `kind`: a test of a key of one line of an Order, or a nested group.
+ * A line holds no sender and no Contact, so nothing else is admitted (ADR 0180).
+ */
+export const zLineFilterNode = z.discriminatedUnion('kind', [
+  zLineFilter.extend({ kind: z.literal('group') }),
+  zFilterPropertyLeaf.extend({ kind: z.literal('property') })
+]);
+
+/**
+ * An entry of a line filter, by `kind`: a test of a key of one line of an Order, or a nested group.
+ * A line holds no sender and no Contact, so nothing else is admitted (ADR 0180).
+ */
+export const zLineFilterNodeInput = z.discriminatedUnion('kind', [
+  zLineFilterInput.extend({ kind: z.literal('group') }),
+  zFilterPropertyLeafInput.extend({ kind: z.literal('property') })
+]);
+
+/**
+ * A test of how many Orders a Contact has: at least or at most `times`, over all time or within the
+ * last `withinDays` days of their placement. "No Order in 90 days" is atMost 0 within 90 days, which
+ * a Contact who never ordered also meets. A cancelled Order is not counted; a refunded one is, in
+ * any currency (ADR 0162).
+ */
+export const zOrderCountTest = z.object({
+  measure: z.enum(['count']),
+  operator: zEventCountOperator,
+  times: z.int().gte(0).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  withinDays: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
+  line: zLineFilter.exactOptional()
+});
+
+/**
+ * A test of how many Orders a Contact has: at least or at most `times`, over all time or within the
+ * last `withinDays` days of their placement. "No Order in 90 days" is atMost 0 within 90 days, which
+ * a Contact who never ordered also meets. A cancelled Order is not counted; a refunded one is, in
+ * any currency (ADR 0162).
+ */
+export const zOrderCountTestInput = z.strictObject({
+  measure: z.enum(['count']),
+  operator: zEventCountOperator,
+  times: z.int().gte(0).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  withinDays: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
+  line: zLineFilterInput.exactOptional()
+});
+
+/**
+ * A test of when a Contact's last Order was placed: a Contact with no Order, or only cancelled
+ * ones, matches none of them (ADR 0162)
+ */
+export const zOrderLastTest = z.object({
+  measure: z.enum(['last']),
+  when: zOrderLastWhen,
+  line: zLineFilter.exactOptional()
+});
+
+/**
+ * A test of when a Contact's last Order was placed: a Contact with no Order, or only cancelled
+ * ones, matches none of them (ADR 0162)
+ */
+export const zOrderLastTestInput = z.strictObject({
+  measure: z.enum(['last']),
+  when: zOrderLastWhenInput,
+  line: zLineFilterInput.exactOptional()
+});
+
+/**
+ * A test of a Contact's Orders (ADR 0162): how many they placed, the net revenue of those in a currency, or when the last one was placed.
+ * The window and the last one read an Order's placement time, the source time of its
+ * `Order Completed`.
+ */
+export const zOrderLeaf = z.object({
+  kind: z.enum(['order']),
+  test: z.lazy((): any => zOrderTest)
+});
+
+/**
+ * A test of a Contact's Orders (ADR 0162): how many they placed, the net revenue of those in a currency, or when the last one was placed.
+ * The window and the last one read an Order's placement time, the source time of its
+ * `Order Completed`.
+ */
+export const zOrderLeafInput = z.strictObject({
+  kind: z.enum(['order']),
+  test: z.lazy((): any => zOrderTestInput)
+});
+
+/**
+ * A test of the net revenue of a Contact's Orders in one currency: at least or at most `amount`,
+ * over all time or within the last `withinDays` days of their placement. It sums the net revenue of
+ * the Orders in `currency` only, which an Order's refunds and cancellation already lower, a refund
+ * made after the window included; nothing is converted, and the Workspace's reporting currency is
+ * not read (ADR 0162).
+ */
+export const zOrderRevenueTest = z.object({
+  measure: z.enum(['revenue']),
+  operator: zEventCountOperator,
+  amount: z.int(),
+  currency: zCurrencyCode,
+  withinDays: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
+  line: zLineFilter.exactOptional()
+});
+
+/**
+ * A test of the net revenue of a Contact's Orders in one currency: at least or at most `amount`,
+ * over all time or within the last `withinDays` days of their placement. It sums the net revenue of
+ * the Orders in `currency` only, which an Order's refunds and cancellation already lower, a refund
+ * made after the window included; nothing is converted, and the Workspace's reporting currency is
+ * not read (ADR 0162).
+ */
+export const zOrderRevenueTestInput = z.strictObject({
+  measure: z.enum(['revenue']),
+  operator: zEventCountOperator,
+  amount: z.int(),
+  currency: zCurrencyCode,
+  withinDays: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
+  line: zLineFilterInput.exactOptional()
+});
+
+/**
+ * What an `order` test measures, by `measure`
+ */
+export const zOrderTest = z.discriminatedUnion('measure', [
+  zOrderCountTest.extend({ measure: z.literal('count') }),
+  zOrderRevenueTest.extend({ measure: z.literal('revenue') }),
+  zOrderLastTest.extend({ measure: z.literal('last') })
+]);
+
+/**
+ * What an `order` test measures, by `measure`
+ */
+export const zOrderTestInput = z.discriminatedUnion('measure', [
+  zOrderCountTestInput.extend({ measure: z.literal('count') }),
+  zOrderRevenueTestInput.extend({ measure: z.literal('revenue') }),
+  zOrderLastTestInput.extend({ measure: z.literal('last') })
+]);
 
 /**
  * One Step of a Branch's listed path, by `type`: the arms of AutomationStep
