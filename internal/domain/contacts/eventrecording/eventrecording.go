@@ -12,7 +12,6 @@ package eventrecording
 import (
 	"context"
 	"fmt"
-	"slices"
 	"strings"
 	"time"
 
@@ -117,8 +116,7 @@ func (m *Module) record(ctx context.Context, s *ent.Scoped, inputs []Input, offs
 			return err
 		}
 	}
-	hasOrders := slices.ContainsFunc(inputs, func(in Input) bool { return orders.IsOrderAction(in.Action) })
-	return m.bus.WithinCollectionTx(ctx, s, hasOrders, func(ts *ent.Scoped) error {
+	return m.bus.WithinCollectionTx(ctx, s, func(ts *ent.Scoped) error {
 		for i, in := range inputs {
 			// External API and tracker receipts have separate namespaces in the Workspace.
 			dedupID := ""
@@ -147,19 +145,13 @@ func (m *Module) record(ctx context.Context, s *ent.Scoped, inputs []Input, offs
 			}
 			collected.ContactID = contactID
 			trackingintake.Attribute(itemCtx, contactID)
-			publish, err := m.orders.AcceptIn(itemCtx, ts, collected)
-			if err != nil {
-				return err
-			}
-			if !publish {
-				continue
-			}
-			if orders.IsOrderAction(in.Action) {
-				if err := m.validateTime(in); err != nil {
-					return err
+			err = m.orders.AcceptIn(causedBy(itemCtx, in), ts, collected, func(context.Context) error {
+				if orders.IsOrderAction(in.Action) {
+					return m.validateTime(in)
 				}
-			}
-			if err := m.bus.PublishIn(causedBy(itemCtx, in), ts, collected); err != nil {
+				return nil
+			})
+			if err != nil {
 				return err
 			}
 		}

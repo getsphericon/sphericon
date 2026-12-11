@@ -30,6 +30,9 @@ type OrderRecorder interface {
 	Prepare(ctx context.Context, s *ent.Scoped, ev OrderEvent) error
 	// Record applies one order Event to the Workspace behind s, inside the transaction.
 	Record(ctx context.Context, s *ent.Scoped, ev OrderEvent) error
+	// LockKey is the advisory lock key of the Workspace's order facts, which the intake takes
+	// itself in its own transaction.
+	LockKey(workspaceID int64) int64
 }
 
 // RecordOrder applies the financial input independently of the analytical Event's lifetime.
@@ -47,7 +50,7 @@ func RecordOrder(ctx context.Context, client *ent.Client, recorder OrderRecorder
 	// One transaction at a time reads the order Events of a Workspace: an Order Completed that
 	// creates an Order and an Event that finds it missing and is held would otherwise cross, and
 	// the held one would wait for ever.
-	if err := postgres.LockTx(ctx, tx.Client(), postgres.WorkspaceKey("orders", workspaceID)); err != nil {
+	if err := postgres.LockTx(ctx, tx.Client(), recorder.LockKey(workspaceID)); err != nil {
 		return fmt.Errorf("lock the orders of the Workspace: %w", err)
 	}
 	s := tx.Client().Scoped(workspaceID)
