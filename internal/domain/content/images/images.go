@@ -18,6 +18,7 @@ import (
 	"github.com/samber/lo"
 	"gocloud.dev/blob"
 	"gocloud.dev/gcerrors"
+	"golang.org/x/sync/errgroup"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/image"
@@ -189,26 +190,54 @@ func (m *Module) Open(ctx context.Context, key string) (File, error) {
 	return File{Body: r, Type: r.ContentType(), Size: r.Size()}, nil
 }
 
-// DeleteFiles deletes the stored files of the Workspace's Images ids, for the Workspace's erase,
-// which deletes their rows after. A file already gone counts as deleted, so an erase that failed
-// part way deletes the rest on its next run. An Instance with no storage has no file it could
-// reach: it deletes none, so the erase of a Workspace still finishes when the operator has unset
-// the storage since its uploads.
-func (m *Module) DeleteFiles(ctx context.Context, s *ent.Scoped, ids []int64) error {
+// DeleteFilesArgs is the job that deletes the stored files under Keys (DeleteKeys), queued in the
+// transaction of a Workspace's erase (ADR 0145) so that it runs iff the erase commits. It names no
+// Workspace: the keys are random and hold nothing personal, and the erase purges the jobs of the
+// Workspace it commits, which must not take this one. The job runner works it (internal/jobs).
+type DeleteFilesArgs struct {
+	Keys []string `json:"keys"`
+}
+
+// Kind is the job's kind in the queue.
+func (DeleteFilesArgs) Kind() string { return "image_files_delete" }
+
+// deleteConcurrency bounds the object store deletes a job runs at once.
+const deleteConcurrency = 16
+
+// KeysOf is the storage keys of the Workspace's Images ids, for the Workspace's erase, which queues
+// their deletion (DeleteFilesArgs) and deletes their rows. An Instance with no storage has no file
+// it could reach: it returns none, so the erase of a Workspace still finishes when the operator has
+// unset the storage since its uploads.
+func (m *Module) KeysOf(ctx context.Context, s *ent.Scoped, ids []int64) ([]string, error) {
 	if m.bucket == nil {
-		return nil
+		return nil, nil
 	}
 	keys, err := s.Image().Query().Where(image.IDIn(ids...)).Select(image.FieldKey).Strings(ctx)
 	if err != nil {
-		return fmt.Errorf("read image keys: %w", err)
+		return nil, fmt.Errorf("read image keys: %w", err)
 	}
+	return keys, nil
+}
+
+// DeleteKeys deletes the stored files under keys, deleteConcurrency at a time. A file already gone
+// counts as deleted, so a job that failed part way deletes the rest on its retry. It deletes none
+// on an Instance with no storage.
+func (m *Module) DeleteKeys(ctx context.Context, keys []string) error {
+	if m.bucket == nil {
+		return nil
+	}
+	var g errgroup.Group
+	g.SetLimit(deleteConcurrency)
 	for _, key := range keys {
-		err := m.bucket.Delete(ctx, key)
-		if err != nil && gcerrors.Code(err) != gcerrors.NotFound {
-			return fmt.Errorf("delete image %s: %w", key, err)
-		}
+		g.Go(func() error {
+			err := m.bucket.Delete(ctx, key)
+			if err != nil && gcerrors.Code(err) != gcerrors.NotFound {
+				return fmt.Errorf("delete image %s: %w", key, err)
+			}
+			return nil
+		})
 	}
-	return nil
+	return g.Wait()
 }
 
 // newKey draws a key: 128 random bits in hex, then the extension.

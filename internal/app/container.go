@@ -488,6 +488,7 @@ var infraPackage = do.Package(
 			Broadcasts:              do.MustInvoke[*broadcasts.Module](i),
 			BroadcastDelivery:       do.MustInvoke[*broadcasts.Delivery](i),
 			ConfirmationRequests:    do.MustInvoke[*confirmationrequests.Module](i),
+			Images:                  do.MustInvoke[*images.Module](i),
 			SystemSender:            do.MustInvoke[SystemSender](i).EmailSender,
 			Notices:                 do.MustInvoke[*noticedelivery.Module](i),
 			VerificationRecovery:    do.MustInvoke[*noticedelivery.VerificationRecovery](i),
