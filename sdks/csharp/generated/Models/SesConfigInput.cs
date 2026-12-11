@@ -48,7 +48,7 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("configurationSet", value); }
         }
 #endif
-        /// <summary>Custom SES-compatible API endpoint (e.g. Yandex Cloud Postbox); empty for AWS</summary>
+        /// <summary>Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::Sphericon.Generated.Models.SesConfigInput.SesConfigInput_endpoint? Endpoint

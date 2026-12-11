@@ -122,13 +122,13 @@ func TestExternalIntegrationsListRedactsSecrets(t *testing.T) {
 func TestExternalIntegrationsSesCompatibleRequiresTheProviderLimit(t *testing.T) {
 	env := testhelper.Setup(t)
 	_, err := env.ExternalScoped(t, apitokens.ScopeIntegrationsWrite).IntegrationsCreate(t.Context(), &externalapi.CreateIntegrationInput{
-		Name:         "Postbox",
+		Name:         "Custom SES",
 		MaxPerSecond: externalapi.NewOptNilMaxPerSecond(1),
 		Config: externalapi.IntegrationConfigInput{
 			OneOf: externalapi.NewSesConfigInputIntegrationConfigInputSum(externalapi.SesConfigInput{
 				Kind: externalapi.SesConfigInputKindSes, Region: "ru-central1", AccessKeyId: "AKIA1234",
 				SecretAccessKey: "secret", From: "noreply@acme.test",
-				Endpoint: externalapi.NewOptNilString("https://postbox.cloud.yandex.net"),
+				Endpoint: externalapi.NewOptNilString("https://email.example.com"),
 			}),
 		},
 	}, externalapi.IntegrationsCreateParams{})

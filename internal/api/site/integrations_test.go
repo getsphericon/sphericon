@@ -45,10 +45,10 @@ func TestSiteIntegrationsSesEndpointRoundTrips(t *testing.T) {
 	ctx := t.Context()
 	params := siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID}
 
-	// SES integration targeting an SES-compatible endpoint (e.g. Yandex Postbox), which
+	// SES integration targeting an SES-compatible endpoint (e.g. a self-hosted gateway), which
 	// takes its Provider limit.
 	created, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-		Name:         siteapi.NewOptName("Postbox"),
+		Name:         siteapi.NewOptName("Custom SES"),
 		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(1),
 		MaxPerDay:    siteapi.NewOptNilMaxPerDay(200),
 		Config: siteapi.SiteIntegrationConfigInput{
@@ -58,7 +58,7 @@ func TestSiteIntegrationsSesEndpointRoundTrips(t *testing.T) {
 				AccessKeyId:     "AKIA1234",
 				SecretAccessKey: "secret",
 				From:            "noreply@acme.test",
-				Endpoint:        "https://postbox.cloud.yandex.net",
+				Endpoint:        "https://email.example.com",
 			}),
 		},
 	}, params)
@@ -68,7 +68,7 @@ func TestSiteIntegrationsSesEndpointRoundTrips(t *testing.T) {
 	// The endpoint is not a secret, so it round-trips on read.
 	sesOut, ok := res.Config.OneOf.GetSiteSesConfig()
 	require.Truef(t, ok, "config is ses")
-	assert.Equal(t, "https://postbox.cloud.yandex.net", sesOut.Endpoint)
+	assert.Equal(t, "https://email.example.com", sesOut.Endpoint)
 
 	// An SES integration without an endpoint reads back with the endpoint unset.
 	plain, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{

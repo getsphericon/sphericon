@@ -291,8 +291,8 @@ test.each([
   },
   {
     kind: 'integrationNoPreset',
-    items: [item({ kind: 'integrationNoPreset', severity: 'degraded' }, testId(1), 'Postbox')],
-    title: 'Postbox has no preset',
+    items: [item({ kind: 'integrationNoPreset', severity: 'degraded' }, testId(1), 'Custom SES')],
+    title: 'Custom SES has no preset',
     detail:
       'No bounces or complaints come back from this integration, so they are not suppressed. Set its preset to receive them.',
   },
@@ -449,11 +449,11 @@ test.each([
   },
   {
     kind: 'integrationNoPreset',
-    items: pair({ kind: 'integrationNoPreset', severity: 'degraded' }, ['Postbox', 'Main SES']),
+    items: pair({ kind: 'integrationNoPreset', severity: 'degraded' }, ['Custom SES', 'Main SES']),
     title: '2 integrations have no preset',
     detail:
       'No bounces or complaints come back from these integrations, so they are not suppressed. Set their presets to receive them.',
-    names: ['Postbox', 'Main SES'] as const,
+    names: ['Custom SES', 'Main SES'] as const,
   },
   {
     kind: 'broadcastFailed',
@@ -691,7 +691,7 @@ const noPreset = (id: string, name: string) => ({
 })
 
 test('an integration without a preset links to its preset settings', async () => {
-  worker.use(handleSiteAttentionGet({ body: { items: [noPreset(testId(1), 'Postbox')] } }))
+  worker.use(handleSiteAttentionGet({ body: { items: [noPreset(testId(1), 'Custom SES')] } }))
 
   const { screen } = await renderWithRouter(<AttentionPage />, mount)
 
@@ -706,16 +706,16 @@ test('an integration without a preset links to its preset settings', async () =>
 test('integrations without a preset in one row each link to their own preset settings', async () => {
   worker.use(
     handleSiteAttentionGet({
-      body: { items: [noPreset(testId(1), 'Postbox'), noPreset(testId(2), 'Main SES')] },
+      body: { items: [noPreset(testId(1), 'Custom SES'), noPreset(testId(2), 'Main SES')] },
     }),
   )
 
   const { screen } = await renderWithRouter(<AttentionPage />, mount)
 
-  const postbox = screen.getByRole('link', { name: 'Postbox' })
+  const customSes = screen.getByRole('link', { name: 'Custom SES' })
   const ses = screen.getByRole('link', { name: 'Main SES' })
-  await expect.element(postbox).toBeInTheDocument()
-  expect(linkTarget(postbox.element()).search).toEqual({ inbound: testId(1) })
+  await expect.element(customSes).toBeInTheDocument()
+  expect(linkTarget(customSes.element()).search).toEqual({ inbound: testId(1) })
   expect(linkTarget(ses.element()).search).toEqual({ inbound: testId(2) })
 })
 

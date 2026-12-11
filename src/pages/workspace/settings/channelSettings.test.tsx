@@ -131,23 +131,25 @@ test('a direct link to a deleted integration shows the missing page', async () =
 })
 
 test('a link to an Integration opens its inbound settings, where its Preset is set', async () => {
-  const postbox = emailIntegration(testId(1), 'Postbox', {
+  const customSes = emailIntegration(testId(1), 'Custom SES', {
     hookUrl: 'https://app.test/hooks/omik_one',
   })
   const other = emailIntegration(testId(2), 'Other relay')
   worker.use(
     handleSiteWorkspacesList({ body: [{ ...workspace, permissions: ['integrations:manage'] }] }),
-    handleSiteIntegrationsList({ body: [other, postbox] }),
-    handleSiteIntegrationsGet({ body: postbox }),
+    handleSiteIntegrationsList({ body: [other, customSes] }),
+    handleSiteIntegrationsGet({ body: customSes }),
     handleSitePresetsList({ body: [] }),
     handleSiteSendingDomainsList({ body: page([]) }),
     handleSiteAuditList(() => problem(402)),
   )
-  const mount = withSearch(routeMount(emailRoute, { workspaceId: '101' }), { inbound: postbox.id })
+  const mount = withSearch(routeMount(emailRoute, { workspaceId: '101' }), {
+    inbound: customSes.id,
+  })
 
   const { screen, router } = await renderWithRouter(<EmailSettingsPage />, mount)
 
-  const dialog = screen.getByRole('dialog', { name: 'Inbound callbacks: Postbox' })
+  const dialog = screen.getByRole('dialog', { name: 'Inbound callbacks: Custom SES' })
   await expect.element(dialog.getByText('https://app.test/hooks/omik_one')).toBeInTheDocument()
   await dialog.getByRole('button', { name: 'Close' }).click()
 

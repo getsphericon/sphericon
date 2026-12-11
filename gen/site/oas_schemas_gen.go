@@ -52612,7 +52612,7 @@ type SiteSesConfig struct {
 	From EmailAddress `json:"from"`
 	// The From name; `''` while none is set.
 	FromName string `json:"fromName"`
-	// An SES-compatible service's API endpoint (e.g. Yandex Cloud Postbox); `''` for AWS.
+	// An SES-compatible service's API endpoint (e.g. a self-hosted gateway); `''` for AWS.
 	Endpoint string `json:"endpoint"`
 	// The SES configuration set every send names; `''` when sends go through the account's default pool.
 	ConfigurationSet SiteSesConfigurationSet `json:"configurationSet"`

@@ -85,7 +85,7 @@ public class SesConfig implements AdditionalDataHolder, BackedModel, Parsable {
         return this.backingStore.get("configurationSetMissing");
     }
     /**
-     * Gets the endpoint property value. Custom SES-compatible API endpoint (e.g. Yandex Cloud Postbox); empty for AWS
+     * Gets the endpoint property value. Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS
      * @return a {@link SesConfigEndpoint}
      */
     @jakarta.annotation.Nullable
@@ -194,7 +194,7 @@ public class SesConfig implements AdditionalDataHolder, BackedModel, Parsable {
         this.backingStore.set("configurationSetMissing", value);
     }
     /**
-     * Sets the endpoint property value. Custom SES-compatible API endpoint (e.g. Yandex Cloud Postbox); empty for AWS
+     * Sets the endpoint property value. Custom SES-compatible API endpoint (e.g. a self-hosted gateway); empty for AWS
      * @param value Value to set for the endpoint property.
      */
     public void setEndpoint(@jakarta.annotation.Nullable final SesConfigEndpoint value) {
