@@ -16,15 +16,15 @@ func (b *Bus) WithinCollectionTx(ctx context.Context, s *ent.Scoped, fn func(*en
 	})
 }
 
-// ReserveAndPublishIn reserves the identity of a collected Event in the transaction in is bound
-// to, runs prepare, and publishes the Event if prepare says so. available is false when the
+// ReserveAndPublishIn reserves the identity of a collected Event in the transaction s is bound
+// to (its Workspace's), runs prepare, and publishes the Event if prepare says so. available is false when the
 // identity is taken already, by an earlier receipt or by an Event in the log; either can still
 // hold a client ID after the other has expired, and a competing claim waits for the owning
 // transaction to finish. prepare does the intake's own work between the two (checks, writes,
 // completing the Event) and returns whether to publish; an Event whose identity is taken is never
 // published. An Event without a DedupID has no identity to reserve.
-func (b *Bus) ReserveAndPublishIn(ctx context.Context, in InTx, ev *CollectedEvent, prepare func(ctx context.Context, available bool) (publish bool, err error)) error {
-	pub, err := b.publisherOf(in)
+func (b *Bus) ReserveAndPublishIn(ctx context.Context, s *ent.Scoped, ev *CollectedEvent, prepare func(ctx context.Context, available bool) (publish bool, err error)) error {
+	pub, err := b.publisherOf(s)
 	if err != nil {
 		return err
 	}
@@ -37,7 +37,7 @@ func (b *Bus) ReserveAndPublishIn(ctx context.Context, in InTx, ev *CollectedEve
 		}
 		available = first
 		if first {
-			taken, err := pub.client.Scoped(ev.WorkspaceID).Event().Query().Where(event.SourceID(env.SourceID())).Exist(ctx)
+			taken, err := s.Event().Query().Where(event.SourceID(env.SourceID())).Exist(ctx)
 			if err != nil {
 				return fmt.Errorf("check the Event receipt: %w", err)
 			}

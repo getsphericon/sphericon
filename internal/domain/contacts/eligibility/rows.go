@@ -142,19 +142,29 @@ func (r ConsentRows) ContactDestinations(contactID int64) []NamedDestination {
 	return out
 }
 
-// namedByContact matches the rows of the outer consent table that keep a Destination one of the
-// Contact's opt-outs, Confirmations or Suppressions names.
-func namedByContact(outer *sql.Selector, contactID int64) *sql.Predicate {
+// NamedByContact matches the rows of the outer table whose destinationColumn (qualified by outer)
+// holds a Destination one of the Contact's opt-outs, Confirmations or Suppressions names, on the
+// Channel sameChannel says of the named row's alias: the rows of another consent table of the
+// Destination's own Channel, or the Events whose email or phone column is of a fixed one.
+func NamedByContact(outer *sql.Selector, contactID int64, destinationColumn string, sameChannel func(named *sql.SelectTable) *sql.Predicate) *sql.Predicate {
 	named := func(table string) *sql.Predicate {
 		// raw sql: a correlated EXISTS over another consent table, which ent's predicates cannot name.
 		t := sql.Table(table).As("named_" + table)
 		return sql.Exists(sql.Select(t.C(unsubscribe.FieldID)).From(t).Where(sql.And(
 			sql.EQ(t.C(unsubscribe.FieldContactID), contactID),
-			sql.ColumnsEQ(t.C(unsubscribe.FieldChannel), outer.C(unsubscribe.FieldChannel)),
-			sql.ColumnsEQ(t.C(unsubscribe.FieldDestination), outer.C(unsubscribe.FieldDestination)),
+			sameChannel(t),
+			sql.ColumnsEQ(t.C(unsubscribe.FieldDestination), destinationColumn),
 		)))
 	}
 	return sql.Or(named(unsubscribe.Table), named(confirmation.Table), named(entsuppression.Table))
+}
+
+// namedByContact is NamedByContact over the rows of the outer consent table, each on the Channel
+// of the row that names it.
+func namedByContact(outer *sql.Selector, contactID int64) *sql.Predicate {
+	return NamedByContact(outer, contactID, outer.C(unsubscribe.FieldDestination), func(t *sql.SelectTable) *sql.Predicate {
+		return sql.ColumnsEQ(t.C(unsubscribe.FieldChannel), outer.C(unsubscribe.FieldChannel))
+	})
 }
 
 // StampsBySource is the consent stamps of one Destination by the Sending source each is kept for
