@@ -245,7 +245,8 @@ func firstTag(s string) int {
 // its ASCII form (IDNA, punycode for a Unicode label). A host IDNA refuses (an underscore, a
 // leading hyphen) keeps its lower-case punycode spelling rather than being dropped, and a
 // percent-escape stays as written. An IP address stays as written, an IPv6 one with its brackets.
-// Empty for an empty host and for what no host can be (a colon left after the port).
+// Empty for an empty host and for what no host can be (a colon left after the port, an empty
+// label such as `..` or `a..b`).
 func Normalize(hostport string) string {
 	h := hostport
 	if strings.HasPrefix(h, "[") {
@@ -262,6 +263,10 @@ func Normalize(hostport string) string {
 	h = strings.TrimSuffix(strings.ToLower(h), ".")
 	if h == "" || net.ParseIP(h) != nil {
 		return h
+	}
+	if strings.HasPrefix(h, ".") || strings.HasSuffix(h, ".") || strings.Contains(h, "..") {
+		// A host name has no empty label: only the one final dot of the root is dropped above.
+		return ""
 	}
 	if ascii, err := idna.Lookup.ToASCII(h); err == nil && ascii != "" {
 		h = strings.ToLower(ascii)
