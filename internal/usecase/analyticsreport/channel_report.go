@@ -2,6 +2,7 @@ package analyticsreport
 
 import (
 	"context"
+	"slices"
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
@@ -57,6 +58,7 @@ func periodOfSends(w reportday.Window, shared sends) ChannelPeriod {
 // exported only because ent's scan reads an embedded struct through an exported field; it is not
 // part of any report.
 type ChannelRow struct {
+	Channel   channels.Channel     `sql:"channel"`
 	Day       string               `sql:"day"`
 	Kind      outboundmessage.Kind `sql:"kind"`
 	Sent      int                  `sql:"sent"`
@@ -79,56 +81,98 @@ type ownCount struct {
 	ofCohort bool
 }
 
-// channelSentIn matches the messages of ch sent in w through a surface of the Workspace's: a
+// channelSentIn matches the messages of chs sent in w through a surface of the Workspace's: a
 // Broadcast, an Automation or a Transactional send. A confirmation email (ADR 0013) is no surface,
 // so it is in no Channel's figures but email's list hygiene (listHygieneIn).
-func channelSentIn(ch channels.Channel, w reportday.Window) predicate.OutboundMessage {
+func channelSentIn(chs []channels.Channel, w reportday.Window) predicate.OutboundMessage {
 	return outboundmessage.And(
-		outboundmessage.ChannelEQ(ch),
+		outboundmessage.ChannelIn(chs...),
 		sentIn(w.Since, w.Until),
 		outboundmessage.KindIn(outboundmessage.KindBroadcast, outboundmessage.KindAutomation, outboundmessage.KindTransactional),
 	)
 }
 
-// marketingOn matches the marketing messages of ch: its Broadcast and Automation sends, a
+// marketingOn matches the marketing messages of chs: their Broadcast and Automation sends, a
 // Transactional one left out (ADR 0053).
-func marketingOn(ch channels.Channel) predicate.OutboundMessage {
+func marketingOn(chs ...channels.Channel) predicate.OutboundMessage {
 	return outboundmessage.And(
-		outboundmessage.ChannelEQ(ch),
+		outboundmessage.ChannelIn(chs...),
 		outboundmessage.KindIn(outboundmessage.KindBroadcast, outboundmessage.KindAutomation),
 	)
 }
 
-// sendCohort matches the send cohort of ch among the messages sent in a window: its marketing
+// sendCohort matches the send cohort of chs among the messages sent in a window: their marketing
 // messages that are tracked (ADR 0120). It is the one definition every report and the overview
 // count over, so a Channel's clicks, and email's opens, are counted among its own messages alone:
 // an SMS or Telegram message has no opens, and counting one in email's would understate the open
 // rate and push the click-to-open rate past 1. One sent untracked or withdrawn since is out of it,
 // its stamps included (a withdrawal by the Workspace's default keeps them); untrackedOn counts it
 // beside the rates.
-func sendCohort(ch channels.Channel) predicate.OutboundMessage {
-	return outboundmessage.And(marketingOn(ch), outboundmessages.TrackedMessages())
+func sendCohort(chs ...channels.Channel) predicate.OutboundMessage {
+	return outboundmessage.And(marketingOn(chs...), outboundmessages.TrackedMessages())
 }
 
-// untrackedOn matches the marketing messages of ch that are out of its send cohort: sent untracked,
-// or withdrawn since.
-func untrackedOn(ch channels.Channel) predicate.OutboundMessage {
-	return outboundmessage.And(marketingOn(ch), outboundmessages.UntrackedMessages())
+// untrackedOn matches the marketing messages of chs that are out of their send cohort: sent
+// untracked, or withdrawn since.
+func untrackedOn(chs ...channels.Channel) predicate.OutboundMessage {
+	return outboundmessage.And(marketingOn(chs...), outboundmessages.UntrackedMessages())
 }
 
-// channelCounts counts the messages of ch sent in w per kind, and per Report day of their send
-// time as well when byDay, in one statement: the shared columns of ChannelRow and the Channel's
-// own counts, each a filtered count over the same rows.
-func channelCounts[R sharedRow](ctx context.Context, s *ent.Scoped, ch channels.Channel, w reportday.Window, byDay bool, own ...ownCount) ([]R, error) {
-	cohort := sendCohort(ch)
+// both is the range from the start of the period before days to the end of days: what every
+// aggregate reads once, for the two periods a report shows.
+func both(days reportday.Window) reportday.Window {
+	return reportday.Window{
+		Loc: days.Loc, Since: days.Previous().Since, Until: days.Until,
+		Dates: slices.Concat(days.Previous().Dates, days.Dates),
+	}
+}
+
+// pair is a figure of the current period and of the one before it.
+type pair[T any] struct{ Current, Previous T }
+
+// side picks one of a pair.
+type side int
+
+const (
+	current side = iota
+	previous
+)
+
+func (p pair[T]) at(s side) T {
+	if s == previous {
+		return p.Previous
+	}
+	return p.Current
+}
+
+// splitByDay splits rows read over both(days) into the periods by their Report day, which dayOf
+// names: the periods are cut from the rows, not by a second read.
+func splitByDay[R any](days reportday.Window, rows []R, dayOf func(R) string) pair[[]R] {
+	inCurrent := lo.SliceToMap(days.Dates, func(d string) (string, struct{}) { return d, struct{}{} })
+	var out pair[[]R]
+	for _, r := range rows {
+		if _, ok := inCurrent[dayOf(r)]; ok {
+			out.Current = append(out.Current, r)
+		} else {
+			out.Previous = append(out.Previous, r)
+		}
+	}
+	return out
+}
+
+// channelCounts counts the messages of chs sent in w per Channel, kind and Report day of their send
+// time, in one statement: the shared columns of ChannelRow and the Channel's own counts, each a
+// filtered count over the same rows.
+func channelCounts[R sharedRow](ctx context.Context, s *ent.Scoped, chs []channels.Channel, w reportday.Window, own ...ownCount) ([]R, error) {
+	cohort := sendCohort(chs...)
 	var rows []R
 	err := s.OutboundMessage().Query().
-		Where(channelSentIn(ch, w)).
+		Where(channelSentIn(chs, w)).
 		Modify(func(sel *sql.Selector) {
-			sel.Select(sel.C(outboundmessage.FieldKind), sql.As(sql.Count("*"), "sent"))
+			sel.Select(sel.C(outboundmessage.FieldChannel), sel.C(outboundmessage.FieldKind), sql.As(sql.Count("*"), "sent"))
 			sel.AppendSelectExprAs(aggregates.CountMatching(sel, cohort), "tracked").
 				AppendSelectExprAs(aggregates.CountMatching(sel, outboundmessage.And(cohort, outboundmessage.ClickedAtNotNil())), "clicked").
-				AppendSelectExprAs(aggregates.CountMatching(sel, untrackedOn(ch)), "untracked")
+				AppendSelectExprAs(aggregates.CountMatching(sel, untrackedOn(chs...)), "untracked")
 			for _, c := range own {
 				matching := c.matching
 				if c.ofCohort {
@@ -136,14 +180,33 @@ func channelCounts[R sharedRow](ctx context.Context, s *ent.Scoped, ch channels.
 				}
 				sel.AppendSelectExprAs(aggregates.CountMatching(sel, matching), c.alias)
 			}
-			sel.GroupBy(sel.C(outboundmessage.FieldKind))
-			if byDay {
-				sel.AppendSelectExprAs(reportday.Label(sel.C(outboundmessage.FieldSentAt), w.Loc), "day").
-					GroupBy("day")
-			}
+			sel.AppendSelectExprAs(reportday.Label(sel.C(outboundmessage.FieldSentAt), w.Loc), "day").
+				GroupBy(sel.C(outboundmessage.FieldChannel), sel.C(outboundmessage.FieldKind), "day")
 		}).
 		Scan(ctx, &rows)
 	return rows, err
+}
+
+// channelReport assembles a Channel's report from one read of its rows over both periods: period
+// builds a period's figures from its rows (at says which period it is), point a day of the series
+// from the day's rows. Each report calls it and adds only its own figures.
+func channelReport[R sharedRow, P, T any](
+	ctx context.Context, s *ent.Scoped, ch channels.Channel, days reportday.Window, own []ownCount,
+	period func(w reportday.Window, rows []R, at side) (P, error),
+	point func(day string, rows []R) T,
+) (cur, prev P, series []T, err error) {
+	rows, err := channelCounts[R](ctx, s, []channels.Channel{ch}, both(days), own...)
+	if err != nil {
+		return cur, prev, nil, err
+	}
+	split := splitByDay(days, rows, func(r R) string { return r.shared().Day })
+	if cur, err = period(days, split.Current, current); err != nil {
+		return cur, prev, nil, err
+	}
+	if prev, err = period(days.Previous(), split.Previous, previous); err != nil {
+		return cur, prev, nil, err
+	}
+	return cur, prev, dailySeries(days, split.Current, point), nil
 }
 
 // sends is the shared figures of a Channel's rows: every message sent, by surface, and the cohort.
@@ -185,26 +248,37 @@ func dailySeries[R sharedRow, P any](days reportday.Window, rows []R, point func
 	return reportday.Fill(days, byDay, point)
 }
 
-// actionCounts counts the Events of each of actions that occurred in w (occurred_at, ADR 0044): a
-// Channel's unsubscribes and the messages it received. An action with none is absent.
-func actionCounts(ctx context.Context, s *ent.Scoped, w reportday.Window, actions ...string) (map[string]int, error) {
-	var rows []struct {
-		Action string `sql:"action"`
-		Count  int    `sql:"count"`
-	}
+// actionDayRow is the Events of one action on one Report day.
+type actionDayRow struct {
+	Action string `sql:"action"`
+	Day    string `sql:"day"`
+	Count  int    `sql:"count"`
+}
+
+// actionCounts counts the Events of each of actions that occurred in each period of days (occurred_at,
+// ADR 0044) in one read over both: a Channel's unsubscribes and the messages it received. An
+// action with none is absent.
+func actionCounts(ctx context.Context, s *ent.Scoped, days reportday.Window, actions ...string) (pair[map[string]int], error) {
+	w := both(days)
+	var rows []actionDayRow
 	err := s.Event().Query().
 		Where(event.OccurredAtGTE(w.Since), event.OccurredAtLT(w.Until), event.ActionIn(actions...)).
 		Modify(func(sel *sql.Selector) {
 			sel.Select(sel.C(event.FieldAction), sql.As(sql.Count("*"), "count")).
-				GroupBy(sel.C(event.FieldAction))
+				AppendSelectExprAs(reportday.Label(sel.C(event.FieldOccurredAt), w.Loc), "day").
+				GroupBy(sel.C(event.FieldAction), "day")
 		}).
 		Scan(ctx, &rows)
 	if err != nil {
-		return nil, err
+		return pair[map[string]int]{}, err
 	}
-	counts := make(map[string]int, len(rows))
-	for _, r := range rows {
-		counts[r.Action] = r.Count
+	out := pair[map[string]int]{Current: map[string]int{}, Previous: map[string]int{}}
+	split := splitByDay(days, rows, func(r actionDayRow) string { return r.Day })
+	for _, r := range split.Current {
+		out.Current[r.Action] += r.Count
 	}
-	return counts, nil
+	for _, r := range split.Previous {
+		out.Previous[r.Action] += r.Count
+	}
+	return out, nil
 }
