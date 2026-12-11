@@ -7,6 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
 )
 
@@ -26,11 +27,13 @@ type Requests struct {
 	users               *Module
 	attempts            *throttle.Attempts
 	requireVerification bool
+	systemSender        bool
 }
 
 // NewRequests builds the requests over the Users and the mail budgets of the addresses.
-func NewRequests(a *Module, attempts *throttle.Attempts, requireVerification bool) *Requests {
-	return &Requests{users: a, attempts: attempts, requireVerification: requireVerification}
+// systemSender is whether the Instance has a System sender to mail the links with.
+func NewRequests(a *Module, attempts *throttle.Attempts, requireVerification, systemSender bool) *Requests {
+	return &Requests{users: a, attempts: attempts, requireVerification: requireVerification, systemSender: systemSender}
 }
 
 // PasswordReset asks for a reset link to the address typed. Every address takes a slot of its
@@ -89,6 +92,10 @@ func (r *Requests) Verification(ctx context.Context, typed, browser string) (thr
 		if request.Deliver {
 			request.SessionEpoch = u.SessionEpoch
 		}
+	}
+	if request.Deliver && !r.systemSender {
+		// The operator's alert: links requested after a sender is configured go out.
+		messaging.RecordVerificationSenderConfigurationFailure(ctx)
 	}
 	r.publish(ctx, request)
 	return schedule, nil

@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -48,6 +49,10 @@ type SignUpConfig struct {
 	RequireVerification bool
 	// SurveyDue reports whether a new User owes the Sign-up survey (ADR 0055).
 	SurveyDue func() bool
+	// SystemSender is whether the Instance has a System sender to mail the verification link
+	// with. Without one a request of a link still goes out as an event, and the operator is
+	// alerted (ADR 0229).
+	SystemSender bool
 }
 
 // SignUp is a person creating a User for themself with a name, an email and a password (the
@@ -109,6 +114,10 @@ func (m *Module) SignUp(ctx context.Context, in SignUpInput) (SignUpResult, erro
 	}
 	if usr.EmailVerifiedAt != nil {
 		request = &events.AddressClaimed{Email: usr.Email, Deliver: true}
+	}
+	if !cfg.SystemSender && usr.EmailVerifiedAt == nil {
+		// The operator's alert: links requested after a sender is configured go out.
+		messaging.RecordVerificationSenderConfigurationFailure(ctx)
 	}
 	// Best-effort: a lost request is asked for again.
 	if err := m.bus.Publish(ctx, request); err != nil {

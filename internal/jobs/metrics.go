@@ -82,17 +82,3 @@ func RegisterQueueMetrics(riverDB *sql.DB) (func() error, error) {
 	}
 	return reg.Unregister, nil
 }
-
-// recordVerificationSenderConfigurationFailure is the operator's alert signal. One counter
-// per process is enough; the structured logs carry the affected job IDs.
-func recordVerificationSenderConfigurationFailure(ctx context.Context) {
-	counter, err := otel.Meter(otelScope).Int64Counter(
-		"verification.notice.sender_configuration.failures",
-		metric.WithDescription("Verification Notices blocked by System sender configuration."),
-	)
-	if err != nil {
-		otel.Handle(err)
-		return
-	}
-	counter.Add(ctx, 1)
-}
