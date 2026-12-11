@@ -133,10 +133,15 @@ func (v *Views) read(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (View
 
 // draft builds the view of the draft b as its own read shows it: a draft has no recipients, no
 // messages and no credited Orders, so its figures, Progress, revenue and Mailbox provider split are
-// empty without a read, and only its lint is read.
+// empty without a read of them: its revenue is read only for the Reporting currency it is empty in,
+// and its lint is read.
 func (v *Views) draft(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (View, error) {
 	view := View{Broadcast: b, Stats: Stats{Channel: b.Channel}}
 	var err error
+	view.Earned, err = v.m.earnedNothing(ctx, s, b.ID)
+	if err != nil {
+		return View{}, err
+	}
 	view.MachineOpens, err = v.m.machineOpens(ctx, s, b)
 	if err != nil {
 		return View{}, err

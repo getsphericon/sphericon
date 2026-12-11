@@ -127,6 +127,7 @@ func TestViewsReadOfADraftReadsNoFigures(t *testing.T) {
 	env := testhelper.Setup(t)
 	v := broadcasts.NewViews(testhelper.Module[*broadcasts.Module](env))
 	s := env.DB.Scoped(fixtures.AcmeID)
+	env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetReportingCurrency("EUR").ExecX(t.Context())
 	var mu sync.Mutex
 	var read []string
 	env.DB.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {
@@ -142,13 +143,18 @@ func TestViewsReadOfADraftReadsNoFigures(t *testing.T) {
 	created, err := v.CreateRead(t.Context(), s,
 		broadcasts.CreateInput{Name: &name, Content: broadcasts.EmailContentInput{Subject: &subject, Doc: helloDoc, FromEmail: &from}})
 	require.NoError(t, err)
+	// The figures are empty, in the Workspace's Reporting currency as before.
+	require.NotNil(t, created.Earned.Revenue.Currency)
+	assert.Equal(t, "EUR", *created.Earned.Revenue.Currency)
+	require.NotNil(t, created.Earned.RevenuePerRecipient.Currency)
+	assert.Equal(t, "EUR", *created.Earned.RevenuePerRecipient.Currency)
 	_, err = v.UpdateOn(t.Context(), s, broadcasts.OnChannel{ID: created.Broadcast.ID, Channel: channels.Email},
 		broadcasts.UpdateInput{Revision: new(created.Broadcast.Revision), Content: broadcasts.EmailContentPatch{Subject: patch.Set("Hello again")}})
 	require.NoError(t, err)
 
 	mu.Lock()
 	defer mu.Unlock()
-	for _, q := range []string{"*ent.BroadcastRecipientQuery", "*ent.OrderMovementQuery", "*ent.OrderQuery", "*ent.OutboundMessageQuery", "*ent.WorkspaceQuery"} {
+	for _, q := range []string{"*ent.BroadcastRecipientQuery", "*ent.OrderMovementQuery", "*ent.OrderQuery", "*ent.OutboundMessageQuery"} {
 		assert.NotContains(t, read, q)
 	}
 }
