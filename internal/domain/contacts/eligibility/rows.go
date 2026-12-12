@@ -71,6 +71,12 @@ func (m *Module) ConsentRows(ctx context.Context, s *ent.Scoped, in RowsInput) (
 			if byContact && in.ContactID != 0 {
 				ps = append(ps, namedByContact(sel, in.ContactID))
 			}
+			if len(ps) == 0 {
+				// An empty sql.Or renders as nothing and breaks the statement ("WHERE ORDER BY"): no
+				// key and no Contact's rows match no row.
+				sel.Where(sql.False())
+				return
+			}
 			sel.Where(sql.Or(ps...))
 		}
 	}
