@@ -1,10 +1,15 @@
 name: Nightly
 
 # Checks that do not need to run on every pull request: the Go and frontend coverage floors, the
-# race detector, fuzzing, the contract fuzz, the external links of the Markdown
+# race detector (one Go run for both), fuzzing, the contract fuzz, the external links of the Markdown
 # files, the compose.yaml smoke test, and the dependency scan, whose answer changes with the
 # advisory database rather than with our code. It also reports where CI's time goes. One scheduled run covers them; `workflow_dispatch` runs them
 # on demand. A scheduled workflow only runs from the default branch.
+#
+# The `gate` job keeps a night from repeating a night: the jobs that depend only on our code run when
+# `main` has a commit the last successful scheduled run did not test, and always on
+# workflow_dispatch. The dependency scan and the external links answer to the outside world, so
+# they run every night; ci-timing is cheap.
 on:
   schedule:
     - cron: '17 2 * * *'
@@ -19,11 +24,47 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # The Go suite over cmd/, tools/, internal/ and ee/, failing under the total in
-  # .testcoverage.yml.
-  coverage:
+  # Whether main moved since the last *successful* scheduled run. A failed run does not count, so
+  # the night after a red one runs the jobs again. A dispatch is never skipped.
+  gate:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      changed: ${{ steps.gate.outputs.changed }}
+
+    steps:
+      - name: Compare with the last successful scheduled run
+        id: gate
+        run: |
+          if [ "$EVENT" != schedule ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "Not a scheduled run: run everything."
+            exit 0
+          fi
+          last=$(gh api "repos/$REPO/actions/workflows/nightly.yml/runs?event=schedule&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // ""')
+          echo "last successful scheduled run: ${last:-none}; this run: $SHA"
+          if [ "$last" = "$SHA" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "main has not changed since then: the code jobs are skipped."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+
+  # The Go suite once, over cmd/, tools/, internal/ and ee/, under the race detector and with
+  # coverage, failing under the total in .testcoverage.yml. Measured before the merge: 25 minutes
+  # for coverage and 36 for the race run; the limit keeps room above the one run.
+  go-race-coverage:
+    needs: gate
+    if: needs.gate.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
 
     steps:
       - name: Checkout repository
@@ -35,13 +76,15 @@ jobs:
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
 
       # The task starts the `db` mise daemon (Postgres preset) itself.
-      - name: Run tests with coverage
-        run: mise run test:cover
+      - name: Run tests with the race detector and coverage
+        run: mise run test:race:cover
 
   # The whole frontend suite with v8 coverage, failing under the thresholds in vite.config.ts. A pull
   # request runs the suite without coverage (ci.yml, test-frontend); on one runner it takes about
   # three times a shard there.
   frontend-coverage:
+    needs: gate
+    if: needs.gate.outputs.changed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     # The image and its reason are ci.yml's test-frontend's.
@@ -67,25 +110,10 @@ jobs:
       - name: Run frontend tests with coverage
         run: mise run test:frontend
 
-  # The whole Go suite under the race detector: slow, so it runs here and not on a pull request.
-  race:
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Setup mise
-        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
-
-      - name: Run tests with the race detector
-        run: mise run test:race
-
   # Schemathesis fuzzes the external API against its OpenAPI contract on a server of its own.
   contract:
+    needs: gate
+    if: needs.gate.outputs.changed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -109,6 +137,8 @@ jobs:
   # The Fuzz targets, found by name (test:fuzz:targets): the fuzz job runs one job per target, so a
   # new target adds a job rather than minutes to one job's timeout.
   fuzz-targets:
+    needs: gate
+    if: needs.gate.outputs.changed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -128,7 +158,8 @@ jobs:
         run: echo "targets=$(mise run --quiet test:fuzz:targets | jq --raw-input . | jq --slurp --compact-output .)" >> "$GITHUB_OUTPUT"
 
   fuzz:
-    needs: fuzz-targets
+    needs: [gate, fuzz-targets]
+    if: needs.gate.outputs.changed == 'true'
     runs-on: ubuntu-latest
     # One target for SPHERICON_FUZZTIME, with its build.
     timeout-minutes: 15
@@ -244,6 +275,8 @@ jobs:
   # the top-level Dockerfile, while a release ships the GoReleaser image (Dockerfile.release), so a
   # pull request gains three minutes of build for a check on a path no release takes.
   compose-smoke:
+    needs: gate
+    if: needs.gate.outputs.changed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
