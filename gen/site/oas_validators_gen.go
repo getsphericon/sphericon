@@ -593,10 +593,6 @@ func (s AuditAction) Validate() error {
 		return nil
 	case "event_source.delete":
 		return nil
-	case "event_source.archive":
-		return nil
-	case "event_source.unarchive":
-		return nil
 	case "automation.create":
 		return nil
 	case "automation.update":
@@ -5006,6 +5002,24 @@ func (s *ContactExportEvent) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		if value, ok := s.VisitorNamespace.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "visitorNamespace",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -5259,10 +5273,34 @@ func (s *ContactExportVisitor) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		if err := s.Namespace.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "namespace",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
+}
+
+func (s ContactExportVisitorNamespace) Validate() error {
+	switch s {
+	case "tracker":
+		return nil
+	case "segment":
+		return nil
+	case "rudderstack":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
 }
 
 func (s ContactImportAttribute) Validate() error {
@@ -20335,29 +20373,6 @@ func (s *SiteCreateEmailBroadcastInput) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "content",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s *SiteCreateEventSourceInput) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Platform.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "platform",
 			Error: err,
 		})
 	}

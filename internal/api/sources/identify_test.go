@@ -132,7 +132,7 @@ func TestLiveEventsShowsAnIdentifyThroughAnEventSourceAsAnIdentifyAttempt(t *tes
 // declareServerOnly declares Stark's Segment Event source server-only (or not), as an Owner does.
 func declareServerOnly(t *testing.T, env *testhelper.TestEnv, serverOnly bool) {
 	t.Helper()
-	_, err := testhelper.Module[*eventsources.Module](env).SetServerOnly(t.Context(), env.DB.Scoped(fixtures.StarkID), fixtures.EventSourceStarkSegmentID, serverOnly)
+	_, err := testhelper.Module[*eventsources.Module](env).SetServerOnly(t.Context(), env.DB.Scoped(fixtures.StarkID), eventsources.Platform("segment"), serverOnly)
 	require.NoError(t, err)
 }
 

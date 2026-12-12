@@ -2184,6 +2184,9 @@ func ScopedEntities() []*ScopedEntity {
 				if src.VisitorID != nil {
 					b.SetVisitorID(*src.VisitorID)
 				}
+				if src.EventSourceID != nil {
+					b.SetEventSourceID(remap("EventSource", *src.EventSourceID))
+				}
 				if !reflect.ValueOf(src.SubjectID).IsZero() {
 					b.SetSubjectID(src.SubjectID)
 				}
@@ -2235,6 +2238,12 @@ func ScopedEntities() []*ScopedEntity {
 					},
 				},
 				{
+					Name: "event_source", Target: "EventSource",
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.Event().UpdateOneID(id).SetEventSourceID(target).Exec(ctx)
+					},
+				},
+				{
 					Name: "broadcast", Target: "Broadcast",
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Event().UpdateOneID(id).SetBroadcastID(target).Exec(ctx)
@@ -2258,7 +2267,7 @@ func ScopedEntities() []*ScopedEntity {
 			Kind:         Kinds["EventSource"],
 			Name:         "EventSource",
 			Wrapper:      reflect.TypeFor[*EventSourceScoped](),
-			AuditActions: []string{"event_source.create", "event_source.update", "event_source.delete", "event_source.archive", "event_source.unarchive"},
+			AuditActions: []string{"event_source.create", "event_source.update", "event_source.delete"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.EventSource.Query().Where(eventsource.WorkspaceID(ws)).Order(Asc(eventsource.FieldID)).IDs(ctx)
 			},
@@ -2272,10 +2281,10 @@ func ScopedEntities() []*ScopedEntity {
 				return s.EventSource().Update().Where(eventsource.ID(id)).Save(ctx)
 			},
 			Delete: func(ctx context.Context, s *Scoped, id int64) error {
-				return s.EventSource().PurgeOneID(id).Exec(ctx)
+				return s.EventSource().DeleteOneID(id).Exec(ctx)
 			},
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
-				return s.EventSource().Purge().Where(eventsource.ID(id)).Exec(ctx)
+				return s.EventSource().Delete().Where(eventsource.ID(id)).Exec(ctx)
 			},
 			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
 				src, err := s.c.EventSource.Get(ctx, id)
@@ -2283,15 +2292,16 @@ func ScopedEntities() []*ScopedEntity {
 					return 0, err
 				}
 				b := s.EventSource().Create()
-				if src.ArchivedAt != nil {
-					b.SetArchivedAt(*src.ArchivedAt)
-				}
 				b.SetPlatform(src.Platform)
-				b.SetKeyPrefix(src.KeyPrefix + "-replanted")
-				b.SetKeyHash(src.KeyHash)
+				if src.KeyPrefix != nil {
+					b.SetKeyPrefix(*src.KeyPrefix + "-replanted")
+				}
+				if src.KeyHash != nil {
+					b.SetKeyHash(*src.KeyHash)
+				}
 				b.SetServerOnly(src.ServerOnly)
-				if src.RegeneratedAt != nil {
-					b.SetRegeneratedAt(*src.RegeneratedAt)
+				if src.KeyIssuedAt != nil {
+					b.SetKeyIssuedAt(*src.KeyIssuedAt)
 				}
 				created, err := b.Save(ctx)
 				if err != nil {
@@ -4482,6 +4492,9 @@ func ScopedEntities() []*ScopedEntity {
 				if !reflect.ValueOf(src.VisitorID).IsZero() {
 					b.SetVisitorID(src.VisitorID)
 				}
+				if src.EventSourceID != nil {
+					b.SetEventSourceID(remap("EventSource", *src.EventSourceID))
+				}
 				if !reflect.ValueOf(src.SubjectID).IsZero() {
 					b.SetSubjectID(src.SubjectID)
 				}
@@ -4512,6 +4525,12 @@ func ScopedEntities() []*ScopedEntity {
 					Name: "contact", Target: "Contact",
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.TrackingAttempt().UpdateOneID(id).SetContactID(target).Exec(ctx)
+					},
+				},
+				{
+					Name: "event_source", Target: "EventSource",
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.TrackingAttempt().UpdateOneID(id).SetEventSourceID(target).Exec(ctx)
 					},
 				},
 			},

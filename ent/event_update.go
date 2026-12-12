@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
@@ -112,6 +113,26 @@ func (_u *EventUpdate) SetNillableVisitorID(v *string) *EventUpdate {
 // ClearVisitorID clears the value of the "visitor_id" field.
 func (_u *EventUpdate) ClearVisitorID() *EventUpdate {
 	_u.mutation.ClearVisitorID()
+	return _u
+}
+
+// SetEventSourceID sets the "event_source_id" field.
+func (_u *EventUpdate) SetEventSourceID(v int64) *EventUpdate {
+	_u.mutation.SetEventSourceID(v)
+	return _u
+}
+
+// SetNillableEventSourceID sets the "event_source_id" field if the given value is not nil.
+func (_u *EventUpdate) SetNillableEventSourceID(v *int64) *EventUpdate {
+	if v != nil {
+		_u.SetEventSourceID(*v)
+	}
+	return _u
+}
+
+// ClearEventSourceID clears the value of the "event_source_id" field.
+func (_u *EventUpdate) ClearEventSourceID() *EventUpdate {
+	_u.mutation.ClearEventSourceID()
 	return _u
 }
 
@@ -297,6 +318,11 @@ func (_u *EventUpdate) SetContact(v *Contact) *EventUpdate {
 	return _u.SetContactID(v.ID)
 }
 
+// SetEventSource sets the "event_source" edge to the EventSource entity.
+func (_u *EventUpdate) SetEventSource(v *EventSource) *EventUpdate {
+	return _u.SetEventSourceID(v.ID)
+}
+
 // SetBroadcast sets the "broadcast" edge to the Broadcast entity.
 func (_u *EventUpdate) SetBroadcast(v *Broadcast) *EventUpdate {
 	return _u.SetBroadcastID(v.ID)
@@ -326,6 +352,12 @@ func (_u *EventUpdate) ClearWorkspace() *EventUpdate {
 // ClearContact clears the "contact" edge to the Contact entity.
 func (_u *EventUpdate) ClearContact() *EventUpdate {
 	_u.mutation.ClearContact()
+	return _u
+}
+
+// ClearEventSource clears the "event_source" edge to the EventSource entity.
+func (_u *EventUpdate) ClearEventSource() *EventUpdate {
+	_u.mutation.ClearEventSource()
 	return _u
 }
 
@@ -514,6 +546,35 @@ func (_u *EventUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.EventSourceCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   event.EventSourceTable,
+			Columns: []string{event.EventSourceColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(eventsource.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.EventSourceIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   event.EventSourceTable,
+			Columns: []string{event.EventSourceColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(eventsource.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -710,6 +771,26 @@ func (_u *EventUpdateOne) ClearVisitorID() *EventUpdateOne {
 	return _u
 }
 
+// SetEventSourceID sets the "event_source_id" field.
+func (_u *EventUpdateOne) SetEventSourceID(v int64) *EventUpdateOne {
+	_u.mutation.SetEventSourceID(v)
+	return _u
+}
+
+// SetNillableEventSourceID sets the "event_source_id" field if the given value is not nil.
+func (_u *EventUpdateOne) SetNillableEventSourceID(v *int64) *EventUpdateOne {
+	if v != nil {
+		_u.SetEventSourceID(*v)
+	}
+	return _u
+}
+
+// ClearEventSourceID clears the value of the "event_source_id" field.
+func (_u *EventUpdateOne) ClearEventSourceID() *EventUpdateOne {
+	_u.mutation.ClearEventSourceID()
+	return _u
+}
+
 // SetSubjectID sets the "subject_id" field.
 func (_u *EventUpdateOne) SetSubjectID(v string) *EventUpdateOne {
 	_u.mutation.SetSubjectID(v)
@@ -892,6 +973,11 @@ func (_u *EventUpdateOne) SetContact(v *Contact) *EventUpdateOne {
 	return _u.SetContactID(v.ID)
 }
 
+// SetEventSource sets the "event_source" edge to the EventSource entity.
+func (_u *EventUpdateOne) SetEventSource(v *EventSource) *EventUpdateOne {
+	return _u.SetEventSourceID(v.ID)
+}
+
 // SetBroadcast sets the "broadcast" edge to the Broadcast entity.
 func (_u *EventUpdateOne) SetBroadcast(v *Broadcast) *EventUpdateOne {
 	return _u.SetBroadcastID(v.ID)
@@ -921,6 +1007,12 @@ func (_u *EventUpdateOne) ClearWorkspace() *EventUpdateOne {
 // ClearContact clears the "contact" edge to the Contact entity.
 func (_u *EventUpdateOne) ClearContact() *EventUpdateOne {
 	_u.mutation.ClearContact()
+	return _u
+}
+
+// ClearEventSource clears the "event_source" edge to the EventSource entity.
+func (_u *EventUpdateOne) ClearEventSource() *EventUpdateOne {
+	_u.mutation.ClearEventSource()
 	return _u
 }
 
@@ -1139,6 +1231,35 @@ func (_u *EventUpdateOne) sqlSave(ctx context.Context) (_node *Event, err error)
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.EventSourceCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   event.EventSourceTable,
+			Columns: []string{event.EventSourceColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(eventsource.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.EventSourceIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   event.EventSourceTable,
+			Columns: []string{event.EventSourceColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(eventsource.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

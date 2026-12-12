@@ -971,31 +971,31 @@ func init() {
 	// event.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	event.UpdateDefaultUpdatedAt = eventDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// eventDescAction is the schema descriptor for action field.
-	eventDescAction := eventFields[7].Descriptor()
+	eventDescAction := eventFields[8].Descriptor()
 	// event.ActionValidator is a validator for the "action" field. It is called by the builders before save.
 	event.ActionValidator = eventDescAction.Validators[0].(func(string) error)
 	// eventDescOccurredAt is the schema descriptor for occurred_at field.
-	eventDescOccurredAt := eventFields[9].Descriptor()
+	eventDescOccurredAt := eventFields[10].Descriptor()
 	// event.DefaultOccurredAt holds the default value on creation for the occurred_at field.
 	event.DefaultOccurredAt = eventDescOccurredAt.Default.(func() time.Time)
 	// eventDescEmailInComplaintRate is the schema descriptor for email_in_complaint_rate field.
-	eventDescEmailInComplaintRate := eventFields[11].Descriptor()
+	eventDescEmailInComplaintRate := eventFields[12].Descriptor()
 	// event.DefaultEmailInComplaintRate holds the default value on creation for the email_in_complaint_rate field.
 	event.DefaultEmailInComplaintRate = eventDescEmailInComplaintRate.Default.(bool)
 	// eventDescMachine is the schema descriptor for machine field.
-	eventDescMachine := eventFields[12].Descriptor()
+	eventDescMachine := eventFields[13].Descriptor()
 	// event.DefaultMachine holds the default value on creation for the machine field.
 	event.DefaultMachine = eventDescMachine.Default.(bool)
 	// eventDescCaptured is the schema descriptor for captured field.
-	eventDescCaptured := eventFields[13].Descriptor()
+	eventDescCaptured := eventFields[14].Descriptor()
 	// event.DefaultCaptured holds the default value on creation for the captured field.
 	event.DefaultCaptured = eventDescCaptured.Default.(bool)
 	// eventDescBackfill is the schema descriptor for backfill field.
-	eventDescBackfill := eventFields[19].Descriptor()
+	eventDescBackfill := eventFields[20].Descriptor()
 	// event.DefaultBackfill holds the default value on creation for the backfill field.
 	event.DefaultBackfill = eventDescBackfill.Default.(bool)
 	// eventDescSendLocked is the schema descriptor for send_locked field.
-	eventDescSendLocked := eventFields[20].Descriptor()
+	eventDescSendLocked := eventFields[21].Descriptor()
 	// event.DefaultSendLocked holds the default value on creation for the send_locked field.
 	event.DefaultSendLocked = eventDescSendLocked.Default.(bool)
 	eventjournalentryMixin := schema.EventJournalEntry{}.Mixin()
@@ -2390,7 +2390,7 @@ func init() {
 	// trackingattempt.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	trackingattempt.UpdateDefaultUpdatedAt = trackingattemptDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// trackingattemptDescIdentityTokenPresent is the schema descriptor for identity_token_present field.
-	trackingattemptDescIdentityTokenPresent := trackingattemptFields[13].Descriptor()
+	trackingattemptDescIdentityTokenPresent := trackingattemptFields[14].Descriptor()
 	// trackingattempt.DefaultIdentityTokenPresent holds the default value on creation for the identity_token_present field.
 	trackingattempt.DefaultIdentityTokenPresent = trackingattemptDescIdentityTokenPresent.Default.(bool)
 	trackingdomainMixin := schema.TrackingDomain{}.Mixin()

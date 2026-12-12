@@ -15486,13 +15486,13 @@ func decodeSiteEnrollmentsListParams(args [2]string, argsEscaped bool, r *http.R
 	return params, nil
 }
 
-// SiteEventSourcesArchiveParams is parameters of SiteEventSources_archive operation.
-type SiteEventSourcesArchiveParams struct {
+// SiteEventSourcesIssueKeyParams is parameters of SiteEventSources_issueKey operation.
+type SiteEventSourcesIssueKeyParams struct {
 	WorkspaceId EntityId
-	ID          EntityId
+	Platform    EventSourcePlatform
 }
 
-func unpackSiteEventSourcesArchiveParams(packed middleware.Parameters) (params SiteEventSourcesArchiveParams) {
+func unpackSiteEventSourcesIssueKeyParams(packed middleware.Parameters) (params SiteEventSourcesIssueKeyParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "workspaceId",
@@ -15502,15 +15502,15 @@ func unpackSiteEventSourcesArchiveParams(packed middleware.Parameters) (params S
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "id",
+			Name: "platform",
 			In:   "path",
 		}
-		params.ID = packed[key].(EntityId)
+		params.Platform = packed[key].(EventSourcePlatform)
 	}
 	return params
 }
 
-func decodeSiteEventSourcesArchiveParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteEventSourcesArchiveParams, _ error) {
+func decodeSiteEventSourcesIssueKeyParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteEventSourcesIssueKeyParams, _ error) {
 	// Decode path: workspaceId.
 	if err := func() error {
 		param := args[0]
@@ -15571,7 +15571,7 @@ func decodeSiteEventSourcesArchiveParams(args [2]string, argsEscaped bool, r *ht
 			Err:  err,
 		}
 	}
-	// Decode path: id.
+	// Decode path: platform.
 	if err := func() error {
 		param := args[1]
 		if argsEscaped {
@@ -15583,37 +15583,30 @@ func decodeSiteEventSourcesArchiveParams(args [2]string, argsEscaped bool, r *ht
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "id",
+				Param:   "platform",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
 			})
 
 			if err := func() error {
-				var paramsDotIDVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotIDVal = c
-					return nil
-				}(); err != nil {
+				val, err := d.DecodeValue()
+				if err != nil {
 					return err
 				}
-				params.ID = EntityId(paramsDotIDVal)
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Platform = EventSourcePlatform(c)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ID.Validate(); err != nil {
+				if err := params.Platform.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -15626,87 +15619,7 @@ func decodeSiteEventSourcesArchiveParams(args [2]string, argsEscaped bool, r *ht
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "id",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
-// SiteEventSourcesCreateParams is parameters of SiteEventSources_create operation.
-type SiteEventSourcesCreateParams struct {
-	WorkspaceId EntityId
-}
-
-func unpackSiteEventSourcesCreateParams(packed middleware.Parameters) (params SiteEventSourcesCreateParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "workspaceId",
-			In:   "path",
-		}
-		params.WorkspaceId = packed[key].(EntityId)
-	}
-	return params
-}
-
-func decodeSiteEventSourcesCreateParams(args [1]string, argsEscaped bool, r *http.Request) (params SiteEventSourcesCreateParams, _ error) {
-	// Decode path: workspaceId.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "workspaceId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				var paramsDotWorkspaceIdVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotWorkspaceIdVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "workspaceId",
+			Name: "platform",
 			In:   "path",
 			Err:  err,
 		}
@@ -15794,13 +15707,13 @@ func decodeSiteEventSourcesListParams(args [1]string, argsEscaped bool, r *http.
 	return params, nil
 }
 
-// SiteEventSourcesRegenerateParams is parameters of SiteEventSources_regenerate operation.
-type SiteEventSourcesRegenerateParams struct {
+// SiteEventSourcesRevokeKeyParams is parameters of SiteEventSources_revokeKey operation.
+type SiteEventSourcesRevokeKeyParams struct {
 	WorkspaceId EntityId
-	ID          EntityId
+	Platform    EventSourcePlatform
 }
 
-func unpackSiteEventSourcesRegenerateParams(packed middleware.Parameters) (params SiteEventSourcesRegenerateParams) {
+func unpackSiteEventSourcesRevokeKeyParams(packed middleware.Parameters) (params SiteEventSourcesRevokeKeyParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "workspaceId",
@@ -15810,15 +15723,15 @@ func unpackSiteEventSourcesRegenerateParams(packed middleware.Parameters) (param
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "id",
+			Name: "platform",
 			In:   "path",
 		}
-		params.ID = packed[key].(EntityId)
+		params.Platform = packed[key].(EventSourcePlatform)
 	}
 	return params
 }
 
-func decodeSiteEventSourcesRegenerateParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteEventSourcesRegenerateParams, _ error) {
+func decodeSiteEventSourcesRevokeKeyParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteEventSourcesRevokeKeyParams, _ error) {
 	// Decode path: workspaceId.
 	if err := func() error {
 		param := args[0]
@@ -15879,7 +15792,7 @@ func decodeSiteEventSourcesRegenerateParams(args [2]string, argsEscaped bool, r 
 			Err:  err,
 		}
 	}
-	// Decode path: id.
+	// Decode path: platform.
 	if err := func() error {
 		param := args[1]
 		if argsEscaped {
@@ -15891,37 +15804,30 @@ func decodeSiteEventSourcesRegenerateParams(args [2]string, argsEscaped bool, r 
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "id",
+				Param:   "platform",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
 			})
 
 			if err := func() error {
-				var paramsDotIDVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotIDVal = c
-					return nil
-				}(); err != nil {
+				val, err := d.DecodeValue()
+				if err != nil {
 					return err
 				}
-				params.ID = EntityId(paramsDotIDVal)
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Platform = EventSourcePlatform(c)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ID.Validate(); err != nil {
+				if err := params.Platform.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -15934,7 +15840,7 @@ func decodeSiteEventSourcesRegenerateParams(args [2]string, argsEscaped bool, r 
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "id",
+			Name: "platform",
 			In:   "path",
 			Err:  err,
 		}
@@ -15945,7 +15851,7 @@ func decodeSiteEventSourcesRegenerateParams(args [2]string, argsEscaped bool, r 
 // SiteEventSourcesUpdateParams is parameters of SiteEventSources_update operation.
 type SiteEventSourcesUpdateParams struct {
 	WorkspaceId EntityId
-	ID          EntityId
+	Platform    EventSourcePlatform
 }
 
 func unpackSiteEventSourcesUpdateParams(packed middleware.Parameters) (params SiteEventSourcesUpdateParams) {
@@ -15958,10 +15864,10 @@ func unpackSiteEventSourcesUpdateParams(packed middleware.Parameters) (params Si
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "id",
+			Name: "platform",
 			In:   "path",
 		}
-		params.ID = packed[key].(EntityId)
+		params.Platform = packed[key].(EventSourcePlatform)
 	}
 	return params
 }
@@ -16027,7 +15933,7 @@ func decodeSiteEventSourcesUpdateParams(args [2]string, argsEscaped bool, r *htt
 			Err:  err,
 		}
 	}
-	// Decode path: id.
+	// Decode path: platform.
 	if err := func() error {
 		param := args[1]
 		if argsEscaped {
@@ -16039,37 +15945,30 @@ func decodeSiteEventSourcesUpdateParams(args [2]string, argsEscaped bool, r *htt
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "id",
+				Param:   "platform",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
 			})
 
 			if err := func() error {
-				var paramsDotIDVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotIDVal = c
-					return nil
-				}(); err != nil {
+				val, err := d.DecodeValue()
+				if err != nil {
 					return err
 				}
-				params.ID = EntityId(paramsDotIDVal)
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Platform = EventSourcePlatform(c)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ID.Validate(); err != nil {
+				if err := params.Platform.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -16082,7 +15981,7 @@ func decodeSiteEventSourcesUpdateParams(args [2]string, argsEscaped bool, r *htt
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "id",
+			Name: "platform",
 			In:   "path",
 			Err:  err,
 		}

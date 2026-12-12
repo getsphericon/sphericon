@@ -2594,6 +2594,9 @@ const (
 	RoleOf_EventClient_QueryContact           = RoleRead
 	RoleOf_Event_QueryContact                 = RoleRead
 	RoleOf_EventQuery_QueryContact            = RoleRead
+	RoleOf_EventClient_QueryEventSource       = RoleRead
+	RoleOf_Event_QueryEventSource             = RoleRead
+	RoleOf_EventQuery_QueryEventSource        = RoleRead
 	RoleOf_EventClient_QueryBroadcast         = RoleRead
 	RoleOf_Event_QueryBroadcast               = RoleRead
 	RoleOf_EventQuery_QueryBroadcast          = RoleRead
@@ -6446,6 +6449,9 @@ const (
 	RoleOf_TrackingAttemptClient_QueryContact          = RoleRead
 	RoleOf_TrackingAttempt_QueryContact                = RoleRead
 	RoleOf_TrackingAttemptQuery_QueryContact           = RoleRead
+	RoleOf_TrackingAttemptClient_QueryEventSource      = RoleRead
+	RoleOf_TrackingAttempt_QueryEventSource            = RoleRead
+	RoleOf_TrackingAttemptQuery_QueryEventSource       = RoleRead
 	RoleOf_TrackingAttempt_Update                      = RoleStart
 	RoleOf_TrackingAttemptCreate_OnConflict            = RoleStart
 	RoleOf_TrackingAttemptCreate_OnConflictColumns     = RoleStart

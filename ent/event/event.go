@@ -26,6 +26,8 @@ const (
 	FieldContactID = "contact_id"
 	// FieldVisitorID holds the string denoting the visitor_id field in the database.
 	FieldVisitorID = "visitor_id"
+	// FieldEventSourceID holds the string denoting the event_source_id field in the database.
+	FieldEventSourceID = "event_source_id"
 	// FieldSubjectID holds the string denoting the subject_id field in the database.
 	FieldSubjectID = "subject_id"
 	// FieldEmail holds the string denoting the email field in the database.
@@ -64,6 +66,8 @@ const (
 	EdgeWorkspace = "workspace"
 	// EdgeContact holds the string denoting the contact edge name in mutations.
 	EdgeContact = "contact"
+	// EdgeEventSource holds the string denoting the event_source edge name in mutations.
+	EdgeEventSource = "event_source"
 	// EdgeBroadcast holds the string denoting the broadcast edge name in mutations.
 	EdgeBroadcast = "broadcast"
 	// EdgeAutomation holds the string denoting the automation edge name in mutations.
@@ -86,6 +90,13 @@ const (
 	ContactInverseTable = "contacts"
 	// ContactColumn is the table column denoting the contact relation/edge.
 	ContactColumn = "contact_id"
+	// EventSourceTable is the table that holds the event_source relation/edge.
+	EventSourceTable = "events"
+	// EventSourceInverseTable is the table name for the EventSource entity.
+	// It exists in this package in order to avoid circular dependency with the "eventsource" package.
+	EventSourceInverseTable = "event_sources"
+	// EventSourceColumn is the table column denoting the event_source relation/edge.
+	EventSourceColumn = "event_source_id"
 	// BroadcastTable is the table that holds the broadcast relation/edge.
 	BroadcastTable = "events"
 	// BroadcastInverseTable is the table name for the Broadcast entity.
@@ -118,6 +129,7 @@ var Columns = []string{
 	FieldSourceID,
 	FieldContactID,
 	FieldVisitorID,
+	FieldEventSourceID,
 	FieldSubjectID,
 	FieldEmail,
 	FieldPhone,
@@ -206,6 +218,11 @@ func ByContactID(opts ...sql.OrderTermOption) OrderOption {
 // ByVisitorID orders the results by the visitor_id field.
 func ByVisitorID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldVisitorID, opts...).ToFunc()
+}
+
+// ByEventSourceID orders the results by the event_source_id field.
+func ByEventSourceID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldEventSourceID, opts...).ToFunc()
 }
 
 // BySubjectID orders the results by the subject_id field.
@@ -302,6 +319,13 @@ func ByContactField(field string, opts ...sql.OrderTermOption) OrderOption {
 	}
 }
 
+// ByEventSourceField orders the results by event_source field.
+func ByEventSourceField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newEventSourceStep(), sql.OrderByField(field, opts...))
+	}
+}
+
 // ByBroadcastField orders the results by broadcast field.
 func ByBroadcastField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -336,6 +360,13 @@ func newContactStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, true, ContactTable, ContactColumn),
 	)
 }
+func newEventSourceStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(EventSourceInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, false, EventSourceTable, EventSourceColumn),
+	)
+}
 func newBroadcastStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -367,6 +398,9 @@ const (
 	ReadsOf_HasContact               = ""
 	ReadsOf_HasContactWith           = "Contact"
 	ReadsOf_ByContactField           = "Contact"
+	ReadsOf_HasEventSource           = ""
+	ReadsOf_HasEventSourceWith       = "EventSource"
+	ReadsOf_ByEventSourceField       = "EventSource"
 	ReadsOf_HasBroadcast             = ""
 	ReadsOf_HasBroadcastWith         = "Broadcast"
 	ReadsOf_ByBroadcastField         = "Broadcast"

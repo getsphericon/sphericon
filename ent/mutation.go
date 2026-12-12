@@ -43021,6 +43021,8 @@ type EventMutation struct {
 	clearedworkspace          bool
 	contact                   *int64
 	clearedcontact            bool
+	event_source              *int64
+	clearedevent_source       bool
 	broadcast                 *int64
 	clearedbroadcast          bool
 	automation                *int64
@@ -43389,6 +43391,55 @@ func (m *EventMutation) VisitorIDCleared() bool {
 func (m *EventMutation) ResetVisitorID() {
 	m.visitor_id = nil
 	delete(m.clearedFields, event.FieldVisitorID)
+}
+
+// SetEventSourceID sets the "event_source_id" field.
+func (m *EventMutation) SetEventSourceID(i int64) {
+	m.event_source = &i
+}
+
+// EventSourceID returns the value of the "event_source_id" field in the mutation.
+func (m *EventMutation) EventSourceID() (r int64, exists bool) {
+	v := m.event_source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEventSourceID returns the old "event_source_id" field's value of the Event entity.
+// If the Event object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventMutation) OldEventSourceID(ctx context.Context) (v *int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEventSourceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEventSourceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEventSourceID: %w", err)
+	}
+	return oldValue.EventSourceID, nil
+}
+
+// ClearEventSourceID clears the value of the "event_source_id" field.
+func (m *EventMutation) ClearEventSourceID() {
+	m.event_source = nil
+	m.clearedFields[event.FieldEventSourceID] = struct{}{}
+}
+
+// EventSourceIDCleared returns if the "event_source_id" field was cleared in this mutation.
+func (m *EventMutation) EventSourceIDCleared() bool {
+	_, ok := m.clearedFields[event.FieldEventSourceID]
+	return ok
+}
+
+// ResetEventSourceID resets all changes to the "event_source_id" field.
+func (m *EventMutation) ResetEventSourceID() {
+	m.event_source = nil
+	delete(m.clearedFields, event.FieldEventSourceID)
 }
 
 // SetSubjectID sets the "subject_id" field.
@@ -44187,6 +44238,33 @@ func (m *EventMutation) ResetContact() {
 	m.clearedcontact = false
 }
 
+// ClearEventSource clears the "event_source" edge to the EventSource entity.
+func (m *EventMutation) ClearEventSource() {
+	m.clearedevent_source = true
+	m.clearedFields[event.FieldEventSourceID] = struct{}{}
+}
+
+// EventSourceCleared reports if the "event_source" edge to the EventSource entity was cleared.
+func (m *EventMutation) EventSourceCleared() bool {
+	return m.EventSourceIDCleared() || m.clearedevent_source
+}
+
+// EventSourceIDs returns the "event_source" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// EventSourceID instead. It exists only for internal usage by the builders.
+func (m *EventMutation) EventSourceIDs() (ids []int64) {
+	if id := m.event_source; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetEventSource resets all changes to the "event_source" edge.
+func (m *EventMutation) ResetEventSource() {
+	m.event_source = nil
+	m.clearedevent_source = false
+}
+
 // ClearBroadcast clears the "broadcast" edge to the Broadcast entity.
 func (m *EventMutation) ClearBroadcast() {
 	m.clearedbroadcast = true
@@ -44302,7 +44380,7 @@ func (m *EventMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *EventMutation) Fields() []string {
-	fields := make([]string, 0, 23)
+	fields := make([]string, 0, 24)
 	if m.created_at != nil {
 		fields = append(fields, event.FieldCreatedAt)
 	}
@@ -44320,6 +44398,9 @@ func (m *EventMutation) Fields() []string {
 	}
 	if m.visitor_id != nil {
 		fields = append(fields, event.FieldVisitorID)
+	}
+	if m.event_source != nil {
+		fields = append(fields, event.FieldEventSourceID)
 	}
 	if m.subject_id != nil {
 		fields = append(fields, event.FieldSubjectID)
@@ -44392,6 +44473,8 @@ func (m *EventMutation) Field(name string) (ent.Value, bool) {
 		return m.ContactID()
 	case event.FieldVisitorID:
 		return m.VisitorID()
+	case event.FieldEventSourceID:
+		return m.EventSourceID()
 	case event.FieldSubjectID:
 		return m.SubjectID()
 	case event.FieldEmail:
@@ -44447,6 +44530,8 @@ func (m *EventMutation) OldField(ctx context.Context, name string) (ent.Value, e
 		return m.OldContactID(ctx)
 	case event.FieldVisitorID:
 		return m.OldVisitorID(ctx)
+	case event.FieldEventSourceID:
+		return m.OldEventSourceID(ctx)
 	case event.FieldSubjectID:
 		return m.OldSubjectID(ctx)
 	case event.FieldEmail:
@@ -44531,6 +44616,13 @@ func (m *EventMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetVisitorID(v)
+		return nil
+	case event.FieldEventSourceID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEventSourceID(v)
 		return nil
 	case event.FieldSubjectID:
 		v, ok := value.(string)
@@ -44693,6 +44785,9 @@ func (m *EventMutation) ClearedFields() []string {
 	if m.FieldCleared(event.FieldVisitorID) {
 		fields = append(fields, event.FieldVisitorID)
 	}
+	if m.FieldCleared(event.FieldEventSourceID) {
+		fields = append(fields, event.FieldEventSourceID)
+	}
 	if m.FieldCleared(event.FieldSubjectID) {
 		fields = append(fields, event.FieldSubjectID)
 	}
@@ -44745,6 +44840,9 @@ func (m *EventMutation) ClearField(name string) error {
 		return nil
 	case event.FieldVisitorID:
 		m.ClearVisitorID()
+		return nil
+	case event.FieldEventSourceID:
+		m.ClearEventSourceID()
 		return nil
 	case event.FieldSubjectID:
 		m.ClearSubjectID()
@@ -44801,6 +44899,9 @@ func (m *EventMutation) ResetField(name string) error {
 		return nil
 	case event.FieldVisitorID:
 		m.ResetVisitorID()
+		return nil
+	case event.FieldEventSourceID:
+		m.ResetEventSourceID()
 		return nil
 	case event.FieldSubjectID:
 		m.ResetSubjectID()
@@ -44859,12 +44960,15 @@ func (m *EventMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *EventMutation) AddedEdges() []string {
-	edges := make([]string, 0, 5)
+	edges := make([]string, 0, 6)
 	if m.workspace != nil {
 		edges = append(edges, event.EdgeWorkspace)
 	}
 	if m.contact != nil {
 		edges = append(edges, event.EdgeContact)
+	}
+	if m.event_source != nil {
+		edges = append(edges, event.EdgeEventSource)
 	}
 	if m.broadcast != nil {
 		edges = append(edges, event.EdgeBroadcast)
@@ -44890,6 +44994,10 @@ func (m *EventMutation) AddedIDs(name string) []ent.Value {
 		if id := m.contact; id != nil {
 			return []ent.Value{*id}
 		}
+	case event.EdgeEventSource:
+		if id := m.event_source; id != nil {
+			return []ent.Value{*id}
+		}
 	case event.EdgeBroadcast:
 		if id := m.broadcast; id != nil {
 			return []ent.Value{*id}
@@ -44908,7 +45016,7 @@ func (m *EventMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *EventMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 5)
+	edges := make([]string, 0, 6)
 	return edges
 }
 
@@ -44920,12 +45028,15 @@ func (m *EventMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *EventMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 5)
+	edges := make([]string, 0, 6)
 	if m.clearedworkspace {
 		edges = append(edges, event.EdgeWorkspace)
 	}
 	if m.clearedcontact {
 		edges = append(edges, event.EdgeContact)
+	}
+	if m.clearedevent_source {
+		edges = append(edges, event.EdgeEventSource)
 	}
 	if m.clearedbroadcast {
 		edges = append(edges, event.EdgeBroadcast)
@@ -44947,6 +45058,8 @@ func (m *EventMutation) EdgeCleared(name string) bool {
 		return m.clearedworkspace
 	case event.EdgeContact:
 		return m.clearedcontact
+	case event.EdgeEventSource:
+		return m.clearedevent_source
 	case event.EdgeBroadcast:
 		return m.clearedbroadcast
 	case event.EdgeAutomation:
@@ -44966,6 +45079,9 @@ func (m *EventMutation) ClearEdge(name string) error {
 		return nil
 	case event.EdgeContact:
 		m.ClearContact()
+		return nil
+	case event.EdgeEventSource:
+		m.ClearEventSource()
 		return nil
 	case event.EdgeBroadcast:
 		m.ClearBroadcast()
@@ -44989,6 +45105,9 @@ func (m *EventMutation) ResetEdge(name string) error {
 		return nil
 	case event.EdgeContact:
 		m.ResetContact()
+		return nil
+	case event.EdgeEventSource:
+		m.ResetEventSource()
 		return nil
 	case event.EdgeBroadcast:
 		m.ResetBroadcast()
@@ -46363,12 +46482,11 @@ type EventSourceMutation struct {
 	id               *int64
 	created_at       *time.Time
 	updated_at       *time.Time
-	archived_at      *time.Time
 	platform         *eventsource.Platform
 	key_prefix       *string
 	key_hash         *string
 	server_only      *bool
-	regenerated_at   *time.Time
+	key_issued_at    *time.Time
 	clearedFields    map[string]struct{}
 	workspace        *int64
 	clearedworkspace bool
@@ -46592,55 +46710,6 @@ func (m *EventSourceMutation) ResetWorkspaceID() {
 	m.workspace = nil
 }
 
-// SetArchivedAt sets the "archived_at" field.
-func (m *EventSourceMutation) SetArchivedAt(t time.Time) {
-	m.archived_at = &t
-}
-
-// ArchivedAt returns the value of the "archived_at" field in the mutation.
-func (m *EventSourceMutation) ArchivedAt() (r time.Time, exists bool) {
-	v := m.archived_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldArchivedAt returns the old "archived_at" field's value of the EventSource entity.
-// If the EventSource object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *EventSourceMutation) OldArchivedAt(ctx context.Context) (v *time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldArchivedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldArchivedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldArchivedAt: %w", err)
-	}
-	return oldValue.ArchivedAt, nil
-}
-
-// ClearArchivedAt clears the value of the "archived_at" field.
-func (m *EventSourceMutation) ClearArchivedAt() {
-	m.archived_at = nil
-	m.clearedFields[eventsource.FieldArchivedAt] = struct{}{}
-}
-
-// ArchivedAtCleared returns if the "archived_at" field was cleared in this mutation.
-func (m *EventSourceMutation) ArchivedAtCleared() bool {
-	_, ok := m.clearedFields[eventsource.FieldArchivedAt]
-	return ok
-}
-
-// ResetArchivedAt resets all changes to the "archived_at" field.
-func (m *EventSourceMutation) ResetArchivedAt() {
-	m.archived_at = nil
-	delete(m.clearedFields, eventsource.FieldArchivedAt)
-}
-
 // SetPlatform sets the "platform" field.
 func (m *EventSourceMutation) SetPlatform(e eventsource.Platform) {
 	m.platform = &e
@@ -46694,7 +46763,7 @@ func (m *EventSourceMutation) KeyPrefix() (r string, exists bool) {
 // OldKeyPrefix returns the old "key_prefix" field's value of the EventSource entity.
 // If the EventSource object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *EventSourceMutation) OldKeyPrefix(ctx context.Context) (v string, err error) {
+func (m *EventSourceMutation) OldKeyPrefix(ctx context.Context) (v *string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldKeyPrefix is only allowed on UpdateOne operations")
 	}
@@ -46708,9 +46777,22 @@ func (m *EventSourceMutation) OldKeyPrefix(ctx context.Context) (v string, err e
 	return oldValue.KeyPrefix, nil
 }
 
+// ClearKeyPrefix clears the value of the "key_prefix" field.
+func (m *EventSourceMutation) ClearKeyPrefix() {
+	m.key_prefix = nil
+	m.clearedFields[eventsource.FieldKeyPrefix] = struct{}{}
+}
+
+// KeyPrefixCleared returns if the "key_prefix" field was cleared in this mutation.
+func (m *EventSourceMutation) KeyPrefixCleared() bool {
+	_, ok := m.clearedFields[eventsource.FieldKeyPrefix]
+	return ok
+}
+
 // ResetKeyPrefix resets all changes to the "key_prefix" field.
 func (m *EventSourceMutation) ResetKeyPrefix() {
 	m.key_prefix = nil
+	delete(m.clearedFields, eventsource.FieldKeyPrefix)
 }
 
 // SetKeyHash sets the "key_hash" field.
@@ -46730,7 +46812,7 @@ func (m *EventSourceMutation) KeyHash() (r string, exists bool) {
 // OldKeyHash returns the old "key_hash" field's value of the EventSource entity.
 // If the EventSource object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *EventSourceMutation) OldKeyHash(ctx context.Context) (v string, err error) {
+func (m *EventSourceMutation) OldKeyHash(ctx context.Context) (v *string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldKeyHash is only allowed on UpdateOne operations")
 	}
@@ -46744,9 +46826,22 @@ func (m *EventSourceMutation) OldKeyHash(ctx context.Context) (v string, err err
 	return oldValue.KeyHash, nil
 }
 
+// ClearKeyHash clears the value of the "key_hash" field.
+func (m *EventSourceMutation) ClearKeyHash() {
+	m.key_hash = nil
+	m.clearedFields[eventsource.FieldKeyHash] = struct{}{}
+}
+
+// KeyHashCleared returns if the "key_hash" field was cleared in this mutation.
+func (m *EventSourceMutation) KeyHashCleared() bool {
+	_, ok := m.clearedFields[eventsource.FieldKeyHash]
+	return ok
+}
+
 // ResetKeyHash resets all changes to the "key_hash" field.
 func (m *EventSourceMutation) ResetKeyHash() {
 	m.key_hash = nil
+	delete(m.clearedFields, eventsource.FieldKeyHash)
 }
 
 // SetServerOnly sets the "server_only" field.
@@ -46785,53 +46880,53 @@ func (m *EventSourceMutation) ResetServerOnly() {
 	m.server_only = nil
 }
 
-// SetRegeneratedAt sets the "regenerated_at" field.
-func (m *EventSourceMutation) SetRegeneratedAt(t time.Time) {
-	m.regenerated_at = &t
+// SetKeyIssuedAt sets the "key_issued_at" field.
+func (m *EventSourceMutation) SetKeyIssuedAt(t time.Time) {
+	m.key_issued_at = &t
 }
 
-// RegeneratedAt returns the value of the "regenerated_at" field in the mutation.
-func (m *EventSourceMutation) RegeneratedAt() (r time.Time, exists bool) {
-	v := m.regenerated_at
+// KeyIssuedAt returns the value of the "key_issued_at" field in the mutation.
+func (m *EventSourceMutation) KeyIssuedAt() (r time.Time, exists bool) {
+	v := m.key_issued_at
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldRegeneratedAt returns the old "regenerated_at" field's value of the EventSource entity.
+// OldKeyIssuedAt returns the old "key_issued_at" field's value of the EventSource entity.
 // If the EventSource object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *EventSourceMutation) OldRegeneratedAt(ctx context.Context) (v *time.Time, err error) {
+func (m *EventSourceMutation) OldKeyIssuedAt(ctx context.Context) (v *time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldRegeneratedAt is only allowed on UpdateOne operations")
+		return v, errors.New("OldKeyIssuedAt is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldRegeneratedAt requires an ID field in the mutation")
+		return v, errors.New("OldKeyIssuedAt requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldRegeneratedAt: %w", err)
+		return v, fmt.Errorf("querying old value for OldKeyIssuedAt: %w", err)
 	}
-	return oldValue.RegeneratedAt, nil
+	return oldValue.KeyIssuedAt, nil
 }
 
-// ClearRegeneratedAt clears the value of the "regenerated_at" field.
-func (m *EventSourceMutation) ClearRegeneratedAt() {
-	m.regenerated_at = nil
-	m.clearedFields[eventsource.FieldRegeneratedAt] = struct{}{}
+// ClearKeyIssuedAt clears the value of the "key_issued_at" field.
+func (m *EventSourceMutation) ClearKeyIssuedAt() {
+	m.key_issued_at = nil
+	m.clearedFields[eventsource.FieldKeyIssuedAt] = struct{}{}
 }
 
-// RegeneratedAtCleared returns if the "regenerated_at" field was cleared in this mutation.
-func (m *EventSourceMutation) RegeneratedAtCleared() bool {
-	_, ok := m.clearedFields[eventsource.FieldRegeneratedAt]
+// KeyIssuedAtCleared returns if the "key_issued_at" field was cleared in this mutation.
+func (m *EventSourceMutation) KeyIssuedAtCleared() bool {
+	_, ok := m.clearedFields[eventsource.FieldKeyIssuedAt]
 	return ok
 }
 
-// ResetRegeneratedAt resets all changes to the "regenerated_at" field.
-func (m *EventSourceMutation) ResetRegeneratedAt() {
-	m.regenerated_at = nil
-	delete(m.clearedFields, eventsource.FieldRegeneratedAt)
+// ResetKeyIssuedAt resets all changes to the "key_issued_at" field.
+func (m *EventSourceMutation) ResetKeyIssuedAt() {
+	m.key_issued_at = nil
+	delete(m.clearedFields, eventsource.FieldKeyIssuedAt)
 }
 
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
@@ -46949,7 +47044,7 @@ func (m *EventSourceMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *EventSourceMutation) Fields() []string {
-	fields := make([]string, 0, 9)
+	fields := make([]string, 0, 8)
 	if m.created_at != nil {
 		fields = append(fields, eventsource.FieldCreatedAt)
 	}
@@ -46958,9 +47053,6 @@ func (m *EventSourceMutation) Fields() []string {
 	}
 	if m.workspace != nil {
 		fields = append(fields, eventsource.FieldWorkspaceID)
-	}
-	if m.archived_at != nil {
-		fields = append(fields, eventsource.FieldArchivedAt)
 	}
 	if m.platform != nil {
 		fields = append(fields, eventsource.FieldPlatform)
@@ -46974,8 +47066,8 @@ func (m *EventSourceMutation) Fields() []string {
 	if m.server_only != nil {
 		fields = append(fields, eventsource.FieldServerOnly)
 	}
-	if m.regenerated_at != nil {
-		fields = append(fields, eventsource.FieldRegeneratedAt)
+	if m.key_issued_at != nil {
+		fields = append(fields, eventsource.FieldKeyIssuedAt)
 	}
 	return fields
 }
@@ -46991,8 +47083,6 @@ func (m *EventSourceMutation) Field(name string) (ent.Value, bool) {
 		return m.UpdatedAt()
 	case eventsource.FieldWorkspaceID:
 		return m.WorkspaceID()
-	case eventsource.FieldArchivedAt:
-		return m.ArchivedAt()
 	case eventsource.FieldPlatform:
 		return m.Platform()
 	case eventsource.FieldKeyPrefix:
@@ -47001,8 +47091,8 @@ func (m *EventSourceMutation) Field(name string) (ent.Value, bool) {
 		return m.KeyHash()
 	case eventsource.FieldServerOnly:
 		return m.ServerOnly()
-	case eventsource.FieldRegeneratedAt:
-		return m.RegeneratedAt()
+	case eventsource.FieldKeyIssuedAt:
+		return m.KeyIssuedAt()
 	}
 	return nil, false
 }
@@ -47018,8 +47108,6 @@ func (m *EventSourceMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldUpdatedAt(ctx)
 	case eventsource.FieldWorkspaceID:
 		return m.OldWorkspaceID(ctx)
-	case eventsource.FieldArchivedAt:
-		return m.OldArchivedAt(ctx)
 	case eventsource.FieldPlatform:
 		return m.OldPlatform(ctx)
 	case eventsource.FieldKeyPrefix:
@@ -47028,8 +47116,8 @@ func (m *EventSourceMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldKeyHash(ctx)
 	case eventsource.FieldServerOnly:
 		return m.OldServerOnly(ctx)
-	case eventsource.FieldRegeneratedAt:
-		return m.OldRegeneratedAt(ctx)
+	case eventsource.FieldKeyIssuedAt:
+		return m.OldKeyIssuedAt(ctx)
 	}
 	return nil, fmt.Errorf("unknown EventSource field %s", name)
 }
@@ -47060,13 +47148,6 @@ func (m *EventSourceMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetWorkspaceID(v)
 		return nil
-	case eventsource.FieldArchivedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetArchivedAt(v)
-		return nil
 	case eventsource.FieldPlatform:
 		v, ok := value.(eventsource.Platform)
 		if !ok {
@@ -47095,12 +47176,12 @@ func (m *EventSourceMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetServerOnly(v)
 		return nil
-	case eventsource.FieldRegeneratedAt:
+	case eventsource.FieldKeyIssuedAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetRegeneratedAt(v)
+		m.SetKeyIssuedAt(v)
 		return nil
 	}
 	return fmt.Errorf("unknown EventSource field %s", name)
@@ -47135,11 +47216,14 @@ func (m *EventSourceMutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *EventSourceMutation) ClearedFields() []string {
 	var fields []string
-	if m.FieldCleared(eventsource.FieldArchivedAt) {
-		fields = append(fields, eventsource.FieldArchivedAt)
+	if m.FieldCleared(eventsource.FieldKeyPrefix) {
+		fields = append(fields, eventsource.FieldKeyPrefix)
 	}
-	if m.FieldCleared(eventsource.FieldRegeneratedAt) {
-		fields = append(fields, eventsource.FieldRegeneratedAt)
+	if m.FieldCleared(eventsource.FieldKeyHash) {
+		fields = append(fields, eventsource.FieldKeyHash)
+	}
+	if m.FieldCleared(eventsource.FieldKeyIssuedAt) {
+		fields = append(fields, eventsource.FieldKeyIssuedAt)
 	}
 	return fields
 }
@@ -47155,11 +47239,14 @@ func (m *EventSourceMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *EventSourceMutation) ClearField(name string) error {
 	switch name {
-	case eventsource.FieldArchivedAt:
-		m.ClearArchivedAt()
+	case eventsource.FieldKeyPrefix:
+		m.ClearKeyPrefix()
 		return nil
-	case eventsource.FieldRegeneratedAt:
-		m.ClearRegeneratedAt()
+	case eventsource.FieldKeyHash:
+		m.ClearKeyHash()
+		return nil
+	case eventsource.FieldKeyIssuedAt:
+		m.ClearKeyIssuedAt()
 		return nil
 	}
 	return fmt.Errorf("unknown EventSource nullable field %s", name)
@@ -47178,9 +47265,6 @@ func (m *EventSourceMutation) ResetField(name string) error {
 	case eventsource.FieldWorkspaceID:
 		m.ResetWorkspaceID()
 		return nil
-	case eventsource.FieldArchivedAt:
-		m.ResetArchivedAt()
-		return nil
 	case eventsource.FieldPlatform:
 		m.ResetPlatform()
 		return nil
@@ -47193,8 +47277,8 @@ func (m *EventSourceMutation) ResetField(name string) error {
 	case eventsource.FieldServerOnly:
 		m.ResetServerOnly()
 		return nil
-	case eventsource.FieldRegeneratedAt:
-		m.ResetRegeneratedAt()
+	case eventsource.FieldKeyIssuedAt:
+		m.ResetKeyIssuedAt()
 		return nil
 	}
 	return fmt.Errorf("unknown EventSource field %s", name)
@@ -101600,6 +101684,8 @@ type TrackingAttemptMutation struct {
 	clearedworkspace       bool
 	contact                *int64
 	clearedcontact         bool
+	event_source           *int64
+	clearedevent_source    bool
 	done                   bool
 	oldValue               func(context.Context) (*TrackingAttempt, error)
 	predicates             []predicate.TrackingAttempt
@@ -102121,6 +102207,55 @@ func (m *TrackingAttemptMutation) ResetVisitorID() {
 	delete(m.clearedFields, trackingattempt.FieldVisitorID)
 }
 
+// SetEventSourceID sets the "event_source_id" field.
+func (m *TrackingAttemptMutation) SetEventSourceID(i int64) {
+	m.event_source = &i
+}
+
+// EventSourceID returns the value of the "event_source_id" field in the mutation.
+func (m *TrackingAttemptMutation) EventSourceID() (r int64, exists bool) {
+	v := m.event_source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEventSourceID returns the old "event_source_id" field's value of the TrackingAttempt entity.
+// If the TrackingAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrackingAttemptMutation) OldEventSourceID(ctx context.Context) (v *int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEventSourceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEventSourceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEventSourceID: %w", err)
+	}
+	return oldValue.EventSourceID, nil
+}
+
+// ClearEventSourceID clears the value of the "event_source_id" field.
+func (m *TrackingAttemptMutation) ClearEventSourceID() {
+	m.event_source = nil
+	m.clearedFields[trackingattempt.FieldEventSourceID] = struct{}{}
+}
+
+// EventSourceIDCleared returns if the "event_source_id" field was cleared in this mutation.
+func (m *TrackingAttemptMutation) EventSourceIDCleared() bool {
+	_, ok := m.clearedFields[trackingattempt.FieldEventSourceID]
+	return ok
+}
+
+// ResetEventSourceID resets all changes to the "event_source_id" field.
+func (m *TrackingAttemptMutation) ResetEventSourceID() {
+	m.event_source = nil
+	delete(m.clearedFields, trackingattempt.FieldEventSourceID)
+}
+
 // SetSubjectID sets the "subject_id" field.
 func (m *TrackingAttemptMutation) SetSubjectID(s string) {
 	m.subject_id = &s
@@ -102505,6 +102640,33 @@ func (m *TrackingAttemptMutation) ResetContact() {
 	m.clearedcontact = false
 }
 
+// ClearEventSource clears the "event_source" edge to the EventSource entity.
+func (m *TrackingAttemptMutation) ClearEventSource() {
+	m.clearedevent_source = true
+	m.clearedFields[trackingattempt.FieldEventSourceID] = struct{}{}
+}
+
+// EventSourceCleared reports if the "event_source" edge to the EventSource entity was cleared.
+func (m *TrackingAttemptMutation) EventSourceCleared() bool {
+	return m.EventSourceIDCleared() || m.clearedevent_source
+}
+
+// EventSourceIDs returns the "event_source" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// EventSourceID instead. It exists only for internal usage by the builders.
+func (m *TrackingAttemptMutation) EventSourceIDs() (ids []int64) {
+	if id := m.event_source; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetEventSource resets all changes to the "event_source" edge.
+func (m *TrackingAttemptMutation) ResetEventSource() {
+	m.event_source = nil
+	m.clearedevent_source = false
+}
+
 // Where appends a list predicates to the TrackingAttemptMutation builder.
 func (m *TrackingAttemptMutation) Where(ps ...predicate.TrackingAttempt) {
 	m.predicates = append(m.predicates, ps...)
@@ -102539,7 +102701,7 @@ func (m *TrackingAttemptMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *TrackingAttemptMutation) Fields() []string {
-	fields := make([]string, 0, 17)
+	fields := make([]string, 0, 18)
 	if m.created_at != nil {
 		fields = append(fields, trackingattempt.FieldCreatedAt)
 	}
@@ -102569,6 +102731,9 @@ func (m *TrackingAttemptMutation) Fields() []string {
 	}
 	if m.visitor_id != nil {
 		fields = append(fields, trackingattempt.FieldVisitorID)
+	}
+	if m.event_source != nil {
+		fields = append(fields, trackingattempt.FieldEventSourceID)
 	}
 	if m.subject_id != nil {
 		fields = append(fields, trackingattempt.FieldSubjectID)
@@ -102619,6 +102784,8 @@ func (m *TrackingAttemptMutation) Field(name string) (ent.Value, bool) {
 		return m.Reason()
 	case trackingattempt.FieldVisitorID:
 		return m.VisitorID()
+	case trackingattempt.FieldEventSourceID:
+		return m.EventSourceID()
 	case trackingattempt.FieldSubjectID:
 		return m.SubjectID()
 	case trackingattempt.FieldClientEventID:
@@ -102662,6 +102829,8 @@ func (m *TrackingAttemptMutation) OldField(ctx context.Context, name string) (en
 		return m.OldReason(ctx)
 	case trackingattempt.FieldVisitorID:
 		return m.OldVisitorID(ctx)
+	case trackingattempt.FieldEventSourceID:
+		return m.OldEventSourceID(ctx)
 	case trackingattempt.FieldSubjectID:
 		return m.OldSubjectID(ctx)
 	case trackingattempt.FieldClientEventID:
@@ -102754,6 +102923,13 @@ func (m *TrackingAttemptMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetVisitorID(v)
+		return nil
+	case trackingattempt.FieldEventSourceID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEventSourceID(v)
 		return nil
 	case trackingattempt.FieldSubjectID:
 		v, ok := value.(string)
@@ -102849,6 +103025,9 @@ func (m *TrackingAttemptMutation) ClearedFields() []string {
 	if m.FieldCleared(trackingattempt.FieldVisitorID) {
 		fields = append(fields, trackingattempt.FieldVisitorID)
 	}
+	if m.FieldCleared(trackingattempt.FieldEventSourceID) {
+		fields = append(fields, trackingattempt.FieldEventSourceID)
+	}
 	if m.FieldCleared(trackingattempt.FieldSubjectID) {
 		fields = append(fields, trackingattempt.FieldSubjectID)
 	}
@@ -102892,6 +103071,9 @@ func (m *TrackingAttemptMutation) ClearField(name string) error {
 		return nil
 	case trackingattempt.FieldVisitorID:
 		m.ClearVisitorID()
+		return nil
+	case trackingattempt.FieldEventSourceID:
+		m.ClearEventSourceID()
 		return nil
 	case trackingattempt.FieldSubjectID:
 		m.ClearSubjectID()
@@ -102949,6 +103131,9 @@ func (m *TrackingAttemptMutation) ResetField(name string) error {
 	case trackingattempt.FieldVisitorID:
 		m.ResetVisitorID()
 		return nil
+	case trackingattempt.FieldEventSourceID:
+		m.ResetEventSourceID()
+		return nil
 	case trackingattempt.FieldSubjectID:
 		m.ResetSubjectID()
 		return nil
@@ -102976,12 +103161,15 @@ func (m *TrackingAttemptMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *TrackingAttemptMutation) AddedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
 	if m.workspace != nil {
 		edges = append(edges, trackingattempt.EdgeWorkspace)
 	}
 	if m.contact != nil {
 		edges = append(edges, trackingattempt.EdgeContact)
+	}
+	if m.event_source != nil {
+		edges = append(edges, trackingattempt.EdgeEventSource)
 	}
 	return edges
 }
@@ -102998,13 +103186,17 @@ func (m *TrackingAttemptMutation) AddedIDs(name string) []ent.Value {
 		if id := m.contact; id != nil {
 			return []ent.Value{*id}
 		}
+	case trackingattempt.EdgeEventSource:
+		if id := m.event_source; id != nil {
+			return []ent.Value{*id}
+		}
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *TrackingAttemptMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
 	return edges
 }
 
@@ -103016,12 +103208,15 @@ func (m *TrackingAttemptMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *TrackingAttemptMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
 	if m.clearedworkspace {
 		edges = append(edges, trackingattempt.EdgeWorkspace)
 	}
 	if m.clearedcontact {
 		edges = append(edges, trackingattempt.EdgeContact)
+	}
+	if m.clearedevent_source {
+		edges = append(edges, trackingattempt.EdgeEventSource)
 	}
 	return edges
 }
@@ -103034,6 +103229,8 @@ func (m *TrackingAttemptMutation) EdgeCleared(name string) bool {
 		return m.clearedworkspace
 	case trackingattempt.EdgeContact:
 		return m.clearedcontact
+	case trackingattempt.EdgeEventSource:
+		return m.clearedevent_source
 	}
 	return false
 }
@@ -103048,6 +103245,9 @@ func (m *TrackingAttemptMutation) ClearEdge(name string) error {
 	case trackingattempt.EdgeContact:
 		m.ClearContact()
 		return nil
+	case trackingattempt.EdgeEventSource:
+		m.ClearEventSource()
+		return nil
 	}
 	return fmt.Errorf("unknown TrackingAttempt unique edge %s", name)
 }
@@ -103061,6 +103261,9 @@ func (m *TrackingAttemptMutation) ResetEdge(name string) error {
 		return nil
 	case trackingattempt.EdgeContact:
 		m.ResetContact()
+		return nil
+	case trackingattempt.EdgeEventSource:
+		m.ResetEventSource()
 		return nil
 	}
 	return fmt.Errorf("unknown TrackingAttempt edge %s", name)

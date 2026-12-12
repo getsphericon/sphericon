@@ -32,7 +32,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/contact"
-	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
@@ -154,9 +153,9 @@ type Target struct {
 	// ContactID is the Contact being erased; zero for an address or an anonymous
 	// Visitor that has no Contact.
 	ContactID int64
-	// VisitorIDs are the anonymous devices bound to the Contact; their Events are
-	// erased with it.
-	VisitorIDs []string
+	// Visitors are the anonymous devices bound to the Contact, the tracker's and its Event sources';
+	// their Events are erased with it.
+	Visitors []events.VisitorRef
 	// Email is the subject's address in its Email case; empty when it has none.
 	Email string
 	// Phone is the Contact's phone number; empty when it has none or there is no Contact.
@@ -364,7 +363,7 @@ func (u *UseCase) steps() []step {
 		// anonymizes its system Events in place.
 		func(ctx context.Context, s *ent.Scoped, t *Target, _ events.PurgingPublisher) error {
 			subject := eventsunchecked.Subject{
-				ContactID: t.ContactID, Phone: t.Phone, Addresses: t.addresses(), VisitorIDs: t.VisitorIDs,
+				ContactID: t.ContactID, Phone: t.Phone, Addresses: t.addresses(), Visitors: t.Visitors,
 			}
 			if !t.Internal {
 				subject.SubjectID = t.SubjectID
@@ -374,7 +373,7 @@ func (u *UseCase) steps() []step {
 		// The Visitors, and with them their Bindings and Start tokens. Telegram opt-outs are not
 		// here: they are keyed by the user id and stay.
 		func(ctx context.Context, s *ent.Scoped, t *Target, _ events.PurgingPublisher) error {
-			return u.visitors.EraseSubject(ctx, s, t.ContactID, t.VisitorIDs)
+			return u.visitors.EraseSubject(ctx, s, t.ContactID, t.Visitors)
 		},
 		// The Confirmation of the Contact's number that names no Contact; the Contact's own go with
 		// its row. Losing one fails safe (re-confirmation).
@@ -413,13 +412,15 @@ func (u *UseCase) resolve(ctx context.Context, s *ent.Scoped, id subject) (*Targ
 	if c.Email != nil {
 		t.Email = emailcase.Of(*c.Email)
 	}
-	// The Event key of each Visitor, which the Events it recorded carry (events.VisitorKey): an Event
-	// source's Visitors are included.
+	// Every Visitor bound to the Contact, an Event source's included: its Events carry its id and its
+	// Event source.
 	bound, err := s.Visitor().Query().Where(visitor.ContactID(c.ID)).All(ctx)
 	if err != nil {
 		return nil, err
 	}
-	t.VisitorIDs = lo.Map(bound, func(v *ent.Visitor, _ int) string { return events.VisitorKey(v.EventSourceID, v.VisitorID) })
+	t.Visitors = lo.Map(bound, func(v *ent.Visitor, _ int) events.VisitorRef {
+		return events.VisitorRef{EventSourceID: v.EventSourceID, VisitorID: v.VisitorID}
+	})
 	if t.TelegramUsers, err = u.chats.DestinationsOf(ctx, s, c.ID); err != nil {
 		return nil, err
 	}
@@ -488,13 +489,13 @@ func resolveContactless(ctx context.Context, s *ent.Scoped, id subject) (*Target
 			known, err = s.TrackingAttempt().Query().Where(trackingattempt.Email(id.Email)).Exist(ctx)
 		}
 	case id.VisitorID != "":
-		t = &Target{VisitorIDs: []string{id.VisitorID}, SubjectID: id.VisitorID}
+		t = &Target{Visitors: []events.VisitorRef{{VisitorID: id.VisitorID}}, SubjectID: id.VisitorID}
 		known, err = s.Visitor().Query().Where(visitors.Ref{VisitorID: id.VisitorID}.Match()...).Exist(ctx)
 		if err == nil && !known {
-			known, err = s.Event().Query().Where(event.VisitorID(id.VisitorID)).Exist(ctx)
+			known, err = s.Event().Query().Where(t.Visitors[0].EventMatch()).Exist(ctx)
 		}
 		if !known && err == nil {
-			known, err = s.TrackingAttempt().Query().Where(trackingattempt.VisitorID(id.VisitorID)).Exist(ctx)
+			known, err = s.TrackingAttempt().Query().Where(t.Visitors[0].AttemptMatch()).Exist(ctx)
 		}
 	}
 	if err != nil {

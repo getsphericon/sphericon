@@ -67,17 +67,6 @@ func EventSourceNamespace(eventSourceID int64) string {
 	return "event-source-" + strconv.FormatInt(eventSourceID, 10)
 }
 
-// VisitorKey is the `visitor_id` an Event keeps for the Visitor id of an Event source (ADR 0236), so
-// that the stitching, which matches Events by that string, never mixes it with the tracker's Visitor
-// of the same id: the id itself for the tracker's Visitor (no Event source), the Event source's
-// namespace before it otherwise.
-func VisitorKey(eventSourceID *int64, visitorID string) string {
-	if eventSourceID == nil {
-		return visitorID
-	}
-	return EventSourceNamespace(*eventSourceID) + "/" + visitorID
-}
-
 // DedupKey namespaces a client event id by its intake source and Workspace for the public
 // Event source id. The bus independently scopes consumption receipts to the Workspace and fact.
 func DedupKey(source string, workspaceID int64, clientEventID string) string {
@@ -176,6 +165,9 @@ type Projection struct {
 	// VisitorID is the anonymous device (→ events.visitor_id), kept so an anonymous
 	// event can be stitched onto a Contact at Identify. "" ⇒ unset.
 	VisitorID string
+	// EventSourceID is the Event source whose Visitor VisitorID is (→ events.event_source_id, ADR 0236):
+	// 0 for the tracker's.
+	EventSourceID int64
 	// AutomationID is the Automation the Event came from (→ events.automation_id): the one whose
 	// email it is about, or whose Enrollment of the Contact began or ended; 0 for any other Event.
 	// An author filters a Trigger by it to leave the Automation's own Events out; the cycle guard
@@ -685,15 +677,17 @@ func (e *SmsConfirmed) Project() Projection {
 // so the event can be stitched onto a Contact when Identify later arrives. Its Action
 // is also the automation trigger key (a user can trigger on "page_view").
 type CollectedEvent struct {
-	WorkspaceID int64          `json:"workspaceId"`
-	ContactID   int64          `json:"contactId,omitempty"` // 0 ⇒ anonymous
-	VisitorID   string         `json:"visitorId,omitempty"`
-	SubjectID   string         `json:"subjectId,omitempty"`
-	Action      string         `json:"action"`
-	Email       string         `json:"email,omitempty"`
-	Phone       string         `json:"phone,omitempty"`
-	Properties  map[string]any `json:"properties,omitempty"`
-	OccurredAt  time.Time      `json:"occurredAt,omitzero"`
+	WorkspaceID int64  `json:"workspaceId"`
+	ContactID   int64  `json:"contactId,omitempty"` // 0 ⇒ anonymous
+	VisitorID   string `json:"visitorId,omitempty"`
+	// EventSourceID is the Event source whose Visitor VisitorID is (ADR 0236); 0 for the tracker's.
+	EventSourceID int64          `json:"eventSourceId,omitempty"`
+	SubjectID     string         `json:"subjectId,omitempty"`
+	Action        string         `json:"action"`
+	Email         string         `json:"email,omitempty"`
+	Phone         string         `json:"phone,omitempty"`
+	Properties    map[string]any `json:"properties,omitempty"`
+	OccurredAt    time.Time      `json:"occurredAt,omitzero"`
 	// DedupID is the upstream identity when the client gave it a clientEventId
 	// (DedupKey: the source, the Workspace and that id). Empty for an event without one.
 	DedupID string `json:"dedupId,omitempty"`
@@ -705,13 +699,14 @@ func (e *CollectedEvent) Workspace() int64 { return e.WorkspaceID }
 func (e *CollectedEvent) EventID() string  { return e.DedupID }
 func (e *CollectedEvent) Project() Projection {
 	return Projection{
-		Subject:    e.SubjectID,
-		Action:     e.Action,
-		Email:      e.Email,
-		Phone:      e.Phone,
-		Properties: e.Properties,
-		OccurredAt: e.OccurredAt,
-		ContactID:  e.ContactID,
-		VisitorID:  e.VisitorID,
+		Subject:       e.SubjectID,
+		Action:        e.Action,
+		Email:         e.Email,
+		Phone:         e.Phone,
+		Properties:    e.Properties,
+		OccurredAt:    e.OccurredAt,
+		ContactID:     e.ContactID,
+		VisitorID:     e.VisitorID,
+		EventSourceID: e.EventSourceID,
 	}
 }

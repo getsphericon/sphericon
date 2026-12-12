@@ -169,8 +169,6 @@ const (
 	AuditActionEventSourceCreate           AuditAction = "event_source.create"
 	AuditActionEventSourceUpdate           AuditAction = "event_source.update"
 	AuditActionEventSourceDelete           AuditAction = "event_source.delete"
-	AuditActionEventSourceArchive          AuditAction = "event_source.archive"
-	AuditActionEventSourceUnarchive        AuditAction = "event_source.unarchive"
 	AuditActionAutomationCreate            AuditAction = "automation.create"
 	AuditActionAutomationUpdate            AuditAction = "automation.update"
 	AuditActionAutomationDelete            AuditAction = "automation.delete"
@@ -271,8 +269,6 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionEventSourceCreate,
 		AuditActionEventSourceUpdate,
 		AuditActionEventSourceDelete,
-		AuditActionEventSourceArchive,
-		AuditActionEventSourceUnarchive,
 		AuditActionAutomationCreate,
 		AuditActionAutomationUpdate,
 		AuditActionAutomationDelete,
@@ -411,10 +407,6 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionEventSourceUpdate:
 		return []byte(s), nil
 	case AuditActionEventSourceDelete:
-		return []byte(s), nil
-	case AuditActionEventSourceArchive:
-		return []byte(s), nil
-	case AuditActionEventSourceUnarchive:
 		return []byte(s), nil
 	case AuditActionAutomationCreate:
 		return []byte(s), nil
@@ -651,12 +643,6 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionEventSourceDelete:
 		*s = AuditActionEventSourceDelete
-		return nil
-	case AuditActionEventSourceArchive:
-		*s = AuditActionEventSourceArchive
-		return nil
-	case AuditActionEventSourceUnarchive:
-		*s = AuditActionEventSourceUnarchive
 		return nil
 	case AuditActionAutomationCreate:
 		*s = AuditActionAutomationCreate

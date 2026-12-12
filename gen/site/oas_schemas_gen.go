@@ -1175,8 +1175,6 @@ const (
 	AuditActionEventSourceCreate           AuditAction = "event_source.create"
 	AuditActionEventSourceUpdate           AuditAction = "event_source.update"
 	AuditActionEventSourceDelete           AuditAction = "event_source.delete"
-	AuditActionEventSourceArchive          AuditAction = "event_source.archive"
-	AuditActionEventSourceUnarchive        AuditAction = "event_source.unarchive"
 	AuditActionAutomationCreate            AuditAction = "automation.create"
 	AuditActionAutomationUpdate            AuditAction = "automation.update"
 	AuditActionAutomationDelete            AuditAction = "automation.delete"
@@ -1277,8 +1275,6 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionEventSourceCreate,
 		AuditActionEventSourceUpdate,
 		AuditActionEventSourceDelete,
-		AuditActionEventSourceArchive,
-		AuditActionEventSourceUnarchive,
 		AuditActionAutomationCreate,
 		AuditActionAutomationUpdate,
 		AuditActionAutomationDelete,
@@ -1417,10 +1413,6 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionEventSourceUpdate:
 		return []byte(s), nil
 	case AuditActionEventSourceDelete:
-		return []byte(s), nil
-	case AuditActionEventSourceArchive:
-		return []byte(s), nil
-	case AuditActionEventSourceUnarchive:
 		return []byte(s), nil
 	case AuditActionAutomationCreate:
 		return []byte(s), nil
@@ -1657,12 +1649,6 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionEventSourceDelete:
 		*s = AuditActionEventSourceDelete
-		return nil
-	case AuditActionEventSourceArchive:
-		*s = AuditActionEventSourceArchive
-		return nil
-	case AuditActionEventSourceUnarchive:
-		*s = AuditActionEventSourceUnarchive
 		return nil
 	case AuditActionAutomationCreate:
 		*s = AuditActionAutomationCreate
@@ -9551,6 +9537,8 @@ type ContactExportEvent struct {
 	SourceId NilString `json:"sourceId"`
 	// Visitor id the event was tracked under.
 	VisitorId NilString `json:"visitorId"`
+	// The namespace of that visitor id; null when the event has no visitor.
+	VisitorNamespace NilContactExportVisitorNamespace `json:"visitorNamespace"`
 	// Canonical subject identifier.
 	SubjectId string `json:"subjectId"`
 	// Email address associated with the event.
@@ -9582,6 +9570,11 @@ func (s *ContactExportEvent) GetSourceId() NilString {
 // GetVisitorId returns the value of VisitorId.
 func (s *ContactExportEvent) GetVisitorId() NilString {
 	return s.VisitorId
+}
+
+// GetVisitorNamespace returns the value of VisitorNamespace.
+func (s *ContactExportEvent) GetVisitorNamespace() NilContactExportVisitorNamespace {
+	return s.VisitorNamespace
 }
 
 // GetSubjectId returns the value of SubjectId.
@@ -9637,6 +9630,11 @@ func (s *ContactExportEvent) SetSourceId(val NilString) {
 // SetVisitorId sets the value of VisitorId.
 func (s *ContactExportEvent) SetVisitorId(val NilString) {
 	s.VisitorId = val
+}
+
+// SetVisitorNamespace sets the value of VisitorNamespace.
+func (s *ContactExportEvent) SetVisitorNamespace(val NilContactExportVisitorNamespace) {
+	s.VisitorNamespace = val
 }
 
 // SetSubjectId sets the value of SubjectId.
@@ -10309,8 +10307,10 @@ func (s *ContactExportUnsubscribe) SetCreatedAt(val Timestamp) {
 type ContactExportVisitor struct {
 	// Unique identifier.
 	ID EntityId `json:"id"`
-	// The visitor id the tracker assigned.
+	// The visitor id the tracker or the platform assigned.
 	VisitorId string `json:"visitorId"`
+	// Whose id it is: the tracker's or a customer data platform's.
+	Namespace ContactExportVisitorNamespace `json:"namespace"`
 	// When the visitor was last seen.
 	LastSeenAt Timestamp `json:"lastSeenAt"`
 	// Creation timestamp.
@@ -10325,6 +10325,11 @@ func (s *ContactExportVisitor) GetID() EntityId {
 // GetVisitorId returns the value of VisitorId.
 func (s *ContactExportVisitor) GetVisitorId() string {
 	return s.VisitorId
+}
+
+// GetNamespace returns the value of Namespace.
+func (s *ContactExportVisitor) GetNamespace() ContactExportVisitorNamespace {
+	return s.Namespace
 }
 
 // GetLastSeenAt returns the value of LastSeenAt.
@@ -10347,6 +10352,11 @@ func (s *ContactExportVisitor) SetVisitorId(val string) {
 	s.VisitorId = val
 }
 
+// SetNamespace sets the value of Namespace.
+func (s *ContactExportVisitor) SetNamespace(val ContactExportVisitorNamespace) {
+	s.Namespace = val
+}
+
 // SetLastSeenAt sets the value of LastSeenAt.
 func (s *ContactExportVisitor) SetLastSeenAt(val Timestamp) {
 	s.LastSeenAt = val
@@ -10355,6 +10365,57 @@ func (s *ContactExportVisitor) SetLastSeenAt(val Timestamp) {
 // SetCreatedAt sets the value of CreatedAt.
 func (s *ContactExportVisitor) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
+}
+
+// The namespace of a visitor id: the tracker's, or that of the customer data platform whose
+// anonymousId it is (ADR 0236). The same text in two namespaces is two visitors.
+// Ref: #/components/schemas/ContactExportVisitorNamespace
+type ContactExportVisitorNamespace string
+
+const (
+	ContactExportVisitorNamespaceTracker     ContactExportVisitorNamespace = "tracker"
+	ContactExportVisitorNamespaceSegment     ContactExportVisitorNamespace = "segment"
+	ContactExportVisitorNamespaceRudderstack ContactExportVisitorNamespace = "rudderstack"
+)
+
+// AllValues returns all ContactExportVisitorNamespace values.
+func (ContactExportVisitorNamespace) AllValues() []ContactExportVisitorNamespace {
+	return []ContactExportVisitorNamespace{
+		ContactExportVisitorNamespaceTracker,
+		ContactExportVisitorNamespaceSegment,
+		ContactExportVisitorNamespaceRudderstack,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ContactExportVisitorNamespace) MarshalText() ([]byte, error) {
+	switch s {
+	case ContactExportVisitorNamespaceTracker:
+		return []byte(s), nil
+	case ContactExportVisitorNamespaceSegment:
+		return []byte(s), nil
+	case ContactExportVisitorNamespaceRudderstack:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ContactExportVisitorNamespace) UnmarshalText(data []byte) error {
+	switch ContactExportVisitorNamespace(data) {
+	case ContactExportVisitorNamespaceTracker:
+		*s = ContactExportVisitorNamespaceTracker
+		return nil
+	case ContactExportVisitorNamespaceSegment:
+		*s = ContactExportVisitorNamespaceSegment
+		return nil
+	case ContactExportVisitorNamespaceRudderstack:
+		*s = ContactExportVisitorNamespaceRudderstack
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // A core attribute a column of an import writes, by the contract's name (ADR 0072).
@@ -22317,6 +22378,72 @@ func NewNilConfirmationProvenanceFromPtr(v *ConfirmationProvenance) NilConfirmat
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilConfirmationProvenance) Ptr() *ConfirmationProvenance {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilContactExportVisitorNamespace returns new NilContactExportVisitorNamespace with value set to v.
+func NewNilContactExportVisitorNamespace(v ContactExportVisitorNamespace) NilContactExportVisitorNamespace {
+	return NilContactExportVisitorNamespace{
+		Value: v,
+	}
+}
+
+// NilContactExportVisitorNamespace is nullable ContactExportVisitorNamespace.
+type NilContactExportVisitorNamespace struct {
+	Value ContactExportVisitorNamespace
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilContactExportVisitorNamespace) SetTo(v ContactExportVisitorNamespace) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilContactExportVisitorNamespace) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilContactExportVisitorNamespace) SetToNull() {
+	o.Null = true
+	var v ContactExportVisitorNamespace
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilContactExportVisitorNamespace) Get() (v ContactExportVisitorNamespace, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilContactExportVisitorNamespace) Or(d ContactExportVisitorNamespace) ContactExportVisitorNamespace {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilContactExportVisitorNamespaceFromPtr returns new NilContactExportVisitorNamespace with value set to *v.
+//
+// A nil v is null.
+func NewNilContactExportVisitorNamespaceFromPtr(v *ContactExportVisitorNamespace) NilContactExportVisitorNamespace {
+	if v == nil {
+		return NilContactExportVisitorNamespace{
+			Null: true,
+		}
+	}
+	return NewNilContactExportVisitorNamespace(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilContactExportVisitorNamespace) Ptr() *ContactExportVisitorNamespace {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -45580,22 +45707,6 @@ func (s *SiteCreateEmailBroadcastInput) SetContent(val OptEmailBroadcastContentI
 	s.Content = val
 }
 
-// Create the Event source of a platform.
-// Ref: #/components/schemas/SiteCreateEventSourceInput
-type SiteCreateEventSourceInput struct {
-	Platform EventSourcePlatform `json:"platform"`
-}
-
-// GetPlatform returns the value of Platform.
-func (s *SiteCreateEventSourceInput) GetPlatform() EventSourcePlatform {
-	return s.Platform
-}
-
-// SetPlatform sets the value of Platform.
-func (s *SiteCreateEventSourceInput) SetPlatform(val EventSourcePlatform) {
-	s.Platform = val
-}
-
 // An Integration's config as a create writes it, discriminated by `kind`: what a save of the
 // credentials takes, with the secrets a create has no stored one of required (ADR 0234).
 // Ref: #/components/schemas/SiteCreateIntegrationConfigInput
@@ -48777,26 +48888,25 @@ func (s *SiteEventSourceKeyResponse) SetResource(val SiteEventSourceResource) {
 }
 
 // A Workspace's Event source of a platform: its door for the Events and Identify calls the platform
-// forwards (ADR 0236). The Key is never returned again after it is shown.
+// forwards (ADR 0236). It is made on the platform's first connect and kept for its Visitors; what is
+// managed is its Key, which is never returned again after it is shown. Without a Key the Event source
+// is disconnected: its intake answers 401.
 // Ref: #/components/schemas/SiteEventSourceResource
 type SiteEventSourceResource struct {
 	// Unique identifier.
 	ID EntityId `json:"id"`
 	// The platform it receives from.
 	Platform EventSourcePlatform `json:"platform"`
-	// Public prefix of the Key.
-	KeyPrefix string `json:"keyPrefix"`
+	// Public prefix of the Key it holds; null while it is disconnected.
+	KeyPrefix NilString `json:"keyPrefix"`
+	// When the Key it holds was issued; null while it is disconnected.
+	KeyIssuedAt NilTimestamp `json:"keyIssuedAt"`
 	// Whether the Event source is declared to receive only from server-side sources, which makes its
 	// Identify calls proven: they overwrite core attributes and fill alias keys. Off by default, when an
 	// Identify is a claim.
 	ServerOnly bool `json:"serverOnly"`
-	// Creation timestamp.
+	// Creation timestamp: the platform's first connect.
 	CreatedAt Timestamp `json:"createdAt"`
-	// When the Event source was archived; null while it is kept. Creating the platform's Event source
-	// again unarchives it.
-	ArchivedAt NilTimestamp `json:"archivedAt"`
-	// When the Key was last regenerated, if it was.
-	RegeneratedAt NilTimestamp `json:"regeneratedAt"`
 }
 
 // GetID returns the value of ID.
@@ -48810,8 +48920,13 @@ func (s *SiteEventSourceResource) GetPlatform() EventSourcePlatform {
 }
 
 // GetKeyPrefix returns the value of KeyPrefix.
-func (s *SiteEventSourceResource) GetKeyPrefix() string {
+func (s *SiteEventSourceResource) GetKeyPrefix() NilString {
 	return s.KeyPrefix
+}
+
+// GetKeyIssuedAt returns the value of KeyIssuedAt.
+func (s *SiteEventSourceResource) GetKeyIssuedAt() NilTimestamp {
+	return s.KeyIssuedAt
 }
 
 // GetServerOnly returns the value of ServerOnly.
@@ -48822,16 +48937,6 @@ func (s *SiteEventSourceResource) GetServerOnly() bool {
 // GetCreatedAt returns the value of CreatedAt.
 func (s *SiteEventSourceResource) GetCreatedAt() Timestamp {
 	return s.CreatedAt
-}
-
-// GetArchivedAt returns the value of ArchivedAt.
-func (s *SiteEventSourceResource) GetArchivedAt() NilTimestamp {
-	return s.ArchivedAt
-}
-
-// GetRegeneratedAt returns the value of RegeneratedAt.
-func (s *SiteEventSourceResource) GetRegeneratedAt() NilTimestamp {
-	return s.RegeneratedAt
 }
 
 // SetID sets the value of ID.
@@ -48845,8 +48950,13 @@ func (s *SiteEventSourceResource) SetPlatform(val EventSourcePlatform) {
 }
 
 // SetKeyPrefix sets the value of KeyPrefix.
-func (s *SiteEventSourceResource) SetKeyPrefix(val string) {
+func (s *SiteEventSourceResource) SetKeyPrefix(val NilString) {
 	s.KeyPrefix = val
+}
+
+// SetKeyIssuedAt sets the value of KeyIssuedAt.
+func (s *SiteEventSourceResource) SetKeyIssuedAt(val NilTimestamp) {
+	s.KeyIssuedAt = val
 }
 
 // SetServerOnly sets the value of ServerOnly.
@@ -48859,15 +48969,8 @@ func (s *SiteEventSourceResource) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
 }
 
-// SetArchivedAt sets the value of ArchivedAt.
-func (s *SiteEventSourceResource) SetArchivedAt(val NilTimestamp) {
-	s.ArchivedAt = val
-}
-
-// SetRegeneratedAt sets the value of RegeneratedAt.
-func (s *SiteEventSourceResource) SetRegeneratedAt(val NilTimestamp) {
-	s.RegeneratedAt = val
-}
+// SiteEventSourcesRevokeKeyNoContent is response for SiteEventSourcesRevokeKey operation.
+type SiteEventSourcesRevokeKeyNoContent struct{}
 
 // Paginated response.
 type SiteEventsListOK struct {

@@ -230,7 +230,7 @@ func (m *Module) RecordAnonymous(ctx context.Context, s *ent.Scoped, in Anonymou
 			return err
 		}
 		collected := m.collected(ts, input, door.Namespace)
-		collected.VisitorID = events.VisitorKey(ref.EventSourceID, visitorID)
+		collected.VisitorID, collected.EventSourceID = visitorID, in.EventSourceID
 		collected.ContactID, collected.SubjectID, collected.Email, collected.Phone = who.ContactID, who.SubjectID, who.Email, who.Phone
 		itemCtx := trackingintake.At(ctx, 0)
 		trackingintake.Attribute(itemCtx, who.ContactID)

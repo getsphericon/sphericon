@@ -51,26 +51,6 @@ func (_u *EventSourceUpdate) SetNillableWorkspaceID(v *int64) *EventSourceUpdate
 	return _u
 }
 
-// SetArchivedAt sets the "archived_at" field.
-func (_u *EventSourceUpdate) SetArchivedAt(v time.Time) *EventSourceUpdate {
-	_u.mutation.SetArchivedAt(v)
-	return _u
-}
-
-// SetNillableArchivedAt sets the "archived_at" field if the given value is not nil.
-func (_u *EventSourceUpdate) SetNillableArchivedAt(v *time.Time) *EventSourceUpdate {
-	if v != nil {
-		_u.SetArchivedAt(*v)
-	}
-	return _u
-}
-
-// ClearArchivedAt clears the value of the "archived_at" field.
-func (_u *EventSourceUpdate) ClearArchivedAt() *EventSourceUpdate {
-	_u.mutation.ClearArchivedAt()
-	return _u
-}
-
 // SetKeyPrefix sets the "key_prefix" field.
 func (_u *EventSourceUpdate) SetKeyPrefix(v string) *EventSourceUpdate {
 	_u.mutation.SetKeyPrefix(v)
@@ -82,6 +62,12 @@ func (_u *EventSourceUpdate) SetNillableKeyPrefix(v *string) *EventSourceUpdate 
 	if v != nil {
 		_u.SetKeyPrefix(*v)
 	}
+	return _u
+}
+
+// ClearKeyPrefix clears the value of the "key_prefix" field.
+func (_u *EventSourceUpdate) ClearKeyPrefix() *EventSourceUpdate {
+	_u.mutation.ClearKeyPrefix()
 	return _u
 }
 
@@ -99,6 +85,12 @@ func (_u *EventSourceUpdate) SetNillableKeyHash(v *string) *EventSourceUpdate {
 	return _u
 }
 
+// ClearKeyHash clears the value of the "key_hash" field.
+func (_u *EventSourceUpdate) ClearKeyHash() *EventSourceUpdate {
+	_u.mutation.ClearKeyHash()
+	return _u
+}
+
 // SetServerOnly sets the "server_only" field.
 func (_u *EventSourceUpdate) SetServerOnly(v bool) *EventSourceUpdate {
 	_u.mutation.SetServerOnly(v)
@@ -113,23 +105,23 @@ func (_u *EventSourceUpdate) SetNillableServerOnly(v *bool) *EventSourceUpdate {
 	return _u
 }
 
-// SetRegeneratedAt sets the "regenerated_at" field.
-func (_u *EventSourceUpdate) SetRegeneratedAt(v time.Time) *EventSourceUpdate {
-	_u.mutation.SetRegeneratedAt(v)
+// SetKeyIssuedAt sets the "key_issued_at" field.
+func (_u *EventSourceUpdate) SetKeyIssuedAt(v time.Time) *EventSourceUpdate {
+	_u.mutation.SetKeyIssuedAt(v)
 	return _u
 }
 
-// SetNillableRegeneratedAt sets the "regenerated_at" field if the given value is not nil.
-func (_u *EventSourceUpdate) SetNillableRegeneratedAt(v *time.Time) *EventSourceUpdate {
+// SetNillableKeyIssuedAt sets the "key_issued_at" field if the given value is not nil.
+func (_u *EventSourceUpdate) SetNillableKeyIssuedAt(v *time.Time) *EventSourceUpdate {
 	if v != nil {
-		_u.SetRegeneratedAt(*v)
+		_u.SetKeyIssuedAt(*v)
 	}
 	return _u
 }
 
-// ClearRegeneratedAt clears the value of the "regenerated_at" field.
-func (_u *EventSourceUpdate) ClearRegeneratedAt() *EventSourceUpdate {
-	_u.mutation.ClearRegeneratedAt()
+// ClearKeyIssuedAt clears the value of the "key_issued_at" field.
+func (_u *EventSourceUpdate) ClearKeyIssuedAt() *EventSourceUpdate {
+	_u.mutation.ClearKeyIssuedAt()
 	return _u
 }
 
@@ -260,26 +252,26 @@ func (_u *EventSourceUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(eventsource.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if value, ok := _u.mutation.ArchivedAt(); ok {
-		_spec.SetField(eventsource.FieldArchivedAt, field.TypeTime, value)
-	}
-	if _u.mutation.ArchivedAtCleared() {
-		_spec.ClearField(eventsource.FieldArchivedAt, field.TypeTime)
-	}
 	if value, ok := _u.mutation.KeyPrefix(); ok {
 		_spec.SetField(eventsource.FieldKeyPrefix, field.TypeString, value)
+	}
+	if _u.mutation.KeyPrefixCleared() {
+		_spec.ClearField(eventsource.FieldKeyPrefix, field.TypeString)
 	}
 	if value, ok := _u.mutation.KeyHash(); ok {
 		_spec.SetField(eventsource.FieldKeyHash, field.TypeString, value)
 	}
+	if _u.mutation.KeyHashCleared() {
+		_spec.ClearField(eventsource.FieldKeyHash, field.TypeString)
+	}
 	if value, ok := _u.mutation.ServerOnly(); ok {
 		_spec.SetField(eventsource.FieldServerOnly, field.TypeBool, value)
 	}
-	if value, ok := _u.mutation.RegeneratedAt(); ok {
-		_spec.SetField(eventsource.FieldRegeneratedAt, field.TypeTime, value)
+	if value, ok := _u.mutation.KeyIssuedAt(); ok {
+		_spec.SetField(eventsource.FieldKeyIssuedAt, field.TypeTime, value)
 	}
-	if _u.mutation.RegeneratedAtCleared() {
-		_spec.ClearField(eventsource.FieldRegeneratedAt, field.TypeTime)
+	if _u.mutation.KeyIssuedAtCleared() {
+		_spec.ClearField(eventsource.FieldKeyIssuedAt, field.TypeTime)
 	}
 	if _u.mutation.WorkspaceCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -397,26 +389,6 @@ func (_u *EventSourceUpdateOne) SetNillableWorkspaceID(v *int64) *EventSourceUpd
 	return _u
 }
 
-// SetArchivedAt sets the "archived_at" field.
-func (_u *EventSourceUpdateOne) SetArchivedAt(v time.Time) *EventSourceUpdateOne {
-	_u.mutation.SetArchivedAt(v)
-	return _u
-}
-
-// SetNillableArchivedAt sets the "archived_at" field if the given value is not nil.
-func (_u *EventSourceUpdateOne) SetNillableArchivedAt(v *time.Time) *EventSourceUpdateOne {
-	if v != nil {
-		_u.SetArchivedAt(*v)
-	}
-	return _u
-}
-
-// ClearArchivedAt clears the value of the "archived_at" field.
-func (_u *EventSourceUpdateOne) ClearArchivedAt() *EventSourceUpdateOne {
-	_u.mutation.ClearArchivedAt()
-	return _u
-}
-
 // SetKeyPrefix sets the "key_prefix" field.
 func (_u *EventSourceUpdateOne) SetKeyPrefix(v string) *EventSourceUpdateOne {
 	_u.mutation.SetKeyPrefix(v)
@@ -428,6 +400,12 @@ func (_u *EventSourceUpdateOne) SetNillableKeyPrefix(v *string) *EventSourceUpda
 	if v != nil {
 		_u.SetKeyPrefix(*v)
 	}
+	return _u
+}
+
+// ClearKeyPrefix clears the value of the "key_prefix" field.
+func (_u *EventSourceUpdateOne) ClearKeyPrefix() *EventSourceUpdateOne {
+	_u.mutation.ClearKeyPrefix()
 	return _u
 }
 
@@ -445,6 +423,12 @@ func (_u *EventSourceUpdateOne) SetNillableKeyHash(v *string) *EventSourceUpdate
 	return _u
 }
 
+// ClearKeyHash clears the value of the "key_hash" field.
+func (_u *EventSourceUpdateOne) ClearKeyHash() *EventSourceUpdateOne {
+	_u.mutation.ClearKeyHash()
+	return _u
+}
+
 // SetServerOnly sets the "server_only" field.
 func (_u *EventSourceUpdateOne) SetServerOnly(v bool) *EventSourceUpdateOne {
 	_u.mutation.SetServerOnly(v)
@@ -459,23 +443,23 @@ func (_u *EventSourceUpdateOne) SetNillableServerOnly(v *bool) *EventSourceUpdat
 	return _u
 }
 
-// SetRegeneratedAt sets the "regenerated_at" field.
-func (_u *EventSourceUpdateOne) SetRegeneratedAt(v time.Time) *EventSourceUpdateOne {
-	_u.mutation.SetRegeneratedAt(v)
+// SetKeyIssuedAt sets the "key_issued_at" field.
+func (_u *EventSourceUpdateOne) SetKeyIssuedAt(v time.Time) *EventSourceUpdateOne {
+	_u.mutation.SetKeyIssuedAt(v)
 	return _u
 }
 
-// SetNillableRegeneratedAt sets the "regenerated_at" field if the given value is not nil.
-func (_u *EventSourceUpdateOne) SetNillableRegeneratedAt(v *time.Time) *EventSourceUpdateOne {
+// SetNillableKeyIssuedAt sets the "key_issued_at" field if the given value is not nil.
+func (_u *EventSourceUpdateOne) SetNillableKeyIssuedAt(v *time.Time) *EventSourceUpdateOne {
 	if v != nil {
-		_u.SetRegeneratedAt(*v)
+		_u.SetKeyIssuedAt(*v)
 	}
 	return _u
 }
 
-// ClearRegeneratedAt clears the value of the "regenerated_at" field.
-func (_u *EventSourceUpdateOne) ClearRegeneratedAt() *EventSourceUpdateOne {
-	_u.mutation.ClearRegeneratedAt()
+// ClearKeyIssuedAt clears the value of the "key_issued_at" field.
+func (_u *EventSourceUpdateOne) ClearKeyIssuedAt() *EventSourceUpdateOne {
+	_u.mutation.ClearKeyIssuedAt()
 	return _u
 }
 
@@ -636,26 +620,26 @@ func (_u *EventSourceUpdateOne) sqlSave(ctx context.Context) (_node *EventSource
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(eventsource.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if value, ok := _u.mutation.ArchivedAt(); ok {
-		_spec.SetField(eventsource.FieldArchivedAt, field.TypeTime, value)
-	}
-	if _u.mutation.ArchivedAtCleared() {
-		_spec.ClearField(eventsource.FieldArchivedAt, field.TypeTime)
-	}
 	if value, ok := _u.mutation.KeyPrefix(); ok {
 		_spec.SetField(eventsource.FieldKeyPrefix, field.TypeString, value)
+	}
+	if _u.mutation.KeyPrefixCleared() {
+		_spec.ClearField(eventsource.FieldKeyPrefix, field.TypeString)
 	}
 	if value, ok := _u.mutation.KeyHash(); ok {
 		_spec.SetField(eventsource.FieldKeyHash, field.TypeString, value)
 	}
+	if _u.mutation.KeyHashCleared() {
+		_spec.ClearField(eventsource.FieldKeyHash, field.TypeString)
+	}
 	if value, ok := _u.mutation.ServerOnly(); ok {
 		_spec.SetField(eventsource.FieldServerOnly, field.TypeBool, value)
 	}
-	if value, ok := _u.mutation.RegeneratedAt(); ok {
-		_spec.SetField(eventsource.FieldRegeneratedAt, field.TypeTime, value)
+	if value, ok := _u.mutation.KeyIssuedAt(); ok {
+		_spec.SetField(eventsource.FieldKeyIssuedAt, field.TypeTime, value)
 	}
-	if _u.mutation.RegeneratedAtCleared() {
-		_spec.ClearField(eventsource.FieldRegeneratedAt, field.TypeTime)
+	if _u.mutation.KeyIssuedAtCleared() {
+		_spec.ClearField(eventsource.FieldKeyIssuedAt, field.TypeTime)
 	}
 	if _u.mutation.WorkspaceCleared() {
 		edge := &sqlgraph.EdgeSpec{

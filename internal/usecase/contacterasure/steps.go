@@ -215,7 +215,7 @@ func publishErased(ctx context.Context, s *ent.Scoped, t *Target, pub events.Pur
 		RequesterKind:  t.Requester.Kind,
 		RequesterID:    t.Requester.ID,
 		ContactID:      t.ContactID,
-		VisitorIDs:     t.VisitorIDs,
+		VisitorIDs:     lo.Map(t.Visitors, func(v events.VisitorRef, _ int) string { return v.VisitorID }),
 		EmailHash:      hash(t.Email),
 		PhoneHash:      hash(t.Phone),
 	})

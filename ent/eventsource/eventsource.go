@@ -21,8 +21,6 @@ const (
 	FieldUpdatedAt = "updated_at"
 	// FieldWorkspaceID holds the string denoting the workspace_id field in the database.
 	FieldWorkspaceID = "workspace_id"
-	// FieldArchivedAt holds the string denoting the archived_at field in the database.
-	FieldArchivedAt = "archived_at"
 	// FieldPlatform holds the string denoting the platform field in the database.
 	FieldPlatform = "platform"
 	// FieldKeyPrefix holds the string denoting the key_prefix field in the database.
@@ -31,8 +29,8 @@ const (
 	FieldKeyHash = "key_hash"
 	// FieldServerOnly holds the string denoting the server_only field in the database.
 	FieldServerOnly = "server_only"
-	// FieldRegeneratedAt holds the string denoting the regenerated_at field in the database.
-	FieldRegeneratedAt = "regenerated_at"
+	// FieldKeyIssuedAt holds the string denoting the key_issued_at field in the database.
+	FieldKeyIssuedAt = "key_issued_at"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// EdgeVisitors holds the string denoting the visitors edge name in mutations.
@@ -61,12 +59,11 @@ var Columns = []string{
 	FieldCreatedAt,
 	FieldUpdatedAt,
 	FieldWorkspaceID,
-	FieldArchivedAt,
 	FieldPlatform,
 	FieldKeyPrefix,
 	FieldKeyHash,
 	FieldServerOnly,
-	FieldRegeneratedAt,
+	FieldKeyIssuedAt,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -140,11 +137,6 @@ func ByWorkspaceID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldWorkspaceID, opts...).ToFunc()
 }
 
-// ByArchivedAt orders the results by the archived_at field.
-func ByArchivedAt(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldArchivedAt, opts...).ToFunc()
-}
-
 // ByPlatform orders the results by the platform field.
 func ByPlatform(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldPlatform, opts...).ToFunc()
@@ -165,9 +157,9 @@ func ByServerOnly(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldServerOnly, opts...).ToFunc()
 }
 
-// ByRegeneratedAt orders the results by the regenerated_at field.
-func ByRegeneratedAt(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldRegeneratedAt, opts...).ToFunc()
+// ByKeyIssuedAt orders the results by the key_issued_at field.
+func ByKeyIssuedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldKeyIssuedAt, opts...).ToFunc()
 }
 
 // ByWorkspaceField orders the results by workspace field.

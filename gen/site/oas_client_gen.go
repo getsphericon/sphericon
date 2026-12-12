@@ -815,41 +815,37 @@ type Invoker interface {
 	//
 	// GET /workspaces/{workspaceId}/automations/{automationId}/enrollments
 	SiteEnrollmentsList(ctx context.Context, params SiteEnrollmentsListParams) (*SiteEnrollmentsListOK, error)
-	// SiteEventSourcesArchive invokes SiteEventSources_archive operation.
+	// SiteEventSourcesIssueKey invokes SiteEventSources_issueKey operation.
 	//
-	// Archive an Event source (ADR 0100): its Key stops working and it leaves the list. Creating the
-	// platform's Event source again unarchives it with a new Key. Owners and admins only.
+	// Issue the platform's Key; it is returned once. The first call makes the Event source (the platform's
+	// connect); on one that holds a Key it replaces it (a regeneration: the old Key stops working at
+	// once); on a disconnected one it opens the door again with its Visitors. Owners and admins only.
 	//
-	// POST /workspaces/{workspaceId}/event-sources/{id}/archive
-	SiteEventSourcesArchive(ctx context.Context, params SiteEventSourcesArchiveParams) (*SiteEventSourceResource, error)
-	// SiteEventSourcesCreate invokes SiteEventSources_create operation.
-	//
-	// Create the Event source of a platform; the Key is returned once. Creating the platform's Event
-	// source again after it was archived unarchives the same one with a new Key. A platform that already
-	// has one is 409. Owners and admins only.
-	//
-	// POST /workspaces/{workspaceId}/event-sources
-	SiteEventSourcesCreate(ctx context.Context, request *SiteCreateEventSourceInput, params SiteEventSourcesCreateParams) (*SiteEventSourceKeyResponse, error)
+	// POST /workspaces/{workspaceId}/event-sources/{platform}/key
+	SiteEventSourcesIssueKey(ctx context.Context, params SiteEventSourcesIssueKeyParams) (*SiteEventSourceKeyResponse, error)
 	// SiteEventSourcesList invokes SiteEventSources_list operation.
 	//
-	// List the Workspace's Event sources, at most one per platform. Owners and admins only.
+	// List the Workspace's Event sources, at most one per platform: those that were ever connected,
+	// disconnected ones included (their `keyPrefix` is null). Owners and admins only.
 	//
 	// GET /workspaces/{workspaceId}/event-sources
 	SiteEventSourcesList(ctx context.Context, params SiteEventSourcesListParams) ([]SiteEventSourceResource, error)
-	// SiteEventSourcesRegenerate invokes SiteEventSources_regenerate operation.
+	// SiteEventSourcesRevokeKey invokes SiteEventSources_revokeKey operation.
 	//
-	// Replace the Key: the old one stops working at once and the new one is returned once. Owners and
-	// admins only.
+	// Revoke the platform's Key (the console's disconnect): the Key stops working at once, and the Event
+	// source with its Visitors, its dedup namespace and its server-only declaration stay. A platform that
+	// never connected is 404. Owners and admins only.
 	//
-	// POST /workspaces/{workspaceId}/event-sources/{id}/regenerate
-	SiteEventSourcesRegenerate(ctx context.Context, params SiteEventSourcesRegenerateParams) (*SiteEventSourceKeyResponse, error)
+	// DELETE /workspaces/{workspaceId}/event-sources/{platform}/key
+	SiteEventSourcesRevokeKey(ctx context.Context, params SiteEventSourcesRevokeKeyParams) error
 	// SiteEventSourcesUpdate invokes SiteEventSources_update operation.
 	//
-	// Declare whether an Event source receives only from server-side sources (ADR 0236). An Identify
-	// through a declared one is proven (it overwrites core attributes and fills alias keys); through any
-	// other it is a claim. The change is in the Audit log. Owners and admins only.
+	// Declare whether the platform's Event source receives only from server-side sources (ADR 0236). An
+	// Identify through a declared one is proven (it overwrites core attributes and fills alias keys);
+	// through any other it is a claim. The change is in the Audit log. A platform that never connected is
+	// 404. Owners and admins only.
 	//
-	// PATCH /workspaces/{workspaceId}/event-sources/{id}
+	// PATCH /workspaces/{workspaceId}/event-sources/{platform}
 	SiteEventSourcesUpdate(ctx context.Context, request *SiteUpdateEventSourceInput, params SiteEventSourcesUpdateParams) (*SiteEventSourceResource, error)
 	// SiteEventsActions invokes SiteEvents_actions operation.
 	//
@@ -17753,22 +17749,23 @@ func (c *Client) sendSiteEnrollmentsList(ctx context.Context, params SiteEnrollm
 	return result, nil
 }
 
-// SiteEventSourcesArchive invokes SiteEventSources_archive operation.
+// SiteEventSourcesIssueKey invokes SiteEventSources_issueKey operation.
 //
-// Archive an Event source (ADR 0100): its Key stops working and it leaves the list. Creating the
-// platform's Event source again unarchives it with a new Key. Owners and admins only.
+// Issue the platform's Key; it is returned once. The first call makes the Event source (the platform's
+// connect); on one that holds a Key it replaces it (a regeneration: the old Key stops working at
+// once); on a disconnected one it opens the door again with its Visitors. Owners and admins only.
 //
-// POST /workspaces/{workspaceId}/event-sources/{id}/archive
-func (c *Client) SiteEventSourcesArchive(ctx context.Context, params SiteEventSourcesArchiveParams) (*SiteEventSourceResource, error) {
-	res, err := c.sendSiteEventSourcesArchive(ctx, params)
+// POST /workspaces/{workspaceId}/event-sources/{platform}/key
+func (c *Client) SiteEventSourcesIssueKey(ctx context.Context, params SiteEventSourcesIssueKeyParams) (*SiteEventSourceKeyResponse, error) {
+	res, err := c.sendSiteEventSourcesIssueKey(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendSiteEventSourcesArchive(ctx context.Context, params SiteEventSourcesArchiveParams) (res *SiteEventSourceResource, err error) {
+func (c *Client) sendSiteEventSourcesIssueKey(ctx context.Context, params SiteEventSourcesIssueKeyParams) (res *SiteEventSourceKeyResponse, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteEventSources_archive"),
+		otelogen.OperationID("SiteEventSources_issueKey"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/event-sources/{id}/archive"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/event-sources/{platform}/key"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -17784,7 +17781,7 @@ func (c *Client) sendSiteEventSourcesArchive(ctx context.Context, params SiteEve
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteEventSourcesArchiveOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteEventSourcesIssueKeyOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -17826,17 +17823,14 @@ func (c *Client) sendSiteEventSourcesArchive(ctx context.Context, params SiteEve
 	}
 	pathParts[2] = "/event-sources/"
 	{
-		// Encode "id" parameter.
+		// Encode "platform" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "platform",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
+			return e.EncodeValue(conv.StringToString(string(params.Platform)))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -17846,7 +17840,7 @@ func (c *Client) sendSiteEventSourcesArchive(ctx context.Context, params SiteEve
 		}
 		pathParts[3] = encoded
 	}
-	pathParts[4] = "/archive"
+	pathParts[4] = "/key"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -17860,7 +17854,7 @@ func (c *Client) sendSiteEventSourcesArchive(ctx context.Context, params SiteEve
 		var satisfied bitset
 		{
 			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, SiteEventSourcesArchiveOperation, r); {
+			switch err := c.securityApiKeyAuth(ctx, SiteEventSourcesIssueKeyOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -17903,147 +17897,7 @@ func (c *Client) sendSiteEventSourcesArchive(ctx context.Context, params SiteEve
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeSiteEventSourcesArchiveResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// SiteEventSourcesCreate invokes SiteEventSources_create operation.
-//
-// Create the Event source of a platform; the Key is returned once. Creating the platform's Event
-// source again after it was archived unarchives the same one with a new Key. A platform that already
-// has one is 409. Owners and admins only.
-//
-// POST /workspaces/{workspaceId}/event-sources
-func (c *Client) SiteEventSourcesCreate(ctx context.Context, request *SiteCreateEventSourceInput, params SiteEventSourcesCreateParams) (*SiteEventSourceKeyResponse, error) {
-	res, err := c.sendSiteEventSourcesCreate(ctx, request, params)
-	return res, err
-}
-
-func (c *Client) sendSiteEventSourcesCreate(ctx context.Context, request *SiteCreateEventSourceInput, params SiteEventSourcesCreateParams) (res *SiteEventSourceKeyResponse, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteEventSources_create"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/event-sources"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteEventSourcesCreateOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [3]string
-	pathParts[0] = "/workspaces/"
-	{
-		// Encode "workspaceId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "workspaceId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.WorkspaceId); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/event-sources"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeSiteEventSourcesCreateRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, SiteEventSourcesCreateOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeSiteEventSourcesCreateResponse(resp)
+	result, err := decodeSiteEventSourcesIssueKeyResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -18053,7 +17907,8 @@ func (c *Client) sendSiteEventSourcesCreate(ctx context.Context, request *SiteCr
 
 // SiteEventSourcesList invokes SiteEventSources_list operation.
 //
-// List the Workspace's Event sources, at most one per platform. Owners and admins only.
+// List the Workspace's Event sources, at most one per platform: those that were ever connected,
+// disconnected ones included (their `keyPrefix` is null). Owners and admins only.
 //
 // GET /workspaces/{workspaceId}/event-sources
 func (c *Client) SiteEventSourcesList(ctx context.Context, params SiteEventSourcesListParams) ([]SiteEventSourceResource, error) {
@@ -18186,22 +18041,23 @@ func (c *Client) sendSiteEventSourcesList(ctx context.Context, params SiteEventS
 	return result, nil
 }
 
-// SiteEventSourcesRegenerate invokes SiteEventSources_regenerate operation.
+// SiteEventSourcesRevokeKey invokes SiteEventSources_revokeKey operation.
 //
-// Replace the Key: the old one stops working at once and the new one is returned once. Owners and
-// admins only.
+// Revoke the platform's Key (the console's disconnect): the Key stops working at once, and the Event
+// source with its Visitors, its dedup namespace and its server-only declaration stay. A platform that
+// never connected is 404. Owners and admins only.
 //
-// POST /workspaces/{workspaceId}/event-sources/{id}/regenerate
-func (c *Client) SiteEventSourcesRegenerate(ctx context.Context, params SiteEventSourcesRegenerateParams) (*SiteEventSourceKeyResponse, error) {
-	res, err := c.sendSiteEventSourcesRegenerate(ctx, params)
-	return res, err
+// DELETE /workspaces/{workspaceId}/event-sources/{platform}/key
+func (c *Client) SiteEventSourcesRevokeKey(ctx context.Context, params SiteEventSourcesRevokeKeyParams) error {
+	_, err := c.sendSiteEventSourcesRevokeKey(ctx, params)
+	return err
 }
 
-func (c *Client) sendSiteEventSourcesRegenerate(ctx context.Context, params SiteEventSourcesRegenerateParams) (res *SiteEventSourceKeyResponse, err error) {
+func (c *Client) sendSiteEventSourcesRevokeKey(ctx context.Context, params SiteEventSourcesRevokeKeyParams) (res *SiteEventSourcesRevokeKeyNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteEventSources_regenerate"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/event-sources/{id}/regenerate"),
+		otelogen.OperationID("SiteEventSources_revokeKey"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/event-sources/{platform}/key"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -18217,7 +18073,7 @@ func (c *Client) sendSiteEventSourcesRegenerate(ctx context.Context, params Site
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteEventSourcesRegenerateOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteEventSourcesRevokeKeyOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -18259,17 +18115,14 @@ func (c *Client) sendSiteEventSourcesRegenerate(ctx context.Context, params Site
 	}
 	pathParts[2] = "/event-sources/"
 	{
-		// Encode "id" parameter.
+		// Encode "platform" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "platform",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
+			return e.EncodeValue(conv.StringToString(string(params.Platform)))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -18279,11 +18132,11 @@ func (c *Client) sendSiteEventSourcesRegenerate(ctx context.Context, params Site
 		}
 		pathParts[3] = encoded
 	}
-	pathParts[4] = "/regenerate"
+	pathParts[4] = "/key"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
+	r, err := ht.NewRequest(ctx, "DELETE", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
@@ -18293,7 +18146,7 @@ func (c *Client) sendSiteEventSourcesRegenerate(ctx context.Context, params Site
 		var satisfied bitset
 		{
 			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, SiteEventSourcesRegenerateOperation, r); {
+			switch err := c.securityApiKeyAuth(ctx, SiteEventSourcesRevokeKeyOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -18336,7 +18189,7 @@ func (c *Client) sendSiteEventSourcesRegenerate(ctx context.Context, params Site
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeSiteEventSourcesRegenerateResponse(resp)
+	result, err := decodeSiteEventSourcesRevokeKeyResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -18346,11 +18199,12 @@ func (c *Client) sendSiteEventSourcesRegenerate(ctx context.Context, params Site
 
 // SiteEventSourcesUpdate invokes SiteEventSources_update operation.
 //
-// Declare whether an Event source receives only from server-side sources (ADR 0236). An Identify
-// through a declared one is proven (it overwrites core attributes and fills alias keys); through any
-// other it is a claim. The change is in the Audit log. Owners and admins only.
+// Declare whether the platform's Event source receives only from server-side sources (ADR 0236). An
+// Identify through a declared one is proven (it overwrites core attributes and fills alias keys);
+// through any other it is a claim. The change is in the Audit log. A platform that never connected is
+// 404. Owners and admins only.
 //
-// PATCH /workspaces/{workspaceId}/event-sources/{id}
+// PATCH /workspaces/{workspaceId}/event-sources/{platform}
 func (c *Client) SiteEventSourcesUpdate(ctx context.Context, request *SiteUpdateEventSourceInput, params SiteEventSourcesUpdateParams) (*SiteEventSourceResource, error) {
 	res, err := c.sendSiteEventSourcesUpdate(ctx, request, params)
 	return res, err
@@ -18360,7 +18214,7 @@ func (c *Client) sendSiteEventSourcesUpdate(ctx context.Context, request *SiteUp
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteEventSources_update"),
 		semconv.HTTPRequestMethodKey.String("PATCH"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/event-sources/{id}"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/event-sources/{platform}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -18418,17 +18272,14 @@ func (c *Client) sendSiteEventSourcesUpdate(ctx context.Context, request *SiteUp
 	}
 	pathParts[2] = "/event-sources/"
 	{
-		// Encode "id" parameter.
+		// Encode "platform" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
+			Param:   "platform",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ID); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
+			return e.EncodeValue(conv.StringToString(string(params.Platform)))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}

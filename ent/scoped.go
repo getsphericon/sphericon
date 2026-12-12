@@ -42232,6 +42232,7 @@ func (s *Scoped) writeEvent(ctx context.Context, verb string, where []predicate.
 func (s *Scoped) checkEvent(ctx context.Context, ms ...*EventMutation) error {
 	return s.verifyRefs(ctx,
 		scopedRef{name: "contact", entity: "Contact", table: "contacts", ids: refIDs(ms, (*EventMutation).ContactIDs)},
+		scopedRef{name: "event_source", entity: "EventSource", table: "event_sources", ids: refIDs(ms, (*EventMutation).EventSourceIDs)},
 		scopedRef{name: "broadcast", entity: "Broadcast", table: "broadcasts", ids: refIDs(ms, (*EventMutation).BroadcastIDs)},
 		scopedRef{name: "automation", entity: "Automation", table: "automations", ids: refIDs(ms, (*EventMutation).AutomationIDs)},
 		scopedRef{name: "automation_version", entity: "AutomationVersion", table: "automation_versions", ids: refIDs(ms, (*EventMutation).AutomationVersionIDs)},
@@ -42429,6 +42430,24 @@ func (x *EventScopedCreate) SetNillableVisitorID(v *string) *EventScopedCreate {
 }
 
 const RoleOf_EventScopedCreate_SetNillableVisitorID = RoleStep
+
+// SetEventSourceID sets the "event_source_id" field.
+func (x *EventScopedCreate) SetEventSourceID(v int64) *EventScopedCreate {
+	x.set = append(x.set, func(b *EventCreate) { b.SetEventSourceID(v) })
+	return x
+}
+
+const RoleOf_EventScopedCreate_SetEventSourceID = RoleStep
+
+// SetNillableEventSourceID sets the "event_source_id" field if the given value is not nil.
+func (x *EventScopedCreate) SetNillableEventSourceID(v *int64) *EventScopedCreate {
+	if v != nil {
+		x.SetEventSourceID(*v)
+	}
+	return x
+}
+
+const RoleOf_EventScopedCreate_SetNillableEventSourceID = RoleStep
 
 // SetSubjectID sets the "subject_id" field.
 func (x *EventScopedCreate) SetSubjectID(v string) *EventScopedCreate {
@@ -42724,6 +42743,14 @@ func (x *EventScopedCreate) SetContact(v *Contact) *EventScopedCreate {
 
 const RoleOf_EventScopedCreate_SetContact = RoleStep
 
+// SetEventSource sets the "event_source" edge to the EventSource entity.
+func (x *EventScopedCreate) SetEventSource(v *EventSource) *EventScopedCreate {
+	x.set = append(x.set, func(b *EventCreate) { b.SetEventSource(v) })
+	return x
+}
+
+const RoleOf_EventScopedCreate_SetEventSource = RoleStep
+
 // SetBroadcast sets the "broadcast" edge to the Broadcast entity.
 func (x *EventScopedCreate) SetBroadcast(v *Broadcast) *EventScopedCreate {
 	x.set = append(x.set, func(b *EventCreate) { b.SetBroadcast(v) })
@@ -42940,6 +42967,22 @@ func (u *EventScopedUpsert) ClearVisitorID() *EventScopedUpsert {
 }
 
 const RoleOf_EventScopedUpsert_ClearVisitorID = RoleStep
+
+// UpdateEventSourceID sets the "event_source_id" field to the value that was provided on create.
+func (u *EventScopedUpsert) UpdateEventSourceID() *EventScopedUpsert {
+	u.u.SetExcluded(event.FieldEventSourceID)
+	return u
+}
+
+const RoleOf_EventScopedUpsert_UpdateEventSourceID = RoleStep
+
+// ClearEventSourceID clears the value of the "event_source_id" field.
+func (u *EventScopedUpsert) ClearEventSourceID() *EventScopedUpsert {
+	u.u.SetNull(event.FieldEventSourceID)
+	return u
+}
+
+const RoleOf_EventScopedUpsert_ClearEventSourceID = RoleStep
 
 // SetSubjectID sets the "subject_id" field.
 func (u *EventScopedUpsert) SetSubjectID(v string) *EventScopedUpsert {
@@ -43401,6 +43444,32 @@ func (x *EventScopedUpdateOne) ClearVisitorID() *EventScopedUpdateOne {
 
 const RoleOf_EventScopedUpdateOne_ClearVisitorID = RoleStep
 
+// SetEventSourceID sets the "event_source_id" field.
+func (x *EventScopedUpdateOne) SetEventSourceID(v int64) *EventScopedUpdateOne {
+	x.set = append(x.set, func(b *EventUpdateOne) { b.SetEventSourceID(v) })
+	return x
+}
+
+const RoleOf_EventScopedUpdateOne_SetEventSourceID = RoleStep
+
+// SetNillableEventSourceID sets the "event_source_id" field if the given value is not nil.
+func (x *EventScopedUpdateOne) SetNillableEventSourceID(v *int64) *EventScopedUpdateOne {
+	if v != nil {
+		x.SetEventSourceID(*v)
+	}
+	return x
+}
+
+const RoleOf_EventScopedUpdateOne_SetNillableEventSourceID = RoleStep
+
+// ClearEventSourceID clears the value of the "event_source_id" field.
+func (x *EventScopedUpdateOne) ClearEventSourceID() *EventScopedUpdateOne {
+	x.set = append(x.set, func(b *EventUpdateOne) { b.ClearEventSourceID() })
+	return x
+}
+
+const RoleOf_EventScopedUpdateOne_ClearEventSourceID = RoleStep
+
 // SetSubjectID sets the "subject_id" field.
 func (x *EventScopedUpdateOne) SetSubjectID(v string) *EventScopedUpdateOne {
 	x.set = append(x.set, func(b *EventUpdateOne) { b.SetSubjectID(v) })
@@ -43641,6 +43710,22 @@ func (x *EventScopedUpdateOne) ClearContact() *EventScopedUpdateOne {
 
 const RoleOf_EventScopedUpdateOne_ClearContact = RoleStep
 
+// SetEventSource sets the "event_source" edge to the EventSource entity.
+func (x *EventScopedUpdateOne) SetEventSource(v *EventSource) *EventScopedUpdateOne {
+	x.set = append(x.set, func(b *EventUpdateOne) { b.SetEventSource(v) })
+	return x
+}
+
+const RoleOf_EventScopedUpdateOne_SetEventSource = RoleStep
+
+// ClearEventSource clears the "event_source" edge to the EventSource entity.
+func (x *EventScopedUpdateOne) ClearEventSource() *EventScopedUpdateOne {
+	x.set = append(x.set, func(b *EventUpdateOne) { b.ClearEventSource() })
+	return x
+}
+
+const RoleOf_EventScopedUpdateOne_ClearEventSource = RoleStep
+
 // SetBroadcast sets the "broadcast" edge to the Broadcast entity.
 func (x *EventScopedUpdateOne) SetBroadcast(v *Broadcast) *EventScopedUpdateOne {
 	x.set = append(x.set, func(b *EventUpdateOne) { b.SetBroadcast(v) })
@@ -43857,6 +43942,32 @@ func (x *EventScopedUpdate) ClearVisitorID() *EventScopedUpdate {
 }
 
 const RoleOf_EventScopedUpdate_ClearVisitorID = RoleStep
+
+// SetEventSourceID sets the "event_source_id" field.
+func (x *EventScopedUpdate) SetEventSourceID(v int64) *EventScopedUpdate {
+	x.set = append(x.set, func(b *EventUpdate) { b.SetEventSourceID(v) })
+	return x
+}
+
+const RoleOf_EventScopedUpdate_SetEventSourceID = RoleStep
+
+// SetNillableEventSourceID sets the "event_source_id" field if the given value is not nil.
+func (x *EventScopedUpdate) SetNillableEventSourceID(v *int64) *EventScopedUpdate {
+	if v != nil {
+		x.SetEventSourceID(*v)
+	}
+	return x
+}
+
+const RoleOf_EventScopedUpdate_SetNillableEventSourceID = RoleStep
+
+// ClearEventSourceID clears the value of the "event_source_id" field.
+func (x *EventScopedUpdate) ClearEventSourceID() *EventScopedUpdate {
+	x.set = append(x.set, func(b *EventUpdate) { b.ClearEventSourceID() })
+	return x
+}
+
+const RoleOf_EventScopedUpdate_ClearEventSourceID = RoleStep
 
 // SetSubjectID sets the "subject_id" field.
 func (x *EventScopedUpdate) SetSubjectID(v string) *EventScopedUpdate {
@@ -44098,6 +44209,22 @@ func (x *EventScopedUpdate) ClearContact() *EventScopedUpdate {
 
 const RoleOf_EventScopedUpdate_ClearContact = RoleStep
 
+// SetEventSource sets the "event_source" edge to the EventSource entity.
+func (x *EventScopedUpdate) SetEventSource(v *EventSource) *EventScopedUpdate {
+	x.set = append(x.set, func(b *EventUpdate) { b.SetEventSource(v) })
+	return x
+}
+
+const RoleOf_EventScopedUpdate_SetEventSource = RoleStep
+
+// ClearEventSource clears the "event_source" edge to the EventSource entity.
+func (x *EventScopedUpdate) ClearEventSource() *EventScopedUpdate {
+	x.set = append(x.set, func(b *EventUpdate) { b.ClearEventSource() })
+	return x
+}
+
+const RoleOf_EventScopedUpdate_ClearEventSource = RoleStep
+
 // SetBroadcast sets the "broadcast" edge to the Broadcast entity.
 func (x *EventScopedUpdate) SetBroadcast(v *Broadcast) *EventScopedUpdate {
 	x.set = append(x.set, func(b *EventUpdate) { b.SetBroadcast(v) })
@@ -44196,21 +44323,17 @@ type EventSourceScoped struct{ s *Scoped }
 func (s *Scoped) EventSource() *EventSourceScoped { return &EventSourceScoped{s: s} }
 
 const (
-	TypeOf_EventSourceScoped                   = TypeWrapper
-	EntityOf_EventSourceScoped                 = "EventSource"
-	RoleOf_Scoped_EventSource                  = RoleNone
-	RoleOf_EventSourceScoped_Query             = RoleRead
-	RoleOf_EventSourceScoped_QueryWithArchived = RoleRead
-	RoleOf_EventSourceScoped_QueryArchived     = RoleRead
-	RoleOf_EventSourceScoped_Archive           = RoleStart
-	RoleOf_EventSourceScoped_Unarchive         = RoleStart
-	RoleOf_EventSourceScoped_Get               = RoleRead
-	RoleOf_EventSourceScoped_PurgeOneID        = RoleStart
-	RoleOf_EventSourceScoped_UpdateOneID       = RoleStart
-	RoleOf_EventSourceScoped_Purge             = RoleStart
-	RoleOf_EventSourceScoped_Create            = RoleStart
-	RoleOf_EventSourceScoped_CreateBulk        = RoleStart
-	RoleOf_EventSourceScoped_Update            = RoleStart
+	TypeOf_EventSourceScoped             = TypeWrapper
+	EntityOf_EventSourceScoped           = "EventSource"
+	RoleOf_Scoped_EventSource            = RoleNone
+	RoleOf_EventSourceScoped_Query       = RoleRead
+	RoleOf_EventSourceScoped_Get         = RoleRead
+	RoleOf_EventSourceScoped_DeleteOneID = RoleStart
+	RoleOf_EventSourceScoped_UpdateOneID = RoleStart
+	RoleOf_EventSourceScoped_Delete      = RoleStart
+	RoleOf_EventSourceScoped_Create      = RoleStart
+	RoleOf_EventSourceScoped_CreateBulk  = RoleStart
+	RoleOf_EventSourceScoped_Update      = RoleStart
 )
 
 // inEventSource confines predicates of EventSource rows to the Workspace of s: every read and write of
@@ -44219,29 +44342,14 @@ func (s *Scoped) inEventSource(ps ...predicate.EventSource) []predicate.EventSou
 	return append([]predicate.EventSource{eventsource.WorkspaceID(s.ws)}, ps...)
 }
 
-// Query returns a EventSource query already confined to the Workspace, hiding archived rows
-// (a list query; QueryWithArchived sees them too).
+// Query returns a EventSource query already confined to the Workspace.
 func (t *EventSourceScoped) Query() *EventSourceQuery {
-	return t.s.c.EventSource.Query().Where(t.s.inEventSource(eventsource.ArchivedAtIsNil())...)
-}
-
-// all returns a EventSource query confined to the Workspace that also sees the rows put aside.
-func (t *EventSourceScoped) all() *EventSourceQuery {
 	return t.s.c.EventSource.Query().Where(t.s.inEventSource()...)
 }
 
-// QueryWithArchived returns a EventSource query confined to the Workspace that also sees archived rows.
-func (t *EventSourceScoped) QueryWithArchived() *EventSourceQuery { return t.all() }
-
-// QueryArchived returns a EventSource query confined to the Workspace that sees only archived rows
-// (the archived view).
-func (t *EventSourceScoped) QueryArchived() *EventSourceQuery {
-	return t.all().Where(eventsource.ArchivedAtNotNil())
-}
-
-// Get returns the EventSource with the id, archived or not; a row of another Workspace is not found.
+// Get returns the EventSource with the id; a row of another Workspace is not found.
 func (t *EventSourceScoped) Get(ctx context.Context, id int64) (*EventSource, error) {
-	return t.all().Where(eventsource.ID(id)).Only(ctx)
+	return t.Query().Where(eventsource.ID(id)).Only(ctx)
 }
 
 // writeEventSource runs a write of EventSource rows: run builds it on the client of the scope it is
@@ -44316,34 +44424,6 @@ func (s *Scoped) checkEventSource(ctx context.Context, ms ...*EventSourceMutatio
 	)
 }
 
-// Archive stamps archived_at, at `at`, on the kept EventSource with the id (ps fence it further); a row of
-// another Workspace, an already archived row or one a predicate excludes is not found.
-func (t *EventSourceScoped) Archive(ctx context.Context, id int64, at time.Time, ps ...predicate.EventSource) error {
-	where := append(t.s.inEventSource(eventsource.ID(id), eventsource.ArchivedAtIsNil()), ps...)
-	return t.setArchived(ctx, id, where, "archive", func(u *EventSourceUpdateOne) { u.SetArchivedAt(at) })
-}
-
-// Unarchive clears archived_at on the EventSource with the id. Unarchiving a kept row changes
-// nothing; only a row that does not exist in the Workspace is not found.
-func (t *EventSourceScoped) Unarchive(ctx context.Context, id int64) error {
-	where := t.s.inEventSource(eventsource.ID(id), eventsource.ArchivedAtNotNil())
-	err := t.setArchived(ctx, id, where, "unarchive", func(u *EventSourceUpdateOne) { u.ClearArchivedAt() })
-	if !IsNotFound(err) {
-		return err
-	}
-	_, err = t.Get(ctx, id)
-	return err
-}
-
-func (t *EventSourceScoped) setArchived(ctx context.Context, id int64, where []predicate.EventSource, verb string, set func(*EventSourceUpdateOne)) error {
-	return t.s.writeEventSource(ctx, verb, where, skipUnchanged, func(s *Scoped) (wrote[EventSource], error) {
-		u := s.c.EventSource.UpdateOneID(id).Where(where...)
-		set(u)
-		row, err := u.Save(ctx)
-		return wrote[EventSource]{rows: []*EventSource{row}}, err
-	})
-}
-
 // EventSourceScopedDeleteOne deletes one EventSource: it keeps the row's id and its fences, and builds the
 // ent delete on the client the delete runs on.
 type EventSourceScopedDeleteOne struct {
@@ -44352,8 +44432,8 @@ type EventSourceScopedDeleteOne struct {
 	where []predicate.EventSource
 }
 
-// PurgeOneID physically removes the EventSource with the id; a row of another Workspace is not found.
-func (t *EventSourceScoped) PurgeOneID(id int64) *EventSourceScopedDeleteOne {
+// DeleteOneID deletes the EventSource with the id; a row of another Workspace is not found.
+func (t *EventSourceScoped) DeleteOneID(id int64) *EventSourceScopedDeleteOne {
 	return &EventSourceScopedDeleteOne{s: t.s, id: id}
 }
 
@@ -44385,8 +44465,8 @@ type EventSourceScopedDelete struct {
 	where []predicate.EventSource
 }
 
-// Purge physically removes the EventSource entities of the Workspace that match the predicates.
-func (t *EventSourceScoped) Purge() *EventSourceScopedDelete {
+// Delete deletes the EventSource entities of the Workspace that match the predicates.
+func (t *EventSourceScoped) Delete() *EventSourceScopedDelete {
 	return &EventSourceScopedDelete{s: t.s}
 }
 
@@ -44482,24 +44562,6 @@ func (x *EventSourceScopedCreate) SetNillableUpdatedAt(v *time.Time) *EventSourc
 
 const RoleOf_EventSourceScopedCreate_SetNillableUpdatedAt = RoleStep
 
-// SetArchivedAt sets the "archived_at" field.
-func (x *EventSourceScopedCreate) SetArchivedAt(v time.Time) *EventSourceScopedCreate {
-	x.set = append(x.set, func(b *EventSourceCreate) { b.SetArchivedAt(v) })
-	return x
-}
-
-const RoleOf_EventSourceScopedCreate_SetArchivedAt = RoleStep
-
-// SetNillableArchivedAt sets the "archived_at" field if the given value is not nil.
-func (x *EventSourceScopedCreate) SetNillableArchivedAt(v *time.Time) *EventSourceScopedCreate {
-	if v != nil {
-		x.SetArchivedAt(*v)
-	}
-	return x
-}
-
-const RoleOf_EventSourceScopedCreate_SetNillableArchivedAt = RoleStep
-
 // SetPlatform sets the "platform" field.
 func (x *EventSourceScopedCreate) SetPlatform(v eventsource.Platform) *EventSourceScopedCreate {
 	x.set = append(x.set, func(b *EventSourceCreate) { b.SetPlatform(v) })
@@ -44516,6 +44578,16 @@ func (x *EventSourceScopedCreate) SetKeyPrefix(v string) *EventSourceScopedCreat
 
 const RoleOf_EventSourceScopedCreate_SetKeyPrefix = RoleStep
 
+// SetNillableKeyPrefix sets the "key_prefix" field if the given value is not nil.
+func (x *EventSourceScopedCreate) SetNillableKeyPrefix(v *string) *EventSourceScopedCreate {
+	if v != nil {
+		x.SetKeyPrefix(*v)
+	}
+	return x
+}
+
+const RoleOf_EventSourceScopedCreate_SetNillableKeyPrefix = RoleStep
+
 // SetKeyHash sets the "key_hash" field.
 func (x *EventSourceScopedCreate) SetKeyHash(v string) *EventSourceScopedCreate {
 	x.set = append(x.set, func(b *EventSourceCreate) { b.SetKeyHash(v) })
@@ -44523,6 +44595,16 @@ func (x *EventSourceScopedCreate) SetKeyHash(v string) *EventSourceScopedCreate 
 }
 
 const RoleOf_EventSourceScopedCreate_SetKeyHash = RoleStep
+
+// SetNillableKeyHash sets the "key_hash" field if the given value is not nil.
+func (x *EventSourceScopedCreate) SetNillableKeyHash(v *string) *EventSourceScopedCreate {
+	if v != nil {
+		x.SetKeyHash(*v)
+	}
+	return x
+}
+
+const RoleOf_EventSourceScopedCreate_SetNillableKeyHash = RoleStep
 
 // SetServerOnly sets the "server_only" field.
 func (x *EventSourceScopedCreate) SetServerOnly(v bool) *EventSourceScopedCreate {
@@ -44542,23 +44624,23 @@ func (x *EventSourceScopedCreate) SetNillableServerOnly(v *bool) *EventSourceSco
 
 const RoleOf_EventSourceScopedCreate_SetNillableServerOnly = RoleStep
 
-// SetRegeneratedAt sets the "regenerated_at" field.
-func (x *EventSourceScopedCreate) SetRegeneratedAt(v time.Time) *EventSourceScopedCreate {
-	x.set = append(x.set, func(b *EventSourceCreate) { b.SetRegeneratedAt(v) })
+// SetKeyIssuedAt sets the "key_issued_at" field.
+func (x *EventSourceScopedCreate) SetKeyIssuedAt(v time.Time) *EventSourceScopedCreate {
+	x.set = append(x.set, func(b *EventSourceCreate) { b.SetKeyIssuedAt(v) })
 	return x
 }
 
-const RoleOf_EventSourceScopedCreate_SetRegeneratedAt = RoleStep
+const RoleOf_EventSourceScopedCreate_SetKeyIssuedAt = RoleStep
 
-// SetNillableRegeneratedAt sets the "regenerated_at" field if the given value is not nil.
-func (x *EventSourceScopedCreate) SetNillableRegeneratedAt(v *time.Time) *EventSourceScopedCreate {
+// SetNillableKeyIssuedAt sets the "key_issued_at" field if the given value is not nil.
+func (x *EventSourceScopedCreate) SetNillableKeyIssuedAt(v *time.Time) *EventSourceScopedCreate {
 	if v != nil {
-		x.SetRegeneratedAt(*v)
+		x.SetKeyIssuedAt(*v)
 	}
 	return x
 }
 
-const RoleOf_EventSourceScopedCreate_SetNillableRegeneratedAt = RoleStep
+const RoleOf_EventSourceScopedCreate_SetNillableKeyIssuedAt = RoleStep
 
 // AddVisitorIDs adds the "visitors" edge to the Visitor entity by IDs.
 func (x *EventSourceScopedCreate) AddVisitorIDs(ids ...int64) *EventSourceScopedCreate {
@@ -44709,36 +44791,6 @@ func (u *EventSourceScopedUpsert) UpdateUpdatedAt() *EventSourceScopedUpsert {
 
 const RoleOf_EventSourceScopedUpsert_UpdateUpdatedAt = RoleStep
 
-// SetArchivedAt sets the "archived_at" field.
-func (u *EventSourceScopedUpsert) SetArchivedAt(v time.Time) *EventSourceScopedUpsert {
-	u.u.Set(eventsource.FieldArchivedAt, v)
-	return u
-}
-
-const RoleOf_EventSourceScopedUpsert_SetArchivedAt = RoleStep
-
-const SetsState_EventSourceScopedUpsert_SetArchivedAt = "ArchivedAt"
-
-// UpdateArchivedAt sets the "archived_at" field to the value that was provided on create.
-func (u *EventSourceScopedUpsert) UpdateArchivedAt() *EventSourceScopedUpsert {
-	u.u.SetExcluded(eventsource.FieldArchivedAt)
-	return u
-}
-
-const RoleOf_EventSourceScopedUpsert_UpdateArchivedAt = RoleStep
-
-const SetsState_EventSourceScopedUpsert_UpdateArchivedAt = "ArchivedAt"
-
-// ClearArchivedAt clears the value of the "archived_at" field.
-func (u *EventSourceScopedUpsert) ClearArchivedAt() *EventSourceScopedUpsert {
-	u.u.SetNull(eventsource.FieldArchivedAt)
-	return u
-}
-
-const RoleOf_EventSourceScopedUpsert_ClearArchivedAt = RoleStep
-
-const ClearsState_EventSourceScopedUpsert_ClearArchivedAt = "ArchivedAt"
-
 // SetKeyPrefix sets the "key_prefix" field.
 func (u *EventSourceScopedUpsert) SetKeyPrefix(v string) *EventSourceScopedUpsert {
 	u.u.Set(eventsource.FieldKeyPrefix, v)
@@ -44754,6 +44806,14 @@ func (u *EventSourceScopedUpsert) UpdateKeyPrefix() *EventSourceScopedUpsert {
 }
 
 const RoleOf_EventSourceScopedUpsert_UpdateKeyPrefix = RoleStep
+
+// ClearKeyPrefix clears the value of the "key_prefix" field.
+func (u *EventSourceScopedUpsert) ClearKeyPrefix() *EventSourceScopedUpsert {
+	u.u.SetNull(eventsource.FieldKeyPrefix)
+	return u
+}
+
+const RoleOf_EventSourceScopedUpsert_ClearKeyPrefix = RoleStep
 
 // SetKeyHash sets the "key_hash" field.
 func (u *EventSourceScopedUpsert) SetKeyHash(v string) *EventSourceScopedUpsert {
@@ -44771,6 +44831,14 @@ func (u *EventSourceScopedUpsert) UpdateKeyHash() *EventSourceScopedUpsert {
 
 const RoleOf_EventSourceScopedUpsert_UpdateKeyHash = RoleStep
 
+// ClearKeyHash clears the value of the "key_hash" field.
+func (u *EventSourceScopedUpsert) ClearKeyHash() *EventSourceScopedUpsert {
+	u.u.SetNull(eventsource.FieldKeyHash)
+	return u
+}
+
+const RoleOf_EventSourceScopedUpsert_ClearKeyHash = RoleStep
+
 // SetServerOnly sets the "server_only" field.
 func (u *EventSourceScopedUpsert) SetServerOnly(v bool) *EventSourceScopedUpsert {
 	u.u.Set(eventsource.FieldServerOnly, v)
@@ -44787,29 +44855,29 @@ func (u *EventSourceScopedUpsert) UpdateServerOnly() *EventSourceScopedUpsert {
 
 const RoleOf_EventSourceScopedUpsert_UpdateServerOnly = RoleStep
 
-// SetRegeneratedAt sets the "regenerated_at" field.
-func (u *EventSourceScopedUpsert) SetRegeneratedAt(v time.Time) *EventSourceScopedUpsert {
-	u.u.Set(eventsource.FieldRegeneratedAt, v)
+// SetKeyIssuedAt sets the "key_issued_at" field.
+func (u *EventSourceScopedUpsert) SetKeyIssuedAt(v time.Time) *EventSourceScopedUpsert {
+	u.u.Set(eventsource.FieldKeyIssuedAt, v)
 	return u
 }
 
-const RoleOf_EventSourceScopedUpsert_SetRegeneratedAt = RoleStep
+const RoleOf_EventSourceScopedUpsert_SetKeyIssuedAt = RoleStep
 
-// UpdateRegeneratedAt sets the "regenerated_at" field to the value that was provided on create.
-func (u *EventSourceScopedUpsert) UpdateRegeneratedAt() *EventSourceScopedUpsert {
-	u.u.SetExcluded(eventsource.FieldRegeneratedAt)
+// UpdateKeyIssuedAt sets the "key_issued_at" field to the value that was provided on create.
+func (u *EventSourceScopedUpsert) UpdateKeyIssuedAt() *EventSourceScopedUpsert {
+	u.u.SetExcluded(eventsource.FieldKeyIssuedAt)
 	return u
 }
 
-const RoleOf_EventSourceScopedUpsert_UpdateRegeneratedAt = RoleStep
+const RoleOf_EventSourceScopedUpsert_UpdateKeyIssuedAt = RoleStep
 
-// ClearRegeneratedAt clears the value of the "regenerated_at" field.
-func (u *EventSourceScopedUpsert) ClearRegeneratedAt() *EventSourceScopedUpsert {
-	u.u.SetNull(eventsource.FieldRegeneratedAt)
+// ClearKeyIssuedAt clears the value of the "key_issued_at" field.
+func (u *EventSourceScopedUpsert) ClearKeyIssuedAt() *EventSourceScopedUpsert {
+	u.u.SetNull(eventsource.FieldKeyIssuedAt)
 	return u
 }
 
-const RoleOf_EventSourceScopedUpsert_ClearRegeneratedAt = RoleStep
+const RoleOf_EventSourceScopedUpsert_ClearKeyIssuedAt = RoleStep
 
 // EventSourceScopedUpsertOne is the "upsert" of one EventSource: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
@@ -45012,38 +45080,6 @@ func (x *EventSourceScopedUpdateOne) SetUpdatedAt(v time.Time) *EventSourceScope
 
 const RoleOf_EventSourceScopedUpdateOne_SetUpdatedAt = RoleStep
 
-// SetArchivedAt sets the "archived_at" field.
-func (x *EventSourceScopedUpdateOne) SetArchivedAt(v time.Time) *EventSourceScopedUpdateOne {
-	x.set = append(x.set, func(b *EventSourceUpdateOne) { b.SetArchivedAt(v) })
-	return x
-}
-
-const RoleOf_EventSourceScopedUpdateOne_SetArchivedAt = RoleStep
-
-const SetsState_EventSourceScopedUpdateOne_SetArchivedAt = "ArchivedAt"
-
-// SetNillableArchivedAt sets the "archived_at" field if the given value is not nil.
-func (x *EventSourceScopedUpdateOne) SetNillableArchivedAt(v *time.Time) *EventSourceScopedUpdateOne {
-	if v != nil {
-		x.SetArchivedAt(*v)
-	}
-	return x
-}
-
-const RoleOf_EventSourceScopedUpdateOne_SetNillableArchivedAt = RoleStep
-
-const SetsState_EventSourceScopedUpdateOne_SetNillableArchivedAt = "ArchivedAt"
-
-// ClearArchivedAt clears the value of the "archived_at" field.
-func (x *EventSourceScopedUpdateOne) ClearArchivedAt() *EventSourceScopedUpdateOne {
-	x.set = append(x.set, func(b *EventSourceUpdateOne) { b.ClearArchivedAt() })
-	return x
-}
-
-const RoleOf_EventSourceScopedUpdateOne_ClearArchivedAt = RoleStep
-
-const ClearsState_EventSourceScopedUpdateOne_ClearArchivedAt = "ArchivedAt"
-
 // SetKeyPrefix sets the "key_prefix" field.
 func (x *EventSourceScopedUpdateOne) SetKeyPrefix(v string) *EventSourceScopedUpdateOne {
 	x.set = append(x.set, func(b *EventSourceUpdateOne) { b.SetKeyPrefix(v) })
@@ -45061,6 +45097,14 @@ func (x *EventSourceScopedUpdateOne) SetNillableKeyPrefix(v *string) *EventSourc
 }
 
 const RoleOf_EventSourceScopedUpdateOne_SetNillableKeyPrefix = RoleStep
+
+// ClearKeyPrefix clears the value of the "key_prefix" field.
+func (x *EventSourceScopedUpdateOne) ClearKeyPrefix() *EventSourceScopedUpdateOne {
+	x.set = append(x.set, func(b *EventSourceUpdateOne) { b.ClearKeyPrefix() })
+	return x
+}
+
+const RoleOf_EventSourceScopedUpdateOne_ClearKeyPrefix = RoleStep
 
 // SetKeyHash sets the "key_hash" field.
 func (x *EventSourceScopedUpdateOne) SetKeyHash(v string) *EventSourceScopedUpdateOne {
@@ -45080,6 +45124,14 @@ func (x *EventSourceScopedUpdateOne) SetNillableKeyHash(v *string) *EventSourceS
 
 const RoleOf_EventSourceScopedUpdateOne_SetNillableKeyHash = RoleStep
 
+// ClearKeyHash clears the value of the "key_hash" field.
+func (x *EventSourceScopedUpdateOne) ClearKeyHash() *EventSourceScopedUpdateOne {
+	x.set = append(x.set, func(b *EventSourceUpdateOne) { b.ClearKeyHash() })
+	return x
+}
+
+const RoleOf_EventSourceScopedUpdateOne_ClearKeyHash = RoleStep
+
 // SetServerOnly sets the "server_only" field.
 func (x *EventSourceScopedUpdateOne) SetServerOnly(v bool) *EventSourceScopedUpdateOne {
 	x.set = append(x.set, func(b *EventSourceUpdateOne) { b.SetServerOnly(v) })
@@ -45098,31 +45150,31 @@ func (x *EventSourceScopedUpdateOne) SetNillableServerOnly(v *bool) *EventSource
 
 const RoleOf_EventSourceScopedUpdateOne_SetNillableServerOnly = RoleStep
 
-// SetRegeneratedAt sets the "regenerated_at" field.
-func (x *EventSourceScopedUpdateOne) SetRegeneratedAt(v time.Time) *EventSourceScopedUpdateOne {
-	x.set = append(x.set, func(b *EventSourceUpdateOne) { b.SetRegeneratedAt(v) })
+// SetKeyIssuedAt sets the "key_issued_at" field.
+func (x *EventSourceScopedUpdateOne) SetKeyIssuedAt(v time.Time) *EventSourceScopedUpdateOne {
+	x.set = append(x.set, func(b *EventSourceUpdateOne) { b.SetKeyIssuedAt(v) })
 	return x
 }
 
-const RoleOf_EventSourceScopedUpdateOne_SetRegeneratedAt = RoleStep
+const RoleOf_EventSourceScopedUpdateOne_SetKeyIssuedAt = RoleStep
 
-// SetNillableRegeneratedAt sets the "regenerated_at" field if the given value is not nil.
-func (x *EventSourceScopedUpdateOne) SetNillableRegeneratedAt(v *time.Time) *EventSourceScopedUpdateOne {
+// SetNillableKeyIssuedAt sets the "key_issued_at" field if the given value is not nil.
+func (x *EventSourceScopedUpdateOne) SetNillableKeyIssuedAt(v *time.Time) *EventSourceScopedUpdateOne {
 	if v != nil {
-		x.SetRegeneratedAt(*v)
+		x.SetKeyIssuedAt(*v)
 	}
 	return x
 }
 
-const RoleOf_EventSourceScopedUpdateOne_SetNillableRegeneratedAt = RoleStep
+const RoleOf_EventSourceScopedUpdateOne_SetNillableKeyIssuedAt = RoleStep
 
-// ClearRegeneratedAt clears the value of the "regenerated_at" field.
-func (x *EventSourceScopedUpdateOne) ClearRegeneratedAt() *EventSourceScopedUpdateOne {
-	x.set = append(x.set, func(b *EventSourceUpdateOne) { b.ClearRegeneratedAt() })
+// ClearKeyIssuedAt clears the value of the "key_issued_at" field.
+func (x *EventSourceScopedUpdateOne) ClearKeyIssuedAt() *EventSourceScopedUpdateOne {
+	x.set = append(x.set, func(b *EventSourceUpdateOne) { b.ClearKeyIssuedAt() })
 	return x
 }
 
-const RoleOf_EventSourceScopedUpdateOne_ClearRegeneratedAt = RoleStep
+const RoleOf_EventSourceScopedUpdateOne_ClearKeyIssuedAt = RoleStep
 
 // AddVisitorIDs adds the "visitors" edge to the Visitor entity by IDs.
 func (x *EventSourceScopedUpdateOne) AddVisitorIDs(ids ...int64) *EventSourceScopedUpdateOne {
@@ -45255,38 +45307,6 @@ func (x *EventSourceScopedUpdate) SetUpdatedAt(v time.Time) *EventSourceScopedUp
 
 const RoleOf_EventSourceScopedUpdate_SetUpdatedAt = RoleStep
 
-// SetArchivedAt sets the "archived_at" field.
-func (x *EventSourceScopedUpdate) SetArchivedAt(v time.Time) *EventSourceScopedUpdate {
-	x.set = append(x.set, func(b *EventSourceUpdate) { b.SetArchivedAt(v) })
-	return x
-}
-
-const RoleOf_EventSourceScopedUpdate_SetArchivedAt = RoleStep
-
-const SetsState_EventSourceScopedUpdate_SetArchivedAt = "ArchivedAt"
-
-// SetNillableArchivedAt sets the "archived_at" field if the given value is not nil.
-func (x *EventSourceScopedUpdate) SetNillableArchivedAt(v *time.Time) *EventSourceScopedUpdate {
-	if v != nil {
-		x.SetArchivedAt(*v)
-	}
-	return x
-}
-
-const RoleOf_EventSourceScopedUpdate_SetNillableArchivedAt = RoleStep
-
-const SetsState_EventSourceScopedUpdate_SetNillableArchivedAt = "ArchivedAt"
-
-// ClearArchivedAt clears the value of the "archived_at" field.
-func (x *EventSourceScopedUpdate) ClearArchivedAt() *EventSourceScopedUpdate {
-	x.set = append(x.set, func(b *EventSourceUpdate) { b.ClearArchivedAt() })
-	return x
-}
-
-const RoleOf_EventSourceScopedUpdate_ClearArchivedAt = RoleStep
-
-const ClearsState_EventSourceScopedUpdate_ClearArchivedAt = "ArchivedAt"
-
 // SetKeyPrefix sets the "key_prefix" field.
 func (x *EventSourceScopedUpdate) SetKeyPrefix(v string) *EventSourceScopedUpdate {
 	x.set = append(x.set, func(b *EventSourceUpdate) { b.SetKeyPrefix(v) })
@@ -45304,6 +45324,14 @@ func (x *EventSourceScopedUpdate) SetNillableKeyPrefix(v *string) *EventSourceSc
 }
 
 const RoleOf_EventSourceScopedUpdate_SetNillableKeyPrefix = RoleStep
+
+// ClearKeyPrefix clears the value of the "key_prefix" field.
+func (x *EventSourceScopedUpdate) ClearKeyPrefix() *EventSourceScopedUpdate {
+	x.set = append(x.set, func(b *EventSourceUpdate) { b.ClearKeyPrefix() })
+	return x
+}
+
+const RoleOf_EventSourceScopedUpdate_ClearKeyPrefix = RoleStep
 
 // SetKeyHash sets the "key_hash" field.
 func (x *EventSourceScopedUpdate) SetKeyHash(v string) *EventSourceScopedUpdate {
@@ -45323,6 +45351,14 @@ func (x *EventSourceScopedUpdate) SetNillableKeyHash(v *string) *EventSourceScop
 
 const RoleOf_EventSourceScopedUpdate_SetNillableKeyHash = RoleStep
 
+// ClearKeyHash clears the value of the "key_hash" field.
+func (x *EventSourceScopedUpdate) ClearKeyHash() *EventSourceScopedUpdate {
+	x.set = append(x.set, func(b *EventSourceUpdate) { b.ClearKeyHash() })
+	return x
+}
+
+const RoleOf_EventSourceScopedUpdate_ClearKeyHash = RoleStep
+
 // SetServerOnly sets the "server_only" field.
 func (x *EventSourceScopedUpdate) SetServerOnly(v bool) *EventSourceScopedUpdate {
 	x.set = append(x.set, func(b *EventSourceUpdate) { b.SetServerOnly(v) })
@@ -45341,31 +45377,31 @@ func (x *EventSourceScopedUpdate) SetNillableServerOnly(v *bool) *EventSourceSco
 
 const RoleOf_EventSourceScopedUpdate_SetNillableServerOnly = RoleStep
 
-// SetRegeneratedAt sets the "regenerated_at" field.
-func (x *EventSourceScopedUpdate) SetRegeneratedAt(v time.Time) *EventSourceScopedUpdate {
-	x.set = append(x.set, func(b *EventSourceUpdate) { b.SetRegeneratedAt(v) })
+// SetKeyIssuedAt sets the "key_issued_at" field.
+func (x *EventSourceScopedUpdate) SetKeyIssuedAt(v time.Time) *EventSourceScopedUpdate {
+	x.set = append(x.set, func(b *EventSourceUpdate) { b.SetKeyIssuedAt(v) })
 	return x
 }
 
-const RoleOf_EventSourceScopedUpdate_SetRegeneratedAt = RoleStep
+const RoleOf_EventSourceScopedUpdate_SetKeyIssuedAt = RoleStep
 
-// SetNillableRegeneratedAt sets the "regenerated_at" field if the given value is not nil.
-func (x *EventSourceScopedUpdate) SetNillableRegeneratedAt(v *time.Time) *EventSourceScopedUpdate {
+// SetNillableKeyIssuedAt sets the "key_issued_at" field if the given value is not nil.
+func (x *EventSourceScopedUpdate) SetNillableKeyIssuedAt(v *time.Time) *EventSourceScopedUpdate {
 	if v != nil {
-		x.SetRegeneratedAt(*v)
+		x.SetKeyIssuedAt(*v)
 	}
 	return x
 }
 
-const RoleOf_EventSourceScopedUpdate_SetNillableRegeneratedAt = RoleStep
+const RoleOf_EventSourceScopedUpdate_SetNillableKeyIssuedAt = RoleStep
 
-// ClearRegeneratedAt clears the value of the "regenerated_at" field.
-func (x *EventSourceScopedUpdate) ClearRegeneratedAt() *EventSourceScopedUpdate {
-	x.set = append(x.set, func(b *EventSourceUpdate) { b.ClearRegeneratedAt() })
+// ClearKeyIssuedAt clears the value of the "key_issued_at" field.
+func (x *EventSourceScopedUpdate) ClearKeyIssuedAt() *EventSourceScopedUpdate {
+	x.set = append(x.set, func(b *EventSourceUpdate) { b.ClearKeyIssuedAt() })
 	return x
 }
 
-const RoleOf_EventSourceScopedUpdate_ClearRegeneratedAt = RoleStep
+const RoleOf_EventSourceScopedUpdate_ClearKeyIssuedAt = RoleStep
 
 // AddVisitorIDs adds the "visitors" edge to the Visitor entity by IDs.
 func (x *EventSourceScopedUpdate) AddVisitorIDs(ids ...int64) *EventSourceScopedUpdate {
@@ -89419,6 +89455,7 @@ func (s *Scoped) writeTrackingAttempt(ctx context.Context, verb string, where []
 func (s *Scoped) checkTrackingAttempt(ctx context.Context, ms ...*TrackingAttemptMutation) error {
 	return s.verifyRefs(ctx,
 		scopedRef{name: "contact", entity: "Contact", table: "contacts", ids: refIDs(ms, (*TrackingAttemptMutation).ContactIDs)},
+		scopedRef{name: "event_source", entity: "EventSource", table: "event_sources", ids: refIDs(ms, (*TrackingAttemptMutation).EventSourceIDs)},
 	)
 }
 
@@ -89656,6 +89693,24 @@ func (x *TrackingAttemptScopedCreate) SetNillableVisitorID(v *string) *TrackingA
 
 const RoleOf_TrackingAttemptScopedCreate_SetNillableVisitorID = RoleStep
 
+// SetEventSourceID sets the "event_source_id" field.
+func (x *TrackingAttemptScopedCreate) SetEventSourceID(v int64) *TrackingAttemptScopedCreate {
+	x.set = append(x.set, func(b *TrackingAttemptCreate) { b.SetEventSourceID(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedCreate_SetEventSourceID = RoleStep
+
+// SetNillableEventSourceID sets the "event_source_id" field if the given value is not nil.
+func (x *TrackingAttemptScopedCreate) SetNillableEventSourceID(v *int64) *TrackingAttemptScopedCreate {
+	if v != nil {
+		x.SetEventSourceID(*v)
+	}
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedCreate_SetNillableEventSourceID = RoleStep
+
 // SetSubjectID sets the "subject_id" field.
 func (x *TrackingAttemptScopedCreate) SetSubjectID(v string) *TrackingAttemptScopedCreate {
 	x.set = append(x.set, func(b *TrackingAttemptCreate) { b.SetSubjectID(v) })
@@ -89779,6 +89834,14 @@ func (x *TrackingAttemptScopedCreate) SetContact(v *Contact) *TrackingAttemptSco
 }
 
 const RoleOf_TrackingAttemptScopedCreate_SetContact = RoleStep
+
+// SetEventSource sets the "event_source" edge to the EventSource entity.
+func (x *TrackingAttemptScopedCreate) SetEventSource(v *EventSource) *TrackingAttemptScopedCreate {
+	x.set = append(x.set, func(b *TrackingAttemptCreate) { b.SetEventSource(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedCreate_SetEventSource = RoleStep
 
 const (
 	TypeOf_TrackingAttemptScopedCreate                        = TypeScopedCreate
@@ -90012,6 +90075,22 @@ func (u *TrackingAttemptScopedUpsert) ClearVisitorID() *TrackingAttemptScopedUps
 }
 
 const RoleOf_TrackingAttemptScopedUpsert_ClearVisitorID = RoleStep
+
+// UpdateEventSourceID sets the "event_source_id" field to the value that was provided on create.
+func (u *TrackingAttemptScopedUpsert) UpdateEventSourceID() *TrackingAttemptScopedUpsert {
+	u.u.SetExcluded(trackingattempt.FieldEventSourceID)
+	return u
+}
+
+const RoleOf_TrackingAttemptScopedUpsert_UpdateEventSourceID = RoleStep
+
+// ClearEventSourceID clears the value of the "event_source_id" field.
+func (u *TrackingAttemptScopedUpsert) ClearEventSourceID() *TrackingAttemptScopedUpsert {
+	u.u.SetNull(trackingattempt.FieldEventSourceID)
+	return u
+}
+
+const RoleOf_TrackingAttemptScopedUpsert_ClearEventSourceID = RoleStep
 
 // SetSubjectID sets the "subject_id" field.
 func (u *TrackingAttemptScopedUpsert) SetSubjectID(v string) *TrackingAttemptScopedUpsert {
@@ -90485,6 +90564,32 @@ func (x *TrackingAttemptScopedUpdateOne) ClearVisitorID() *TrackingAttemptScoped
 
 const RoleOf_TrackingAttemptScopedUpdateOne_ClearVisitorID = RoleStep
 
+// SetEventSourceID sets the "event_source_id" field.
+func (x *TrackingAttemptScopedUpdateOne) SetEventSourceID(v int64) *TrackingAttemptScopedUpdateOne {
+	x.set = append(x.set, func(b *TrackingAttemptUpdateOne) { b.SetEventSourceID(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_SetEventSourceID = RoleStep
+
+// SetNillableEventSourceID sets the "event_source_id" field if the given value is not nil.
+func (x *TrackingAttemptScopedUpdateOne) SetNillableEventSourceID(v *int64) *TrackingAttemptScopedUpdateOne {
+	if v != nil {
+		x.SetEventSourceID(*v)
+	}
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_SetNillableEventSourceID = RoleStep
+
+// ClearEventSourceID clears the value of the "event_source_id" field.
+func (x *TrackingAttemptScopedUpdateOne) ClearEventSourceID() *TrackingAttemptScopedUpdateOne {
+	x.set = append(x.set, func(b *TrackingAttemptUpdateOne) { b.ClearEventSourceID() })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_ClearEventSourceID = RoleStep
+
 // SetSubjectID sets the "subject_id" field.
 func (x *TrackingAttemptScopedUpdateOne) SetSubjectID(v string) *TrackingAttemptScopedUpdateOne {
 	x.set = append(x.set, func(b *TrackingAttemptUpdateOne) { b.SetSubjectID(v) })
@@ -90664,6 +90769,22 @@ func (x *TrackingAttemptScopedUpdateOne) ClearContact() *TrackingAttemptScopedUp
 }
 
 const RoleOf_TrackingAttemptScopedUpdateOne_ClearContact = RoleStep
+
+// SetEventSource sets the "event_source" edge to the EventSource entity.
+func (x *TrackingAttemptScopedUpdateOne) SetEventSource(v *EventSource) *TrackingAttemptScopedUpdateOne {
+	x.set = append(x.set, func(b *TrackingAttemptUpdateOne) { b.SetEventSource(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_SetEventSource = RoleStep
+
+// ClearEventSource clears the "event_source" edge to the EventSource entity.
+func (x *TrackingAttemptScopedUpdateOne) ClearEventSource() *TrackingAttemptScopedUpdateOne {
+	x.set = append(x.set, func(b *TrackingAttemptUpdateOne) { b.ClearEventSource() })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdateOne_ClearEventSource = RoleStep
 
 // Save verifies the references against the Workspace, then updates the TrackingAttempt.
 func (x *TrackingAttemptScopedUpdateOne) Save(ctx context.Context) (*TrackingAttempt, error) {
@@ -90878,6 +90999,32 @@ func (x *TrackingAttemptScopedUpdate) ClearVisitorID() *TrackingAttemptScopedUpd
 
 const RoleOf_TrackingAttemptScopedUpdate_ClearVisitorID = RoleStep
 
+// SetEventSourceID sets the "event_source_id" field.
+func (x *TrackingAttemptScopedUpdate) SetEventSourceID(v int64) *TrackingAttemptScopedUpdate {
+	x.set = append(x.set, func(b *TrackingAttemptUpdate) { b.SetEventSourceID(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_SetEventSourceID = RoleStep
+
+// SetNillableEventSourceID sets the "event_source_id" field if the given value is not nil.
+func (x *TrackingAttemptScopedUpdate) SetNillableEventSourceID(v *int64) *TrackingAttemptScopedUpdate {
+	if v != nil {
+		x.SetEventSourceID(*v)
+	}
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_SetNillableEventSourceID = RoleStep
+
+// ClearEventSourceID clears the value of the "event_source_id" field.
+func (x *TrackingAttemptScopedUpdate) ClearEventSourceID() *TrackingAttemptScopedUpdate {
+	x.set = append(x.set, func(b *TrackingAttemptUpdate) { b.ClearEventSourceID() })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_ClearEventSourceID = RoleStep
+
 // SetSubjectID sets the "subject_id" field.
 func (x *TrackingAttemptScopedUpdate) SetSubjectID(v string) *TrackingAttemptScopedUpdate {
 	x.set = append(x.set, func(b *TrackingAttemptUpdate) { b.SetSubjectID(v) })
@@ -91057,6 +91204,22 @@ func (x *TrackingAttemptScopedUpdate) ClearContact() *TrackingAttemptScopedUpdat
 }
 
 const RoleOf_TrackingAttemptScopedUpdate_ClearContact = RoleStep
+
+// SetEventSource sets the "event_source" edge to the EventSource entity.
+func (x *TrackingAttemptScopedUpdate) SetEventSource(v *EventSource) *TrackingAttemptScopedUpdate {
+	x.set = append(x.set, func(b *TrackingAttemptUpdate) { b.SetEventSource(v) })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_SetEventSource = RoleStep
+
+// ClearEventSource clears the "event_source" edge to the EventSource entity.
+func (x *TrackingAttemptScopedUpdate) ClearEventSource() *TrackingAttemptScopedUpdate {
+	x.set = append(x.set, func(b *TrackingAttemptUpdate) { b.ClearEventSource() })
+	return x
+}
+
+const RoleOf_TrackingAttemptScopedUpdate_ClearEventSource = RoleStep
 
 // build makes the ent update on the client of s and verifies the references it sets.
 func (x *TrackingAttemptScopedUpdate) build(ctx context.Context, s *Scoped) (*TrackingAttemptUpdate, error) {

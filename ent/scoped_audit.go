@@ -541,12 +541,11 @@ var auditSensitiveEventSource = map[string]bool{
 // auditFields maps every audited field of the EventSource to its value.
 func (e *EventSource) auditFields() map[string]any {
 	return map[string]any{
-		"archived_at":    derefAudit(e.ArchivedAt),
-		"platform":       e.Platform,
-		"key_prefix":     e.KeyPrefix,
-		"key_hash":       e.KeyHash,
-		"server_only":    e.ServerOnly,
-		"regenerated_at": derefAudit(e.RegeneratedAt),
+		"platform":      e.Platform,
+		"key_prefix":    derefAudit(e.KeyPrefix),
+		"key_hash":      derefAudit(e.KeyHash),
+		"server_only":   e.ServerOnly,
+		"key_issued_at": derefAudit(e.KeyIssuedAt),
 	}
 }
 

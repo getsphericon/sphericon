@@ -794,41 +794,37 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/automations/{automationId}/enrollments
 	SiteEnrollmentsList(ctx context.Context, params SiteEnrollmentsListParams) (*SiteEnrollmentsListOK, error)
-	// SiteEventSourcesArchive implements SiteEventSources_archive operation.
+	// SiteEventSourcesIssueKey implements SiteEventSources_issueKey operation.
 	//
-	// Archive an Event source (ADR 0100): its Key stops working and it leaves the list. Creating the
-	// platform's Event source again unarchives it with a new Key. Owners and admins only.
+	// Issue the platform's Key; it is returned once. The first call makes the Event source (the platform's
+	// connect); on one that holds a Key it replaces it (a regeneration: the old Key stops working at
+	// once); on a disconnected one it opens the door again with its Visitors. Owners and admins only.
 	//
-	// POST /workspaces/{workspaceId}/event-sources/{id}/archive
-	SiteEventSourcesArchive(ctx context.Context, params SiteEventSourcesArchiveParams) (*SiteEventSourceResource, error)
-	// SiteEventSourcesCreate implements SiteEventSources_create operation.
-	//
-	// Create the Event source of a platform; the Key is returned once. Creating the platform's Event
-	// source again after it was archived unarchives the same one with a new Key. A platform that already
-	// has one is 409. Owners and admins only.
-	//
-	// POST /workspaces/{workspaceId}/event-sources
-	SiteEventSourcesCreate(ctx context.Context, req *SiteCreateEventSourceInput, params SiteEventSourcesCreateParams) (*SiteEventSourceKeyResponse, error)
+	// POST /workspaces/{workspaceId}/event-sources/{platform}/key
+	SiteEventSourcesIssueKey(ctx context.Context, params SiteEventSourcesIssueKeyParams) (*SiteEventSourceKeyResponse, error)
 	// SiteEventSourcesList implements SiteEventSources_list operation.
 	//
-	// List the Workspace's Event sources, at most one per platform. Owners and admins only.
+	// List the Workspace's Event sources, at most one per platform: those that were ever connected,
+	// disconnected ones included (their `keyPrefix` is null). Owners and admins only.
 	//
 	// GET /workspaces/{workspaceId}/event-sources
 	SiteEventSourcesList(ctx context.Context, params SiteEventSourcesListParams) ([]SiteEventSourceResource, error)
-	// SiteEventSourcesRegenerate implements SiteEventSources_regenerate operation.
+	// SiteEventSourcesRevokeKey implements SiteEventSources_revokeKey operation.
 	//
-	// Replace the Key: the old one stops working at once and the new one is returned once. Owners and
-	// admins only.
+	// Revoke the platform's Key (the console's disconnect): the Key stops working at once, and the Event
+	// source with its Visitors, its dedup namespace and its server-only declaration stay. A platform that
+	// never connected is 404. Owners and admins only.
 	//
-	// POST /workspaces/{workspaceId}/event-sources/{id}/regenerate
-	SiteEventSourcesRegenerate(ctx context.Context, params SiteEventSourcesRegenerateParams) (*SiteEventSourceKeyResponse, error)
+	// DELETE /workspaces/{workspaceId}/event-sources/{platform}/key
+	SiteEventSourcesRevokeKey(ctx context.Context, params SiteEventSourcesRevokeKeyParams) error
 	// SiteEventSourcesUpdate implements SiteEventSources_update operation.
 	//
-	// Declare whether an Event source receives only from server-side sources (ADR 0236). An Identify
-	// through a declared one is proven (it overwrites core attributes and fills alias keys); through any
-	// other it is a claim. The change is in the Audit log. Owners and admins only.
+	// Declare whether the platform's Event source receives only from server-side sources (ADR 0236). An
+	// Identify through a declared one is proven (it overwrites core attributes and fills alias keys);
+	// through any other it is a claim. The change is in the Audit log. A platform that never connected is
+	// 404. Owners and admins only.
 	//
-	// PATCH /workspaces/{workspaceId}/event-sources/{id}
+	// PATCH /workspaces/{workspaceId}/event-sources/{platform}
 	SiteEventSourcesUpdate(ctx context.Context, req *SiteUpdateEventSourceInput, params SiteEventSourcesUpdateParams) (*SiteEventSourceResource, error)
 	// SiteEventsActions implements SiteEvents_actions operation.
 	//

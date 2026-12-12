@@ -9,7 +9,9 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/visitor"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 )
 
 // Module holds the Visitor step of a Contact's Erasure. It holds nothing: every call takes the
@@ -20,14 +22,24 @@ type Module struct{}
 func New() *Module { return &Module{} }
 
 // EraseSubject is the Visitor part of a Contact's Erasure (ADR 0021): it deletes the Visitors bound
-// to the Contact and those of the subject's visitor ids, and their Telegram Bindings and Start
+// to the Contact and the subject's own Visitors (each by its id and its Event source), and their Telegram Bindings and Start
 // tokens go with them by their cascading foreign keys. contactID is 0 for an anonymous Visitor
 // without a Contact. Run it inside the Erasure's transaction, after the Visitors' Events are gone.
-func (m *Module) EraseSubject(ctx context.Context, s *ent.Scoped, contactID int64, visitorIDs []string) error {
-	match := visitor.VisitorIDIn(visitorIDs...)
+func (m *Module) EraseSubject(ctx context.Context, s *ent.Scoped, contactID int64, visitors []events.VisitorRef) error {
+	var matches []predicate.Visitor
 	if contactID != 0 {
-		match = visitor.Or(visitor.ContactID(contactID), match)
+		matches = append(matches, visitor.ContactID(contactID))
 	}
-	_, err := s.Visitor().Delete().Where(match).Exec(ctx)
+	for _, v := range visitors {
+		if v.EventSourceID == nil {
+			matches = append(matches, visitor.And(visitor.VisitorID(v.VisitorID), visitor.EventSourceIDIsNil()))
+		} else {
+			matches = append(matches, visitor.And(visitor.VisitorID(v.VisitorID), visitor.EventSourceID(*v.EventSourceID)))
+		}
+	}
+	if len(matches) == 0 {
+		return nil
+	}
+	_, err := s.Visitor().Delete().Where(visitor.Or(matches...)).Exec(ctx)
 	return err
 }

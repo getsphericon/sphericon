@@ -7702,6 +7702,22 @@ func (c *EventClient) QueryContact(_m *Event) *ContactQuery {
 	return query
 }
 
+// QueryEventSource queries the event_source edge of a Event.
+func (c *EventClient) QueryEventSource(_m *Event) *EventSourceQuery {
+	query := (&EventSourceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(event.Table, event.FieldID, id),
+			sqlgraph.To(eventsource.Table, eventsource.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, event.EventSourceTable, event.EventSourceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryBroadcast queries the broadcast edge of a Event.
 func (c *EventClient) QueryBroadcast(_m *Event) *BroadcastQuery {
 	query := (&BroadcastClient{config: c.config}).Query()
@@ -17606,6 +17622,22 @@ func (c *TrackingAttemptClient) QueryContact(_m *TrackingAttempt) *ContactQuery 
 			sqlgraph.From(trackingattempt.Table, trackingattempt.FieldID, id),
 			sqlgraph.To(contact.Table, contact.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, false, trackingattempt.ContactTable, trackingattempt.ContactColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryEventSource queries the event_source edge of a TrackingAttempt.
+func (c *TrackingAttemptClient) QueryEventSource(_m *TrackingAttempt) *EventSourceQuery {
+	query := (&EventSourceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(trackingattempt.Table, trackingattempt.FieldID, id),
+			sqlgraph.To(eventsource.Table, eventsource.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, trackingattempt.EventSourceTable, trackingattempt.EventSourceColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil

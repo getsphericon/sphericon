@@ -101,7 +101,7 @@ func (m *Module) BindIn(ctx context.Context, s *ent.Scoped, in BindInput) (*ent.
 	if err := s.Visitor().UpdateOneID(vis.ID).SetContactID(in.ContactID).SetLastSeenAt(m.now()).Exec(ctx); err != nil {
 		return nil, err
 	}
-	return vis, events.StitchVisitor(ctx, s, events.VisitorKey(ref.EventSourceID, ref.VisitorID), in.ContactID)
+	return vis, events.StitchVisitor(ctx, s, events.VisitorRef(ref), in.ContactID)
 }
 
 // EnsureIn returns the Visitor visitorID (VisitorID), creating it when it has not been seen; a

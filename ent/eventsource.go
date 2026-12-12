@@ -24,18 +24,16 @@ type EventSource struct {
 	UpdatedAt time.Time `json:"updated_at,omitempty"`
 	// WorkspaceID holds the value of the "workspace_id" field.
 	WorkspaceID int64 `json:"workspace_id,omitempty"`
-	// ArchivedAt holds the value of the "archived_at" field.
-	ArchivedAt *time.Time `json:"archived_at,omitempty"`
 	// Platform holds the value of the "platform" field.
 	Platform eventsource.Platform `json:"platform,omitempty"`
 	// KeyPrefix holds the value of the "key_prefix" field.
-	KeyPrefix string `json:"key_prefix,omitempty"`
+	KeyPrefix *string `json:"key_prefix,omitempty"`
 	// KeyHash holds the value of the "key_hash" field.
-	KeyHash string `json:"-"`
+	KeyHash *string `json:"-"`
 	// ServerOnly holds the value of the "server_only" field.
 	ServerOnly bool `json:"server_only,omitempty"`
-	// RegeneratedAt holds the value of the "regenerated_at" field.
-	RegeneratedAt *time.Time `json:"regenerated_at,omitempty"`
+	// KeyIssuedAt holds the value of the "key_issued_at" field.
+	KeyIssuedAt *time.Time `json:"key_issued_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the EventSourceQuery when eager-loading is set.
 	Edges        EventSourceEdges `json:"edges"`
@@ -84,7 +82,7 @@ func (*EventSource) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case eventsource.FieldPlatform, eventsource.FieldKeyPrefix, eventsource.FieldKeyHash:
 			values[i] = new(sql.NullString)
-		case eventsource.FieldCreatedAt, eventsource.FieldUpdatedAt, eventsource.FieldArchivedAt, eventsource.FieldRegeneratedAt:
+		case eventsource.FieldCreatedAt, eventsource.FieldUpdatedAt, eventsource.FieldKeyIssuedAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -125,13 +123,6 @@ func (_m *EventSource) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.WorkspaceID = value.Int64
 			}
-		case eventsource.FieldArchivedAt:
-			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field archived_at", values[i])
-			} else if value.Valid {
-				_m.ArchivedAt = new(time.Time)
-				*_m.ArchivedAt = value.Time
-			}
 		case eventsource.FieldPlatform:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field platform", values[i])
@@ -142,13 +133,15 @@ func (_m *EventSource) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field key_prefix", values[i])
 			} else if value.Valid {
-				_m.KeyPrefix = value.String
+				_m.KeyPrefix = new(string)
+				*_m.KeyPrefix = value.String
 			}
 		case eventsource.FieldKeyHash:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field key_hash", values[i])
 			} else if value.Valid {
-				_m.KeyHash = value.String
+				_m.KeyHash = new(string)
+				*_m.KeyHash = value.String
 			}
 		case eventsource.FieldServerOnly:
 			if value, ok := values[i].(*sql.NullBool); !ok {
@@ -156,12 +149,12 @@ func (_m *EventSource) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.ServerOnly = value.Bool
 			}
-		case eventsource.FieldRegeneratedAt:
+		case eventsource.FieldKeyIssuedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field regenerated_at", values[i])
+				return fmt.Errorf("unexpected type %T for field key_issued_at", values[i])
 			} else if value.Valid {
-				_m.RegeneratedAt = new(time.Time)
-				*_m.RegeneratedAt = value.Time
+				_m.KeyIssuedAt = new(time.Time)
+				*_m.KeyIssuedAt = value.Time
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -218,24 +211,21 @@ func (_m *EventSource) String() string {
 	builder.WriteString("workspace_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.WorkspaceID))
 	builder.WriteString(", ")
-	if v := _m.ArchivedAt; v != nil {
-		builder.WriteString("archived_at=")
-		builder.WriteString(v.Format(time.ANSIC))
-	}
-	builder.WriteString(", ")
 	builder.WriteString("platform=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Platform))
 	builder.WriteString(", ")
-	builder.WriteString("key_prefix=")
-	builder.WriteString(_m.KeyPrefix)
+	if v := _m.KeyPrefix; v != nil {
+		builder.WriteString("key_prefix=")
+		builder.WriteString(*v)
+	}
 	builder.WriteString(", ")
 	builder.WriteString("key_hash=<sensitive>")
 	builder.WriteString(", ")
 	builder.WriteString("server_only=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ServerOnly))
 	builder.WriteString(", ")
-	if v := _m.RegeneratedAt; v != nil {
-		builder.WriteString("regenerated_at=")
+	if v := _m.KeyIssuedAt; v != nil {
+		builder.WriteString("key_issued_at=")
 		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteByte(')')

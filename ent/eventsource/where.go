@@ -70,11 +70,6 @@ func WorkspaceID(v int64) predicate.EventSource {
 	return predicate.EventSource(sql.FieldEQ(FieldWorkspaceID, v))
 }
 
-// ArchivedAt applies equality check predicate on the "archived_at" field. It's identical to ArchivedAtEQ.
-func ArchivedAt(v time.Time) predicate.EventSource {
-	return predicate.EventSource(sql.FieldEQ(FieldArchivedAt, v))
-}
-
 // KeyPrefix applies equality check predicate on the "key_prefix" field. It's identical to KeyPrefixEQ.
 func KeyPrefix(v string) predicate.EventSource {
 	return predicate.EventSource(sql.FieldEQ(FieldKeyPrefix, v))
@@ -90,9 +85,9 @@ func ServerOnly(v bool) predicate.EventSource {
 	return predicate.EventSource(sql.FieldEQ(FieldServerOnly, v))
 }
 
-// RegeneratedAt applies equality check predicate on the "regenerated_at" field. It's identical to RegeneratedAtEQ.
-func RegeneratedAt(v time.Time) predicate.EventSource {
-	return predicate.EventSource(sql.FieldEQ(FieldRegeneratedAt, v))
+// KeyIssuedAt applies equality check predicate on the "key_issued_at" field. It's identical to KeyIssuedAtEQ.
+func KeyIssuedAt(v time.Time) predicate.EventSource {
+	return predicate.EventSource(sql.FieldEQ(FieldKeyIssuedAt, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
@@ -195,56 +190,6 @@ func WorkspaceIDNotIn(vs ...int64) predicate.EventSource {
 	return predicate.EventSource(sql.FieldNotIn(FieldWorkspaceID, vs...))
 }
 
-// ArchivedAtEQ applies the EQ predicate on the "archived_at" field.
-func ArchivedAtEQ(v time.Time) predicate.EventSource {
-	return predicate.EventSource(sql.FieldEQ(FieldArchivedAt, v))
-}
-
-// ArchivedAtNEQ applies the NEQ predicate on the "archived_at" field.
-func ArchivedAtNEQ(v time.Time) predicate.EventSource {
-	return predicate.EventSource(sql.FieldNEQ(FieldArchivedAt, v))
-}
-
-// ArchivedAtIn applies the In predicate on the "archived_at" field.
-func ArchivedAtIn(vs ...time.Time) predicate.EventSource {
-	return predicate.EventSource(sql.FieldIn(FieldArchivedAt, vs...))
-}
-
-// ArchivedAtNotIn applies the NotIn predicate on the "archived_at" field.
-func ArchivedAtNotIn(vs ...time.Time) predicate.EventSource {
-	return predicate.EventSource(sql.FieldNotIn(FieldArchivedAt, vs...))
-}
-
-// ArchivedAtGT applies the GT predicate on the "archived_at" field.
-func ArchivedAtGT(v time.Time) predicate.EventSource {
-	return predicate.EventSource(sql.FieldGT(FieldArchivedAt, v))
-}
-
-// ArchivedAtGTE applies the GTE predicate on the "archived_at" field.
-func ArchivedAtGTE(v time.Time) predicate.EventSource {
-	return predicate.EventSource(sql.FieldGTE(FieldArchivedAt, v))
-}
-
-// ArchivedAtLT applies the LT predicate on the "archived_at" field.
-func ArchivedAtLT(v time.Time) predicate.EventSource {
-	return predicate.EventSource(sql.FieldLT(FieldArchivedAt, v))
-}
-
-// ArchivedAtLTE applies the LTE predicate on the "archived_at" field.
-func ArchivedAtLTE(v time.Time) predicate.EventSource {
-	return predicate.EventSource(sql.FieldLTE(FieldArchivedAt, v))
-}
-
-// ArchivedAtIsNil applies the IsNil predicate on the "archived_at" field.
-func ArchivedAtIsNil() predicate.EventSource {
-	return predicate.EventSource(sql.FieldIsNull(FieldArchivedAt))
-}
-
-// ArchivedAtNotNil applies the NotNil predicate on the "archived_at" field.
-func ArchivedAtNotNil() predicate.EventSource {
-	return predicate.EventSource(sql.FieldNotNull(FieldArchivedAt))
-}
-
 // PlatformEQ applies the EQ predicate on the "platform" field.
 func PlatformEQ(v Platform) predicate.EventSource {
 	return predicate.EventSource(sql.FieldEQ(FieldPlatform, v))
@@ -320,6 +265,16 @@ func KeyPrefixHasSuffix(v string) predicate.EventSource {
 	return predicate.EventSource(sql.FieldHasSuffix(FieldKeyPrefix, v))
 }
 
+// KeyPrefixIsNil applies the IsNil predicate on the "key_prefix" field.
+func KeyPrefixIsNil() predicate.EventSource {
+	return predicate.EventSource(sql.FieldIsNull(FieldKeyPrefix))
+}
+
+// KeyPrefixNotNil applies the NotNil predicate on the "key_prefix" field.
+func KeyPrefixNotNil() predicate.EventSource {
+	return predicate.EventSource(sql.FieldNotNull(FieldKeyPrefix))
+}
+
 // KeyPrefixEqualFold applies the EqualFold predicate on the "key_prefix" field.
 func KeyPrefixEqualFold(v string) predicate.EventSource {
 	return predicate.EventSource(sql.FieldEqualFold(FieldKeyPrefix, v))
@@ -385,6 +340,16 @@ func KeyHashHasSuffix(v string) predicate.EventSource {
 	return predicate.EventSource(sql.FieldHasSuffix(FieldKeyHash, v))
 }
 
+// KeyHashIsNil applies the IsNil predicate on the "key_hash" field.
+func KeyHashIsNil() predicate.EventSource {
+	return predicate.EventSource(sql.FieldIsNull(FieldKeyHash))
+}
+
+// KeyHashNotNil applies the NotNil predicate on the "key_hash" field.
+func KeyHashNotNil() predicate.EventSource {
+	return predicate.EventSource(sql.FieldNotNull(FieldKeyHash))
+}
+
 // KeyHashEqualFold applies the EqualFold predicate on the "key_hash" field.
 func KeyHashEqualFold(v string) predicate.EventSource {
 	return predicate.EventSource(sql.FieldEqualFold(FieldKeyHash, v))
@@ -405,54 +370,54 @@ func ServerOnlyNEQ(v bool) predicate.EventSource {
 	return predicate.EventSource(sql.FieldNEQ(FieldServerOnly, v))
 }
 
-// RegeneratedAtEQ applies the EQ predicate on the "regenerated_at" field.
-func RegeneratedAtEQ(v time.Time) predicate.EventSource {
-	return predicate.EventSource(sql.FieldEQ(FieldRegeneratedAt, v))
+// KeyIssuedAtEQ applies the EQ predicate on the "key_issued_at" field.
+func KeyIssuedAtEQ(v time.Time) predicate.EventSource {
+	return predicate.EventSource(sql.FieldEQ(FieldKeyIssuedAt, v))
 }
 
-// RegeneratedAtNEQ applies the NEQ predicate on the "regenerated_at" field.
-func RegeneratedAtNEQ(v time.Time) predicate.EventSource {
-	return predicate.EventSource(sql.FieldNEQ(FieldRegeneratedAt, v))
+// KeyIssuedAtNEQ applies the NEQ predicate on the "key_issued_at" field.
+func KeyIssuedAtNEQ(v time.Time) predicate.EventSource {
+	return predicate.EventSource(sql.FieldNEQ(FieldKeyIssuedAt, v))
 }
 
-// RegeneratedAtIn applies the In predicate on the "regenerated_at" field.
-func RegeneratedAtIn(vs ...time.Time) predicate.EventSource {
-	return predicate.EventSource(sql.FieldIn(FieldRegeneratedAt, vs...))
+// KeyIssuedAtIn applies the In predicate on the "key_issued_at" field.
+func KeyIssuedAtIn(vs ...time.Time) predicate.EventSource {
+	return predicate.EventSource(sql.FieldIn(FieldKeyIssuedAt, vs...))
 }
 
-// RegeneratedAtNotIn applies the NotIn predicate on the "regenerated_at" field.
-func RegeneratedAtNotIn(vs ...time.Time) predicate.EventSource {
-	return predicate.EventSource(sql.FieldNotIn(FieldRegeneratedAt, vs...))
+// KeyIssuedAtNotIn applies the NotIn predicate on the "key_issued_at" field.
+func KeyIssuedAtNotIn(vs ...time.Time) predicate.EventSource {
+	return predicate.EventSource(sql.FieldNotIn(FieldKeyIssuedAt, vs...))
 }
 
-// RegeneratedAtGT applies the GT predicate on the "regenerated_at" field.
-func RegeneratedAtGT(v time.Time) predicate.EventSource {
-	return predicate.EventSource(sql.FieldGT(FieldRegeneratedAt, v))
+// KeyIssuedAtGT applies the GT predicate on the "key_issued_at" field.
+func KeyIssuedAtGT(v time.Time) predicate.EventSource {
+	return predicate.EventSource(sql.FieldGT(FieldKeyIssuedAt, v))
 }
 
-// RegeneratedAtGTE applies the GTE predicate on the "regenerated_at" field.
-func RegeneratedAtGTE(v time.Time) predicate.EventSource {
-	return predicate.EventSource(sql.FieldGTE(FieldRegeneratedAt, v))
+// KeyIssuedAtGTE applies the GTE predicate on the "key_issued_at" field.
+func KeyIssuedAtGTE(v time.Time) predicate.EventSource {
+	return predicate.EventSource(sql.FieldGTE(FieldKeyIssuedAt, v))
 }
 
-// RegeneratedAtLT applies the LT predicate on the "regenerated_at" field.
-func RegeneratedAtLT(v time.Time) predicate.EventSource {
-	return predicate.EventSource(sql.FieldLT(FieldRegeneratedAt, v))
+// KeyIssuedAtLT applies the LT predicate on the "key_issued_at" field.
+func KeyIssuedAtLT(v time.Time) predicate.EventSource {
+	return predicate.EventSource(sql.FieldLT(FieldKeyIssuedAt, v))
 }
 
-// RegeneratedAtLTE applies the LTE predicate on the "regenerated_at" field.
-func RegeneratedAtLTE(v time.Time) predicate.EventSource {
-	return predicate.EventSource(sql.FieldLTE(FieldRegeneratedAt, v))
+// KeyIssuedAtLTE applies the LTE predicate on the "key_issued_at" field.
+func KeyIssuedAtLTE(v time.Time) predicate.EventSource {
+	return predicate.EventSource(sql.FieldLTE(FieldKeyIssuedAt, v))
 }
 
-// RegeneratedAtIsNil applies the IsNil predicate on the "regenerated_at" field.
-func RegeneratedAtIsNil() predicate.EventSource {
-	return predicate.EventSource(sql.FieldIsNull(FieldRegeneratedAt))
+// KeyIssuedAtIsNil applies the IsNil predicate on the "key_issued_at" field.
+func KeyIssuedAtIsNil() predicate.EventSource {
+	return predicate.EventSource(sql.FieldIsNull(FieldKeyIssuedAt))
 }
 
-// RegeneratedAtNotNil applies the NotNil predicate on the "regenerated_at" field.
-func RegeneratedAtNotNil() predicate.EventSource {
-	return predicate.EventSource(sql.FieldNotNull(FieldRegeneratedAt))
+// KeyIssuedAtNotNil applies the NotNil predicate on the "key_issued_at" field.
+func KeyIssuedAtNotNil() predicate.EventSource {
+	return predicate.EventSource(sql.FieldNotNull(FieldKeyIssuedAt))
 }
 
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.

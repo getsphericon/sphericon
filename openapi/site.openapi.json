@@ -12346,7 +12346,7 @@
     "/workspaces/{workspaceId}/event-sources": {
       "get": {
         "operationId": "SiteEventSources_list",
-        "description": "List the Workspace's Event sources, at most one per platform. Owners and admins only",
+        "description": "List the Workspace's Event sources, at most one per platform: those that were ever connected, disconnected ones included (their `keyPrefix` is null). Owners and admins only",
         "parameters": [
           {
             "name": "workspaceId",
@@ -12408,84 +12408,12 @@
         },
         "tags": ["Site Event Sources"],
         "x-required-permissions": ["event_sources:manage"]
-      },
-      "post": {
-        "operationId": "SiteEventSources_create",
-        "description": "Create the Event source of a platform; the Key is returned once. Creating the platform's Event source again after it was archived unarchives the same one with a new Key. A platform that already has one is 409. Owners and admins only",
-        "parameters": [
-          {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "The request has succeeded and a new resource has been created as a result.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteEventSourceKeyResponse"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Event Sources"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SiteCreateEventSourceInput"
-              }
-            }
-          }
-        },
-        "x-required-permissions": ["event_sources:manage"]
       }
     },
-    "/workspaces/{workspaceId}/event-sources/{id}": {
+    "/workspaces/{workspaceId}/event-sources/{platform}": {
       "patch": {
         "operationId": "SiteEventSources_update",
-        "description": "Declare whether an Event source receives only from server-side sources (ADR 0236). An Identify through a declared one is proven (it overwrites core attributes and fills alias keys); through any other it is a claim. The change is in the Audit log. Owners and admins only",
+        "description": "Declare whether the platform's Event source receives only from server-side sources (ADR 0236). An Identify through a declared one is proven (it overwrites core attributes and fills alias keys); through any other it is a claim. The change is in the Audit log. A platform that never connected is 404. Owners and admins only",
         "parameters": [
           {
             "name": "workspaceId",
@@ -12496,11 +12424,11 @@
             }
           },
           {
-            "name": "id",
+            "name": "platform",
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/EntityId"
+              "$ref": "#/components/schemas/EventSourcePlatform"
             }
           }
         ],
@@ -12564,10 +12492,10 @@
         "x-required-permissions": ["event_sources:manage"]
       }
     },
-    "/workspaces/{workspaceId}/event-sources/{id}/archive": {
+    "/workspaces/{workspaceId}/event-sources/{platform}/key": {
       "post": {
-        "operationId": "SiteEventSources_archive",
-        "description": "Archive an Event source (ADR 0100): its Key stops working and it leaves the list. Creating the platform's Event source again unarchives it with a new Key. Owners and admins only",
+        "operationId": "SiteEventSources_issueKey",
+        "description": "Issue the platform's Key; it is returned once. The first call makes the Event source (the platform's connect); on one that holds a Key it replaces it (a regeneration: the old Key stops working at once); on a disconnected one it opens the door again with its Visitors. Owners and admins only",
         "parameters": [
           {
             "name": "workspaceId",
@@ -12578,21 +12506,21 @@
             }
           },
           {
-            "name": "id",
+            "name": "platform",
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/EntityId"
+              "$ref": "#/components/schemas/EventSourcePlatform"
             }
           }
         ],
         "responses": {
-          "200": {
-            "description": "The request has succeeded.",
+          "201": {
+            "description": "The request has succeeded and a new resource has been created as a result.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SiteEventSourceResource"
+                  "$ref": "#/components/schemas/SiteEventSourceKeyResponse"
                 }
               }
             }
@@ -12634,12 +12562,10 @@
         },
         "tags": ["Site Event Sources"],
         "x-required-permissions": ["event_sources:manage"]
-      }
-    },
-    "/workspaces/{workspaceId}/event-sources/{id}/regenerate": {
-      "post": {
-        "operationId": "SiteEventSources_regenerate",
-        "description": "Replace the Key: the old one stops working at once and the new one is returned once. Owners and admins only",
+      },
+      "delete": {
+        "operationId": "SiteEventSources_revokeKey",
+        "description": "Revoke the platform's Key (the console's disconnect): the Key stops working at once, and the Event source with its Visitors, its dedup namespace and its server-only declaration stay. A platform that never connected is 404. Owners and admins only",
         "parameters": [
           {
             "name": "workspaceId",
@@ -12650,24 +12576,17 @@
             }
           },
           {
-            "name": "id",
+            "name": "platform",
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/EntityId"
+              "$ref": "#/components/schemas/EventSourcePlatform"
             }
           }
         ],
         "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteEventSourceKeyResponse"
-                }
-              }
-            }
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful."
           },
           "default": {
             "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
@@ -20481,8 +20400,6 @@
           "event_source.create",
           "event_source.update",
           "event_source.delete",
-          "event_source.archive",
-          "event_source.unarchive",
           "automation.create",
           "automation.update",
           "automation.delete",
@@ -23684,6 +23601,7 @@
           "id",
           "sourceId",
           "visitorId",
+          "visitorNamespace",
           "subjectId",
           "email",
           "phone",
@@ -23719,6 +23637,17 @@
               }
             ],
             "description": "Visitor id the event was tracked under"
+          },
+          "visitorNamespace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContactExportVisitorNamespace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The namespace of that visitor id; null when the event has no visitor"
           },
           "subjectId": {
             "type": "string",
@@ -24178,7 +24107,7 @@
       },
       "ContactExportVisitor": {
         "type": "object",
-        "required": ["id", "visitorId", "lastSeenAt", "createdAt"],
+        "required": ["id", "visitorId", "namespace", "lastSeenAt", "createdAt"],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/EntityId",
@@ -24186,7 +24115,11 @@
           },
           "visitorId": {
             "type": "string",
-            "description": "The visitor id the tracker assigned"
+            "description": "The visitor id the tracker or the platform assigned"
+          },
+          "namespace": {
+            "$ref": "#/components/schemas/ContactExportVisitorNamespace",
+            "description": "Whose id it is: the tracker's or a customer data platform's"
           },
           "lastSeenAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -24198,6 +24131,11 @@
           }
         },
         "description": "An anonymous device (visitor) bound to the contact"
+      },
+      "ContactExportVisitorNamespace": {
+        "type": "string",
+        "enum": ["tracker", "segment", "rudderstack"],
+        "description": "The namespace of a visitor id: the tracker's, or that of the customer data platform whose anonymousId it is (ADR 0236). The same text in two namespaces is two visitors"
       },
       "ContactImportAttribute": {
         "type": "string",
@@ -35317,17 +35255,6 @@
         "description": "Request body for creating an email broadcast: an omitted field takes its default",
         "additionalProperties": false
       },
-      "SiteCreateEventSourceInput": {
-        "type": "object",
-        "required": ["platform"],
-        "properties": {
-          "platform": {
-            "$ref": "#/components/schemas/EventSourcePlatform"
-          }
-        },
-        "description": "Create the Event source of a platform",
-        "additionalProperties": false
-      },
       "SiteCreateIntegrationConfigInput": {
         "type": "object",
         "oneOf": [
@@ -36768,15 +36695,7 @@
       },
       "SiteEventSourceResource": {
         "type": "object",
-        "required": [
-          "id",
-          "platform",
-          "keyPrefix",
-          "serverOnly",
-          "createdAt",
-          "archivedAt",
-          "regeneratedAt"
-        ],
+        "required": ["id", "platform", "keyPrefix", "keyIssuedAt", "serverOnly", "createdAt"],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/EntityId",
@@ -36787,8 +36706,26 @@
             "description": "The platform it receives from"
           },
           "keyPrefix": {
-            "type": "string",
-            "description": "Public prefix of the Key"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Public prefix of the Key it holds; null while it is disconnected"
+          },
+          "keyIssuedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the Key it holds was issued; null while it is disconnected"
           },
           "serverOnly": {
             "type": "boolean",
@@ -36796,32 +36733,10 @@
           },
           "createdAt": {
             "$ref": "#/components/schemas/Timestamp",
-            "description": "Creation timestamp"
-          },
-          "archivedAt": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Timestamp"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "When the Event source was archived; null while it is kept. Creating the platform's Event source again unarchives it"
-          },
-          "regeneratedAt": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Timestamp"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "When the Key was last regenerated, if it was"
+            "description": "Creation timestamp: the platform's first connect"
           }
         },
-        "description": "A Workspace's Event source of a platform: its door for the Events and Identify calls the platform forwards (ADR 0236). The Key is never returned again after it is shown"
+        "description": "A Workspace's Event source of a platform: its door for the Events and Identify calls the platform forwards (ADR 0236). It is made on the platform's first connect and kept for its Visitors; what is managed is its Key, which is never returned again after it is shown. Without a Key the Event source is disconnected: its intake answers 401"
       },
       "SiteForgotPasswordInput": {
         "type": "object",

@@ -2529,11 +2529,10 @@ func (c *ConverterImpl) EventSourceToResource(source *ent.EventSource) site.Site
 	if source != nil {
 		siteapiSiteEventSourceResource.ID = EntityID((*source).ID)
 		siteapiSiteEventSourceResource.Platform = c.EventSourcePlatformToResource((*source).Platform)
-		siteapiSiteEventSourceResource.KeyPrefix = (*source).KeyPrefix
+		siteapiSiteEventSourceResource.KeyPrefix = site.NewNilStringFromPtr((*source).KeyPrefix)
+		siteapiSiteEventSourceResource.KeyIssuedAt = nilTimestamp((*source).KeyIssuedAt)
 		siteapiSiteEventSourceResource.ServerOnly = (*source).ServerOnly
 		siteapiSiteEventSourceResource.CreatedAt = timestamp((*source).CreatedAt)
-		siteapiSiteEventSourceResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
-		siteapiSiteEventSourceResource.RegeneratedAt = nilTimestamp((*source).RegeneratedAt)
 	}
 	return siteapiSiteEventSourceResource
 }
@@ -2553,6 +2552,7 @@ func (c *ConverterImpl) EventToExport(source *ent.Event) site.ContactExportEvent
 		siteapiContactExportEvent.ID = EntityID((*source).ID)
 		siteapiContactExportEvent.SourceId = site.NewNilStringFromPtr((*source).SourceID)
 		siteapiContactExportEvent.VisitorId = site.NewNilStringFromPtr((*source).VisitorID)
+		siteapiContactExportEvent.VisitorNamespace = eventVisitorNamespace(c, source)
 		siteapiContactExportEvent.SubjectId = (*source).SubjectID
 		siteapiContactExportEvent.Email = site.NewNilStringFromPtr((*source).Email)
 		siteapiContactExportEvent.Phone = site.NewNilStringFromPtr((*source).Phone)
@@ -5007,11 +5007,24 @@ func (c *ConverterImpl) VerifyEmailResultToResource(source *ent.Workspace) site.
 	}
 	return siteapiSiteVerifyEmailResult
 }
+func (c *ConverterImpl) VisitorNamespaceToResource(source eventsource.Platform) site.ContactExportVisitorNamespace {
+	var siteapiContactExportVisitorNamespace site.ContactExportVisitorNamespace
+	switch source {
+	case eventsource.PlatformRudderstack:
+		siteapiContactExportVisitorNamespace = site.ContactExportVisitorNamespaceRudderstack
+	case eventsource.PlatformSegment:
+		siteapiContactExportVisitorNamespace = site.ContactExportVisitorNamespaceSegment
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiContactExportVisitorNamespace
+}
 func (c *ConverterImpl) VisitorToExport(source *ent.Visitor) site.ContactExportVisitor {
 	var siteapiContactExportVisitor site.ContactExportVisitor
 	if source != nil {
 		siteapiContactExportVisitor.ID = EntityID((*source).ID)
 		siteapiContactExportVisitor.VisitorId = (*source).VisitorID
+		siteapiContactExportVisitor.Namespace = visitorNamespace(c, source)
 		siteapiContactExportVisitor.LastSeenAt = timestamp((*source).LastSeenAt)
 		siteapiContactExportVisitor.CreatedAt = timestamp((*source).CreatedAt)
 	}

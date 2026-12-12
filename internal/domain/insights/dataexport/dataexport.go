@@ -17,14 +17,13 @@ import (
 	"iter"
 	"strconv"
 
-	"github.com/samber/lo"
-
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
@@ -126,7 +125,7 @@ func chunks(ctx context.Context, s *ent.Scoped, m Mapper, c *ent.Contact) iter.S
 }
 
 func export(ctx context.Context, s *ent.Scoped, m Mapper, sw *streamWriter, c *ent.Contact) error {
-	visitors, err := s.Visitor().Query().Where(visitor.ContactID(c.ID)).Order(ent.Asc(visitor.FieldID)).All(ctx)
+	visitors, err := s.Visitor().Query().Where(visitor.ContactID(c.ID)).WithEventSource().Order(ent.Asc(visitor.FieldID)).All(ctx)
 	if err != nil {
 		return err
 	}
@@ -147,7 +146,11 @@ func export(ctx context.Context, s *ent.Scoped, m Mapper, sw *streamWriter, c *e
 	if c.Phone != nil {
 		destinations = append(destinations, destkey.Keys(channels.SMS, *c.Phone)...)
 	}
-	visitorIDs := lo.Map(visitors, func(v *ent.Visitor, _ int) string { return events.VisitorKey(v.EventSourceID, v.VisitorID) })
+	// An Event of a Visitor is matched by its id and its Event source together (events.VisitorRef).
+	eventMatches := []predicate.Event{event.ContactID(c.ID)}
+	for _, v := range visitors {
+		eventMatches = append(eventMatches, events.VisitorRef{EventSourceID: v.EventSourceID, VisitorID: v.VisitorID}.EventMatch())
+	}
 
 	unsubscribes, err := s.Unsubscribe().Query().
 		Where(unsubscribe.Or(unsubscribe.ContactID(c.ID), unsubscribe.DestinationIn(destinations...))).
@@ -182,13 +185,13 @@ func export(ctx context.Context, s *ent.Scoped, m Mapper, sw *streamWriter, c *e
 	sw.raw(`,"confirmations":`)
 	writeList(sw, confirmations, m.Confirmation)
 
-	// Events are matched by contact_id and by the Contact's visitor ids (ADR 0021);
-	// an empty visitor list matches nothing.
+	// Events are matched by contact_id and by the Contact's Visitors (ADR 0021),
+	// each with its Event source.
 	sw.raw(`,"events":`)
 	err = streamPages(sw, func(after int64) ([]*ent.Event, error) {
 		return s.Event().Query().
-			Where(event.Or(event.ContactID(c.ID), event.VisitorIDIn(visitorIDs...)), event.IDGT(after)).
-			Order(ent.Asc(event.FieldID)).Limit(pageSize).All(ctx)
+			Where(event.Or(eventMatches...), event.IDGT(after)).
+			WithEventSource().Order(ent.Asc(event.FieldID)).Limit(pageSize).All(ctx)
 	}, func(e *ent.Event) int64 { return e.ID }, m.Event)
 	if err != nil {
 		return err

@@ -58,20 +58,6 @@ func (_c *EventSourceCreate) SetWorkspaceID(v int64) *EventSourceCreate {
 	return _c
 }
 
-// SetArchivedAt sets the "archived_at" field.
-func (_c *EventSourceCreate) SetArchivedAt(v time.Time) *EventSourceCreate {
-	_c.mutation.SetArchivedAt(v)
-	return _c
-}
-
-// SetNillableArchivedAt sets the "archived_at" field if the given value is not nil.
-func (_c *EventSourceCreate) SetNillableArchivedAt(v *time.Time) *EventSourceCreate {
-	if v != nil {
-		_c.SetArchivedAt(*v)
-	}
-	return _c
-}
-
 // SetPlatform sets the "platform" field.
 func (_c *EventSourceCreate) SetPlatform(v eventsource.Platform) *EventSourceCreate {
 	_c.mutation.SetPlatform(v)
@@ -84,9 +70,25 @@ func (_c *EventSourceCreate) SetKeyPrefix(v string) *EventSourceCreate {
 	return _c
 }
 
+// SetNillableKeyPrefix sets the "key_prefix" field if the given value is not nil.
+func (_c *EventSourceCreate) SetNillableKeyPrefix(v *string) *EventSourceCreate {
+	if v != nil {
+		_c.SetKeyPrefix(*v)
+	}
+	return _c
+}
+
 // SetKeyHash sets the "key_hash" field.
 func (_c *EventSourceCreate) SetKeyHash(v string) *EventSourceCreate {
 	_c.mutation.SetKeyHash(v)
+	return _c
+}
+
+// SetNillableKeyHash sets the "key_hash" field if the given value is not nil.
+func (_c *EventSourceCreate) SetNillableKeyHash(v *string) *EventSourceCreate {
+	if v != nil {
+		_c.SetKeyHash(*v)
+	}
 	return _c
 }
 
@@ -104,16 +106,16 @@ func (_c *EventSourceCreate) SetNillableServerOnly(v *bool) *EventSourceCreate {
 	return _c
 }
 
-// SetRegeneratedAt sets the "regenerated_at" field.
-func (_c *EventSourceCreate) SetRegeneratedAt(v time.Time) *EventSourceCreate {
-	_c.mutation.SetRegeneratedAt(v)
+// SetKeyIssuedAt sets the "key_issued_at" field.
+func (_c *EventSourceCreate) SetKeyIssuedAt(v time.Time) *EventSourceCreate {
+	_c.mutation.SetKeyIssuedAt(v)
 	return _c
 }
 
-// SetNillableRegeneratedAt sets the "regenerated_at" field if the given value is not nil.
-func (_c *EventSourceCreate) SetNillableRegeneratedAt(v *time.Time) *EventSourceCreate {
+// SetNillableKeyIssuedAt sets the "key_issued_at" field if the given value is not nil.
+func (_c *EventSourceCreate) SetNillableKeyIssuedAt(v *time.Time) *EventSourceCreate {
 	if v != nil {
-		_c.SetRegeneratedAt(*v)
+		_c.SetKeyIssuedAt(*v)
 	}
 	return _c
 }
@@ -212,16 +214,10 @@ func (_c *EventSourceCreate) check() error {
 			return &ValidationError{Name: "platform", err: fmt.Errorf(`ent: validator failed for field "EventSource.platform": %w`, err)}
 		}
 	}
-	if _, ok := _c.mutation.KeyPrefix(); !ok {
-		return &ValidationError{Name: "key_prefix", err: errors.New(`ent: missing required field "EventSource.key_prefix"`)}
-	}
 	if v, ok := _c.mutation.KeyPrefix(); ok {
 		if err := eventsource.KeyPrefixValidator(v); err != nil {
 			return &ValidationError{Name: "key_prefix", err: fmt.Errorf(`ent: validator failed for field "EventSource.key_prefix": %w`, err)}
 		}
-	}
-	if _, ok := _c.mutation.KeyHash(); !ok {
-		return &ValidationError{Name: "key_hash", err: errors.New(`ent: missing required field "EventSource.key_hash"`)}
 	}
 	if v, ok := _c.mutation.KeyHash(); ok {
 		if err := eventsource.KeyHashValidator(v); err != nil {
@@ -275,29 +271,25 @@ func (_c *EventSourceCreate) createSpec() (*EventSource, *sqlgraph.CreateSpec) {
 		_spec.SetField(eventsource.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
 	}
-	if value, ok := _c.mutation.ArchivedAt(); ok {
-		_spec.SetField(eventsource.FieldArchivedAt, field.TypeTime, value)
-		_node.ArchivedAt = &value
-	}
 	if value, ok := _c.mutation.Platform(); ok {
 		_spec.SetField(eventsource.FieldPlatform, field.TypeEnum, value)
 		_node.Platform = value
 	}
 	if value, ok := _c.mutation.KeyPrefix(); ok {
 		_spec.SetField(eventsource.FieldKeyPrefix, field.TypeString, value)
-		_node.KeyPrefix = value
+		_node.KeyPrefix = &value
 	}
 	if value, ok := _c.mutation.KeyHash(); ok {
 		_spec.SetField(eventsource.FieldKeyHash, field.TypeString, value)
-		_node.KeyHash = value
+		_node.KeyHash = &value
 	}
 	if value, ok := _c.mutation.ServerOnly(); ok {
 		_spec.SetField(eventsource.FieldServerOnly, field.TypeBool, value)
 		_node.ServerOnly = value
 	}
-	if value, ok := _c.mutation.RegeneratedAt(); ok {
-		_spec.SetField(eventsource.FieldRegeneratedAt, field.TypeTime, value)
-		_node.RegeneratedAt = &value
+	if value, ok := _c.mutation.KeyIssuedAt(); ok {
+		_spec.SetField(eventsource.FieldKeyIssuedAt, field.TypeTime, value)
+		_node.KeyIssuedAt = &value
 	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -408,24 +400,6 @@ func (u *EventSourceUpsert) UpdateWorkspaceID() *EventSourceUpsert {
 	return u
 }
 
-// SetArchivedAt sets the "archived_at" field.
-func (u *EventSourceUpsert) SetArchivedAt(v time.Time) *EventSourceUpsert {
-	u.Set(eventsource.FieldArchivedAt, v)
-	return u
-}
-
-// UpdateArchivedAt sets the "archived_at" field to the value that was provided on create.
-func (u *EventSourceUpsert) UpdateArchivedAt() *EventSourceUpsert {
-	u.SetExcluded(eventsource.FieldArchivedAt)
-	return u
-}
-
-// ClearArchivedAt clears the value of the "archived_at" field.
-func (u *EventSourceUpsert) ClearArchivedAt() *EventSourceUpsert {
-	u.SetNull(eventsource.FieldArchivedAt)
-	return u
-}
-
 // SetKeyPrefix sets the "key_prefix" field.
 func (u *EventSourceUpsert) SetKeyPrefix(v string) *EventSourceUpsert {
 	u.Set(eventsource.FieldKeyPrefix, v)
@@ -435,6 +409,12 @@ func (u *EventSourceUpsert) SetKeyPrefix(v string) *EventSourceUpsert {
 // UpdateKeyPrefix sets the "key_prefix" field to the value that was provided on create.
 func (u *EventSourceUpsert) UpdateKeyPrefix() *EventSourceUpsert {
 	u.SetExcluded(eventsource.FieldKeyPrefix)
+	return u
+}
+
+// ClearKeyPrefix clears the value of the "key_prefix" field.
+func (u *EventSourceUpsert) ClearKeyPrefix() *EventSourceUpsert {
+	u.SetNull(eventsource.FieldKeyPrefix)
 	return u
 }
 
@@ -450,6 +430,12 @@ func (u *EventSourceUpsert) UpdateKeyHash() *EventSourceUpsert {
 	return u
 }
 
+// ClearKeyHash clears the value of the "key_hash" field.
+func (u *EventSourceUpsert) ClearKeyHash() *EventSourceUpsert {
+	u.SetNull(eventsource.FieldKeyHash)
+	return u
+}
+
 // SetServerOnly sets the "server_only" field.
 func (u *EventSourceUpsert) SetServerOnly(v bool) *EventSourceUpsert {
 	u.Set(eventsource.FieldServerOnly, v)
@@ -462,21 +448,21 @@ func (u *EventSourceUpsert) UpdateServerOnly() *EventSourceUpsert {
 	return u
 }
 
-// SetRegeneratedAt sets the "regenerated_at" field.
-func (u *EventSourceUpsert) SetRegeneratedAt(v time.Time) *EventSourceUpsert {
-	u.Set(eventsource.FieldRegeneratedAt, v)
+// SetKeyIssuedAt sets the "key_issued_at" field.
+func (u *EventSourceUpsert) SetKeyIssuedAt(v time.Time) *EventSourceUpsert {
+	u.Set(eventsource.FieldKeyIssuedAt, v)
 	return u
 }
 
-// UpdateRegeneratedAt sets the "regenerated_at" field to the value that was provided on create.
-func (u *EventSourceUpsert) UpdateRegeneratedAt() *EventSourceUpsert {
-	u.SetExcluded(eventsource.FieldRegeneratedAt)
+// UpdateKeyIssuedAt sets the "key_issued_at" field to the value that was provided on create.
+func (u *EventSourceUpsert) UpdateKeyIssuedAt() *EventSourceUpsert {
+	u.SetExcluded(eventsource.FieldKeyIssuedAt)
 	return u
 }
 
-// ClearRegeneratedAt clears the value of the "regenerated_at" field.
-func (u *EventSourceUpsert) ClearRegeneratedAt() *EventSourceUpsert {
-	u.SetNull(eventsource.FieldRegeneratedAt)
+// ClearKeyIssuedAt clears the value of the "key_issued_at" field.
+func (u *EventSourceUpsert) ClearKeyIssuedAt() *EventSourceUpsert {
+	u.SetNull(eventsource.FieldKeyIssuedAt)
 	return u
 }
 
@@ -562,27 +548,6 @@ func (u *EventSourceUpsertOne) UpdateWorkspaceID() *EventSourceUpsertOne {
 	})
 }
 
-// SetArchivedAt sets the "archived_at" field.
-func (u *EventSourceUpsertOne) SetArchivedAt(v time.Time) *EventSourceUpsertOne {
-	return u.Update(func(s *EventSourceUpsert) {
-		s.SetArchivedAt(v)
-	})
-}
-
-// UpdateArchivedAt sets the "archived_at" field to the value that was provided on create.
-func (u *EventSourceUpsertOne) UpdateArchivedAt() *EventSourceUpsertOne {
-	return u.Update(func(s *EventSourceUpsert) {
-		s.UpdateArchivedAt()
-	})
-}
-
-// ClearArchivedAt clears the value of the "archived_at" field.
-func (u *EventSourceUpsertOne) ClearArchivedAt() *EventSourceUpsertOne {
-	return u.Update(func(s *EventSourceUpsert) {
-		s.ClearArchivedAt()
-	})
-}
-
 // SetKeyPrefix sets the "key_prefix" field.
 func (u *EventSourceUpsertOne) SetKeyPrefix(v string) *EventSourceUpsertOne {
 	return u.Update(func(s *EventSourceUpsert) {
@@ -594,6 +559,13 @@ func (u *EventSourceUpsertOne) SetKeyPrefix(v string) *EventSourceUpsertOne {
 func (u *EventSourceUpsertOne) UpdateKeyPrefix() *EventSourceUpsertOne {
 	return u.Update(func(s *EventSourceUpsert) {
 		s.UpdateKeyPrefix()
+	})
+}
+
+// ClearKeyPrefix clears the value of the "key_prefix" field.
+func (u *EventSourceUpsertOne) ClearKeyPrefix() *EventSourceUpsertOne {
+	return u.Update(func(s *EventSourceUpsert) {
+		s.ClearKeyPrefix()
 	})
 }
 
@@ -611,6 +583,13 @@ func (u *EventSourceUpsertOne) UpdateKeyHash() *EventSourceUpsertOne {
 	})
 }
 
+// ClearKeyHash clears the value of the "key_hash" field.
+func (u *EventSourceUpsertOne) ClearKeyHash() *EventSourceUpsertOne {
+	return u.Update(func(s *EventSourceUpsert) {
+		s.ClearKeyHash()
+	})
+}
+
 // SetServerOnly sets the "server_only" field.
 func (u *EventSourceUpsertOne) SetServerOnly(v bool) *EventSourceUpsertOne {
 	return u.Update(func(s *EventSourceUpsert) {
@@ -625,24 +604,24 @@ func (u *EventSourceUpsertOne) UpdateServerOnly() *EventSourceUpsertOne {
 	})
 }
 
-// SetRegeneratedAt sets the "regenerated_at" field.
-func (u *EventSourceUpsertOne) SetRegeneratedAt(v time.Time) *EventSourceUpsertOne {
+// SetKeyIssuedAt sets the "key_issued_at" field.
+func (u *EventSourceUpsertOne) SetKeyIssuedAt(v time.Time) *EventSourceUpsertOne {
 	return u.Update(func(s *EventSourceUpsert) {
-		s.SetRegeneratedAt(v)
+		s.SetKeyIssuedAt(v)
 	})
 }
 
-// UpdateRegeneratedAt sets the "regenerated_at" field to the value that was provided on create.
-func (u *EventSourceUpsertOne) UpdateRegeneratedAt() *EventSourceUpsertOne {
+// UpdateKeyIssuedAt sets the "key_issued_at" field to the value that was provided on create.
+func (u *EventSourceUpsertOne) UpdateKeyIssuedAt() *EventSourceUpsertOne {
 	return u.Update(func(s *EventSourceUpsert) {
-		s.UpdateRegeneratedAt()
+		s.UpdateKeyIssuedAt()
 	})
 }
 
-// ClearRegeneratedAt clears the value of the "regenerated_at" field.
-func (u *EventSourceUpsertOne) ClearRegeneratedAt() *EventSourceUpsertOne {
+// ClearKeyIssuedAt clears the value of the "key_issued_at" field.
+func (u *EventSourceUpsertOne) ClearKeyIssuedAt() *EventSourceUpsertOne {
 	return u.Update(func(s *EventSourceUpsert) {
-		s.ClearRegeneratedAt()
+		s.ClearKeyIssuedAt()
 	})
 }
 
@@ -894,27 +873,6 @@ func (u *EventSourceUpsertBulk) UpdateWorkspaceID() *EventSourceUpsertBulk {
 	})
 }
 
-// SetArchivedAt sets the "archived_at" field.
-func (u *EventSourceUpsertBulk) SetArchivedAt(v time.Time) *EventSourceUpsertBulk {
-	return u.Update(func(s *EventSourceUpsert) {
-		s.SetArchivedAt(v)
-	})
-}
-
-// UpdateArchivedAt sets the "archived_at" field to the value that was provided on create.
-func (u *EventSourceUpsertBulk) UpdateArchivedAt() *EventSourceUpsertBulk {
-	return u.Update(func(s *EventSourceUpsert) {
-		s.UpdateArchivedAt()
-	})
-}
-
-// ClearArchivedAt clears the value of the "archived_at" field.
-func (u *EventSourceUpsertBulk) ClearArchivedAt() *EventSourceUpsertBulk {
-	return u.Update(func(s *EventSourceUpsert) {
-		s.ClearArchivedAt()
-	})
-}
-
 // SetKeyPrefix sets the "key_prefix" field.
 func (u *EventSourceUpsertBulk) SetKeyPrefix(v string) *EventSourceUpsertBulk {
 	return u.Update(func(s *EventSourceUpsert) {
@@ -926,6 +884,13 @@ func (u *EventSourceUpsertBulk) SetKeyPrefix(v string) *EventSourceUpsertBulk {
 func (u *EventSourceUpsertBulk) UpdateKeyPrefix() *EventSourceUpsertBulk {
 	return u.Update(func(s *EventSourceUpsert) {
 		s.UpdateKeyPrefix()
+	})
+}
+
+// ClearKeyPrefix clears the value of the "key_prefix" field.
+func (u *EventSourceUpsertBulk) ClearKeyPrefix() *EventSourceUpsertBulk {
+	return u.Update(func(s *EventSourceUpsert) {
+		s.ClearKeyPrefix()
 	})
 }
 
@@ -943,6 +908,13 @@ func (u *EventSourceUpsertBulk) UpdateKeyHash() *EventSourceUpsertBulk {
 	})
 }
 
+// ClearKeyHash clears the value of the "key_hash" field.
+func (u *EventSourceUpsertBulk) ClearKeyHash() *EventSourceUpsertBulk {
+	return u.Update(func(s *EventSourceUpsert) {
+		s.ClearKeyHash()
+	})
+}
+
 // SetServerOnly sets the "server_only" field.
 func (u *EventSourceUpsertBulk) SetServerOnly(v bool) *EventSourceUpsertBulk {
 	return u.Update(func(s *EventSourceUpsert) {
@@ -957,24 +929,24 @@ func (u *EventSourceUpsertBulk) UpdateServerOnly() *EventSourceUpsertBulk {
 	})
 }
 
-// SetRegeneratedAt sets the "regenerated_at" field.
-func (u *EventSourceUpsertBulk) SetRegeneratedAt(v time.Time) *EventSourceUpsertBulk {
+// SetKeyIssuedAt sets the "key_issued_at" field.
+func (u *EventSourceUpsertBulk) SetKeyIssuedAt(v time.Time) *EventSourceUpsertBulk {
 	return u.Update(func(s *EventSourceUpsert) {
-		s.SetRegeneratedAt(v)
+		s.SetKeyIssuedAt(v)
 	})
 }
 
-// UpdateRegeneratedAt sets the "regenerated_at" field to the value that was provided on create.
-func (u *EventSourceUpsertBulk) UpdateRegeneratedAt() *EventSourceUpsertBulk {
+// UpdateKeyIssuedAt sets the "key_issued_at" field to the value that was provided on create.
+func (u *EventSourceUpsertBulk) UpdateKeyIssuedAt() *EventSourceUpsertBulk {
 	return u.Update(func(s *EventSourceUpsert) {
-		s.UpdateRegeneratedAt()
+		s.UpdateKeyIssuedAt()
 	})
 }
 
-// ClearRegeneratedAt clears the value of the "regenerated_at" field.
-func (u *EventSourceUpsertBulk) ClearRegeneratedAt() *EventSourceUpsertBulk {
+// ClearKeyIssuedAt clears the value of the "key_issued_at" field.
+func (u *EventSourceUpsertBulk) ClearKeyIssuedAt() *EventSourceUpsertBulk {
 	return u.Update(func(s *EventSourceUpsert) {
-		s.ClearRegeneratedAt()
+		s.ClearKeyIssuedAt()
 	})
 }
 

@@ -72,7 +72,7 @@ func (h *handler) serve(platform eventsources.Platform, w http.ResponseWriter, r
 		return
 	}
 	s := authed.Scoped
-	attempt := events.TrackingRequest{ID: ulid.Make().String(), Source: string(platform), Received: h.now()}
+	attempt := events.TrackingRequest{ID: ulid.Make().String(), Source: string(platform), Received: h.now(), EventSourceID: &authed.Source.ID}
 	attempt.OmitCredentials(auth.Bearer(authorization))
 
 	body, err := io.ReadAll(r.Body)

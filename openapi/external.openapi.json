@@ -15826,8 +15826,6 @@
           "event_source.create",
           "event_source.update",
           "event_source.delete",
-          "event_source.archive",
-          "event_source.unarchive",
           "automation.create",
           "automation.update",
           "automation.delete",
@@ -21191,6 +21189,7 @@
           "id",
           "sourceId",
           "visitorId",
+          "visitorNamespace",
           "subjectId",
           "email",
           "phone",
@@ -21226,6 +21225,17 @@
               }
             ],
             "description": "Visitor id the event was tracked under"
+          },
+          "visitorNamespace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContactExportVisitorNamespace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The namespace of that visitor id; null when the event has no visitor"
           },
           "subjectId": {
             "type": "string",
@@ -21715,7 +21725,7 @@
       },
       "ContactExportVisitor": {
         "type": "object",
-        "required": ["id", "visitorId", "lastSeenAt", "createdAt"],
+        "required": ["id", "visitorId", "namespace", "lastSeenAt", "createdAt"],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/EntityId",
@@ -21723,7 +21733,11 @@
           },
           "visitorId": {
             "type": "string",
-            "description": "The visitor id the tracker assigned"
+            "description": "The visitor id the tracker or the platform assigned"
+          },
+          "namespace": {
+            "$ref": "#/components/schemas/ContactExportVisitorNamespace",
+            "description": "Whose id it is: the tracker's or a customer data platform's"
           },
           "lastSeenAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -21735,6 +21749,11 @@
           }
         },
         "description": "An anonymous device (visitor) bound to the contact"
+      },
+      "ContactExportVisitorNamespace": {
+        "type": "string",
+        "enum": ["tracker", "segment", "rudderstack"],
+        "description": "The namespace of a visitor id: the tracker's, or that of the customer data platform whose anonymousId it is (ADR 0236). The same text in two namespaces is two visitors"
       },
       "ContactFieldChangedWebhookData": {
         "type": "object",

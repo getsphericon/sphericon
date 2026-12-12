@@ -112,13 +112,23 @@ func TestExternalContactsExportByIDReturnsTheFullBundle(t *testing.T) {
 // updated_at on rows that are written once, and an Event's typed copies of keys its exported
 // properties already carry.
 func TestExternalContactsExportMembersCoverEveryStoredColumn(t *testing.T) {
-	covered := func(dto reflect.Type, columns []string, left ...string) {
+	// renamed names the DTO key of a column the export shows in its own words.
+	coveredAs := func(dto reflect.Type, columns []string, renamed map[string]string, left ...string) {
 		t.Helper()
 		keys := lo.Map(reflect.VisibleFields(dto), func(f reflect.StructField, _ int) string {
 			return strings.Split(f.Tag.Get("json"), ",")[0]
 		})
-		want := lo.Map(lo.Without(columns, left...), func(col string, _ int) string { return camel(col) })
+		want := lo.Map(lo.Without(columns, left...), func(col string, _ int) string {
+			if key, ok := renamed[col]; ok {
+				return key
+			}
+			return camel(col)
+		})
 		assert.ElementsMatch(t, want, keys, dto.Name())
+	}
+	covered := func(dto reflect.Type, columns []string, left ...string) {
+		t.Helper()
+		coveredAs(dto, columns, nil, left...)
 	}
 	// The revision counts the row's writes for editors (ADR 0119).
 	// The User an Internal Contact refers to is the Instance's own, never shown to a customer's API
@@ -126,14 +136,17 @@ func TestExternalContactsExportMembersCoverEveryStoredColumn(t *testing.T) {
 	covered(reflect.TypeFor[externalapi.ContactExportContact](), contact.Columns, "workspace_id", contact.FieldRevision, contact.FieldUserID)
 	// The name's key is the name lower-cased (tagname): the name itself is exported.
 	covered(reflect.TypeFor[externalapi.ContactExportTag](), tag.Columns, "workspace_id", "updated_at", tag.FieldNameKey)
-	// The Event source a Visitor belongs to is an internal link: the Visitor's id is what the export names.
-	covered(reflect.TypeFor[externalapi.ContactExportVisitor](), visitor.Columns, "workspace_id", "contact_id", "updated_at", visitor.FieldEventSourceID)
+	// The Event source a Visitor belongs to is shown as its namespace: tracker, segment or rudderstack.
+	coveredAs(reflect.TypeFor[externalapi.ContactExportVisitor](), visitor.Columns, map[string]string{visitor.FieldEventSourceID: "namespace"},
+		"workspace_id", "contact_id", "updated_at")
 	// Whether an Agent connection without mcp:send wrote the Event (ADR 0132) says what the Event may start,
 	// nothing about the person. email_run_at orders suppression evidence by the linked send time
 	// (exported on the Outbound message), or the Event's own occurred_at (ADR 0186).
 	// Whether the Complaint rate counts the Event (ADR 0232) is the Workspace's reputation accounting,
 	// nothing about the person.
-	covered(reflect.TypeFor[externalapi.ContactExportEvent](), event.Columns, "workspace_id", "contact_id", "updated_at",
+	// The Event source of its Visitor is shown as the visitor's namespace, as on the Visitor.
+	coveredAs(reflect.TypeFor[externalapi.ContactExportEvent](), event.Columns, map[string]string{event.FieldEventSourceID: "visitorNamespace"},
+		"workspace_id", "contact_id", "updated_at",
 		event.FieldEmailInComplaintRate,
 		event.FieldMachine, event.FieldCaptured, event.FieldBroadcastID, event.FieldAutomationID,
 		event.FieldAutomationVersionID, event.FieldAutomationStepID, event.FieldURL, event.FieldSendLocked, event.FieldEmailRunAt)
