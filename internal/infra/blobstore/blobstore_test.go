@@ -25,20 +25,21 @@ func TestStorageOneReplicaSeesIsRefusedWhenThereAreMore(t *testing.T) {
 	}
 }
 
-// One replica keeps its pictures on a volume of its own.
-func TestOneReplicaOpensAVolume(t *testing.T) {
-	bucket, err := blobstore.Open(t.Context(), "file://"+t.TempDir(), 1)
-	require.NoError(t, err)
-	defer cleanup.Close(bucket, "the volume")
+// One replica keeps its pictures on a volume of its own; several share a bucket of an object store.
+func TestReplicasOpenAVolumeOrASharedBucket(t *testing.T) {
+	for name, tc := range map[string]struct {
+		url      string
+		replicas int
+	}{
+		"one replica opens a volume":      {"file://" + t.TempDir(), 1},
+		"several replicas share a bucket": {"s3://pictures?region=eu-west-1", 2},
+	} {
+		t.Run(name, func(t *testing.T) {
+			bucket, err := blobstore.Open(t.Context(), tc.url, tc.replicas)
+			require.NoError(t, err)
+			defer cleanup.Close(bucket, name)
 
-	require.NotNil(t, bucket)
-}
-
-// Several replicas share a bucket of an object store.
-func TestReplicasOpenASharedBucket(t *testing.T) {
-	bucket, err := blobstore.Open(t.Context(), "s3://pictures?region=eu-west-1", 2)
-	require.NoError(t, err)
-	defer cleanup.Close(bucket, "the bucket")
-
-	require.NotNil(t, bucket)
+			require.NotNil(t, bucket)
+		})
+	}
 }

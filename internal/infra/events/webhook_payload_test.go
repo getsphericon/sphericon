@@ -3,6 +3,7 @@ package events_test
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 	"testing"
@@ -126,14 +127,7 @@ func TestEveryWebhookPayloadIsItsTypesSchema(t *testing.T) {
 			require.NoError(t, contract.validate(body), "%s", body)
 		})
 	}
-	mapped := slices.Sorted(func(yield func(string) bool) {
-		for name := range contract.mapping {
-			if !yield(name) {
-				return
-			}
-		}
-	})
-	require.Equal(t, types, mapped)
+	require.Equal(t, types, slices.Sorted(maps.Keys(contract.mapping)))
 }
 
 // A delivery's payload carries its type, and the Workspace and Contact by their public ids.

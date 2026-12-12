@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
-	"net/http/httptest"
 	"testing"
 	"time"
 
@@ -23,7 +22,7 @@ func TestSiteAnalyticsEventsRequireAuth(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteAnonymous(t)
 
-	_, err := c.SiteAnalyticsEvents(t.Context(), siteapi.SiteAnalyticsEventsParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	_, err := c.SiteAnalyticsEvents(t.Context(), siteapi.SiteAnalyticsEventsParams{WorkspaceId: acme()})
 	require.Error(t, err)
 }
 
@@ -40,7 +39,7 @@ func TestSiteAnalyticsEventsAreVisibleToEveryRole(t *testing.T) {
 	for _, email := range []string{fixtures.OwnerJohnEmail, fixtures.AdminAliceEmail, fixtures.MemberMaryEmail} {
 		c := env.SiteActor(t, email)
 		res, err := c.SiteAnalyticsEvents(t.Context(), siteapi.SiteAnalyticsEventsParams{
-			WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+			WorkspaceId: acme(),
 			Range:       siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
 		})
 		require.NoError(t, err, email)
@@ -58,7 +57,7 @@ func TestSiteAnalyticsRequireAuth(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteAnonymous(t)
 
-	_, err := c.SiteAnalyticsOverview(t.Context(), siteapi.SiteAnalyticsOverviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	_, err := c.SiteAnalyticsOverview(t.Context(), siteapi.SiteAnalyticsOverviewParams{WorkspaceId: acme()})
 	require.Error(t, err)
 }
 
@@ -118,20 +117,17 @@ func sentDays(series []siteapi.SiteAnalyticsChannelPoint) map[string]int32 {
 // rates, which are the email report's. The body is read as JSON, as a client gets it.
 func TestSiteAnalyticsOverviewAnswersNoEmailBlockAndNoDeliverability(t *testing.T) {
 	env := testhelper.Setup(t)
-	token := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
 	path := fmt.Sprintf("/site/workspaces/%d/analytics/overview", fixtures.AcmeID)
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, path, nil)
-	req.AddCookie(testhelper.RequestCookie("JWT", token))
 
-	rec := env.Serve(req)
+	status, response := siteGet(t, env, fixtures.OwnerJohnEmail, path)
 
-	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	require.Equal(t, http.StatusOK, status, string(response))
 	var body struct {
 		Current map[string]json.RawMessage `json:"current"`
 	}
 	var fields map[string]json.RawMessage
-	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &fields))
-	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &body))
+	require.NoError(t, json.Unmarshal(response, &fields))
+	require.NoError(t, json.Unmarshal(response, &body))
 	keys := lo.Keys(fields)
 	periodKeys := lo.Keys(body.Current)
 	assert.ElementsMatch(t, []string{"contacts", "automations", "current", "previous", "channels", "totals"}, keys)
@@ -141,11 +137,9 @@ func TestSiteAnalyticsOverviewAnswersNoEmailBlockAndNoDeliverability(t *testing.
 // Every Member reads the overview, and a request that names no window reads the last 7 days.
 // Acme has a live Integration of every Channel (integrations.yml), so each has a row.
 func TestSiteAnalyticsOverviewIsOpenToEveryRole(t *testing.T) {
-	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	clock.Set(env.FixturesNow())
+	env := testhelper.SetupAtFixturesNow(t)
 	for _, email := range []string{fixtures.OwnerJohnEmail, fixtures.AdminAliceEmail, fixtures.MemberMaryEmail} {
-		ov, err := env.SiteActor(t, email).SiteAnalyticsOverview(t.Context(), siteapi.SiteAnalyticsOverviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+		ov, err := env.SiteActor(t, email).SiteAnalyticsOverview(t.Context(), siteapi.SiteAnalyticsOverviewParams{WorkspaceId: acme()})
 		require.NoError(t, err, email)
 		rows := lo.Map(ov.Channels, func(r siteapi.SiteAnalyticsOverviewChannel, _ int) siteapi.SiteAnalyticsChannel { return r.Channel })
 		dates := lo.Map(ov.Channels[0].Timeseries, func(p siteapi.SiteAnalyticsChannelPoint, _ int) string { return p.Date })
@@ -160,7 +154,7 @@ func TestSubscribedPeopleRequiresAuth(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteAnonymous(t)
 
-	_, err := c.SiteAnalyticsSubscribedPeople(t.Context(), siteapi.SiteAnalyticsSubscribedPeopleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	_, err := c.SiteAnalyticsSubscribedPeople(t.Context(), siteapi.SiteAnalyticsSubscribedPeopleParams{WorkspaceId: acme()})
 	require.Error(t, err)
 }
 
@@ -168,10 +162,8 @@ func TestSubscribedPeopleRequiresAuth(t *testing.T) {
 // email, Telegram, SMS (rules are tested in internal/usecase/analyticsreport): Lacuna's Contacts have
 // no email, four confirmed phones and five Contacts bound to its bots.
 func TestSubscribedPeopleMapsTheModulePerChannel(t *testing.T) {
-	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	// The report runs on the instant the fixtures count from, so its days are known.
-	clock.Set(env.FixturesNow())
+	env := testhelper.SetupAtFixturesNow(t)
 	c := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
 
 	res, err := c.SiteAnalyticsSubscribedPeople(t.Context(), siteapi.SiteAnalyticsSubscribedPeopleParams{
@@ -199,7 +191,7 @@ func TestSiteAnalyticsClicksByLinkRequireAuth(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteAnonymous(t)
 
-	_, err := c.SiteAnalyticsClicksByLink(t.Context(), siteapi.SiteAnalyticsClicksByLinkParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	_, err := c.SiteAnalyticsClicksByLink(t.Context(), siteapi.SiteAnalyticsClicksByLinkParams{WorkspaceId: acme()})
 	require.Error(t, err)
 }
 
@@ -210,7 +202,7 @@ func TestSiteAnalyticsClicksByLinkIsReadByAMember(t *testing.T) {
 	c := env.SiteActor(t, fixtures.MemberMaryEmail)
 
 	res, err := c.SiteAnalyticsClicksByLink(t.Context(), siteapi.SiteAnalyticsClicksByLinkParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+		WorkspaceId: acme(),
 		Range:       siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
 	})
 	require.NoError(t, err)
@@ -234,13 +226,11 @@ func TestSiteAnalyticsClicksByLinkIsReadByAMember(t *testing.T) {
 // Every Event is kept (ADR 0215), so a click 500 days old counts for a period that covers it: on a
 // clock 497 days back, the 7-day window holds the old click on Broadcast 201 and none of today's.
 func TestSiteAnalyticsClicksByLinkCountsAClick500DaysOld(t *testing.T) {
-	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	clock.Set(env.FixturesNow().AddDate(0, 0, -497))
+	env := testhelper.SetupAtFixturesDaysAgo(t, 497)
 	c := env.SiteActor(t, fixtures.MemberMaryEmail)
 
 	report, err := c.SiteAnalyticsClicksByLink(t.Context(), siteapi.SiteAnalyticsClicksByLinkParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+		WorkspaceId: acme(),
 		Range:       siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
 	})
 	require.NoError(t, err)

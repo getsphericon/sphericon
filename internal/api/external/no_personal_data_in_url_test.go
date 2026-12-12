@@ -2,13 +2,14 @@ package external_test
 
 import (
 	"encoding/json"
-	"os"
 	"regexp"
 	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"github.com/getsphericon/sphericon"
 )
 
 // personalName matches a parameter or path-variable name that carries an email address or a phone
@@ -23,13 +24,10 @@ type urlInput struct {
 	format string
 }
 
-// urlInputs lists every path variable and query parameter of the contract at path, which are the
+// urlInputs lists every path variable and query parameter of the contract, which are the
 // parts of a request that proxies and traces log.
-func urlInputs(t *testing.T, contractPath string) []urlInput {
+func urlInputs(t *testing.T, raw []byte) []urlInput {
 	t.Helper()
-	raw, err := os.ReadFile(contractPath)
-	require.NoError(t, err)
-
 	type parameter struct {
 		Ref    string `json:"$ref"`
 		Name   string `json:"name"`
@@ -85,7 +83,7 @@ func urlInputs(t *testing.T, contractPath string) []urlInput {
 // No operation of the external API takes an email address or a phone number in its path or query
 // (ADR 0222): a URL is logged by proxies and traces, so personal data goes in a body.
 func TestExternalContractTakesNoEmailOrPhoneInAURL(t *testing.T) {
-	inputs := urlInputs(t, "../../../openapi/external.openapi.json")
+	inputs := urlInputs(t, sphericon.ExternalOpenAPI)
 	require.NotEmpty(t, inputs)
 
 	for _, in := range inputs {

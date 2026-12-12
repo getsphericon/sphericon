@@ -2,10 +2,12 @@ package commandline_test
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -23,10 +25,7 @@ import (
 
 func TestStaffCreateBootstrapsTheFirstStaffMember(t *testing.T) {
 	database := testhelper.EmptyDBURL(t)
-	t.Setenv("SPHERICON_DATABASE_URL", database)
-	t.Setenv("SPHERICON_LICENSE_KEY", "")
-	t.Setenv("SPHERICON_MODE", "selfhosted")
-	t.Setenv("SPHERICON_ENV", "test")
+	setStaffCLIEnv(t, database)
 	_, err := db.ApplyMigrations(t.Context(), database)
 	require.NoError(t, err)
 
@@ -43,8 +42,7 @@ func TestStaffCreateBootstrapsTheFirstStaffMember(t *testing.T) {
 	challenge, err := anonymous.StaffAuthLogin(t.Context(), &staffapi.StaffLoginInput{Email: "ops@example.test", Password: password})
 	require.NoError(t, err)
 	require.True(t, challenge.Enrolment.Set)
-	code, err := totp.GenerateCode(challenge.Enrolment.Value.Secret, time.Now())
-	require.NoError(t, err)
+	code := staffCode(t, challenge.Enrolment.Value.Secret, time.Now())
 	signedIn, err := anonymous.StaffAuthSecondFactor(t.Context(), &staffapi.StaffSecondFactorInput{
 		Challenge: challenge.Challenge, Code: code,
 	})
@@ -64,8 +62,22 @@ func TestStaffCreateBootstrapsTheFirstStaffMember(t *testing.T) {
 	require.NotContains(t, out, "password (shown once)")
 }
 
-func TestStaffPasswordRecoveryPreservesAccessAndEndsEarlierSessionsAndChallenges(t *testing.T) {
-	binary := buildStaffCLI(t)
+// staffSession is a recovery instance with the enrolled staff member signed in, and a second
+// login that waits at its second factor with a code generated a step later.
+type staffSession struct {
+	env         *testhelper.TestEnv
+	clock       *testhelper.Clock
+	member      *staffapi.Client
+	anonymous   *staffapi.Client
+	login       *staffapi.StaffLoginInput
+	pending     *staffapi.StaffLoginResult
+	before      *staffapi.StaffMeResource
+	auditBefore *staffapi.StaffInstanceAuditEntryList
+	code        string
+}
+
+func signedInWithPending(t *testing.T) staffSession {
+	t.Helper()
 	env, clock := staffRecoveryInstance(t)
 	email := fixtures.StaffEnrolledEmail
 	password := fixtures.StaffEnrolledPassword
@@ -75,99 +87,100 @@ func TestStaffPasswordRecoveryPreservesAccessAndEndsEarlierSessionsAndChallenges
 	before, err := member.StaffMeGet(t.Context())
 	require.NoError(t, err)
 	auditBefore := staffAuditHistory(t, member)
-	require.NotEmpty(t, auditBefore.Items)
-	require.Equal(t, before.ID, auditBefore.Items[0].Actor.Value.ID)
 
 	anonymous := env.StaffAnonymous(t)
 	login := &staffapi.StaffLoginInput{Email: email, Password: password}
 	pending, err := anonymous.StaffAuthLogin(t.Context(), login)
 	require.NoError(t, err)
 	clock.Advance(30 * time.Second)
-	code := staffCode(t, secret, clock.Now())
+	return staffSession{
+		env: env, clock: clock, member: member, anonymous: anonymous, login: login, pending: pending,
+		before: before, auditBefore: auditBefore, code: staffCode(t, secret, clock.Now()),
+	}
+}
+
+// requireAccessPreserved is that the member signed in again keeps what it had before the recovery:
+// its identity, its permissions and its audit history.
+func (s staffSession) requireAccessPreserved(t *testing.T, cookie *http.Cookie) {
+	t.Helper()
+	newMember := s.env.StaffWithToken(t, cookie.Value)
+	after, err := newMember.StaffMeGet(t.Context())
+	require.NoError(t, err)
+	require.Equal(t, s.before.ID, after.ID)
+	require.Equal(t, s.before.Email, after.Email)
+	require.ElementsMatch(t, s.before.Permissions, after.Permissions)
+	auditAfter := staffAuditHistory(t, newMember)
+	require.Equal(t, s.auditBefore, auditAfter)
+}
+
+func TestStaffPasswordRecoveryPreservesAccessAndEndsEarlierSessionsAndChallenges(t *testing.T) {
+	binary := buildStaffCLI(t)
+	s := signedInWithPending(t)
+	email := fixtures.StaffEnrolledEmail
+	require.NotEmpty(t, s.auditBefore.Items)
+	require.Equal(t, s.before.ID, s.auditBefore.Items[0].Actor.Value.ID)
 
 	out, err := runStaffCLI(t, binary, "reset-password", "  "+strings.ToUpper(email)+"  ")
 	require.NoError(t, err, "%s", out)
 	recovered := staffPasswordFromOutput(t, out)
-	require.NotEqual(t, password, recovered)
+	require.NotEqual(t, fixtures.StaffEnrolledPassword, recovered)
 
-	_, err = member.StaffMeGet(t.Context())
+	_, err = s.member.StaffMeGet(t.Context())
 	testhelper.StaffRefusal(t, err, http.StatusUnauthorized)
-	_, err = anonymous.StaffAuthSecondFactor(t.Context(), &staffapi.StaffSecondFactorInput{
-		Challenge: pending.Challenge, Code: code,
+	_, err = s.anonymous.StaffAuthSecondFactor(t.Context(), &staffapi.StaffSecondFactorInput{
+		Challenge: s.pending.Challenge, Code: s.code,
 	})
 	testhelper.StaffRefusal(t, err, http.StatusUnauthorized)
-	_, err = anonymous.StaffAuthLogin(t.Context(), login)
+	_, err = s.anonymous.StaffAuthLogin(t.Context(), s.login)
 	testhelper.StaffRefusal(t, err, http.StatusUnauthorized)
 
-	newCookie := env.StaffSignIn(t, email, recovered, func() string { return code })
-	newMember := env.StaffWithToken(t, newCookie.Value)
-	after, err := newMember.StaffMeGet(t.Context())
-	require.NoError(t, err)
-	require.Equal(t, before.ID, after.ID)
-	require.Equal(t, before.Email, after.Email)
-	require.ElementsMatch(t, before.Permissions, after.Permissions)
-	auditAfter := staffAuditHistory(t, newMember)
-	require.Equal(t, auditBefore, auditAfter)
+	s.requireAccessPreserved(t, s.env.StaffSignIn(t, email, recovered, func() string { return s.code }))
 }
 
 func TestStaffTOTPRecoveryRequiresNewEnrolmentAndEndsEarlierSessionsAndChallenges(t *testing.T) {
 	binary := buildStaffCLI(t)
-	env, clock := staffRecoveryInstance(t)
-	email := fixtures.StaffEnrolledEmail
-	password := fixtures.StaffEnrolledPassword
-	secret := fixtures.StaffEnrolledTotpSecret
-	cookie := env.StaffSignIn(t, email, password, func() string { return staffCode(t, secret, clock.Now()) })
-	member := env.StaffWithToken(t, cookie.Value)
-	before, err := member.StaffMeGet(t.Context())
-	require.NoError(t, err)
-	auditBefore := staffAuditHistory(t, member)
+	s := signedInWithPending(t)
 
-	anonymous := env.StaffAnonymous(t)
-	login := &staffapi.StaffLoginInput{Email: email, Password: password}
-	pending, err := anonymous.StaffAuthLogin(t.Context(), login)
-	require.NoError(t, err)
-	clock.Advance(30 * time.Second)
-	oldCode := staffCode(t, secret, clock.Now())
-
-	out, err := runStaffCLI(t, binary, "reset-totp", email)
+	out, err := runStaffCLI(t, binary, "reset-totp", fixtures.StaffEnrolledEmail)
 	require.NoError(t, err, "%s", out)
 	require.Contains(t, out, "re-enrol at next login")
 
-	_, err = member.StaffMeGet(t.Context())
+	_, err = s.member.StaffMeGet(t.Context())
 	testhelper.StaffRefusal(t, err, http.StatusUnauthorized)
-	_, err = anonymous.StaffAuthSecondFactor(t.Context(), &staffapi.StaffSecondFactorInput{
-		Challenge: pending.Challenge, Code: oldCode,
+	_, err = s.anonymous.StaffAuthSecondFactor(t.Context(), &staffapi.StaffSecondFactorInput{
+		Challenge: s.pending.Challenge, Code: s.code,
 	})
 	testhelper.StaffRefusal(t, err, http.StatusUnauthorized)
 
-	challenge, err := anonymous.StaffAuthLogin(t.Context(), login)
+	challenge, err := s.anonymous.StaffAuthLogin(t.Context(), s.login)
 	require.NoError(t, err)
 	require.Equal(t, staffapi.StaffLoginOutcomeEnrolment, challenge.Outcome)
 	require.True(t, challenge.Enrolment.Set)
 	newSecret := challenge.Enrolment.Value.Secret
-	require.NotEqual(t, secret, newSecret)
-	confirmed, err := anonymous.StaffAuthSecondFactor(t.Context(), &staffapi.StaffSecondFactorInput{
-		Challenge: challenge.Challenge, Code: staffCode(t, newSecret, clock.Now()),
+	require.NotEqual(t, fixtures.StaffEnrolledTotpSecret, newSecret)
+	confirmed, err := s.anonymous.StaffAuthSecondFactor(t.Context(), &staffapi.StaffSecondFactorInput{
+		Challenge: challenge.Challenge, Code: staffCode(t, newSecret, s.clock.Now()),
 	})
 	require.NoError(t, err)
 	newCookie, err := http.ParseSetCookie(confirmed.SetCookie)
 	require.NoError(t, err)
-	newMember := env.StaffWithToken(t, newCookie.Value)
-	after, err := newMember.StaffMeGet(t.Context())
-	require.NoError(t, err)
-	require.Equal(t, before.ID, after.ID)
-	require.Equal(t, before.Email, after.Email)
-	require.ElementsMatch(t, before.Permissions, after.Permissions)
-	auditAfter := staffAuditHistory(t, newMember)
-	require.Equal(t, auditBefore, auditAfter)
+	s.requireAccessPreserved(t, newCookie)
 }
+
+// staffCLI is the CLI binary, built once for the package into binaryDir.
+var staffCLI = sync.OnceValues(func() (string, error) {
+	binary := filepath.Join(binaryDir, "sphericon")
+	output, err := exec.Command("go", "build", "-o", binary, "github.com/getsphericon/sphericon/cmd/sphericon").CombinedOutput()
+	if err != nil {
+		return "", fmt.Errorf("build the CLI: %w\n%s", err, output)
+	}
+	return binary, nil
+})
 
 func buildStaffCLI(t *testing.T) string {
 	t.Helper()
-	binary := filepath.Join(t.TempDir(), "sphericon")
-	build := exec.CommandContext(t.Context(), "go", "build", "-o", binary, "github.com/getsphericon/sphericon/cmd/sphericon")
-	output, err := build.CombinedOutput()
-	require.NoError(t, err, "%s", output)
+	binary, err := staffCLI()
+	require.NoError(t, err)
 	return binary
 }
 
@@ -193,12 +206,17 @@ func staffRecoveryInstance(t *testing.T) (*testhelper.TestEnv, *testhelper.Clock
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithClock(clock.Now),
 		testhelper.WithoutLicense(), testhelper.WithMode(config.ModeSelfHosted))
-	cfg := testhelper.Module[*config.Config](env)
-	t.Setenv("SPHERICON_DATABASE_URL", cfg.DatabaseURL)
+	setStaffCLIEnv(t, testhelper.Module[*config.Config](env).DatabaseURL)
+	return env, clock
+}
+
+// setStaffCLIEnv points the CLI the test runs at the database, as a self-hosted test instance.
+func setStaffCLIEnv(t *testing.T, databaseURL string) {
+	t.Helper()
+	t.Setenv("SPHERICON_DATABASE_URL", databaseURL)
 	t.Setenv("SPHERICON_LICENSE_KEY", "")
 	t.Setenv("SPHERICON_MODE", "selfhosted")
 	t.Setenv("SPHERICON_ENV", "test")
-	return env, clock
 }
 
 func staffCode(t *testing.T, secret string, at time.Time) string {

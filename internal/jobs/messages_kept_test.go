@@ -8,21 +8,13 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/domain/identity/passkeys"
-	"github.com/getsphericon/sphericon/internal/domain/identity/users"
-	"github.com/getsphericon/sphericon/internal/domain/sending/capturedmessages"
-	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/usecase/unverifieduserprune"
-	"github.com/getsphericon/sphericon/internal/usecase/workspacedeletion"
 )
 
 // No daily job deletes a sent message for its age (ADR 0215). A thousand days on, with the daily
@@ -101,28 +93,11 @@ func onboardingReport(t *testing.T, api *externalapi.Client) automationFigures {
 // sends and who sends it, on the test's clock.
 func runDailyPrunes(t *testing.T, env *testhelper.TestEnv) {
 	t.Helper()
-	cfg := testhelper.Module[*config.Config](env)
-	deps := jobs.Deps{
-		Ent:              env.DB,
-		CapturedMessages: testhelper.Module[*capturedmessages.Module](env),
-		FrequencyCaps:    testhelper.Module[*frequencycap.Module](env),
-		Users:            testhelper.Module[*users.Module](env),
-		UnverifiedPrune:  testhelper.Module[*unverifieduserprune.UseCase](env),
-		Passkeys:         testhelper.Module[*passkeys.Module](env),
-		Chats:            testhelper.Module[*bindings.Chats](env),
-		Deletion:         testhelper.Module[*workspacedeletion.UseCase](env),
-		Retention:        jobs.Retention{UnverifiedUsers: cfg.UnverifiedUserRetention, CapturedMessages: cfg.TestInboxRetention},
+	daily := []river.JobArgs{
+		jobs.PruneCapturedMessagesArgs{}, jobs.PruneFrequencyCountsArgs{}, jobs.PruneUnverifiedUsersArgs{},
+		jobs.PrunePasskeyChallengesArgs{}, jobs.PruneStartTokensArgs{}, jobs.EraseWorkspacesArgs{},
+		jobs.PruneReceiptsArgs{}, jobs.PruneTrackingAttemptsArgs{},
 	}
-	ctx := t.Context()
-	require.NoError(t, jobs.NewPruneWorker[jobs.PruneCapturedMessagesArgs](deps).Work(ctx, job(jobs.PruneCapturedMessagesArgs{})))
-	require.NoError(t, jobs.NewPruneWorker[jobs.PruneFrequencyCountsArgs](deps).Work(ctx, job(jobs.PruneFrequencyCountsArgs{})))
-	require.NoError(t, jobs.NewPruneWorker[jobs.PruneUnverifiedUsersArgs](deps).Work(ctx, job(jobs.PruneUnverifiedUsersArgs{})))
-	require.NoError(t, jobs.NewPruneWorker[jobs.PrunePasskeyChallengesArgs](deps).Work(ctx, job(jobs.PrunePasskeyChallengesArgs{})))
-	require.NoError(t, jobs.NewPruneWorker[jobs.PruneStartTokensArgs](deps).Work(ctx, job(jobs.PruneStartTokensArgs{})))
-	require.NoError(t, jobs.NewPruneWorker[jobs.EraseWorkspacesArgs](deps).Work(ctx, job(jobs.EraseWorkspacesArgs{})))
-	scheduled := []river.JobArgs{jobs.PruneReceiptsArgs{}, jobs.PruneTrackingAttemptsArgs{}}
-	for _, args := range scheduled {
-		env.EnqueueJob(t, args)
-	}
-	env.PerformEnqueuedJobs(t, scheduled...)
+	env.EnqueueJobs(t, daily...)
+	env.PerformEnqueuedJobs(t, daily...)
 }

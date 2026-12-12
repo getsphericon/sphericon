@@ -13,10 +13,7 @@ import (
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"go.opentelemetry.io/otel"
-	"go.opentelemetry.io/otel/propagation"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
-	"go.opentelemetry.io/otel/sdk/trace/tracetest"
 	"go.opentelemetry.io/otel/trace"
 
 	"github.com/getsphericon/sphericon/config"
@@ -133,17 +130,11 @@ func (r *rig) firstSend(t *testing.T) {
 }
 
 func TestSenderPostsTheReportThePreviewShowsAndRecordsWhenItWasSent(t *testing.T) {
-	testhelper.IsolateOtel(t)
-	recorder := tracetest.NewSpanRecorder()
-	tp := sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(recorder))
-	propagator := propagation.TraceContext{}
-	otel.SetTracerProvider(tp)
-	otel.SetTextMapPropagator(propagator)
-	ctx, parent := tp.Tracer("test").Start(t.Context(), "submit Telemetry report")
-	t.Cleanup(func() { parent.End() })
+	recorder := testhelper.RecordSpans(t)
+	ctx, parent := testhelper.TracedParent(t, "submit Telemetry report")
 	received := make(chan trace.SpanContext, 1)
 	r := newRig(t, "1.4.2", nil, func(req *http.Request) {
-		received <- trace.SpanContextFromContext(propagator.Extract(req.Context(), propagation.HeaderCarrier(req.Header)))
+		received <- testhelper.RemoteSpan(req)
 	})
 	r.firstSend(t)
 	preview, err := r.mod.TelemetryReport(t.Context())
@@ -164,13 +155,9 @@ func TestSenderPostsTheReportThePreviewShowsAndRecordsWhenItWasSent(t *testing.T
 	assert.True(t, sent.Equal(r.clock.Now()))
 
 	remote := testhelper.Receive(t, received, "the Telemetry receiver received the report")
-	spans := recorder.Ended()
-	transport, ok := lo.Find(spans, func(span sdktrace.ReadOnlySpan) bool {
-		return span.SpanContext().WithRemote(true).Equal(remote)
-	})
-	require.True(t, ok, "the received traceparent identifies the outgoing request span")
+	transport := testhelper.SpanByRemote(t, recorder, remote)
 	assert.Equal(t, trace.SpanKindClient, transport.SpanKind())
-	operation, ok := lo.Find(spans, func(span sdktrace.ReadOnlySpan) bool {
+	operation, ok := lo.Find(recorder.Ended(), func(span sdktrace.ReadOnlySpan) bool {
 		return span.SpanContext().Equal(transport.Parent())
 	})
 	require.True(t, ok, "the outgoing request span belongs to the generated operation")

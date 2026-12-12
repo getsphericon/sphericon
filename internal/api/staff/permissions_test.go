@@ -13,6 +13,7 @@ import (
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/staffpermission"
+	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 func TestStaffCoreReadPermissionsDoNotGrantWritesOrAuditAccess(t *testing.T) {
@@ -24,9 +25,9 @@ func TestStaffCoreReadPermissionsDoNotGrantWritesOrAuditAccess(t *testing.T) {
 	require.NoError(t, err)
 	_, err = c.StaffSignupItemsList(t.Context())
 	require.NoError(t, err)
-	requireProblem(t, errOf(c.StaffInstanceListAuditEntries(t.Context(), staffapi.StaffInstanceListAuditEntriesParams{})), http.StatusForbidden)
+	requireProblem(t, testhelper.ErrOf(c.StaffInstanceListAuditEntries(t.Context(), staffapi.StaffInstanceListAuditEntriesParams{})), http.StatusForbidden)
 	requireProblem(t, setTelemetry(t, c, false), http.StatusForbidden)
-	requireProblem(t, errOf(c.StaffSignupItemsCreate(t.Context(), &staffapi.StaffSignupItemInput{
+	requireProblem(t, testhelper.ErrOf(c.StaffSignupItemsCreate(t.Context(), &staffapi.StaffSignupItemInput{
 		Key: "example", Title: "Example", Kind: staffapi.SignupItemKindNotice,
 	})), http.StatusForbidden)
 }
@@ -39,8 +40,8 @@ func TestStaffCanWriteInstanceSettingsWithoutTheReadGrant(t *testing.T) {
 	session := h.session(t, fixtures.StaffAlsoCustomerEmail, fixtures.StaffAlsoCustomerPassword, fixtures.StaffAlsoCustomerTotpSecret)
 	writer := h.env.StaffWithToken(t, session.Value)
 
-	requireProblem(t, errOf(writer.StaffInstanceGetState(t.Context())), http.StatusForbidden)
-	requireProblem(t, errOf(writer.StaffInstancePreviewTelemetryReport(t.Context())), http.StatusForbidden)
+	requireProblem(t, testhelper.ErrOf(writer.StaffInstanceGetState(t.Context())), http.StatusForbidden)
+	requireProblem(t, testhelper.ErrOf(writer.StaffInstancePreviewTelemetryReport(t.Context())), http.StatusForbidden)
 	policy := get(t, h.env.Server, "/staff/instance/write-options", session)
 	require.Equal(t, http.StatusOK, policy.Code, policy.Body.String())
 	require.JSONEq(t, `{"telemetryEditable":true,"noticeAvailable":true,"defaultSendCapAvailable":false}`, policy.Body.String())
@@ -61,8 +62,8 @@ func TestStaffCanReadTheInstanceAuditLogWithoutReadingItsSettings(t *testing.T) 
 
 	_, err = c.StaffInstanceListAuditEntries(t.Context(), staffapi.StaffInstanceListAuditEntriesParams{})
 	require.NoError(t, err)
-	requireProblem(t, errOf(c.StaffInstanceGetState(t.Context())), http.StatusForbidden)
-	requireProblem(t, errOf(c.StaffSignupItemsList(t.Context())), http.StatusForbidden)
+	requireProblem(t, testhelper.ErrOf(c.StaffInstanceGetState(t.Context())), http.StatusForbidden)
+	requireProblem(t, testhelper.ErrOf(c.StaffSignupItemsList(t.Context())), http.StatusForbidden)
 }
 
 func TestStaffReconfirmationRefreshesOnlyTheCallingSessionAndRejectsReplay(t *testing.T) {
@@ -86,9 +87,7 @@ func TestStaffReconfirmationRefreshesOnlyTheCallingSessionAndRejectsReplay(t *te
 		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/staff/auth/reconfirm-totp", body)
 		req.Header.Set("Content-Type", "application/json")
 		req.AddCookie(cookie)
-		res := httptest.NewRecorder()
-		h.env.Server.ServeHTTP(res, req)
-		return res
+		return h.env.Serve(req)
 	}
 
 	invalid := confirm(first, "invalid")

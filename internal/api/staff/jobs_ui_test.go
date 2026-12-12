@@ -21,8 +21,7 @@ import (
 // forged one or a customer's session cookie is refused before the UI sees the request.
 func TestTheJobQueueUIServesOnlyASignedInStaffMember(t *testing.T) {
 	h := newHarness(t)
-	session := h.env.StaffSignIn(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword,
-		func() string { return h.code(t, fixtures.StaffEnrolledTotpSecret) })
+	session := h.session(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword, fixtures.StaffEnrolledTotpSecret)
 
 	for _, c := range []struct {
 		name   string
@@ -111,7 +110,7 @@ func TestTheJobQueueAPIRequiresEachActionGrant(t *testing.T) {
 }
 
 func TestTheStaffJobQueueExposesRetryOnlyToStaffWhoCanUseIt(t *testing.T) {
-	h := newHarness(t, testhelper.Committed())
+	h := newHarness(t)
 	job := jobs.ReleaseCheckArgs{}
 	h.env.EnqueueDiscardedJob(t, job)
 	readerSession := h.session(t, fixtures.StaffJobsReaderEmail, fixtures.StaffJobsReaderPassword, fixtures.StaffJobsReaderTotpSecret)
@@ -180,7 +179,5 @@ func jobsUI(t *testing.T, server http.Handler, cookie *http.Cookie, method, path
 	if cookie != nil {
 		req.AddCookie(cookie)
 	}
-	rec := httptest.NewRecorder()
-	server.ServeHTTP(rec, req)
-	return rec
+	return testhelper.ServeHandler(server, req)
 }

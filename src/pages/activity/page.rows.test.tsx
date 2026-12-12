@@ -273,18 +273,25 @@ const unsubscribes: { scope: string; unsubscribe: SiteEventResource; row: string
   },
 ]
 
-test.each(unsubscribes)(
-  'an unsubscribe from $scope names what was left and the message',
-  async ({ unsubscribe, row }) => {
-    serve(unsubscribe)
-    const { screen } = await renderWithRouter(<ActivityPage />, mount)
+// Each unsubscribe is one Event of its own, its subject the id its row ends with.
+test('an unsubscribe names what was left and the message', async () => {
+  const events = unsubscribes.map(({ unsubscribe }, index) => ({
+    ...unsubscribe,
+    id: testId(index + 1),
+    subjectId: `s:${testId(index + 1)}`,
+  }))
+  serve(...events)
+  const { screen } = await renderWithRouter(<ActivityPage />, mount)
 
-    // The row's next cell is the subject the Event belongs to: nothing follows the words.
-    await expect
-      .element(screen.getByRole('row', { name: new RegExp(`${row} s:${unsubscribe.id}`) }))
-      .toBeVisible()
-  },
-)
+  // The row's next cell is the subject the Event belongs to: nothing follows the words.
+  await Promise.all(
+    unsubscribes.map(async ({ row }, index) =>
+      expect
+        .element(screen.getByRole('row', { name: new RegExp(`${row} s:${testId(index + 1)}\\b`) }))
+        .toBeVisible(),
+    ),
+  )
+})
 
 test('an unsubscribe links the Automation it left and the Broadcast of the email it answered', async () => {
   serve(
@@ -342,21 +349,32 @@ test('an unsubscribe from an Automation no longer named shows the words of its a
   await expect.element(screen.getByText('Unsubscribed', { exact: true })).toBeVisible()
 })
 
-test.each(Object.values(BroadcastChannel))(
-  'the Broadcast an Event names links to the report of its Channel, %s',
-  async (channel) => {
-    serve({ ...emailEvent(testId(1), 'email.opened', {}), broadcast: { ...launch, channel } })
-    const { screen, router } = await renderWithRouter(<ActivityPage />, mount)
+test('the Broadcast an Event names links to the report of its Channel', async () => {
+  const channels = Object.values(BroadcastChannel)
+  serve(
+    ...channels.map((channel, index) => ({
+      ...emailEvent(testId(index + 1), 'email.opened', {}),
+      broadcast: { ...launch, channel },
+    })),
+  )
+  const { screen, router } = await renderWithRouter(<ActivityPage />, mount)
 
-    const { href } = router.buildLocation({
-      to: broadcastRoutes[channel].report,
-      params: { workspaceId: WORKSPACE_ID, broadcastId: launch.id },
-    })
-    await expect
-      .element(screen.getByRole('link', { name: '"Welcome to Hexlet"' }))
-      .toHaveAttribute('href', href)
-  },
-)
+  await Promise.all(
+    channels.map(async (channel, index) => {
+      const { href } = router.buildLocation({
+        to: broadcastRoutes[channel].report,
+        params: { workspaceId: WORKSPACE_ID, broadcastId: launch.id },
+      })
+      return expect
+        .element(
+          screen
+            .getByRole('row', { name: new RegExp(`s:${testId(index + 1)}\\b`) })
+            .getByRole('link', { name: '"Welcome to Hexlet"' }),
+        )
+        .toHaveAttribute('href', href)
+    }),
+  )
+})
 
 test('a click names its link without the scheme, the whole one on hover, and the email', async () => {
   serve(

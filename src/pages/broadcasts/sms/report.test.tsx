@@ -62,8 +62,7 @@ test('an SMS broadcast shows its delivered and undelivered figures and its deliv
   await expect.element(card('Sent').getByText('95%')).toBeVisible()
   await expect.element(card('Click rate').getByText('12.5%')).toBeVisible()
   for (const absent of ['Opened', 'Bounced', 'Spam complaints', 'Open rate']) {
-    const absentMessage = screen.getByText(absent, { exact: true }).elements()
-    expect(absentMessage).toEqual([])
+    expect(screen.getByText(absent, { exact: true }).query()).toBeNull()
   }
   await expectAccessible()
 })

@@ -1,6 +1,5 @@
 import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
-import { userEvent } from 'vitest/browser'
 
 import {
   handleSiteBrandKitGet,
@@ -12,12 +11,12 @@ import {
 import type {
   Permission,
   BrandKitResource,
-  SiteImage,
   SiteWorkspaceResource,
 } from '../../generated/site/types.gen.ts'
 import { Route as brandKitRoute } from '../../routes/workspaces/$workspaceId/brand-kit.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { hex, TIMESTAMPS, testId, workspace as workspacePayload } from '../../test/payloads.ts'
+import { hex, workspace as workspacePayload } from '../../test/payloads.ts'
+import { pickPicture, UPLOADED_IMAGE, UPLOADED_PICTURE } from '../../test/pictureUpload.ts'
 import { problem } from '../../test/problem.ts'
 import { recording, requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -183,24 +182,6 @@ test('a refused value shows the reason the server gave', async () => {
     .toBeInTheDocument()
 })
 
-const UPLOADED: SiteImage = {
-  id: testId(30),
-  url: 'https://app.test/media/0123456789abcdef0123456789abcdef.png',
-  type: 'png',
-  size: 4,
-  createdAt: TIMESTAMPS.createdAt,
-}
-
-// pickLogo chooses file in the logo's upload: Mantine's FileButton opens a hidden file input.
-async function pickLogo(screen: Awaited<ReturnType<typeof renderPage>>['screen'], file: File) {
-  await expect.element(screen.getByRole('button', { name: 'Upload logo' })).toBeVisible()
-  const input = screen.container.querySelector('input[type="file"]')
-  expect(input).not.toBeNull()
-  await userEvent.upload(input ?? document.body, file)
-}
-
-const PNG = new File([new Uint8Array([137, 80, 78, 71])], 'q3-logo.png', { type: 'image/png' })
-
 // The logo is uploaded to the image library instead of hosted elsewhere: its address fills the
 // logo's field, which stays an address, the page shows the picture, and Save stores the address.
 test('an uploaded logo fills the logo address, shows, and is saved', async () => {
@@ -212,7 +193,7 @@ test('an uploaded logo fills the logo address, shows, and is saved', async () =>
     handleSiteImagesUpload(async ({ request }) => {
       const file = await request.arrayBuffer()
       uploads.push(`${requestTarget(request)} ${file.byteLength}`)
-      return HttpResponse.json(UPLOADED)
+      return HttpResponse.json(UPLOADED_IMAGE)
     }),
     handleSiteBrandKitSave(async ({ request }) => {
       const body = await request.json()
@@ -226,21 +207,21 @@ test('an uploaded logo fills the logo address, shows, and is saved', async () =>
   await expect
     .element(screen.getByRole('img', { name: 'Logo' }))
     .toHaveAttribute('src', KIT.logoUrl)
-  await pickLogo(screen, PNG)
+  await pickPicture(screen, 'Upload logo')
 
-  await expect.element(screen.getByLabelText('Logo address')).toHaveValue(UPLOADED.url)
+  await expect.element(screen.getByLabelText('Logo address')).toHaveValue(UPLOADED_PICTURE)
   await expect
     .element(screen.getByRole('img', { name: 'Logo' }))
-    .toHaveAttribute('src', UPLOADED.url)
+    .toHaveAttribute('src', UPLOADED_PICTURE)
   expect(uploads).toEqual(['POST /site/workspaces/1/images 4'])
   await expectAccessible()
   await screen.getByRole('button', { name: 'Save' }).click()
-  await expect.poll(() => bodies).toEqual([{ ...KIT, logoUrl: UPLOADED.url }])
+  await expect.poll(() => bodies).toEqual([{ ...KIT, logoUrl: UPLOADED_PICTURE }])
   await expect.element(screen.getByText('Brand kit saved')).toBeInTheDocument()
-  await expect.element(screen.getByLabelText('Logo address')).toHaveValue(UPLOADED.url)
+  await expect.element(screen.getByLabelText('Logo address')).toHaveValue(UPLOADED_PICTURE)
   await expect
     .element(screen.getByRole('img', { name: 'Logo' }))
-    .toHaveAttribute('src', UPLOADED.url)
+    .toHaveAttribute('src', UPLOADED_PICTURE)
 })
 
 // An instance with no storage for uploads leaves the logo to its address, and says why.
@@ -277,7 +258,7 @@ test.each([
   )
   const { screen } = await renderPage(['brand_kit:manage'])
 
-  await pickLogo(screen, PNG)
+  await pickPicture(screen, 'Upload logo')
 
   await expect.element(screen.getByText(detail)).toBeVisible()
   await expect.element(screen.getByLabelText('Logo address')).toHaveValue(KIT.logoUrl)

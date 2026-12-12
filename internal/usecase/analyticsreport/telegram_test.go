@@ -66,14 +66,13 @@ func TestTheTelegramSeriesReconcilesWithItsCards(t *testing.T) {
 
 	report := telegramAt(t, env, fixtures.EmporiumID, analyticsreport.Window7Days, now)
 
-	var sum analyticsreport.TelegramPoint
-	for _, p := range report.Series {
-		sum.Sent += p.Sent
-		sum.Clicked += p.Clicked
+	sum := analyticsreport.TelegramPoint{
+		Sent:    lo.SumBy(report.Series, func(p analyticsreport.TelegramPoint) int { return p.Sent }),
+		Clicked: lo.SumBy(report.Series, func(p analyticsreport.TelegramPoint) int { return p.Clicked }),
 	}
 	assert.Equal(t, analyticsreport.TelegramPoint{Sent: 5, Clicked: 1}, sum)
 	dates := lo.Map(report.Series, func(p analyticsreport.TelegramPoint, _ int) string { return p.Date })
-	days := reportDays(t, now.UTC().Format(time.DateOnly), 7)
+	days := testhelper.TrailingDays(now.UTC(), 7)
 	assert.Equal(t, days, dates, "one point per Report day, zero-filled")
 }
 

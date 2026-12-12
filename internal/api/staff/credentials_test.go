@@ -10,6 +10,7 @@ import (
 
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 func TestStaffCanChangeTheirPasswordWithAFreshCode(t *testing.T) {
@@ -32,8 +33,8 @@ func TestStaffCanChangeTheirPasswordWithAFreshCode(t *testing.T) {
 	require.NoError(t, err)
 	cleared := parseCookie(t, out.SetCookie)
 	assert.Negative(t, cleared.MaxAge)
-	requireProblem(t, errOf(h.me(t, cookie.Value)), http.StatusUnauthorized)
-	requireProblem(t, errOf(h.passwordStep(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword)), http.StatusUnauthorized)
+	requireProblem(t, testhelper.ErrOf(h.me(t, cookie.Value)), http.StatusUnauthorized)
+	requireProblem(t, testhelper.ErrOf(h.passwordStep(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword)), http.StatusUnauthorized)
 
 	h.clock.Advance(30 * time.Second)
 	signedIn := h.session(t, fixtures.StaffEnrolledEmail, change.NewPassword, fixtures.StaffEnrolledTotpSecret)
@@ -68,11 +69,11 @@ func TestStaffAuthenticatorIsReplacedOnlyAfterBothCodesAreProven(t *testing.T) {
 	require.NoError(t, err)
 	cleared := parseCookie(t, out.SetCookie)
 	assert.Negative(t, cleared.MaxAge)
-	requireProblem(t, errOf(h.me(t, cookie.Value)), http.StatusUnauthorized)
+	requireProblem(t, testhelper.ErrOf(h.me(t, cookie.Value)), http.StatusUnauthorized)
 
 	h.clock.Advance(30 * time.Second)
 	challenge := h.challenge(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword)
-	requireProblem(t, errOf(h.secondStep(t, challenge.Challenge, h.code(t, fixtures.StaffEnrolledTotpSecret))), http.StatusUnauthorized)
+	requireProblem(t, testhelper.ErrOf(h.secondStep(t, challenge.Challenge, h.code(t, fixtures.StaffEnrolledTotpSecret))), http.StatusUnauthorized)
 	_, err = h.secondStep(t, challenge.Challenge, h.code(t, start.Response.Enrolment.Secret))
 	require.NoError(t, err)
 }

@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -35,6 +36,7 @@ func conditionalResources() []conditionalResource {
 		{"automation", "automations", fixtures.AutomationWelcomeSeriesID, []apitokens.Scope{apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite}, `{"name":"Patched"}`, "status"},
 		{"integration", "integrations", fixtures.IntegrationAcmeGenericAID, []apitokens.Scope{apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite}, `{"name":"Patched"}`, "enabled"},
 		{"webhook", "webhooks", fixtures.WebhookCodebasicsID, []apitokens.Scope{apitokens.ScopeWebhooksRead, apitokens.ScopeWebhooksWrite}, `{"enabled":false}`, "url"},
+		{"contact", "contacts", fixtures.ContactAliceID, []apitokens.Scope{apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite}, `{"firstName":"Patched"}`, "lastName"},
 		{"custom field", "custom-fields", fixtures.CustomFieldAcmePlanID, []apitokens.Scope{apitokens.ScopeCustomFieldsRead, apitokens.ScopeCustomFieldsWrite}, `{"name":"Patched"}`, "key"},
 	}
 }
@@ -50,11 +52,28 @@ func send(t *testing.T, env *testhelper.TestEnv, bearer, method, path, body stri
 	return env.Serve(req)
 }
 
+// bodyOf is the JSON object a response answered.
 func bodyOf(t *testing.T, rec *httptest.ResponseRecorder) map[string]any {
 	t.Helper()
 	var body map[string]any
 	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &body), rec.Body.String())
 	return body
+}
+
+// assertPreconditions is the contract of every write conditional on If-Match (ADR 0222): without the
+// header a 428 precondition_required, with the stale one a 412 revision_changed. headers are those
+// the write carries besides If-Match.
+func assertPreconditions(t *testing.T, env *testhelper.TestEnv, bearer, method, path, body string, headers map[string]string, stale string) {
+	t.Helper()
+	missing := send(t, env, bearer, method, path, body, headers)
+	assert.Equal(t, http.StatusPreconditionRequired, missing.Code, "%s %s without If-Match: %s", method, path, missing.Body.String())
+	missingCode := bodyOf(t, missing)["code"]
+	assert.Equal(t, "precondition_required", missingCode, "%s %s", method, path)
+
+	old := send(t, env, bearer, method, path, body, lo.Assign(headers, map[string]string{"If-Match": stale}))
+	assert.Equal(t, http.StatusPreconditionFailed, old.Code, "%s %s with a stale If-Match: %s", method, path, old.Body.String())
+	oldCode := bodyOf(t, old)["code"]
+	assert.Equal(t, "revision_changed", oldCode, "%s %s", method, path)
 }
 
 // readETag is the ETag the resource is read with.
@@ -87,11 +106,6 @@ func TestExternalUpdatesAreConditionalMergePatches(t *testing.T) {
 			path := "/api/" + r.path + "/" + strconv.FormatInt(r.id, 10)
 			stale, before := r.readETag(t, env, bearer)
 
-			missing := send(t, env, bearer, http.MethodPatch, path, r.patch, r.patchHeaders(""))
-			assert.Equal(t, http.StatusPreconditionRequired, missing.Code, missing.Body.String())
-			missingCode := bodyOf(t, missing)["code"]
-			assert.Equal(t, "precondition_required", missingCode)
-
 			put := send(t, env, bearer, http.MethodPut, path, r.patch, map[string]string{"Content-Type": "application/json", "If-Match": stale})
 			assert.Equal(t, http.StatusMethodNotAllowed, put.Code, "an update is no PUT: %s", put.Body.String())
 
@@ -103,10 +117,7 @@ func TestExternalUpdatesAreConditionalMergePatches(t *testing.T) {
 			keptAfter := bodyOf(t, patched)[r.kept]
 			assert.Equal(t, before[r.kept], keptAfter, "a field the patch leaves out is kept")
 
-			old := send(t, env, bearer, http.MethodPatch, path, r.patch, r.patchHeaders(stale))
-			assert.Equal(t, http.StatusPreconditionFailed, old.Code, old.Body.String())
-			oldCode := bodyOf(t, old)["code"]
-			assert.Equal(t, "revision_changed", oldCode)
+			assertPreconditions(t, env, bearer, http.MethodPatch, path, r.patch, r.patchHeaders(""), stale)
 
 			current, _ := r.readETag(t, env, bearer)
 			assert.Equal(t, next, current, "a refused update changes nothing")
@@ -177,15 +188,7 @@ func TestExternalPublishAndRevertAreConditionalOnIfMatch(t *testing.T) {
 					map[string]string{"Content-Type": mergePatch, "If-Match": stale})
 				require.Equal(t, http.StatusOK, moved.Code, moved.Body.String())
 
-				missing := send(t, env, bearer, http.MethodPost, base+"/"+action, "", nil)
-				assert.Equal(t, http.StatusPreconditionRequired, missing.Code, missing.Body.String())
-				missingCode := bodyOf(t, missing)["code"]
-				assert.Equal(t, "precondition_required", missingCode)
-
-				old := send(t, env, bearer, http.MethodPost, base+"/"+action, "", map[string]string{"If-Match": stale})
-				assert.Equal(t, http.StatusPreconditionFailed, old.Code, old.Body.String())
-				oldCode := bodyOf(t, old)["code"]
-				assert.Equal(t, "revision_changed", oldCode)
+				assertPreconditions(t, env, bearer, http.MethodPost, base+"/"+action, "", nil, stale)
 			})
 		}
 	}

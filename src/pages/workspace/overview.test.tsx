@@ -23,7 +23,13 @@ import type {
 import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/index.tsx'
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { broadcastSummary, page, SUMMARY_FIGURES, testId } from '../../test/payloads.ts'
+import {
+  attentionItem,
+  broadcastSummary,
+  page,
+  SUMMARY_FIGURES,
+  testId,
+} from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
@@ -125,12 +131,6 @@ const broadcast = (
     ...b,
   })
 
-// about is a Sending domain an item is about, for an item that stands for one failure.
-const about = (id: string, name: string) => ({
-  subject: { type: 'sendingDomain' as const, id, name },
-  count: 1,
-})
-
 // The overview as its link opens it: no period in the URL, so the default one.
 const mount = base
 
@@ -146,15 +146,8 @@ beforeEach(() => {
 })
 
 // dmarc is an item about a Sending domain without DMARC, a kind the page says once for all of them.
-const dmarc = (id: string, name: string) => ({
-  kind: 'sendingDomainNotBulkReady' as const,
-  severity: 'degraded' as const,
-  since: null,
-  holdReason: null,
-  abuse: null,
-  estimatedCompletionAt: null,
-  ...about(id, name),
-})
+const dmarc = (id: string, name: string) =>
+  attentionItem({ kind: 'sendingDomainNotBulkReady', severity: 'degraded' }, id, name)
 
 test('nothing that needs attention says nothing about it', async () => {
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
@@ -175,13 +168,11 @@ test('open items are one alert that counts the rows of the page and links to it'
           dmarc(testId(2), 'news.acme.com'),
           dmarc(testId(3), 'shop.acme.com'),
           {
-            kind: 'enrollmentsFailed',
-            severity: 'notice',
-            since: null,
-            holdReason: null,
-            abuse: null,
-            estimatedCompletionAt: null,
-            subject: { type: 'automation', id: testId(4), name: 'Welcome series' },
+            ...attentionItem(
+              { kind: 'enrollmentsFailed', severity: 'notice' },
+              testId(4),
+              'Welcome series',
+            ),
             count: 2,
           },
         ],
@@ -298,38 +289,59 @@ test('one table lists what is going out soonest first, then what went out last w
   expect(asked.toSorted()).toEqual(['sending+scheduled by scheduledSoonest', 'sent by sentLatest'])
 })
 
-test.each(Object.values(BroadcastChannel))(
-  'a Broadcast going or gone out links to the report of its Channel, %s',
-  async (channel) => {
-    const byOrder = new Map<string | null, ReturnType<typeof broadcast>[]>([
-      ['sentLatest', [broadcast({ status: 'sent', channel, sentAt: '2026-10-27T08:09:00Z' })]],
-      [
-        'scheduledSoonest',
-        [broadcast({ id: testId(2), name: 'Flash sale', status: 'sending', channel })],
-      ],
-    ])
-    worker.use(
-      handleSiteBroadcastsList(({ request }) => {
-        const order = new URL(request.url).searchParams.get('order')
-        return HttpResponse.json({ items: answerOf(byOrder, order), totalItems: 1 })
-      }),
-    )
+test('a Broadcast going or gone out links to the report of its Channel, whichever it is', async () => {
+  const channels = Object.values(BroadcastChannel)
+  // One sent and one sending Broadcast of each Channel, named after it.
+  const byOrder = new Map<string | null, ReturnType<typeof broadcast>[]>([
+    [
+      'sentLatest',
+      channels.map((channel, index) =>
+        broadcast({
+          id: testId(10 + index),
+          name: `Sent ${channel}`,
+          status: 'sent',
+          channel,
+          sentAt: '2026-10-27T08:09:00Z',
+        }),
+      ),
+    ],
+    [
+      'scheduledSoonest',
+      channels.map((channel, index) =>
+        broadcast({
+          id: testId(20 + index),
+          name: `Sending ${channel}`,
+          status: 'sending',
+          channel,
+        }),
+      ),
+    ],
+  ])
+  worker.use(
+    handleSiteBroadcastsList(({ request }) => {
+      const order = new URL(request.url).searchParams.get('order')
+      return HttpResponse.json({ items: answerOf(byOrder, order), totalItems: channels.length })
+    }),
+  )
 
-    const { screen, router } = await renderWithRouter(<OverviewPage />, mount)
+  const { screen, router } = await renderWithRouter(<OverviewPage />, mount)
 
-    const report = (id: string) =>
-      router.buildLocation({
-        to: broadcastRoutes[channel].report,
-        params: { workspaceId: '101', broadcastId: id },
-      }).href
-    await expect
-      .element(screen.getByRole('link', { name: 'Spring launch' }))
-      .toHaveAttribute('href', report(testId(1)))
-    await expect
-      .element(screen.getByRole('link', { name: 'Flash sale' }))
-      .toHaveAttribute('href', report(testId(2)))
-  },
-)
+  const report = (channel: BroadcastChannel, id: string) =>
+    router.buildLocation({
+      to: broadcastRoutes[channel].report,
+      params: { workspaceId: '101', broadcastId: id },
+    }).href
+  await Promise.all(
+    channels.map(async (channel, index) => {
+      await expect
+        .element(screen.getByRole('link', { name: `Sent ${channel}` }))
+        .toHaveAttribute('href', report(channel, testId(10 + index)))
+      await expect
+        .element(screen.getByRole('link', { name: `Sending ${channel}` }))
+        .toHaveAttribute('href', report(channel, testId(20 + index)))
+    }),
+  )
+})
 
 test('a new Workspace sees what to do and no wall of zeros', async () => {
   // No Integration and nothing sent: the overview answers no row and no Contact.
@@ -389,7 +401,7 @@ const sentByEmailAndSMS: SiteAnalyticsOverview = {
   },
 }
 
-test('the period shows a row per Channel and the totals of the counts with no rate', async () => {
+test('the period shows a row per Channel, each figure with the previous period and the change since', async () => {
   worker.use(handleSiteAnalyticsOverview({ body: sentByEmailAndSMS }))
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
@@ -401,6 +413,7 @@ test('the period shows a row per Channel and the totals of the counts with no ra
   await expect.element(email.getByText('25%', { exact: true })).toBeInTheDocument()
   await expect.element(sms.getByText('30', { exact: true })).toBeInTheDocument()
   await expect.element(sms.getByText('10%', { exact: true })).toBeInTheDocument()
+  // The totals of the counts carry no rate.
   await expect.element(totals.getByText('130', { exact: true })).toBeInTheDocument()
   await expect.element(totals.getByText('21', { exact: true })).toBeInTheDocument()
   // A rate is a figure of its own, "25%"; the changes under the counts are in parentheses.
@@ -413,6 +426,33 @@ test('the period shows a row per Channel and the totals of the counts with no ra
     .element(sms.getByRole('link', { name: 'SMS' }))
     .toHaveAttribute('href', '/workspaces/101/analytics/sms?range=30d')
   await expectAccessible()
+
+  // Each figure of a row shows the previous period and the change since.
+  await Promise.all(
+    ['50 (+100%)', '40 (+100%)', '4 (+400%)', '10% (+15 pp)', '1 (+200%)'].map(async (previous) =>
+      expect.element(email.getByText(previous, { exact: true })).toBeInTheDocument(),
+    ),
+  )
+  await expect.element(totals.getByText('50 (+160%)', { exact: true })).toBeInTheDocument()
+  // A click rate is over the tracked messages: with none in the previous period, there is no rate
+  // to compare with.
+  await expect.element(sms.getByText('0%', { exact: true }).first()).toBeInTheDocument()
+  await expect.element(sms.getByText(/ pp\)$/)).not.toBeInTheDocument()
+
+  // The overview shows no open rate, no delivery and no Sending domain rate.
+  await expect.element(screen.getByText('Open rate')).not.toBeInTheDocument()
+  await expect.element(screen.getByText('Delivered')).not.toBeInTheDocument()
+  await expect.element(screen.getByText('Bounced')).not.toBeInTheDocument()
+  await expect.element(screen.getByText(/Complaint rate/)).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('link', { name: 'Deliverability' })).not.toBeInTheDocument()
+
+  // The Contacts card shows the number of Contacts and the new ones of the period.
+  await expect
+    .element(screen.getByRole('link', { name: '120', exact: true }))
+    .toHaveAttribute('href', '/workspaces/101/contacts')
+  const label = screen.getByText('New contacts', { exact: true })
+  await expect.element(label).toBeVisible()
+  expect(label.element().parentElement?.textContent).toMatch(/^New contacts7Previous 30 days: 0/)
 })
 
 test('a Channel with an Integration and nothing sent shows its row of zeros', async () => {
@@ -426,47 +466,6 @@ test('a Channel with an Integration and nothing sent shows its row of zeros', as
   await expect.element(telegram.getByText('0%', { exact: true }).first()).toBeInTheDocument()
   await expect.element(telegram.getByText('0%', { exact: true }).nth(1)).toBeInTheDocument()
   await expect.element(screen.getByText('Last 30 days')).toBeInTheDocument()
-})
-
-test('the overview shows no open rate, no delivery and no Sending domain rate', async () => {
-  worker.use(handleSiteAnalyticsOverview({ body: sentByEmailAndSMS }))
-
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
-
-  await expect.element(screen.getByRole('row', { name: /^Email/ })).toBeInTheDocument()
-  await expect.element(screen.getByText('Open rate')).not.toBeInTheDocument()
-  await expect.element(screen.getByText('Delivered')).not.toBeInTheDocument()
-  await expect.element(screen.getByText('Bounced')).not.toBeInTheDocument()
-  await expect.element(screen.getByText(/Complaint rate/)).not.toBeInTheDocument()
-  await expect.element(screen.getByRole('link', { name: 'Deliverability' })).not.toBeInTheDocument()
-})
-
-test('each figure of a row shows the previous period and the change since', async () => {
-  worker.use(handleSiteAnalyticsOverview({ body: sentByEmailAndSMS }))
-
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
-
-  const email = screen.getByRole('row', { name: /^Email/ })
-  await Promise.all(
-    ['50 (+100%)', '40 (+100%)', '4 (+400%)', '10% (+15 pp)', '1 (+200%)'].map(async (previous) =>
-      expect.element(email.getByText(previous, { exact: true })).toBeInTheDocument(),
-    ),
-  )
-  await expect
-    .element(screen.getByRole('row', { name: /^Total/ }).getByText('50 (+160%)', { exact: true }))
-    .toBeInTheDocument()
-})
-
-// A click rate is over the tracked messages: with none in the previous period, there is no rate
-// to compare with.
-test('a click rate the previous period tracked nothing for shows no change', async () => {
-  worker.use(handleSiteAnalyticsOverview({ body: sentByEmailAndSMS }))
-
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
-
-  const sms = screen.getByRole('row', { name: /^SMS/ })
-  await expect.element(sms.getByText('0%', { exact: true }).first()).toBeInTheDocument()
-  await expect.element(sms.getByText(/ pp\)$/)).not.toBeInTheDocument()
 })
 
 test('the Contacts card shows the new Contacts by source and links to the report', async () => {
@@ -500,19 +499,6 @@ test('the Contacts card shows the new Contacts by source and links to the report
     .element(screen.getByRole('link', { name: 'New people' }))
     .toHaveAttribute('href', '/workspaces/101/analytics/new-people?range=30d')
   await expectAccessible()
-})
-
-test('the Contacts card shows the number of Contacts and the new ones of the period', async () => {
-  worker.use(handleSiteAnalyticsOverview({ body: sentByEmailAndSMS }))
-
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
-
-  await expect
-    .element(screen.getByRole('link', { name: '120', exact: true }))
-    .toHaveAttribute('href', '/workspaces/101/contacts')
-  const label = screen.getByText('New contacts', { exact: true })
-  await expect.element(label).toBeVisible()
-  expect(label.element().parentElement?.textContent).toMatch(/^New contacts7Previous 30 days: 0/)
 })
 
 test('revenue compares the total, the credited share and the orders with the previous period', async () => {

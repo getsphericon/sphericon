@@ -46,21 +46,22 @@ func committedFile(t *testing.T, key string) []byte {
 // committed file, and its size and its type are the row's.
 func TestAFixtureImagesFileIsStored(t *testing.T) {
 	env := testhelper.Setup(t)
-	acmeFile := committedFile(t, fixtures.ImageAcmeLogoKey)
-	globexFile := committedFile(t, fixtures.ImageGlobexLogoKey)
-	umbrellaFile := committedFile(t, fixtures.ImageUmbrellaBannerKey)
+	for name, tc := range map[string]struct {
+		key string
+		id  int64
+	}{
+		"Acme's logo":       {fixtures.ImageAcmeLogoKey, fixtures.ImageAcmeLogoID},
+		"Globex's logo":     {fixtures.ImageGlobexLogoKey, fixtures.ImageGlobexLogoID},
+		"Umbrella's banner": {fixtures.ImageUmbrellaBannerKey, fixtures.ImageUmbrellaBannerID},
+	} {
+		t.Run(name, func(t *testing.T) {
+			file := committedFile(t, tc.key)
 
-	acme := storedFileOf(t, env, fixtures.ImageAcmeLogoID)
-	globex := storedFileOf(t, env, fixtures.ImageGlobexLogoID)
-	umbrella := storedFileOf(t, env, fixtures.ImageUmbrellaBannerID)
+			stored := storedFileOf(t, env, tc.id)
 
-	assert.Equal(t, acmeFile, acme.data)
-	assert.Equal(t, acme.rows, acme.size)
-	assert.Equal(t, acme.row, acme.typ)
-	assert.Equal(t, globexFile, globex.data)
-	assert.Equal(t, globex.rows, globex.size)
-	assert.Equal(t, globex.row, globex.typ)
-	assert.Equal(t, umbrellaFile, umbrella.data)
-	assert.Equal(t, umbrella.rows, umbrella.size)
-	assert.Equal(t, umbrella.row, umbrella.typ)
+			assert.Equal(t, file, stored.data)
+			assert.Equal(t, stored.rows, stored.size)
+			assert.Equal(t, stored.row, stored.typ)
+		})
+	}
 }

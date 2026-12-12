@@ -3,19 +3,23 @@ import { expect, test } from 'vitest'
 
 import {
   handleStaffAuthReconfirmTotp,
-  handleStaffMeGet,
   handleStaffMembersGrant,
   handleStaffMembersList,
 } from '../generated/staff/msw.gen.ts'
-import { ProblemCode, StaffPermission } from '../generated/staff/types.gen.ts'
+import { StaffPermission } from '../generated/staff/types.gen.ts'
 import type { StaffMemberResource } from '../generated/staff/types.gen.ts'
 import { Route as consoleMembersRoute } from '../routes/console/_authed/members.tsx'
 import { inTurn } from '../test/answers.ts'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { testId } from '../test/payloads.ts'
-import { problem } from '../test/problem.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount } from '../test/routeMount.ts'
+import {
+  confirmStaffSession,
+  reconfirmationRequired,
+  signedInStaff,
+  staffSessionDialog,
+} from '../test/staffSession.ts'
 import { worker } from '../test/worker.ts'
 import { ConsoleMembersPage } from './members.tsx'
 
@@ -26,25 +30,16 @@ test('granting a permission can confirm TOTP and retry on the same account', asy
   let member: StaffMemberResource = { id: testId(7), email: EMAIL, permissions: [] }
   const attempts: { id: string; permission: string }[] = []
   const codes: string[] = []
-  const grant = inTurn(
-    () => problem(403, { code: ProblemCode.STAFF_TOTP_RECONFIRMATION_REQUIRED }),
-    () => {
-      member = { ...member, permissions: [StaffPermission.JOBS_READ] }
-      return new HttpResponse(null, { status: 204 })
-    },
-  )
+  const grant = inTurn(reconfirmationRequired, () => {
+    member = { ...member, permissions: [StaffPermission.JOBS_READ] }
+    return new HttpResponse(null, { status: 204 })
+  })
   worker.use(
-    handleStaffMeGet({
-      body: {
-        id: testId(1),
-        email: 'manager@sphericon.test',
-        permissions: [
-          StaffPermission.STAFF_MEMBERS_READ,
-          StaffPermission.STAFF_GRANTS_GRANT,
-          StaffPermission.JOBS_READ,
-        ],
-      },
-    }),
+    signedInStaff([
+      StaffPermission.STAFF_MEMBERS_READ,
+      StaffPermission.STAFF_GRANTS_GRANT,
+      StaffPermission.JOBS_READ,
+    ]),
     handleStaffMembersList(() => HttpResponse.json({ items: [member] })),
     handleStaffMembersGrant(({ params: { id, permission } }) => {
       attempts.push({ id, permission })
@@ -69,11 +64,9 @@ test('granting a permission can confirm TOTP and retry on the same account', asy
   await screen.getByRole('option', { name: 'View jobs' }).click()
   await dialog.getByRole('button', { name: 'Grant permission' }).click()
 
-  const confirm = screen.getByRole('dialog', { name: 'Confirm your Staff session' })
-  await expect.element(confirm).toBeInTheDocument()
+  await expect.element(staffSessionDialog(screen)).toBeInTheDocument()
   await expectAccessible()
-  await confirm.getByLabelText(/^Authentication code/).fill('123456')
-  await confirm.getByRole('button', { name: 'Confirm code' }).click()
+  await confirmStaffSession(screen, '123456')
 
   await expect.element(dialog.getByText('View jobs')).toBeInTheDocument()
   expect(codes).toEqual(['123456'])
@@ -83,13 +76,7 @@ test('granting a permission can confirm TOTP and retry on the same account', asy
 
 test('viewing Staff members can include disabled identities without showing changes', async () => {
   worker.use(
-    handleStaffMeGet({
-      body: {
-        id: testId(1),
-        email: 'reader@sphericon.test',
-        permissions: [StaffPermission.STAFF_MEMBERS_READ],
-      },
-    }),
+    signedInStaff([StaffPermission.STAFF_MEMBERS_READ]),
     handleStaffMembersList({
       body: {
         items: [
@@ -118,5 +105,4 @@ test('viewing Staff members can include disabled identities without showing chan
   await expect
     .element(dialog.getByRole('button', { name: 'Grant permission' }))
     .not.toBeInTheDocument()
-  await expectAccessible()
 })

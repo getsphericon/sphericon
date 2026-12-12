@@ -30,27 +30,24 @@ func TestGenerateProblemStatusesMapsEachStatusToItsGenericCode(t *testing.T) {
 	require.NotContains(t, out, "CodeAlreadyExists", "a code that is not the generic code of its status has no row")
 }
 
-func TestGenerateProblemStatusesRefusesADocumentWithoutTheDeclaration(t *testing.T) {
-	_, err := scopegen.ProblemStatuses.Generate(statusSpec(""))
+func TestGenerateProblemStatusesRefusesAnInconsistentDocument(t *testing.T) {
+	for name, tc := range map[string]struct {
+		spec string
+		want string
+	}{
+		"a document without the declaration": {"", "ProblemCode declares no x-statuses"},
+		"a code outside the enum": {`,"x-statuses":[{"code":"missing","status":404,"generic":true}]`,
+			`x-statuses lists "missing", which is no ProblemCode`},
+		"two generic codes of one status": {`,"x-statuses":[
+	 {"code":"invalid_request","status":400,"generic":true},{"code":"required","status":400,"generic":true}]`,
+			"status 400 has two generic codes: invalid_request and required"},
+		"an impossible status": {`,"x-statuses":[{"code":"required","status":200}]`,
+			`gives "required" the status 200, which is no error status`},
+	} {
+		t.Run(name, func(t *testing.T) {
+			_, err := scopegen.ProblemStatuses.Generate(statusSpec(tc.spec))
 
-	require.ErrorContains(t, err, "ProblemCode declares no x-statuses")
-}
-
-func TestGenerateProblemStatusesRefusesACodeOutsideTheEnum(t *testing.T) {
-	_, err := scopegen.ProblemStatuses.Generate(statusSpec(`,"x-statuses":[{"code":"missing","status":404,"generic":true}]`))
-
-	require.ErrorContains(t, err, `x-statuses lists "missing", which is no ProblemCode`)
-}
-
-func TestGenerateProblemStatusesRefusesTwoGenericCodesOfOneStatus(t *testing.T) {
-	_, err := scopegen.ProblemStatuses.Generate(statusSpec(`,"x-statuses":[
-	 {"code":"invalid_request","status":400,"generic":true},{"code":"required","status":400,"generic":true}]`))
-
-	require.ErrorContains(t, err, "status 400 has two generic codes: invalid_request and required")
-}
-
-func TestGenerateProblemStatusesRefusesAnImpossibleStatus(t *testing.T) {
-	_, err := scopegen.ProblemStatuses.Generate(statusSpec(`,"x-statuses":[{"code":"required","status":200}]`))
-
-	require.ErrorContains(t, err, `gives "required" the status 200, which is no error status`)
+			require.ErrorContains(t, err, tc.want)
+		})
+	}
 }

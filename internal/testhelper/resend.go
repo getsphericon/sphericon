@@ -2,8 +2,10 @@ package testhelper
 
 import (
 	"encoding/json"
+	"slices"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
 )
 
@@ -30,4 +32,26 @@ func JSONOf(tb testing.TB, v json.Marshaler) string {
 	raw, err := v.MarshalJSON()
 	require.NoError(tb, err)
 	return string(raw)
+}
+
+// JSONFieldsOf is the top-level fields of the JSON object raw holds.
+func JSONFieldsOf(tb testing.TB, raw string) map[string]json.RawMessage {
+	tb.Helper()
+	var fields map[string]json.RawMessage
+	require.NoError(tb, json.Unmarshal([]byte(raw), &fields), raw)
+	return fields
+}
+
+// JSONFields is the top-level fields of the JSON object v writes.
+func JSONFields(tb testing.TB, v json.Marshaler) map[string]json.RawMessage {
+	tb.Helper()
+	return JSONFieldsOf(tb, JSONOf(tb, v))
+}
+
+// JSONKeys are the keys of the JSON object v writes, sorted.
+func JSONKeys(tb testing.TB, v json.Marshaler) []string {
+	tb.Helper()
+	keys := lo.Keys(JSONFields(tb, v))
+	slices.Sort(keys)
+	return keys
 }

@@ -34,6 +34,7 @@ import {
   channelConsent,
   contactConsent,
   NO_CONSENT,
+  optOut,
   page,
   testId,
   workspace as workspacePayload,
@@ -629,14 +630,7 @@ test('shows the SMS consent of the contact phone with its evidence, and its opt-
         brand: 'Acme',
         confirmedAt: NOW,
       },
-      optOuts: [
-        {
-          sendingSource: { kind: 'everything' },
-          optedOutAt: NOW,
-          via: 'keyword',
-          message: null,
-        },
-      ],
+      optOuts: [optOut({ kind: 'everything' }, { via: 'keyword' })],
     }),
   )
 
@@ -658,9 +652,7 @@ test('an SMS opt-out recorded before the way was kept says nothing of how', asyn
     NO_EVENTS,
     texterConsent({
       state: 'opted_out',
-      optOuts: [
-        { sendingSource: { kind: 'everything' }, optedOutAt: NOW, via: null, message: null },
-      ],
+      optOuts: [optOut({ kind: 'everything' }, { via: null })],
     }),
   )
 

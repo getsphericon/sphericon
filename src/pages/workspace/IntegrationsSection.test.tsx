@@ -832,6 +832,19 @@ async function openInbound(screen: Screen) {
   await screen.getByRole('menuitem', { name: 'Inbound' }).click()
 }
 
+// The inbound settings of the only provider listed, opened on a server that refuses every save with
+// the problem given.
+async function openInboundRefusing(refusal: Record<string, unknown>) {
+  worker.use(
+    ...list([smtp]),
+    handleSitePresetsList({ body: PRESETS }),
+    handleSiteIntegrationsUpdate(() => problem(400, refusal)),
+  )
+  const screen = await render()
+  await openInbound(screen)
+  return screen
+}
+
 async function choosePreset(screen: Screen, name: string) {
   await screen.getByRole('combobox', { name: 'Preset' }).click()
   await screen.getByRole('option', { name }).click()
@@ -896,15 +909,9 @@ test('a value off its format is shown on its field and nothing is sent', async (
 })
 
 test("the server's refusal of a param lands on its field", async () => {
-  worker.use(
-    ...list([smtp]),
-    handleSitePresetsList({ body: PRESETS }),
-    handleSiteIntegrationsUpdate(() =>
-      problem(400, { errors: { 'params.user': ['the user name is taken'] } }),
-    ),
-  )
-  const screen = await render()
-  await openInbound(screen)
+  const screen = await openInboundRefusing({
+    errors: { 'params.user': ['the user name is taken'] },
+  })
 
   await choosePreset(screen, 'postmark')
   await screen.getByLabelText(/^Basic auth user name/).fill('hooks')
@@ -917,15 +924,9 @@ test("the server's refusal of a param lands on its field", async () => {
 })
 
 test("the server's refusal of the params as a whole shows in their form", async () => {
-  worker.use(
-    ...list([smtp]),
-    handleSitePresetsList({ body: PRESETS }),
-    handleSiteIntegrationsUpdate(() =>
-      problem(400, { errors: { params: ['the params do not match the Preset'] } }),
-    ),
-  )
-  const screen = await render()
-  await openInbound(screen)
+  const screen = await openInboundRefusing({
+    errors: { params: ['the params do not match the Preset'] },
+  })
 
   await choosePreset(screen, 'generic')
   await screen.getByLabelText(/^Signing secret/).fill('whsec_abc')
@@ -938,20 +939,12 @@ test("the server's refusal of the params as a whole shows in their form", async 
 
 // A refusal of the Preset and of a param shows each under its field, and no toast repeats them.
 test('a refusal of the Preset and of a param shows each on its field and no toast', async () => {
-  worker.use(
-    ...list([smtp]),
-    handleSitePresetsList({ body: PRESETS }),
-    handleSiteIntegrationsUpdate(() =>
-      problem(400, {
-        errors: {
-          preset: ['the Preset is not offered here'],
-          'params.user': ['the user name is taken'],
-        },
-      }),
-    ),
-  )
-  const screen = await render()
-  await openInbound(screen)
+  const screen = await openInboundRefusing({
+    errors: {
+      preset: ['the Preset is not offered here'],
+      'params.user': ['the user name is taken'],
+    },
+  })
   await choosePreset(screen, 'postmark')
   await screen.getByLabelText(/^Basic auth user name/).fill('hooks')
   await screen.getByLabelText(/^Basic auth password/).fill('pw')
@@ -969,20 +962,12 @@ test('a refusal of the Preset and of a param shows each on its field and no toas
 })
 
 test('a refusal of the params goes once they change, or the Preset does', async () => {
-  worker.use(
-    ...list([smtp]),
-    handleSitePresetsList({ body: PRESETS }),
-    handleSiteIntegrationsUpdate(() =>
-      problem(400, {
-        errors: {
-          params: ['the params do not match the Preset'],
-          'params.user': ['the user name is taken'],
-        },
-      }),
-    ),
-  )
-  const screen = await render()
-  await openInbound(screen)
+  const screen = await openInboundRefusing({
+    errors: {
+      params: ['the params do not match the Preset'],
+      'params.user': ['the user name is taken'],
+    },
+  })
   await choosePreset(screen, 'postmark')
   await screen.getByLabelText(/^Basic auth user name/).fill('hooks')
   await screen.getByLabelText(/^Basic auth password/).fill('pw')

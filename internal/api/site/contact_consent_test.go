@@ -3,7 +3,6 @@ package site_test
 import (
 	"fmt"
 	"net/http"
-	"net/http/httptest"
 	"testing"
 	"time"
 
@@ -124,12 +123,10 @@ func TestTheConsentReadNamesItsAutomationsAndTheOptOutThatStopsTheChannel(t *tes
 // GET of it is refused as a method the path does not take.
 func TestThePageReadsTheConsentReadReplacesAreGone(t *testing.T) {
 	env := testhelper.Setup(t)
-	token := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
 	status := func(read string) int {
 		path := fmt.Sprintf("/site/workspaces/%d/contacts/%d/%s", fixtures.AcmeID, fixtures.ContactAliceID, read)
-		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, path, nil)
-		req.AddCookie(testhelper.RequestCookie("JWT", token))
-		return env.Serve(req).Code
+		code, _ := siteGet(t, env, fixtures.OwnerJohnEmail, path)
+		return code
 	}
 
 	assert.Equal(t, map[string]int{"sms-consent": http.StatusNotFound, "engagement-tracking": http.StatusMethodNotAllowed, "consent": http.StatusOK},

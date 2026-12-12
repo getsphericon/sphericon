@@ -5,13 +5,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/samber/lo"
-	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"go.opentelemetry.io/otel"
-	"go.opentelemetry.io/otel/propagation"
-	sdktrace "go.opentelemetry.io/otel/sdk/trace"
-	"go.opentelemetry.io/otel/sdk/trace/tracetest"
 	"go.opentelemetry.io/otel/trace"
 
 	"github.com/getsphericon/sphericon/internal/doctor"
@@ -19,17 +13,12 @@ import (
 )
 
 func TestDefaultDoctorClientTracesItsHealthCheck(t *testing.T) {
-	testhelper.IsolateOtel(t)
-	recorder := tracetest.NewSpanRecorder()
-	tp := sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(recorder))
-	propagator := propagation.TraceContext{}
-	otel.SetTextMapPropagator(propagator)
-	ctx, parent := tp.Tracer("test").Start(t.Context(), "doctor")
-	t.Cleanup(func() { parent.End() })
+	recorder := testhelper.RecordSpans(t)
+	ctx, parent := testhelper.TracedParent(t, "doctor")
 
 	received := make(chan trace.SpanContext, 1)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		received <- trace.SpanContextFromContext(propagator.Extract(r.Context(), propagation.HeaderCarrier(r.Header)))
+		received <- testhelper.RemoteSpan(r)
 		w.WriteHeader(http.StatusOK)
 	}))
 	t.Cleanup(srv.Close)
@@ -40,10 +29,5 @@ func TestDefaultDoctorClientTracesItsHealthCheck(t *testing.T) {
 	require.NoError(t, resp.Body.Close())
 
 	remote := testhelper.Receive(t, received, "the health check reached the server")
-	span, ok := lo.Find(recorder.Ended(), func(span sdktrace.ReadOnlySpan) bool {
-		return span.SpanContext().WithRemote(true).Equal(remote)
-	})
-	require.True(t, ok, "the received traceparent identifies a completed client span")
-	assert.Equal(t, trace.SpanKindClient, span.SpanKind())
-	assert.Equal(t, parent.SpanContext(), span.Parent())
+	testhelper.RequireClientSpan(t, recorder, remote, parent.SpanContext())
 }

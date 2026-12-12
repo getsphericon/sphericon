@@ -21,16 +21,7 @@ import (
 // archiving work on a Broadcast of every Channel alike.
 
 // channelDrafts are one draft of Acme on each Channel, ready to go out.
-var channelDrafts = []externalapi.EntityId{testhelper.EID[externalapi.EntityId](fixtures.BroadcastDraftID), testhelper.EID[externalapi.EntityId](fixtures.BroadcastTelegramDraftID), testhelper.EID[externalapi.EntityId](fixtures.BroadcastSmsDraftID)}
-
-// summaryKeys are the top-level keys of a summary's JSON.
-func summaryKeys(t *testing.T, b *externalapi.BroadcastSummary) map[string]json.RawMessage {
-	t.Helper()
-	raw := testhelper.JSONOf(t, b)
-	var keys map[string]json.RawMessage
-	require.NoError(t, json.Unmarshal([]byte(raw), &keys))
-	return keys
-}
+var channelDrafts = []externalapi.EntityId{entityIDString(fixtures.BroadcastDraftID), entityIDString(fixtures.BroadcastTelegramDraftID), entityIDString(fixtures.BroadcastSmsDraftID)}
 
 func TestExternalBroadcastListNamesTheChannelWithoutContentAndTheReadHasIt(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -47,12 +38,10 @@ func TestExternalBroadcastListNamesTheChannelWithoutContentAndTheReadHasIt(t *te
 		listedOne, ok := inList[id]
 		require.True(t, ok, "broadcast %d is listed", id)
 
-		var readKeys map[string]json.RawMessage
-		readJSON := testhelper.JSONOf(t, &read.Response)
-		require.NoError(t, json.Unmarshal([]byte(readJSON), &readKeys))
+		readKeys := testhelper.JSONFields(t, &read.Response)
 		var channel string
 		require.NoError(t, json.Unmarshal(readKeys["channel"], &channel))
-		listedKeys := summaryKeys(t, &listedOne)
+		listedKeys := testhelper.JSONFields(t, &listedOne)
 		assert.EqualValues(t, listedOne.Channel, channel, "broadcast %d", id)
 		assert.Contains(t, readKeys, "content", "broadcast %d", id)
 		for _, present := range []string{"channel", "holdReason", "stats"} {
@@ -75,10 +64,10 @@ func TestExternalSharedOperationsWorkOnEveryChannel(t *testing.T) {
 	for _, id := range channelDrafts {
 		read, err := c.BroadcastsGet(ctx, externalapi.BroadcastsGetParams{ID: id})
 		require.NoError(t, err, "read %d", id)
-		targeted, err := c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: testhelper.EID[externalapi.EntityId](fixtures.SegmentAllContactsAcmeID)},
+		targeted, err := c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: entityIDString(fixtures.SegmentAllContactsAcmeID)},
 			externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(revisionOf(t, &read.Response))), ID: id})
 		require.NoError(t, err, "segment %d", id)
-		assert.Equal(t, testhelper.EID[externalapi.EntityId](fixtures.SegmentAllContactsAcmeID), targeted.Response.SegmentId.Value, "broadcast %d", id)
+		assert.Equal(t, entityIDString(fixtures.SegmentAllContactsAcmeID), targeted.Response.SegmentId.Value, "broadcast %d", id)
 
 		review, err := c.BroadcastsReview(ctx, externalapi.BroadcastsReviewParams{ID: id})
 		require.NoError(t, err, "review %d", id)

@@ -198,7 +198,7 @@ func TestSiteSegmentMatchesAnOpen500DaysOld(t *testing.T) {
 
 	members := lo.Map(page.Items, func(ct siteapi.SiteContactResource, _ int) string { return ct.Email })
 	assert.Equal(t, []string{fixtures.ContactErasableEmail}, members)
-	keys := jsonKeys(t, preview)
+	keys := testhelper.JSONKeys(t, preview)
 	assert.Equal(t, []string{"count", "unknownEngagement"}, keys)
 	assert.Equal(t, int32(1), inside, "a window of 600 days reaches the open")
 	assert.Equal(t, int32(0), outside, "a window of 400 days does not: the open is 500 days old")

@@ -16,8 +16,16 @@ import { Route as templatesEditRoute } from '../../routes/workspaces/$workspaceI
 import { Route as templatesCreateRoute } from '../../routes/workspaces/$workspaceId/templates/new.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { emailTemplate, hex, testId, TIMESTAMPS, UNSAVED_BRAND_KIT } from '../../test/payloads.ts'
+import {
+  holdPictureUploads,
+  PASTED_PICTURE_NAME,
+  pastePicture,
+  UPLOADED_IMAGE,
+  UPLOADED_PICTURE,
+} from '../../test/pictureUpload.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
+import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -44,8 +52,6 @@ async function openEditor(template = WITH_DOC) {
   await expect.element(screen.getByText('Hello there')).toBeVisible()
   return { screen, bodies }
 }
-
-type Screen = Awaited<ReturnType<typeof openEditor>>['screen']
 
 // The caret on a new empty line after the message's text.
 async function newLine(screen: Screen) {
@@ -176,14 +182,6 @@ test.each(['first_name', 'telegram_start_url'])(
   },
 )
 
-const UPLOADED = {
-  id: testId(30),
-  url: 'https://app.test/media/0123456789abcdef0123456789abcdef.png',
-  type: 'png',
-  size: 4,
-  createdAt: TIMESTAMPS.createdAt,
-}
-
 // A picture put into the message goes to the Workspace's image library (ADR 0078), and the message
 // holds its public address.
 test('a pasted picture is uploaded to the image library and saved at its address', async () => {
@@ -191,26 +189,24 @@ test('a pasted picture is uploaded to the image library and saved at its address
   worker.use(
     handleSiteImagesUpload(() => {
       uploads.push('upload')
-      return HttpResponse.json(UPLOADED)
+      return HttpResponse.json(UPLOADED_IMAGE)
     }),
   )
   const { screen, bodies } = await openEditor()
-  const files = new DataTransfer()
-  files.items.add(new File([new Uint8Array([137, 80, 78, 71])], 'hero.png', { type: 'image/png' }))
   await screen.getByText('Hello there').click()
-  paste(screen, files)
+  pastePicture(screen.getByText('Hello there').element())
 
   await expect.poll(() => uploads).toEqual(['upload'])
   await expect
-    .poll(() => document.querySelector('.bn-editor img')?.getAttribute('src'))
-    .toBe(UPLOADED.url)
+    .element(screen.getByRole('img', { name: PASTED_PICTURE_NAME }))
+    .toHaveAttribute('src', UPLOADED_PICTURE)
   await screen.getByRole('button', { name: 'Save' }).click()
   await expect
     .poll(() => savedBlocks(bodies))
     .toContainEqual(
       expect.objectContaining({
         type: 'image',
-        props: expect.objectContaining({ url: UPLOADED.url }),
+        props: expect.objectContaining({ url: UPLOADED_PICTURE }),
       }),
     )
 })
@@ -218,21 +214,17 @@ test('a pasted picture is uploaded to the image library and saved at its address
 // While a picture uploads, the message holds no address for it yet: a save would store an empty
 // picture, so Save stays disabled until the upload answers.
 test('Save is disabled while a picture uploads, and saves it at its address once it has one', async () => {
-  // The upload answers when the test says so.
-  const upload = Promise.withResolvers<Response>()
-  worker.use(handleSiteImagesUpload(async () => upload.promise))
+  const release = holdPictureUploads()
   const { screen, bodies } = await openEditor()
-  const files = new DataTransfer()
-  files.items.add(new File([new Uint8Array([137, 80, 78, 71])], 'hero.png', { type: 'image/png' }))
   await screen.getByText('Hello there').click()
-  paste(screen, files)
+  pastePicture(screen.getByText('Hello there').element())
 
   await expect.element(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
   expect(bodies).toEqual([])
-  upload.resolve(HttpResponse.json(UPLOADED))
+  release()
   await expect
-    .poll(() => document.querySelector('.bn-editor img')?.getAttribute('src'))
-    .toBe(UPLOADED.url)
+    .element(screen.getByRole('img', { name: PASTED_PICTURE_NAME }))
+    .toHaveAttribute('src', UPLOADED_PICTURE)
   await expect.element(screen.getByRole('button', { name: 'Save' })).toBeEnabled()
   await screen.getByRole('button', { name: 'Save' }).click()
   await expect
@@ -240,7 +232,7 @@ test('Save is disabled while a picture uploads, and saves it at its address once
     .toContainEqual(
       expect.objectContaining({
         type: 'image',
-        props: expect.objectContaining({ url: UPLOADED.url }),
+        props: expect.objectContaining({ url: UPLOADED_PICTURE }),
       }),
     )
 })

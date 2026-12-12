@@ -32,7 +32,7 @@ func TestExternalSegmentsRead(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "Active subscribers", seg.Response.Name)
 
-	_, err = c.SegmentsGet(ctx, externalapi.SegmentsGetParams{ID: testhelper.EID[externalapi.EntityId](999999)})
+	_, err = c.SegmentsGet(ctx, externalapi.SegmentsGetParams{ID: entityIDString(999999)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 }
 
@@ -235,7 +235,7 @@ func TestExternalSegmentsWorkspaceIsolation(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	id := testhelper.EID[externalapi.EntityId](fixtures.SegmentGlobexID)
+	id := entityIDString(fixtures.SegmentGlobexID)
 
 	c := env.ExternalScoped(t, apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite)
 

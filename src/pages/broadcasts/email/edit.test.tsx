@@ -29,6 +29,14 @@ import type {
 } from '../../../generated/site/types.gen.ts'
 import { Route as emailEditRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit.tsx'
 import { Route as emailReportRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/email/$broadcastId/report.tsx'
+import { revisionChanged } from '../../../test/answers.ts'
+import {
+  broadcastReads,
+  EVERYONE,
+  openRow,
+  REVIEWED,
+  scheduleAt,
+} from '../../../test/broadcastEditor.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
   broadcastSummary,
@@ -61,17 +69,6 @@ const REPORT = routeMount(emailReportRoute, {
   workspaceId: '101',
   broadcastId: testId(7),
 }).initialPath
-
-// The Segment of all contacts: one with no conditions, the fixture Broadcast's audience.
-const EVERYONE: SiteSegmentResource = {
-  archivedAt: null,
-  id: testId(8),
-  name: 'All contacts',
-  condition: { kind: 'group', combinator: 'and', entries: [] },
-  authors: [],
-  revision: 1,
-  ...TIMESTAMPS,
-}
 
 // An email Broadcast as email's endpoint reads it (ADR 0210); content overrides fields of its email
 // content.
@@ -130,10 +127,6 @@ function domainsPage(items: ReturnType<typeof sendingDomain>[]) {
   })
 }
 
-// The revision the review is read on: another than the read Broadcast's, so a test sees which one
-// Send now and Schedule name.
-const REVIEWED = 4
-
 // Serves the broadcasts API and records the write bodies. The Workspace has one
 // verified Sending domain unless `domains` says otherwise.
 function serve(status: BroadcastStatus, domains = [sendingDomain('example.com', true)]) {
@@ -144,33 +137,12 @@ function serve(status: BroadcastStatus, domains = [sendingDomain('example.com', 
     handleSiteBroadcastsSend(() => HttpResponse.json(broadcastSummary({ status }))),
     handleSiteBroadcastsList(empty),
     handleSiteEmailBroadcastsGet(() => HttpResponse.json(broadcast(status))),
-    handleSiteSegmentsList({ body: page([EVERYONE]) }),
-    handleSiteSegmentsGet({ body: EVERYONE }),
     handleSiteTemplatesList(empty),
     handleSiteSendingDomainsList(() => domainsPage(domains)),
     handleSiteIntegrationsList({ body: INTEGRATIONS }),
-    // What Schedule and Send now count and review before they deliver (ADR 0149, ADR 0132):
-    // nobody and nowhere unless a test says so.
-    handleSiteSegmentsPreview({ body: { count: 0, recipients: 0, unknownEngagement: 0 } }),
-    // The review is read on a revision of its own, which Send now and Schedule name (ADR 0119).
-    handleSiteBroadcastsReview({ body: { revision: REVIEWED, authors: [], hosts: [] } }),
+    ...broadcastReads(),
   )
   return { bodies }
-}
-
-// A row of the editor's checklist opens by its control, whose name starts with the row's label; the
-// action row's Send test… starts like the Send row's and opens a dropdown too, so it is left out.
-async function openRow(screen: Screen, label: string) {
-  await screen
-    .getByRole('button', { name: new RegExp(`^${label} (?!test…)`), expanded: false })
-    .click()
-}
-
-// Schedule: the Send row's time, then the button it turns into, which asks first (ADR 0132).
-async function scheduleAt(screen: Screen, at: string) {
-  await openRow(screen, 'Send')
-  await pickBroadcastTime(screen, at)
-  await screen.getByRole('button', { name: 'Schedule…' }).click()
 }
 
 // Send now asks first (ADR 0132): the click, then the confirmation's own button.
@@ -648,12 +620,7 @@ test("a Send now refused at a field shows in the closed To row's place, with no 
 test('Send now names the revision its review was read on, and a draft changed since is refused and said so', async () => {
   const bodies: unknown[] = []
   serveDraft()
-  worker.use(
-    handleSiteBroadcastsSend(async ({ request }) => {
-      bodies.push(await request.json())
-      return problem(409, { title: 'Changed', code: 'revision_changed' })
-    }),
-  )
+  worker.use(handleSiteBroadcastsSend(recording(bodies, revisionChanged)))
   const { screen, router } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
 
   await confirmSendNow(screen)

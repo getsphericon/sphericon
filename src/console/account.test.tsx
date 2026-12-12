@@ -8,15 +8,14 @@ import {
   handleStaffMeStartAuthenticatorReplacement,
 } from '../generated/staff/msw.gen.ts'
 import { expectAccessible } from '../test/expectAccessible.ts'
-import { staffLicense, testId } from '../test/payloads.ts'
+import { staffLicense, staffMe } from '../test/payloads.ts'
 import { problem } from '../test/problem.ts'
 import { recording } from '../test/recording.ts'
 import { renderApp } from '../test/renderWithRouter.tsx'
 import { worker } from '../test/worker.ts'
 
 // Built per request: a Response body is read once.
-const signedIn = () =>
-  HttpResponse.json({ id: testId(1), email: 'ops@example.com', permissions: [] })
+const signedIn = () => HttpResponse.json(staffMe([]))
 
 test('Staff account settings open directly and confirm a replacement authenticator', async () => {
   const bodies: unknown[] = []

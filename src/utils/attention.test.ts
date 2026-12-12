@@ -1,0 +1,370 @@
+import { QueryClientProvider } from '@tanstack/react-query'
+import { createElement } from 'react'
+import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { expect, test } from 'vitest'
+import { renderHook } from 'vitest-browser-react'
+
+import type { SiteAttentionItem } from '../generated/site/types.gen.ts'
+import { useFormat } from '../hooks/useFormat.ts'
+import { attentionItem, testId } from '../test/payloads.ts'
+import { makeQueryClient } from '../test/renderWithProviders.tsx'
+import { attentionRows, KINDS } from './attention.ts'
+
+// What a row of the read says, in the page's own words: the hook gives the `t` and the formats
+// the page hands to a kind's `say`.
+async function say(items: SiteAttentionItem[]) {
+  const queryClient = makeQueryClient()
+  const { result } = await renderHook(() => ({ t: useTranslation().t, format: useFormat() }), {
+    wrapper: ({ children }: { children: ReactNode }) =>
+      createElement(QueryClientProvider, { client: queryClient }, children),
+  })
+  const rows = attentionRows(items)
+  const [row] = rows
+  if (row === undefined) {
+    return { rows, said: undefined }
+  }
+  return {
+    rows,
+    said: KINDS[row.items[0].kind].say(result.current.t, row.items, result.current.format),
+  }
+}
+
+// The items of a row: one per name, of the kind and severity, held for the reason, with `over` on
+// each.
+const itemsOf = ({
+  kind,
+  severity,
+  names,
+  holdReason = null,
+  over = {},
+}: Pick<Row, 'kind' | 'severity' | 'names' | 'holdReason' | 'over'>): SiteAttentionItem[] =>
+  names.map((name, index) => ({
+    ...attentionItem({ kind, severity }, testId(index + 1), name),
+    holdReason,
+    ...over,
+  }))
+
+interface Row {
+  kind: SiteAttentionItem['kind']
+  severity: SiteAttentionItem['severity']
+  // One name per object the row stands for; a kind about the whole Workspace has one empty name.
+  names: string[]
+  holdReason?: SiteAttentionItem['holdReason']
+  // What differs from the item with no figures, on every item.
+  over?: Partial<SiteAttentionItem>
+  title: string
+  // A string says the detail exactly; a matcher, one that carries a time.
+  detail: unknown
+}
+
+test.each<Row>([
+  {
+    kind: 'sendingDomainEnvelopeBroken',
+    severity: 'blocked',
+    names: ['bounce.acme.com (Production)'],
+    title: 'The custom MAIL FROM for bounce.acme.com (Production) failed its check',
+    detail:
+      'SES can reject sends while its MX record fails. Fix the MX record of that MAIL FROM domain.',
+  },
+  {
+    kind: 'sendingDomainEnvelopeBroken',
+    severity: 'degraded',
+    names: ['bounce.acme.com (Backup)'],
+    title: 'The custom MAIL FROM for bounce.acme.com (Backup) failed its check',
+    detail:
+      'SES can fall back to its own MAIL FROM domain, and SPF then does not align with yours. Fix the MX record of that MAIL FROM domain.',
+  },
+  {
+    kind: 'sendingDomainVerificationLost',
+    severity: 'blocked',
+    names: ['lost.acme.com'],
+    title: 'The DKIM record of lost.acme.com is gone',
+    detail:
+      'Mail from it is held until the domain verifies again. Publish its DKIM record, then verify the domain.',
+  },
+  {
+    kind: 'integrationProviderStopped',
+    severity: 'blocked',
+    names: ['Main SES'],
+    title: 'Your provider has stopped the account behind Main SES',
+    detail:
+      'Nothing sends through it until the provider reinstates the account. Resolve it with the provider.',
+  },
+  {
+    kind: 'integrationProviderRefused',
+    severity: 'blocked',
+    names: ['Twilio'],
+    title: "Twilio's credentials or account were refused by its provider",
+    detail: 'Nothing sends through it until it is saved again with working credentials',
+  },
+  {
+    kind: 'broadcastHeld',
+    severity: 'blocked',
+    names: ['Spring launch'],
+    holdReason: 'unverified_domain',
+    title: 'Spring launch is on hold',
+    detail:
+      'The sending domain is not verified. Publish its DKIM record and verify the domain to resume.',
+  },
+  {
+    kind: 'broadcastHeld',
+    severity: 'blocked',
+    names: ['Spring launch'],
+    title: 'Spring launch is on hold',
+    detail: 'Nothing is lost: its remaining recipients are sent once the hold lifts',
+  },
+  {
+    kind: 'automationCannotSend',
+    severity: 'blocked',
+    names: ['Welcome'],
+    holdReason: 'provider_stopped',
+    title: 'Welcome cannot send its emails',
+    detail:
+      'Your email provider has stopped sending from your account. Resolve it with the provider: sending resumes on its own once the provider reinstates the account. Each email waits until this is fixed.',
+  },
+  {
+    kind: 'automationCannotSend',
+    severity: 'blocked',
+    names: ['Welcome'],
+    title: 'Welcome cannot send its emails',
+    detail: 'Each email waits until it can be sent',
+  },
+  {
+    kind: 'deliverabilityWarning',
+    severity: 'degraded',
+    names: [''],
+    over: { abuse: { domain: 'a.test', metric: 'complaint', rate: 0.002 } },
+    title: 'The complaint rate on a.test is 0.2% over the last 24 hours',
+    detail:
+      'That is over the warning limit. Clean your list: if the rate keeps rising, sending for this workspace is suspended automatically.',
+  },
+  {
+    kind: 'sendCapSpent',
+    severity: 'degraded',
+    names: [''],
+    title: 'This workspace has sent its daily sending limit',
+    detail: 'The rest goes out as it refills over the next 24 hours',
+  },
+  {
+    kind: 'scheduledBroadcastOverSendCap',
+    severity: 'degraded',
+    names: ['Summer sale'],
+    over: { count: 1200, estimatedCompletionAt: '2026-06-02T10:00:00Z' },
+    title: "This workspace's daily sending limit will slow Summer sale",
+    detail: expect.stringMatching(
+      /^It goes to about 1,200 contacts and, with what is scheduled before it, is expected to finish by .*2026/,
+    ),
+  },
+  {
+    kind: 'providerLimitSpent',
+    severity: 'degraded',
+    names: ['Backup SES'],
+    title: 'Backup SES has sent its daily limit',
+    detail: 'The rest goes out as the limit refills',
+  },
+  {
+    kind: 'integrationProviderProbation',
+    severity: 'degraded',
+    names: ['Review SES'],
+    title: 'Your provider has put the account behind Review SES under review',
+    detail:
+      'It still sends, but if its bounce or complaint rate stays high, the provider may stop it. Keep bounces and complaints low.',
+  },
+  {
+    kind: 'integrationProviderSandbox',
+    severity: 'degraded',
+    names: ['Staging SES'],
+    title: "Staging SES is in its provider's sandbox",
+    detail:
+      'It sends only to addresses verified with the provider. Request production access from the provider to send to your contacts.',
+  },
+  {
+    kind: 'integrationNoPreset',
+    severity: 'degraded',
+    names: ['Custom SES'],
+    title: 'Custom SES has no preset',
+    detail:
+      'No bounces or complaints come back from this integration, so they are not suppressed. Set its preset to receive them.',
+  },
+  {
+    kind: 'sendingDomainNotBulkReady',
+    severity: 'degraded',
+    names: ['mail.acme.com'],
+    title: 'mail.acme.com has no DMARC record',
+    detail:
+      'Gmail and Yahoo reject or spam-folder bulk mail from it. Publish the suggested DMARC record, then verify the domain again.',
+  },
+  {
+    kind: 'enrollmentsFailed',
+    severity: 'notice',
+    names: ['Onboarding'],
+    title: '1 run of Onboarding failed this week',
+    detail: 'The automation lists each failed enrollment with its reason',
+  },
+  {
+    kind: 'broadcastFailed',
+    severity: 'notice',
+    names: ['Autumn launch'],
+    title: 'Autumn launch failed to send',
+    detail: 'Open its report to see what went out before it failed',
+  },
+  {
+    kind: 'webhookDisabled',
+    severity: 'notice',
+    names: ['https://a.test/x'],
+    title: 'The webhook endpoint https://a.test/x is disabled',
+    detail:
+      'It receives no events until it is enabled again. Its status in the list of webhook endpoints says why.',
+  },
+  {
+    kind: 'postalAddressMissing',
+    severity: 'blocked',
+    names: [''],
+    title: 'This workspace has no postal address',
+    detail: 'Its marketing email cannot be scheduled, sent or published until you add one',
+  },
+])('one $kind item says "$title" and how to fix it in its detail', async (row) => {
+  const { rows, said } = await say(itemsOf(row))
+
+  expect(rows.map((one) => one.items.map((item) => item.kind))).toEqual([[row.kind]])
+  expect(said).toEqual({ title: row.title, detail: row.detail })
+})
+
+test.each<Row>([
+  {
+    kind: 'sendingDomainVerificationLost',
+    severity: 'blocked',
+    names: ['a.acme.com', 'b.acme.com'],
+    title: 'The DKIM records of 2 sending domains are gone',
+    detail:
+      'Mail from them is held until they verify again. Publish their DKIM records, then verify the domains.',
+  },
+  {
+    kind: 'integrationProviderStopped',
+    severity: 'blocked',
+    names: ['Main SES', 'Backup SES'],
+    title: 'Your providers have stopped the accounts behind 2 integrations',
+    detail:
+      'Nothing sends through them until the providers reinstate the accounts. Resolve it with each provider.',
+  },
+  {
+    kind: 'integrationProviderRefused',
+    severity: 'blocked',
+    names: ['Twilio', 'News bot'],
+    title: 'The credentials of 2 integrations were refused by their providers',
+    detail: 'Nothing sends through them until each is saved again with working credentials',
+  },
+  {
+    kind: 'broadcastHeld',
+    severity: 'blocked',
+    names: ['Spring launch', 'Summer launch'],
+    holdReason: 'no_integration',
+    title: '2 broadcasts are on hold',
+    detail:
+      'No email integration can send it: the one it uses is disabled or archived, or the workspace has no default. Choose an integration that sends, or set a default, to resume.',
+  },
+  {
+    kind: 'broadcastHeld',
+    severity: 'blocked',
+    names: ['Spring launch', 'Summer launch'],
+    title: '2 broadcasts are on hold',
+    detail: 'Nothing is lost: the remaining recipients of each are sent once its hold lifts',
+  },
+  {
+    kind: 'automationCannotSend',
+    severity: 'blocked',
+    names: ['Welcome', 'Onboarding'],
+    holdReason: 'unverified_domain',
+    title: '2 automations cannot send their emails',
+    detail:
+      'The sending domain is not verified. Publish its DKIM record and verify the domain to resume. Each email waits until this is fixed.',
+  },
+  {
+    kind: 'providerLimitSpent',
+    severity: 'degraded',
+    names: ['Main SES', 'Backup SES'],
+    title: '2 integrations have sent their daily limits',
+    detail: 'The rest goes out as the limits refill',
+  },
+  {
+    kind: 'integrationProviderProbation',
+    severity: 'degraded',
+    names: ['Main SES', 'Backup SES'],
+    title: 'Your providers have put the accounts behind 2 integrations under review',
+    detail:
+      'They still send, but if the bounce or complaint rate of one stays high, the provider may stop it. Keep bounces and complaints low.',
+  },
+  {
+    kind: 'integrationProviderSandbox',
+    severity: 'degraded',
+    names: ['Main SES', 'Backup SES'],
+    title: "2 integrations are in their provider's sandbox",
+    detail:
+      'They send only to addresses verified with the provider. Request production access from the provider to send to your contacts.',
+  },
+  {
+    kind: 'integrationNoPreset',
+    severity: 'degraded',
+    names: ['Custom SES', 'Main SES'],
+    title: '2 integrations have no preset',
+    detail:
+      'No bounces or complaints come back from these integrations, so they are not suppressed. Set their presets to receive them.',
+  },
+  {
+    kind: 'broadcastFailed',
+    severity: 'notice',
+    names: ['Autumn launch', 'Winter launch'],
+    title: '2 broadcasts failed to send',
+    detail: 'Open the report of each to see what went out before it failed',
+  },
+  {
+    kind: 'webhookDisabled',
+    severity: 'notice',
+    names: ['https://a.test/x', 'https://b.test/y'],
+    title: '2 webhook endpoints are disabled',
+    detail:
+      'They receive no events until they are enabled again. The status of each in the list of webhook endpoints says why.',
+  },
+  {
+    kind: 'sendingDomainNotBulkReady',
+    severity: 'degraded',
+    names: ['c.acme.com', 'd.acme.com'],
+    title: '2 sending domains have no DMARC record',
+    detail:
+      'Gmail and Yahoo reject or spam-folder bulk mail from them. Publish the suggested DMARC records, then verify the domains again.',
+  },
+])('$names.length $kind items are one row that counts them: "$title"', async (row) => {
+  const { rows, said } = await say(itemsOf(row))
+
+  expect(rows.map((one) => one.items.map((item) => item.subject?.name))).toEqual([row.names])
+  expect(said).toEqual({ title: row.title, detail: row.detail })
+})
+
+test('items of a kind that carries its own figures, or whose objects are told apart, are never grouped', () => {
+  const rows = attentionRows([
+    {
+      ...attentionItem({ kind: 'deliverabilityWarning', severity: 'degraded' }),
+      abuse: { domain: 'a.test', metric: 'bounce', rate: 0.05 },
+    },
+    {
+      ...attentionItem({ kind: 'deliverabilityWarning', severity: 'degraded' }),
+      abuse: { domain: 'b.test', metric: 'complaint', rate: 0.002 },
+    },
+    attentionItem({ kind: 'sendingDomainEnvelopeBroken', severity: 'blocked' }, testId(1), 'a'),
+    attentionItem({ kind: 'sendingDomainEnvelopeBroken', severity: 'degraded' }, testId(2), 'b'),
+  ])
+
+  expect(rows.map((row) => row.items.length)).toEqual([1, 1, 1, 1])
+})
+
+test('a deliverability warning says its metric, rate and domain', async () => {
+  const { said } = await say([
+    {
+      ...attentionItem({ kind: 'deliverabilityWarning', severity: 'degraded' }),
+      abuse: { domain: 'a.test', metric: 'bounce', rate: 0.05 },
+    },
+  ])
+
+  expect(said?.title).toBe('The bounce rate on a.test is 5% over the last 24 hours')
+})

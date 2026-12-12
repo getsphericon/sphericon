@@ -183,20 +183,17 @@ func TestExternalBoundedListsAnswerEveryItemInOneResponse(t *testing.T) {
 	presets, err := c.PresetsList(t.Context())
 	require.NoError(t, err)
 	require.NotEmpty(t, presets.Items)
-	assertOnlyItems(t, &presets)
+	assertOnlyItems(t, presets)
 
 	rates, err := c.SendingDomainRatesList(t.Context(), externalapi.SendingDomainRatesListParams{})
 	require.NoError(t, err)
 	assert.Subset(t, lo.Map(rates.Items, func(r externalapi.SendingDomainRatesResource, _ int) string { return r.Domain }),
 		[]string{"mail.acme.com", "news.acme.com", "codebasics.dev"}, "a row for each Sending domain, all in one response")
-	assertOnlyItems(t, &rates)
+	assertOnlyItems(t, rates)
 }
 
-func assertOnlyItems(t *testing.T, body any) {
+func assertOnlyItems(t *testing.T, body json.Marshaler) {
 	t.Helper()
-	raw, err := json.Marshal(body)
-	require.NoError(t, err)
-	var fields map[string]json.RawMessage
-	require.NoError(t, json.Unmarshal(raw, &fields))
-	assert.ElementsMatch(t, []string{"items"}, lo.Keys(fields))
+	keys := testhelper.JSONKeys(t, body)
+	assert.Equal(t, []string{"items"}, keys)
 }

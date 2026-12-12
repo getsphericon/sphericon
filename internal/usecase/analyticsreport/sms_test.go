@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -17,15 +18,6 @@ func smsAt(t *testing.T, env *testhelper.TestEnv, ws int64, w analyticsreport.Wi
 	report, err := newReport(env, func() time.Time { return now }).SMS(t.Context(), env.DB.Scoped(ws), w)
 	require.NoError(t, err)
 	return report
-}
-
-// smsByDay is the report's points by their date.
-func smsByDay(report *analyticsreport.SMSReport) map[string]analyticsreport.SMSPoint {
-	days := map[string]analyticsreport.SMSPoint{}
-	for _, p := range report.Series {
-		days[p.Date] = p
-	}
-	return days
 }
 
 // Fixtures (Emporium, outbound_messages.yml and events.yml), the last 7 days: six texts sent through
@@ -84,15 +76,14 @@ func TestTheSMSSeriesReconcilesWithItsCards(t *testing.T) {
 
 	report := smsAt(t, env, fixtures.EmporiumID, analyticsreport.Window7Days, now)
 
-	var sum analyticsreport.SMSPoint
-	for _, p := range report.Series {
-		sum.Sent += p.Sent
-		sum.Clicked += p.Clicked
-		sum.Undelivered += p.Undelivered
+	sum := analyticsreport.SMSPoint{
+		Sent:        lo.SumBy(report.Series, func(p analyticsreport.SMSPoint) int { return p.Sent }),
+		Clicked:     lo.SumBy(report.Series, func(p analyticsreport.SMSPoint) int { return p.Clicked }),
+		Undelivered: lo.SumBy(report.Series, func(p analyticsreport.SMSPoint) int { return p.Undelivered }),
 	}
 	assert.Equal(t, analyticsreport.SMSPoint{Sent: 6, Clicked: 1, Undelivered: 4}, sum)
-	dates := pointDatesOf(report.Series)
-	days := reportDays(t, now.UTC().Format(time.DateOnly), 7)
+	dates := lo.Map(report.Series, func(p analyticsreport.SMSPoint, _ int) string { return p.Date })
+	days := testhelper.TrailingDays(now.UTC(), 7)
 	assert.Equal(t, days, dates, "one point per Report day, zero-filled")
 }
 
@@ -104,23 +95,15 @@ func TestTheSMSSeriesIsCutInTheWorkspaceTimeZone(t *testing.T) {
 
 	report := smsAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, time.Date(2026, 4, 16, 12, 0, 0, 0, time.UTC))
 
-	assert.Equal(t, map[string]analyticsreport.SMSPoint{
-		"2026-04-10": {Date: "2026-04-10"},
-		"2026-04-11": {Date: "2026-04-11"},
-		"2026-04-12": {Date: "2026-04-12"},
-		"2026-04-13": {Date: "2026-04-13"},
-		"2026-04-14": {Date: "2026-04-14", Sent: 1},
-		"2026-04-15": {Date: "2026-04-15", Sent: 1, Undelivered: 1},
-		"2026-04-16": {Date: "2026-04-16"},
-	}, smsByDay(report))
+	assert.Equal(t, []analyticsreport.SMSPoint{
+		{Date: "2026-04-10"},
+		{Date: "2026-04-11"},
+		{Date: "2026-04-12"},
+		{Date: "2026-04-13"},
+		{Date: "2026-04-14", Sent: 1},
+		{Date: "2026-04-15", Sent: 1, Undelivered: 1},
+		{Date: "2026-04-16"},
+	}, report.Series)
 	assert.Equal(t, "2026-04-10", report.Current.From)
 	assert.Equal(t, "2026-04-16", report.Current.To)
-}
-
-func pointDatesOf(series []analyticsreport.SMSPoint) []string {
-	dates := make([]string, 0, len(series))
-	for _, p := range series {
-		dates = append(dates, p.Date)
-	}
-	return dates
 }

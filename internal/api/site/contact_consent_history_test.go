@@ -1,53 +1,14 @@
 package site_test
 
 import (
-	"fmt"
-	"strings"
 	"testing"
-	"time"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
-
-// siteHistoryLines is a Channel's Consent history as lines a reader compares: each Destination, past
-// ones marked, then each of its facts with the time it occurred and what the page shows of it.
-func siteHistoryLines(entry siteapi.ChannelConsent) []string {
-	var out []string
-	for _, h := range entry.History {
-		out = append(out, fmt.Sprintf("%s current=%t", lo.FromPtr(h.Destination.Ptr()), h.Current))
-		for i := range h.Entries {
-			e := &h.Entries[i]
-			parts := []string{time.Time(e.OccurredAt).UTC().Format(time.DateTime), string(e.Kind)}
-			if e.ChangedNothing {
-				parts = append(parts, "changed nothing")
-			}
-			if v, ok := e.Provenance.Get(); ok {
-				parts = append(parts, "provenance="+string(v))
-			}
-			for _, ev := range []siteapi.NilString{e.Wording, e.Source, e.Brand} {
-				if v, ok := ev.Get(); ok {
-					parts = append(parts, fmt.Sprintf("%q", v))
-				}
-			}
-			if v, ok := e.SendingSource.Get(); ok {
-				parts = append(parts, "source="+string(v.Kind))
-			}
-			if v, ok := e.Via.Get(); ok {
-				parts = append(parts, "via="+string(v))
-			}
-			if v, ok := e.SuppressionReason.Get(); ok {
-				parts = append(parts, "reason="+string(v))
-			}
-			out = append(out, "  "+strings.Join(parts, " "))
-		}
-	}
-	return out
-}
 
 // The reachable Contact's address was confirmed, opted out of everything, returned, and bounced, its
 // Suppression lifted the next day; a stop that occurred before the return but arrived after it is
@@ -61,6 +22,7 @@ func TestThePageReadsTheConsentHistoryOfTheCurrentAddressAndAPastOne(t *testing.
 	email := siteChannelOf(t, c, vantageConsentParams(fixtures.VantageReachableID), siteapi.ChannelStateChannelEmail)
 
 	assert.Equal(t, siteapi.ChannelStateMayReceive, email.State)
+	emailLines := testhelper.ConsentHistoryLines(t, &email)
 	assert.Equal(t, []string{
 		"reachable@vantage.test current=true",
 		"  2026-01-01 00:00:00 confirmed provenance=double_opt_in",
@@ -72,7 +34,7 @@ func TestThePageReadsTheConsentHistoryOfTheCurrentAddressAndAPastOne(t *testing.
 		"reachable.before@vantage.test current=false",
 		`  2025-06-01 00:00:00 confirmed provenance=imported "Keep me posted" "vantage.test/old-signup" "Vantage"`,
 		"  2025-07-01 00:00:00 opted_out source=broadcasts via=imported",
-	}, siteHistoryLines(email))
+	}, emailLines)
 }
 
 // A fact no Event records stands on its row: the opt-outs of everything on sms and Telegram and the
@@ -86,13 +48,15 @@ func TestThePageReadsAFactWithNoEventFromItsRow(t *testing.T) {
 	sms := siteChannelOf(t, c, params, siteapi.ChannelStateChannelSMS)
 	telegram := siteChannelOf(t, c, params, siteapi.ChannelStateChannelTelegram)
 
+	smsLines := testhelper.ConsentHistoryLines(t, &sms)
 	assert.Equal(t, []string{
 		"+14155552323 current=true",
 		"  2026-01-01 00:00:00 opted_out source=everything",
 		"  2026-01-01 00:00:00 confirmed provenance=keyword",
-	}, siteHistoryLines(sms))
+	}, smsLines)
+	telegramLines := testhelper.ConsentHistoryLines(t, &telegram)
 	assert.Equal(t, []string{
 		"22323 current=true",
 		"  2026-01-01 00:00:00 opted_out source=everything",
-	}, siteHistoryLines(telegram))
+	}, telegramLines)
 }

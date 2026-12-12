@@ -40,23 +40,21 @@ func newGenericRun(t *testing.T, address string) *bounceRun {
 
 func TestGenericCountsInTheComplaintRateOnlyWhatItsIntegrationDeclared(t *testing.T) {
 	for name, tc := range map[string]struct {
-		declared   string
-		complaints int
-		counted    int
+		declared string
+		want     rateCounts
 	}{
 		"nothing declared":    {declared: `[]`},
 		"complaints only":     {declared: `["complaint"]`},
 		"deliveries only":     {declared: `["delivery"]`},
-		"both, in any order":  {declared: `["delivery","complaint"]`, complaints: 1, counted: 1},
-		"both, complaint 1st": {declared: `["complaint","delivery"]`, complaints: 1, counted: 1},
+		"both, in any order":  {declared: `["delivery","complaint"]`, want: rateCounts{Complaints: 1, Counted: 1}},
+		"both, complaint 1st": {declared: `["complaint","delivery"]`, want: rateCounts{Complaints: 1, Counted: 1}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			r := newGenericRun(t, "someone@yahoo-hosted.test")
 			r.declare(t, tc.declared)
 			r.reportMail(t, "declared")
-			complaints, counted := r.complaintRate(t)
-			require.Equal(t, tc.complaints, complaints)
-			require.Equal(t, tc.counted, counted)
+			got := r.complaintRate(t)
+			require.Equal(t, tc.want, got)
 		})
 	}
 }
@@ -64,9 +62,8 @@ func TestGenericCountsInTheComplaintRateOnlyWhatItsIntegrationDeclared(t *testin
 func TestGenericCountsNothingBeforeItsIntegrationDeclaresAnything(t *testing.T) {
 	r := newGenericRun(t, "someone@yahoo-hosted.test")
 	r.reportMail(t, "undeclared")
-	complaints, counted := r.complaintRate(t)
-	require.Zero(t, complaints, "neither is declared by default")
-	require.Zero(t, counted)
+	got := r.complaintRate(t)
+	require.Zero(t, got, "neither is declared by default")
 }
 
 func TestGenericDeclaringDeliveriesLetsSoftBouncesFormARun(t *testing.T) {

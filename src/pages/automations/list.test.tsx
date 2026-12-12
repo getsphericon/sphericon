@@ -16,7 +16,7 @@ import type { SiteAutomationResource } from '../../generated/site/types.gen.ts'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
 import { Route as domainsRoute } from '../../routes/workspaces/$workspaceId/settings/domains.tsx'
 import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
-import { answerOf } from '../../test/answers.ts'
+import { answerOf, revisionChanged } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   agentConnectionAuthor,
@@ -29,7 +29,7 @@ import {
 } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { confirmPublish } from '../../test/publishConfirmation.ts'
-import { requestTarget } from '../../test/recording.ts'
+import { recording, requestTarget } from '../../test/recording.ts'
 import { appShell, renderApp, renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
@@ -155,10 +155,7 @@ test('Publish from the row menu names the revision its review was read on, and a
     handleSiteAutomationsList({ body: page([NURTURE]) }),
     handleSiteAutomationsReview({ body: { ...NO_DRAFT_REVIEW, revision: 3 } }),
     handleSiteAutomationsGet({ body: NURTURE }),
-    handleSiteAutomationsPublish(async ({ request }) => {
-      bodies.push(await request.json())
-      return problem(409, { title: 'Changed', code: 'revision_changed' })
-    }),
+    handleSiteAutomationsPublish(recording(bodies, revisionChanged)),
   )
 
   const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)

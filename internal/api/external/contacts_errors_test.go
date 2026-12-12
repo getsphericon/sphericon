@@ -76,7 +76,7 @@ func TestExternalContactsAreWorkspaceScoped(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, before.FirstName, still.FirstName, "the foreign contact is untouched")
 
-	_, err = c.ContactsUpdate(ctx, &externalapi.UpdateContactInput{}, externalapi.ContactsUpdateParams{ID: testhelper.EID[externalapi.EntityId](999999), IfMatch: testhelper.ETag(env.ContactRevision(ctx, t, int64(999999)))})
+	_, err = c.ContactsUpdate(ctx, &externalapi.UpdateContactInput{}, externalapi.ContactsUpdateParams{ID: entityIDString(999999), IfMatch: testhelper.ETag(env.ContactRevision(ctx, t, int64(999999)))})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 	err = c.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: testhelper.EID[externalapi.EntityId](999999)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)

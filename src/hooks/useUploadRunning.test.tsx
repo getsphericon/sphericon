@@ -33,9 +33,7 @@ function Editor({ elsewhere }: { elsewhere?: string }) {
 }
 
 test("an upload of another editor leaves this editor's Save enabled", async () => {
-  const { screen } = await renderWithRouter(<Editor elsewhere="/templates/2" />, {
-    initialPath: '/workspaces/101',
-  })
+  const { screen } = await renderWithRouter(<Editor elsewhere="/templates/2" />)
 
   await screen.getByRole('button', { name: UPLOAD }).click()
 
@@ -43,7 +41,7 @@ test("an upload of another editor leaves this editor's Save enabled", async () =
 })
 
 test("an upload of this editor disables this editor's Save", async () => {
-  const { screen } = await renderWithRouter(<Editor />, { initialPath: '/workspaces/101' })
+  const { screen } = await renderWithRouter(<Editor />)
 
   await screen.getByRole('button', { name: UPLOAD }).click()
 

@@ -4,7 +4,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/pquerna/otp/totp"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
@@ -15,11 +14,7 @@ import (
 func TestAnActiveStaffInvitationReservesItsEmail(t *testing.T) {
 	now := time.Now()
 	env := testhelper.Setup(t, testhelper.WithoutSystemSender(), testhelper.WithClock(func() time.Time { return now }))
-	cookie := env.StaffSignIn(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword, func() string {
-		code, err := totp.GenerateCode(fixtures.StaffEnrolledTotpSecret, now)
-		require.NoError(t, err)
-		return code
-	})
+	cookie := env.StaffSession(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword, fixtures.StaffEnrolledTotpSecret, func() time.Time { return now })
 	module := testhelper.Module[*staffmembers.Module](env)
 	session, err := module.Sessions().Verify(t.Context(), cookie.Value)
 	require.NoError(t, err)

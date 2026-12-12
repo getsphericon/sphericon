@@ -34,7 +34,7 @@ func TestExternalTagsListAndPerContact(t *testing.T) {
 	require.NoError(t, err)
 	assert.ElementsMatch(t, []string{"newsletter", "vip"}, tagNames(contactTags.Items))
 
-	_, err = c.TagsListForContact(ctx, externalapi.TagsListForContactParams{ContactId: testhelper.EID[externalapi.EntityId](999999)})
+	_, err = c.TagsListForContact(ctx, externalapi.TagsListForContactParams{ContactId: entityIDString(999999)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 }
 
@@ -82,7 +82,7 @@ func TestExternalTagsApplyAndRemove(t *testing.T) {
 	require.NoError(t, err)
 
 	// Unknown contact and blank name.
-	_, err = c.TagsApply(ctx, &externalapi.ApplyTagInput{Name: "x"}, externalapi.TagsApplyParams{ContactId: testhelper.EID[externalapi.EntityId](999999)})
+	_, err = c.TagsApply(ctx, &externalapi.ApplyTagInput{Name: "x"}, externalapi.TagsApplyParams{ContactId: entityIDString(999999)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 	_, err = c.TagsApply(ctx, &externalapi.ApplyTagInput{Name: "  "}, externalapi.TagsApplyParams{ContactId: entityIDString(fixtures.ContactBobID)})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)

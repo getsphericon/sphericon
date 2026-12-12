@@ -22,7 +22,7 @@ func renameContact(t *testing.T, env *testhelper.TestEnv, bearer string, contact
 	revision := env.ContactRevision(t.Context(), t, contactID)
 	_, err := env.ExternalWithToken(t, bearer).ContactsUpdate(t.Context(),
 		&externalapi.UpdateContactInput{FirstName: externalapi.NewOptNilString("Renamed")},
-		externalapi.ContactsUpdateParams{ID: testhelper.EID[externalapi.EntityId](contactID), IfMatch: testhelper.ETag(revision)})
+		externalapi.ContactsUpdateParams{ID: entityIDString(contactID), IfMatch: testhelper.ETag(revision)})
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 }

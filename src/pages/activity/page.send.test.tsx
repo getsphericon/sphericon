@@ -9,7 +9,13 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import { Route as activityRoute } from '../../routes/workspaces/$workspaceId/activity.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { broadcastSummary, eventActions, stepId, testId, TIMESTAMPS } from '../../test/payloads.ts'
+import {
+  broadcastSummary,
+  eventActions,
+  liveAutomation,
+  page,
+  testId,
+} from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -31,30 +37,7 @@ function serveSend(queries: Query[]) {
   worker.use(
     handleSiteEventsActions({ body: eventActions(['email.unsubscribed']) }),
     handleSiteBroadcastsGet({ body: broadcastSummary({ id: BROADCAST_ID, name: 'Spring sale' }) }),
-    handleSiteAutomationsGet({
-      body: {
-        archivedAt: null,
-        id: AUTOMATION_ID,
-        name: 'Welcome series',
-        status: 'active',
-        live: {
-          number: 1,
-          trigger: {
-            kind: 'event',
-            action: 'contact.created',
-            entryPolicy: 'once',
-            cooldownHours: 1,
-            enrollmentKey: '',
-          },
-          exitEvents: [],
-          goalEvent: null,
-          steps: { id: stepId(1), steps: [] },
-        },
-        draft: null,
-        revision: 1,
-        ...TIMESTAMPS,
-      },
-    }),
+    handleSiteAutomationsGet({ body: liveAutomation({ id: AUTOMATION_ID }) }),
     handleSiteEventsList(({ request }) => {
       const params = new URL(request.url).searchParams
       queries.push({
@@ -62,7 +45,7 @@ function serveSend(queries: Query[]) {
         broadcastId: params.get('broadcastId'),
         automationId: params.get('automationId'),
       })
-      return HttpResponse.json({ items: [], page: 1, pageSize: 25, totalItems: 0, totalPages: 0 })
+      return HttpResponse.json(page([]))
     }),
   )
 }

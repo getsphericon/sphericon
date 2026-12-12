@@ -11,7 +11,6 @@ import {
   handleSiteAutomationsUpdate,
   handleSiteEnrollmentsList,
   handleSiteEventsPropertyKeys,
-  handleSiteImagesUpload,
   handleSiteTagsList,
   handleSiteTemplatesGet,
   handleSiteTemplatesList,
@@ -23,7 +22,7 @@ import type {
   SiteAutomationResource,
 } from '../../generated/site/types.gen.ts'
 import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
-import { answerOf } from '../../test/answers.ts'
+import { answerOf, revisionChanged } from '../../test/answers.ts'
 import {
   AUTOMATION_EDIT,
   draftAutomation,
@@ -46,7 +45,15 @@ import {
   testId,
   workspace,
 } from '../../test/payloads.ts'
+import {
+  holdPictureUploads,
+  PASTED_PICTURE_NAME,
+  pastePicture,
+  UPLOADED_PICTURE,
+} from '../../test/pictureUpload.ts'
 import { problem } from '../../test/problem.ts'
+import { confirmPublish } from '../../test/publishConfirmation.ts'
+import { recording } from '../../test/recording.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
@@ -217,14 +224,7 @@ function statusIs(value: string): EventFilter {
 
 test('the stored filters of the Trigger and of an exit event show in their builders, and a Save sends them as they were', async () => {
   const automation = draftAutomation([{ id: stepId(11), type: 'wait', seconds: 60 }], {
-    trigger: {
-      kind: 'event',
-      action: 'order.completed',
-      filter: statusIs('paid'),
-      entryPolicy: 'once',
-      cooldownHours: 1,
-      enrollmentKey: '',
-    },
+    trigger: { ...eventTrigger('order.completed'), filter: statusIs('paid') },
   })
   const withExit: SiteAutomationResource = {
     ...automation,
@@ -553,37 +553,18 @@ test('an email step is written in the editor, with its preview text and style, a
 // Closing the dialog takes the editor away, and with it the address an upload puts into the
 // message: while a picture uploads, Done is disabled and the dialog stays open.
 test('the message dialog stays open while a picture uploads', async () => {
-  // The upload answers when the test says so.
-  const upload = Promise.withResolvers<Response>()
-  const { screen } = await renderEditor(
-    stored([AUTHORED]),
-    handleSiteImagesUpload(async () => upload.promise),
-  )
+  const release = holdPictureUploads()
+  const { screen } = await renderEditor(stored([AUTHORED]))
   const dialog = await openMessage(screen)
-  const files = new DataTransfer()
-  files.items.add(new File([new Uint8Array([137, 80, 78, 71])], 'hero.png', { type: 'image/png' }))
   await screen.getByText('Hello').click()
-  screen
-    .getByText('Hello')
-    .element()
-    .dispatchEvent(
-      new ClipboardEvent('paste', { clipboardData: files, bubbles: true, cancelable: true }),
-    )
+  pastePicture(screen.getByText('Hello').element())
 
   await expect.element(dialog.getByRole('button', { name: 'Done' })).toBeDisabled()
   await expect.element(dialog).toBeVisible()
-  upload.resolve(
-    HttpResponse.json({
-      id: testId(30),
-      url: 'https://app.test/media/0123456789abcdef0123456789abcdef.png',
-      type: 'png',
-      size: 4,
-      createdAt: NOW,
-    }),
-  )
+  release()
   await expect
-    .poll(() => document.querySelector('.bn-editor img')?.getAttribute('src'))
-    .toMatch(/^https:/)
+    .element(dialog.getByRole('img', { name: PASTED_PICTURE_NAME }))
+    .toHaveAttribute('src', UPLOADED_PICTURE)
   await expect.element(dialog.getByRole('button', { name: 'Done' })).toBeEnabled()
   await dialog.getByRole('button', { name: 'Done' }).click()
   await expect.element(dialog).not.toBeInTheDocument()
@@ -834,16 +815,10 @@ test('Publish names the revision its review was read on, and a refusal is said',
   const { screen } = await renderEditor(
     WARNED,
     handleSiteAutomationsReview({ body: { ...NO_DRAFT_REVIEW, revision: 7 } }),
-    handleSiteAutomationsPublish(async ({ request }) => {
-      bodies.push(await request.json())
-      return problem(409, { title: 'Changed', code: 'revision_changed' })
-    }),
+    handleSiteAutomationsPublish(recording(bodies, revisionChanged)),
   )
   await screen.getByRole('button', { name: 'Publish' }).click()
-  await screen
-    .getByRole('dialog', { name: 'Publish this automation?' })
-    .getByRole('button', { name: 'Publish' })
-    .click()
+  await confirmPublish(screen, 'Publish this automation?')
 
   await expect.poll(() => bodies).toEqual([{ revision: 7 }])
   await expect.element(screen.getByText('Failed to change automation status')).toBeInTheDocument()
@@ -863,10 +838,7 @@ test('a Publish refused for an unverified From links to Domains', async () => {
     ),
   )
   await screen.getByRole('button', { name: 'Publish' }).click()
-  await screen
-    .getByRole('dialog', { name: 'Publish this automation?' })
-    .getByRole('button', { name: 'Publish' })
-    .click()
+  await confirmPublish(screen, 'Publish this automation?')
 
   await expect.element(screen.getByText(/Mailpit sends from hello@example.com/)).toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Open domains' })).toBeVisible()

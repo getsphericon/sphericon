@@ -28,19 +28,6 @@ func newReport(env *testhelper.TestEnv, now func() time.Time) *analyticsreport.U
 	}, now)
 }
 
-// reportDays are the n Report days that end on last ("2006-01-02"), oldest first, counted in
-// calendar days.
-func reportDays(t *testing.T, last string, n int) []string {
-	t.Helper()
-	end, err := time.Parse(time.DateOnly, last)
-	require.NoError(t, err)
-	days := make([]string, 0, n)
-	for i := n - 1; i >= 0; i-- {
-		days = append(days, end.AddDate(0, 0, -i).Format(time.DateOnly))
-	}
-	return days
-}
-
 // Read on 14 March over 7 days (Gotham, USD): the current period has the USD Order completed on 12
 // March (50.00), its 10.00 refund of 13 March and an Order in EUR the same day, counted in no sum; the
 // previous one the Order of 5 March (25.00), whose refund of 15 March is after both. Every one of
@@ -69,6 +56,6 @@ func TestRevenueIsReadForThePeriodJustBeforeTheWindowToo(t *testing.T) {
 		OtherCurrencyOrders: []orders.CurrencyOrders{},
 	}, report.Previous)
 	dates := lo.Map(report.Series, func(day orders.RevenueDay, _ int) string { return day.Date })
-	wantDays := reportDays(t, "2026-03-14", 7)
+	wantDays := testhelper.TrailingDays(time.Date(2026, 3, 14, 0, 0, 0, 0, time.UTC), 7)
 	assert.Equal(t, wantDays, dates, "the series is the current period's")
 }

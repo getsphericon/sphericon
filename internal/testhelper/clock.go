@@ -2,6 +2,7 @@ package testhelper
 
 import (
 	"sync"
+	"testing"
 	"time"
 
 	"github.com/samber/lo"
@@ -37,6 +38,22 @@ func (c *Clock) Advance(d time.Duration) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	c.at = c.at.Add(d)
+}
+
+// SetupAtFixturesNow is Setup with the Instance's clock standing at FixturesNow, the instant the
+// fixtures' relative dates count from, so a report's days are known.
+func SetupAtFixturesNow(t *testing.T, opts ...Option) *TestEnv {
+	t.Helper()
+	return SetupAtFixturesDaysAgo(t, 0, opts...)
+}
+
+// SetupAtFixturesDaysAgo is Setup with the Instance's clock standing days before FixturesNow.
+func SetupAtFixturesDaysAgo(t *testing.T, days int, opts ...Option) *TestEnv {
+	t.Helper()
+	clock := NewClock(time.Now())
+	env := Setup(t, append(opts, WithClock(clock.Now))...)
+	clock.Set(env.FixturesNow().AddDate(0, 0, -days))
+	return env
 }
 
 // TrailingDays are the n calendar days that end on today's date, oldest first, as a report's

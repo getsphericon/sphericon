@@ -2,6 +2,7 @@ package site_test
 
 import (
 	"net/http"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -28,7 +29,7 @@ func lineText(key, operator, value string) string {
 
 // lineNumber is a property test of a line's key by a number test.
 func lineNumber(key, operator string, value int) string {
-	return `{"kind":"property","key":"` + key + `","test":{"kind":"number","operator":"` + operator + `","value":` + itoa(value) + `}}`
+	return `{"kind":"property","key":"` + key + `","test":{"kind":"number","operator":"` + operator + `","value":` + strconv.Itoa(value) + `}}`
 }
 
 // lineGroup is a line filter of the entries, joined by combinator.
@@ -44,8 +45,14 @@ func orderWithLine(filter string) string {
 
 // orderRevenueWithLine is an order test of the revenue in USD, narrowed by the line filter.
 func orderRevenueWithLine(operator string, amount int, filter string) string {
-	return `{"kind":"order","test":{"measure":"revenue","operator":"` + operator + `","amount":` + itoa(amount) +
+	return `{"kind":"order","test":{"measure":"revenue","operator":"` + operator + `","amount":` + strconv.Itoa(amount) +
 		`,"currency":"USD","line":` + filter + `}}`
+}
+
+// skuCount is how many Acme Contacts hold, in an Order, a line of the sku.
+func skuCount(t *testing.T, c *siteapi.Client, sku string) int32 {
+	t.Helper()
+	return previewCountIn(t, c, fixtures.AcmeID, orderWithLine(lineGroup("and", lineText("sku", "eq", sku))))
 }
 
 func TestALineFilterOnTheSkuMatchesAnOrderHoldingItAndNotACancelledOne(t *testing.T) {
@@ -53,12 +60,12 @@ func TestALineFilterOnTheSkuMatchesAnOrderHoldingItAndNotACancelledOne(t *testin
 	c := env.SiteActor(t, fixtures.MemberMaryEmail)
 	placed(s, "LN-1", "100", 3, "products", `[{"sku":"X","name":"Mug"},{"sku":"Y","name":"Cap"}]`)
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-	holdingY := acmeCount(t, c, orderWithLine(lineGroup("and", lineText("sku", "eq", "Y"))))
-	holdingZ := acmeCount(t, c, orderWithLine(lineGroup("and", lineText("sku", "eq", "Z"))))
+	holdingY := skuCount(t, c, "Y")
+	holdingZ := skuCount(t, c, "Z")
 	s.at(noonDaysAgo(1).Add(time.Hour), "Order Cancelled", map[string]string{"order_id": `"LN-1"`})
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
-	cancelled := acmeCount(t, c, orderWithLine(lineGroup("and", lineText("sku", "eq", "Y"))))
+	cancelled := skuCount(t, c, "Y")
 
 	assert.Equal(t, int32(1), holdingY)
 	assert.Equal(t, int32(0), holdingZ)
@@ -71,7 +78,7 @@ func TestALineFilterMatchesTheBrandVariantCategoryQuantityAndPriceOfALine(t *tes
 	placed(s, "LK-1", "100", 3, "products",
 		`[{"sku":"S1","brand":"Acme","variant":"XL","category":"Hats","quantity":3,"price":25},{"sku":"S2","brand":"Other","quantity":1,"price":5}]`)
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-	count := func(filter string) int32 { return acmeCount(t, c, orderWithLine(filter)) }
+	count := func(filter string) int32 { return previewCountIn(t, c, fixtures.AcmeID, orderWithLine(filter)) }
 
 	assert.Equal(t, int32(1), count(lineGroup("and", lineText("brand", "eq", "Acme"))))
 	assert.Equal(t, int32(1), count(lineGroup("and", lineText("variant", "eq", "XL"))))
@@ -94,9 +101,9 @@ func TestAnOrderWithoutLinesMatchesNoLineFilterButStillCounts(t *testing.T) {
 	placed(s, "NL-1", "100", 3)
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
-	anySku := acmeCount(t, c, orderWithLine(lineGroup("and")))
-	notY := acmeCount(t, c, orderWithLine(lineGroup("and", lineText("sku", "neq", "Y"))))
-	counted := acmeCount(t, c, orderCount("atLeast", 2, ""))
+	anySku := previewCountIn(t, c, fixtures.AcmeID, orderWithLine(lineGroup("and")))
+	notY := previewCountIn(t, c, fixtures.AcmeID, orderWithLine(lineGroup("and", lineText("sku", "neq", "Y"))))
+	counted := previewCountIn(t, c, fixtures.AcmeID, orderCount("atLeast", 2, ""))
 
 	assert.Equal(t, int32(0), anySku, "an empty filter holds for every line, and there is none")
 	assert.Equal(t, int32(0), notY)
@@ -112,9 +119,9 @@ func TestARevenueTestWithALineFilterSumsTheWholeNetRevenueOfTheMatchingOrders(t 
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 	onlyY := lineGroup("and", lineText("sku", "eq", "Y"))
 
-	whole := acmeCount(t, c, orderRevenueWithLine("atLeast", 15000, onlyY))
-	over := acmeCount(t, c, orderRevenueWithLine("atLeast", 15001, onlyY))
-	cheaper := acmeCount(t, c, orderRevenueWithLine("atLeast", 40000, lineGroup("and", lineText("sku", "eq", "Z"))))
+	whole := previewCountIn(t, c, fixtures.AcmeID, orderRevenueWithLine("atLeast", 15000, onlyY))
+	over := previewCountIn(t, c, fixtures.AcmeID, orderRevenueWithLine("atLeast", 15001, onlyY))
+	cheaper := previewCountIn(t, c, fixtures.AcmeID, orderRevenueWithLine("atLeast", 40000, lineGroup("and", lineText("sku", "eq", "Z"))))
 
 	assert.Equal(t, int32(1), whole, "100 and 50 are the whole Orders that hold Y, not the line prices")
 	assert.Equal(t, int32(0), over, "the Order of Z is not summed")
@@ -128,13 +135,13 @@ func TestALineFilterNarrowsTheLastOrderToo(t *testing.T) {
 	placed(s, "LS-2", "10", 1, "products", `[{"sku":"Z"}]`)
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 	last := func(days int, sku string) string {
-		return `{"kind":"order","test":{"measure":"last","when":{"kind":"withinLast","days":` + itoa(days) + `},"line":` +
+		return `{"kind":"order","test":{"measure":"last","when":{"kind":"withinLast","days":` + strconv.Itoa(days) + `},"line":` +
 			lineGroup("and", lineText("sku", "eq", sku)) + `}}`
 	}
 
-	recentY := acmeCount(t, c, last(10, "Y"))
-	staleY := acmeCount(t, c, last(3, "Y"))
-	recentZ := acmeCount(t, c, last(3, "Z"))
+	recentY := previewCountIn(t, c, fixtures.AcmeID, last(10, "Y"))
+	staleY := previewCountIn(t, c, fixtures.AcmeID, last(3, "Y"))
+	recentZ := previewCountIn(t, c, fixtures.AcmeID, last(3, "Z"))
 
 	assert.Equal(t, int32(1), recentY)
 	assert.Equal(t, int32(0), staleY, "the Order of Y was placed 5 days ago")
@@ -147,16 +154,15 @@ func TestALineFollowsTheLatestUpdateAndALaterArrivingOlderOneLeavesIt(t *testing
 	placed(s, "UP-1", "100", 5, "products", `[{"sku":"A"}]`)
 	s.at(noonDaysAgo(2), "Order Updated", orderProps("UP-1", "100", "products", `[{"sku":"B"}]`))
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-	has := func(sku string) int32 {
-		return acmeCount(t, c, orderWithLine(lineGroup("and", lineText("sku", "eq", sku))))
-	}
-	afterUpdate := [2]int32{has("A"), has("B")}
+	afterUpdate := [2]int32{skuCount(t, c, "A"), skuCount(t, c, "B")}
 	s.at(noonDaysAgo(3), "Order Updated", orderProps("UP-1", "100", "products", `[{"sku":"C"}]`))
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
 	assert.Equal(t, [2]int32{0, 1}, afterUpdate, "a product removed by the update no longer matches")
-	assert.Equal(t, int32(1), has("B"), "an older update arriving late does not replace the newer lines")
-	assert.Equal(t, int32(0), has("C"))
+	holdingB := skuCount(t, c, "B")
+	holdingC := skuCount(t, c, "C")
+	assert.Equal(t, int32(1), holdingB, "an older update arriving late does not replace the newer lines")
+	assert.Equal(t, int32(0), holdingC)
 }
 
 func TestARefundLeavesTheLinesOfAnOrder(t *testing.T) {
@@ -166,7 +172,7 @@ func TestARefundLeavesTheLinesOfAnOrder(t *testing.T) {
 	s.at(noonDaysAgo(2), "Order Refunded", map[string]string{"order_id": `"RF-1"`, "refund_id": `"rf-1"`, "total": "100"})
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
-	bought := acmeCount(t, c, orderWithLine(lineGroup("and", lineText("sku", "eq", "Y"))))
+	bought := skuCount(t, c, "Y")
 
 	assert.Equal(t, int32(1), bought, "bought Y stays true after a refund")
 }
@@ -177,8 +183,8 @@ func TestAMalformedProductIsSkippedAndTheEventAccepted(t *testing.T) {
 	placed(s, "MP-1", "100", 5, "products", `["text", 7, null, {"unknown":"x"}, {"sku":"Y","secret":"nope"}]`)
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
-	bought := acmeCount(t, c, orderWithLine(lineGroup("and", lineText("sku", "eq", "Y"))))
-	counted := acmeCount(t, c, orderCount("atLeast", 2, ""))
+	bought := skuCount(t, c, "Y")
+	counted := previewCountIn(t, c, fixtures.AcmeID, orderCount("atLeast", 2, ""))
 
 	assert.Equal(t, int32(1), bought)
 	assert.Equal(t, int32(1), counted, "the Order was recorded")
@@ -190,7 +196,7 @@ func TestASaveRefusesALineFilterOnAKeyALineNeverKeeps(t *testing.T) {
 	c := env.SiteActor(t, fixtures.MemberMaryEmail)
 	save := func(filter string) error {
 		_, err := c.SiteSegmentsCreate(t.Context(), &siteapi.CreateSegmentInput{Name: "Mug buyers", Condition: oneLeaf(t, orderWithLine(filter))},
-			siteapi.SiteSegmentsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+			siteapi.SiteSegmentsCreateParams{WorkspaceId: acme()})
 		return err
 	}
 

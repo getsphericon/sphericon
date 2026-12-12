@@ -73,8 +73,7 @@ test('a Telegram broadcast shows its figures without open or delivery ones', asy
     'Delivery rate',
     'Delivery',
   ]) {
-    const absentMessage = screen.getByText(absent, { exact: true }).elements()
-    expect(absentMessage).toEqual([])
+    expect(screen.getByText(absent, { exact: true }).query()).toBeNull()
   }
   await expectAccessible()
 })

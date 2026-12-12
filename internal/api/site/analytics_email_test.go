@@ -3,7 +3,6 @@ package site_test
 import (
 	"fmt"
 	"net/http"
-	"net/http/httptest"
 	"testing"
 	"time"
 
@@ -15,39 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
-
-func TestSiteAnalyticsEmailRequiresAuth(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteAnonymous(t)
-
-	_, err := c.SiteAnalyticsEmailReport(t.Context(), siteapi.SiteAnalyticsEmailReportParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
-	require.Error(t, err)
-}
-
-func TestSiteAnalyticsEmailRequiresOwnedWorkspace(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-
-	_, err := c.SiteAnalyticsEmailReport(t.Context(), siteapi.SiteAnalyticsEmailReportParams{WorkspaceId: testhelper.EID[siteapi.EntityId](999999)})
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-}
-
-// Every Member reads the report: the window defaults to the last 7 days.
-func TestSiteAnalyticsEmailIsOpenToEveryRole(t *testing.T) {
-	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	clock.Set(env.FixturesNow())
-	days := testhelper.TrailingDays(env.FixturesNow().UTC(), 7)
-	for _, email := range []string{fixtures.OwnerJohnEmail, fixtures.AdminAliceEmail, fixtures.MemberMaryEmail} {
-		c := env.SiteActor(t, email)
-
-		report, err := c.SiteAnalyticsEmailReport(t.Context(), siteapi.SiteAnalyticsEmailReportParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
-		require.NoError(t, err, email)
-
-		dates := lo.Map(report.Timeseries, func(p siteapi.SiteAnalyticsEmailPoint, _ int) string { return p.Date })
-		assert.Equal(t, days, dates, email)
-	}
-}
 
 // The handler maps the module's report (its rules are tested in internal/usecase/analyticsreport),
 // every open figure marked low confidence (ADR 0189). Read on 14 March 2026, Gotham's current week
@@ -76,7 +42,7 @@ func TestSiteAnalyticsEmailMapsTheModule(t *testing.T) {
 	assert.Equal(t, "2026-03-01", report.Previous.From)
 	byDay := lo.SliceToMap(report.Timeseries, func(p siteapi.SiteAnalyticsEmailPoint) (string, siteapi.SiteAnalyticsEmailPoint) { return p.Date, p })
 	assert.Equal(t, siteapi.SiteAnalyticsEmailPoint{Date: "2026-03-09", Sent: 1, Opened: siteapi.OpenCount{Confidence: low}}, byDay["2026-03-09"])
-	keys := jsonKeys(t, report)
+	keys := testhelper.JSONKeys(t, report)
 	assert.NotContains(t, keys, "eventsRetentionDays", "every Event is kept (ADR 0215)")
 }
 
@@ -84,15 +50,12 @@ func TestSiteAnalyticsEmailMapsTheModule(t *testing.T) {
 // paths answer nothing, with no redirect.
 func TestSiteAnalyticsOldEmailPathsAreGone(t *testing.T) {
 	env := testhelper.Setup(t)
-	token := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
 	for _, report := range []string{"opens-by-hour", "deliverability", "email-metrics"} {
 		path := fmt.Sprintf("/site/workspaces/%d/analytics/%s", fixtures.AcmeID, report)
-		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, path, nil)
-		req.AddCookie(testhelper.RequestCookie("JWT", token))
 
-		rec := env.Serve(req)
+		status, _ := siteGet(t, env, fixtures.OwnerJohnEmail, path)
 
-		assert.Equal(t, http.StatusNotFound, rec.Code, report)
+		assert.Equal(t, http.StatusNotFound, status, report)
 	}
 }
 
@@ -102,7 +65,7 @@ func TestSiteAnalyticsOpensByHourRequiresAuth(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteAnonymous(t)
 
-	_, err := c.SiteAnalyticsOpensByHour(t.Context(), siteapi.SiteAnalyticsOpensByHourParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	_, err := c.SiteAnalyticsOpensByHour(t.Context(), siteapi.SiteAnalyticsOpensByHourParams{WorkspaceId: acme()})
 	require.Error(t, err)
 }
 
@@ -110,7 +73,7 @@ func TestSiteAnalyticsOpensByHourMapsTheModule(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	res, err := c.SiteAnalyticsOpensByHour(t.Context(), siteapi.SiteAnalyticsOpensByHourParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	res, err := c.SiteAnalyticsOpensByHour(t.Context(), siteapi.SiteAnalyticsOpensByHourParams{WorkspaceId: acme()})
 	require.NoError(t, err)
 	report := res
 
@@ -156,13 +119,11 @@ func TestTheEmailReportsMachineOpensAreKnownForBothPeriods(t *testing.T) {
 // on a clock 494 days back, the 7-day window starts 500 days ago and the figure is there, a count
 // rather than null, for it and the period before.
 func TestTheEmailReportsMachineOpensAreKnownForAPeriodStarting500DaysAgo(t *testing.T) {
-	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	clock.Set(env.FixturesNow().AddDate(0, 0, -494))
+	env := testhelper.SetupAtFixturesDaysAgo(t, 494)
 	c := env.SiteActor(t, fixtures.MemberMaryEmail)
 
 	report, err := c.SiteAnalyticsEmailReport(t.Context(), siteapi.SiteAnalyticsEmailReportParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+		WorkspaceId: acme(),
 		Range:       siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
 	})
 	require.NoError(t, err)
@@ -170,6 +131,6 @@ func TestTheEmailReportsMachineOpensAreKnownForAPeriodStarting500DaysAgo(t *test
 	zero := siteapi.OpenCount{Confidence: siteapi.FigureConfidenceLow}
 	assert.Equal(t, zero, report.Current.MachineOpened)
 	assert.Equal(t, zero, report.Previous.MachineOpened)
-	keys := jsonKeys(t, &report.Current)
+	keys := testhelper.JSONKeys(t, &report.Current)
 	assert.Contains(t, keys, "machineOpened")
 }

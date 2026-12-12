@@ -40,7 +40,7 @@ func TestExternalRuleUpdateOnAStaleRevisionIsRefused(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
 	ctx := t.Context()
 	id := int64(fixtures.RuleTagClickedID)
-	params := externalapi.RulesUpdateParams{ID: testhelper.EID[externalapi.EntityId](id), IfMatch: testhelper.ETag(env.RuleRevision(ctx, t, id))}
+	params := externalapi.RulesUpdateParams{ID: entityIDString(id), IfMatch: testhelper.ETag(env.RuleRevision(ctx, t, id))}
 	_, err := c.RulesUpdate(ctx, &externalapi.UpdateRuleInput{Name: externalapi.NewOptName("First")}, params)
 	require.NoError(t, err)
 

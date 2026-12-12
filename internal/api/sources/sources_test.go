@@ -67,6 +67,26 @@ func deliver(t *testing.T, env *testhelper.TestEnv, d delivery) *httptest.Respon
 	return env.Serve(req)
 }
 
+// deliverOK is deliver for a delivery that must be accepted.
+func deliverOK(t *testing.T, env *testhelper.TestEnv, d delivery) {
+	t.Helper()
+	rec := deliver(t, env, d)
+	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+}
+
+// deliverSegment posts the recorded Segment message to the Segment source with its Key.
+func deliverSegment(t *testing.T, env *testhelper.TestEnv, message string) *httptest.ResponseRecorder {
+	t.Helper()
+	return deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", message)})
+}
+
+// deliverSegmentOK is deliverSegment for a message that must be accepted.
+func deliverSegmentOK(t *testing.T, env *testhelper.TestEnv, message string) {
+	t.Helper()
+	rec := deliverSegment(t, env, message)
+	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+}
+
 // storedEvents is the time and properties of each Event of action Stark has, in order, each on the
 // Contact user-1 names.
 func storedEvents(t *testing.T, env *testhelper.TestEnv, action string) []string {
@@ -122,9 +142,7 @@ func TestATrackOfEveryPlatformAndLibraryRecordsOneEventWithItsActionPropertiesAn
 		t.Run(name, func(t *testing.T) {
 			env := setup(t)
 
-			rec := deliver(t, env, delivery{path: tc.path, key: tc.key, body: recorded(t, tc.platform, tc.message)})
-
-			require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+			deliverOK(t, env, delivery{path: tc.path, key: tc.key, body: recorded(t, tc.platform, tc.message)})
 			stored := storedEvents(t, env, tc.action)
 			assert.Equal(t, []string{tc.recorded}, stored)
 		})
@@ -134,9 +152,7 @@ func TestATrackOfEveryPlatformAndLibraryRecordsOneEventWithItsActionPropertiesAn
 func TestAMessageWithoutATimestampTakesItsOriginalTimestamp(t *testing.T) {
 	env := setup(t)
 
-	rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "track_without_timestamp")})
-
-	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	deliverSegmentOK(t, env, "track_without_timestamp")
 	stored := storedEvents(t, env, "Report Exported")
 	assert.Equal(t, []string{`2026-12-11T09:15:00Z {"format":"csv"}`}, stored)
 }
@@ -159,7 +175,7 @@ func TestTheSameMessageIdRecordsOneEventAndAnswersSuccessBothTimes(t *testing.T)
 func TestAMessageIdIsDedupedInTheNamespaceOfItsOwnEventSource(t *testing.T) {
 	env := setup(t)
 
-	segment := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "track_server")})
+	segment := deliverSegment(t, env, "track_server")
 	rudder := deliver(t, env, delivery{path: rudderPath, key: rudderKey, body: recorded(t, "rudderstack", "track_same_message_id")})
 
 	assert.Equal(t, http.StatusOK, segment.Code)
@@ -194,7 +210,7 @@ func TestARevokedKeyAnswers401(t *testing.T) {
 	err := sources.RevokeKey(t.Context(), env.DB.Scoped(fixtures.StarkID), eventsources.Platform("segment"))
 	require.NoError(t, err)
 
-	rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "track_server")})
+	rec := deliverSegment(t, env, "track_server")
 
 	assert.Equal(t, http.StatusUnauthorized, rec.Code)
 }
@@ -220,11 +236,11 @@ func TestOverTheEventSourcesBudgetAnswers429WithRetryAfterAndNotTheAPIsBudget(t 
 	const limit = 2
 	env := setup(t, testhelper.WithRateLimits(config.RateLimits{EventSource: limit, APIPerMinute: 1000}))
 	for i := range limit {
-		rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "track_server")})
+		rec := deliverSegment(t, env, "track_server")
 		require.Equal(t, http.StatusOK, rec.Code, "message %d", i+1)
 	}
 
-	rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "track_server")})
+	rec := deliverSegment(t, env, "track_server")
 
 	require.Equal(t, http.StatusTooManyRequests, rec.Code)
 	assert.Equal(t, problemType, rec.Header().Get("Content-Type"))
@@ -259,9 +275,7 @@ func TestAMessageThatCanNeverBeValidAnswers400WithItsReason(t *testing.T) {
 func TestAnOrderCompletedIsAnEventUnderItsOwnName(t *testing.T) {
 	env := setup(t)
 
-	rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "track_order_completed")})
-
-	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	deliverSegmentOK(t, env, "track_order_completed")
 	stored := storedEvents(t, env, "Order Completed")
 	assert.Equal(t, []string{`2026-12-11T10:00:00Z {"currency":"USD","order_id":"A-7731","products":[{"name":"Go basics course","price":59.9,"product_id":"sku-1","quantity":1}],"total":59.9}`}, stored)
 }

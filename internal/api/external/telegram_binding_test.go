@@ -26,7 +26,7 @@ func issue(t *testing.T, c *externalapi.Client, contactID int64, integrationID *
 	t.Helper()
 	in := &externalapi.IssueTelegramStartLinkInput{}
 	if integrationID != nil {
-		in.IntegrationId = externalapi.NewOptNilEntityId(testhelper.EID[externalapi.EntityId](*integrationID))
+		in.IntegrationId = externalapi.NewOptNilEntityId(entityIDString(*integrationID))
 	}
 	link, err := c.TelegramStartLinksIssue(t.Context(), in, externalapi.TelegramStartLinksIssueParams{ContactId: entityIDString(contactID)})
 	require.NoError(t, err)
@@ -193,7 +193,7 @@ func TestStartLinkRefusals(t *testing.T) {
 	issueOn := func(contactID int64, integrationID *int64) error {
 		in := &externalapi.IssueTelegramStartLinkInput{}
 		if integrationID != nil {
-			in.IntegrationId = externalapi.NewOptNilEntityId(testhelper.EID[externalapi.EntityId](*integrationID))
+			in.IntegrationId = externalapi.NewOptNilEntityId(entityIDString(*integrationID))
 		}
 		_, err := c.TelegramStartLinksIssue(t.Context(), in, externalapi.TelegramStartLinksIssueParams{ContactId: entityIDString(contactID)})
 		return err

@@ -35,9 +35,19 @@ func revokeKey(t *testing.T, c *siteapi.Client, platform siteapi.EventSourcePlat
 
 func listEventSources(t *testing.T, c *siteapi.Client) []siteapi.SiteEventSourceResource {
 	t.Helper()
-	list, err := c.SiteEventSourcesList(t.Context(), siteapi.SiteEventSourcesListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	list, err := c.SiteEventSourcesList(t.Context(), siteapi.SiteEventSourcesListParams{WorkspaceId: acme()})
 	require.NoError(t, err)
 	return list
+}
+
+// segmentSource is the Segment Event source of the Workspace's list, which must be there.
+func segmentSource(t *testing.T, c *siteapi.Client) siteapi.SiteEventSourceResource {
+	t.Helper()
+	segment, found := lo.Find(listEventSources(t, c), func(it siteapi.SiteEventSourceResource) bool {
+		return it.Platform == siteapi.EventSourcePlatformSegment
+	})
+	require.True(t, found, "the Event source is in the list")
+	return segment
 }
 
 func TestAnOwnerAndAnAdminIssueAKeyAndReadItOnce(t *testing.T) {
@@ -100,10 +110,7 @@ func TestRevokingTheKeyDisconnectsTheEventSourceAndIssuingOneReopensIt(t *testin
 
 	_, err = sources.Resolve(t.Context(), issued.Key)
 	require.ErrorIs(t, err, eventsources.ErrKeyInvalid, "a revoked Key opens no door")
-	segment, found := lo.Find(listEventSources(t, c), func(it siteapi.SiteEventSourceResource) bool {
-		return it.Platform == siteapi.EventSourcePlatformSegment
-	})
-	require.True(t, found, "the Event source stays in the list")
+	segment := segmentSource(t, c)
 	assert.True(t, segment.KeyPrefix.Null)
 	assert.True(t, segment.KeyIssuedAt.Null)
 	assert.True(t, segment.ServerOnly, "its declaration survives the revoke")
@@ -180,10 +187,10 @@ func TestLiveEventsFilterByTheSourceOfEachPlatformAndTheIgnoredOutcome(t *testin
 	}
 
 	segment, err := owner.SiteLiveEventsList(t.Context(), siteapi.SiteLiveEventsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), Source: siteapi.NewOptSiteTrackingSource(siteapi.SiteTrackingSourceSegment)})
+		WorkspaceId: acme(), Source: siteapi.NewOptSiteTrackingSource(siteapi.SiteTrackingSourceSegment)})
 	require.NoError(t, err)
 	rudder, err := owner.SiteLiveEventsList(t.Context(), siteapi.SiteLiveEventsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), Source: siteapi.NewOptSiteTrackingSource(siteapi.SiteTrackingSourceRudderstack),
+		WorkspaceId: acme(), Source: siteapi.NewOptSiteTrackingSource(siteapi.SiteTrackingSourceRudderstack),
 		Outcome: siteapi.NewOptSiteTrackingOutcome(siteapi.SiteTrackingOutcomeIgnored)})
 	require.NoError(t, err)
 
@@ -207,9 +214,7 @@ func TestAnOwnerAndAnAdminDeclareAnEventSourceServerOnlyAndItIsOffByDefault(t *t
 		on, err := declareServerOnly(t, c, siteapi.EventSourcePlatformSegment, true)
 		require.NoError(t, err)
 		assert.True(t, on.ServerOnly)
-		segment, _ := lo.Find(listEventSources(t, c), func(it siteapi.SiteEventSourceResource) bool {
-			return it.Platform == siteapi.EventSourcePlatformSegment
-		})
+		segment := segmentSource(t, c)
 		assert.True(t, segment.ServerOnly)
 		off, err := declareServerOnly(t, c, siteapi.EventSourcePlatformSegment, false)
 		require.NoError(t, err)
@@ -224,9 +229,7 @@ func TestAMemberCannotDeclareAnEventSourceServerOnly(t *testing.T) {
 	_, err := declareServerOnly(t, env.SiteActor(t, fixtures.MemberMaryEmail), siteapi.EventSourcePlatformSegment, true)
 
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	segment, _ := lo.Find(listEventSources(t, env.SiteActor(t, fixtures.OwnerJohnEmail)), func(it siteapi.SiteEventSourceResource) bool {
-		return it.Platform == siteapi.EventSourcePlatformSegment
-	})
+	segment := segmentSource(t, env.SiteActor(t, fixtures.OwnerJohnEmail))
 	assert.False(t, segment.ServerOnly)
 }
 

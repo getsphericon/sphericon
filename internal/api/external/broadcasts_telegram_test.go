@@ -29,7 +29,7 @@ func TestExternalTelegramBroadcastIsCreatedEditedAndReportedWithoutOpenOrDeliver
 		Name:          "News",
 		Content:       testhelper.ExternalTelegramContent("Hello <b>{{ first_name }}</b>"),
 		IntegrationId: externalapi.NewOptNilEntityId(entityIDString(testhelper.Key(bot.Integration.ID))),
-		SegmentId:     externalapi.NewOptEntityId(testhelper.EID[externalapi.EntityId](fixtures.SegmentAllContactsAcmeID)),
+		SegmentId:     externalapi.NewOptEntityId(entityIDString(fixtures.SegmentAllContactsAcmeID)),
 	})
 	require.NoError(t, err)
 	updated, err := testhelper.UpdateTelegramBroadcast(ctx, c, &externalapi.UpdateTelegramBroadcastInput{Content: testhelper.ExternalTelegramContent("Edited")},
@@ -37,7 +37,7 @@ func TestExternalTelegramBroadcastIsCreatedEditedAndReportedWithoutOpenOrDeliver
 	require.NoError(t, err)
 	read, err := testhelper.GetTelegramBroadcast(ctx, c, externalapi.BroadcastsGetParams{ID: made.Response.ID})
 	require.NoError(t, err)
-	content := jsonKeys(t, &read.Content)
+	content := testhelper.JSONKeys(t, &read.Content)
 	report, err := c.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: made.Response.ID})
 	require.NoError(t, err)
 
@@ -61,7 +61,7 @@ func TestExternalTelegramBroadcastScheduleIsRefusedForARouteThatCannotSendAndFor
 	create := func(text string, integrationID int64) externalapi.EntityId {
 		in := &externalapi.CreateTelegramBroadcastInput{
 			Name: "News", Content: testhelper.ExternalTelegramContent(text), IntegrationId: externalapi.NewOptNilEntityId(entityIDString(integrationID)),
-			SegmentId: externalapi.NewOptEntityId(testhelper.EID[externalapi.EntityId](fixtures.SegmentAllContactsAcmeID)),
+			SegmentId: externalapi.NewOptEntityId(entityIDString(fixtures.SegmentAllContactsAcmeID)),
 		}
 		b, err := testhelper.CreateTelegramBroadcast(ctx, c, in)
 		require.NoError(t, err)
@@ -89,7 +89,7 @@ func TestExternalTelegramBroadcastHasNoTestSend(t *testing.T) {
 	env := testhelper.Setup(t)
 	bearer := env.ScopedBearer(t, authorScopes...)
 
-	rec := broadcastAt(t, env, bearer, http.MethodPost, "/"+strconv.FormatInt(fixtures.BroadcastTelegramDraftID, 10)+"/test-send",
+	rec := send(t, env, bearer, http.MethodPost, "/api/broadcasts/"+strconv.FormatInt(fixtures.BroadcastTelegramDraftID, 10)+"/test-send",
 		`{"channel":"telegram"}`, map[string]string{"Content-Type": jsonType})
 
 	assert.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())

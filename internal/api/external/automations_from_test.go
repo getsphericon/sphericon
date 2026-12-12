@@ -21,7 +21,7 @@ func TestExternalPublishingAnAutomationFromAnUnverifiedFromIsRefused(t *testing.
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsPublish)
 	env.LoseAcmeDefaultFromDomain(t)
 
-	_, err := c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: testhelper.EID[externalapi.EntityId](fixtures.AutomationWinBackID), IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, fixtures.AutomationWinBackID))})
+	_, err := c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: entityIDString(fixtures.AutomationWinBackID), IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, fixtures.AutomationWinBackID))})
 
 	refused := testhelper.ExternalRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, externalapi.ProblemCodeUnverifiedFrom, refused.Code)
@@ -43,7 +43,7 @@ func TestExternalPublishingAnAutomationIsAcceptedThroughAVerifiedDomainAndTheTes
 	}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
 
-	verified, verifiedErr := acme.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: testhelper.EID[externalapi.EntityId](fixtures.AutomationWinBackID), IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, fixtures.AutomationWinBackID))})
+	verified, verifiedErr := acme.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: entityIDString(fixtures.AutomationWinBackID), IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, fixtures.AutomationWinBackID))})
 	kept, keptErr := globex.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: created.Response.ID, IfMatch: testhelper.ETag(int64(created.Response.Revision))})
 
 	require.NoError(t, verifiedErr)

@@ -5,14 +5,9 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/codes"
-	"go.opentelemetry.io/otel/propagation"
-	sdktrace "go.opentelemetry.io/otel/sdk/trace"
-	"go.opentelemetry.io/otel/sdk/trace/tracetest"
 	"go.opentelemetry.io/otel/trace"
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -21,17 +16,12 @@ import (
 )
 
 func TestTwilioTracesARefusedSendWithItsCallerContext(t *testing.T) {
-	testhelper.IsolateOtel(t)
-	recorder := tracetest.NewSpanRecorder()
-	tp := sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(recorder))
-	propagator := propagation.TraceContext{}
-	otel.SetTextMapPropagator(propagator)
-	ctx, parent := tp.Tracer("test").Start(t.Context(), "send SMS")
-	t.Cleanup(func() { parent.End() })
+	recorder := testhelper.RecordSpans(t)
+	ctx, parent := testhelper.TracedParent(t, "send SMS")
 
 	received := make(chan trace.SpanContext, 1)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		received <- trace.SpanContextFromContext(propagator.Extract(r.Context(), propagation.HeaderCarrier(r.Header)))
+		received <- testhelper.RemoteSpan(r)
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusBadRequest)
 		_, _ = w.Write([]byte(`{"code":21211,"message":"Invalid 'To' Phone Number"}`))
@@ -47,11 +37,6 @@ func TestTwilioTracesARefusedSendWithItsCallerContext(t *testing.T) {
 	require.Error(t, err)
 
 	remote := testhelper.Receive(t, received, "Twilio received the send")
-	span, ok := lo.Find(recorder.Ended(), func(span sdktrace.ReadOnlySpan) bool {
-		return span.SpanContext().WithRemote(true).Equal(remote)
-	})
-	require.True(t, ok, "the received traceparent identifies a completed client span")
-	assert.Equal(t, trace.SpanKindClient, span.SpanKind())
-	assert.Equal(t, parent.SpanContext(), span.Parent())
+	span := testhelper.RequireClientSpan(t, recorder, remote, parent.SpanContext())
 	assert.Equal(t, codes.Error, span.Status().Code)
 }

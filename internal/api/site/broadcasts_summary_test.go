@@ -1,7 +1,6 @@
 package site_test
 
 import (
-	"encoding/json"
 	"testing"
 	"time"
 
@@ -21,15 +20,6 @@ import (
 // channelDrafts are one draft of Acme on each Channel, ready to go out.
 var channelDrafts = []int64{fixtures.BroadcastDraftID, fixtures.BroadcastTelegramDraftID, fixtures.BroadcastSmsDraftID}
 
-// summaryKeys are the top-level keys of a summary's JSON.
-func summaryKeys(t *testing.T, b *siteapi.SiteBroadcastSummary) map[string]json.RawMessage {
-	t.Helper()
-	raw := testhelper.JSONOf(t, b)
-	var keys map[string]json.RawMessage
-	require.NoError(t, json.Unmarshal([]byte(raw), &keys))
-	return keys
-}
-
 func TestSiteBroadcastSummaryNamesTheChannelWithoutContent(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -46,8 +36,8 @@ func TestSiteBroadcastSummaryNamesTheChannelWithoutContent(t *testing.T) {
 		require.True(t, ok, "broadcast %d is listed", id)
 
 		assert.Equal(t, read.Channel, listedOne.Channel, "broadcast %d", id)
-		keys := summaryKeys(t, read)
-		listedKeys := summaryKeys(t, &listedOne)
+		keys := testhelper.JSONFields(t, read)
+		listedKeys := testhelper.JSONFields(t, &listedOne)
 		assert.Contains(t, keys, "channel", "broadcast %d", id)
 		assert.Contains(t, keys, "stats", "broadcast %d", id)
 		for _, absent := range []string{"content", "progress", "warnings", "integrationId"} {

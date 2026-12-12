@@ -228,7 +228,7 @@ test('still tells a refusal it cannot show at a field, next to the refused field
 
 afterEach(() => {
   Reflect.deleteProperty(window, '__REQUIRE_EMAIL_VERIFICATION__')
-  sessionStorage.clear()
+  vi.useRealTimers()
 })
 
 test('with the gate off it asks for a password, sends it and points to sign in', async () => {
@@ -297,9 +297,7 @@ test('sends nothing when the confirmation differs, and marks the confirmation', 
 test('keeps the server countdown and confirmation on refresh, then allows another request', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteAuthSignUp(() =>
-      HttpResponse.json({ nextRequestAt: '2026-03-01T14:01:00Z' }, { status: 202 }),
-    ),
+    handleSiteAuthSignUp({ body: { nextRequestAt: '2026-03-01T14:01:00Z' } }),
     handleSiteAuthResendVerification(async ({ request }) => {
       bodies.push(await request.json())
       return HttpResponse.json({ nextRequestAt: '2026-03-01T14:02:00Z' }, { status: 202 })
@@ -307,23 +305,19 @@ test('keeps the server countdown and confirmation on refresh, then allows anothe
   )
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
   vi.setSystemTime(new Date('2026-03-01T14:00:20Z'))
-  try {
-    const first = await openSignUp()
-    await fillAndSubmit(first.screen)
+  const first = await openSignUp()
+  await fillAndSubmit(first.screen)
 
-    await expect.element(first.screen.getByRole('button', { name: FIRST_WAIT })).toBeDisabled()
-    await first.screen.unmount()
+  await expect.element(first.screen.getByRole('button', { name: FIRST_WAIT })).toBeDisabled()
+  await first.screen.unmount()
 
-    const { screen } = await renderApp('/sign-up/check-email')
-    await expect.element(screen.getByRole('button', { name: FIRST_WAIT })).toBeDisabled()
-    await vi.advanceTimersByTimeAsync(40_000)
-    await screen.getByRole('button', { name: 'Resend verification email' }).click()
+  const { screen } = await renderApp('/sign-up/check-email')
+  await expect.element(screen.getByRole('button', { name: FIRST_WAIT })).toBeDisabled()
+  await vi.advanceTimersByTimeAsync(40_000)
+  await screen.getByRole('button', { name: 'Resend verification email' }).click()
 
-    await expect.element(screen.getByRole('button', { name: SECOND_WAIT })).toBeDisabled()
-    expect(bodies).toEqual([{ email: 'ada@example.com' }])
-  } finally {
-    vi.useRealTimers()
-  }
+  await expect.element(screen.getByRole('button', { name: SECOND_WAIT })).toBeDisabled()
+  expect(bodies).toEqual([{ email: 'ada@example.com' }])
 })
 
 test('blocks an in-flight Sign-up and shows the address deadline of a refusal on the form', async () => {
@@ -337,71 +331,61 @@ test('blocks an in-flight Sign-up and shows the address deadline of a refusal on
   )
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
   vi.setSystemTime(new Date('2026-03-01T14:00:20Z'))
-  try {
-    const { screen } = await openSignUp()
-    await fillAndSubmit(screen)
-    await expect.element(screen.getByLabelText(/^Email/)).toBeDisabled()
-    const submit = screen.getByRole('button', { name: 'Sign up' })
-    await expect.element(submit).toBeDisabled()
-    const form = submit.element().closest('form')
-    form?.requestSubmit()
-    answer.resolve(
-      HttpResponse.json(
-        {
-          status: 429,
-          code: 'rate_limited',
-          retryAfter: 40,
-          nextRequestAt: '2026-03-01T14:01:00Z',
-        },
-        { status: 429, headers: { 'Content-Type': 'application/problem+json' } },
-      ),
-    )
-
-    await expect.element(screen.getByRole('button', { name: FIRST_WAIT })).toBeDisabled()
-    await expect.element(screen.getByLabelText(/^Email/)).toBeEnabled()
-    await vi.advanceTimersByTimeAsync(40_000)
-    await expect.element(screen.getByRole('button', { name: 'Sign up' })).toBeEnabled()
-    expect(bodies).toEqual([
+  const { screen } = await openSignUp()
+  await fillAndSubmit(screen)
+  await expect.element(screen.getByLabelText(/^Email/)).toBeDisabled()
+  const submit = screen.getByRole('button', { name: 'Sign up' })
+  await expect.element(submit).toBeDisabled()
+  const form = submit.element().closest('form')
+  form?.requestSubmit()
+  answer.resolve(
+    HttpResponse.json(
       {
-        name: '  Ada Lovelace ',
-        email: 'ada@example.com',
-        password: 'correct horse battery',
-        signupItems: [],
+        status: 429,
+        code: 'rate_limited',
+        retryAfter: 40,
+        nextRequestAt: '2026-03-01T14:01:00Z',
       },
-    ])
-  } finally {
-    vi.useRealTimers()
-  }
+      { status: 429, headers: { 'Content-Type': 'application/problem+json' } },
+    ),
+  )
+
+  await expect.element(screen.getByRole('button', { name: FIRST_WAIT })).toBeDisabled()
+  await expect.element(screen.getByLabelText(/^Email/)).toBeEnabled()
+  await vi.advanceTimersByTimeAsync(40_000)
+  await expect.element(screen.getByRole('button', { name: 'Sign up' })).toBeEnabled()
+  expect(bodies).toEqual([
+    {
+      name: '  Ada Lovelace ',
+      email: 'ada@example.com',
+      password: 'correct horse battery',
+      signupItems: [],
+    },
+  ])
 })
 
 test('shows the local time when Sign-up spends the last request and keeps it on refresh', async () => {
   const deadline = '2026-03-01T15:02:01Z'
-  worker.use(
-    handleSiteAuthSignUp(() => HttpResponse.json({ nextRequestAt: deadline }, { status: 202 })),
-  )
+  worker.use(handleSiteAuthSignUp({ body: { nextRequestAt: deadline } }))
   const localTime = new Date(deadline).toLocaleTimeString('en', { timeStyle: 'medium' })
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
   vi.setSystemTime(new Date('2026-03-01T14:02:00Z'))
-  try {
-    const first = await openSignUp()
-    await fillAndSubmit(first.screen)
-    const name = new RegExp(`Resend at .*${localTime}`)
-    await expect.element(first.screen.getByRole('button', { name })).toBeDisabled()
-    await first.screen.unmount()
+  const first = await openSignUp()
+  await fillAndSubmit(first.screen)
+  const name = new RegExp(`Resend at .*${localTime}`)
+  await expect.element(first.screen.getByRole('button', { name })).toBeDisabled()
+  await first.screen.unmount()
 
-    vi.setSystemTime(new Date('2026-03-01T15:02:00.123Z'))
-    const { screen } = await renderApp('/sign-up/check-email')
-    await expect.element(screen.getByRole('button', { name })).toBeDisabled()
-    // The hour wait stays a local time until it ends, in its last minute too.
-    await vi.advanceTimersByTimeAsync(Date.parse(deadline) - Date.now() - 1)
-    expect(screen.getByRole('button', { name }).element()).toBeDisabled()
-    await vi.advanceTimersByTimeAsync(1)
-    await expect
-      .element(screen.getByRole('button', { name: 'Resend verification email' }))
-      .toBeEnabled()
-  } finally {
-    vi.useRealTimers()
-  }
+  vi.setSystemTime(new Date('2026-03-01T15:02:00.123Z'))
+  const { screen } = await renderApp('/sign-up/check-email')
+  await expect.element(screen.getByRole('button', { name })).toBeDisabled()
+  // The hour wait stays a local time until it ends, in its last minute too.
+  await vi.advanceTimersByTimeAsync(Date.parse(deadline) - Date.now() - 1)
+  expect(screen.getByRole('button', { name }).element()).toBeDisabled()
+  await vi.advanceTimersByTimeAsync(1)
+  await expect
+    .element(screen.getByRole('button', { name: 'Resend verification email' }))
+    .toBeEnabled()
 })
 
 // The server rounds `nextRequestAt` up to the next second and a browser clock is not exact, so the
@@ -415,18 +399,12 @@ test.each([
     '2026-03-01T13:57:00Z',
   ],
 ])('counts down the minute wait %s', async (_name, deadline, now) => {
-  worker.use(
-    handleSiteAuthSignUp(() => HttpResponse.json({ nextRequestAt: deadline }, { status: 202 })),
-  )
+  worker.use(handleSiteAuthSignUp({ body: { nextRequestAt: deadline } }))
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
   vi.setSystemTime(new Date(now))
-  try {
-    const { screen } = await openSignUp()
-    await fillAndSubmit(screen)
-    await expect.element(screen.getByRole('button', { name: /^Resend in \d+s$/ })).toBeDisabled()
-  } finally {
-    vi.useRealTimers()
-  }
+  const { screen } = await openSignUp()
+  await fillAndSubmit(screen)
+  await expect.element(screen.getByRole('button', { name: /^Resend in \d+s$/ })).toBeDisabled()
 })
 
 // The Sign-up items of an Instance that has them (ADR 0062): one of each kind.

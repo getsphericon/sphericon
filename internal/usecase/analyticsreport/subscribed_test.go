@@ -127,7 +127,7 @@ func TestAWorkspaceWithoutSubscriptionChangesHasAZeroFilledSeriesOnEveryChannel(
 	env := testhelper.Setup(t)
 	report := subscribedAt(t, env, fixtures.GothamID, analyticsreport.Window30Days, time.Date(2026, 6, 1, 12, 0, 0, 0, time.UTC))
 
-	zeros := lo.Map(reportDays(t, "2026-06-01", 30), func(day string, _ int) analyticsreport.SubscribedPoint {
+	zeros := lo.Map(testhelper.TrailingDays(time.Date(2026, 6, 1, 0, 0, 0, 0, time.UTC), 30), func(day string, _ int) analyticsreport.SubscribedPoint {
 		return analyticsreport.SubscribedPoint{Date: day}
 	})
 	assert.Equal(t, zeros, subscribedOn(report, channels.Email).Series)
