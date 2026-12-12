@@ -254,43 +254,40 @@ func TestEachPeriodFigureIsReadForThePeriodJustBeforeTheWindowToo(t *testing.T) 
 	email := ov.Channels[0]
 	assert.Equal(t, analyticsreport.ChannelFigures{Sent: 3, Tracked: 3, Clicked: 1, ClickRate: float32(1) / 3, Unsubscribed: 2}, email.Current)
 	assert.Equal(t, analyticsreport.ChannelFigures{Sent: 1, Tracked: 1}, email.Previous)
-	dates := pointDates(email.Series)
-	want := reportDays(t, "2026-03-14", 7)
-	assert.Equal(t, want, dates, "the series is the current period's")
+	assert.Equal(t, testhelper.TrailingDays(time.Date(2026, 3, 14, 0, 0, 0, 0, time.UTC), 7), pointDates(email.Series), "the series is the current period's")
 }
 
 // Fixtures (Gotham, America/New_York): sends at 2026-03-08 04:59Z (23:59 EST on 7 March), 05:00Z
 // (midnight EST, clicked), 2026-03-09 03:59Z (23:59 EDT on 8 March) and 04:00Z (9 March); and at
 // 2026-11-01 03:59Z (23:59 EDT on 31 October), 04:00Z, 2026-11-02 04:59Z (23:59 EST on 1 November,
-// clicked) and 05:00Z (2 November).
-func TestTheSpringForwardDayIsOneTwentyThreeHourBucket(t *testing.T) {
-	env := testhelper.Setup(t)
+// clicked) and 05:00Z (2 November). The spring-forward day is one 23-hour bucket and the fall-back
+// day a 25-hour one.
+func TestADaylightSavingDayIsOneBucket(t *testing.T) {
+	cases := map[string]struct {
+		now  time.Time
+		sent map[string]int
+	}{
+		"spring forward": {time.Date(2026, 3, 10, 12, 0, 0, 0, time.UTC), map[string]int{
+			"2026-03-04": 0, "2026-03-05": 0, "2026-03-06": 0, "2026-03-07": 1,
+			"2026-03-08": 2, "2026-03-09": 1, "2026-03-10": 0,
+		}},
+		"fall back": {time.Date(2026, 11, 3, 12, 0, 0, 0, time.UTC), map[string]int{
+			"2026-10-28": 0, "2026-10-29": 0, "2026-10-30": 0, "2026-10-31": 1,
+			"2026-11-01": 2, "2026-11-02": 1, "2026-11-03": 0,
+		}},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
 
-	email := rowOf(t, overviewAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, time.Date(2026, 3, 10, 12, 0, 0, 0, time.UTC)), channels.Email)
+			email := rowOf(t, overviewAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, tc.now), channels.Email)
 
-	assert.Equal(t, map[string]int{
-		"2026-03-04": 0, "2026-03-05": 0, "2026-03-06": 0, "2026-03-07": 1,
-		"2026-03-08": 2, "2026-03-09": 1, "2026-03-10": 0,
-	}, sentPerDay(email.Series))
-	dates := pointDates(email.Series)
-	want := reportDays(t, "2026-03-10", 7)
-	assert.Equal(t, want, dates, "no day is skipped or doubled")
-	assert.Equal(t, 4, email.Current.Sent, "the row and the series agree on the window")
-}
-
-func TestTheFallBackDayIsOneTwentyFiveHourBucket(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	email := rowOf(t, overviewAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, time.Date(2026, 11, 3, 12, 0, 0, 0, time.UTC)), channels.Email)
-
-	assert.Equal(t, map[string]int{
-		"2026-10-28": 0, "2026-10-29": 0, "2026-10-30": 0, "2026-10-31": 1,
-		"2026-11-01": 2, "2026-11-02": 1, "2026-11-03": 0,
-	}, sentPerDay(email.Series))
-	dates := pointDates(email.Series)
-	want := reportDays(t, "2026-11-03", 7)
-	assert.Equal(t, want, dates, "no day is skipped or doubled")
-	assert.Equal(t, 1, email.Series[4].Clicked)
+			assert.Equal(t, tc.sent, sentPerDay(email.Series))
+			assert.Equal(t, testhelper.TrailingDays(tc.now, 7), pointDates(email.Series), "no day is skipped or doubled")
+			assert.Equal(t, 4, email.Current.Sent, "the row and the series agree on the window")
+			assert.Equal(t, 1, email.Series[4].Clicked)
+		})
+	}
 }
 
 func TestAZoneChangeMovesTheSameSendsToOtherDays(t *testing.T) {

@@ -23,15 +23,6 @@ func emailAt(t *testing.T, env *testhelper.TestEnv, ws int64, w analyticsreport.
 	return report
 }
 
-// emailByDay is the report's points by their date.
-func emailByDay(report *analyticsreport.EmailReport) map[string]analyticsreport.EmailPoint {
-	days := map[string]analyticsreport.EmailPoint{}
-	for _, p := range report.Series {
-		days[p.Date] = p
-	}
-	return days
-}
-
 // withoutDays is a period with its first and last Report day blanked, for a test of its figures.
 func withoutDays(p analyticsreport.EmailPeriod) analyticsreport.EmailPeriod {
 	p.From, p.To = "", ""
@@ -53,7 +44,6 @@ func TestTheEmailReportCountsOnlyTheWorkspacesEmails(t *testing.T) {
 		Surfaces:        analyticsreport.Surfaces{Broadcast: 1, Automation: 5, Transactional: 1},
 		Cohort:          analyticsreport.ClickCohort{Tracked: 6, Clicked: 1, ClickRate: float32(1) / 6},
 		Opened:          1,
-		MachineOpened:   0,
 		OpenRate:        float32(1) / 6,
 		ClickToOpenRate: 1,
 	}, withoutDays(report.Current))
@@ -115,16 +105,14 @@ func TestTheEmailReportReadsThePeriodJustBeforeTheWindowToo(t *testing.T) {
 		Surfaces:        analyticsreport.Surfaces{Broadcast: 3},
 		Cohort:          analyticsreport.ClickCohort{Tracked: 3, Clicked: 1, ClickRate: float32(1) / 3},
 		Opened:          1,
-		MachineOpened:   0,
 		OpenRate:        float32(1) / 3,
 		ClickToOpenRate: 1,
 	}, report.Current)
 	assert.Equal(t, analyticsreport.EmailPeriod{
 		From: "2026-03-01", To: "2026-03-07",
-		Sent:          1,
-		Surfaces:      analyticsreport.Surfaces{Broadcast: 1},
-		Cohort:        analyticsreport.ClickCohort{Tracked: 1},
-		MachineOpened: 0,
+		Sent:     1,
+		Surfaces: analyticsreport.Surfaces{Broadcast: 1},
+		Cohort:   analyticsreport.ClickCohort{Tracked: 1},
 	}, report.Previous)
 }
 
@@ -136,15 +124,15 @@ func TestTheEmailSeriesIsCutInTheWorkspaceTimeZone(t *testing.T) {
 
 	report := emailAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, time.Date(2026, 3, 10, 12, 0, 0, 0, time.UTC))
 
-	assert.Equal(t, map[string]analyticsreport.EmailPoint{
-		"2026-03-04": {Date: "2026-03-04"},
-		"2026-03-05": {Date: "2026-03-05"},
-		"2026-03-06": {Date: "2026-03-06"},
-		"2026-03-07": {Date: "2026-03-07", Sent: 1},
-		"2026-03-08": {Date: "2026-03-08", Sent: 2, Opened: 1, Clicked: 1},
-		"2026-03-09": {Date: "2026-03-09", Sent: 1},
-		"2026-03-10": {Date: "2026-03-10"},
-	}, emailByDay(report))
+	assert.Equal(t, []analyticsreport.EmailPoint{
+		{Date: "2026-03-04"},
+		{Date: "2026-03-05"},
+		{Date: "2026-03-06"},
+		{Date: "2026-03-07", Sent: 1},
+		{Date: "2026-03-08", Sent: 2, Opened: 1, Clicked: 1},
+		{Date: "2026-03-09", Sent: 1},
+		{Date: "2026-03-10"},
+	}, report.Series)
 }
 
 // Each figure of the series sums to its card: sent to sent, opened and clicked to the cohort's,
@@ -155,16 +143,14 @@ func TestTheEmailSeriesReconcilesWithItsCards(t *testing.T) {
 
 	report := emailAt(t, env, fixtures.EmporiumID, analyticsreport.Window7Days, now)
 
-	var sum analyticsreport.EmailPoint
-	dates := make([]string, 0, len(report.Series))
-	for _, p := range report.Series {
-		sum.Sent += p.Sent
-		sum.Opened += p.Opened
-		sum.Clicked += p.Clicked
-		dates = append(dates, p.Date)
+	sum := analyticsreport.EmailPoint{
+		Sent:    lo.SumBy(report.Series, func(p analyticsreport.EmailPoint) int { return p.Sent }),
+		Opened:  lo.SumBy(report.Series, func(p analyticsreport.EmailPoint) int { return p.Opened }),
+		Clicked: lo.SumBy(report.Series, func(p analyticsreport.EmailPoint) int { return p.Clicked }),
 	}
+	dates := lo.Map(report.Series, func(p analyticsreport.EmailPoint, _ int) string { return p.Date })
 	assert.Equal(t, analyticsreport.EmailPoint{Sent: 7, Opened: 1, Clicked: 1}, sum)
-	days := reportDays(t, now.UTC().Format(time.DateOnly), 7)
+	days := testhelper.TrailingDays(now.UTC(), 7)
 	assert.Equal(t, days, dates, "one point per Report day, zero-filled")
 }
 
@@ -187,8 +173,9 @@ func TestTheEmailCohortIsTheTrackedEmailsOfTheWindow(t *testing.T) {
 		{analyticsreport.Window30Days, 44, 18, 6},
 		{analyticsreport.Window90Days, 64, 28, 10},
 	}
+	env := testhelper.Setup(t)
 	for _, c := range cases {
-		report := emailIn(t, testhelper.Setup(t), fixtures.AcmeID, c.window).Current
+		report := emailIn(t, env, fixtures.AcmeID, c.window).Current
 		assert.Equal(t, c.tracked, report.Cohort.Tracked, c.window)
 		assert.Equal(t, c.opened, report.Opened, c.window)
 		assert.Equal(t, c.clicked, report.Cohort.Clicked, c.window)
