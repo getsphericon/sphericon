@@ -103,7 +103,9 @@ An anonymous device/browser identity — a `visitor_id` cookie, unique per works
 `anonymousId` a customer data platform sends through an **Event source**, unique per Event source.
 Resolves to a Contact once Identify establishes who it is; before that it may belong to no Contact.
 One Contact owns many Visitors (the same person across devices). The tracker makes one only once it
-has **Tracker consent**; an Event source's Visitor rests on the consent its platform checked.
+has **Tracker consent**; an Event source's Visitor rests on the consent its platform checked. The same
+text in two namespaces (`tracker`, `segment`, `rudderstack`) is two Visitors, so every surface that
+shows a visitor id shows its namespace beside it, and an Erasure by visitor id names it.
 _Avoid_: Tracking visitor, session, device, anonymous user
 
 **Contact lock**:

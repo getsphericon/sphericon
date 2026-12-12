@@ -35,6 +35,7 @@ import (
 	ruleaction "github.com/getsphericon/sphericon/internal/kernel/ruleaction"
 	sendingsource "github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	telegramrender "github.com/getsphericon/sphericon/internal/kernel/telegramrender"
+	visitornamespace "github.com/getsphericon/sphericon/internal/kernel/visitornamespace"
 	contacterasure "github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	segmentpreview "github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	unsubscriberecording "github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
@@ -292,6 +293,7 @@ func (c *InputsImpl) ContactErasureIdentifier(source *external.ContactErasureInp
 		contacterasureIdentifier.ContactID = entityIDIn((*source).ID)
 		contacterasureIdentifier.Email = emailPtrIn((*source).Email)
 		contacterasureIdentifier.VisitorID = stringPtrIn((*source).VisitorId)
+		contacterasureIdentifier.VisitorNamespace = visitorNamespaceIn(c, (*source).VisitorNamespace)
 		// contacterasureIdentifier.UserID: ignore
 	}
 	return contacterasureIdentifier
@@ -1163,6 +1165,20 @@ func (c *InputsImpl) TwilioAuthTokenConfigIn(source external.TwilioAuthTokenConf
 	integrationsTwilioConfig.Secret = c.externalapiKeptSecretToString(source.Secret)
 	integrationsTwilioConfig.From = source.From
 	return &integrationsTwilioConfig
+}
+func (c *InputsImpl) VisitorNamespace(source external.VisitorNamespace) visitornamespace.Namespace {
+	var visitornamespaceNamespace visitornamespace.Namespace
+	switch source {
+	case external.VisitorNamespaceRudderstack:
+		visitornamespaceNamespace = visitornamespace.Rudderstack
+	case external.VisitorNamespaceSegment:
+		visitornamespaceNamespace = visitornamespace.Segment
+	case external.VisitorNamespaceTracker:
+		visitornamespaceNamespace = visitornamespace.Tracker
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return visitornamespaceNamespace
 }
 func (c *InputsImpl) WaitStepIn(source external.WaitStepInput) automationstep.Wait {
 	var automationstepWait automationstep.Wait

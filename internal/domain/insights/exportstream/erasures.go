@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/kernel/visitornamespace"
 )
 
 // ErasuresSchema is the TypeSpec row schema (openapi component) an ErasureRow encodes to.
@@ -15,15 +16,15 @@ const ErasuresSchema = "ExportErasureRow"
 // strings like everywhere in /api. The hashes are SHA-256 as lowercase hex; the address and the
 // phone themselves are never stored, so they cannot be here.
 type ErasureRow struct {
-	ID         int64     `json:"id,string"`
-	ContactID  *int64    `json:"contactId,string"`
-	SubjectID  string    `json:"subjectId"`
-	VisitorIDs []string  `json:"visitorIds"`
-	EmailHash  *string   `json:"emailHash"`
-	PhoneHash  *string   `json:"phoneHash"`
-	ErasedAt   time.Time `json:"erasedAt"`
-	CreatedAt  time.Time `json:"createdAt"`
-	UpdatedAt  time.Time `json:"updatedAt"`
+	ID        int64                      `json:"id,string"`
+	ContactID *int64                     `json:"contactId,string"`
+	SubjectID string                     `json:"subjectId"`
+	Visitors  []visitornamespace.Visitor `json:"visitors"`
+	EmailHash *string                    `json:"emailHash"`
+	PhoneHash *string                    `json:"phoneHash"`
+	ErasedAt  time.Time                  `json:"erasedAt"`
+	CreatedAt time.Time                  `json:"createdAt"`
+	UpdatedAt time.Time                  `json:"updatedAt"`
 }
 
 // Position is the row's (updated_at, id).

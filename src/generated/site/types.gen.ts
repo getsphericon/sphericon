@@ -2452,7 +2452,7 @@ export type ContactExportEvent = {
   /**
    * The namespace of that visitor id; null when the event has no visitor
    */
-  visitorNamespace: ContactExportVisitorNamespace | null;
+  visitorNamespace: VisitorNamespace | null;
   /**
    * Canonical subject identifier
    */
@@ -2724,7 +2724,7 @@ export type ContactExportVisitor = {
   /**
    * Whose id it is: the tracker's or a customer data platform's
    */
-  namespace: ContactExportVisitorNamespace;
+  namespace: VisitorNamespace;
   /**
    * When the visitor was last seen
    */
@@ -2734,20 +2734,6 @@ export type ContactExportVisitor = {
    */
   createdAt: Timestamp;
 };
-
-/**
- * The namespace of a visitor id: the tracker's, or that of the customer data platform whose anonymousId it is (ADR 0236). The same text in two namespaces is two visitors
- */
-export const ContactExportVisitorNamespace = {
-  TRACKER: 'tracker',
-  SEGMENT: 'segment',
-  RUDDERSTACK: 'rudderstack'
-} as const;
-
-/**
- * The namespace of a visitor id: the tracker's, or that of the customer data platform whose anonymousId it is (ADR 0236). The same text in two namespaces is two visitors
- */
-export type ContactExportVisitorNamespace = typeof ContactExportVisitorNamespace[keyof typeof ContactExportVisitorNamespace];
 
 /**
  * A core attribute a column of an import writes, by the contract's name (ADR 0072)
@@ -18582,6 +18568,20 @@ export type UsedByKind = typeof UsedByKind[keyof typeof UsedByKind];
  * by the handler (400), which applies the same limit to a Sign-in provider's name.
  */
 export type UserName = string;
+
+/**
+ * The namespace of a visitor id: the tracker's, or that of the customer data platform whose anonymousId it is (ADR 0236). The same text in two namespaces is two visitors
+ */
+export const VisitorNamespace = {
+  TRACKER: 'tracker',
+  SEGMENT: 'segment',
+  RUDDERSTACK: 'rudderstack'
+} as const;
+
+/**
+ * The namespace of a visitor id: the tracker's, or that of the customer data platform whose anonymousId it is (ADR 0236). The same text in two namespaces is two visitors
+ */
+export type VisitorNamespace = typeof VisitorNamespace[keyof typeof VisitorNamespace];
 
 /**
  * What a Wait for event waits for, by `kind`

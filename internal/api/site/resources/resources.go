@@ -1223,7 +1223,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	CapturedMessageSurfaceToResource(source capturedmessage.Surface) siteapi.CapturedMessageSurface
 	// goverter:enum:transform value
-	VisitorNamespaceToResource(source eventsource.Platform) siteapi.ContactExportVisitorNamespace
+	VisitorNamespaceToResource(source eventsource.Platform) siteapi.VisitorNamespace
 	// goverter:enum:transform value
 	ContactExportSourceToResource(source contact.Source) siteapi.ContactExportSource
 	// goverter:enum:transform value
@@ -2385,22 +2385,22 @@ func nilSendingSource(c Converter, kind *sendingsource.Kind, automationID *int64
 
 // visitorNamespace is whose id a Visitor's is: its Event source's platform, the tracker's without one
 // (the export loads the Event source edge).
-func visitorNamespace(c Converter, v *ent.Visitor) siteapi.ContactExportVisitorNamespace {
+func visitorNamespace(c Converter, v *ent.Visitor) siteapi.VisitorNamespace {
 	if v.Edges.EventSource == nil {
-		return siteapi.ContactExportVisitorNamespaceTracker
+		return siteapi.VisitorNamespaceTracker
 	}
 	return c.VisitorNamespaceToResource(v.Edges.EventSource.Platform)
 }
 
 // eventVisitorNamespace is whose id an Event's visitor id is, null for an Event of no visitor.
-func eventVisitorNamespace(c Converter, e *ent.Event) siteapi.NilContactExportVisitorNamespace {
+func eventVisitorNamespace(c Converter, e *ent.Event) siteapi.NilVisitorNamespace {
 	switch {
 	case e.VisitorID == nil:
-		return siteapi.NilContactExportVisitorNamespace{Null: true}
+		return siteapi.NilVisitorNamespace{Null: true}
 	case e.Edges.EventSource == nil:
-		return siteapi.NewNilContactExportVisitorNamespace(siteapi.ContactExportVisitorNamespaceTracker)
+		return siteapi.NewNilVisitorNamespace(siteapi.VisitorNamespaceTracker)
 	}
-	return siteapi.NewNilContactExportVisitorNamespace(c.VisitorNamespaceToResource(e.Edges.EventSource.Platform))
+	return siteapi.NewNilVisitorNamespace(c.VisitorNamespaceToResource(e.Edges.EventSource.Platform))
 }
 
 // unsubscribeSendingSource is the Sending source an opt-out is of.

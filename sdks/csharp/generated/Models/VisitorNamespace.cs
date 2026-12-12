@@ -5,7 +5,7 @@ namespace Sphericon.Generated.Models
 {
     /// <summary>The namespace of a visitor id: the tracker&apos;s, or that of the customer data platform whose anonymousId it is (ADR 0236). The same text in two namespaces is two visitors</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    public enum ContactExportVisitorNamespace
+    public enum VisitorNamespace
     {
         [EnumMember(Value = "tracker")]
         #pragma warning disable CS1591

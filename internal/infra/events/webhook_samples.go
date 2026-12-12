@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
+	"github.com/getsphericon/sphericon/internal/kernel/visitornamespace"
 )
 
 // SampleWebhook is the delivery of a sample event of the type eventType in the Workspace, a test
@@ -61,7 +62,7 @@ func sampleEvent(ws int64, name string, at time.Time) DomainEvent {
 	case *ContactErased:
 		*ev = ContactErased{
 			WorkspaceID: ws, SubjectID: "customer-1", IdentifierKind: "email", RequesterKind: ActorAPIToken, RequesterID: 1,
-			ContactID: sampleContactID, VisitorIDs: []string{"visitor-1"},
+			ContactID: sampleContactID, Visitors: []visitornamespace.Visitor{{VisitorID: "visitor-1", Namespace: visitornamespace.Tracker}},
 			EmailHash: "5d41402abc4b2a76b9719d911017c592", PhoneHash: "7d793037a0760186574b0282f2f435e7",
 		}
 		return ev

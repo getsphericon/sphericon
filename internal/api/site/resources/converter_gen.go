@@ -5110,17 +5110,17 @@ func (c *ConverterImpl) VerifyEmailResultToResource(source *ent.Workspace) site.
 	}
 	return siteapiSiteVerifyEmailResult
 }
-func (c *ConverterImpl) VisitorNamespaceToResource(source eventsource.Platform) site.ContactExportVisitorNamespace {
-	var siteapiContactExportVisitorNamespace site.ContactExportVisitorNamespace
+func (c *ConverterImpl) VisitorNamespaceToResource(source eventsource.Platform) site.VisitorNamespace {
+	var siteapiVisitorNamespace site.VisitorNamespace
 	switch source {
 	case eventsource.PlatformRudderstack:
-		siteapiContactExportVisitorNamespace = site.ContactExportVisitorNamespaceRudderstack
+		siteapiVisitorNamespace = site.VisitorNamespaceRudderstack
 	case eventsource.PlatformSegment:
-		siteapiContactExportVisitorNamespace = site.ContactExportVisitorNamespaceSegment
+		siteapiVisitorNamespace = site.VisitorNamespaceSegment
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return siteapiContactExportVisitorNamespace
+	return siteapiVisitorNamespace
 }
 func (c *ConverterImpl) VisitorToExport(source *ent.Visitor) site.ContactExportVisitor {
 	var siteapiContactExportVisitor site.ContactExportVisitor

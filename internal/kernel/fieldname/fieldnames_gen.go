@@ -338,6 +338,7 @@ const (
 	Variables                          = "variables"
 	Version                            = "version"
 	VisitorID                          = "visitorId"
+	VisitorNamespace                   = "visitorNamespace"
 	Warnings                           = "warnings"
 	WebsiteURL                         = "websiteUrl"
 	Wednesday                          = "wednesday"

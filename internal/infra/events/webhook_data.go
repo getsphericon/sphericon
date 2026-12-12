@@ -1,12 +1,14 @@
 package events
 
 import (
+	"cmp"
 	"strconv"
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
+	"github.com/getsphericon/sphericon/internal/kernel/visitornamespace"
 )
 
 // The `data` of each webhook event, as the contract's <Type>WebhookData models describe it
@@ -70,24 +72,24 @@ func (e *ContactCreated) webhookShape() any {
 }
 
 type contactErasedData struct {
-	SubjectID      string   `json:"subjectId"`
-	IdentifierKind string   `json:"identifierKind"`
-	RequesterKind  string   `json:"requesterKind"`
-	RequesterID    string   `json:"requesterId"`
-	ContactID      *string  `json:"contactId"`
-	VisitorIDs     []string `json:"visitorIds"`
-	EmailHash      *string  `json:"emailHash"`
-	PhoneHash      *string  `json:"phoneHash"`
+	SubjectID      string                     `json:"subjectId"`
+	IdentifierKind string                     `json:"identifierKind"`
+	RequesterKind  string                     `json:"requesterKind"`
+	RequesterID    string                     `json:"requesterId"`
+	ContactID      *string                    `json:"contactId"`
+	Visitors       []visitornamespace.Visitor `json:"visitors"`
+	EmailHash      *string                    `json:"emailHash"`
+	PhoneHash      *string                    `json:"phoneHash"`
 }
 
 func (e *ContactErased) webhookShape() any {
-	visitors := e.VisitorIDs
+	visitors := e.Visitors
 	if visitors == nil {
-		visitors = []string{}
+		visitors = []visitornamespace.Visitor{}
 	}
 	return contactErasedData{
 		SubjectID: e.SubjectID, IdentifierKind: e.IdentifierKind, RequesterKind: e.RequesterKind,
-		RequesterID: publicID(e.RequesterID), ContactID: publicIDOrNull(e.ContactID), VisitorIDs: visitors,
+		RequesterID: publicID(e.RequesterID), ContactID: publicIDOrNull(e.ContactID), Visitors: visitors,
 		EmailHash: textOrNull(e.EmailHash), PhoneHash: textOrNull(e.PhoneHash),
 	}
 }
@@ -184,12 +186,14 @@ func (e *SmsConfirmed) webhookShape() any {
 }
 
 type customerEventData struct {
-	ContactID  *string        `json:"contactId"`
-	VisitorID  *string        `json:"visitorId"`
-	SubjectID  *string        `json:"subjectId"`
-	Email      *string        `json:"email"`
-	Phone      *string        `json:"phone"`
-	Properties map[string]any `json:"properties"`
+	ContactID *string `json:"contactId"`
+	VisitorID *string `json:"visitorId"`
+	// VisitorNamespace is whose id VisitorID is; null when the Event has no visitor.
+	VisitorNamespace *visitornamespace.Namespace `json:"visitorNamespace"`
+	SubjectID        *string                     `json:"subjectId"`
+	Email            *string                     `json:"email"`
+	Phone            *string                     `json:"phone"`
+	Properties       map[string]any              `json:"properties"`
 }
 
 func (e *CollectedEvent) webhookShape() any {
@@ -198,9 +202,18 @@ func (e *CollectedEvent) webhookShape() any {
 		props = map[string]any{}
 	}
 	return customerEventData{
-		ContactID: publicIDOrNull(e.ContactID), VisitorID: textOrNull(e.VisitorID), SubjectID: textOrNull(e.SubjectID),
+		ContactID: publicIDOrNull(e.ContactID), VisitorID: textOrNull(e.VisitorID), VisitorNamespace: e.visitorNamespaceOrNull(), SubjectID: textOrNull(e.SubjectID),
 		Email: textOrNull(e.Email), Phone: textOrNull(e.Phone), Properties: props,
 	}
+}
+
+// visitorNamespaceOrNull is the namespace of the Event's visitor id: the tracker's unless an Event
+// source's, and null when the Event has no visitor.
+func (e *CollectedEvent) visitorNamespaceOrNull() *visitornamespace.Namespace {
+	if e.VisitorID == "" {
+		return nil
+	}
+	return new(cmp.Or(e.VisitorNamespace, visitornamespace.Tracker))
 }
 
 type contactTagChangeData struct {

@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/erasure"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/kernel/visitornamespace"
 )
 
 // Erasure is the model entity for the Erasure schema.
@@ -31,8 +32,8 @@ type Erasure struct {
 	ContactID *int64 `json:"contact_id,omitempty"`
 	// SubjectID holds the value of the "subject_id" field.
 	SubjectID string `json:"subject_id,omitempty"`
-	// VisitorIds holds the value of the "visitor_ids" field.
-	VisitorIds []string `json:"visitor_ids,omitempty"`
+	// Visitors holds the value of the "visitors" field.
+	Visitors []visitornamespace.Visitor `json:"visitors,omitempty"`
 	// EmailHashEncrypted holds the value of the "email_hash_encrypted" field.
 	EmailHashEncrypted *string `json:"email_hash_encrypted,omitempty"`
 	// PhoneHashEncrypted holds the value of the "phone_hash_encrypted" field.
@@ -70,7 +71,7 @@ func (*Erasure) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case erasure.FieldVisitorIds:
+		case erasure.FieldVisitors:
 			values[i] = new([]byte)
 		case erasure.FieldID, erasure.FieldWorkspaceID, erasure.FieldContactID:
 			values[i] = new(sql.NullInt64)
@@ -136,12 +137,12 @@ func (_m *Erasure) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.SubjectID = value.String
 			}
-		case erasure.FieldVisitorIds:
+		case erasure.FieldVisitors:
 			if value, ok := values[i].(*[]byte); !ok {
-				return fmt.Errorf("unexpected type %T for field visitor_ids", values[i])
+				return fmt.Errorf("unexpected type %T for field visitors", values[i])
 			} else if value != nil && len(*value) > 0 {
-				if err := json.Unmarshal(*value, &_m.VisitorIds); err != nil {
-					return fmt.Errorf("unmarshal field visitor_ids: %w", err)
+				if err := json.Unmarshal(*value, &_m.Visitors); err != nil {
+					return fmt.Errorf("unmarshal field visitors: %w", err)
 				}
 			}
 		case erasure.FieldEmailHashEncrypted:
@@ -225,8 +226,8 @@ func (_m *Erasure) String() string {
 	builder.WriteString("subject_id=")
 	builder.WriteString(_m.SubjectID)
 	builder.WriteString(", ")
-	builder.WriteString("visitor_ids=")
-	builder.WriteString(fmt.Sprintf("%v", _m.VisitorIds))
+	builder.WriteString("visitors=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Visitors))
 	builder.WriteString(", ")
 	if v := _m.EmailHashEncrypted; v != nil {
 		builder.WriteString("email_hash_encrypted=")

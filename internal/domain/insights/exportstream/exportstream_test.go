@@ -64,7 +64,7 @@ func FuzzParseCursor(f *testing.F) {
 
 // The row check is what keeps a stream's encoder and the published contract one thing.
 func TestValidateRowRefusesADriftedRow(t *testing.T) {
-	const ok = `{"id":"1","action":"a","properties":{},"contactId":null,"visitorId":null,"subjectId":"",` +
+	const ok = `{"id":"1","action":"a","properties":{},"contactId":null,"visitorId":null,"visitorNamespace":null,"subjectId":"",` +
 		`"email":null,"phone":null,"occurredAt":"2026-01-01T00:00:00Z","createdAt":"2026-01-01T00:00:00Z","updatedAt":"2026-01-01T00:00:00Z"}`
 	err := exportstream.ValidateRow(exportstream.EventsSchema, []byte(ok))
 	require.NoErrorf(t, err, "a conforming row is refused: %v", err)
@@ -82,7 +82,7 @@ func TestValidateRowRefusesADriftedRow(t *testing.T) {
 // A row names its properties in camelCase, as every other response of the API does (ADR 0222): a
 // snake_case row of the earlier contract is refused.
 func TestValidateRowRefusesASnakeCaseRow(t *testing.T) {
-	const snake = `{"id":"1","action":"a","properties":{},"contact_id":null,"visitor_id":null,"subject_id":"",` +
+	const snake = `{"id":"1","action":"a","properties":{},"contact_id":null,"visitor_id":null,"visitor_namespace":null,"subject_id":"",` +
 		`"email":null,"phone":null,"occurred_at":"2026-01-01T00:00:00Z","created_at":"2026-01-01T00:00:00Z","updated_at":"2026-01-01T00:00:00Z"}`
 	err := exportstream.ValidateRow(exportstream.EventsSchema, []byte(snake))
 	require.Error(t, err)

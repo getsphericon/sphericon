@@ -28,6 +28,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/kernel/visitornamespace"
 )
 
 // Module records a customer's Events.
@@ -229,8 +230,13 @@ func (m *Module) RecordAnonymous(ctx context.Context, s *ent.Scoped, in Anonymou
 		if err != nil {
 			return err
 		}
+		source, err := ts.EventSource().Get(ctx, in.EventSourceID)
+		if err != nil {
+			return err
+		}
 		collected := m.collected(ts, input, door.Namespace)
 		collected.VisitorID, collected.EventSourceID = visitorID, in.EventSourceID
+		collected.VisitorNamespace = visitornamespace.OfPlatform(string(source.Platform))
 		collected.ContactID, collected.SubjectID, collected.Email, collected.Phone = who.ContactID, who.SubjectID, who.Email, who.Phone
 		itemCtx := trackingintake.At(ctx, 0)
 		trackingintake.Attribute(itemCtx, who.ContactID)

@@ -26,8 +26,8 @@ const (
 	FieldContactID = "contact_id"
 	// FieldSubjectID holds the string denoting the subject_id field in the database.
 	FieldSubjectID = "subject_id"
-	// FieldVisitorIds holds the string denoting the visitor_ids field in the database.
-	FieldVisitorIds = "visitor_ids"
+	// FieldVisitors holds the string denoting the visitors field in the database.
+	FieldVisitors = "visitors"
 	// FieldEmailHashEncrypted holds the string denoting the email_hash_encrypted field in the database.
 	FieldEmailHashEncrypted = "email_hash_encrypted"
 	// FieldPhoneHashEncrypted holds the string denoting the phone_hash_encrypted field in the database.
@@ -56,7 +56,7 @@ var Columns = []string{
 	FieldErasureKey,
 	FieldContactID,
 	FieldSubjectID,
-	FieldVisitorIds,
+	FieldVisitors,
 	FieldEmailHashEncrypted,
 	FieldPhoneHashEncrypted,
 	FieldErasedAt,

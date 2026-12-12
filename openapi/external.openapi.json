@@ -20643,7 +20643,7 @@
           "requesterKind",
           "requesterId",
           "contactId",
-          "visitorIds",
+          "visitors",
           "emailHash",
           "phoneHash"
         ],
@@ -20675,12 +20675,12 @@
             ],
             "description": "The erased Contact's id, which points at nothing any more; null when no Contact matched"
           },
-          "visitorIds": {
+          "visitors": {
             "type": "array",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/ErasedVisitor"
             },
-            "description": "The anonymous devices erased with the person"
+            "description": "The anonymous devices erased with the person, each with the namespace its id is in"
           },
           "emailHash": {
             "anyOf": [
@@ -20771,6 +20771,10 @@
           "visitorId": {
             "type": "string",
             "description": "The anonymous visitor id to erase: an anonymous visitor and its events"
+          },
+          "visitorNamespace": {
+            "$ref": "#/components/schemas/VisitorNamespace",
+            "description": "Whose id `visitorId` is: the tracker's (the default) or a customer data platform's. The same text in two namespaces is two visitors; a platform with no Event source in the Workspace names nothing"
           }
         },
         "description": "The Contact an Erasure names: exactly one of `id`, `email` or `visitorId`.",
@@ -21229,7 +21233,7 @@
           "visitorNamespace": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/ContactExportVisitorNamespace"
+                "$ref": "#/components/schemas/VisitorNamespace"
               },
               {
                 "type": "null"
@@ -21736,7 +21740,7 @@
             "description": "The visitor id the tracker or the platform assigned"
           },
           "namespace": {
-            "$ref": "#/components/schemas/ContactExportVisitorNamespace",
+            "$ref": "#/components/schemas/VisitorNamespace",
             "description": "Whose id it is: the tracker's or a customer data platform's"
           },
           "lastSeenAt": {
@@ -21749,11 +21753,6 @@
           }
         },
         "description": "An anonymous device (visitor) bound to the contact"
-      },
-      "ContactExportVisitorNamespace": {
-        "type": "string",
-        "enum": ["tracker", "segment", "rudderstack"],
-        "description": "The namespace of a visitor id: the tracker's, or that of the customer data platform whose anonymousId it is (ADR 0236). The same text in two namespaces is two visitors"
       },
       "ContactFieldChangedWebhookData": {
         "type": "object",
@@ -23727,7 +23726,15 @@
       },
       "CustomerEventWebhookData": {
         "type": "object",
-        "required": ["contactId", "visitorId", "subjectId", "email", "phone", "properties"],
+        "required": [
+          "contactId",
+          "visitorId",
+          "visitorNamespace",
+          "subjectId",
+          "email",
+          "phone",
+          "properties"
+        ],
         "properties": {
           "contactId": {
             "anyOf": [
@@ -23750,6 +23757,17 @@
               }
             ],
             "description": "The anonymous device the Event came from"
+          },
+          "visitorNamespace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VisitorNamespace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The namespace of that visitor id; null when the Event has no visitor"
           },
           "subjectId": {
             "anyOf": [
@@ -26327,6 +26345,21 @@
         "enum": ["once", "again"],
         "description": "Whether an automation enrolls a contact again (ADR 0127): `once` enrolls a contact at most once,\never; `again` enrolls it again once its previous enrollment ended, however it ended, and the\ncooldown from that enrollment's beginning passed. Either way a contact has at most one active\nenrollment in an automation, or one per value of its Enrollment key, by which the policy and the\ncooldown then count."
       },
+      "ErasedVisitor": {
+        "type": "object",
+        "required": ["visitorId", "namespace"],
+        "properties": {
+          "visitorId": {
+            "type": "string",
+            "description": "The visitor id"
+          },
+          "namespace": {
+            "$ref": "#/components/schemas/VisitorNamespace",
+            "description": "Whose id it is: the tracker's or a customer data platform's"
+          }
+        },
+        "description": "An anonymous device with the namespace its id is in"
+      },
       "EventActionList": {
         "type": "object",
         "required": ["items", "nextCursor"],
@@ -27118,7 +27151,7 @@
           "id",
           "contactId",
           "subjectId",
-          "visitorIds",
+          "visitors",
           "emailHash",
           "phoneHash",
           "erasedAt",
@@ -27145,12 +27178,12 @@
             "type": "string",
             "description": "The customer's own id for the person (the Contact's `subjectId`, or its Sphericon id when it had none); empty when there was none"
           },
-          "visitorIds": {
+          "visitors": {
             "type": "array",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/ErasedVisitor"
             },
-            "description": "The anonymous devices erased with the Contact"
+            "description": "The anonymous devices erased with the Contact, each with the namespace its id is in"
           },
           "emailHash": {
             "anyOf": [
@@ -27187,7 +27220,7 @@
             "description": "Last change timestamp: the cursor column and the version of the row"
           }
         },
-        "description": "One row of the Erasures stream: the keys one Erasure matched on, so a consumer deletes the\nsame rows from its copy. Match on any of them: `contactId` on Events and Contacts,\n`subjectId` on Events, `visitorIds` on Events, `emailHash` and `phoneHash` against\nthe SHA-256 (hex) of the lowercased address or of the phone number as stored. The address\nand the phone themselves are never part of the stream. A row is never changed once written."
+        "description": "One row of the Erasures stream: the keys one Erasure matched on, so a consumer deletes the\nsame rows from its copy. Match on any of them: `contactId` on Events and Contacts,\n`subjectId` on Events, `visitors` on Events (an Event matches when its `visitorId` and `visitorNamespace` are both the entry's), `emailHash` and `phoneHash` against\nthe SHA-256 (hex) of the lowercased address or of the phone number as stored. The address\nand the phone themselves are never part of the stream. A row is never changed once written."
       },
       "ExportEventRow": {
         "type": "object",
@@ -27197,6 +27230,7 @@
           "properties",
           "contactId",
           "visitorId",
+          "visitorNamespace",
           "subjectId",
           "email",
           "phone",
@@ -27238,6 +27272,17 @@
               }
             ],
             "description": "The anonymous device the Event came from"
+          },
+          "visitorNamespace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VisitorNamespace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The namespace of that visitor id; null when the Event has no visitor"
           },
           "subjectId": {
             "type": "string",
@@ -37279,6 +37324,11 @@
       "Versions": {
         "type": "string",
         "enum": ["1.0.0"]
+      },
+      "VisitorNamespace": {
+        "type": "string",
+        "enum": ["tracker", "segment", "rudderstack"],
+        "description": "The namespace of a visitor id: the tracker's, or that of the customer data platform whose anonymousId it is (ADR 0236). The same text in two namespaces is two visitors"
       },
       "WaitForEventAwaits": {
         "type": "object",

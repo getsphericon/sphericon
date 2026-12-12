@@ -30,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/kernel/visitornamespace"
 )
 
 // NameCollected is the bus type of a customer's own Event: its action is the customer's, inside
@@ -448,12 +449,14 @@ type ContactErased struct {
 
 	// The keys Erasure matched on (ADR 0045), for the Erasures Export stream: the erased
 	// Contact's id (the row is gone, so the id points at nothing), the anonymous devices
-	// erased with it, and SHA-256 (hex) of the lowercased address and of the phone, computed
+	// erased with it (each with its namespace), and SHA-256 (hex) of the lowercased address and of the phone, computed
 	// before publishing so no address or phone reaches an event job. Empty when there was none.
-	ContactID  int64    `json:"contactId,omitempty"`
-	VisitorIDs []string `json:"visitorIds,omitempty"`
-	EmailHash  string   `json:"emailHash,omitempty"`
-	PhoneHash  string   `json:"phoneHash,omitempty"`
+	ContactID int64 `json:"contactId,omitempty"`
+	// Visitors are the anonymous devices erased with the Contact, each with the namespace its id is in
+	// (ADR 0236), resolved with the Erasure, so no event job looks it up.
+	Visitors  []visitornamespace.Visitor `json:"visitors,omitempty"`
+	EmailHash string                     `json:"emailHash,omitempty"`
+	PhoneHash string                     `json:"phoneHash,omitempty"`
 }
 
 func (*ContactErased) EventName() string  { return systemevent.ContactErased }
@@ -681,13 +684,16 @@ type CollectedEvent struct {
 	ContactID   int64  `json:"contactId,omitempty"` // 0 ⇒ anonymous
 	VisitorID   string `json:"visitorId,omitempty"`
 	// EventSourceID is the Event source whose Visitor VisitorID is (ADR 0236); 0 for the tracker's.
-	EventSourceID int64          `json:"eventSourceId,omitempty"`
-	SubjectID     string         `json:"subjectId,omitempty"`
-	Action        string         `json:"action"`
-	Email         string         `json:"email,omitempty"`
-	Phone         string         `json:"phone,omitempty"`
-	Properties    map[string]any `json:"properties,omitempty"`
-	OccurredAt    time.Time      `json:"occurredAt,omitzero"`
+	EventSourceID int64 `json:"eventSourceId,omitempty"`
+	// VisitorNamespace is the namespace of that Event source's Visitors, its platform's word; empty for
+	// the tracker's (ADR 0236). It rides the message for the Webhook delivery, which looks nothing up.
+	VisitorNamespace visitornamespace.Namespace `json:"visitorNamespace,omitempty"`
+	SubjectID        string                     `json:"subjectId,omitempty"`
+	Action           string                     `json:"action"`
+	Email            string                     `json:"email,omitempty"`
+	Phone            string                     `json:"phone,omitempty"`
+	Properties       map[string]any             `json:"properties,omitempty"`
+	OccurredAt       time.Time                  `json:"occurredAt,omitzero"`
 	// DedupID is the upstream identity when the client gave it a clientEventId
 	// (DedupKey: the source, the Workspace and that id). Empty for an event without one.
 	DedupID string `json:"dedupId,omitempty"`

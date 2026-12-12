@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/erasure"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/kernel/visitornamespace"
 )
 
 // ErasureCreate is the builder for creating a Erasure entity.
@@ -91,9 +92,9 @@ func (_c *ErasureCreate) SetNillableSubjectID(v *string) *ErasureCreate {
 	return _c
 }
 
-// SetVisitorIds sets the "visitor_ids" field.
-func (_c *ErasureCreate) SetVisitorIds(v []string) *ErasureCreate {
-	_c.mutation.SetVisitorIds(v)
+// SetVisitors sets the "visitors" field.
+func (_c *ErasureCreate) SetVisitors(v []visitornamespace.Visitor) *ErasureCreate {
+	_c.mutation.SetVisitors(v)
 	return _c
 }
 
@@ -213,8 +214,8 @@ func (_c *ErasureCreate) check() error {
 	if _, ok := _c.mutation.SubjectID(); !ok {
 		return &ValidationError{Name: "subject_id", err: errors.New(`ent: missing required field "Erasure.subject_id"`)}
 	}
-	if _, ok := _c.mutation.VisitorIds(); !ok {
-		return &ValidationError{Name: "visitor_ids", err: errors.New(`ent: missing required field "Erasure.visitor_ids"`)}
+	if _, ok := _c.mutation.Visitors(); !ok {
+		return &ValidationError{Name: "visitors", err: errors.New(`ent: missing required field "Erasure.visitors"`)}
 	}
 	if _, ok := _c.mutation.ErasedAt(); !ok {
 		return &ValidationError{Name: "erased_at", err: errors.New(`ent: missing required field "Erasure.erased_at"`)}
@@ -275,9 +276,9 @@ func (_c *ErasureCreate) createSpec() (*Erasure, *sqlgraph.CreateSpec) {
 		_spec.SetField(erasure.FieldSubjectID, field.TypeString, value)
 		_node.SubjectID = value
 	}
-	if value, ok := _c.mutation.VisitorIds(); ok {
-		_spec.SetField(erasure.FieldVisitorIds, field.TypeJSON, value)
-		_node.VisitorIds = value
+	if value, ok := _c.mutation.Visitors(); ok {
+		_spec.SetField(erasure.FieldVisitors, field.TypeJSON, value)
+		_node.Visitors = value
 	}
 	if value, ok := _c.mutation.EmailHashEncrypted(); ok {
 		_spec.SetField(erasure.FieldEmailHashEncrypted, field.TypeString, value)
@@ -449,8 +450,8 @@ func (u *ErasureUpsertOne) UpdateNewValues() *ErasureUpsertOne {
 		if _, exists := u.create.mutation.SubjectID(); exists {
 			s.SetIgnore(erasure.FieldSubjectID)
 		}
-		if _, exists := u.create.mutation.VisitorIds(); exists {
-			s.SetIgnore(erasure.FieldVisitorIds)
+		if _, exists := u.create.mutation.Visitors(); exists {
+			s.SetIgnore(erasure.FieldVisitors)
 		}
 		if _, exists := u.create.mutation.ErasedAt(); exists {
 			s.SetIgnore(erasure.FieldErasedAt)
@@ -750,8 +751,8 @@ func (u *ErasureUpsertBulk) UpdateNewValues() *ErasureUpsertBulk {
 			if _, exists := b.mutation.SubjectID(); exists {
 				s.SetIgnore(erasure.FieldSubjectID)
 			}
-			if _, exists := b.mutation.VisitorIds(); exists {
-				s.SetIgnore(erasure.FieldVisitorIds)
+			if _, exists := b.mutation.Visitors(); exists {
+				s.SetIgnore(erasure.FieldVisitors)
 			}
 			if _, exists := b.mutation.ErasedAt(); exists {
 				s.SetIgnore(erasure.FieldErasedAt)
