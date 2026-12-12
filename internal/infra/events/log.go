@@ -3,6 +3,7 @@ package events
 import (
 	"context"
 	"maps"
+	"math"
 	"slices"
 	"strings"
 
@@ -66,10 +67,7 @@ func ListLog(ctx context.Context, s *ent.Scoped, f LogFilter, p pagination.Param
 
 // DistinctActions returns the Workspace's distinct Event actions, sorted.
 func DistinctActions(ctx context.Context, s *ent.Scoped) ([]string, error) {
-	return s.Event().Query().
-		Order(ent.Asc(event.FieldAction)).
-		GroupBy(event.FieldAction).
-		Strings(ctx)
+	return actionsAfter(ctx, s, "", math.MaxInt32)
 }
 
 // ActionsPage returns one page of the Workspace's distinct Event actions read by cursor (ADR 0222):
@@ -83,15 +81,7 @@ func ActionsPage(ctx context.Context, s *ent.Scoped, p pagination.NewestParams) 
 	if err != nil {
 		return pagination.NewestPage[string]{}, err
 	}
-	q := s.Event().Query()
-	if after != "" {
-		q.Where(event.ActionGT(after))
-	}
-	rows, err := q.
-		Order(ent.Asc(event.FieldAction)).
-		Limit(p.Limit + 1).
-		GroupBy(event.FieldAction).
-		Strings(ctx)
+	rows, err := actionsAfter(ctx, s, after, p.Limit+1)
 	if err != nil {
 		return pagination.NewestPage[string]{}, err
 	}
@@ -100,6 +90,42 @@ func ActionsPage(ctx context.Context, s *ent.Scoped, p pagination.NewestParams) 
 		page.Next = pagination.NameCursor(page.Items[p.Limit-1])
 	}
 	return page, nil
+}
+
+// actionsAfter returns up to limit of the Workspace's distinct Event actions after the given one,
+// in order. The Events are the only record of the actions: no catalogue is kept, so an action whose
+// last Event an Erasure removed is gone from it.
+//
+// It reads the Events' (workspace_id, action, ...) index by a loose index scan: the first action
+// after the given one, then the first after that, one index probe per distinct action, so the read
+// grows with the number of actions and not of Events, and stops after limit. The scan stands in
+// for the events table in the ent query, as a source named events with the workspace_id column the
+// scope's predicate binds to.
+func actionsAfter(ctx context.Context, s *ent.Scoped, after string, limit int) ([]string, error) {
+	var actions []string
+	err := s.Event().Query().
+		Select(event.FieldAction).
+		Modify(func(sel *sql.Selector) {
+			ws := s.WorkspaceID()
+			// raw sql: ent has no recursive query, so it cannot express a loose index scan, and
+			// PostgreSQL 18's skip scan does not cover DISTINCT or GROUP BY, which read every Event
+			// of the Workspace.
+			sel.FromExpr(sql.ExprFunc(func(b *sql.Builder) {
+				b.WriteString("(WITH RECURSIVE actions (action, n) AS ((SELECT action, 1 FROM events WHERE workspace_id = ").Arg(ws).
+					WriteString(" AND action > ").Arg(after).
+					WriteString(" ORDER BY action LIMIT 1) UNION ALL SELECT (SELECT e.action FROM events e WHERE e.workspace_id = ").Arg(ws).
+					WriteString(" AND e.action > actions.action ORDER BY e.action LIMIT 1), actions.n + 1 FROM actions WHERE actions.action IS NOT NULL AND actions.n < ").Arg(limit).
+					WriteString(") SELECT ").Arg(ws).
+					WriteString("::bigint AS workspace_id, action FROM actions WHERE action IS NOT NULL) AS events")
+			}))
+			// The scope's predicate is added after this, and names its column by the alias.
+			sel.As("events").OrderBy(event.FieldAction)
+		}).
+		Scan(ctx, &actions)
+	if err != nil {
+		return nil, err
+	}
+	return actions, nil
 }
 
 // propertyKeysSample is how many of an action's most recent Events PropertyKeys reads.

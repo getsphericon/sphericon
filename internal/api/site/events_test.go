@@ -180,3 +180,22 @@ func TestSiteContactTimelineCountsLinkedEventsByOccurrence(t *testing.T) {
 	assert.True(t, byID[testhelper.EID[siteapi.EntityId](fixtures.EventRuleClickAnonymousID)].ContactId.Null)
 	assert.Equal(t, siteapi.NewNilEntityId(testhelper.EID[siteapi.EntityId](fixtures.ContactLiamID)), byID[testhelper.EID[siteapi.EntityId](fixtures.EventRuleClickLiamID)].ContactId)
 }
+
+// An Erasure removes the Events of the erased Contact, so an action no other Event carries leaves
+// the list.
+func TestSiteEventsActionsDropsAnActionWhoseLastEventWasErased(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ctx := t.Context()
+	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+
+	before, err := c.SiteEventsActions(ctx, siteapi.SiteEventsActionsParams{WorkspaceId: workspace})
+	require.NoError(t, err)
+	require.Contains(t, before.Actions, fixtures.EventExportCustomAction)
+
+	require.NoError(t, c.SiteContactsDelete(ctx, siteapi.SiteContactsDeleteParams{WorkspaceId: workspace, ID: idStr(fixtures.ContactExportSubjectID)}))
+
+	after, err := c.SiteEventsActions(ctx, siteapi.SiteEventsActionsParams{WorkspaceId: workspace})
+	require.NoError(t, err)
+	assert.NotContains(t, after.Actions, fixtures.EventExportCustomAction)
+}
