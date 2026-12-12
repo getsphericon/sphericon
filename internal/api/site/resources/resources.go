@@ -1107,7 +1107,7 @@ type Converter interface {
 	// goverter:ignore Secret
 	// goverter:useEmptyOnNil:slice
 	// goverter:map . Failure | webhookFailure
-	// goverter:map . Enabled | webhookEnabled
+	// goverter:map . Enabled | github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints:IsEnabled
 	WebhookEndpointToResource(source *ent.WebhookEndpoint) siteapi.SiteWebhookEndpointResource
 
 	// The Data export members (ADR 0021): the contract's typed projection of the
@@ -2134,9 +2134,6 @@ func telegramConfigKind(integrations.RedactedTelegram) siteapi.SiteTelegramConfi
 
 // sendingDomainVerified derives the verified flag from the verified and lost moments.
 func sendingDomainVerified(d *ent.SendingDomain) bool { return sendingdomains.IsVerified(d) }
-
-// webhookEnabled derives the enabled flag: an endpoint is enabled until it has a disabled moment.
-func webhookEnabled(e ent.WebhookEndpoint) bool { return e.DisabledAt == nil }
 
 // ruleTriggerEvents names a Rule version's Trigger events: the rows of its `triggers` edge.
 func ruleTriggerEvents(v *ent.RuleVersion) []string { return rules.Triggers(v) }

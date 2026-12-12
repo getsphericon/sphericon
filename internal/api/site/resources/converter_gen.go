@@ -53,6 +53,7 @@ import (
 	broadcasts "github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	versioneddefinition "github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
+	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	confirmationrequests "github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	knownhosts "github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
@@ -5241,7 +5242,7 @@ func (c *ConverterImpl) WebhookEndpointToResource(source *ent.WebhookEndpoint) s
 		for i := 0; i < len((*source).EventTypes); i++ {
 			siteapiSiteWebhookEndpointResource.EventTypes[i] = (*source).EventTypes[i]
 		}
-		siteapiSiteWebhookEndpointResource.Enabled = webhookEnabled((*source))
+		siteapiSiteWebhookEndpointResource.Enabled = webhookendpoints.IsEnabled(source)
 		siteapiSiteWebhookEndpointResource.DisabledAt = optTimestamp((*source).DisabledAt)
 		siteapiSiteWebhookEndpointResource.DisabledReason = optWebhookDisabledReason(c, (*source).DisabledReason)
 		siteapiSiteWebhookEndpointResource.Failure = webhookFailure(c, (*source))

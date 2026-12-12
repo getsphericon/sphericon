@@ -993,7 +993,7 @@ type Converter interface {
 	// is derived from the failure columns and a nil event filter renders as an empty list.
 	// goverter:useEmptyOnNil:slice
 	// goverter:map . Failure | webhookFailure
-	// goverter:map . Enabled | webhookEnabled
+	// goverter:map . Enabled | github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints:IsEnabled
 	WebhookToResource(source *ent.WebhookEndpoint) externalapi.WebhookResource
 
 	// The View carries the row, the DNS records its owner publishes and the envelopes its checks
@@ -1823,9 +1823,6 @@ func telegramConfigKind(integrations.RedactedTelegram) externalapi.TelegramConfi
 
 // sendingDomainVerified derives the verified flag from the verified and lost moments.
 func sendingDomainVerified(d *ent.SendingDomain) bool { return sendingdomains.IsVerified(d) }
-
-// webhookEnabled derives the enabled flag: an endpoint is enabled until it has a disabled moment.
-func webhookEnabled(e *ent.WebhookEndpoint) bool { return e.DisabledAt == nil }
 
 // ruleVersionOrNull is a version of the Rule, or null when it has none.
 func ruleVersionOrNull(c Converter, v *ent.RuleVersion) (externalapi.NilRuleVersion, error) {
