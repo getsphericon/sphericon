@@ -1,5 +1,5 @@
 import { HttpResponse } from 'msw'
-import { expect, test } from 'vitest'
+import { beforeEach, expect, test } from 'vitest'
 
 import { handleSiteAnalyticsEmailReport } from '../../../../generated/site/msw.gen.ts'
 import type {
@@ -38,8 +38,12 @@ const report: SiteAnalyticsEmailReport = {
   timeseries: [{ date: period.from, sent: 120, opened: openFigure(60), clicked: 20 }],
 }
 
-test("shows email's figures, each with the previous period", async () => {
+// Every test reads the report, unless it serves another.
+beforeEach(() => {
   worker.use(handleSiteAnalyticsEmailReport({ body: report }))
+})
+
+test("shows email's figures, each with the previous period", async () => {
   const { screen } = await renderWithRouter(<EmailReportPage />, mount)
 
   const bounced = screen.getByRole('article', { name: 'Bounced' })
@@ -58,7 +62,6 @@ test("shows email's figures, each with the previous period", async () => {
 })
 
 test('shows the number of machine-opened messages beside human opens', async () => {
-  worker.use(handleSiteAnalyticsEmailReport({ body: report }))
   const { screen } = await renderWithRouter(<EmailReportPage />, mount)
 
   await expect.element(screen.getByText('Machine opens', { exact: true })).toBeVisible()
@@ -87,7 +90,6 @@ test('shows no click-to-open change from a previous period without an open', asy
 })
 
 test('marks the open figures as low confidence', async () => {
-  worker.use(handleSiteAnalyticsEmailReport({ body: report }))
   const { screen } = await renderWithRouter(<EmailReportPage />, mount)
 
   await expect
@@ -102,7 +104,6 @@ test('marks the open figures as low confidence', async () => {
 
 // The rates count tracked messages only; the untracked ones are shown beside them (ADR 0120).
 test('shows the untracked messages beside the tracked ones', async () => {
-  worker.use(handleSiteAnalyticsEmailReport({ body: report }))
   const { screen } = await renderWithRouter(<EmailReportPage />, mount)
 
   await expect
@@ -115,7 +116,6 @@ test('shows the untracked messages beside the tracked ones', async () => {
 })
 
 test('links its pages, Opens by hour and Deliverability, in the same window', async () => {
-  worker.use(handleSiteAnalyticsEmailReport({ body: report }))
   const { screen } = await renderWithRouter(<EmailReportPage />, mount)
 
   await expect
@@ -127,7 +127,6 @@ test('links its pages, Opens by hour and Deliverability, in the same window', as
 })
 
 test('has no block of Contacts or Automations', async () => {
-  worker.use(handleSiteAnalyticsEmailReport({ body: report }))
   const { screen } = await renderWithRouter(<EmailReportPage />, mount)
 
   await expect.element(screen.getByRole('article', { name: 'Bounced' })).toBeVisible()
@@ -172,7 +171,6 @@ test('a window without sent email shows the empty state instead of the chart', a
 })
 
 test('the series labels the opened series with its confidence', async () => {
-  worker.use(handleSiteAnalyticsEmailReport({ body: report }))
   const { screen } = await renderWithRouter(<EmailReportPage />, mount)
 
   await expect.element(screen.getByText('Opened (Low confidence)', { exact: true })).toBeVisible()

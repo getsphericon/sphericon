@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest'
+import { beforeEach, expect, test } from 'vitest'
 
 import { handleSiteAnalyticsSmsReport } from '../../../../generated/site/msw.gen.ts'
 import type {
@@ -45,8 +45,12 @@ const report: SiteAnalyticsSmsReport = {
   timeseries: [{ date: '2026-10-31', sent: 1240, clicked: 92, undelivered: 37 }],
 }
 
-test("shows SMS's figures, each with the previous period, and no opens or bounces", async () => {
+// Every test reads the report, unless it serves another.
+beforeEach(() => {
   worker.use(handleSiteAnalyticsSmsReport({ body: report }))
+})
+
+test("shows SMS's figures, each with the previous period, and no opens or bounces", async () => {
   const { screen } = await renderWithRouter(<SmsReportPage />, mount)
 
   const delivered = screen.getByRole('article', { name: 'Delivered' })
@@ -67,7 +71,6 @@ test("shows SMS's figures, each with the previous period, and no opens or bounce
 })
 
 test('splits the undelivered texts by the code their provider reported', async () => {
-  worker.use(handleSiteAnalyticsSmsReport({ body: report }))
   const { screen } = await renderWithRouter(<SmsReportPage />, mount)
 
   await expect.element(screen.getByRole('row', { name: '30003 25' })).toBeVisible()

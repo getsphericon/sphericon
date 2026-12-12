@@ -9,7 +9,14 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import { Route as activityRoute } from '../../routes/workspaces/$workspaceId/activity.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { broadcastSummary, eventActions, stepId, testId, TIMESTAMPS } from '../../test/payloads.ts'
+import {
+  broadcastSummary,
+  eventActions,
+  page,
+  stepId,
+  testId,
+  TIMESTAMPS,
+} from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -62,7 +69,7 @@ function serveSend(queries: Query[]) {
         broadcastId: params.get('broadcastId'),
         automationId: params.get('automationId'),
       })
-      return HttpResponse.json({ items: [], page: 1, pageSize: 25, totalItems: 0, totalPages: 0 })
+      return HttpResponse.json(page([]))
     }),
   )
 }
