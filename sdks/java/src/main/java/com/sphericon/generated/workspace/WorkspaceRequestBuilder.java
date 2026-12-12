@@ -11,6 +11,7 @@ import com.microsoft.kiota.serialization.ParsableFactory;
 import com.sphericon.generated.models.ProblemDetails;
 import com.sphericon.generated.models.WorkspaceResource;
 import com.sphericon.generated.workspace.controlgroupreport.ControlGroupReportRequestBuilder;
+import com.sphericon.generated.workspace.sendingrules.SendingRulesRequestBuilder;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -29,6 +30,14 @@ public class WorkspaceRequestBuilder extends BaseRequestBuilder {
         return new ControlGroupReportRequestBuilder(pathParameters, requestAdapter);
     }
     /**
+     * The sendingRules property
+     * @return a {@link SendingRulesRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public SendingRulesRequestBuilder sendingRules() {
+        return new SendingRulesRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
      * Instantiates a new {@link WorkspaceRequestBuilder} and sets the default values.
      * @param pathParameters Path parameters for the request
      * @param requestAdapter The request adapter to use to execute the requests.
@@ -45,7 +54,7 @@ public class WorkspaceRequestBuilder extends BaseRequestBuilder {
         super(requestAdapter, "{+baseurl}/workspace", rawUrl);
     }
     /**
-     * Read the Workspace the token acts in: its name, postal address, confirmed opt-in, Engagement tracking default, Link identity token settings, time zone, Send cap and sending rules. Readthe postal address before arming marketing email: an empty one refuses it, and only a personcan set it. Read the Send cap to explain a slow send or to plan one: a send larger than whatremains of it in the last 24 hours goes out over more than a day. Read confirmed opt-in to knowwhether a Contact needs a Confirmation before email reaches it. Read the Engagement trackingdefault to know whether a Destination with no consent recorded is tracked. Read the sendingrules to explain a marketing message that waits or is skipped: a Frequency cap limits themarketing messages one Destination receives per period, and a Sending window the hours amarketing text goes out in the recipient&apos;s local time. Read-only: no operation changes the Sendcap, the postal address, confirmed opt-in, the Engagement tracking default or the sendingrules.
+     * Read the Workspace the token acts in: its name, postal address, confirmed opt-in, Engagement tracking default, Link identity token settings, time zone and Send cap. Readthe postal address before arming marketing email: an empty one refuses it, and only a personcan set it. Read the Send cap to explain a slow send or to plan one: a send larger than whatremains of it in the last 24 hours goes out over more than a day. Read confirmed opt-in to knowwhether a Contact needs a Confirmation before email reaches it. Read the Engagement trackingdefault to know whether a Destination with no consent recorded is tracked. Read-only: nooperation changes the Send cap, the postal address, confirmed opt-in or the Engagement trackingdefault.
      * @return a {@link WorkspaceResource}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
@@ -54,7 +63,7 @@ public class WorkspaceRequestBuilder extends BaseRequestBuilder {
         return get(null);
     }
     /**
-     * Read the Workspace the token acts in: its name, postal address, confirmed opt-in, Engagement tracking default, Link identity token settings, time zone, Send cap and sending rules. Readthe postal address before arming marketing email: an empty one refuses it, and only a personcan set it. Read the Send cap to explain a slow send or to plan one: a send larger than whatremains of it in the last 24 hours goes out over more than a day. Read confirmed opt-in to knowwhether a Contact needs a Confirmation before email reaches it. Read the Engagement trackingdefault to know whether a Destination with no consent recorded is tracked. Read the sendingrules to explain a marketing message that waits or is skipped: a Frequency cap limits themarketing messages one Destination receives per period, and a Sending window the hours amarketing text goes out in the recipient&apos;s local time. Read-only: no operation changes the Sendcap, the postal address, confirmed opt-in, the Engagement tracking default or the sendingrules.
+     * Read the Workspace the token acts in: its name, postal address, confirmed opt-in, Engagement tracking default, Link identity token settings, time zone and Send cap. Readthe postal address before arming marketing email: an empty one refuses it, and only a personcan set it. Read the Send cap to explain a slow send or to plan one: a send larger than whatremains of it in the last 24 hours goes out over more than a day. Read confirmed opt-in to knowwhether a Contact needs a Confirmation before email reaches it. Read the Engagement trackingdefault to know whether a Destination with no consent recorded is tracked. Read-only: nooperation changes the Send cap, the postal address, confirmed opt-in or the Engagement trackingdefault.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link WorkspaceResource}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -67,7 +76,7 @@ public class WorkspaceRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, WorkspaceResource::createFromDiscriminatorValue);
     }
     /**
-     * Read the Workspace the token acts in: its name, postal address, confirmed opt-in, Engagement tracking default, Link identity token settings, time zone, Send cap and sending rules. Readthe postal address before arming marketing email: an empty one refuses it, and only a personcan set it. Read the Send cap to explain a slow send or to plan one: a send larger than whatremains of it in the last 24 hours goes out over more than a day. Read confirmed opt-in to knowwhether a Contact needs a Confirmation before email reaches it. Read the Engagement trackingdefault to know whether a Destination with no consent recorded is tracked. Read the sendingrules to explain a marketing message that waits or is skipped: a Frequency cap limits themarketing messages one Destination receives per period, and a Sending window the hours amarketing text goes out in the recipient&apos;s local time. Read-only: no operation changes the Sendcap, the postal address, confirmed opt-in, the Engagement tracking default or the sendingrules.
+     * Read the Workspace the token acts in: its name, postal address, confirmed opt-in, Engagement tracking default, Link identity token settings, time zone and Send cap. Readthe postal address before arming marketing email: an empty one refuses it, and only a personcan set it. Read the Send cap to explain a slow send or to plan one: a send larger than whatremains of it in the last 24 hours goes out over more than a day. Read confirmed opt-in to knowwhether a Contact needs a Confirmation before email reaches it. Read the Engagement trackingdefault to know whether a Destination with no consent recorded is tracked. Read-only: nooperation changes the Send cap, the postal address, confirmed opt-in or the Engagement trackingdefault.
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -75,7 +84,7 @@ public class WorkspaceRequestBuilder extends BaseRequestBuilder {
         return toGetRequestInformation(null);
     }
     /**
-     * Read the Workspace the token acts in: its name, postal address, confirmed opt-in, Engagement tracking default, Link identity token settings, time zone, Send cap and sending rules. Readthe postal address before arming marketing email: an empty one refuses it, and only a personcan set it. Read the Send cap to explain a slow send or to plan one: a send larger than whatremains of it in the last 24 hours goes out over more than a day. Read confirmed opt-in to knowwhether a Contact needs a Confirmation before email reaches it. Read the Engagement trackingdefault to know whether a Destination with no consent recorded is tracked. Read the sendingrules to explain a marketing message that waits or is skipped: a Frequency cap limits themarketing messages one Destination receives per period, and a Sending window the hours amarketing text goes out in the recipient&apos;s local time. Read-only: no operation changes the Sendcap, the postal address, confirmed opt-in, the Engagement tracking default or the sendingrules.
+     * Read the Workspace the token acts in: its name, postal address, confirmed opt-in, Engagement tracking default, Link identity token settings, time zone and Send cap. Readthe postal address before arming marketing email: an empty one refuses it, and only a personcan set it. Read the Send cap to explain a slow send or to plan one: a send larger than whatremains of it in the last 24 hours goes out over more than a day. Read confirmed opt-in to knowwhether a Contact needs a Confirmation before email reaches it. Read the Engagement trackingdefault to know whether a Destination with no consent recorded is tracked. Read-only: nooperation changes the Send cap, the postal address, confirmed opt-in or the Engagement trackingdefault.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */

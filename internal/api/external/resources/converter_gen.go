@@ -2883,29 +2883,29 @@ func (c *ConverterImpl) SendingDomainToResource(source sendingdomains.View) exte
 		externalapiSendingDomainResource.DkimSelector = *pString2
 	}
 	externalapiSendingDomainResource.Verified = sendingDomainVerified(source.Domain)
+	var pTimeTime *time.Time
+	if source.Domain != nil {
+		pTimeTime = source.Domain.LastCheckedAt
+	}
+	externalapiSendingDomainResource.LastCheckedAt = nilTimestamp(pTimeTime)
+	var pTimeTime2 *time.Time
+	if source.Domain != nil {
+		pTimeTime2 = source.Domain.VerifiedAt
+	}
+	externalapiSendingDomainResource.VerifiedAt = nilTimestamp(pTimeTime2)
 	externalapiSendingDomainResource.DkimRecord = c.DnsRecordToResource(source.Records.DKIM)
 	externalapiSendingDomainResource.Envelopes = c.SendingDomainEnvelopesToResource(source.Envelopes)
 	externalapiSendingDomainResource.DmarcRecord = c.DnsRecordToResource(source.Records.DMARC)
-	var pTimeTime *time.Time
-	if source.Domain != nil {
-		pTimeTime = source.Domain.DmarcCheckedAt
-	}
-	externalapiSendingDomainResource.DmarcCheckedAt = nilTimestamp(pTimeTime)
-	var pTimeTime2 *time.Time
-	if source.Domain != nil {
-		pTimeTime2 = source.Domain.DmarcFoundAt
-	}
-	externalapiSendingDomainResource.DmarcFoundAt = nilTimestamp(pTimeTime2)
 	var pTimeTime3 *time.Time
 	if source.Domain != nil {
-		pTimeTime3 = source.Domain.LastCheckedAt
+		pTimeTime3 = source.Domain.DmarcCheckedAt
 	}
-	externalapiSendingDomainResource.LastCheckedAt = nilTimestamp(pTimeTime3)
+	externalapiSendingDomainResource.DmarcCheckedAt = nilTimestamp(pTimeTime3)
 	var pTimeTime4 *time.Time
 	if source.Domain != nil {
-		pTimeTime4 = source.Domain.VerifiedAt
+		pTimeTime4 = source.Domain.DmarcFoundAt
 	}
-	externalapiSendingDomainResource.VerifiedAt = nilTimestamp(pTimeTime4)
+	externalapiSendingDomainResource.DmarcFoundAt = nilTimestamp(pTimeTime4)
 	var pTimeTime5 *time.Time
 	if source.Domain != nil {
 		pTimeTime5 = source.Domain.VerificationLostAt
@@ -3870,7 +3870,6 @@ func (c *ConverterImpl) WorkspaceToResource(source *ent.Workspace) external.Work
 		}
 		externalapiWorkspaceResource.Timezone = workspaceTimezone((*source).Timezone)
 		// externalapiWorkspaceResource.SendCap: ignore
-		// externalapiWorkspaceResource.SendingRules: ignore
 		externalapiWorkspaceResource.Revision = revision((*source).Revision)
 	}
 	return externalapiWorkspaceResource

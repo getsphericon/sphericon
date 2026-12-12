@@ -4,13 +4,15 @@
 // expiry is after the clock, and a lapsed one is ignored at once, with no cleanup job.
 //
 // It also sets (idempotently) and clears a hold for the service endpoints (ee/api/staff, through
-// the module ee/domain/insights/workspaceoversight), which only authorize and validate. It works through the scoped client and holds no raw client.
+// the module ee/domain/insights/workspaceoversight), which only authorize and validate. It works through the scoped client, and holds the raw client only for StandingsWith, the one read across Workspaces.
 package holds
 
 import (
 	"context"
 	"fmt"
 	"time"
+
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	enthold "github.com/getsphericon/sphericon/ent/hold"
@@ -119,20 +121,22 @@ func standingOf(ws *ent.Workspace, staff []*ent.Hold, staffHonoured bool) Standi
 // clears a Staff hold. The one thing that varies between editions is whether Staff holds are
 // honoured (the `staff` license).
 type Holds struct {
+	client    *ent.Client
 	honoured  func() bool
 	maxExpiry time.Duration
 	now       func() time.Time
 }
 
-// New builds the module. honoured reports whether Staff holds count at all (deletion and
+// New builds the module. client is the raw client of StandingsWith, the one read across Workspaces;
+// honoured reports whether Staff holds count at all (deletion and
 // suspension always do); maxExpiry is how far ahead of the clock a set may put a hold's expiry
 // (SPHERICON_STAFF_HOLD_MAX_EXPIRY; zero is DefaultMaxExpiry); now is the clock a hold's expiry is
 // read and checked against.
-func New(honoured func() bool, maxExpiry time.Duration, now func() time.Time) *Holds {
+func New(client *ent.Client, honoured func() bool, maxExpiry time.Duration, now func() time.Time) *Holds {
 	if maxExpiry <= 0 {
 		maxExpiry = DefaultMaxExpiry
 	}
-	return &Holds{honoured: honoured, maxExpiry: maxExpiry, now: now}
+	return &Holds{client: client, honoured: honoured, maxExpiry: maxExpiry, now: now}
 }
 
 // Standing is the standing of the scope's Workspace now, as this instance honours it: one query
@@ -158,6 +162,28 @@ func (h *Holds) StandingWith(ctx context.Context, s *ent.Scoped, ws *ent.Workspa
 		}
 	}
 	return standingOf(ws, staff, honoured), nil
+}
+
+// StandingsWith is StandingWith of each Workspace row of wss, by Workspace id, whose active Staff
+// holds it reads in one query for all of them (none when they are not honoured).
+func (h *Holds) StandingsWith(ctx context.Context, wss []*ent.Workspace) (map[int64]Standing, error) {
+	honoured := h.honoured()
+	staff := map[int64][]*ent.Hold{}
+	if honoured && len(wss) > 0 {
+		rows, err := h.client.Hold.Query().
+			Where(enthold.WorkspaceIDIn(lo.Map(wss, func(ws *ent.Workspace, _ int) int64 { return ws.ID })...), ActiveAt(h.now())).
+			Order(enthold.ByWorkspaceID(), enthold.ByKey()).
+			All(ctx)
+		if err != nil {
+			return nil, err
+		}
+		for _, r := range rows {
+			staff[r.WorkspaceID] = append(staff[r.WorkspaceID], r)
+		}
+	}
+	return lo.SliceToMap(wss, func(ws *ent.Workspace) (int64, Standing) {
+		return ws.ID, standingOf(ws, staff[ws.ID], honoured)
+	}), nil
 }
 
 // ReasonOf is the reason a send is Held for the scope's Workspace, whose row is ws, "" when it may

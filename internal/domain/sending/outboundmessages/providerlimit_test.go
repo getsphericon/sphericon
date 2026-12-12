@@ -301,7 +301,7 @@ func TestSentMessageIsStampedWithItsIntegrationAndCountsAsUsage(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 	m := newModule(env)
 
-	before, err := providerlimit.New(time.Now).Usage(t.Context(), acme(env))
+	before, err := providerlimit.New(nil, time.Now).Usage(t.Context(), acme(env))
 	require.NoError(t, err)
 
 	res := send(t, m, env, "bc:usage")
@@ -312,7 +312,7 @@ func TestSentMessageIsStampedWithItsIntegrationAndCountsAsUsage(t *testing.T) {
 	require.NotNil(t, msg.IntegrationID, "the message records the Integration it went through")
 	assert.Equal(t, int64(fixtures.IntegrationAcmeDefaultID), *msg.IntegrationID)
 
-	after, err := providerlimit.New(time.Now).Usage(t.Context(), acme(env))
+	after, err := providerlimit.New(nil, time.Now).Usage(t.Context(), acme(env))
 	require.NoError(t, err)
 	assert.Equal(t, before[fixtures.IntegrationAcmeDefaultID]+1, after[fixtures.IntegrationAcmeDefaultID])
 }

@@ -316,3 +316,8 @@ func WorkspaceControlGroupReport() applink.Link {
 func WorkspaceGet() applink.Link {
 	return applink.NewEndpoint(paths.API + "/workspace").Link()
 }
+
+// WorkspaceSendingRules is the link of GET /api/workspace/sending-rules (Workspace_sendingRules).
+func WorkspaceSendingRules() applink.Link {
+	return applink.NewEndpoint(paths.API + "/workspace/sending-rules").Link()
+}

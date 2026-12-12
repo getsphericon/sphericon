@@ -44820,8 +44820,12 @@ type SendingDomainResource struct {
 	Domain string `json:"domain"`
 	// DKIM selector; the record host is "._domainkey.".
 	DkimSelector string `json:"dkimSelector"`
-	// Whether the domain is verified now: it has a `verifiedAt` and no `verificationLostAt` since.
+	// Whether the domain is verified now: its DNS record was found.
 	Verified bool `json:"verified"`
+	// When the DNS record was most recently checked (null = never).
+	LastCheckedAt NilTimestamp `json:"lastCheckedAt"`
+	// When the domain most recently became verified (null = never verified or pending).
+	VerifiedAt NilTimestamp `json:"verifiedAt"`
 	// The required DKIM TXT record.
 	DkimRecord DnsRecord `json:"dkimRecord"`
 	// The envelope of each email Integration of the Workspace, the Test inbox excepted, in the order of
@@ -44836,10 +44840,6 @@ type SendingDomainResource struct {
 	// (the DNS tree walk of RFC 9989) (null = the last lookup found none, or none has answered). The
 	// domain is bulk-ready while it is set (ADR 0012); it never gates sending.
 	DmarcFoundAt NilTimestamp `json:"dmarcFoundAt"`
-	// When the DKIM DNS was most recently checked (null = never).
-	LastCheckedAt NilTimestamp `json:"lastCheckedAt"`
-	// When the domain most recently became verified (null = never); kept after a loss.
-	VerifiedAt NilTimestamp `json:"verifiedAt"`
 	// When a re-check most recently found the verified DKIM DNS gone (null = not lost: never verified, or
 	// verified again since).
 	VerificationLostAt NilTimestamp `json:"verificationLostAt"`
@@ -44872,6 +44872,16 @@ func (s *SendingDomainResource) GetVerified() bool {
 	return s.Verified
 }
 
+// GetLastCheckedAt returns the value of LastCheckedAt.
+func (s *SendingDomainResource) GetLastCheckedAt() NilTimestamp {
+	return s.LastCheckedAt
+}
+
+// GetVerifiedAt returns the value of VerifiedAt.
+func (s *SendingDomainResource) GetVerifiedAt() NilTimestamp {
+	return s.VerifiedAt
+}
+
 // GetDkimRecord returns the value of DkimRecord.
 func (s *SendingDomainResource) GetDkimRecord() DnsRecord {
 	return s.DkimRecord
@@ -44895,16 +44905,6 @@ func (s *SendingDomainResource) GetDmarcCheckedAt() NilTimestamp {
 // GetDmarcFoundAt returns the value of DmarcFoundAt.
 func (s *SendingDomainResource) GetDmarcFoundAt() NilTimestamp {
 	return s.DmarcFoundAt
-}
-
-// GetLastCheckedAt returns the value of LastCheckedAt.
-func (s *SendingDomainResource) GetLastCheckedAt() NilTimestamp {
-	return s.LastCheckedAt
-}
-
-// GetVerifiedAt returns the value of VerifiedAt.
-func (s *SendingDomainResource) GetVerifiedAt() NilTimestamp {
-	return s.VerifiedAt
 }
 
 // GetVerificationLostAt returns the value of VerificationLostAt.
@@ -44947,6 +44947,16 @@ func (s *SendingDomainResource) SetVerified(val bool) {
 	s.Verified = val
 }
 
+// SetLastCheckedAt sets the value of LastCheckedAt.
+func (s *SendingDomainResource) SetLastCheckedAt(val NilTimestamp) {
+	s.LastCheckedAt = val
+}
+
+// SetVerifiedAt sets the value of VerifiedAt.
+func (s *SendingDomainResource) SetVerifiedAt(val NilTimestamp) {
+	s.VerifiedAt = val
+}
+
 // SetDkimRecord sets the value of DkimRecord.
 func (s *SendingDomainResource) SetDkimRecord(val DnsRecord) {
 	s.DkimRecord = val
@@ -44970,16 +44980,6 @@ func (s *SendingDomainResource) SetDmarcCheckedAt(val NilTimestamp) {
 // SetDmarcFoundAt sets the value of DmarcFoundAt.
 func (s *SendingDomainResource) SetDmarcFoundAt(val NilTimestamp) {
 	s.DmarcFoundAt = val
-}
-
-// SetLastCheckedAt sets the value of LastCheckedAt.
-func (s *SendingDomainResource) SetLastCheckedAt(val NilTimestamp) {
-	s.LastCheckedAt = val
-}
-
-// SetVerifiedAt sets the value of VerifiedAt.
-func (s *SendingDomainResource) SetVerifiedAt(val NilTimestamp) {
-	s.VerifiedAt = val
 }
 
 // SetVerificationLostAt sets the value of VerificationLostAt.
@@ -45208,6 +45208,65 @@ func (s *SendingRules) SetFrequencyCaps(val []FrequencyCap) {
 // SetSendingWindows sets the value of SendingWindows.
 func (s *SendingRules) SetSendingWindows(val []SendingWindow) {
 	s.SendingWindows = val
+}
+
+// SendingRulesHeaders wraps SendingRules with response headers.
+type SendingRulesHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptApiVersion
+	Response           SendingRules
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *SendingRulesHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *SendingRulesHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *SendingRulesHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *SendingRulesHeaders) GetSphericonVersion() OptApiVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *SendingRulesHeaders) GetResponse() SendingRules {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *SendingRulesHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *SendingRulesHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *SendingRulesHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *SendingRulesHeaders) SetSphericonVersion(val OptApiVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *SendingRulesHeaders) SetResponse(val SendingRules) {
+	s.Response = val
 }
 
 // A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation's
@@ -57563,9 +57622,6 @@ type WorkspaceResource struct {
 	// The Send cap the platform set on the Workspace, with its sends over the last 24 hours; null when no
 	// Send cap applies.
 	SendCap NilSendCap `json:"sendCap"`
-	// The Workspace's sending rules (ADR 0134, ADR 0137): its Frequency caps and its Sending windows.
-	// Read-only: only a person changes them, in the console's Workspace settings.
-	SendingRules SendingRules `json:"sendingRules"`
 	// The revision of the Workspace this answer shows (ADR 0119).
 	Revision Revision `json:"revision"`
 }
@@ -57613,11 +57669,6 @@ func (s *WorkspaceResource) GetTimezone() TimeZoneName {
 // GetSendCap returns the value of SendCap.
 func (s *WorkspaceResource) GetSendCap() NilSendCap {
 	return s.SendCap
-}
-
-// GetSendingRules returns the value of SendingRules.
-func (s *WorkspaceResource) GetSendingRules() SendingRules {
-	return s.SendingRules
 }
 
 // GetRevision returns the value of Revision.
@@ -57668,11 +57719,6 @@ func (s *WorkspaceResource) SetTimezone(val TimeZoneName) {
 // SetSendCap sets the value of SendCap.
 func (s *WorkspaceResource) SetSendCap(val NilSendCap) {
 	s.SendCap = val
-}
-
-// SetSendingRules sets the value of SendingRules.
-func (s *WorkspaceResource) SetSendingRules(val SendingRules) {
-	s.SendingRules = val
 }
 
 // SetRevision sets the value of Revision.

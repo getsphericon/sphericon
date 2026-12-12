@@ -126,22 +126,6 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("sendCap", value); }
         }
 #endif
-        /// <summary>The Workspace&apos;s sending rules (ADR 0134, ADR 0137): its Frequency caps and its Sending windows.Read-only: only a person changes them, in the console&apos;s Workspace settings.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Sphericon.Generated.Models.SendingRules? SendingRules
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SendingRules?>("sendingRules"); }
-            set { BackingStore?.Set("sendingRules", value); }
-        }
-#nullable restore
-#else
-        public global::Sphericon.Generated.Models.SendingRules SendingRules
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SendingRules>("sendingRules"); }
-            set { BackingStore?.Set("sendingRules", value); }
-        }
-#endif
         /// <summary>The IANA time zone every analytics report counts its days in (ADR 0057)</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -193,7 +177,6 @@ namespace Sphericon.Generated.Models
                 { "requireConfirmedOptIn", n => { RequireConfirmedOptIn = n.GetBoolValue(); } },
                 { "revision", n => { Revision = n.GetIntValue(); } },
                 { "sendCap", n => { SendCap = n.GetObjectValue<global::Sphericon.Generated.Models.SendCap>(global::Sphericon.Generated.Models.SendCap.CreateFromDiscriminatorValue); } },
-                { "sendingRules", n => { SendingRules = n.GetObjectValue<global::Sphericon.Generated.Models.SendingRules>(global::Sphericon.Generated.Models.SendingRules.CreateFromDiscriminatorValue); } },
                 { "timezone", n => { Timezone = n.GetStringValue(); } },
             };
         }
@@ -213,7 +196,6 @@ namespace Sphericon.Generated.Models
             writer.WriteBoolValue("requireConfirmedOptIn", RequireConfirmedOptIn);
             writer.WriteIntValue("revision", Revision);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.SendCap>("sendCap", SendCap);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.SendingRules>("sendingRules", SendingRules);
             writer.WriteStringValue("timezone", Timezone);
             writer.WriteAdditionalData(AdditionalData);
         }

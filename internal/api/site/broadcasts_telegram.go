@@ -6,19 +6,15 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
-	"github.com/getsphericon/sphericon/internal/kernel/convert"
 )
 
 // A Telegram Broadcast through Telegram's own endpoints (ADR 0210): each handler builds Telegram's
 // domain input and reads the Broadcast on Telegram, so one of another Channel is not found.
 // Telegram has no Test send (ADR 0080).
 
-// telegramBroadcastResource maps a Telegram Broadcast's view and attaches what the converter
-// cannot see: its figures and its progress while it is sending (ADR 0023).
+// telegramBroadcastResource maps a Telegram Broadcast's view.
 func telegramBroadcastResource(v broadcasts.View) *siteapi.SiteTelegramBroadcastResource {
-	res := mapper.TelegramBroadcastToResource(v.Broadcast)
-	res.Stats = mapper.TelegramBroadcastFiguresToResource(v.DetailFigures())
-	res.Progress = convert.NilVia[siteapi.NilSiteBroadcastProgress](v.Progress, mapper.BroadcastProgressToResource)
+	res := mapper.TelegramBroadcastToResource(v)
 	return &res
 }
 

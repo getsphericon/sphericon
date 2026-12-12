@@ -3,7 +3,6 @@ package staff
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
 )
 
@@ -14,9 +13,5 @@ func (h *ServiceHandlers) ServiceWorkspaceFeedList(ctx context.Context, params s
 	if err != nil {
 		return nil, err
 	}
-	return serviceMapper.WorkspaceFeedPage(page.Map(func(e workspaceoversight.FeedEntry) serviceapi.ServiceWorkspaceResource {
-		item := serviceMapper.WorkspaceToResource(e.Workspace)
-		item.Owners = serviceMapper.OwnersToResources(e.Owners)
-		return item
-	})), nil
+	return serviceMapper.WorkspaceFeedPage(page), nil
 }

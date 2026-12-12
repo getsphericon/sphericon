@@ -77,7 +77,9 @@ func TestSitePublicConfirmationsPerform(t *testing.T) {
 		Destination: *c.Email, WorkspaceID: fixtures.AcmeID, ContactID: c.ID,
 	})
 	err = anon.SitePublicConfirmationsPerform(ctx, siteapi.SitePublicConfirmationsPerformParams{Token: expired})
-	testhelper.SiteRefusal(t, err, http.StatusGone, "an expired token is a 410")
+	problem := testhelper.SiteRefusal(t, err, http.StatusGone, "an expired token is a 410")
+	assert.Equal(t, "gone", string(problem.Code))
+	assert.NotEqual(t, "confirmation link expired", problem.Detail, "the message is the catalogue's, not the handler's")
 	assert.Equal(t, 1, count(), "an expired token records nothing more")
 }
 

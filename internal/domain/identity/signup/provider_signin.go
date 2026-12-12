@@ -66,11 +66,13 @@ type ProviderSignInResult struct {
 	// ChallengeBinding is what the login challenge of SecondFactorDue is keyed to
 	// (secondfactors.Module.ChallengeBinding).
 	ChallengeBinding string
-	// Added: the link flow added the Linked identity now; false when the User already had it,
-	// which makes the link a fresh provider login.
-	Added bool
-	// At is the time of the provider login, by the Instance clock.
+	// At is the time of the provider answer, by the Instance clock.
 	At time.Time
+	// LoginAt is the provider login time the session keeps, nil when the session keeps the one it
+	// had: At for a sign-in, and for a link of a provider account the User already had (a fresh
+	// provider login); nil for a link that added a new provider account, which proves nothing
+	// about the person (a stolen session could add its own).
+	LoginAt *time.Time
 }
 
 // SignInWithProvider is the sign-in through a Sign-in provider (ADR 0048, ADR 0111): it completes
@@ -139,7 +141,7 @@ func (m *Module) SignInWithProvider(ctx context.Context, in ProviderSignInInput)
 		return nil, err
 	}
 	m.users.RecordLogin(ctx, usr, flow.Provider)
-	return &ProviderSignInResult{Outcome: SignedIn, User: usr, At: at}, nil
+	return &ProviderSignInResult{Outcome: SignedIn, User: usr, At: at, LoginAt: &at}, nil
 }
 
 // LinkStartInput is a link of the Sign-in provider Provider (its registry name) the signed-in
@@ -196,7 +198,11 @@ func (m *Module) linkIdentity(ctx context.Context, flow signinprovider.Flow, ses
 	if err != nil {
 		return nil, err
 	}
-	return &ProviderSignInResult{Outcome: IdentityLinked, User: link.User, Added: link.Added, At: at}, nil
+	res := &ProviderSignInResult{Outcome: IdentityLinked, User: link.User, At: at}
+	if !link.Added {
+		res.LoginAt = &at
+	}
+	return res, nil
 }
 
 // signInWithIdentity applies a provider's answer to a sign-in: it reads the facts, takes the one

@@ -6,6 +6,8 @@ import (
 	"log/slog"
 	"time"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 )
@@ -67,6 +69,20 @@ func (m *Module) SendCapStatus(ctx context.Context, s *ent.Scoped, ws *ent.Works
 		return nil, fmt.Errorf("outbound: count the sends of the last 24 hours: %w", err)
 	}
 	return &providerlimit.SendCapStatus{PerDay: *perDay, Sent24h: sent}, nil
+}
+
+// SendCapStatuses is SendCapStatus of each Workspace of wss, by Workspace id, whose sends it reads in
+// one query for all of them. A Workspace to which no Send cap applies is absent, and with none
+// applying to any, no query is run.
+func (m *Module) SendCapStatuses(ctx context.Context, wss []*ent.Workspace) (map[int64]*providerlimit.SendCapStatus, error) {
+	capped := lo.Filter(wss, func(ws *ent.Workspace, _ int) bool { return m.sendCaps.Of(ws) != nil })
+	sent, err := m.limits.SentLast24hOf(ctx, lo.Map(capped, func(ws *ent.Workspace, _ int) int64 { return ws.ID }))
+	if err != nil {
+		return nil, fmt.Errorf("outbound: count the sends of the last 24 hours: %w", err)
+	}
+	return lo.SliceToMap(capped, func(ws *ent.Workspace) (int64, *providerlimit.SendCapStatus) {
+		return ws.ID, &providerlimit.SendCapStatus{PerDay: *m.sendCaps.Of(ws), Sent24h: sent[ws.ID]}
+	}), nil
 }
 
 // SendCapWait is how long the Workspace's Send cap holds back the messages SendCapDrain was asked

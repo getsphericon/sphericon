@@ -168,6 +168,7 @@ var operationRolesBearerAuth = map[string][]string{
 	WebhooksUpdateOperation:              []string{},
 	WorkspaceControlGroupReportOperation: []string{},
 	WorkspaceGetOperation:                []string{},
+	WorkspaceSendingRulesOperation:       []string{},
 }
 
 // GetRolesForBearerAuth returns the required roles for the given operation.

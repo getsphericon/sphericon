@@ -208,7 +208,7 @@ class SendingDomainResource implements AdditionalDataHolder, BackedModel, Parsab
     }
 
     /**
-     * Gets the lastCheckedAt property value. When the DKIM DNS was most recently checked (null = never)
+     * Gets the lastCheckedAt property value. When the DNS record was most recently checked (null = never)
      * @return Timestamp|null
     */
     public function getLastCheckedAt(): ?Timestamp {
@@ -244,7 +244,7 @@ class SendingDomainResource implements AdditionalDataHolder, BackedModel, Parsab
     }
 
     /**
-     * Gets the verified property value. Whether the domain is verified now: it has a `verifiedAt` and no `verificationLostAt` since
+     * Gets the verified property value. Whether the domain is verified now: its DNS record was found
      * @return bool|null
     */
     public function getVerified(): ?bool {
@@ -256,7 +256,7 @@ class SendingDomainResource implements AdditionalDataHolder, BackedModel, Parsab
     }
 
     /**
-     * Gets the verifiedAt property value. When the domain most recently became verified (null = never); kept after a loss
+     * Gets the verifiedAt property value. When the domain most recently became verified (null = never verified or pending)
      * @return Timestamp|null
     */
     public function getVerifiedAt(): ?Timestamp {
@@ -387,7 +387,7 @@ class SendingDomainResource implements AdditionalDataHolder, BackedModel, Parsab
     }
 
     /**
-     * Sets the lastCheckedAt property value. When the DKIM DNS was most recently checked (null = never)
+     * Sets the lastCheckedAt property value. When the DNS record was most recently checked (null = never)
      * @param Timestamp|null $value Value to set for the lastCheckedAt property.
     */
     public function setLastCheckedAt(?Timestamp $value): void {
@@ -411,7 +411,7 @@ class SendingDomainResource implements AdditionalDataHolder, BackedModel, Parsab
     }
 
     /**
-     * Sets the verified property value. Whether the domain is verified now: it has a `verifiedAt` and no `verificationLostAt` since
+     * Sets the verified property value. Whether the domain is verified now: its DNS record was found
      * @param bool|null $value Value to set for the verified property.
     */
     public function setVerified(?bool $value): void {
@@ -419,7 +419,7 @@ class SendingDomainResource implements AdditionalDataHolder, BackedModel, Parsab
     }
 
     /**
-     * Sets the verifiedAt property value. When the domain most recently became verified (null = never); kept after a loss
+     * Sets the verifiedAt property value. When the domain most recently became verified (null = never verified or pending)
      * @param Timestamp|null $value Value to set for the verifiedAt property.
     */
     public function setVerifiedAt(?Timestamp $value): void {

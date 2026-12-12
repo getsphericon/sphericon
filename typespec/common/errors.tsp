@@ -67,7 +67,7 @@ enum ProblemCode {
   @status(409)
   inUse: "in_use",
 
-  /** The answer's resource is gone for good (an expired confirmation link) */
+  /** The answer's resource is gone for good (an expired confirmation or email verification link) */
   @status(410)
   @generic
   gone: "gone",

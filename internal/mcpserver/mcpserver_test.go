@@ -80,7 +80,7 @@ var (
 		"integrations_get", "integrations_list", "messages_get", "presets_list", "rule_firings_list", "rules_get", "rules_list", "rules_review",
 		"segments_get", "segments_list", "sending_domains_get", "sending_domains_list", "sending_domains_rates",
 		"suppressions_get", "suppressions_list", "tags_list", "tags_list_for_contact", "templates_get", "templates_list", "tracking_domains_get", "tracking_domains_list",
-		"unsubscribes_get", "unsubscribes_list", "webhooks_get", "webhooks_list", "whoami", "workspace_control_group_report", "workspace_get",
+		"unsubscribes_get", "unsubscribes_list", "webhooks_get", "webhooks_list", "whoami", "workspace_control_group_report", "workspace_get", "workspace_sending_rules",
 		"automations_dry_run_http_step", "contact_exports_create", "destinations_lookup", "email_lint", "rules_dry_run", "segments_preview",
 	}
 	createTools = []string{
@@ -542,11 +542,11 @@ func TestMCPReadsTheControlGroupReport(t *testing.T) {
 }
 
 // An agent reads its Workspace's sending rules (ADR 0134, ADR 0137) through the tool projected from
-// GET /workspace; no tool changes them.
-func TestMCPWorkspaceGetReadsTheSendingRules(t *testing.T) {
+// GET /workspace/sending-rules; no tool changes them.
+func TestMCPReadsTheSendingRules(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	res := call(t, env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeContactsRead)), "workspace_get", nil)
+	res := call(t, env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeContactsRead)), "workspace_sending_rules", nil)
 	require.False(t, res.IsError, res.Text)
 	type frequencyCap struct {
 		Channel       string `json:"channel"`
@@ -556,15 +556,13 @@ func TestMCPWorkspaceGetReadsTheSendingRules(t *testing.T) {
 	type window struct {
 		Channel string `json:"channel"`
 	}
-	var ws struct {
-		SendingRules struct {
-			FrequencyCaps  []frequencyCap `json:"frequencyCaps"`
-			SendingWindows []window       `json:"sendingWindows"`
-		} `json:"sendingRules"`
+	var rules struct {
+		FrequencyCaps  []frequencyCap `json:"frequencyCaps"`
+		SendingWindows []window       `json:"sendingWindows"`
 	}
-	require.NoError(t, json.Unmarshal([]byte(res.Text), &ws))
-	assert.Equal(t, []frequencyCap{{Channel: "sms", MaxMessages: 3, PeriodMinutes: 1440}}, ws.SendingRules.FrequencyCaps)
-	assert.Equal(t, []window{{Channel: "sms"}}, ws.SendingRules.SendingWindows)
+	require.NoError(t, json.Unmarshal([]byte(res.Text), &rules))
+	assert.Equal(t, []frequencyCap{{Channel: "sms", MaxMessages: 3, PeriodMinutes: 1440}}, rules.FrequencyCaps)
+	assert.Equal(t, []window{{Channel: "sms"}}, rules.SendingWindows)
 }
 
 // Erasure is irreversible: a token that can write Contacts cannot erase them through
