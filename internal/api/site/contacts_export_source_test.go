@@ -15,8 +15,8 @@ func TestSiteContactsExportShowsTheEventSourceContactSource(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	res, err := env.SiteActor(t, fixtures.GothamOwnerGusEmail).SiteContactsExport(t.Context(), siteapi.SiteContactsExportParams{
-		WorkspaceId: fixtures.GothamID,
-		ID:          siteapi.NewOptEntityId(siteapi.EntityId(fixtures.ContactGothamEventSourceID)),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GothamID),
+		ID:          siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.ContactGothamEventSourceID)),
 	})
 	require.NoError(t, err)
 	doc := readSiteExport(t, res)

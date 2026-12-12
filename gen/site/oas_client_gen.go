@@ -17811,8 +17811,8 @@ func (c *Client) sendSiteEventSourcesArchive(ctx context.Context, params SiteEve
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := int64(params.WorkspaceId); true {
-				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			if unwrapped := string(params.WorkspaceId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {
@@ -17833,8 +17833,8 @@ func (c *Client) sendSiteEventSourcesArchive(ctx context.Context, params SiteEve
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := int64(params.ID); true {
-				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			if unwrapped := string(params.ID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {
@@ -17970,8 +17970,8 @@ func (c *Client) sendSiteEventSourcesCreate(ctx context.Context, request *SiteCr
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := int64(params.WorkspaceId); true {
-				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			if unwrapped := string(params.WorkspaceId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {
@@ -18108,8 +18108,8 @@ func (c *Client) sendSiteEventSourcesList(ctx context.Context, params SiteEventS
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := int64(params.WorkspaceId); true {
-				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			if unwrapped := string(params.WorkspaceId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {
@@ -18244,8 +18244,8 @@ func (c *Client) sendSiteEventSourcesRegenerate(ctx context.Context, params Site
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := int64(params.WorkspaceId); true {
-				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			if unwrapped := string(params.WorkspaceId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {
@@ -18266,8 +18266,8 @@ func (c *Client) sendSiteEventSourcesRegenerate(ctx context.Context, params Site
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := int64(params.ID); true {
-				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			if unwrapped := string(params.ID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {
@@ -18403,8 +18403,8 @@ func (c *Client) sendSiteEventSourcesUpdate(ctx context.Context, request *SiteUp
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := int64(params.WorkspaceId); true {
-				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			if unwrapped := string(params.WorkspaceId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {
@@ -18425,8 +18425,8 @@ func (c *Client) sendSiteEventSourcesUpdate(ctx context.Context, request *SiteUp
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := int64(params.ID); true {
-				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			if unwrapped := string(params.ID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {

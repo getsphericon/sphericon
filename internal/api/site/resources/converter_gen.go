@@ -2514,7 +2514,7 @@ func (c *ConverterImpl) EventReferenceToResource(source eventlog.Reference) site
 func (c *ConverterImpl) EventSourceToResource(source *ent.EventSource) site.SiteEventSourceResource {
 	var siteapiSiteEventSourceResource site.SiteEventSourceResource
 	if source != nil {
-		siteapiSiteEventSourceResource.ID = site.EntityId((*source).ID)
+		siteapiSiteEventSourceResource.ID = EntityID((*source).ID)
 		siteapiSiteEventSourceResource.Platform = site.EventSourcePlatform((*source).Platform)
 		siteapiSiteEventSourceResource.KeyPrefix = (*source).KeyPrefix
 		siteapiSiteEventSourceResource.ServerOnly = (*source).ServerOnly

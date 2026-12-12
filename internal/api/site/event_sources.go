@@ -4,6 +4,7 @@ import (
 	"context"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 )
 
@@ -34,7 +35,7 @@ func (h *Handlers) SiteEventSourcesCreate(ctx context.Context, req *siteapi.Site
 
 // SiteEventSourcesRegenerate replaces an Event source's Key and answers the new one once.
 func (h *Handlers) SiteEventSourcesRegenerate(ctx context.Context, params siteapi.SiteEventSourcesRegenerateParams) (*siteapi.SiteEventSourceKeyResponse, error) {
-	issued, err := h.eventSources.Regenerate(ctx, workspaceScope(ctx), int64(params.ID))
+	issued, err := h.eventSources.Regenerate(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -43,7 +44,7 @@ func (h *Handlers) SiteEventSourcesRegenerate(ctx context.Context, params siteap
 
 // SiteEventSourcesArchive archives an Event source (ADR 0100).
 func (h *Handlers) SiteEventSourcesArchive(ctx context.Context, params siteapi.SiteEventSourcesArchiveParams) (*siteapi.SiteEventSourceResource, error) {
-	row, err := h.eventSources.Archive(ctx, workspaceScope(ctx), int64(params.ID))
+	row, err := h.eventSources.Archive(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -53,7 +54,7 @@ func (h *Handlers) SiteEventSourcesArchive(ctx context.Context, params siteapi.S
 
 // SiteEventSourcesUpdate declares whether an Event source receives only from server-side sources.
 func (h *Handlers) SiteEventSourcesUpdate(ctx context.Context, req *siteapi.SiteUpdateEventSourceInput, params siteapi.SiteEventSourcesUpdateParams) (*siteapi.SiteEventSourceResource, error) {
-	row, err := h.eventSources.SetServerOnly(ctx, workspaceScope(ctx), int64(params.ID), req.ServerOnly)
+	row, err := h.eventSources.SetServerOnly(ctx, workspaceScope(ctx), resources.EntityKey(params.ID), req.ServerOnly)
 	if err != nil {
 		return nil, err
 	}

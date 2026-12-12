@@ -21,14 +21,14 @@ import (
 func createEventSource(t *testing.T, c *siteapi.Client, platform siteapi.EventSourcePlatform) *siteapi.SiteEventSourceKeyResponse {
 	t.Helper()
 	res, err := c.SiteEventSourcesCreate(t.Context(), &siteapi.SiteCreateEventSourceInput{Platform: platform},
-		siteapi.SiteEventSourcesCreateParams{WorkspaceId: fixtures.AcmeID})
+		siteapi.SiteEventSourcesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	return res
 }
 
 func listEventSources(t *testing.T, c *siteapi.Client) []siteapi.SiteEventSourceResource {
 	t.Helper()
-	list, err := c.SiteEventSourcesList(t.Context(), siteapi.SiteEventSourcesListParams{WorkspaceId: fixtures.AcmeID})
+	list, err := c.SiteEventSourcesList(t.Context(), siteapi.SiteEventSourcesListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	return list
 }
@@ -61,7 +61,7 @@ func TestAPlatformHasOneEventSource(t *testing.T) {
 
 	_, err := c.SiteEventSourcesCreate(t.Context(),
 		&siteapi.SiteCreateEventSourceInput{Platform: siteapi.EventSourcePlatformSegment},
-		siteapi.SiteEventSourcesCreateParams{WorkspaceId: fixtures.AcmeID})
+		siteapi.SiteEventSourcesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 
 	createEventSource(t, c, siteapi.EventSourcePlatformRudderstack)
@@ -75,11 +75,11 @@ func TestRegeneratingTheKeyRefusesTheOldOne(t *testing.T) {
 
 	got, err := sources.Resolve(t.Context(), created.Key)
 	require.NoError(t, err)
-	assert.Equal(t, int64(created.Resource.ID), got.ID)
+	assert.Equal(t, testhelper.Key(created.Resource.ID), got.ID)
 	assert.Equal(t, int64(fixtures.AcmeID), got.WorkspaceID)
 
 	regenerated, err := c.SiteEventSourcesRegenerate(t.Context(),
-		siteapi.SiteEventSourcesRegenerateParams{WorkspaceId: fixtures.AcmeID, ID: created.Resource.ID})
+		siteapi.SiteEventSourcesRegenerateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.Resource.ID})
 	require.NoError(t, err)
 	assert.NotEqual(t, created.Key, regenerated.Key)
 	assert.NotEqual(t, created.Resource.KeyPrefix, regenerated.Resource.KeyPrefix)
@@ -99,7 +99,7 @@ func TestRemovingAnEventSourceAndCreatingItAgainKeepsItsIdentity(t *testing.T) {
 	created := createEventSource(t, c, siteapi.EventSourcePlatformSegment)
 
 	archived, err := c.SiteEventSourcesArchive(t.Context(),
-		siteapi.SiteEventSourcesArchiveParams{WorkspaceId: fixtures.AcmeID, ID: created.Resource.ID})
+		siteapi.SiteEventSourcesArchiveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.Resource.ID})
 	require.NoError(t, err)
 	assert.False(t, archived.ArchivedAt.Null, "the archived Event source says when")
 	remaining := listEventSources(t, c)
@@ -108,7 +108,7 @@ func TestRemovingAnEventSourceAndCreatingItAgainKeepsItsIdentity(t *testing.T) {
 	require.ErrorIs(t, err, eventsources.ErrKeyInvalid, "a removed Event source takes no Key")
 
 	_, err = c.SiteEventSourcesArchive(t.Context(),
-		siteapi.SiteEventSourcesArchiveParams{WorkspaceId: fixtures.AcmeID, ID: created.Resource.ID})
+		siteapi.SiteEventSourcesArchiveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.Resource.ID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
 	again := createEventSource(t, c, siteapi.EventSourcePlatformSegment)
@@ -125,7 +125,7 @@ func TestAMemberIsRefusedEveryEventSourceOperation(t *testing.T) {
 	created := createEventSource(t, env.SiteActor(t, fixtures.OwnerJohnEmail), siteapi.EventSourcePlatformSegment)
 	c := env.SiteActor(t, fixtures.MemberMaryEmail)
 	ctx := t.Context()
-	var ws siteapi.EntityId = fixtures.AcmeID
+	ws := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 
 	_, err := c.SiteEventSourcesList(ctx, siteapi.SiteEventSourcesListParams{WorkspaceId: ws})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
@@ -143,20 +143,20 @@ func TestEventSourceChangesAreAuditedWithTheirActorAndWithoutTheKey(t *testing.T
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	created := createEventSource(t, c, siteapi.EventSourcePlatformSegment)
 	regenerated, err := c.SiteEventSourcesRegenerate(t.Context(),
-		siteapi.SiteEventSourcesRegenerateParams{WorkspaceId: fixtures.AcmeID, ID: created.Resource.ID})
+		siteapi.SiteEventSourcesRegenerateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.Resource.ID})
 	require.NoError(t, err)
 	_, err = c.SiteEventSourcesArchive(t.Context(),
-		siteapi.SiteEventSourcesArchiveParams{WorkspaceId: fixtures.AcmeID, ID: created.Resource.ID})
+		siteapi.SiteEventSourcesArchiveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.Resource.ID})
 	require.NoError(t, err)
 
 	for _, action := range []string{"event_source.create", "event_source.update", "event_source.archive"} {
-		got := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmeID, action)
+		got := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), action)
 		targets := auditTargetIDs(got)
-		require.Equal(t, []string{testhelper.ID(created.Resource.ID)}, targets, action)
+		require.Equal(t, []string{string(created.Resource.ID)}, targets, action)
 		assert.Equal(t, siteapi.AuditActorKindUser, got[0].Actor.Kind)
 		assert.Equal(t, "John", got[0].Actor.Name.Value)
 		assert.Equal(t, "event_source", got[0].Target.Type)
-		assert.Equal(t, testhelper.ID(created.Resource.ID), got[0].Target.ID.Value)
+		assert.Equal(t, string(created.Resource.ID), got[0].Target.ID.Value)
 		diff, err := json.Marshal(got[0].Diff.Value)
 		require.NoError(t, err)
 		for _, secret := range []string{created.Key, regenerated.Key} {
@@ -182,10 +182,10 @@ func TestLiveEventsFilterByTheSourceOfEachPlatformAndTheIgnoredOutcome(t *testin
 	}
 
 	segment, err := owner.SiteLiveEventsList(t.Context(), siteapi.SiteLiveEventsListParams{
-		WorkspaceId: fixtures.AcmeID, Source: siteapi.NewOptSiteTrackingSource(siteapi.SiteTrackingSourceSegment)})
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), Source: siteapi.NewOptSiteTrackingSource(siteapi.SiteTrackingSourceSegment)})
 	require.NoError(t, err)
 	rudder, err := owner.SiteLiveEventsList(t.Context(), siteapi.SiteLiveEventsListParams{
-		WorkspaceId: fixtures.AcmeID, Source: siteapi.NewOptSiteTrackingSource(siteapi.SiteTrackingSourceRudderstack),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), Source: siteapi.NewOptSiteTrackingSource(siteapi.SiteTrackingSourceRudderstack),
 		Outcome: siteapi.NewOptSiteTrackingOutcome(siteapi.SiteTrackingOutcomeIgnored)})
 	require.NoError(t, err)
 
@@ -196,7 +196,7 @@ func TestLiveEventsFilterByTheSourceOfEachPlatformAndTheIgnoredOutcome(t *testin
 func declareServerOnly(t *testing.T, c *siteapi.Client, id siteapi.EntityId, serverOnly bool) (*siteapi.SiteEventSourceResource, error) {
 	t.Helper()
 	return c.SiteEventSourcesUpdate(t.Context(), &siteapi.SiteUpdateEventSourceInput{ServerOnly: serverOnly},
-		siteapi.SiteEventSourcesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: id})
+		siteapi.SiteEventSourcesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: id})
 }
 
 func TestAnOwnerAndAnAdminDeclareAnEventSourceServerOnlyAndItIsOffByDefault(t *testing.T) {
@@ -233,7 +233,7 @@ func TestAMemberCannotDeclareAnEventSourceServerOnly(t *testing.T) {
 func TestDeclaringAnUnknownEventSourceIs404(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, err := declareServerOnly(t, env.SiteActor(t, fixtures.OwnerJohnEmail), 999999, true)
+	_, err := declareServerOnly(t, env.SiteActor(t, fixtures.OwnerJohnEmail), testhelper.EID[siteapi.EntityId](999999), true)
 
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
@@ -247,7 +247,7 @@ func TestTheServerOnlyDeclarationIsAuditedWithItsActor(t *testing.T) {
 	_, err = declareServerOnly(t, env.SiteActor(t, fixtures.AdminAliceEmail), created.Resource.ID, false)
 	require.NoError(t, err)
 
-	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmeID, "event_source.update")
+	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), "event_source.update")
 
 	actors := lo.Map(got, func(e siteapi.AuditEntryResource, _ int) string { return e.Actor.Name.Value })
 	require.ElementsMatch(t, []string{"John", "Alice"}, actors)
