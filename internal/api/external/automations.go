@@ -46,16 +46,11 @@ func (h *Handlers) AutomationsGet(ctx context.Context, params externalapi.Automa
 }
 
 func (h *Handlers) AutomationsUpdate(ctx context.Context, req *externalapi.UpdateAutomationInput, params externalapi.AutomationsUpdateParams) (*externalapi.AutomationsGetOKHeaders, error) {
-	revision, err := problem.RevisionOf(params.IfMatch)
-	if err != nil {
-		return nil, err
-	}
 	id := resources.EntityKey(params.ID)
-	in, err := inputs.AutomationUpdate(req)
+	in, err := inputs.AutomationUpdate(req, params.IfMatch)
 	if err != nil {
 		return nil, err
 	}
-	in.Revision = &revision
 	a, err := h.automations.Update(ctx, auth.TokenScoped(ctx), id, in)
 	if err != nil {
 		return nil, err

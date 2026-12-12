@@ -48,15 +48,10 @@ func (h *Handlers) RulesGet(ctx context.Context, params externalapi.RulesGetPara
 }
 
 func (h *Handlers) RulesUpdate(ctx context.Context, req *externalapi.UpdateRuleInput, params externalapi.RulesUpdateParams) (*externalapi.RulesGetOKHeaders, error) {
-	revision, err := problem.RevisionOf(params.IfMatch)
+	in, err := inputs.RuleUpdate(req, params.IfMatch)
 	if err != nil {
 		return nil, err
 	}
-	in, err := inputs.RuleUpdate(req)
-	if err != nil {
-		return nil, err
-	}
-	in.Revision = &revision
 	r, err := h.rules.Update(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), in)
 	if err != nil {
 		return nil, err

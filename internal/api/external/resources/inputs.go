@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/getsphericon/sphericon/internal/api/problem"
 	"time"
 
 	"github.com/getsphericon/sphericon/ent/automationversion"
@@ -137,9 +138,9 @@ type Inputs interface {
 	// goverter:map Doc | blocksPatch
 	// goverter:map Style | stylePatch
 	// goverter:map PreviewText | previewTextPatch
-	// The Revision is the request's If-Match, which the handler sets (problem.RevisionOf).
-	// goverter:ignore Revision
-	TemplateUpdate(source *externalapi.UpdateTemplateInput) emailtemplates.UpdateInput
+	// goverter:map Revision | ifMatchRevisionPtr
+	// goverter:context ifMatch
+	TemplateUpdate(source *externalapi.UpdateTemplateInput, ifMatch string) (emailtemplates.UpdateInput, error)
 	// A lint takes the email's document (ADR 0218) and a style, nil when the request names none.
 	// goverter:map Doc | blocksIn
 	// goverter:map PreviewText | previewTextIn
@@ -161,34 +162,38 @@ type Inputs interface {
 	SmsBroadcastContentPatch(source externalapi.SmsBroadcastContentInput) broadcasts.SMSContentPatch
 	// A Broadcast of each Channel: its content is that Channel's, an omitted one the Channel's
 	// defaults on create and the stored content on update (ADR 0119). The Revision of an update is
-	// the request's If-Match, which the handler sets (problem.RevisionOf).
+	// the request's If-Match (ifMatch), as problem.RevisionOf reads it.
 	// goverter:map Content | emailCreateContent
 	EmailBroadcastCreate(source externalapi.CreateEmailBroadcastInput) broadcasts.CreateInput
 	// goverter:map SegmentId SegmentID | entityIDPatch
 	// goverter:map Content | emailContentPatch
-	// goverter:ignore Revision
-	EmailBroadcastUpdate(source externalapi.UpdateEmailBroadcastInput) broadcasts.UpdateInput
+	// goverter:map Revision | ifMatchRevisionPtr
+	// goverter:context ifMatch
+	EmailBroadcastUpdate(source externalapi.UpdateEmailBroadcastInput, ifMatch string) (broadcasts.UpdateInput, error)
 	// goverter:map Content | smsCreateContent
 	SmsBroadcastCreate(source externalapi.CreateSmsBroadcastInput) broadcasts.CreateInput
 	// goverter:map SegmentId SegmentID | entityIDPatch
 	// goverter:map Content | smsContentPatch
-	// goverter:ignore Revision
-	SmsBroadcastUpdate(source externalapi.UpdateSmsBroadcastInput) broadcasts.UpdateInput
+	// goverter:map Revision | ifMatchRevisionPtr
+	// goverter:context ifMatch
+	SmsBroadcastUpdate(source externalapi.UpdateSmsBroadcastInput, ifMatch string) (broadcasts.UpdateInput, error)
 	// goverter:map Content | telegramCreateContent
 	TelegramBroadcastCreate(source externalapi.CreateTelegramBroadcastInput) broadcasts.CreateInput
 	// goverter:map SegmentId SegmentID | entityIDPatch
 	// goverter:map Content | telegramContentPatch
-	// goverter:ignore Revision
-	TelegramBroadcastUpdate(source externalapi.UpdateTelegramBroadcastInput) broadcasts.UpdateInput
+	// goverter:map Revision | ifMatchRevisionPtr
+	// goverter:context ifMatch
+	TelegramBroadcastUpdate(source externalapi.UpdateTelegramBroadcastInput, ifMatch string) (broadcasts.UpdateInput, error)
 	// The list's filter: the API lists every status and name, the newest first (the zero Order).
 	// goverter:map Channel Channels | broadcastChannelsIn
 	// goverter:ignore Search Statuses Order
 	BroadcastsListFilter(source externalapi.BroadcastsListParams) broadcasts.ListFilter
-	// The Revision is the request's If-Match, which the handler sets (problem.RevisionOf).
-	// goverter:ignore Revision
-	BroadcastSchedule(source *externalapi.ScheduleBroadcastInput) broadcasts.ScheduleInput
-	// goverter:ignore Revision
-	BroadcastSetSegment(source *externalapi.SetBroadcastSegmentInput) broadcasts.SetSegmentInput
+	// goverter:map Revision | ifMatchRevision
+	// goverter:context ifMatch
+	BroadcastSchedule(source *externalapi.ScheduleBroadcastInput, ifMatch string) (broadcasts.ScheduleInput, error)
+	// goverter:map Revision | ifMatchRevision
+	// goverter:context ifMatch
+	BroadcastSetSegment(source *externalapi.SetBroadcastSegmentInput, ifMatch string) (broadcasts.SetSegmentInput, error)
 	// goverter:map AutomationId AutomationID
 	// goverter:ignore Search WithFailure
 	EnrollmentsFilter(source externalapi.EnrollmentsListParams) automations.EnrollmentsFilter
@@ -204,9 +209,9 @@ type Inputs interface {
 	ContactExport(source *externalapi.ContactExportInput) dataexport.OpenInput
 
 	WebhookCreate(source *externalapi.CreateWebhookInput) webhookendpoints.CreateInput
-	// The Revision is the request's If-Match, which the handler sets (problem.RevisionOf).
-	// goverter:ignore Revision
-	WebhookUpdate(source *externalapi.UpdateWebhookInput) webhookendpoints.UpdateInput
+	// goverter:map Revision | ifMatchRevisionPtr
+	// goverter:context ifMatch
+	WebhookUpdate(source *externalapi.UpdateWebhookInput, ifMatch string) (webhookendpoints.UpdateInput, error)
 
 	// goverter:map DkimSelector Selector
 	SendingDomainCreate(source *externalapi.CreateSendingDomainInput) sendingdomains.CreateInput
@@ -218,14 +223,15 @@ type Inputs interface {
 	// goverter:ignore Tags
 	ContactCreate(source *externalapi.CreateContactInput) contacts.CreateInput
 	ContactAttributes(source externalapi.CreateContactInput) contacts.Attributes
-	// The Revision is the request's If-Match, which the handler sets (problem.RevisionOf).
-	// goverter:ignore Tags Revision
+	// goverter:ignore Tags
+	// goverter:map Revision | ifMatchRevisionPtr
 	// goverter:map . Core
-	ContactUpdate(source *externalapi.UpdateContactInput) contacts.UpdateInput
+	// goverter:context ifMatch
+	ContactUpdate(source *externalapi.UpdateContactInput, ifMatch string) (contacts.UpdateInput, error)
 
-	// The Revision is the request's If-Match, which the handler sets (problem.RevisionOf).
-	// goverter:ignore Revision
-	CustomFieldUpdate(source *externalapi.UpdateCustomFieldInput) contacts.CustomFieldUpdateInput
+	// goverter:map Revision | ifMatchRevisionPtr
+	// goverter:context ifMatch
+	CustomFieldUpdate(source *externalapi.UpdateCustomFieldInput, ifMatch string) (contacts.CustomFieldUpdateInput, error)
 	// The API asserts a Contact with the API token's authority; only the tracker sends the browser's
 	// guesses, and only the tracker claims (ADR 0171).
 	// goverter:map . Core
@@ -238,16 +244,16 @@ type Inputs interface {
 	ContactIntakes(source []externalapi.UpsertContactInput) []contacts.IntakeInput
 
 	IntegrationCreate(source *externalapi.CreateIntegrationInput) (integrations.CreateInput, error)
-	// The Revision is the request's If-Match, which the handler sets (problem.RevisionOf).
-	// goverter:ignore Revision
-	IntegrationUpdate(source *externalapi.UpdateIntegrationInput) (integrations.UpdateInput, error)
+	// goverter:map Revision | ifMatchRevisionPtr
+	// goverter:context ifMatch
+	IntegrationUpdate(source *externalapi.UpdateIntegrationInput, ifMatch string) (integrations.UpdateInput, error)
 
 	// goverter:map Condition | createSegmentCondition
 	SegmentCreate(source *externalapi.CreateSegmentInput) (segments.CreateInput, error)
 	// goverter:map Condition | segmentConditionPatch
-	// The Revision is the request's If-Match, which the handler sets (problem.RevisionOf).
-	// goverter:ignore Revision
-	SegmentUpdate(source *externalapi.UpdateSegmentInput) (segments.UpdateInput, error)
+	// goverter:map Revision | ifMatchRevisionPtr
+	// goverter:context ifMatch
+	SegmentUpdate(source *externalapi.UpdateSegmentInput, ifMatch string) (segments.UpdateInput, error)
 	// goverter:map Condition | segmentConditionIn
 	SegmentPreview(source *externalapi.PreviewSegmentInput) (segmentpreview.Input, error)
 
@@ -296,9 +302,9 @@ type Inputs interface {
 	// goverter:map Trigger Entry | automationEntryPtrIn
 	// goverter:map ExitEvents | automationExitsPtrIn
 	// goverter:map GoalEvent | automationGoalPatch
-	// The Revision is the request's If-Match, which the handler sets (problem.RevisionOf).
-	// goverter:ignore Revision
-	AutomationUpdate(source *externalapi.UpdateAutomationInput) (automations.UpdateInput, error)
+	// goverter:map Revision | ifMatchRevisionPtr
+	// goverter:context ifMatch
+	AutomationUpdate(source *externalapi.UpdateAutomationInput, ifMatch string) (automations.UpdateInput, error)
 
 	RuleActions(source []externalapi.RuleActionInput) []ruleaction.Action
 	// goverter:map . Call
@@ -306,9 +312,9 @@ type Inputs interface {
 	// goverter:map Condition | ruleConditionIn
 	RuleCreate(source *externalapi.CreateRuleInput) (rules.CreateInput, error)
 	// goverter:map Condition | ruleConditionIn
-	// The Revision is the request's If-Match, which the handler sets (problem.RevisionOf).
-	// goverter:ignore Revision
-	RuleUpdate(source *externalapi.UpdateRuleInput) (rules.UpdateInput, error)
+	// goverter:map Revision | ifMatchRevisionPtr
+	// goverter:context ifMatch
+	RuleUpdate(source *externalapi.UpdateRuleInput, ifMatch string) (rules.UpdateInput, error)
 
 	ApiTokenCreate(source *externalapi.CreateApiTokenInput) apitokens.Input
 
@@ -405,6 +411,23 @@ func engagementTrackingObservationIn(c Inputs, o externalapi.OptEngagementTracki
 
 // goverter:context backfill
 func backfillIn(backfill bool) bool { return backfill }
+
+// ifMatchRevisionPtr is the Revision an update names in its If-Match (ADR 0222), or the 400 that
+// refuses one that is no ETag of this API.
+//
+// goverter:context ifMatch
+func ifMatchRevisionPtr(ifMatch string) (*int64, error) {
+	revision, err := problem.RevisionOf(ifMatch)
+	if err != nil {
+		return nil, err
+	}
+	return &revision, nil
+}
+
+// ifMatchRevision is ifMatchRevisionPtr for an operation whose input holds the Revision by value.
+//
+// goverter:context ifMatch
+func ifMatchRevision(ifMatch string) (int64, error) { return problem.RevisionOf(ifMatch) }
 
 func stringPatch(o externalapi.OptString) patch.Field[string] { return convert.Patch(o) }
 func namePatch(o externalapi.OptName) patch.Field[string]     { return convert.StringPatch(o) }
@@ -995,17 +1018,20 @@ func BroadcastCreate(c Inputs, in *externalapi.CreateBroadcastInput) (broadcasts
 	return c.EmailBroadcastCreate(in.OneOf.CreateEmailBroadcastInput), channels.Email
 }
 
-// BroadcastUpdate is the domain's update of a Broadcast's body, whatever its Channel, and the
-// Channel the body names.
-func BroadcastUpdate(c Inputs, in *externalapi.UpdateBroadcastInput) (broadcasts.UpdateInput, channels.Channel) {
+// BroadcastUpdate is the domain's update of a Broadcast's body, whatever its Channel, on the Revision
+// the request's If-Match names, and the Channel the body names.
+func BroadcastUpdate(c Inputs, in *externalapi.UpdateBroadcastInput, ifMatch string) (broadcasts.UpdateInput, channels.Channel, error) {
 	switch sum := in.OneOf; sum.Type {
 	case externalapi.UpdateSmsBroadcastInputUpdateBroadcastInputSum:
-		return c.SmsBroadcastUpdate(sum.UpdateSmsBroadcastInput), channels.SMS
+		out, err := c.SmsBroadcastUpdate(sum.UpdateSmsBroadcastInput, ifMatch)
+		return out, channels.SMS, err
 	case externalapi.UpdateTelegramBroadcastInputUpdateBroadcastInputSum:
-		return c.TelegramBroadcastUpdate(sum.UpdateTelegramBroadcastInput), channels.Telegram
+		out, err := c.TelegramBroadcastUpdate(sum.UpdateTelegramBroadcastInput, ifMatch)
+		return out, channels.Telegram, err
 	case externalapi.UpdateEmailBroadcastInputUpdateBroadcastInputSum:
 	}
-	return c.EmailBroadcastUpdate(in.OneOf.UpdateEmailBroadcastInput), channels.Email
+	out, err := c.EmailBroadcastUpdate(in.OneOf.UpdateEmailBroadcastInput, ifMatch)
+	return out, channels.Email, err
 }
 
 // broadcastChannelPtrIn is the Channel a Segment preview is narrowed to: nil for every Channel.

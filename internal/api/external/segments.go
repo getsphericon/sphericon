@@ -6,7 +6,6 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
@@ -49,17 +48,12 @@ func (h *Handlers) SegmentsGet(ctx context.Context, params externalapi.SegmentsG
 }
 
 func (h *Handlers) SegmentsUpdate(ctx context.Context, req *externalapi.UpdateSegmentInput, params externalapi.SegmentsUpdateParams) (*externalapi.SegmentsGetOKHeaders, error) {
-	revision, err := problem.RevisionOf(params.IfMatch)
-	if err != nil {
-		return nil, err
-	}
 	ws := auth.TokenScoped(ctx)
 	id := resources.EntityKey(params.ID)
-	in, err := inputs.SegmentUpdate(req)
+	in, err := inputs.SegmentUpdate(req, params.IfMatch)
 	if err != nil {
 		return nil, err
 	}
-	in.Revision = &revision
 	s, err := h.segmentSaving.Update(ctx, ws, id, in)
 	if err != nil {
 		return nil, err

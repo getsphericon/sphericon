@@ -10,7 +10,6 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
@@ -57,15 +56,10 @@ func (h *Handlers) IntegrationsGet(ctx context.Context, params externalapi.Integ
 // IntegrationsUpdate edits an Integration. Omitting config keeps the stored credentials;
 // blank secret fields inside a supplied config keep the stored secret.
 func (h *Handlers) IntegrationsUpdate(ctx context.Context, req *externalapi.UpdateIntegrationInput, params externalapi.IntegrationsUpdateParams) (*externalapi.IntegrationsGetOKHeaders, error) {
-	revision, err := problem.RevisionOf(params.IfMatch)
+	in, err := inputs.IntegrationUpdate(req, params.IfMatch)
 	if err != nil {
 		return nil, err
 	}
-	in, err := inputs.IntegrationUpdate(req)
-	if err != nil {
-		return nil, err
-	}
-	in.Revision = &revision
 	v, err := h.integrations.Update(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), in)
 	if err != nil {
 		return nil, err

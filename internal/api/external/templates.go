@@ -6,7 +6,6 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -41,15 +40,13 @@ func (h *Handlers) TemplatesGet(ctx context.Context, params externalapi.Template
 }
 
 func (h *Handlers) TemplatesUpdate(ctx context.Context, req *externalapi.UpdateTemplateInput, params externalapi.TemplatesUpdateParams) (*externalapi.TemplatesGetOKHeaders, error) {
-	revision, err := problem.RevisionOf(params.IfMatch)
-	if err != nil {
-		return nil, err
-	}
 	id := resources.EntityKey(params.ID)
 
 	scoped := auth.TokenScoped(ctx)
-	in := inputs.TemplateUpdate(req)
-	in.Revision = &revision
+	in, err := inputs.TemplateUpdate(req, params.IfMatch)
+	if err != nil {
+		return nil, err
+	}
 	tpl, err := h.templates.Update(ctx, scoped, id, in)
 	if err != nil {
 		return nil, err

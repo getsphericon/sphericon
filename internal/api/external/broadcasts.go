@@ -6,7 +6,6 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
-	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -72,12 +71,10 @@ func (h *Handlers) BroadcastsGet(ctx context.Context, params externalapi.Broadca
 
 // BroadcastsUpdate applies a merge patch to the draft the request's If-Match names (ADR 0222).
 func (h *Handlers) BroadcastsUpdate(ctx context.Context, req *externalapi.UpdateBroadcastInput, params externalapi.BroadcastsUpdateParams) (*externalapi.BroadcastsGetOKHeaders, error) {
-	revision, err := problem.RevisionOf(params.IfMatch)
+	in, channel, err := resources.BroadcastUpdate(inputs, req, params.IfMatch)
 	if err != nil {
 		return nil, err
 	}
-	in, channel := resources.BroadcastUpdate(inputs, req)
-	in.Revision = &revision
 	b, err := h.broadcasts.UpdateAs(ctx, auth.TokenScoped(ctx), broadcasts.OnChannel{Channel: channel, ID: resources.EntityKey(params.ID)}, in)
 	if err != nil {
 		return nil, err
@@ -126,12 +123,10 @@ func (h *Handlers) BroadcastsUnarchive(ctx context.Context, params externalapi.B
 
 // BroadcastsSetSegment points a draft at a Segment, on the Revision the request's If-Match names.
 func (h *Handlers) BroadcastsSetSegment(ctx context.Context, req *externalapi.SetBroadcastSegmentInput, params externalapi.BroadcastsSetSegmentParams) (*externalapi.BroadcastSummaryHeaders, error) {
-	revision, err := problem.RevisionOf(params.IfMatch)
+	in, err := inputs.BroadcastSetSegment(req, params.IfMatch)
 	if err != nil {
 		return nil, err
 	}
-	in := inputs.BroadcastSetSegment(req)
-	in.Revision = revision
 	return summarized(h.broadcastViews.SetSegment(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), in))
 }
 
@@ -139,12 +134,10 @@ func (h *Handlers) BroadcastsSetSegment(ctx context.Context, req *externalapi.Se
 // second lock"): they need broadcasts:send, which authoring scopes never imply. Over
 // MCP they additionally need mcp:send (the send effect).
 func (h *Handlers) BroadcastsSchedule(ctx context.Context, req *externalapi.ScheduleBroadcastInput, params externalapi.BroadcastsScheduleParams) (*externalapi.BroadcastSummaryHeaders, error) {
-	revision, err := problem.RevisionOf(params.IfMatch)
+	in, err := inputs.BroadcastSchedule(req, params.IfMatch)
 	if err != nil {
 		return nil, err
 	}
-	in := inputs.BroadcastSchedule(req)
-	in.Revision = revision
 	return summarized(h.broadcastViews.ScheduleAt(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), in))
 }
 

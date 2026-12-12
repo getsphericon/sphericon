@@ -47,13 +47,11 @@ func (h *Handlers) ContactsGet(ctx context.Context, params externalapi.ContactsG
 // ContactsUpdate applies a merge patch to the Contact the request's If-Match names (ADR 0222).
 func (h *Handlers) ContactsUpdate(ctx context.Context, req *externalapi.UpdateContactInput, params externalapi.ContactsUpdateParams) (*externalapi.ContactsGetOKHeaders, error) {
 	id := resources.EntityKey(params.ID)
-	revision, err := problem.RevisionOf(params.IfMatch)
+
+	in, err := inputs.ContactUpdate(req, params.IfMatch)
 	if err != nil {
 		return nil, err
 	}
-
-	in := inputs.ContactUpdate(req)
-	in.Revision = &revision
 	c, err := h.contacts.Update(ctx, auth.TokenScoped(ctx), id, in)
 	if err != nil {
 		return nil, err
