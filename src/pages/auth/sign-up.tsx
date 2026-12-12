@@ -18,11 +18,11 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
-  siteAuthSigninProvidersOptions,
   siteAuthSignUpMutation,
   siteLegalDocumentsSignupItemsOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { zSiteSignUpInput } from '../../generated/site/zod.gen.ts'
+import { signinProvidersOptions } from '../../hooks/signinProvidersOptions.ts'
 import { useBotCheck } from '../../hooks/useBotCheck.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { useSignUpNotice } from '../../hooks/useSignUpNotice.ts'
@@ -97,7 +97,7 @@ export function SignUpPage() {
 // changes at once.
 function SignUpOrInvitationOnly(props: SignUpFormProps) {
   const { t } = useTranslation()
-  const { signUpOpen } = useSuspenseQuery(siteAuthSigninProvidersOptions()).data
+  const { signUpOpen } = useSuspenseQuery(signinProvidersOptions()).data
   if (signUpOpen) {
     return <SignUpForm {...props} />
   }
@@ -183,7 +183,7 @@ function SignUpForm({ email, verificationRequired, onSignedUp }: SignUpFormProps
       await mutation.mutateAsync({
         body: {
           ...omit(value, ['confirm']),
-          ...(botCheck.token !== undefined && { turnstileToken: botCheck.token }),
+          ...botCheck.body,
         },
       })
     }

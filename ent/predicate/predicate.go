@@ -264,6 +264,9 @@ type SendingWindow func(*sql.Selector)
 // ServiceCredential is the predicate function for servicecredential builders.
 type ServiceCredential func(*sql.Selector)
 
+// SignUpSetting is the predicate function for signupsetting builders.
+type SignUpSetting func(*sql.Selector)
+
 // SignupItem is the predicate function for signupitem builders.
 type SignupItem func(*sql.Selector)
 

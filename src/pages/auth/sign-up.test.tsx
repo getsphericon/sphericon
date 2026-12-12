@@ -543,8 +543,11 @@ test('with a site key the form waits for a token, sends it, and checks again aft
   expect(widget.renders[0]).toEqual({ siteKey: 'site-key', action: 'sign_up' })
 
   await expect.element(screen.getByRole('button', { name: 'Sign up' })).toBeDisabled()
+  // The submit waits for a prerequisite, so the form says which (docs/standards/ui.md).
+  await expect.element(screen.getByText('Checking that you are not a bot…')).toBeVisible()
   await screen.getByRole('button', { name: 'Solve check' }).click()
   await expect.element(screen.getByRole('button', { name: 'Sign up' })).toBeEnabled()
+  expect(screen.getByText('Checking that you are not a bot…').query()).toBeNull()
   await fillAndSubmit(screen)
 
   await expect.element(screen.getByText('the bot check failed')).toBeInTheDocument()

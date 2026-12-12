@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signup"
+	"github.com/getsphericon/sphericon/internal/domain/identity/signupswitch"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -46,6 +47,9 @@ func TestASignedUpUsersFirstWorkspaceStartsWithTheDefaultSendCap(t *testing.T) {
 func TestOnAnInstanceWithoutSendCapsTheFirstWorkspaceStartsWithNone(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted))
 	_, err := suspension.NewDefaultSendCap(env.DB, true).SetIn(t.Context(), env.DB, new(750))
+	require.NoError(t, err)
+	// A selfhosted Instance with Users has sign-up closed until a Staff member opens it (ADR 0237).
+	_, err = testhelper.Module[*signupswitch.Module](env).SetIn(t.Context(), env.DB, true)
 	require.NoError(t, err)
 
 	first := firstWorkspace(t, env)

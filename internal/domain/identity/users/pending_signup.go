@@ -83,9 +83,6 @@ type CompletePendingSignupInput struct {
 	ID        int64
 	Consents  consentrecords.Consents
 	SurveyDue bool
-	// SignupOpen: the Instance's sign-up is open, read in tx by the caller (ADR 0237). A
-	// pending sign-up that accepts an Invitation never reads it.
-	SignupOpen bool
 }
 
 // CompletedSignup is the User a completed pending sign-up made, and the pending sign-up it came
@@ -129,7 +126,7 @@ func (a *Module) CompletePendingSignupIn(ctx context.Context, tx *ent.Client, in
 	u, err := a.completeProviderSignup(ctx, tx, ProviderLogin{
 		Provider: p.Provider, Subject: p.Subject, Email: p.Email, Name: p.Name,
 		SurveyDue:  surveyDue && inv == nil,
-		SignupOpen: in.SignupOpen || inv != nil,
+		Invitation: inv,
 	}, now)
 	if errors.Is(err, ErrEmailTaken) || errors.Is(err, ErrIdentityInUse) {
 		// Another sign-up took the address or the provider account first.

@@ -57,7 +57,7 @@ export function ResendVerificationButton({ email, variant }: ResendVerificationB
           mutation.mutate({
             body: {
               email,
-              ...(botCheck.token !== undefined && { turnstileToken: botCheck.token }),
+              ...botCheck.body,
             },
           })
         }

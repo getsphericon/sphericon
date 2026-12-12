@@ -186,6 +186,8 @@ type Tx struct {
 	SendingWindow *SendingWindowClient
 	// ServiceCredential is the client for interacting with the ServiceCredential builders.
 	ServiceCredential *ServiceCredentialClient
+	// SignUpSetting is the client for interacting with the SignUpSetting builders.
+	SignUpSetting *SignUpSettingClient
 	// SignupItem is the client for interacting with the SignupItem builders.
 	SignupItem *SignupItemClient
 	// SignupSurveyResponse is the client for interacting with the SignupSurveyResponse builders.
@@ -449,6 +451,7 @@ func (tx *Tx) init() {
 	tx.SendingDomainEnvelope = NewSendingDomainEnvelopeClient(tx.config)
 	tx.SendingWindow = NewSendingWindowClient(tx.config)
 	tx.ServiceCredential = NewServiceCredentialClient(tx.config)
+	tx.SignUpSetting = NewSignUpSettingClient(tx.config)
 	tx.SignupItem = NewSignupItemClient(tx.config)
 	tx.SignupSurveyResponse = NewSignupSurveyResponseClient(tx.config)
 	tx.StaffInvitation = NewStaffInvitationClient(tx.config)

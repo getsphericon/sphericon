@@ -37,7 +37,7 @@ export function ForgotPasswordPage() {
       mutation.mutate({
         body: {
           ...value,
-          ...(botCheck.token !== undefined && { turnstileToken: botCheck.token }),
+          ...botCheck.body,
         },
       }),
   })

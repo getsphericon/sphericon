@@ -803,6 +803,9 @@ export default interface Resources {
       "weightSum": "Total: {{sum}}%",
       "weightSumError": "The weights sum to {{sum}}%, not 100%"
     },
+    "botCheck": {
+      "checking": "Checking that you are not a bot…"
+    },
     "brandKit": {
       "accentColorLabel": "Accent color",
       "backgroundColorLabel": "Background color",

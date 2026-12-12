@@ -17,15 +17,12 @@ const (
 	keyErrorCodes = "error-codes"
 )
 
-// TurnstileQuestion is one request the Instance made to the fake `siteverify`.
-type TurnstileQuestion struct {
-	Secret, Response, RemoteIP, IdempotencyKey string
-}
-
 // FakeTurnstile is an httptest Cloudflare `siteverify` the bot check is pointed at (WithTurnstile).
 // A token it issued (Pass, PassOnHost) is accepted once, for the action and host it was made for;
-// any other token is refused like Cloudflare refuses a forged or spent one. Down makes it answer
-// nothing and Failing makes it answer a status, for the fail-closed cases.
+// any other token is refused like Cloudflare refuses a forged or spent one, and so is a request with
+// the wrong secret, or without the caller's address or an idempotency key, which the Instance always
+// sends: a test asserts the outcome, never what was asked. Down makes it answer nothing, Failing
+// makes it answer a 5xx and Rejecting a 4xx, for the fail-closed cases.
 type FakeTurnstile struct {
 	Server *httptest.Server
 	// SiteKey and SecretKey are what the Instance is configured with.
@@ -34,9 +31,9 @@ type FakeTurnstile struct {
 	mu       sync.Mutex
 	hostname string
 	tokens   map[string]issued
-	asked    []TurnstileQuestion
 	down     bool
 	status   int
+	codes    []string
 }
 
 type issued struct{ action, hostname string }
@@ -75,18 +72,21 @@ func (f *FakeTurnstile) Down() {
 	f.mu.Unlock()
 }
 
-// Failing makes the fake answer every call with status.
+// Failing makes the fake answer every call with status, a vendor failing (internal-error).
 func (f *FakeTurnstile) Failing(status int) {
 	f.mu.Lock()
 	f.status = status
+	f.codes = []string{"internal-error"}
 	f.mu.Unlock()
 }
 
-// Asked is what the Instance asked the vendor, in order.
-func (f *FakeTurnstile) Asked() []TurnstileQuestion {
+// Rejecting makes the fake answer every call with a 4xx status that refuses the token, as the
+// vendor does a malformed one.
+func (f *FakeTurnstile) Rejecting(status int) {
 	f.mu.Lock()
-	defer f.mu.Unlock()
-	return append([]TurnstileQuestion(nil), f.asked...)
+	f.status = status
+	f.codes = []string{"invalid-input-response"}
+	f.mu.Unlock()
 }
 
 func (f *FakeTurnstile) siteverify(w http.ResponseWriter, r *http.Request) {
@@ -94,12 +94,12 @@ func (f *FakeTurnstile) siteverify(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]any{keySuccess: false, keyErrorCodes: []string{"bad-request"}})
 		return
 	}
-	call := TurnstileQuestion{Secret: r.PostForm.Get("secret"), Response: r.PostForm.Get("response"), RemoteIP: r.PostForm.Get("remoteip"), IdempotencyKey: r.PostForm.Get("idempotency_key")}
+	secret, response := r.PostForm.Get("secret"), r.PostForm.Get("response")
+	askedFully := r.PostForm.Get("remoteip") != "" && r.PostForm.Get("idempotency_key") != ""
 	f.mu.Lock()
-	f.asked = append(f.asked, call)
-	down, status := f.down, f.status
-	grant, ok := f.tokens[call.Response]
-	delete(f.tokens, call.Response)
+	down, status, codes := f.down, f.status, f.codes
+	grant, ok := f.tokens[response]
+	delete(f.tokens, response)
 	f.mu.Unlock()
 	switch {
 	case down:
@@ -109,9 +109,11 @@ func (f *FakeTurnstile) siteverify(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	case status != 0:
-		writeJSON(w, status, map[string]any{keySuccess: false, keyErrorCodes: []string{"internal-error"}})
-	case call.Secret != f.SecretKey:
+		writeJSON(w, status, map[string]any{keySuccess: false, keyErrorCodes: codes})
+	case secret != f.SecretKey:
 		writeJSON(w, http.StatusOK, map[string]any{keySuccess: false, keyErrorCodes: []string{"invalid-input-secret"}})
+	case !askedFully:
+		writeJSON(w, http.StatusBadRequest, map[string]any{keySuccess: false, keyErrorCodes: []string{"bad-request"}})
 	case !ok:
 		writeJSON(w, http.StatusOK, map[string]any{keySuccess: false, keyErrorCodes: []string{"invalid-input-response"}})
 	default:

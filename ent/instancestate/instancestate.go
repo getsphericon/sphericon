@@ -3,7 +3,6 @@
 package instancestate
 
 import (
-	"fmt"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -21,8 +20,6 @@ const (
 	FieldUpdatedAt = "updated_at"
 	// FieldActivityWorkspaceID holds the string denoting the activity_workspace_id field in the database.
 	FieldActivityWorkspaceID = "activity_workspace_id"
-	// FieldSignUp holds the string denoting the sign_up field in the database.
-	FieldSignUp = "sign_up"
 	// FieldInstanceID holds the string denoting the instance_id field in the database.
 	FieldInstanceID = "instance_id"
 	// FieldTelemetryEnabled holds the string denoting the telemetry_enabled field in the database.
@@ -54,7 +51,6 @@ var Columns = []string{
 	FieldCreatedAt,
 	FieldUpdatedAt,
 	FieldActivityWorkspaceID,
-	FieldSignUp,
 	FieldInstanceID,
 	FieldTelemetryEnabled,
 	FieldNoticeAcknowledgedAt,
@@ -86,33 +82,6 @@ var (
 	DefaultTelemetryEnabled bool
 )
 
-// SignUp defines the type for the "sign_up" enum field.
-type SignUp string
-
-// SignUpModeDefault is the default value of the SignUp enum.
-const DefaultSignUp = SignUpModeDefault
-
-// SignUp values.
-const (
-	SignUpModeDefault SignUp = "mode_default"
-	SignUpOpen        SignUp = "open"
-	SignUpClosed      SignUp = "closed"
-)
-
-func (su SignUp) String() string {
-	return string(su)
-}
-
-// SignUpValidator is a validator for the "sign_up" field enum values. It is called by the builders before save.
-func SignUpValidator(su SignUp) error {
-	switch su {
-	case SignUpModeDefault, SignUpOpen, SignUpClosed:
-		return nil
-	default:
-		return fmt.Errorf("instancestate: invalid enum value for sign_up field: %q", su)
-	}
-}
-
 // OrderOption defines the ordering options for the InstanceState queries.
 type OrderOption func(*sql.Selector)
 
@@ -134,11 +103,6 @@ func ByUpdatedAt(opts ...sql.OrderTermOption) OrderOption {
 // ByActivityWorkspaceID orders the results by the activity_workspace_id field.
 func ByActivityWorkspaceID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldActivityWorkspaceID, opts...).ToFunc()
-}
-
-// BySignUp orders the results by the sign_up field.
-func BySignUp(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldSignUp, opts...).ToFunc()
 }
 
 // ByInstanceID orders the results by the instance_id field.
@@ -192,8 +156,3 @@ const (
 	ReadsOf_HasActivityWorkspaceWith = "Workspace"
 	ReadsOf_ByActivityWorkspaceField = "Workspace"
 )
-
-// Values is every value of the SignUp enum, in the schema's order.
-func (SignUp) Values() []string {
-	return []string{"mode_default", "open", "closed"}
-}

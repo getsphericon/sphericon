@@ -92,9 +92,12 @@ func TestAClosedSignUpRefusesEveryAddressTheSameWay(t *testing.T) {
 	fresh := refusedAsClosed(t, signUpAs(t, env, "grace@example.com"))
 	existing := refusedAsClosed(t, signUpAs(t, env, fixtures.OwnerJaneEmail))
 	unverified := refusedAsClosed(t, signUpAs(t, env, fixtures.FreshUnverifiedUserEmail))
+	// acme.com is a verified Join domain; a password Sign-up proves no address, so it is refused too.
+	joinDomain := refusedAsClosed(t, signUpAs(t, env, "newcomer@acme.com"))
 
 	assert.Equal(t, fresh, existing, "the answer does not say whether an address has an account (ADR 0031)")
 	assert.Equal(t, fresh, unverified)
+	assert.Equal(t, fresh, joinDomain, "nor whether its domain is a Join domain")
 	assert.Contains(t, fresh.Detail.Value, "invitation", "the message points to an Invitation")
 }
 
@@ -110,9 +113,8 @@ func TestTheFirstSignUpOfAnEmptyInstanceSucceedsWhateverTheSwitch(t *testing.T) 
 	for _, mode := range []config.Mode{config.ModeSelfHosted, config.ModeSaaS} {
 		for _, open := range []bool{true, false} {
 			t.Run(fmt.Sprintf("%s with the switch open=%t", mode, open), func(t *testing.T) {
-				env := testhelper.Setup(t, testhelper.WithMode(mode))
+				env := testhelper.Setup(t, testhelper.WithMode(mode), testhelper.WithFirstRun())
 				setSignUpSwitch(t, env, open)
-				env.RemoveEveryUser(t.Context())
 
 				err := signUpAs(t, env, "first@example.com")
 
@@ -161,8 +163,7 @@ func TestThePublicAnswerTheAuthPagesFetchSaysWhetherSignUpIsOpen(t *testing.T) {
 }
 
 func TestTheAuthPagesAnswerIsOpenOnAnEmptyInstance(t *testing.T) {
-	env := selfHosted(t)
-	env.RemoveEveryUser(t.Context())
+	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted), testhelper.WithFirstRun())
 
 	providers, err := env.SiteAnonymous(t).SiteAuthSigninProviders(t.Context())
 
