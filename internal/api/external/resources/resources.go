@@ -837,7 +837,7 @@ type Converter interface {
 	// goverter:autoMap Row
 	// goverter:map Config | integrationConfig
 	// goverter:map . Params | maskedParams
-	IntegrationToResource(source integrations.View) externalapi.IntegrationResource
+	IntegrationToResource(source integrations.View) (externalapi.IntegrationResource, error)
 
 	// A Message is the delivery record of one send: its status folds in what the provider reported.
 	// goverter:map ClaimedAt CreatedAt
@@ -1180,8 +1180,7 @@ type Converter interface {
 	SendingDomainList(source pagination.NewestPage[externalapi.SendingDomainResource]) *externalapi.SendingDomainList
 	// goverter:useEmptyOnNil:slice
 	// goverter:map Next NextCursor | omitEmpty
-	// goverter:skipCopySameType
-	IntegrationList(source pagination.NewestPage[externalapi.IntegrationResource]) *externalapi.IntegrationList
+	IntegrationList(source pagination.NewestPage[integrations.View]) (*externalapi.IntegrationList, error)
 	// A bounded set answers its items in one response (ADR 0222): no cursor, no total. Its source is
 	// a NewestPage whose Next is never set, which the target has no field for.
 	// goverter:useEmptyOnNil:slice
@@ -2211,24 +2210,24 @@ func maskedParams(v integrations.View) externalapi.JsonObject {
 
 // integrationConfig is the Integration's redacted provider config as the contract's oneOf, the arm
 // of the provider it is for.
-func integrationConfig(c Converter, cfg integrations.RedactedConfig) externalapi.IntegrationConfig {
+func integrationConfig(c Converter, cfg integrations.RedactedConfig) (externalapi.IntegrationConfig, error) {
 	switch cfg.Kind() {
 	case integrations.KindSMTP:
-		return externalapi.IntegrationConfig{OneOf: externalapi.NewSmtpConfigIntegrationConfigSum(c.SmtpConfigToResource(*cfg.SMTP))}
+		return externalapi.IntegrationConfig{OneOf: externalapi.NewSmtpConfigIntegrationConfigSum(c.SmtpConfigToResource(*cfg.SMTP))}, nil
 	case integrations.KindSESCompatible:
-		return externalapi.IntegrationConfig{OneOf: externalapi.NewSesCompatibleConfigIntegrationConfigSum(c.SesCompatibleConfigToResource(*cfg.SES))}
+		return externalapi.IntegrationConfig{OneOf: externalapi.NewSesCompatibleConfigIntegrationConfigSum(c.SesCompatibleConfigToResource(*cfg.SES))}, nil
 	case integrations.KindSES:
-		return externalapi.IntegrationConfig{OneOf: externalapi.NewSesConfigIntegrationConfigSum(c.SesConfigToResource(*cfg.SES))}
+		return externalapi.IntegrationConfig{OneOf: externalapi.NewSesConfigIntegrationConfigSum(c.SesConfigToResource(*cfg.SES))}, nil
 	case integrations.KindInbox:
-		return externalapi.IntegrationConfig{OneOf: externalapi.NewInboxConfigIntegrationConfigSum(externalapi.InboxConfig{Kind: externalapi.InboxConfigKindInbox})}
+		return externalapi.IntegrationConfig{OneOf: externalapi.NewInboxConfigIntegrationConfigSum(externalapi.InboxConfig{Kind: externalapi.InboxConfigKindInbox})}, nil
 	case integrations.KindTelegram:
-		return externalapi.IntegrationConfig{OneOf: externalapi.NewTelegramConfigIntegrationConfigSum(c.TelegramConfigToResource(*cfg.Telegram))}
+		return externalapi.IntegrationConfig{OneOf: externalapi.NewTelegramConfigIntegrationConfigSum(c.TelegramConfigToResource(*cfg.Telegram))}, nil
 	case integrations.KindTwilioAPIKey:
-		return externalapi.IntegrationConfig{OneOf: externalapi.NewTwilioApiKeyConfigIntegrationConfigSum(c.TwilioApiKeyConfigToResource(*cfg.Twilio))}
+		return externalapi.IntegrationConfig{OneOf: externalapi.NewTwilioApiKeyConfigIntegrationConfigSum(c.TwilioApiKeyConfigToResource(*cfg.Twilio))}, nil
 	case integrations.KindTwilioAuthToken:
-		return externalapi.IntegrationConfig{OneOf: externalapi.NewTwilioAuthTokenConfigIntegrationConfigSum(c.TwilioAuthTokenConfigToResource(*cfg.Twilio))}
+		return externalapi.IntegrationConfig{OneOf: externalapi.NewTwilioAuthTokenConfigIntegrationConfigSum(c.TwilioAuthTokenConfigToResource(*cfg.Twilio))}, nil
 	}
-	return externalapi.IntegrationConfig{}
+	return externalapi.IntegrationConfig{}, fmt.Errorf("integration config of kind %q has no arm", cfg.Kind())
 }
 
 // broadcastFigures are the figures every Channel reports of a Broadcast.

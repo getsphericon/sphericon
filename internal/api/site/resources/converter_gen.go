@@ -3085,7 +3085,7 @@ func (c *ConverterImpl) IntegrationProviderToResource(source providers.Provider)
 	}
 	return siteapiIntegrationProvider
 }
-func (c *ConverterImpl) IntegrationToResource(source integrations.View) site.SiteIntegrationResource {
+func (c *ConverterImpl) IntegrationToResource(source integrations.View) (site.SiteIntegrationResource, error) {
 	var siteapiSiteIntegrationResource site.SiteIntegrationResource
 	var pInt64 *int64
 	if source.Row != nil {
@@ -3140,7 +3140,11 @@ func (c *ConverterImpl) IntegrationToResource(source integrations.View) site.Sit
 	}
 	siteapiSiteIntegrationResource.MaxPerDay = nilInt32(pInt2)
 	siteapiSiteIntegrationResource.ProviderLimit = c.ProviderLimitToStatus(source.ProviderLimit)
-	siteapiSiteIntegrationResource.Config = integrationConfig(c, source.Config)
+	siteapiSiteIntegrationConfig, err := integrationConfig(c, source.Config)
+	if err != nil {
+		return siteapiSiteIntegrationResource, err
+	}
+	siteapiSiteIntegrationResource.Config = siteapiSiteIntegrationConfig
 	var pString2 *string
 	if source.Row != nil {
 		pString2 = source.Row.Preset
@@ -3182,7 +3186,21 @@ func (c *ConverterImpl) IntegrationToResource(source integrations.View) site.Sit
 		pTimeTime3 = &source.Row.UpdatedAt
 	}
 	siteapiSiteIntegrationResource.UpdatedAt = timestampOf(pTimeTime3)
-	return siteapiSiteIntegrationResource
+	return siteapiSiteIntegrationResource, nil
+}
+func (c *ConverterImpl) IntegrationsToResources(source []integrations.View) ([]site.SiteIntegrationResource, error) {
+	var siteapiSiteIntegrationResourceList []site.SiteIntegrationResource
+	if source != nil {
+		siteapiSiteIntegrationResourceList = make([]site.SiteIntegrationResource, len(source))
+		for i := 0; i < len(source); i++ {
+			siteapiSiteIntegrationResource, err := c.IntegrationToResource(source[i])
+			if err != nil {
+				return nil, err
+			}
+			siteapiSiteIntegrationResourceList[i] = siteapiSiteIntegrationResource
+		}
+	}
+	return siteapiSiteIntegrationResourceList, nil
 }
 func (c *ConverterImpl) InvitableRoleToResource(source invitation.Role) site.SiteInvitableRole {
 	var siteapiSiteInvitableRole site.SiteInvitableRole

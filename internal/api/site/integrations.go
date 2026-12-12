@@ -4,10 +4,7 @@ import (
 	"context"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
-	"github.com/samber/lo"
-
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 )
 
 // SiteIntegrationsList returns the workspace's sending-provider integrations
@@ -17,7 +14,7 @@ func (h *Handlers) SiteIntegrationsList(ctx context.Context, _ siteapi.SiteInteg
 	if err != nil {
 		return nil, err
 	}
-	return lo.Map(views, func(v integrations.View, _ int) siteapi.SiteIntegrationResource { return integrationResource(v) }), nil
+	return mapper.IntegrationsToResources(views)
 }
 
 // SiteIntegrationsCreate stores a new provider integration; credentials are
@@ -31,7 +28,11 @@ func (h *Handlers) SiteIntegrationsCreate(ctx context.Context, req *siteapi.Site
 	if err != nil {
 		return nil, err
 	}
-	return new(integrationResource(v)), nil
+	res, err := mapper.IntegrationToResource(v)
+	if err != nil {
+		return nil, err
+	}
+	return &res, nil
 }
 
 // SiteIntegrationsGet returns one integration with secrets redacted.
@@ -40,7 +41,11 @@ func (h *Handlers) SiteIntegrationsGet(ctx context.Context, params siteapi.SiteI
 	if err != nil {
 		return nil, err
 	}
-	return new(integrationResource(v)), nil
+	res, err := mapper.IntegrationToResource(v)
+	if err != nil {
+		return nil, err
+	}
+	return &res, nil
 }
 
 // SiteIntegrationsUpdate edits an integration's settings, its credentials aside
@@ -54,7 +59,11 @@ func (h *Handlers) SiteIntegrationsUpdate(ctx context.Context, req *siteapi.Site
 	if err != nil {
 		return nil, err
 	}
-	return new(integrationResource(v)), nil
+	res, err := mapper.IntegrationToResource(v)
+	if err != nil {
+		return nil, err
+	}
+	return &res, nil
 }
 
 // SiteIntegrationsSaveCredentials saves an integration's credentials: a config of its own kind,
@@ -69,7 +78,11 @@ func (h *Handlers) SiteIntegrationsSaveCredentials(ctx context.Context, req *sit
 	if err != nil {
 		return nil, err
 	}
-	return new(integrationResource(v)), nil
+	res, err := mapper.IntegrationToResource(v)
+	if err != nil {
+		return nil, err
+	}
+	return &res, nil
 }
 
 // SiteIntegrationsRegenerateKey gives the integration a new hook key; the old hook URL
@@ -79,7 +92,11 @@ func (h *Handlers) SiteIntegrationsRegenerateKey(ctx context.Context, params sit
 	if err != nil {
 		return nil, err
 	}
-	return new(integrationResource(v)), nil
+	res, err := mapper.IntegrationToResource(v)
+	if err != nil {
+		return nil, err
+	}
+	return &res, nil
 }
 
 // SitePresetsList returns the Presets the Instance offers with their params schemas.
@@ -91,9 +108,4 @@ func (h *Handlers) SitePresetsList(_ context.Context) ([]siteapi.PresetResource,
 // up the default, unless live work uses it (409). Owners and admins only.
 func (h *Handlers) SiteIntegrationsDelete(ctx context.Context, params siteapi.SiteIntegrationsDeleteParams) error {
 	return h.IntegrationDeletion.Delete(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
-}
-
-// integrationResource maps the Integration's View.
-func integrationResource(v integrations.View) siteapi.SiteIntegrationResource {
-	return mapper.IntegrationToResource(v)
 }

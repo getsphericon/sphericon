@@ -685,7 +685,8 @@ type Converter interface {
 	// which integrationConfig wraps.
 	// goverter:autoMap Row
 	// goverter:map Config | integrationConfig
-	IntegrationToResource(source integrations.View) siteapi.SiteIntegrationResource
+	IntegrationToResource(source integrations.View) (siteapi.SiteIntegrationResource, error)
+	IntegrationsToResources(source []integrations.View) ([]siteapi.SiteIntegrationResource, error)
 	// The redacted provider configs: the handler only wraps the one that is set in the
 	// contract's oneOf, which goverter cannot express. A secret is never read back: it is blank,
 	// as a write that keeps it sends it (ADR 0206).
@@ -2589,24 +2590,24 @@ func blank() string { return "" }
 
 // integrationConfig is the Integration's redacted provider config as the contract's oneOf, the arm
 // of the provider it is for.
-func integrationConfig(c Converter, cfg integrations.RedactedConfig) siteapi.SiteIntegrationConfig {
+func integrationConfig(c Converter, cfg integrations.RedactedConfig) (siteapi.SiteIntegrationConfig, error) {
 	switch cfg.Kind() {
 	case integrations.KindSMTP:
-		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteSmtpConfigSiteIntegrationConfigSum(c.SmtpConfigToResource(*cfg.SMTP))}
+		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteSmtpConfigSiteIntegrationConfigSum(c.SmtpConfigToResource(*cfg.SMTP))}, nil
 	case integrations.KindSESCompatible:
-		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteSesCompatibleConfigSiteIntegrationConfigSum(c.SesCompatibleConfigToResource(*cfg.SES))}
+		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteSesCompatibleConfigSiteIntegrationConfigSum(c.SesCompatibleConfigToResource(*cfg.SES))}, nil
 	case integrations.KindSES:
-		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteSesConfigSiteIntegrationConfigSum(c.SesConfigToResource(*cfg.SES))}
+		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteSesConfigSiteIntegrationConfigSum(c.SesConfigToResource(*cfg.SES))}, nil
 	case integrations.KindInbox:
-		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewInboxConfigSiteIntegrationConfigSum(siteapi.InboxConfig{Kind: siteapi.InboxConfigKindInbox})}
+		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewInboxConfigSiteIntegrationConfigSum(siteapi.InboxConfig{Kind: siteapi.InboxConfigKindInbox})}, nil
 	case integrations.KindTelegram:
-		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteTelegramConfigSiteIntegrationConfigSum(c.TelegramConfigToResource(*cfg.Telegram))}
+		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteTelegramConfigSiteIntegrationConfigSum(c.TelegramConfigToResource(*cfg.Telegram))}, nil
 	case integrations.KindTwilioAPIKey:
-		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteTwilioApiKeyConfigSiteIntegrationConfigSum(c.TwilioApiKeyConfigToResource(*cfg.Twilio))}
+		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteTwilioApiKeyConfigSiteIntegrationConfigSum(c.TwilioApiKeyConfigToResource(*cfg.Twilio))}, nil
 	case integrations.KindTwilioAuthToken:
-		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteTwilioAuthTokenConfigSiteIntegrationConfigSum(c.TwilioAuthTokenConfigToResource(*cfg.Twilio))}
+		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteTwilioAuthTokenConfigSiteIntegrationConfigSum(c.TwilioAuthTokenConfigToResource(*cfg.Twilio))}, nil
 	}
-	return siteapi.SiteIntegrationConfig{}
+	return siteapi.SiteIntegrationConfig{}, fmt.Errorf("integration config of kind %q has no arm", cfg.Kind())
 }
 
 // savedTemplateAuthors are the authors the Template was read with.

@@ -1983,11 +1983,18 @@ func (c *ConverterImpl) IntegrationETagged(source external.IntegrationResource) 
 	externalapiIntegrationsGetOKHeaders.Response = source
 	return externalapiIntegrationsGetOKHeaders
 }
-func (c *ConverterImpl) IntegrationList(source pagination.NewestPage[external.IntegrationResource]) *external.IntegrationList {
+func (c *ConverterImpl) IntegrationList(source pagination.NewestPage[integrations.View]) (*external.IntegrationList, error) {
 	var externalapiIntegrationList external.IntegrationList
-	externalapiIntegrationList.Items = source.Items
+	externalapiIntegrationList.Items = make([]external.IntegrationResource, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		externalapiIntegrationResource, err := c.IntegrationToResource(source.Items[i])
+		if err != nil {
+			return nil, err
+		}
+		externalapiIntegrationList.Items[i] = externalapiIntegrationResource
+	}
 	externalapiIntegrationList.NextCursor = omitEmpty(source.Next)
-	return &externalapiIntegrationList
+	return &externalapiIntegrationList, nil
 }
 func (c *ConverterImpl) IntegrationProviderToResource(source providers.Provider) external.IntegrationProvider {
 	var externalapiIntegrationProvider external.IntegrationProvider
@@ -2007,7 +2014,7 @@ func (c *ConverterImpl) IntegrationProviderToResource(source providers.Provider)
 	}
 	return externalapiIntegrationProvider
 }
-func (c *ConverterImpl) IntegrationToResource(source integrations.View) external.IntegrationResource {
+func (c *ConverterImpl) IntegrationToResource(source integrations.View) (external.IntegrationResource, error) {
 	var externalapiIntegrationResource external.IntegrationResource
 	var pInt64 *int64
 	if source.Row != nil {
@@ -2062,7 +2069,11 @@ func (c *ConverterImpl) IntegrationToResource(source integrations.View) external
 	}
 	externalapiIntegrationResource.MaxPerDay = nilInt32(pInt2)
 	externalapiIntegrationResource.ProviderLimit = c.ProviderLimitToStatus(source.ProviderLimit)
-	externalapiIntegrationResource.Config = integrationConfig(c, source.Config)
+	externalapiIntegrationConfig, err := integrationConfig(c, source.Config)
+	if err != nil {
+		return externalapiIntegrationResource, err
+	}
+	externalapiIntegrationResource.Config = externalapiIntegrationConfig
 	var pString2 *string
 	if source.Row != nil {
 		pString2 = source.Row.Preset
@@ -2098,7 +2109,7 @@ func (c *ConverterImpl) IntegrationToResource(source integrations.View) external
 		pTimeTime3 = &source.Row.UpdatedAt
 	}
 	externalapiIntegrationResource.UpdatedAt = c.pTimeTimeToExternalapiTimestamp(pTimeTime3)
-	return externalapiIntegrationResource
+	return externalapiIntegrationResource, nil
 }
 func (c *ConverterImpl) KeptEventToResource(source automations.KeptEvent) external.KeptEvent {
 	var externalapiKeptEvent external.KeptEvent

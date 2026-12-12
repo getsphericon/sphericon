@@ -23,7 +23,7 @@ func (h *Handlers) IntegrationsList(ctx context.Context, params externalapi.Inte
 	if err != nil {
 		return nil, err
 	}
-	return mapper.IntegrationList(page.Map(mapper.IntegrationToResource)), nil
+	return mapper.IntegrationList(page)
 }
 
 // IntegrationsCreate stores a new Integration; credentials are sealed and never returned.
@@ -36,7 +36,11 @@ func (h *Handlers) IntegrationsCreate(ctx context.Context, req *externalapi.Crea
 	if err != nil {
 		return nil, err
 	}
-	created := mapper.IntegrationCreated(mapper.IntegrationToResource(v))
+	res, err := mapper.IntegrationToResource(v)
+	if err != nil {
+		return nil, err
+	}
+	created := mapper.IntegrationCreated(res)
 	return &created, nil
 }
 
@@ -46,7 +50,11 @@ func (h *Handlers) IntegrationsGet(ctx context.Context, params externalapi.Integ
 	if err != nil {
 		return nil, err
 	}
-	read := mapper.IntegrationETagged(mapper.IntegrationToResource(v))
+	res, err := mapper.IntegrationToResource(v)
+	if err != nil {
+		return nil, err
+	}
+	read := mapper.IntegrationETagged(res)
 	return &read, nil
 }
 
@@ -61,7 +69,11 @@ func (h *Handlers) IntegrationsUpdate(ctx context.Context, req *externalapi.Upda
 	if err != nil {
 		return nil, err
 	}
-	read := mapper.IntegrationETagged(mapper.IntegrationToResource(v))
+	res, err := mapper.IntegrationToResource(v)
+	if err != nil {
+		return nil, err
+	}
+	read := mapper.IntegrationETagged(res)
 	return &read, nil
 }
 
@@ -72,7 +84,11 @@ func (h *Handlers) IntegrationsRegenerateKey(ctx context.Context, params externa
 	if err != nil {
 		return nil, err
 	}
-	read := mapper.IntegrationETagged(mapper.IntegrationToResource(v))
+	res, err := mapper.IntegrationToResource(v)
+	if err != nil {
+		return nil, err
+	}
+	read := mapper.IntegrationETagged(res)
 	return &read, nil
 }
 
