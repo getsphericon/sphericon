@@ -12,10 +12,9 @@ import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   broadcastSummary,
   eventActions,
+  liveAutomation,
   page,
-  stepId,
   testId,
-  TIMESTAMPS,
 } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
@@ -38,30 +37,7 @@ function serveSend(queries: Query[]) {
   worker.use(
     handleSiteEventsActions({ body: eventActions(['email.unsubscribed']) }),
     handleSiteBroadcastsGet({ body: broadcastSummary({ id: BROADCAST_ID, name: 'Spring sale' }) }),
-    handleSiteAutomationsGet({
-      body: {
-        archivedAt: null,
-        id: AUTOMATION_ID,
-        name: 'Welcome series',
-        status: 'active',
-        live: {
-          number: 1,
-          trigger: {
-            kind: 'event',
-            action: 'contact.created',
-            entryPolicy: 'once',
-            cooldownHours: 1,
-            enrollmentKey: '',
-          },
-          exitEvents: [],
-          goalEvent: null,
-          steps: { id: stepId(1), steps: [] },
-        },
-        draft: null,
-        revision: 1,
-        ...TIMESTAMPS,
-      },
-    }),
+    handleSiteAutomationsGet({ body: liveAutomation({ id: AUTOMATION_ID }) }),
     handleSiteEventsList(({ request }) => {
       const params = new URL(request.url).searchParams
       queries.push({

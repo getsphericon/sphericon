@@ -181,7 +181,7 @@ test('the Sign-up card warns only of an open sign-up on a self-hosted Instance',
 
 test('a Staff member without the write permission sees the Sign-up switch but cannot set it', async () => {
   worker.use(
-    staffWithPermissions(StaffPermission.INSTANCE_SETTINGS_READ),
+    signedInStaff([StaffPermission.INSTANCE_SETTINGS_READ]),
     handleStaffInstanceGetState({ body: state() }),
   )
   const { screen } = await renderWithRouter(<ConsoleInstancePage />, PAGE)

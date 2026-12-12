@@ -8,19 +8,15 @@ import {
   handleSiteContactOptOutsCreate,
   handleSiteContactsGet,
 } from '../../generated/site/msw.gen.ts'
-import type {
-  ChannelConsent,
-  SiteAutomationResource,
-  StandingOptOut,
-} from '../../generated/site/types.gen.ts'
+import type { ChannelConsent, StandingOptOut } from '../../generated/site/types.gen.ts'
 import { ADA, renderChannels, serveContactChannels } from '../../test/contactChannels.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   channelConsent,
   contactConsent,
+  liveAutomation,
   optOut,
   page,
-  stepId,
   testId,
   TIMESTAMPS,
 } from '../../test/payloads.ts'
@@ -183,28 +179,7 @@ test('an address with no Confirmation says so', async () => {
 })
 
 // The Workspace's Automation that sends email, which Record opt-out offers.
-const WELCOME_SERIES: SiteAutomationResource = {
-  archivedAt: null,
-  id: AUTOMATION_ID,
-  name: 'Welcome series',
-  status: 'active',
-  live: {
-    number: 1,
-    trigger: {
-      kind: 'event',
-      action: 'contact.created',
-      entryPolicy: 'once',
-      cooldownHours: 1,
-      enrollmentKey: '',
-    },
-    exitEvents: [],
-    goalEvent: null,
-    steps: { id: stepId(1), steps: [] },
-  },
-  draft: null,
-  revision: 1,
-  ...TIMESTAMPS,
-}
+const WELCOME_SERIES = liveAutomation({ id: AUTOMATION_ID })
 
 const ONLY_THE_PERSON = 'Only the person can undo an opt-out'
 
