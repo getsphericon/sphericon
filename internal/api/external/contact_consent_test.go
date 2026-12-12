@@ -209,3 +209,18 @@ func TestTheReadsTheConsentReadReplacesAreGone(t *testing.T) {
 	assert.Equal(t, map[string]int{"sms-consent": http.StatusNotFound, "engagement-tracking": http.StatusNotFound, "consent": http.StatusOK},
 		map[string]int{"sms-consent": status("sms-consent"), "engagement-tracking": status("engagement-tracking"), "consent": status("consent")})
 }
+
+// A Contact with no email, no phone and no chat holds no Destination: its consent read answers an
+// empty list, not a server error (the contract fuzzer creates such a Contact).
+func TestTheConsentReadOfAContactWithoutADestinationIsEmpty(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeContactsRead)
+	created, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{
+		FirstName: externalapi.NewOptNilString("Nameonly"),
+	}, externalapi.ContactsCreateParams{})
+	require.NoError(t, err)
+
+	read := consentOf(t, c, testhelper.Key(created.Response.ID))
+
+	assert.Empty(t, read.Channels)
+}
